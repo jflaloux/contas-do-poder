@@ -240,17 +240,24 @@ def presenca(mand):
 
 
 def _em_exercicio():
-    """Códigos de quem esteve na última reunião publicada (ou nas 2 semanas antes dela), ou None sem a lista."""
+    """(quem esteve nas reuniões das 2 semanas até a última publicada, quem está no arquivo e não esteve), ou None sem o
+    arquivo, com a última reunião de mais de 60 dias (a coleta parou) ou com uma contagem fora do esperado. Quem não está
+    no arquivo (suplente que entrou depois da leitura) não sai do cargo por isso."""
     arq = PASTA / "presenca.csv"
     if not arq.exists():
         return None
     df = pd.read_csv(arq).fillna("")
     datas = [d for d in df.ultima_reuniao.astype(str) if d]
-    if not datas:
+    if not datas or not comum.lista_recente(max(datas)):
+        log("  Recife: a lista de presença é antiga (ou vazia); vale a folha")
         return None
     from datetime import date, timedelta
     corte = (date.fromisoformat(max(datas)) - timedelta(days=14)).isoformat()
-    return {int(r.parlamentar) for r in df.itertuples() if str(r.ultima_reuniao) and str(r.ultima_reuniao) >= corte}
+    dentro = {int(r.parlamentar) for r in df.itertuples() if str(r.ultima_reuniao) and str(r.ultima_reuniao) >= corte}
+    if not 0.8 * CFG["vagas"] <= len(dentro) <= 1.2 * CFG["vagas"]:
+        log(f"  Recife: {len(dentro)} vereadores nas últimas reuniões; vale a folha")
+        return None
+    return dentro, set(int(x) for x in df.parlamentar) - dentro
 
 
 def coletar():
@@ -333,16 +340,21 @@ def montar(tipos):
     # hoje no cargo: só quem está nas reuniões da Câmara (presenca.csv). O titular licenciado continua na folha: o
     # período segue aberto e ele não conta como no cargo (fora_hoje); o suplente fora das reuniões saiu no último mês pago
     # (em out/2026, 41 no cargo para 39 cadeiras)
-    em_exercicio = _em_exercicio()
+    presenca_ = _em_exercicio()
+    dentro, fora_lista = presenca_ if presenca_ else (None, set())
     linhas_m, fora_hoje = [], []
     for r in ver.itertuples():
-        fora = em_exercicio is not None and int(r.codigo) not in em_exercicio
+        fora = int(r.codigo) in fora_lista
         suplente = r.eleito == "suplente"
         periodos = comum.periodos_de_meses(pagos.get(r.codigo, set()), ultimo_folha or ate, aberto=not (fora and suplente))
         if fora and not suplente and periodos and not periodos[-1][1]:
             fora_hoje.append(int(r.codigo))
         for de, fim in periodos:
             linhas_m.append({"codigo": r.codigo, "inicio": de, "fim": fim})
+    if dentro is not None and (ultimo_folha or ate):
+        voltaram = comum.voltou_sem_folha(linhas_m, dentro & set(int(c) for c in ver.codigo), ultimo_folha or ate)
+        if voltaram:
+            log(f"  Recife: nas reuniões e sem a folha do último mês (no cargo desde o mês seguinte): {voltaram}")
     mandatos_df = pd.DataFrame(linhas_m, columns=["codigo", "inicio", "fim"])
 
     # gabinetes: "VER. KARI SANTOS" -> nome parlamentar; "VER. ROMERO JATOBA CAVALCANTI NETO" -> nome completo

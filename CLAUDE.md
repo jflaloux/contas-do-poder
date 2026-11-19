@@ -206,6 +206,8 @@ armadilhas que não estão escritas em outro lugar.
   titular voltou, o titular licenciado e até quem já tem data de saída (em 19/11/2026, Fortaleza 47/43, Recife 41/39, São
   Luís 36/31). Conferir sempre "no cargo" ≤ cadeiras e usar o que a Câmara publica: Fortaleza, o "ativo" da legislatura no
   SAPL; Recife, a presença nas reuniões do e-processo (o "em_exercicio" de lá estava trocado); São Luís, a lista do site.
+  A lista tira e também põe no cargo (`comum.voltou_sem_folha`), só vale com data recente e contagem perto das cadeiras,
+  e todo nome dela precisa casar; sem lista que abra (Aracaju, 504), o site diz isso numa nota, sem forçar um número.
 - Servidor sem o certificado intermediário (o erro aparece como "o robots.txt não abriu"): o host em
   `util.CADEIA_INCOMPLETA`, que completa a cadeia pelo AIA sem desligar a verificação (Recife e Manaus, 11/2026).
 - Câmara: depois de ~6.000 pedidos em ~40 min, www.camara.leg.br e dadosabertos param de responder por um tempo (do Mac em

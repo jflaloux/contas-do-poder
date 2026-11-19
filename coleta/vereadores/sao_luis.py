@@ -204,8 +204,8 @@ def lista():
                             r'.*?class="sigla-partido">([^<]*)<.*?class="panel-title[^"]*">([^<]*)<', r.text, re.S):
         pagina, foto, civil, partido, nome = (html_lib.unescape(x).strip() for x in bloco)
         linhas.append({"nome": " ".join(nome.split()), "nome_civil": " ".join(civil.split()), "partido": partido, "foto": foto,
-                       "pagina": pagina})
-    df = pd.DataFrame(linhas, columns=["nome", "nome_civil", "partido", "foto", "pagina"]).drop_duplicates("pagina")
+                       "pagina": pagina, "lido_em": comum.hoje_iso()})
+    df = pd.DataFrame(linhas, columns=["nome", "nome_civil", "partido", "foto", "pagina", "lido_em"]).drop_duplicates("pagina")
     if not 25 <= len(df) <= 45:  # página quebrada: fica a lista gravada
         log(f"  São Luís: a lista do site da Câmara veio com {len(df)} vereadores; fica a que estava gravada")
         return
@@ -365,6 +365,11 @@ def montar(tipos):
         if s and int(s[:4]) * 100 + int(s[5:7]) == max(ms):
             periodos[-1] = (de, s)
         linhas_m += [{"codigo": c, "inicio": de, "fim": fim} for de, fim in periodos]
+    if na_lista is not None:
+        voltaram = comum.voltou_sem_folha(linhas_m, na_lista, ultimo)
+        if voltaram:
+            log(f"  São Luís: na lista do site da Câmara e sem a folha do último mês (no cargo desde o mês seguinte): "
+                f"{', '.join(pessoas[c]['civil'] for c in voltaram)}")
     mandatos = pd.DataFrame(linhas_m, columns=["codigo", "inicio", "fim"])
     if sairam:
         log(f"  São Luís: na folha do último mês e fora da lista do site da Câmara (saíram): "
@@ -407,13 +412,26 @@ def montar(tipos):
 
 
 def _na_lista(pessoas):
-    """Códigos de quem está na lista do site da Câmara (a composição atual), ou None sem a lista."""
+    """Códigos de quem está na lista do site da Câmara (a composição atual), ou None: sem a lista, com a lista velha
+    (a coleta parou) ou com algum nome da lista que não casa com a folha (um vereador real sairia do cargo sem aviso)."""
     arq = PASTA / "site_vereadores.csv"
     if not arq.exists():
         return None
     site = pd.read_csv(arq).fillna("")
-    cods = {c for r in site.itertuples() if (c := _achar(r.nome_civil, pessoas) or _achar(r.nome, pessoas)) is not None}
-    return {int(c) for c in cods} if 25 <= len(cods) <= 45 else None
+    if "lido_em" not in site or not comum.lista_recente(site.lido_em.astype(str).max()):
+        log("  São Luís: a lista do site da Câmara é antiga (ou sem data); vale a folha")
+        return None
+    cods, sem_par = set(), []
+    for r in site.itertuples():
+        c = _achar(r.nome_civil, pessoas) or _achar(r.nome, pessoas)
+        if c is None:
+            sem_par.append(r.nome)
+        else:
+            cods.add(int(c))
+    if sem_par:
+        log(f"  São Luís: na lista do site da Câmara e sem par na folha ({', '.join(sem_par)}); vale a folha")
+        return None
+    return cods if 25 <= len(cods) <= 45 else None
 
 
 def _do_site(ver, pessoas):

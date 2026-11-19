@@ -12,6 +12,7 @@ Os descontos da folha (empréstimos, impostos) não são lidos nem guardados; o 
 """
 import hashlib
 import json
+import re
 import time
 from urllib.parse import quote
 
@@ -153,30 +154,40 @@ def fotos_sapl(mand, maximo=None):
 
 def em_exercicio(legislatura_id):
     """Quem está em exercício hoje: a lista da legislatura no SAPL, campo "ativo" (a que a página de vereadores da
-    Câmara usa; em 19/11/2026, 43 ativos para 43 cadeiras). Um pedido por semana."""
+    Câmara usa; em 19/11/2026, 43 ativos para 43 cadeiras). Um pedido por semana (todas as páginas)."""
     try:
-        d = sapl._get(BASE_SAPL, f"parlamentares/legislatura/{legislatura_id}/parlamentares", {"page_size": 100}, pausa=60)
-        ps = d.get("results") or []
+        ps = sapl._todas(BASE_SAPL, f"parlamentares/legislatura/{legislatura_id}/parlamentares", {}, pausa=60)
     except TempoEsgotado:
         raise
     except Exception as e:  # noqa: BLE001 — sem a lista, a montagem segue pela folha
         log(f"  Fortaleza: a lista de quem está em exercício não abriu ({e}); fica a gravada")
         return
+    hoje = comum.hoje_iso()
     df = pd.DataFrame([{"parlamentar": int(x["id"]), "nome": (x.get("nome_parlamentar") or "").strip(), "titular": x.get("titular") or "",
-                        "ativo": bool(x.get("ativo"))} for x in ps], columns=["parlamentar", "nome", "titular", "ativo"])
-    if not 0.8 * CFG["vagas"] <= int(df.ativo.sum()) <= 1.2 * CFG["vagas"]:
+                        "ativo": bool(x.get("ativo")), "lido_em": hoje} for x in ps],
+                      columns=["parlamentar", "nome", "titular", "ativo", "lido_em"])
+    if not _contagem_ok(int(df.ativo.sum())):
         log(f"  Fortaleza: a lista do SAPL veio com {int(df.ativo.sum())} em exercício; fica a gravada")
         return
     gravar_csv(df, PASTA / "em_exercicio.csv")
 
 
+def _contagem_ok(n):
+    return 0.8 * CFG["vagas"] <= n <= 1.2 * CFG["vagas"]
+
+
 def _ativos():
-    """Códigos em exercício hoje (em_exercicio.csv), ou None sem a lista."""
+    """Códigos em exercício hoje (em_exercicio.csv), ou None sem a lista, com a lista velha ou com uma contagem fora do
+    esperado."""
     arq = PASTA / "em_exercicio.csv"
     if not arq.exists():
         return None
     df = pd.read_csv(arq)
-    return set(df[df.ativo.astype(str) == "True"].parlamentar.astype(int))
+    if "lido_em" not in df or not comum.lista_recente(df.lido_em.astype(str).max()):
+        log("  Fortaleza: a lista de quem está em exercício é antiga (ou sem data); vale a folha")
+        return None
+    ativos = set(df[df.ativo.astype(str) == "True"].parlamentar.astype(int))
+    return ativos if _contagem_ok(len(ativos)) else None
 
 
 def coletar():
@@ -261,15 +272,24 @@ def montar(tipos):
             fim_sapl = mand[mand.parlamentar == cod].fim.astype(str).max()
             aberto = (not fim_sapl or fim_sapl >= comum.hoje_iso()) and (ativos is None or int(cod) in ativos)
             periodos = comum.periodos_de_meses(meses_pagos, ultimo_folha, aberto=aberto)
-            # saiu no último mês da folha: a data de exoneração fecha o período
+            # saiu no último mês da folha: a data de exoneração fecha o período (aberto, ou fechado no fim do mês por não
+            # estar na lista de quem está em exercício)
             ult = fv[fv.codigo == cod].sort_values(["ano", "mes"]).iloc[-1]
-            if periodos and not periodos[-1][1] and str(ult.exoneracao or "")[:10] >= "2025":
-                periodos[-1] = (periodos[-1][0], str(ult.exoneracao)[:10])
+            ex = str(ult.exoneracao or "")[:10]
+            if periodos and re.match(r"\d{4}-\d{2}-\d{2}$", ex) and ex >= "2025" and (
+                    not periodos[-1][1] or (max(meses_pagos) == ultimo_folha and int(ex[:4]) * 100 + int(ex[5:7]) == ultimo_folha)):
+                periodos[-1] = (periodos[-1][0], ex)
             for de, fim in periodos:
                 linhas_m.append({"codigo": cod, "inicio": de, "fim": fim})
         elif not ultimo_folha:
             for m in mand[mand.parlamentar == cod].itertuples():
                 linhas_m.append({"codigo": cod, "inicio": m.inicio, "fim": m.fim})
+    if ativos is not None and ultimo_folha:
+        voltaram = comum.voltou_sem_folha(linhas_m, ativos & set(int(c) for c in ver.codigo), ultimo_folha)
+        if voltaram:
+            nomes_v = dict(zip(ver.codigo, ver.nome))
+            log(f"  Fortaleza: em exercício pelo SAPL e sem a folha do último mês (no cargo desde o mês seguinte): "
+                f"{', '.join(str(nomes_v.get(c)) for c in voltaram)}")
     nao_achados = sorted(set(fv[fv.codigo.isna()].nome))
     if nao_achados:
         log(f"  Fortaleza: na folha e não no SAPL/TSE: {', '.join(nao_achados)}")

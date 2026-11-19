@@ -102,6 +102,12 @@ def executar():
             mock.patch.object(recife, "verba") as v:
         recife.coletar()
     caso("Recife: coletar() não chama a verba", not v.called)
+    # 19/11/2026: a lista oficial também põe no cargo (titular que voltou, fora da folha do último mês), sem mudar valores
+    from .vereadores import comum as vc
+    lm = [{"codigo": 1, "inicio": "2025-01-01", "fim": "2026-08-31"}, {"codigo": 2, "inicio": "2025-01-01", "fim": ""}]
+    caso("Câmaras: quem está na lista e sem período aberto ganha um a partir do mês seguinte ao da folha",
+         vc.voltou_sem_folha(lm, {1, 2}, 202610) == [1] and lm[-1] == {"codigo": 1, "inicio": "2026-11-01", "fim": ""})
+    caso("Câmaras: lista oficial de mais de 60 dias não vale", not vc.lista_recente("2026-01-01") and vc.lista_recente(vc.hoje_iso()))
     caso("Recife: a verba mostrada vai até o mês congelado (dez/2025)", recife.VERBA_ATE == 202512)
     # conferência: a verba de gabinete da Câmara sai com atraso (03/11/2026: último mês julho, quatro meses de atraso)
     from . import conferir

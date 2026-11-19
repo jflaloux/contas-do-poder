@@ -200,5 +200,11 @@ def montar(tipos):
             mandatos.append({"codigo": int(mat), "inicio": i, "fim": f})
         for r in g.itertuples():
             ganha.append({"ano": r.ano, "mes": r.mes, "codigo": int(mat), "categoria": "salario", "valor": r.bruto})
-    cfg = dict(CFG, ultimo_mes=min(ate, ultimo))
+    notas = list(CFG["notas"])
+    n_ult = fol[(fol.ano * 100 + fol.mes) == ultimo].matricula.nunique()
+    if n_ult > CFG["vagas"]:  # sem lista oficial de quem está em exercício que o robô consiga ler: o site diz o que a folha mostra
+        notas.append(f"A folha de {ultimo % 100:02d}/{ultimo // 100} traz {n_ult} vereadores para as {CFG['vagas']} cadeiras. "
+                     "A lista de vereadores do site da Câmara não abriu (erro 504 em 19/11/2026); por isso aparecem no cargo "
+                     "todos os que estão nessa folha.")
+    cfg = dict(CFG, ultimo_mes=min(ate, ultimo), notas=notas)
     return comum.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha))

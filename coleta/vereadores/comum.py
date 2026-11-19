@@ -50,6 +50,29 @@ def meses(inicio, ate):
     return saida
 
 
+LISTA_VALE_DIAS = 60  # lista oficial de quem está em exercício: mais velha que isto, não vale (a coleta parou)
+
+
+def lista_recente(data_iso):
+    """A lista oficial lida em `data_iso` (AAAA-MM-DD) ainda vale para dizer quem está no cargo hoje?"""
+    from datetime import date
+    try:
+        return (HOJE - date.fromisoformat(str(data_iso)[:10])).days <= LISTA_VALE_DIAS
+    except ValueError:
+        return False
+
+
+def voltou_sem_folha(linhas_m, na_lista, ultimo):
+    """Quem a lista oficial põe em exercício hoje e não tem período aberto pela folha (titular que voltou, suplente
+    empossado ainda sem pagamento): um período aberto desde o mês seguinte ao último da folha, que não muda nenhum valor
+    (os meses contados vão só até o último da folha). Acrescenta em linhas_m e devolve os códigos."""
+    abertos = {int(m["codigo"]) for m in linhas_m if not m["fim"]}
+    novos = sorted(set(int(c) for c in na_lista) - abertos)
+    a, m = divmod(mes_seguinte(int(ultimo)), 100)
+    linhas_m += [{"codigo": c, "inicio": f"{a}-{m:02d}-01", "fim": ""} for c in novos]
+    return novos
+
+
 def mes_seguinte(aaaamm):
     a, m = divmod(aaaamm, 100)
     return (a + 1) * 100 + 1 if m == 12 else aaaamm + 1
