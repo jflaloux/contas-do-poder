@@ -151,11 +151,40 @@ def fotos_sapl(mand, maximo=None):
             log(f"  Fortaleza: foto de {i} ({e})")
 
 
+def em_exercicio(legislatura_id):
+    """Quem está em exercício hoje: a lista da legislatura no SAPL, campo "ativo" (a que a página de vereadores da
+    Câmara usa; em 19/11/2026, 43 ativos para 43 cadeiras). Um pedido por semana."""
+    try:
+        d = sapl._get(BASE_SAPL, f"parlamentares/legislatura/{legislatura_id}/parlamentares", {"page_size": 100}, pausa=60)
+        ps = d.get("results") or []
+    except TempoEsgotado:
+        raise
+    except Exception as e:  # noqa: BLE001 — sem a lista, a montagem segue pela folha
+        log(f"  Fortaleza: a lista de quem está em exercício não abriu ({e}); fica a gravada")
+        return
+    df = pd.DataFrame([{"parlamentar": int(x["id"]), "nome": (x.get("nome_parlamentar") or "").strip(), "titular": x.get("titular") or "",
+                        "ativo": bool(x.get("ativo"))} for x in ps], columns=["parlamentar", "nome", "titular", "ativo"])
+    if not 0.8 * CFG["vagas"] <= int(df.ativo.sum()) <= 1.2 * CFG["vagas"]:
+        log(f"  Fortaleza: a lista do SAPL veio com {int(df.ativo.sum())} em exercício; fica a gravada")
+        return
+    gravar_csv(df, PASTA / "em_exercicio.csv")
+
+
+def _ativos():
+    """Códigos em exercício hoje (em_exercicio.csv), ou None sem a lista."""
+    arq = PASTA / "em_exercicio.csv"
+    if not arq.exists():
+        return None
+    df = pd.read_csv(arq)
+    return set(df[df.ativo.astype(str) == "True"].parlamentar.astype(int))
+
+
 def coletar():
     leg = sapl.legislatura_atual(BASE_SAPL, pausa=60)
     mand = sapl.mandatos(BASE_SAPL, leg["id"], pausa=60)
     PASTA.mkdir(parents=True, exist_ok=True)
     gravar_csv(mand, PASTA / "mandatos.csv")
+    em_exercicio(leg["id"])
     folha()
     sdp()
     fotos_sapl(mand, maximo=6)  # no máximo 6 por semana: o SAPL pede 60 s entre pedidos
@@ -223,11 +252,15 @@ def montar(tipos):
     ver["nome_civil"] = [nc or civil_folha.get(cod, "") for nc, cod in zip(ver.nome_civil, ver.codigo)]
     ultimo_folha = int((fs.ano * 100 + fs.mes).max()) if len(fs) else None
     linhas_m = []
+    # hoje no cargo: só quem a Câmara marca em exercício (SAPL); quem foi pago no último mês e não está marcado saiu
+    # nesse mês (em out/2026, suplentes que saíram quando os titulares voltaram ficavam no cargo: 47 para 43 cadeiras)
+    ativos = _ativos()
     for cod in ver.codigo:
         meses_pagos = set(fv[fv.codigo == cod].ano * 100 + fv[fv.codigo == cod].mes)
         if meses_pagos:
             fim_sapl = mand[mand.parlamentar == cod].fim.astype(str).max()
-            periodos = comum.periodos_de_meses(meses_pagos, ultimo_folha, aberto=not fim_sapl or fim_sapl >= comum.hoje_iso())
+            aberto = (not fim_sapl or fim_sapl >= comum.hoje_iso()) and (ativos is None or int(cod) in ativos)
+            periodos = comum.periodos_de_meses(meses_pagos, ultimo_folha, aberto=aberto)
             # saiu no último mês da folha: a data de exoneração fecha o período
             ult = fv[fv.codigo == cod].sort_values(["ano", "mes"]).iloc[-1]
             if periodos and not periodos[-1][1] and str(ult.exoneracao or "")[:10] >= "2025":

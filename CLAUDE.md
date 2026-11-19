@@ -202,6 +202,12 @@ armadilhas que não estão escritas em outro lugar.
 - "No cargo" nas Assembleias: estar na folha ou nas notas da verba no último mês não basta (licenciados continuam
   recebendo; suplentes saem quando o titular volta; quem ainda não lançou a verba some). Use a lista de quem está em
   exercício que a própria Assembleia publica (e a de afastamentos, com as datas, em GO).
+- "No cargo" nas Câmaras das capitais: o mesmo vale para a folha do último mês, que paga o suplente que saiu quando o
+  titular voltou, o titular licenciado e até quem já tem data de saída (em 19/11/2026, Fortaleza 47/43, Recife 41/39, São
+  Luís 36/31). Conferir sempre "no cargo" ≤ cadeiras e usar o que a Câmara publica: Fortaleza, o "ativo" da legislatura no
+  SAPL; Recife, a presença nas reuniões do e-processo (o "em_exercicio" de lá estava trocado); São Luís, a lista do site.
+- Servidor sem o certificado intermediário (o erro aparece como "o robots.txt não abriu"): o host em
+  `util.CADEIA_INCOMPLETA`, que completa a cadeia pelo AIA sem desligar a verificação (Recife e Manaus, 11/2026).
 - Câmara: depois de ~6.000 pedidos em ~40 min, www.camara.leg.br e dadosabertos param de responder por um tempo (do Mac em
   07/10/2026 e do GitHub em 20/10/2026). Com o cache de downloads vazio, a coleta da Câmara chega a ~7.400 páginas; com o
   cache, ~3.500. Por isso o workflow recupera o cache logo depois do checkout (o GitHub apaga o que fica 7 dias sem uso) e

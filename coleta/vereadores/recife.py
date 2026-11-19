@@ -8,8 +8,8 @@ Fontes (dados abertos da Câmara, sem cadastro):
   Guardamos só o bruto de cada vereador e, dos gabinetes, o número de pessoas, o custo bruto e os cargos.
   O CPF vem mascarado e não é guardado; os descontos também não.
   O servidor desse endereço não manda o certificado intermediário (cadeia incompleta; visto em 18/11/2026, a coleta
-  falhava desde 27/10/2026 com "o robots.txt não abriu"): a sessão da folha completa a cadeia com
-  util.ca_com_intermediario, sem desligar a verificação.
+  falhava desde 27/10/2026 com "o robots.txt não abriu"): a sessão completa a cadeia (util.CADEIA_INCOMPLETA), sem
+  desligar a verificação.
 - Verba Indenizatória (a "CEAP" do Recife): por tipo de despesa e por mês, sem fornecedor:
   https://transparencia.recife.pe.leg.br/++api++/legislativo/verba-indenizatoria/<ano>/formdata?codVereador=
 - Nome completo e gênero: TSE (eleição de 2024).
@@ -23,7 +23,7 @@ import pandas as pd
 
 from .. import onde
 from ..config import CACHE, DADOS
-from ..util import SessaoEducada, TempoEsgotado, USER_AGENT, _sessao, ca_com_intermediario, cache_valido, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, cache_valido, gravar_csv, log, normalizar_nome, verificar_prazo
 from . import comum
 
 COD = 2611606
@@ -56,21 +56,6 @@ CFG = {
 }
 
 
-_s_folha = None
-
-
-def _sessao_de(url):
-    """A sessão do projeto; para o servidor da folha (cadeia incompleta), uma com o intermediário (ver o começo)."""
-    global _s_folha
-    if not url.startswith(FOLHA_HOST):
-        return _sessao()
-    if _s_folha is None:
-        _s_folha = SessaoEducada()
-        _s_folha.headers["User-Agent"] = USER_AGENT
-        _s_folha.verify = ca_com_intermediario(FOLHA_HOST.split("//")[1], "camara-recife")
-    return _s_folha
-
-
 def _pedir(url, arquivo=None, dias=None, params=None, texto=False):
     if arquivo is not None and cache_valido(arquivo, dias):
         t = arquivo.read_text(encoding="utf-8")
@@ -78,7 +63,7 @@ def _pedir(url, arquivo=None, dias=None, params=None, texto=False):
     verificar_prazo()
     for tentativa in range(6):
         try:
-            r = _sessao_de(url).get(url, params=params, timeout=120)
+            r = _sessao().get(url, params=params, timeout=120)
             if r.status_code >= 500 and tentativa >= 1:
                 r.raise_for_status()  # erro do próprio sistema da Câmara: não adianta insistir
             r.raise_for_status()
@@ -233,9 +218,45 @@ def verba():
     log(f"  Recife: verba indenizatória, {len(linhas)} linhas (tipo × mês)")
 
 
+def presenca(mand):
+    """A última reunião de cada vereador da legislatura na lista de presença do e-processo (campo "frequencia" de
+    @@vereadores/<id>): quem está em exercício aparece nas reuniões, quem está licenciado não. Só a data é guardada.
+    O campo "em_exercicio" do mesmo endereço não é usado: em 19/11/2026 marcava fora vereadores presentes em 17/11/2026
+    e dentro um titular sem reunião desde abril."""
+    linhas = []
+    for pid in sorted(set(mand.parlamentar.astype(int))):
+        verificar_prazo()
+        try:
+            d = _sessao().get(f"{EPROC}/@@vereadores/{pid}", timeout=90, headers={"Accept": "application/json"}).json()
+        except TempoEsgotado:
+            raise
+        except Exception as e:  # noqa: BLE001 — sem a lista de presença, a montagem segue pela folha
+            log(f"  Recife: presença de {pid} não lida ({e}); fica a gravada")
+            return
+        datas = [f.get("data_sessao") for f in (d.get("frequencia") or {}).get("items") or [] if f.get("data_sessao")]
+        linhas.append({"parlamentar": pid, "ultima_reuniao": max(datas) if datas else ""})
+        time.sleep(1.5)
+    gravar_csv(pd.DataFrame(linhas, columns=["parlamentar", "ultima_reuniao"]), PASTA / "presenca.csv")
+
+
+def _em_exercicio():
+    """Códigos de quem esteve na última reunião publicada (ou nas 2 semanas antes dela), ou None sem a lista."""
+    arq = PASTA / "presenca.csv"
+    if not arq.exists():
+        return None
+    df = pd.read_csv(arq).fillna("")
+    datas = [d for d in df.ultima_reuniao.astype(str) if d]
+    if not datas:
+        return None
+    from datetime import date, timedelta
+    corte = (date.fromisoformat(max(datas)) - timedelta(days=14)).isoformat()
+    return {int(r.parlamentar) for r in df.itertuples() if str(r.ultima_reuniao) and str(r.ultima_reuniao) >= corte}
+
+
 def coletar():
-    mandatos()
+    mand = mandatos()
     folha()
+    presenca(mand)
     # verba() NÃO é chamada: congelada por decisão do Jean-François em 27/10/2026 (onde.CONGELADAS["vereadores/recife"]). O servidor
     # da Câmara responde HTTP 500 à consulta da verba de ~14 vereadores em 2025 e ~22 em 2026 desde 20/10/2026, do GitHub e do Mac.
     # O site mostra a verba de 2025 (completa, lida antes); a montagem (abaixo) usa só até VERBA_ATE e ignora verba_erros.csv.
@@ -309,9 +330,18 @@ def montar(tipos):
         log(f"  Recife: na folha como vereador e fora da legislatura atual: {', '.join(fora)}")
     ganha = pd.DataFrame(ganha_l, columns=["ano", "mes", "codigo", "categoria", "valor"])
     # no cargo: os meses pagos como vereador
-    linhas_m = []
+    # hoje no cargo: só quem está nas reuniões da Câmara (presenca.csv). O titular licenciado continua na folha: o
+    # período segue aberto e ele não conta como no cargo (fora_hoje); o suplente fora das reuniões saiu no último mês pago
+    # (em out/2026, 41 no cargo para 39 cadeiras)
+    em_exercicio = _em_exercicio()
+    linhas_m, fora_hoje = [], []
     for r in ver.itertuples():
-        for de, fim in comum.periodos_de_meses(pagos.get(r.codigo, set()), ultimo_folha or ate):
+        fora = em_exercicio is not None and int(r.codigo) not in em_exercicio
+        suplente = r.eleito == "suplente"
+        periodos = comum.periodos_de_meses(pagos.get(r.codigo, set()), ultimo_folha or ate, aberto=not (fora and suplente))
+        if fora and not suplente and periodos and not periodos[-1][1]:
+            fora_hoje.append(int(r.codigo))
+        for de, fim in periodos:
             linhas_m.append({"codigo": r.codigo, "inicio": de, "fim": fim})
     mandatos_df = pd.DataFrame(linhas_m, columns=["codigo", "inicio", "fim"])
 
@@ -362,5 +392,5 @@ def montar(tipos):
         notas.append(f"A consulta da verba indenizatória no servidor da Câmara do Recife retorna erro desde 20/10/2026 e a coleta da verba "
                      f"está parada. A verba mostrada vai até {VERBA_ATE % 100:02d}/{VERBA_ATE // 100}; a de {', '.join(verba_fora)} não é "
                      "mostrada, para não comparar vereadores com e sem a verba.")
-    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, notas=notas, verba_fora=verba_fora)
+    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, notas=notas, verba_fora=verba_fora, fora_hoje=fora_hoje)
     return comum.montar(cfg, tipos, ver.drop(columns=["civil_tse"]), mandatos_df, ganha=ganha, despesas=despesas, equipe=equipe, cargos=cargos)

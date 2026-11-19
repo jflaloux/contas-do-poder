@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-11-18T18:44:33-03:00",
+ "gerado_em": "2026-11-19T16:10:41-03:00",
  "semana": "2026-11-17",
  "anterior": "2026-11-10",
  "lugares": [
@@ -27,13 +27,6 @@
    "desde": "2026-11-03T19:23:19",
    "ultimo_mes": 202609,
    "erro": "HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores"
-  },
-  {
-   "fonte": "vereadores/manaus",
-   "situacao": "falhando",
-   "desde": "2026-11-17T13:15:11",
-   "ultimo_mes": 202609,
-   "erro": "ConnectionError: o robots.txt de sapl.cmm.am.gov.br não abriu (site fora do ar ou bloqueado)"
   }
  ],
  "voltou": [
@@ -45,13 +38,14 @@
  ],
  "continua": [],
  "quebrou_e_voltou": [
+  "vereadores/manaus",
   "vereadores/recife"
  ],
  "totais": {
-  "falhando": 4,
+  "falhando": 3,
   "atrasada (fonte)": 4,
   "congelada": 4,
-  "ok": 96
+  "ok": 97
  },
  "historico": [
   {
@@ -174,7 +168,7 @@
   },
   {
    "semana": "2026-11-17",
-   "atualizado_em": "2026-11-18T18:44:33-03:00",
+   "atualizado_em": "2026-11-19T16:10:41-03:00",
    "lugares": [
     "brasil",
     "exterior"
@@ -183,8 +177,7 @@
    "problemas": {
     "assembleias/am": "falhando",
     "assembleias/pr": "falhando",
-    "folhas/SC": "falhando",
-    "vereadores/manaus": "falhando"
+    "folhas/SC": "falhando"
    },
    "teve_problema": [
     "assembleias/am",

@@ -2,6 +2,24 @@
   "intro": "Quando um número do site está errado por falha nossa (uma conta errada, uma leitura errada da fonte, um valor desatualizado), corrigimos e registramos aqui o que estava errado, o que mudou e quais páginas foram afetadas. A lista começa no lançamento do site, em 29 de setembro de 2026.",
   "c": [
     {
+      "data": "2026-11-19",
+      "titulo": "Vereadores de Fortaleza, do Recife e de São Luís: suplentes e licenciados apareciam no cargo",
+      "texto": [
+        "Até 19 de novembro de 2026, as páginas das Câmaras de Fortaleza, do Recife e de São Luís mostravam mais vereadores no cargo do que cadeiras: 47 para 43 em Fortaleza, 41 para 39 no Recife e 36 para 31 em São Luís. O site contava como no cargo quem recebeu como vereador no último mês da folha (outubro de 2026), e nesse mês a folha também paga suplentes que saíram quando o titular voltou e titulares licenciados. Em São Luís, três suplentes exonerados em setembro de 2026 ainda tinham folha mensal em outubro. O erro foi nosso.",
+        "Agora, quem está no cargo hoje segue o que a própria Câmara publica: em Fortaleza, quem o sistema legislativo da Câmara marca em exercício; no Recife, quem aparece nas reuniões da Câmara (a lista de presença); em São Luís, a lista de vereadores do site da Câmara e a data de saída da folha. Fortaleza passa a 40 no cargo (três titulares marcados em exercício ainda não estão na folha de outubro), o Recife a 37 e São Luís a 31. Saem do cargo hoje, em Fortaleza, Adriana Pedrosa, Ailton Lopes, Claudio Lima, Danilo Lopes, Popó da Torcida, Raimundo Filho e René Pessoa; no Recife, Douglas Brito Ativista, Ronaldo Lopes, Flávia de Nadegi e Marco Aurélio Filho (os dois últimos licenciados, que continuam na folha); em São Luís, Anderson Martins, Joabson Júnior, Matheus do Beiju, Melk e Pintinho Itamaraty. Quando a fonte não traz o dia da saída, a página mostra o período até o fim do último mês pago. Os valores pagos não mudaram."
+      ],
+      "paginas": ["cidade/2304400", "cidade/2611606", "cidade/2111300", "ver-2304400-292", "ver-2304400-295", "ver-2304400-287", "ver-2304400-233", "ver-2304400-297", "ver-2304400-203", "ver-2304400-283", "ver-2611606-437", "ver-2611606-422", "ver-2611606-430", "ver-2611606-408", "ver-2111300-100001968838", "ver-2111300-100001939260", "ver-2111300-100001923420", "ver-2111300-100001923218", "ver-2111300-100001968825"]
+    },
+    {
+      "data": "2026-11-19",
+      "titulo": "Vereadores de Aracaju: outubro de 2026 com R$ 30 em vez do valor da folha",
+      "texto": [
+        "Na atualização de 11 de novembro de 2026, as páginas dos vereadores de Aracaju mostravam R$ 30 como o valor recebido em outubro de 2026. A planilha da folha de outubro ganhou uma coluna nova, e o site leu as horas semanais (30) no lugar do valor bruto. O erro foi nosso.",
+        "Agora, a planilha é lida pelos nomes das colunas. Outubro de 2026 passa a mostrar o valor bruto da folha (R$ 22.865,16 para a maioria; menos para quem esteve só parte do mês), e os totais de 2026 e do mandato mudam junto."
+      ],
+      "paginas": ["cidade/2800308", "ver-2800308-85262", "ver-2800308-80394", "ver-2800308-86155", "ver-2800308-83808", "ver-2800308-83806", "ver-2800308-84802", "ver-2800308-84758", "ver-2800308-85265", "ver-2800308-85282", "ver-2800308-82189", "ver-2800308-83811", "ver-2800308-85294", "ver-2800308-85292", "ver-2800308-85284", "ver-2800308-85266", "ver-2800308-85285", "ver-2800308-85356", "ver-2800308-83812", "ver-2800308-84493", "ver-2800308-83809", "ver-2800308-85293", "ver-2800308-83801", "ver-2800308-85264", "ver-2800308-85295", "ver-2800308-82141", "ver-2800308-85283", "ver-2800308-80404"]
+    },
+    {
       "data": "2026-11-18",
       "titulo": "Vereadores de Cuiabá: um suplente que já tinha saído aparecia no cargo",
       "texto": [

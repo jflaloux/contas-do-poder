@@ -98,7 +98,8 @@ def executar():
     from . import onde, situacao
     from .vereadores import recife
     caso("Recife: congelamento só da verba não pula a fonte", onde.CONGELADAS["vereadores/recife"].get("so_a_verba") and not onde.congelada("vereadores/recife"))
-    with mock.patch.object(recife, "mandatos"), mock.patch.object(recife, "folha"), mock.patch.object(recife, "verba") as v:
+    with mock.patch.object(recife, "mandatos"), mock.patch.object(recife, "folha"), mock.patch.object(recife, "presenca"), \
+            mock.patch.object(recife, "verba") as v:
         recife.coletar()
     caso("Recife: coletar() não chama a verba", not v.called)
     caso("Recife: a verba mostrada vai até o mês congelado (dez/2025)", recife.VERBA_ATE == 202512)

@@ -321,14 +321,19 @@ def montar(tipos):
         log(f"  São Luís: na folha como vereador e sem correspondência no TSE: {', '.join(sem)}")
     fv = fv.assign(codigo=fv.nome.map(cod_folha))
 
-    # no cargo: os meses em que recebeu como vereador (a rescisão só conta no mês da saída)
+    # no cargo: os meses em que recebeu como vereador (a rescisão só conta no mês da saída). A folha mensal de um mês
+    # depois da saída não conta (em out/2026, suplentes exonerados em set/2026 ainda tinham folha mensal em outubro)
     def no_cargo(r):
         if r.valor <= 0 or r.mes > 12:
             return False
+        saida = re.match(r"\d{2}/(\d{2})/(\d{4})", str(r.exoneracao or ""))
+        am_saida = int(saida.group(2)) * 100 + int(saida.group(1)) if saida else None
+        entrada = re.match(r"\d{2}/(\d{2})/(\d{4})", str(r.admissao or ""))
+        if am_saida and entrada and int(entrada.group(2)) * 100 + int(entrada.group(1)) > am_saida:
+            am_saida = None  # saiu e voltou: vale a admissão nova
         if "MENSAL" in normalizar_nome(r.folha):
-            return True
-        saida = re.match(r"\d{2}/(\d{2})/(\d{4})", r.exoneracao or "")
-        return bool(saida) and int(saida.group(2)) * 100 + int(saida.group(1)) == int(r.ano) * 100 + int(r.mes)
+            return am_saida is None or am_saida >= int(r.ano) * 100 + int(r.mes)
+        return am_saida == int(r.ano) * 100 + int(r.mes)
     no_mes = {}
     for r in fv.itertuples():
         if no_cargo(r):
@@ -344,17 +349,26 @@ def montar(tipos):
         if d:
             iso = f"{d.group(3)}-{d.group(2)}-{d.group(1)}"
             saidas[int(c)] = max(saidas.get(int(c), ""), iso)
-    linhas_m = []
+    # hoje no cargo: só quem está na lista do site da Câmara (a composição atual). Quem a folha deixaria no cargo e não
+    # está nela saiu no último mês pago (em out/2026, suplentes que saíram quando os titulares voltaram)
+    na_lista = _na_lista(pessoas)
+    linhas_m, sairam = [], []
     for c, ms in no_mes.items():
-        periodos = comum.periodos_de_meses({am for am in ms if am <= ultimo}, ultimo)
+        fora = na_lista is not None and int(c) not in na_lista
+        periodos = comum.periodos_de_meses({am for am in ms if am <= ultimo}, ultimo, aberto=not fora)
         if not periodos:
             continue
+        if fora and max(ms) >= ultimo:
+            sairam.append(c)
         de, fim = periodos[-1]
         s = saidas.get(c, "")
-        if not fim and s and int(s[:4]) * 100 + int(s[5:7]) == max(ms):
+        if s and int(s[:4]) * 100 + int(s[5:7]) == max(ms):
             periodos[-1] = (de, s)
         linhas_m += [{"codigo": c, "inicio": de, "fim": fim} for de, fim in periodos]
     mandatos = pd.DataFrame(linhas_m, columns=["codigo", "inicio", "fim"])
+    if sairam:
+        log(f"  São Luís: na folha do último mês e fora da lista do site da Câmara (saíram): "
+            f"{', '.join(pessoas[c]['civil'] for c in sairam)}")
 
     linhas_v = []
     for c, p in pessoas.items():
@@ -390,6 +404,16 @@ def montar(tipos):
                       "de empenho do ano, sem o valor de cada mês por vereador.",
                       "Quem estava no cargo em cada mês vem da folha de pagamento: os vereadores pagos naquele mês (titulares e suplentes que assumiram)."])
     return comum.montar(cfg, tipos, ver, mandatos, ganha=ganha, equipe=equipe, cargos=cargos)
+
+
+def _na_lista(pessoas):
+    """Códigos de quem está na lista do site da Câmara (a composição atual), ou None sem a lista."""
+    arq = PASTA / "site_vereadores.csv"
+    if not arq.exists():
+        return None
+    site = pd.read_csv(arq).fillna("")
+    cods = {c for r in site.itertuples() if (c := _achar(r.nome_civil, pessoas) or _achar(r.nome, pessoas)) is not None}
+    return {int(c) for c in cods} if 25 <= len(cods) <= 45 else None
 
 
 def _do_site(ver, pessoas):

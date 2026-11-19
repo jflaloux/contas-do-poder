@@ -109,6 +109,27 @@ def _folha_pdf(b):
     return saida
 
 
+def _planilha(arq):
+    """A planilha da folha com as colunas pelo nome do cabeçalho. Em out/2026 entrou a coluna "Folha" no meio, e a
+    leitura pela posição tomou as horas semanais (30) pelo valor bruto."""
+    bruta = pd.read_excel(arq, sheet_name=0, header=None)
+    linha = next((i for i, r in bruta.iterrows() if normalizar_nome(str(r.iloc[0])).startswith("MAT")), None)  # "Mat." ou "Matrícula"
+    if linha is None:
+        raise KeyError("sem a linha do cabeçalho")
+    cab = [normalizar_nome(str(c)).strip(" .") for c in bruta.iloc[linha]]
+    nomes = {}
+    for i, c in enumerate(cab):
+        chave = ("mat" if c.startswith("MAT") else "nome" if c == "NOME" else "admissao" if c.startswith("ADMISS")
+                 else "cargo" if c == "CARGO" else "bruto" if c == "VALOR BRUTO" else None)
+        if chave and chave not in nomes.values():
+            nomes[i] = chave
+    if sorted(nomes.values()) != ["admissao", "bruto", "cargo", "mat", "nome"]:
+        raise KeyError(f"colunas da planilha: {cab}")
+    d = bruta.iloc[linha + 1:, list(nomes)].copy()
+    d.columns = list(nomes.values())
+    return d.dropna(subset=["mat"])
+
+
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
     try:  # se o portal não responder (de fora do Brasil, por exemplo), desiste logo: o site usa o que já está gravado
@@ -132,8 +153,7 @@ def coletar():
                 arq.parent.mkdir(parents=True, exist_ok=True)
                 arq.write_bytes(_get(link, binario=True))
                 try:
-                    d = pd.read_excel(arq, sheet_name=0, header=None, skiprows=6).iloc[:, :9]
-                    d.columns = ["mat", "nome", "admissao", "cargo", "lotacao", "nivel", "nivel_reduzido", "horas", "bruto"]
+                    d = _planilha(arq)
                     v = d[d.cargo.astype(str).str.strip().str.upper().isin(["VEREADOR", "VEREADORA"])]
                     linhas = [(int(r.mat), str(r.nome), str(r.admissao)[:10], float(r.bruto)) for r in v.itertuples()]
                 except (ValueError, KeyError, OSError):

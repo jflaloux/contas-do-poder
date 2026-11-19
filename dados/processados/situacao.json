@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-11-18T18:44:33",
+ "gerado_em": "2026-11-19T16:10:41",
  "ultimo_mes_fechado": 202610,
  "fontes": [
   {
@@ -34,17 +34,6 @@
    "so_brasil": false,
    "falha_desde": "2026-11-03T19:23:19",
    "erro": "HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores"
-  },
-  {
-   "fonte": "vereadores/manaus",
-   "situacao": "falhando",
-   "ultimo_mes": 202609,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-10-02T15:10:13",
-   "onde": "brasil",
-   "so_brasil": true,
-   "falha_desde": "2026-11-17T13:15:11",
-   "erro": "ConnectionError: o robots.txt de sapl.cmm.am.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "assembleias/ma",
@@ -126,8 +115,8 @@
   {
    "fonte": "vereadores/recife",
    "situacao": "congelada",
-   "ultimo_mes": 202609,
-   "meses_atras": 1,
+   "ultimo_mes": 202610,
+   "meses_atras": 0,
    "ultimo_sucesso": "2026-11-18T18:43:41",
    "onde": "brasil",
    "so_brasil": false,
@@ -987,6 +976,17 @@
    "ultimo_mes": 202609,
    "meses_atras": 1,
    "ultimo_sucesso": "2026-11-17T13:13:58",
+   "onde": "brasil",
+   "so_brasil": true,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
+   "fonte": "vereadores/manaus",
+   "situacao": "ok",
+   "ultimo_mes": 202610,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-11-19T16:04:52",
    "onde": "brasil",
    "so_brasil": true,
    "falha_desde": null,
