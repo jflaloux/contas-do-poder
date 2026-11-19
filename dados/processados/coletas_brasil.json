@@ -399,10 +399,9 @@
   "ultimo_sucesso": "2026-11-17T13:13:58"
  },
  "vereadores/manaus": {
-  "ultima_tentativa": "2026-11-17T13:15:11",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-10-02T15:10:13",
-  "primeira_falha": "2026-11-17T13:15:11",
+  "ultima_tentativa": "2026-11-19T16:04:52",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-11-19T16:04:52",
   "ultimo_erro": "ConnectionError: o robots.txt de sapl.cmm.am.gov.br não abriu (site fora do ar ou bloqueado)",
   "ultima_falha": "2026-11-17T13:15:11"
  },

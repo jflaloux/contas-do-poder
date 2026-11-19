@@ -246,6 +246,7 @@ _robots_falhou = {}
 
 
 def _robots_de(origem, sessao):
+    from urllib.parse import urlsplit
     with _robots_trava:
         if origem in _robots:
             return _robots[origem]
@@ -253,7 +254,8 @@ def _robots_de(origem, sessao):
         if falhou and time.time() - falhou["quando"] < ROBOTS_INACESSIVEL_SEGUNDOS:
             return falhou["regras"]
     try:
-        r = _pedir(origem, requests.Session.request, sessao, "GET", f"{origem}/robots.txt", timeout=30, allow_redirects=True)
+        extra = {"verify": _verify_de(urlsplit(origem).netloc)} if urlsplit(origem).netloc in CADEIA_INCOMPLETA else {}
+        r = _pedir(origem, requests.Session.request, sessao, "GET", f"{origem}/robots.txt", timeout=30, allow_redirects=True, **extra)
         if r.status_code >= 500:
             # servidor com erro: vale como se o site pedisse que robôs não entrem (RFC 9309), ou seja, com pausa
             regras = {"regras": [(False, "/")], "atraso": None}
@@ -276,6 +278,19 @@ def _robots_de(origem, sessao):
     return regras
 
 
+# servidores que não mandam o certificado intermediário (cadeia incompleta): a sessão completa a cadeia com
+# ca_com_intermediario (sem desligar a verificação) em todo pedido a eles, inclusive o do robots.txt
+CADEIA_INCOMPLETA = {
+    "transparenciacamara.recife.pe.gov.br": "camara-recife",  # folha da Câmara do Recife (visto em 18/11/2026)
+    "sapl.cmm.am.gov.br": "cmm-sapl",  # SAPL da Câmara de Manaus (visto em 19/11/2026)
+}
+
+
+def _verify_de(netloc):
+    nome = CADEIA_INCOMPLETA.get(netloc)
+    return ca_com_intermediario(netloc, nome) if nome else None
+
+
 class SessaoEducada(requests.Session):
     """requests.Session que lê o robots.txt de cada site antes do primeiro pedido, só para as pausas: o Crawl-delay (um
     pedido por vez naquele site, com a pausa pedida), a pausa própria do endereço (PAUSAS) ou, onde o robots.txt pede
@@ -289,6 +304,8 @@ class SessaoEducada(requests.Session):
         parado = site_parado(url)
         if parado:
             raise SiteParado(f"{u.netloc}: o robô não abre este site ({parado[1]})")
+        if u.netloc in CADEIA_INCOMPLETA and kwargs.get("verify") is None:
+            kwargs["verify"] = _verify_de(u.netloc)
         if str(url).startswith(APIS_LIBERADAS):
             return _pedir(origem, super().request, method, url, *args, **kwargs)
         regras = _robots_de(origem, self)
