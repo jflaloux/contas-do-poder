@@ -55,7 +55,10 @@ def _pessoas(url):
     """(salários mínimos, peso) de cada pessoa ocupada com renda do trabalho no trimestre."""
     saida = []
     with tempfile.TemporaryFile() as tmp:
-        with _sessao().get(url, stream=True, timeout=900) as r:
+        # conexão própria para cada arquivo: o servidor do IBGE fecha a conexão parada depois de 5 s (Keep-Alive
+        # timeout=5), e a leitura do zip anterior leva mais que isso; em 24/11/2026, o pedido do 3º arquivo reaproveitou a
+        # conexão já fechada e a etapa caiu com "Remote end closed connection without response"
+        with _sessao().get(url, stream=True, timeout=900, headers={"Connection": "close"}) as r:
             r.raise_for_status()
             for bloco in r.iter_content(1 << 22):
                 tmp.write(bloco)

@@ -1,20 +1,12 @@
 {
- "gerado_em": "2026-11-25T17:57:04-03:00",
+ "gerado_em": "2026-11-25T18:03:14-03:00",
  "semana": "2026-11-24",
  "anterior": "2026-11-17",
  "lugares": [
   "brasil",
   "exterior"
  ],
- "quebrou": [
-  {
-   "fonte": "federal/renda",
-   "situacao": "falhando",
-   "desde": "2026-11-24T21:35:54",
-   "ultimo_mes": null,
-   "erro": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
-  }
- ],
+ "quebrou": [],
  "voltou": [
   {
    "fonte": "vereadores/manaus",
@@ -45,12 +37,14 @@
    "erro": "HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores"
   }
  ],
- "quebrou_e_voltou": [],
+ "quebrou_e_voltou": [
+  "federal/renda"
+ ],
  "totais": {
-  "falhando": 4,
+  "falhando": 3,
   "atrasada (fonte)": 4,
   "congelada": 4,
-  "ok": 96
+  "ok": 97
  },
  "historico": [
   {
@@ -195,7 +189,7 @@
   },
   {
    "semana": "2026-11-24",
-   "atualizado_em": "2026-11-25T17:57:04-03:00",
+   "atualizado_em": "2026-11-25T18:03:14-03:00",
    "lugares": [
     "brasil",
     "exterior"
@@ -204,7 +198,6 @@
    "problemas": {
     "assembleias/am": "falhando",
     "assembleias/pr": "falhando",
-    "federal/renda": "falhando",
     "folhas/SC": "falhando"
    },
    "teve_problema": [

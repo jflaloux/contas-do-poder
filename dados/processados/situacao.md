@@ -1,18 +1,18 @@
-# Situação das fontes (25/11/2026 17:57, rodada: brasil)
+# Situação das fontes (25/11/2026 18:03, rodada: brasil)
 
-Último mês fechado: 10/2026. 108 fontes: 96 ok, 4 com o atraso da própria fonte, 0 atrasadas, 4 falhando, 4 congeladas.
+Último mês fechado: 10/2026. 108 fontes: 97 ok, 4 com o atraso da própria fonte, 0 atrasadas, 3 falhando, 4 congeladas.
 
 Desde a rodada anterior (semana de 17/11/2026):
 
-- Quebrou: federal/renda (falhando desde 24/11/2026).
+- Quebrou: nada.
 - Voltou: vereadores/manaus (agora: ok).
 - Continua com problema: assembleias/am (falhando desde 17/11/2026), assembleias/pr (falhando desde 03/11/2026), folhas/SC (falhando desde 03/11/2026).
+- Quebrou e voltou nesta semana: federal/renda.
 
 | Fonte | Situação | Último mês no site | Última coleta certa | Onde | Último erro ou motivo |
 |---|---|---|---|---|---|
 | assembleias/am (só do Brasil) | falhando | 08/2026 | 2026-10-22 | brasil | HTTPError: 400 Client Error: Bad Request for url: https://www.aleam.gov.br/transparencia/wp-content/themes/transparencia |
 | assembleias/pr | falhando | 09/2026 | 2026-10-27 | exterior | HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+es |
-| federal/renda | falhando | — | 2026-11-17 | exterior | ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
 | folhas/SC | falhando | 09/2026 | 2026-10-27 | exterior | HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores |
 | assembleias/ma (só do Brasil) | atrasada (fonte) | 05/2026 | 2026-11-17 | brasil | a Alema publica a prestação de contas de cada deputado com meses de atraso; o site vai até o último mês com 80% dos depu |
 | assembleias/rj | atrasada (fonte) | 07/2026 | 2026-11-24 | exterior | a Alerj publica o mês de cada gabinete depois de analisar a prestação de contas |
@@ -49,6 +49,7 @@ Desde a rodada anterior (semana de 17/11/2026):
 | federal/camara | ok | 11/2026 | 2026-11-24 | exterior |  |
 | federal/executivo | ok | 09/2026 | 2026-11-24 | exterior |  |
 | federal/municipios | ok | — | 2026-11-24 | exterior |  |
+| federal/renda | ok | — | 2026-11-25 | brasil | ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')) |
 | federal/senado | ok | 11/2026 | 2026-11-24 | exterior |  |
 | folhas/AL (só do Brasil) | ok | 08/2026 | 2026-11-17 | brasil |  |
 | folhas/AM (só do Brasil) | ok | 10/2026 | 2026-11-17 | brasil |  |

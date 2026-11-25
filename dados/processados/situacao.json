@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-11-25T17:57:04",
+ "gerado_em": "2026-11-25T18:03:14",
  "ultimo_mes_fechado": 202610,
  "fontes": [
   {
@@ -23,17 +23,6 @@
    "so_brasil": false,
    "falha_desde": "2026-11-03T19:31:32",
    "erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=10&ano=2026&page=1&search=&searchType=nome"
-  },
-  {
-   "fonte": "federal/renda",
-   "situacao": "falhando",
-   "ultimo_mes": null,
-   "meses_atras": null,
-   "ultimo_sucesso": "2026-11-17T20:10:48",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-11-24T21:35:54",
-   "erro": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
   },
   {
    "fonte": "folhas/SC",
@@ -430,6 +419,17 @@
    "so_brasil": false,
    "falha_desde": null,
    "erro": null
+  },
+  {
+   "fonte": "federal/renda",
+   "situacao": "ok",
+   "ultimo_mes": null,
+   "meses_atras": null,
+   "ultimo_sucesso": "2026-11-25T18:01:18",
+   "onde": "brasil",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
   },
   {
    "fonte": "federal/senado",

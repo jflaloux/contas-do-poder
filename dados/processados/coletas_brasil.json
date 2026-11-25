@@ -146,6 +146,11 @@
   "falhas": 0,
   "ultimo_sucesso": "2026-10-02T15:31:41"
  },
+ "federal/renda": {
+  "ultima_tentativa": "2026-11-25T18:01:18",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-11-25T18:01:18"
+ },
  "folhas/AC": {
   "ultima_tentativa": "2026-10-02T15:42:03",
   "falhas": 0,
