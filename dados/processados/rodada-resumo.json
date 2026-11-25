@@ -1,12 +1,28 @@
 {
- "gerado_em": "2026-11-19T16:10:41-03:00",
- "semana": "2026-11-17",
- "anterior": "2026-11-10",
+ "gerado_em": "2026-11-25T17:57:04-03:00",
+ "semana": "2026-11-24",
+ "anterior": "2026-11-17",
  "lugares": [
   "brasil",
   "exterior"
  ],
  "quebrou": [
+  {
+   "fonte": "federal/renda",
+   "situacao": "falhando",
+   "desde": "2026-11-24T21:35:54",
+   "ultimo_mes": null,
+   "erro": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))"
+  }
+ ],
+ "voltou": [
+  {
+   "fonte": "vereadores/manaus",
+   "antes": "falhando",
+   "situacao": "ok"
+  }
+ ],
+ "continua": [
   {
    "fonte": "assembleias/am",
    "situacao": "falhando",
@@ -29,23 +45,12 @@
    "erro": "HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores"
   }
  ],
- "voltou": [
-  {
-   "fonte": "judiciario/tst",
-   "antes": "falhando",
-   "situacao": "ok"
-  }
- ],
- "continua": [],
- "quebrou_e_voltou": [
-  "vereadores/manaus",
-  "vereadores/recife"
- ],
+ "quebrou_e_voltou": [],
  "totais": {
-  "falhando": 3,
+  "falhando": 4,
   "atrasada (fonte)": 4,
   "congelada": 4,
-  "ok": 97
+  "ok": 96
  },
  "historico": [
   {
@@ -168,7 +173,7 @@
   },
   {
    "semana": "2026-11-17",
-   "atualizado_em": "2026-11-19T16:10:41-03:00",
+   "atualizado_em": "2026-11-18T18:44:33-03:00",
    "lugares": [
     "brasil",
     "exterior"
@@ -177,7 +182,8 @@
    "problemas": {
     "assembleias/am": "falhando",
     "assembleias/pr": "falhando",
-    "folhas/SC": "falhando"
+    "folhas/SC": "falhando",
+    "vereadores/manaus": "falhando"
    },
    "teve_problema": [
     "assembleias/am",
@@ -185,6 +191,28 @@
     "folhas/SC",
     "vereadores/manaus",
     "vereadores/recife"
+   ]
+  },
+  {
+   "semana": "2026-11-24",
+   "atualizado_em": "2026-11-25T17:57:04-03:00",
+   "lugares": [
+    "brasil",
+    "exterior"
+   ],
+   "fontes": 108,
+   "problemas": {
+    "assembleias/am": "falhando",
+    "assembleias/pr": "falhando",
+    "federal/renda": "falhando",
+    "folhas/SC": "falhando"
+   },
+   "teve_problema": [
+    "assembleias/am",
+    "assembleias/pr",
+    "federal/renda",
+    "folhas/SC",
+    "vereadores/manaus"
    ]
   }
  ]
