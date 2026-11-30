@@ -541,13 +541,14 @@
   // trackpad ou pelo conteúdo que ainda carregava, e a pessoa ficava no pé da página nova
   // Bloco longo recolhido no celular (aberto no computador): o título e o rótulo ficam à vista, o resto vai para um <details>.
   // A escolha da pessoa vale enquanto ela fica no site (S.recolhido). Os gráficos se redesenham sozinhos quando a caixa ganha largura.
-  function recolherNoCelular(sec, id, texto) {
+  // sempre: o botão também aparece no computador e o bloco começa fechado nos dois (páginas de estado, cidade e pessoa)
+  function recolherNoCelular(sec, id, texto, sempre) {
     const cabecas = [...sec.children].filter((n) => n.matches && n.matches("p.rotulo, h2")).slice(0, 2);
     const resto = [...sec.children].filter((n) => !cabecas.includes(n));
     if (!resto.length) return sec;
-    const aberto = id in S.recolhido ? S.recolhido[id] : !!(window.matchMedia && matchMedia("(min-width: 761px)").matches);
+    const aberto = id in S.recolhido ? S.recolhido[id] : !sempre && !!(window.matchMedia && matchMedia("(min-width: 761px)").matches);
     const resumo = h("summary", null, aberto ? "Recolher" : texto);
-    const d = h("details", { class: "recolher", open: aberto }, resumo, resto);
+    const d = h("details", { class: sempre ? "recolher recolher--sempre" : "recolher", open: aberto }, resumo, resto);
     d.addEventListener("toggle", () => { S.recolhido[id] = d.open; resumo.textContent = d.open ? "Recolher" : texto; });
     sec.append(d);
     return sec;
@@ -1500,6 +1501,28 @@
       temImg ? h("button", { type: "button", class: "botao", onclick: abrir }, "Compartilhar imagem") : null,
       texto);
   }
+  // O botão "Compartilhar" do alto da página (dentro do cartão do número): no celular abre o menu do aparelho com o mesmo texto de
+  // "Copiar texto"; no computador copia o link. A imagem (janela com enviar, copiar e baixar) fica a um toque, pelo "Enviar a imagem".
+  function botaoCompartilhar(spec, onde) {
+    if (!spec) return null;
+    const retorno = h("span", { class: "compartilhar-rapido__retorno", role: "status" });
+    const copiarLink = () => {
+      medirComp(spec, spec.link ? "copiar_link" : "copiar_texto", onde);
+      copiarTexto(spec.link || spec.textoZap, retorno, spec.link ? "Link copiado." : "Texto copiado. É só colar.");
+    };
+    const aoClicar = () => {
+      evento("abrir_compartilhar", { onde, ...spec.medir });
+      if (noCelular() && navigator.share && spec.textoZap) {
+        navigator.share({ text: spec.textoZap }).then(() => medirComp(spec, "enviar_texto", onde), (e) => { if (e.name !== "AbortError") copiarLink(); });
+        return;
+      }
+      copiarLink();
+    };
+    return h("div", { class: "compartilhar-rapido" },
+      h("button", { type: "button", class: "botao botao--leve compartilhar-rapido__botao", onclick: aoClicar }, "Compartilhar"),
+      spec.gerar ? h("button", { type: "button", class: "link-botao pequeno", onclick: () => compartilharImagem(spec, onde + "_imagem") }, "Enviar a imagem") : null,
+      retorno);
+  }
   // Cidade sem o gasto informado (sem imagem): o texto para compartilhar, no fim do cartão. As outras cidades e os
   // governadores têm a seção "Mande a imagem para quem você quiser" depois do cartão (secCompartilhar)
   const fimCompartilhar = (spec) => (spec && !spec.gerar ? blocoCompartilhar(spec, "fim", "Compartilhe estes números", true) : null);
@@ -1781,7 +1804,8 @@
         frase ? h("p", { class: "resumo-frase" }, frase) : null,
         h("p", { class: "rotulo" }, `${recebe ? rotuloValor(p) : "Custo total por mês"} ${nomePeriodo(k, false)}${comoG(p, k)}`),
         h("p", { class: "resumo-valor" }, reais(r.tm), sinal),
-        origem),
+        origem,
+        botaoCompartilhar(specPessoa(p, k), "cartao")),
       h("div", { class: "conta__resumo-contexto" },
         // com a posição, o grupo já está na frase dela ("... dos integrantes da Prefeitura de Fortaleza"): o rótulo e o selo ficam curtos
         pos ? h("p", { class: "rotulo conta__resumo-rotulo" }, "Comparado com os colegas") : null,
@@ -2333,9 +2357,14 @@
       h("h2", { id: "t-bens" }, "Bens declarados à Justiça Eleitoral"),
       h("article", { class: "cartao bens" },
         h("p", { class: "nota", style: "margin:0" }, `${AVISO_BENS} São ${linhas.length} ${linhas.length === 1 ? "pessoa" : "pessoas"} no cargo ${deCidade(c)}, em ordem alfabética dentro de cada cargo.`),
-        h("ul", { class: "bens-lista" }, linhas.map(([q, cargo, reg]) => h("li", null,
-          h("p", { class: "bens__nome" }, h("strong", null, q.n), h("small", null, [cargo, q.pt].filter(Boolean).join(" · "))),
-          h("p", { class: "bens__valor" }, fraseBens(leituraBens(B.meta, reg)), " ", linkTSE(linkBens(B.meta, reg, c.uf)))))),
+        // uma linha por pessoa (nome, total declarado e ano); os bens abrem ao toque. O aviso de autodeclarado fica acima, à vista.
+        h("ul", { class: "bens-lista" }, linhas.map(([q, cargo, reg]) => {
+          const r = leituraBens(B.meta, reg);
+          return h("li", null, h("details", { class: "bens-pessoa" },
+            h("summary", null, h("strong", null, q.n), h("span", { class: "bens-pessoa__total" }, r.sem ? "não declarou bens" : reaisC(r.total), h("small", null, ` · ${r.ano}`))),
+            h("p", { class: "bens__nome" }, h("small", null, [cargo, q.pt].filter(Boolean).join(" · "))),
+            h("p", { class: "bens__valor" }, fraseBens(r), " ", linkTSE(linkBens(B.meta, reg, c.uf)))));
+        })),
         B.meta.credito ? h("p", { class: "pequeno discreto" }, B.meta.credito) : null));
   }
   function secCota(p, k) {
@@ -2451,7 +2480,7 @@
       pronta(a);
       add(botoes, acoesImagem(spec, a, retorno, onde));
     }, () => { botoes.textContent = ""; retorno.textContent = "Não deu para gerar a imagem neste navegador."; });
-    return h("section", { class: "bloco", id: "resumo" },
+    return recolherNoCelular(h("section", { class: "bloco", id: "resumo" },
       h("p", { class: "rotulo" }, "Resumo para compartilhar"),
       h("h2", null, "Mande a imagem para quem você quiser"),
       h("div", { class: "compartilhar-img" },
@@ -2462,7 +2491,7 @@
             h("p", { class: "pequeno discreto" }, dicaImagem()),
             botoes, retorno),
           spec.textoZap ? h("div", { class: "cartao compartilhar-img__opcao" }, opcoesTexto(spec, onde, spec.link, true)) : null,
-          nota ? h("p", { class: "nota" }, nota) : null)));
+          nota ? h("p", { class: "nota" }, nota) : null))), "resumo-aqui", "Ver a imagem para compartilhar", true);
   }
   function secResumo(p, k) {
     return secCompartilhar(specPessoa(p, k), `A imagem e o texto mostram o período escolhido no contracheque (${nomePeriodo(k, true)}). Dados abertos oficiais ${fonteDados(p)}.`);
@@ -3010,6 +3039,7 @@
           estatistica("Por habitante", reaisC(porHabMes(c)), `por mês (${reais(c.custo / c.pop)} por ano)`),
           estatistica("Custo da Câmara por vereador", compacto(c.custo / 12 / Math.max(1, c.nv)), `por mês: todo o gasto da Câmara dividido pelos ${c.nv} vereadores (não é o salário)`)) :
           h("p", { class: "aviso aviso--forte" }, h("strong", null, "A Prefeitura não informou corretamente o gasto da Câmara. "), `Nas contas que ${c.n} enviou ao Tesouro Nacional, o gasto da Câmara Municipal não aparece (está vazio ou zerado, ou a declaração não foi entregue). Por isso não dá para mostrar quanto a Câmara custa.`),
+        tem ? botaoCompartilhar(spec, "cartao") : null,
         c.suspeito ? h("p", { class: "aviso aviso--forte" }, h("strong", null, "Este valor parece errado. "), `É muito menor que o das cidades do mesmo tamanho (mediana de ${reaisC(med)} por habitante, por mês). Provavelmente a Prefeitura informou parte do gasto da Câmara em outra função nas contas enviadas ao Tesouro Nacional. Por isso esta cidade fica fora das comparações.`) : null,
         prob && prob.tipo === "antigo" ? h("p", { class: "aviso" }, h("strong", null, `A Prefeitura ainda não entregou as contas de ${anoRecente()}. `), `Mostramos o gasto de ${c.ano}, o último informado ao Tesouro Nacional.`) : null,
         prob ? cobrarCidade(c, prob, med) : null,
@@ -3492,6 +3522,7 @@
           estatistica(e.ot ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto, ${e.v[2] === "imprensa" ? `valor de ${fmtMes(e.v[1])}` : `desde ${fmtMes(e.v[1])}`}${e.ot ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}`),
           estatistica("Em salários mínimos", `${num(e.v[0] / sm, 1)}`, `salários mínimos de ${reais(sm)}`),
           e.ot ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
+        botaoCompartilhar(spec, "cartao"),
         e.ot ? blocoTJ(e) : null,
         e.recebe && !e.ot ? h("p", { class: "caixa-nota" }, h("strong", null, `${e.recebe.texto}${e.recebe.bruto ? `: ${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}` : ""}. `),
           e.recebe.bruto ? "Quem é servidor de carreira pode escolher entre o salário do cargo de origem e o subsídio do cargo político. O valor da folha já tem o desconto do teto." : "") : null,
@@ -3829,7 +3860,7 @@
   // grupos que se escolhem por cidade (vereadores e prefeituras) ou por estado (deputados estaduais)
   const porLugar = (casa) => casa === "v" || casa === "p" || casa === "a";
   // Colegas e ranking numa seção só: filtros, posição, gráfico de pontos e os maiores/menores.
-  function secRanking(p, k, comoCargo) {
+  function secRanking(p, k, comoCargo, dobra) {
     const R = S.rank;
     if (!R.casa) { R.casa = p ? p.k : "d"; if (p && porLugar(p.k)) R.cid = p.cid; }
     if (!R.periodo) R.periodo = (p && k) || "2025";
@@ -3907,7 +3938,7 @@
       R.completo = false; if (!metricaVale(R.metrica, G())) R.metrica = metricaVale("custo", G()) ? "custo" : "ganha"; periodosOk(); medir();
       const ancora = (x) => x.querySelector(".grupo-pilulas");
       const y = sec.isConnected && ancora(sec) ? ancora(sec).getBoundingClientRect().top : null;
-      const novo = secRanking(p, k, comoCargo);
+      const novo = secRanking(p, k, comoCargo, dobra);
       sec.replaceWith(novo);
       if (y !== null) {
         const raiz = document.documentElement, antes = raiz.style.scrollBehavior;
@@ -3945,13 +3976,13 @@
     // numa página que só baixou o essencial, os outros grupos (Assembleias, vereadores, Prefeituras) chegam quando a seção está perto
     // de aparecer, e ela se refaz com todas as opções do "Quem" (antes de a pessoa chegar nela, na maioria das vezes)
     if (!S.completo) {
-      document.addEventListener("dados-completos", () => { if (sec.isConnected) sec.replaceWith(secRanking(p, k, comoCargo)); }, { once: true });
+      document.addEventListener("dados-completos", () => { if (sec.isConnected) sec.replaceWith(secRanking(p, k, comoCargo, dobra)); }, { once: true });
       if (typeof IntersectionObserver !== "undefined") {
         const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); garantirTudo(); } }, { rootMargin: "1600px 0px" });
         io.observe(sec); observadores.push(io);
       }
     }
-    return p ? recolherNoCelular(sec, "ranking", "Ver os colegas e o ranking") : sec;
+    return p ? recolherNoCelular(sec, "ranking", "Ver os colegas e o ranking") : dobra ? recolherNoCelular(sec, "ranking-aqui", dobra, true) : sec;
   }
   function secResumoGeral() {
     const Cd = colegas("d", "2025"), Cs = colegas("s", "2025");
@@ -4520,6 +4551,8 @@
       h("div", { class: "cartao erro-aviso" },
         avisoCorrecoes(ref),
         h("h2", { id: "t-erro" }, "Encontrou um erro nesta página?"),
+        h("details", { class: "recolher recolher--sempre erro-aviso__passos", ontoggle: (ev) => { if (ev.target === ev.currentTarget && ev.target.open) evento("abrir_passos_erro", { pagina: nome }); } },
+          h("summary", null, "Ver o que fazer"),
         h("p", null, h("strong", null, "Primeiro, confira na fonte. "),
           "Os números desta página vêm de fontes oficiais, com o link ao lado de cada bloco", links.length ? ". As principais:" : "."),
         links.length ? h("ul", { class: "erro-aviso__fontes" }, links.map(([t, u]) => h("li", null, h("a", { href: u, target: "_blank", rel: "noopener" }, `${t}\u00a0↗`)))) : null,
@@ -4530,7 +4563,7 @@
           h("summary", null, "A fonte mostra outro valor?"),
           h("p", null, "Então o erro é nosso. Escreva para ", h("a", { href: mailto, "data-evento": "reportar_erro" }, CONTATO),
             " com o link desta página, o número que está diferente e o link da fonte. Conferimos, corrigimos e registramos o que mudou na ",
-            h("a", { href: "/correcoes" }, "lista de correções"), "."))));
+            h("a", { href: "/correcoes" }, "lista de correções"), ".")))));
   }
   let correcoes = null;
   function carregarCorrecoes() {
@@ -5527,9 +5560,9 @@
     if (S.gov) {
       const e = GOV.porUF[S.gov];
       document.title = `Salário do governador ${deUF(e.uf)} (${e.gov.n}) | Contas do Poder`;
-      app.append(...[secGovernador(e), secAssembleia(e.uf), assembleiaUF(e.uf) ? secRanking(null, null) : null,
+      app.append(...[secGovernador(e), secAssembleia(e.uf), assembleiaUF(e.uf) ? secRanking(null, null, false, "Ver o ranking: quem custa mais e quem custa menos") : null,
         secCompartilhar(specGov(e), `A imagem e o texto mostram o salário do cargo ${deUF(e.uf)} e de onde vem o valor.`),
-        secGovernadores(e), blocoErro(`${tituloGov(e)} ${deUF(e.uf)}`, fontesGov(e), `governador/${e.uf.toLowerCase()}`)].filter(Boolean));
+        recolherNoCelular(secGovernadores(e), "governadores-aqui", "Ver os governadores", true), blocoErro(`${tituloGov(e)} ${deUF(e.uf)}`, fontesGov(e), `governador/${e.uf.toLowerCase()}`)].filter(Boolean));
       navSecoes(["governador", "assembleia", "ranking", "resumo", "governadores", "entenda", "fontes"], { assembleia: casaUF(e.uf), ranking: `Ranking da ${casaUF(e.uf)}` });
       botaoFlutuante(specGov(e), "#governador .estatisticas");
       rolarPendente();
@@ -5549,9 +5582,9 @@
         if (location.pathname !== urlCidade(c)) { trocarEndereco(urlCidade(c) + location.hash); atualizarCanonico(); }
         entrarNaCidade(c);
         document.title = `Câmara Municipal ${deCidade(c)} (${c.uf}): quanto custa | Contas do Poder`;
-        trocar(espera, ...[secCidade(c), (usaTribunal("prefeitura", c) ? null : secPrefeitura(c)) || secPrefeituraInterior(c) || secPrefeituraCargo(c), secBensInterior(c), camaraDe(c.cod) || prefeituraDe(c.cod) ? secRanking(null, null) : null,
+        trocar(espera, ...[secCidade(c), (usaTribunal("prefeitura", c) ? null : secPrefeitura(c)) || secPrefeituraInterior(c) || secPrefeituraCargo(c), secBensInterior(c), camaraDe(c.cod) || prefeituraDe(c.cod) ? secRanking(null, null, false, "Ver o ranking: quem custa mais e quem custa menos") : null,
           secCompartilhar(specCidade(c), `A imagem e o texto mostram o custo da Câmara em ${c.ano}, pelas contas que a prefeitura entregou ao Tesouro Nacional (Siconfi).`),
-          secCamaras(c), blocoErro(`${c.n} (${c.uf})`, fontesCidade(c), `cidade/${c.cod}`)].filter(Boolean));
+          recolherNoCelular(secCamaras(c), "camaras-aqui", "Ver as cidades do estado e as capitais", true), blocoErro(`${c.n} (${c.uf})`, fontesCidade(c), `cidade/${c.cod}`)].filter(Boolean));
         navSecoes(["cidade", "prefeitura", "ranking", "resumo", "cidades", "entenda", "fontes"]);
         botaoFlutuante(specCidade(c), "#cidade .estatisticas");
         rolarPendente();

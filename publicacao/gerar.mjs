@@ -77,6 +77,7 @@ let COMO_PUBLICADO = false;
 try { COMO_PUBLICADO = JSON.parse(fs.readFileSync(path.join(SITE, "como-calculamos.json"), "utf8")).publicar === true; } catch { /* sem a página */ }
 if (COMO_PUBLICADO && Object.values(END.p || {}).includes("como-calculamos")) throw new Error("uma pessoa já tem o endereço /como-calculamos: ponha o nome em RESERVADOS (coleta/enderecos.py) e refaça os endereços");
 MODELO = MODELO.replace("<!--COMO-ENTENDA-->", COMO_PUBLICADO ? '<li>A explicação completa, com um glossário dos termos: <a href="/como-calculamos">Como calculamos</a>.</li>' : "");
+MODELO = MODELO.replace("<!--COMO-LINK-->", COMO_PUBLICADO ? '<a href="/como-calculamos">Como calculamos</a> · ' : "");
 MODELO = MODELO.replace("<!--COMO-->", COMO_PUBLICADO ? '<a href="/como-calculamos">Como calculamos</a>. ' : "");
 const DOMINIO = ((MODELO.match(/<meta name="endereco-do-site" content="([^"]*)"/) || [])[1] || "https://contasdopoder.com/").replace(/\/+$/, "");
 

@@ -1129,6 +1129,9 @@ p > a:only-child, li > a:only-child:not(.pessoa-linha):not(.rank) { display: inl
 .cabecalho__tema[data-escuro="1"] .tema-sol { display: block; }
 .cabecalho__tema[data-escuro="0"] .tema-lua { display: block; }
 .rodape__tema { margin-top: 4px; }
+.rodape__links { display: none; line-height: 1.9; }
+/* no celular, o rodapé tem duas linhas de links; o texto longo está em /sobre e /fontes */
+@media screen and (max-width: 760px) { .rodape__longo { display: none; } .rodape__links { display: block; } }
 
 /* ---------- impressão e PDF (para a imprensa): sem menus nem botões, em preto sobre branco, com o endereço das fontes ---------- */
 @media print {
@@ -1158,7 +1161,9 @@ p > a:only-child, li > a:only-child:not(.pessoa-linha):not(.rank) { display: inl
 .recolher > summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
 .recolher[open] > summary { margin-bottom: 6px; }
 .recolher > summary::marker { color: var(--accent); }
-@media (min-width: 761px) { .recolher > summary { display: none; } }
+@media (min-width: 761px) { .recolher:not(.recolher--sempre) > summary { display: none; } }
+/* o botão que abre o bloco depois do título: no computador também, nas páginas de estado, cidade e pessoa */
+.recolher--sempre > summary { border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); padding: 0 2px; }
 
 /* ---------- passo 3 do guia e lista de cidades ---------- */
 .guia__cidade { display: grid; gap: 8px; }
@@ -1242,3 +1247,21 @@ p > a:only-child, li > a:only-child:not(.pessoa-linha):not(.rank) { display: inl
 }
 .como-renda { display: block; margin-top: 4px; font-size: .85rem; color: var(--ink-2); max-width: 36em; }
 @media (max-width: 560px) { .escolha__linha--topo > div:nth-child(2) { display: none; } .abertura { gap: 14px; } }
+
+/* ---------- botão "Compartilhar" no cartão do número e linha por pessoa nos bens ---------- */
+.compartilhar-rapido { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; }
+.compartilhar-rapido__retorno { font-size: .9rem; color: var(--ink-2); }
+.conta__resumo .compartilhar-rapido__botao { background: transparent; color: var(--banda-ink); border-color: var(--banda-linha); }
+.conta__resumo .compartilhar-rapido__botao:hover { border-color: var(--banda-ganha); color: var(--banda-ganha); }
+.conta__resumo .compartilhar-rapido__retorno { color: var(--banda-ink-2); }
+.conta__resumo .compartilhar-rapido .link-botao { color: var(--banda-ganha); }
+.cidade__corpo > .compartilhar-rapido { margin-top: 0; }
+.bens-lista li:has(> .bens-pessoa) { padding: 0; }
+.bens-pessoa > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 10px; cursor: pointer; min-height: 44px; }
+.bens-pessoa > summary strong { overflow-wrap: anywhere; }
+.bens-pessoa > .bens__nome, .bens-pessoa > .bens__valor { margin: 0 0 6px; }
+.bens-pessoa__total { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bens-pessoa > summary small { color: var(--ink-2); font-size: .85rem; }
+.bens-pessoa[open] > summary { margin-bottom: 4px; }
+.erro-aviso__passos { margin-top: 6px; }
+.erro-aviso__passos > summary { border-top: 0; }

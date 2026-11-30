@@ -1104,7 +1104,7 @@ async function testar(nav, base, pg, perfil, axe, capturas) {
     for (const [arq, max] of Object.entries(pg.maxPedidos || {})) { const n = pedidosPorCaminho.get(arq) || 0; if (n > max) falhas.push(`${arq} foi pedido ${n} vezes (o limite é ${max}): ciclo de pedidos?`); }
     // blocos recolhidos no celular (details.recolher): abrem para o teste ler o texto; o pulo de layout de abrir não conta no CLS
     const cls0 = await avaliar(`window.__m.cls`);
-    await avaliar(`document.querySelectorAll("details.recolher, details.balanco-ressalvas").forEach((d) => { d.open = true; })`); await espera(500);
+    await avaliar(`document.querySelectorAll("details.recolher, details.balanco-ressalvas, details.bens-pessoa").forEach((d) => { d.open = true; })`); await espera(500);
     await avaliar(`window.__m.cls = ${Number(cls0) || 0}`);
     // pg.acao: o teste clica e digita (a pessoa teria dado um clique, o que não conta como pulo de layout); o CLS de antes fica
     const clsAntes = pg.acao ? Number(await avaliar(`window.__m.cls`)) || 0 : null;
