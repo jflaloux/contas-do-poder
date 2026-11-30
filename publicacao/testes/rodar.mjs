@@ -861,7 +861,8 @@ const PAGINAS = [
       // sair do campo manda o que está pendente na hora (o envio sozinho espera 4 s depois de parar de digitar)
       const digitar = async (v, ficar) => {
         campo.value = v; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(400);
-        if (!/Ninguém encontrado/.test(sug.innerText)) f.push("a busca achou alguém com " + JSON.stringify(v) + ": o caso não vale");
+        const vazio = sug.parentElement.querySelector(".busca-vazia"); // sem resultado: o recado com o campo de cidade (ou, sem a lista de cidades, "Ninguém encontrado")
+        if (!/Ninguém encontrado/.test(sug.innerText) && !(vazio && !vazio.hidden && /Não temos esse nome/.test(vazio.innerText))) f.push("a busca achou alguém com " + JSON.stringify(v) + ": o caso não vale");
         if (ficar) { await esp(ficar); if (!enviados.length) f.push("4 s depois de parar de digitar o termo ainda não tinha ido"); }
         campo.blur(); await esp(800); campo.focus();
         campo.value = ""; campo.dispatchEvent(new Event("input", { bubbles: true }));

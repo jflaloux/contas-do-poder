@@ -691,7 +691,23 @@
     // a lista de sugestões é uma listbox (cada sugestão é uma option), para o leitor de tela
     caixa.setAttribute("role", "listbox");
     if (!caixa.hasAttribute("aria-label")) caixa.setAttribute("aria-label", "Sugestões");
-    const fechar = () => { caixa.hidden = true; ativo = -1; };
+    // sem nenhum resultado: o recado e um campo de cidade (vereadores e prefeitos de fora das capitais estão na página da cidade). Fica ao lado
+    // da lista de sugestões (que é uma listbox só de opções), com a mesma posição.
+    const vazio = comCidades ? h("div", { class: "sugestoes busca-vazia", hidden: true }) : null;
+    if (vazio) caixa.after(vazio);
+    function mostrarVazio() {
+      vazio.textContent = "";
+      const campo = h("input", { type: "search", class: "busca-vazia__campo", placeholder: "Sua cidade. Ex.: Campinas", autocomplete: "off", "aria-label": "Procurar cidade" });
+      const lista = h("div", { class: "busca-vazia__lista" });
+      campo.addEventListener("input", () => {
+        lista.textContent = "";
+        encontrarCidades(campo.value, 5).forEach((c) => lista.append(h("button", { type: "button", class: "sugestao", onclick: () => { fechar(); input.value = ""; irParaCidade(c, "busca_sem_resultado"); } },
+          avatarCidade("p"), h("span", null, `${c.n} (${c.uf})`, h("small", null, `${num(c.pop, 0)} habitantes · ${c.nv} vereadores`)))));
+      });
+      vazio.append(h("p", { class: "pequeno", style: "margin:4px 6px 8px" }, "Não temos esse nome. Vereadores e prefeitos fora das capitais aparecem na página da cidade:"), campo, lista);
+      vazio.hidden = false;
+    }
+    const fechar = () => { caixa.hidden = true; ativo = -1; if (vazio) vazio.hidden = true; };
     const marcar = () => [...caixa.querySelectorAll("button")].forEach((b, i) => b.setAttribute("aria-selected", String(i === ativo)));
     input.addEventListener("input", () => {
       const pol = encontrar(input.value, filtro).slice(0, comCidades ? 6 : 8);
@@ -710,10 +726,12 @@
       const aviso = (t) => h("p", { class: "pequeno discreto", style: "padding:8px", role: "option", "aria-disabled": "true", "aria-selected": "false" }, t);
       pol.forEach((p) => caixa.append(botaoPessoa(p)));
       soParecidos = false;
+      if (vazio) vazio.hidden = true;
       if (input.value.trim().length >= 2 && !itens.length) {
         // nenhum nome igual: os de grafia parecida (Nicolas/Nikolas), só para escolher (o Enter não escolhe sozinho)
         const par = input.value.trim().length >= 3 ? encontrar(input.value, filtro, true).slice(0, 5) : [];
         if (par.length) { caixa.append(aviso("Nenhum nome igual. Nomes parecidos:")); par.forEach((p) => caixa.append(botaoPessoa(p))); itens = par; soParecidos = true; }
+        else if (vazio && CID.m) mostrarVazio();
         else caixa.append(aviso("Ninguém encontrado. Confira a grafia."));
         medirBuscaVazia(input.value);
       }
