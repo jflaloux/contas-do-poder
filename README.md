@@ -1765,6 +1765,38 @@ caracteres. Para medir de novo: abrir a página com `publicacao/testes/cdp.mjs` 
   abre a seção ao seguir um link para ela). Testes: `inicio-primeira-tela`, `entenda-pagina`, `fontes-pagina`, `pagina-sem-glossario`, `balanco-topo`,
   `balanco-enderecos-do-email`.
 
+## Melhorias de 30/11/2026: páginas mais curtas, títulos, páginas por cargo e mapa do site
+
+- **Mais curto (estado, cidade e pessoa).** `recolherNoCelular(sec, id, texto, sempre)`: com `sempre`, o bloco começa fechado também no computador
+  (`details.recolher.recolher--sempre`, com o botão "Ver ..."). Valem para "Os 27 governadores", "Outras câmaras", o ranking (`secRanking(..., dobra)`),
+  "Mande a imagem para quem você quiser" e o passo a passo do "Encontrou um erro". Os bens da cidade do interior viram uma linha por pessoa
+  (`details.bens-pessoa`: nome, total, ano; o aviso de autodeclarado fica fora do `<details>`). O botão "Compartilhar" (`botaoCompartilhar`) fica logo abaixo
+  do número, no cartão: no celular abre o menu do aparelho (`navigator.share`) com o texto de "Copiar texto"; no computador copia o link; "Enviar a imagem"
+  abre a janela da imagem. O rodapé tem duas linhas de links no celular (`.rodape__links`); o texto longo (`.rodape__longo`) fica só no computador e está em
+  `/sobre` e `/fontes`. A 375 px: `/governador/es` 15.422 para 8.082 px, `/cidade/sao-paulo-sp` 13.988 para 7.429, `/cidade/campina-grande-pb` 16.390 para
+  8.692, `/kim-kataguiri` 8.970 para 7.094.
+- **Título e descrição.** `<title>` com cargo e lugar (`tituloPessoa` no `gerar.mjs` e no `app.js`, a mesma regra; `tituloCidade` para a cidade: "Vereadores de X (UF):
+  quanto ganha cada um e quanto custa a Câmara" quando há o valor de cada vereador, "Câmara de X (UF): quanto custa e o teto do salário do vereador" nas outras).
+  A descrição tem até ~155 caracteres, com o número primeiro (`descricaoPessoa`); o texto inteiro continua na página (`conta__texto`). O `og:title` acompanha o título.
+- **Busca sem resultado.** O recado "Não temos esse nome. Vereadores e prefeitos fora das capitais aparecem na página da cidade:" com um campo de cidade
+  (`.busca-vazia`, fora da lista de sugestões). "Prefeitura/prefeita/prefeito de X" já casavam com a cidade (`nomeBuscadoDaCidade`).
+- **`llms.txt`** (em `site/`): o que o site é, os endereços por tipo, os arquivos de `/dados-abertos` e a licença. O resumo em HTML de cada pessoa tem "Dados até
+  mês/ano" e o link da fonte oficial.
+- **Mapa do site.** `/sitemap.xml` é um índice de `sitemap-pessoas.xml`, `sitemap-cidades.xml` e `sitemap-paginas.xml`. O `lastmod` só vai onde a data em que a página
+  mudou é conhecida (`/correcoes` e `/atualizacao`): a base inteira é regravada a cada rodada e não há data por página; uma data igual em milhares de páginas faz o Google
+  ignorar o campo. JSON-LD: `Person` com `affiliation` e, só para quem tem foto com crédito em `site/fotos/creditos.json`, `image`; `BreadcrumbList` nas páginas de pessoa
+  e nas de cargo.
+- **Páginas por cargo** (HTML pronto, `gerar.mjs`, sem posição numerada): `/deputados-federais`, `/senadores`, `/ministros`, `/governadores` e
+  `/deputados-estaduais/<uf>` (um por estado com a Assembleia no site). Abrem com 2 a 3 linhas (salário, cota, verba de gabinete, cada uma com a fonte), a mediana de 2025 e a
+  lista (nome, partido-UF, custo por mês, o que vai para o bolso, gastos), do maior para o menor custo por mês, só de quem está no cargo e teve 3 meses ou mais em 2025.
+  O `app.js` não as desenha (`paginaDeCargo`: o link abre a página de verdade; ao voltar para uma delas, a página recarrega), exceto `/deputados-estaduais/<uf>`, que ele
+  desenha de novo com a seção da Assembleia (`secAssembleia(uf, true)`) e o ranking. A página do governador ficou só com um bloco curto e o link. A trilha "Início ›
+  Deputados federais › SP" (`.trilha`) está em HTML nas páginas de pessoa (`trilhaItens`, igual nos dois códigos). Nas capitais, o HTML da cidade traz a lista dos vereadores.
+  Os nomes `deputados-federais`, `senadores`, `ministros`, `governadores` e `deputados-estaduais` devem estar em `RESERVADOS` (`coleta/enderecos.py`); o `gerar.mjs` falha se uma
+  pessoa já tiver um deles.
+- **Testes**: `titulo-*`, `cargo-*`, `governador-curto`, `compartilhar-*`, `rodape-por-largura` e `busca-sem-resultado-leva-a-cidade` (`rodar.mjs`); a seção 1f do `regras.mjs`
+  (títulos, descrições, mapa, páginas por cargo e `llms.txt`; `PUBLICAR_DIR=pasta` confere um build feito com `GERAR_SAIDA`).
+
 ## Conforto, dados estruturados, baixar dados e carga sob demanda (07/10/2026)
 
 - **404 de verdade**: o `gerar.mjs` faz `publicar/404.html` (a página do app com `noindex`); o Cloudflare Pages a serve, com o código 404, para todo

@@ -961,6 +961,67 @@ const PAGINAS = [
       const r = await fetch("/pagina-que-nao-existe", { cache: "no-store" }); if (r.status !== 404) f.push("o servidor respondeu " + r.status + " a um endereço inexistente (esperado 404)");
       const h = await fetch("/", { cache: "no-store" }); if (h.status !== 200) f.push("a página inicial respondeu " + h.status);
       return f; })()` },
+  // ---- melhorias de 30/11/2026: títulos com cargo e lugar, páginas por cargo, trilha, botão Compartilhar, rodapé curto, busca sem resultado
+  // o título que o app põe depois do JavaScript é o do HTML pronto (gerar.mjs): a mesma regra nos dois códigos
+  ...[["deputado", primeiro("dep-"), /^.+ \((deputad[oa] federal), [A-Z]{2}\): salário e gastos do mandato \| Contas do Poder$/],
+      ["senador", primeiro("sen-"), /^.+ \(senador[a]?, [A-Z]{2}\): salário e gastos do mandato \| Contas do Poder$/],
+      ["ministro", primeiro("exe-"), /^.+ \((minist|presidente|vice|advogad)[^)]*\): quanto ganha e quanto custa \| Contas do Poder$/i],
+      ["capital", "/cidade/sao-paulo-sp", /^Vereadores de São Paulo \(SP\): quanto ganha cada um e quanto custa a Câmara \| Contas do Poder$/],
+      ["sem-valor-por-pessoa", "/cidade/acrelandia-ac", /^Câmara de Acrelândia \(AC\): quanto custa e o teto do salário do vereador \| Contas do Poder$/],
+      ["inicial", "/", /^Quanto ganha cada deputado, senador, governador e vereador \| Contas do Poder$/]]
+    .map(([nome, url, re]) => ({ nome: `titulo-${nome}`, url, depois: `(async () => { const f = [], t = document.title, re = ${re.toString()};
+      if (!re.test(t)) f.push("título fora do modelo: " + t);
+      const html = await (await fetch(location.pathname)).text(), pronto = ((/<title>([^<]*)<\\/title>/.exec(html) || [])[1] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+      if (pronto !== t) f.push("o título do HTML pronto (" + pronto + ") não é o do app (" + t + ")");
+      const d = (/<meta name="description" content="([^"]*)"/.exec(html) || [])[1] || ""; if (d.length > 155 || d.length < 40) f.push("descrição com " + d.length + " caracteres: " + d);
+      return f; })()` })),
+  { nome: "cargo-deputados-federais", url: "/deputados-federais", ter: [["#cargo tbody tr", 400]], pagina: [/Quanto ganha e quanto custa cada um dos \d+ deputados federais/, /Salário \(subsídio\): R\$ 46\.366,19/, /Cota parlamentar:/, /Verba de gabinete:/, /Mediana de 2025/],
+    semPagina: [/Carregando/, /(?<![0-9])1º de /], depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")];
+      if (!/Deputados federais/.test((document.querySelector(".trilha") || {}).textContent || "")) f.push("sem a trilha");
+      const v = l.map((r) => Number(r.cells[1].textContent.replace(/[^0-9]/g, ""))); for (let i = 1; i < v.length; i++) if (v[i] > v[i - 1]) { f.push("fora de ordem na linha " + i); break; }
+      if (l.some((r) => !/^\\/[a-z0-9/-]+$/.test((r.querySelector("a") || {}).getAttribute("href") || ""))) f.push("linha sem link para a pessoa");
+      if (!/^Salário de deputado federal/.test(document.title)) f.push("o título mudou depois do JavaScript: " + document.title);
+      return f; })()` },
+  { nome: "cargo-senadores", url: "/senadores", ter: [["#cargo tbody tr", 60]], pagina: [/Quanto ganha e quanto custa cada um dos \d+ senadores/, /Assessores:/] },
+  { nome: "cargo-ministros", url: "/ministros", ter: [["#cargo tbody tr", 15]], pagina: [/Quanto ganham o presidente, o vice e os ministros/, /Jetons:/] },
+  { nome: "cargo-governadores", url: "/governadores", ter: [["#cargo tbody tr", 27]], pagina: [/Quanto ganha cada um dos 27 governadores/, /Mediana dos 27 estados/],
+    depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")]; if (l.length !== 27) f.push("esperava 27 estados e achei " + l.length);
+      if (l.some((r) => !/^\\/governador\\/[a-z]{2}$/.test(r.querySelector("a").getAttribute("href")))) f.push("linha sem link para o estado"); return f; })()` },
+  { nome: "cargo-estaduais-es", url: "/deputados-estaduais/es", pagina: [/Quanto ganham e quanto custam os \d+ deputados estaduais do Espírito Santo/],
+    depois: `(() => { const f = [], t = document.title; if (!/^Salário de deputado estadual do Espírito Santo: quanto ganha e quanto custa cada um dos \\d+ \\| Contas do Poder$/.test(t)) f.push("título: " + t);
+      if (!/Deputados estaduais do Espírito Santo/.test((document.querySelector(".trilha") || {}).textContent || "")) f.push("sem a trilha");
+      if (!document.querySelector("#assembleia") || !document.querySelector("#ranking")) f.push("faltam a seção da Assembleia e o ranking"); return f; })()` },
+  // a página do governador não tem mais a lista dos deputados estaduais (só o link), e as seções longas ficam recolhidas, no computador também
+  { nome: "governador-curto", url: "/governador/es", pagina: [/Ver os \d+ deputados estaduais/], depois: `(() => { const f = [];
+      const a = document.querySelector("#assembleia a.botao"); if (!a || !/^\\/deputados-estaduais\\/es$/.test(a.getAttribute("href"))) f.push("o bloco da Assembleia não leva a /deputados-estaduais/es");
+      if (document.querySelector("#assembleia .pessoas-lista")) f.push("a lista dos deputados ainda está na página do governador");
+      return f; })()` },
+  { nome: "compartilhar-no-cartao", url: primeiro("dep-"), depois: `(() => { const f = [], b = document.querySelector(".conta__resumo .compartilhar-rapido__botao");
+      if (!b) return ["sem o botão Compartilhar no cartão do número"]; if (!/Compartilhar/.test(b.textContent)) f.push("rótulo " + b.textContent);
+      const n = document.querySelector(".conta__resumo-numero"); if (!n || !n.contains(b)) f.push("o botão não está junto do número");
+      if (!document.querySelector(".trilha a[href='/deputados-federais']")) f.push("sem a trilha com o link da lista");
+      return f; })()` },
+  { nome: "compartilhar-governador-e-cidade", url: "/cidade/sao-paulo-sp", depois: `(() => { const f = [];
+      if (!document.querySelector("#cidade .compartilhar-rapido__botao")) f.push("sem o botão Compartilhar na cidade");
+      if (document.querySelector("#resumo") && document.querySelector("#resumo > details.recolher:not([open]) .compartilhar-img") === null && !document.querySelector("#resumo > details.recolher[open]")) f.push("a imagem para compartilhar tinha de estar numa seção recolhida");
+      return f; })()` },
+  { nome: "rodape-por-largura", url: "/sobre", depois: `(() => { const f = [], vis = (e) => getComputedStyle(e).display !== "none", cel = innerWidth <= 760;
+      const l = document.querySelector(".rodape__links"), longos = [...document.querySelectorAll(".rodape__longo")];
+      if (!l || longos.length !== 4) return ["rodapé sem as duas versões"];
+      if (vis(l) !== cel) f.push("os links curtos " + (cel ? "tinham de aparecer" : "não podiam aparecer") + " com " + innerWidth + " px");
+      if (longos.some((e) => vis(e) === cel)) f.push("o texto longo do rodapé " + (cel ? "tinha de sumir" : "tinha de aparecer"));
+      if (cel && l.querySelectorAll("a").length < 8) f.push("menos de 8 links no rodapé do celular"); return f; })()` },
+  { nome: "busca-sem-resultado-leva-a-cidade", acao: true, url: "/", depois: `(async () => { const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      document.querySelector("#abrir-busca").click(); await esp(300); const campo = document.querySelector("#busca-topo"); campo.focus(); await esp(1500);
+      campo.value = "zzqxkj nome que nao existe"; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(600);
+      const v = document.querySelector(".busca-vazia"); if (!v || v.hidden) return ["não apareceu o recado da busca sem resultado"];
+      if (!/Não temos esse nome\\. Vereadores e prefeitos fora das capitais aparecem na página da cidade:/.test(v.textContent)) f.push("texto do recado: " + v.textContent);
+      const c = v.querySelector("input"); if (!c) return f.concat(["sem o campo de cidade"]);
+      c.value = "Campinas"; c.dispatchEvent(new Event("input", { bubbles: true })); await esp(300);
+      const b = v.querySelector(".sugestao"); if (!b || !/Campinas/.test(b.textContent)) f.push("o campo de cidade não achou Campinas");
+      campo.value = "prefeita de campinas"; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(500);
+      if (![...document.querySelectorAll("#sugestoes-topo .sugestao--cidade")].some((x) => /Campinas/.test(x.textContent))) f.push("\\"prefeita de campinas\\" não achou a cidade");
+      return f; })()` },
 ].filter((p) => p.url);
 
 const TODOS_PERFIS = [

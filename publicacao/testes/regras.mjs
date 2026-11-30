@@ -38,7 +38,7 @@ const custoMes = (p, k, porId) => { const r = p.per[k]; return (r.mg ? (r.g - un
 
 // ------------------------------------------------------------------ 1) o HTML pronto do site de verdade
 console.log("-- O HTML pronto (gerar.mjs) segue a regra em todas as páginas de deputado, senador e \"tudo junto\"");
-const PUBLICAR = path.join(RAIZ, "publicar");
+const PUBLICAR = process.env.PUBLICAR_DIR ? path.resolve(process.env.PUBLICAR_DIR) : path.join(RAIZ, "publicar"); // PUBLICAR_DIR: um build à parte (GERAR_SAIDA), sem tocar em publicar/
 if (!fs.existsSync(path.join(PUBLICAR, "index.html"))) { console.log("publicar/ não existe: rode antes node publicacao/gerar.mjs"); process.exit(1); }
 {
   const D = lerDados("dados.json"), END = lerDados("enderecos.json").p, porId = new Map(D.p.map((p) => [p.id, p]));
@@ -200,6 +200,83 @@ console.log("\n-- Pagamento único de vereador (Vitória e Cuiabá): fora do por
   confere(`o valor do topo do HTML pronto dos ${com.length} vereadores com pagamento único é o da regra (sem o pagamento)`, com.length >= 16 && erradas.length === 0, erradas.slice(0, 4).join(" | "));
   const A = CAMS.p.find((p) => p.id === "ver-3205309-80002283949"), U = A && A.un && A.un[0];
   confere("Armandinho Fontoura: o pagamento único é o que a imprensa noticiou (R$ 215.190,24 em dez/2025), com o link de jornal e origem imprensa", !!U && U[0] === 202512 && Math.abs(U[1] - 215190.24) < 0.01 && U[4] === "imprensa" && /^https:\/\/www\.folhavitoria\.com\.br\//.test(U[3]), JSON.stringify(U));
+}
+
+// ------------------------------------------------------------------ 1f) títulos, descrições, mapa do site, páginas por cargo e llms.txt (HTML pronto de publicar/)
+console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site, páginas por cargo e llms.txt");
+{
+  const htmls = [];
+  const andar = (pasta, rel) => { for (const e of fs.readdirSync(pasta, { withFileTypes: true })) { const r = rel ? `${rel}/${e.name}` : e.name; if (e.isDirectory()) { if (!["dados", "fotos", "fontes"].includes(r)) andar(path.join(pasta, e.name), r); } else if (e.name.endsWith(".html") && r !== "404.html") htmls.push(r); } };
+  andar(PUBLICAR, "");
+  const lerH = (r) => fs.readFileSync(path.join(PUBLICAR, r), "utf8");
+  const tituloDe = (h) => ((/<title>([^<]*)<\/title>/.exec(h) || [])[1] || "").replace(/&amp;/g, "&");
+  const descDe = (h) => ((/<meta name="description" content="([^"]*)"/.exec(h) || [])[1] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
+  const END = lerDados("enderecos.json").p, caminhosPessoa = new Set(Object.values(END));
+  const pessoasH = htmls.filter((r) => caminhosPessoa.has(r.replace(/\.html$/, "")) || /^est-/.test(r));
+  // 1. título de cada pessoa: "Nome (cargo[, UF | de cidade]): ... | Contas do Poder"; descrição até 155 caracteres
+  let semCargo = [], longas = [], pessoasN = 0;
+  for (const r of pessoasH) {
+    const h = lerH(r), t = tituloDe(h), d = descDe(h); pessoasN++;
+    if (!/^.+ \(.+\): .+ \| Contas do Poder$/.test(t)) semCargo.push(`${r}: ${t}`);
+    if (d.length > 155 || d.length < 40) longas.push(`${r} (${d.length})`);
+  }
+  confere(`o título de ${pessoasN} páginas de pessoa tem o cargo e o lugar`, semCargo.length === 0 && pessoasN > 3000, `${semCargo.length} fora do modelo: ${semCargo.slice(0, 3).join(" | ")}`);
+  confere("a descrição de cada página de pessoa tem de 40 a 155 caracteres", longas.length === 0, `${longas.length}: ${longas.slice(0, 5).join(", ")}`);
+  const cids = htmls.filter((r) => r.startsWith("cidade/")); let cidRuim = [], porPessoa = 0, semPessoa = 0;
+  for (const r of cids) {
+    const h = lerH(r), t = tituloDe(h), d = descDe(h);
+    if (/^Vereadores (de|do) .+ \([A-Z]{2}\): quanto ganha cada um e quanto custa a Câmara \| Contas do Poder$/.test(t)) porPessoa++;
+    else if (/^Câmara (de|do) .+ \([A-Z]{2}\): quanto custa e o teto do salário do vereador \| Contas do Poder$/.test(t)) { semPessoa++; if (/quanto (ganha|recebe) (cada|o vereador)/i.test(t + d)) cidRuim.push(`${r}: promete salário por pessoa`); }
+    else cidRuim.push(`${r}: ${t}`);
+    if (d.length > 155 || d.length < 40) cidRuim.push(`${r}: descrição com ${d.length}`);
+  }
+  confere(`as ${cids.length} cidades têm um dos dois modelos de título (${porPessoa} com vereador um a um, ${semPessoa} sem valor por pessoa) e a descrição curta`, cidRuim.length === 0 && porPessoa >= 20 && semPessoa > 5000, `${cidRuim.length}: ${cidRuim.slice(0, 3).join(" | ")}`);
+  for (const r of htmls.filter((x) => /^governador\/[a-z]{2}\.html$/.test(x))) { const d = descDe(lerH(r)); if (d.length > 155) { confere(`descrição de ${r} com até 155 caracteres`, false, String(d.length)); break; } }
+  // 2. a trilha e o BreadcrumbList nas páginas de pessoa
+  const kim = lerH(`${END["dep-204536"] || "kim-kataguiri"}.html`);
+  confere("a página de deputado tem a trilha Início › Deputados federais › UF em HTML", /<nav class="trilha"[^>]*><ol><li><a href="\/">Início<\/a><\/li><li><a href="\/deputados-federais">Deputados federais<\/a><\/li><li aria-current="page">SP<\/li><\/ol><\/nav>/.test(kim));
+  const lds = [...kim.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const bc = lds.find((o) => o["@type"] === "BreadcrumbList");
+  confere("o BreadcrumbList tem 3 itens, com o endereço dos dois primeiros", !!bc && bc.itemListElement.length === 3 && bc.itemListElement[1].item === "https://contasdopoder.com/deputados-federais" && !bc.itemListElement[2].item);
+  const pes = lds.find((o) => o["@type"] === "WebPage").about;
+  confere("o Person tem cargo e órgão (affiliation)", pes["@type"] === "Person" && pes.jobTitle === "Deputado federal" && pes.affiliation && pes.affiliation.name === "Câmara dos Deputados");
+  const CRED = JSON.parse(fs.readFileSync(path.join(SITE, "fotos", "creditos.json"), "utf8")).fotos || {};
+  let comImagem = 0, imagemSemCredito = [];
+  for (const r of pessoasH) {
+    const h = lerH(r); if (!h.includes('"image"')) continue;
+    comImagem++; const id = (/data-id="([^"]+)"/.exec(h) || [])[1]; if (!CRED[id]) imagemSemCredito.push(id);
+  }
+  confere(`o Person só leva imagem quando a foto tem crédito em creditos.json (${comImagem} páginas)`, imagemSemCredito.length === 0 && comImagem > 100, imagemSemCredito.slice(0, 3).join(", "));
+  confere("o resumo em HTML tem a data da base e o link da fonte oficial", /Dados até [a-z]{3}\/20\d\d\. Fonte oficial: <a href="https:\/\/www\.camara\.leg\.br\/deputados\/204536"/.test(kim));
+  // 3. o mapa do site: índice e três arquivos, sem a mesma data em tudo
+  const idx = fs.readFileSync(path.join(PUBLICAR, "sitemap.xml"), "utf8");
+  confere("sitemap.xml é um índice com os três arquivos", /<sitemapindex/.test(idx) && ["pessoas", "cidades", "paginas"].every((g) => idx.includes(`https://contasdopoder.com/sitemap-${g}.xml`)));
+  confere("o robots.txt aponta para o índice", /^Sitemap: https:\/\/contasdopoder\.com\/sitemap\.xml$/m.test(fs.readFileSync(path.join(SITE, "robots.txt"), "utf8")));
+  const locs = ["pessoas", "cidades", "paginas"].flatMap((g) => [...fs.readFileSync(path.join(PUBLICAR, `sitemap-${g}.xml`), "utf8").matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]));
+  const esperadas = new Set(["https://contasdopoder.com/", ...htmls.filter((r) => r !== "index.html").map((r) => `https://contasdopoder.com/${r.replace(/\.html$/, "")}`)]);
+  confere(`o mapa tem ${esperadas.size} endereços, um por página, sem repetir`, locs.length === esperadas.size && new Set(locs).size === locs.length && locs.every((l) => esperadas.has(l)), `${locs.length} no mapa x ${esperadas.size} páginas`);
+  const datas = ["pessoas", "cidades", "paginas"].flatMap((g) => [...fs.readFileSync(path.join(PUBLICAR, `sitemap-${g}.xml`), "utf8").matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1]));
+  confere("lastmod só onde a data é conhecida (não é a mesma data em milhares de páginas)", datas.length <= 5, `${datas.length} datas`);
+  confere("as páginas por cargo e as dos deputados estaduais estão no mapa", ["deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais/sp"].every((c) => locs.includes(`https://contasdopoder.com/${c}`)));
+  // 4. as páginas por cargo
+  for (const [c, minimo] of [["deputados-federais", 400], ["senadores", 60], ["ministros", 15], ["governadores", 27], ["deputados-estaduais/sp", 60]]) {
+    const arq = path.join(PUBLICAR, `${c}.html`);
+    if (!fs.existsSync(arq)) { confere(`/${c} existe`, false, "sem o arquivo"); continue; }
+    const h = fs.readFileSync(arq, "utf8"), linhas = [...h.matchAll(/<tr><td><a href="([^"]+)">/g)].map((m) => m[1]);
+    const falta = linhas.filter((u) => !fs.existsSync(path.join(PUBLICAR, `${u.replace(/^\//, "")}.html`)));
+    confere(`/${c}: ${linhas.length} linhas, cada uma com link para uma página que existe, um só h1 e a trilha`, linhas.length >= minimo && falta.length === 0 && (h.match(/<h1/g) || []).length === 1 && /<nav class="trilha"/.test(h), `${linhas.length} linhas, ${falta.length} links quebrados: ${falta.slice(0, 2).join(", ")}`);
+    const vs = [...h.matchAll(/<td class="num">R\$ ([0-9.]+)<\/td><td class="num">R\$ [0-9.]+<\/td><td class="num">/g)].map((m) => Number(m[1].replace(/\./g, "")));
+    let ordem = true; for (let i = 1; i < vs.length; i++) if (vs[i] > vs[i - 1]) ordem = false;
+    if (c !== "governadores") confere(`/${c}: do maior para o menor custo por mês, sem posição numerada`, ordem && vs.length > 5 && !/class="rank__pos"|(?<![0-9])\d+º de \d+/.test(h.replace(/<script[\s\S]*?<\/script>/g, "")), `${vs.length} valores`);
+  }
+  const dfed = fs.readFileSync(path.join(PUBLICAR, "deputados-federais.html"), "utf8");
+  confere("/deputados-federais abre com o subsídio, a cota e a verba de gabinete, cada um com o link da fonte", /Salário \(subsídio\):<\/strong> R\$ 46\.366,19/.test(dfed) && /Cota parlamentar:/.test(dfed) && /Verba de gabinete:/.test(dfed) && (dfed.match(/camara\.leg\.br/g) || []).length >= 3);
+  const gov = fs.readFileSync(path.join(PUBLICAR, "governador/es.html"), "utf8");
+  confere("a página do governador não leva mais a lista dos deputados estaduais (o link está no app)", !/deputados estaduais, um a um/.test(gov));
+  // 5. llms.txt
+  const llms = fs.readFileSync(path.join(PUBLICAR, "llms.txt"), "utf8"), caminhos = [...new Set([...llms.matchAll(/(?<=[\s(])\/((?:deputados-federais|senadores|ministros|governadores|judiciario|balanco|atualizacao|correcoes|dados-abertos|deputados-estaduais\/sp|dados\/[a-z_]+\.(?:json|csv))\b[^\s,;):]*)/g)].map((m) => m[1].replace(/[.]+$/, "")))];
+  const mortos = caminhos.filter((c) => !fs.existsSync(path.join(PUBLICAR, c)) && !fs.existsSync(path.join(PUBLICAR, `${c}.html`)));
+  confere(`llms.txt: menos de 40 linhas, com os endereços por tipo e a licença; os ${caminhos.length} caminhos citados existem`, llms.split("\n").length <= 40 && /CC BY 4\.0/.test(llms) && /\/governador\/<uf>/.test(llms) && /\/cidade\//.test(llms) && mortos.length === 0 && caminhos.length >= 10, `mortos: ${mortos.join(", ")}`);
 }
 
 // ------------------------------------------------------------------ 2) casos inventados, num build à parte

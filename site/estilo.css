@@ -1268,3 +1268,10 @@ p > a:only-child, li > a:only-child:not(.pessoa-linha):not(.rank) { display: inl
 .busca-vazia { gap: 6px; }
 .busca-vazia__lista { display: grid; gap: 2px; }
 .cabecalho__busca .busca-vazia { max-height: min(60vh, 420px); }
+
+/* ---------- trilha (Início › Deputados federais › SP) e título da página dos deputados estaduais ---------- */
+.trilha { margin: 0 0 -14px; padding: 0; font-size: .9rem; color: var(--ink-2); }
+.trilha ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 0; }
+.trilha li + li::before { content: "›"; margin: 0 8px; color: var(--ink-3, var(--ink-2)); }
+.trilha a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; }
+.titulo-assembleia { font-size: clamp(1.7rem, 5vw, 2.4rem); max-width: 22em; }

@@ -3317,6 +3317,22 @@
   const govFem = (e) => !!e.gov.fem;
   // o mesmo título que o gerar.mjs põe no HTML de cada pessoa (o app não troca o título quando a página já veio pronta)
   // Título de cada pessoa: o nome, o cargo e o lugar. A mesma regra do gerar.mjs (tituloPessoa); o teste confere que os dois dão o mesmo título.
+  // A trilha "Início › Deputados federais › SP" (a mesma regra do gerar.mjs, trilhaItens). Só os cargos que têm página própria de lista.
+  function trilhaItens(p) {
+    const c = p.cid ? (camaraDe(p.cid) || prefeituraDe(p.cid)) : null, caminhoCid = c ? urlCidade({ n: c.n, uf: c.uf || p.uf }) : null;
+    if (p.k === "d") return [["Deputados federais", "/deputados-federais"], [p.uf, null]];
+    if (p.k === "s") return [["Senadores", "/senadores"], [p.uf, null]];
+    if (p.k === "e") return [["Ministros", "/ministros"]];
+    if (p.k === "g") return [["Governadores", "/governadores"], [ESTADOS[p.uf] || p.uf, urlGov(p.uf)]];
+    if (p.k === "a" && assembleiaUF(p.uf) && assembleiaUF(p.uf).cod) return [[`${maiuscula(depUF(p.uf))} ${deUF(p.uf)}`, `/deputados-estaduais/${p.uf.toLowerCase()}`]];
+    if (p.k === "v" && c && caminhoCid) return [[`Vereadores ${deCid(p.cid)}`, caminhoCid]];
+    if (p.k === "p" && c && caminhoCid) return [[`Prefeitura ${deCid(p.cid)}`, caminhoCid]];
+    if (p.k === "t") return [["Judiciário", "/judiciario"], [orgaoJ(p).sigla || p.org, null]];
+    return [];
+  }
+  const trilhaHTML = (itens) => (itens.length ? h("nav", { class: "trilha", "aria-label": "Você está em" }, h("ol", null,
+    h("li", null, h("a", { href: "/" }, "Início")),
+    itens.map(([n, u], i) => h("li", u ? null : { "aria-current": i === itens.length - 1 ? "page" : null }, u ? h("a", { href: u }, n) : n)))) : null);
   const TITULO_INICIAL = "Quanto ganha cada deputado, senador, governador e vereador | Contas do Poder";
   const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1);
   function tituloPessoa(p) {
@@ -3791,7 +3807,8 @@
     if (a.uf === "AL" && n > v) return `A folha da ALE-AL de ${fmtMes(a.ultimo_mes)} paga o subsídio a ${n} deputados para ${v} cadeiras; a Assembleia não publica quem está licenciado.`;
     return `A Assembleia tem ${v} cadeiras e, pelos dados da fonte, ${n} ${n === 1 ? "deputado está" : "deputados estão"} no cargo.`;
   }
-  function secAssembleia(uf) {
+  // pagina: a página /deputados-estaduais/<uf> (a seção inteira); sem ele, o bloco curto da página do governador, com o link para ela
+  function secAssembleia(uf, pagina) {
     const a = assembleiaUF(uf);
     const linkIndice = h("a", { href: `/indice#indice-${uf.toLowerCase()}`, onclick: () => { S.origem = "assembleia"; } }, `Ver o que a ${casaUF(uf)} ${deUF(uf)} publica, no Índice de Transparência\u00a0→`);
     if (!a || !a.cod) {
@@ -3800,6 +3817,14 @@
         h("h2", { id: "t-assembleia" }, `${maiuscula(depUF(uf))} ${deUF(uf)}`),
         h("p", { class: "discreto" }, `Os deputados estaduais ${deUF(uf)} ainda não estão no site, um a um: os estados entram conforme dá para ler os dados de cada Assembleia.`),
         h("p", { class: "nota" }, linkIndice));
+    }
+    if (!pagina) {
+      const agoraN = S.D.p.filter((q) => q.k === "a" && q.cid === a.cod && q.x).length;
+      return h("section", { class: "bloco", id: "assembleia", "aria-labelledby": "t-assembleia" },
+        h("p", { class: "rotulo" }, `${casaUF(uf).replace(/^Assembleia$/, "Assembleia Legislativa")}`),
+        h("h2", { id: "t-assembleia" }, `${maiuscula(depUF(uf))} ${deUF(uf)}`),
+        h("p", { class: "discreto" }, `Quanto ganham e quanto custam os ${agoraN} ${depUF(uf)} ${deUF(uf)}, um a um: o salário, a verba do gabinete mês a mês e a equipe, pelos dados que a própria ${casaUF(uf)} publica.`),
+        h("p", null, h("a", { class: "botao", href: `/deputados-estaduais/${uf.toLowerCase()}`, onclick: () => { S.origem = "governador"; } }, `Ver os ${agoraN} ${depUF(uf)}\u00a0→`)));
     }
     const g = `a${a.cod}`, ano = (a.anos || []).includes("2025") ? "2025" : (a.anos || [anoAtual()])[0];
     const C = colegas(g, ano);
@@ -3818,7 +3843,7 @@
     const ateTxt = `Dados da ${a.casa} até ${fmtMes(a.ultimo_mes)}`;
     return h("section", { class: "bloco", id: "assembleia", "aria-labelledby": "t-assembleia" },
       h("p", { class: "rotulo" }, `${casaUF(uf).replace(/^Assembleia$/, "Assembleia Legislativa")}`),
-      h("h2", { id: "t-assembleia" }, `Quanto ganham e quanto custam os ${agora.length} ${depUF(uf)} ${deUF(uf)}`),
+      h("h1", { id: "t-assembleia", class: "titulo-assembleia" }, `Quanto ganham e quanto custam os ${agora.length} ${depUF(uf)} ${deUF(uf)}`),
       h("p", { class: "discreto" }, `Pelos dados que a própria ${casaUF(uf)} publica: o salário, a verba do gabinete mês a mês${todos.some((q) => q.eq) || a.equipe_custo ? " e a equipe" : ""} de cada deputado. ${ateTxt}.`),
       notaCadeiras(a, agora, todos) ? h("p", { class: "nota" }, notaCadeiras(a, agora, todos)) : null,
       h("article", { class: "cartao assembleia" },
@@ -4194,7 +4219,7 @@
       h("p", { class: "rotulo" }, `${ESTADOS[S.ufLista]}: ${sen.length} senadores e ${dep.length} deputados federais no cargo`),
       h("div", { class: "lista-estado__grupo" }, sen.map(chip)),
       h("div", { class: "lista-estado__grupo" }, dep.map(chip)),
-      assembleiaUF(S.ufLista) && g ? h("p", { class: "lista-estado__mais" }, h("a", { href: `${urlGov(S.ufLista)}#assembleia`, onclick: () => { S.origem = "estado"; } },
+      assembleiaUF(S.ufLista) && g ? h("p", { class: "lista-estado__mais" }, h("a", { href: `/deputados-estaduais/${S.ufLista.toLowerCase()}`, onclick: () => { S.origem = "estado"; } },
         `Os ${doEstado.filter((p) => p.k === "a").length} ${depUF(S.ufLista)} ${deUF(S.ufLista)}, um a um →`)) : null));
   }
   function navSecoes(ids, outrosNomes = {}) {
@@ -4308,7 +4333,7 @@
         opcao(`Câmara Municipal ${deCidade(c)}`, `Quanto custa por mês, por habitante e o teto do salário do vereador${nv ? `; os ${nv} vereadores, um a um` : ""}`, va(urlCidade(c))),
         pre ? opcao(`Prefeitura ${deCidade(c)}`, "O prefeito, o vice e os secretários: quanto recebem, mês a mês", va(`${urlCidade(c)}#prefeitura`)) : null,
         GOV.porUF[uf] ? opcao(`${tituloGov(GOV.porUF[uf])} ${deUF(uf)}`, `${GOV.porUF[uf].gov.n}: o salário e a lei`, va(urlGov(uf))) : null,
-        assembleiaUF(uf) && GOV.porUF[uf] ? opcao(`${maiuscula(depUF(uf))} ${deUF(uf)}`, `Os deputados estaduais, um a um`, va(`${urlGov(uf)}#assembleia`)) : null,
+        assembleiaUF(uf) && GOV.porUF[uf] ? opcao(`${maiuscula(depUF(uf))} ${deUF(uf)}`, `Os deputados estaduais, um a um`, va(`/deputados-estaduais/${uf.toLowerCase()}`)) : null,
         h("p", { class: "discreto pequeno" }, "Onde as fontes publicam, a página da cidade mostra também o prefeito, o vice e os vereadores, com o link de cada fonte."),
         h("div", { class: "guia__rodape" }, h("button", { type: "button", class: "link-botao", onclick: () => passo2(uf) }, `← Voltar a ${ESTADOS[uf]}`)));
     };
@@ -4342,7 +4367,7 @@
         h("p", { class: "discreto" }, "Toque num nome para ver o contracheque do mandato."),
         GOV.porUF[uf] ? (() => { const g = GOV.porUF[uf]; return h("button", { type: "button", class: "guia__opcao", onclick: () => { evento("guia", { etapa: `governador_${uf}` }); fechar(); S.origem = "guia"; navegar(urlGov(uf)); } },
           h("span", null, h("strong", null, `${tituloGov(g)}: ${g.gov.n}`), h("small", null, `Salário de ${reais(g.v[0])} por mês. Veja a lei e quem governou desde 2023`)), h("span", { "aria-hidden": "true" }, "→")); })() : null,
-        assembleiaUF(uf) && GOV.porUF[uf] ? h("button", { type: "button", class: "guia__opcao", onclick: () => { evento("guia", { etapa: `assembleia_${uf}` }); fechar(); S.origem = "guia"; navegar(`${urlGov(uf)}#assembleia`); } },
+        assembleiaUF(uf) && GOV.porUF[uf] ? h("button", { type: "button", class: "guia__opcao", onclick: () => { evento("guia", { etapa: `assembleia_${uf}` }); fechar(); S.origem = "guia"; navegar(`/deputados-estaduais/${uf.toLowerCase()}`); } },
           h("span", null, h("strong", null, `${maiuscula(depUF(uf))} ${deUF(uf)}`), h("small", null, `Os ${S.D.p.filter((q) => q.k === "a" && q.x && q.uf === uf).length} da ${uf === "DF" ? "Câmara Legislativa" : "Assembleia Legislativa"}, um a um: salário e verba do gabinete`)), h("span", { "aria-hidden": "true" }, "→")) : null,
         [...new Set([...cidadesCamara(), ...cidadesPrefeitura()].filter((c) => c.uf === uf).map((c) => c.cod))].map((cod) => {
           const c = { ...(camaraDe(cod) || prefeituraDe(cod)), cod };
@@ -4395,7 +4420,16 @@
   }
   // modo: "inicio" (abriu o site), "nova" (clicou num link), "mesma" (clicou no link da página em que já está),
   // "voltar" (botão voltar/avançar do navegador: quem devolve a rolagem é o navegador)
+  // As páginas por cargo (/deputados-federais, /senadores, /ministros, /governadores) são HTML pronto (gerar.mjs): o app não as desenha. Os links para
+  // elas (ligarLinksInternos) abrem a página de verdade; chegando nelas pelo botão voltar, a página é recarregada.
+  const caminhoAtual = () => decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "").replace(/\.html$/, "").toLowerCase();
+  const paginaDeCargo = (caminho) => /^(deputados-federais|senadores|ministros|governadores)$/.test(caminho);
   function aplicarEndereco(modo) {
+    if (paginaDeCargo(caminhoAtual())) {
+      if (modo !== "inicio") { location.reload(); return; }
+      evento("ver_cargo", { pagina: caminhoAtual() });
+      return;
+    }
     // outra página que precisa dos grupos que ainda não vieram (a inicial, a de uma cidade, a de um governador...): busca e volta aqui
     if (!S.completo && !rotaLeve()) {
       const app = $("#app");
@@ -4446,6 +4480,7 @@
     S.naoAchada = false;
     const extraAntes = S.extra;
     S.extra = null;
+    S.estaduais = null;
     // cidade: /cidade/sao-paulo-sp (ou /cid-3550308, quando a lista de cidades ainda não tinha chegado)
     const mc = caminho.match(/^cidade\/(.+)$/) || caminho.match(/^(cid-\d+)$/);
     if (mc) {
@@ -4458,6 +4493,18 @@
     if (caminho === "correcoes" || caminho === "indice" || caminho === "dados-abertos" || caminho === "atualizacao" || caminho === "balanco" || caminho === "entenda" || caminho === "fontes" || caminho === "sobre" || caminho === "imprensa" || caminho === "como-calculamos" || caminho === "judiciario") {
       if (extraAntes !== caminho) evento(`ver_${caminho.replace(/-/g, "_")}`, { origem: S.origem || (S.carregado ? "navegacao" : "link") });
       S.origem = null; S.sel = null; S.cidade = null; S.gov = null; S.extra = caminho;
+      return;
+    }
+    // os deputados estaduais de um estado: /deputados-estaduais/es (só os estados que têm a Assembleia no site)
+    const me = caminho.match(/^deputados-estaduais\/([a-z]{2})$/);
+    if (me && assembleiaUF(me[1].toUpperCase()) && assembleiaUF(me[1].toUpperCase()).cod) {
+      const uf = me[1].toUpperCase();
+      if (S.estaduais !== uf) {
+        evento("ver_deputados_estaduais", { uf, origem: S.origem || (S.carregado ? "navegacao" : "link") });
+        const a = assembleiaUF(uf);
+        Object.assign(S.rank, { casa: "a", cid: a.cod, periodo: "2025", uf: "", metrica: "custo", completo: false });
+      }
+      S.origem = null; S.sel = null; S.cidade = null; S.gov = null; S.estaduais = uf;
       return;
     }
     const mg = caminho.match(/^governador\/([a-z]{2})$/);
@@ -5306,7 +5353,7 @@
         h("p", { class: "indice-links" },
           x.fonte ? h("a", { href: x.fonte, target: "_blank", rel: "noopener" }, "Fonte\u00a0oficial", h("span", { class: "visualmente-oculto" }, ` (${tituloBloco(b, x)}, ${e.nome})`), " ↗") : null,
           b.id === "governo" && GOV.porUF[e.uf] ? h("a", { href: urlGov(e.uf), onclick: () => { S.origem = "indice"; } }, `Salário do governador ${deUF(e.uf)} →`) : null,
-          b.id === "assembleia" && assembleiaUF(e.uf) && GOV.porUF[e.uf] ? h("a", { href: `${urlGov(e.uf)}#assembleia`, onclick: () => { S.origem = "indice"; } }, `Deputados estaduais ${deUF(e.uf)}, um a um →`) : null,
+          b.id === "assembleia" && assembleiaUF(e.uf) && GOV.porUF[e.uf] ? h("a", { href: `/deputados-estaduais/${e.uf.toLowerCase()}`, onclick: () => { S.origem = "indice"; } }, `Deputados estaduais ${deUF(e.uf)}, um a um →`) : null,
           (() => {
             const c = b.id === "prefeitura" ? capitalDe(cidadesPrefeitura(), e) : b.id === "camara" ? capitalDe(cidadesCamara(), e) : null;
             return c ? h("a", { href: `${urlCidade(c)}#${b.id === "prefeitura" ? "prefeitura" : "cidade"}`, onclick: () => { S.origem = "indice"; } },
@@ -5445,7 +5492,7 @@
     botaoFlutuante(null);
     const app = $("#app");
     const p = S.sel ? S.porId.get(S.sel) : null;
-    marcarPagina(!!(p || S.gov || S.cidade || S.extra), p ? p.k : S.gov ? "gov" : S.cidade ? "cidade" : S.extra === "indice" || S.extra === "judiciario" || S.extra === "balanco" ? S.extra : null);
+    marcarPagina(!!(p || S.gov || S.cidade || S.extra || S.estaduais), p ? p.k : S.gov ? "gov" : S.cidade ? "cidade" : S.extra === "indice" || S.extra === "judiciario" || S.extra === "balanco" ? S.extra : null);
     if (p && !p.t) {
       document.title = tituloPessoa(p);
       // primeira visita: o resumo pronto do HTML (gerar.mjs, no período padrão) fica na tela; trocando de página ou com
@@ -5592,13 +5639,22 @@
       }, () => falhou(espera, "Não foi possível carregar o índice."));
       return;
     }
+    if (S.estaduais) {
+      const uf = S.estaduais, a = assembleiaUF(uf);
+      if (!/^Salário de deputado/.test(document.title)) document.title = `Salário de deputado ${deUF(uf)}: quanto ganha e quanto custa | Contas do Poder`;
+      app.append(...[trilhaHTML([[`${maiuscula(depUF(uf))} ${deUF(uf)}`, null]]), secAssembleia(uf, true), secRanking(null, null, false, "Ver o ranking: quem custa mais e quem custa menos"),
+        blocoErro(`${maiuscula(depUF(uf))} ${deUF(uf)}`, a ? fontesCasa(a).map(([t, u]) => [`${maiuscula(t)}: ${a.casa}`, u]) : [], `deputados-estaduais/${uf.toLowerCase()}`)].filter(Boolean));
+      navSecoes(["assembleia", "ranking", "entenda", "fontes"], { assembleia: casaUF(uf), ranking: `Ranking da ${casaUF(uf)}` });
+      rolarPendente();
+      return;
+    }
     if (S.gov) {
       const e = GOV.porUF[S.gov];
       document.title = `Salário do governador ${deUF(e.uf)} (${e.gov.n}) | Contas do Poder`;
-      app.append(...[secGovernador(e), secAssembleia(e.uf), assembleiaUF(e.uf) ? secRanking(null, null, false, "Ver o ranking: quem custa mais e quem custa menos") : null,
+      app.append(...[secGovernador(e), secAssembleia(e.uf),
         secCompartilhar(specGov(e), `A imagem e o texto mostram o salário do cargo ${deUF(e.uf)} e de onde vem o valor.`),
         recolherNoCelular(secGovernadores(e), "governadores-aqui", "Ver os governadores", true), blocoErro(`${tituloGov(e)} ${deUF(e.uf)}`, fontesGov(e), `governador/${e.uf.toLowerCase()}`)].filter(Boolean));
-      navSecoes(["governador", "assembleia", "ranking", "resumo", "governadores", "entenda", "fontes"], { assembleia: casaUF(e.uf), ranking: `Ranking da ${casaUF(e.uf)}` });
+      navSecoes(["governador", "assembleia", "resumo", "governadores", "entenda", "fontes"], { assembleia: casaUF(e.uf) });
       botaoFlutuante(specGov(e), "#governador .estatisticas");
       rolarPendente();
       return;
@@ -5632,9 +5688,9 @@
       const papel = p.k === "j" ? S.porId.get((p.cg.find((c) => c.x) || p.cg[0]).id) || p : p;
       // governador e vice: sem gastos por pessoa, equipe, ranking nem a comparação com um parlamentar (que mostraria os
       // gastos dele como R$ 0, quando eles só não são publicados); a lista dos 27 está na página do estado
-      app.append(...(p.k === "t" ? [secContracheque(p, k), blocoCompartilhar(specPessoa(p, k), "depois_contracheque", "Compartilhe este contracheque"), secMensal(p, k), secMesesJud(p, k), secResumo(p, k), blocoBaixar(p), blocoErro(p.n, fontesPessoa(p), p.id)]
-        : p.k === "g" ? [secContracheque(p, k), blocoCompartilhar(specPessoa(p, k), "depois_contracheque", "Compartilhe este contracheque"), secMensal(p, k), secViagensG(p), secBens(p), secResumo(p, k), blocoBaixar(p), blocoErro(p.n, fontesPessoa(p), p.id)]
-        : [secContracheque(p, k), blocoCompartilhar(specPessoa(p, k), "depois_contracheque", "Compartilhe este contracheque"), linkBalancoPerfil(p), secMensal(p, k), p.k === "v" ? secEquipe(p, k) || secEquipeVereador(p) : secEquipe(p, k), secCota(p, k), secAtividade(p), secRanking(papel, k, p.k === "j"), secComparar(p, k), secBens(p), secResumo(p, k), blocoBaixar(p), blocoErro(p.n, fontesPessoa(p), p.id)]).filter(Boolean));
+      app.append(...(p.k === "t" ? [trilhaHTML(trilhaItens(p)), secContracheque(p, k), blocoCompartilhar(specPessoa(p, k), "depois_contracheque", "Compartilhe este contracheque"), secMensal(p, k), secMesesJud(p, k), secResumo(p, k), blocoBaixar(p), blocoErro(p.n, fontesPessoa(p), p.id)]
+        : p.k === "g" ? [trilhaHTML(trilhaItens(p)), secContracheque(p, k), blocoCompartilhar(specPessoa(p, k), "depois_contracheque", "Compartilhe este contracheque"), secMensal(p, k), secViagensG(p), secBens(p), secResumo(p, k), blocoBaixar(p), blocoErro(p.n, fontesPessoa(p), p.id)]
+        : [trilhaHTML(trilhaItens(p)), secContracheque(p, k), blocoCompartilhar(specPessoa(p, k), "depois_contracheque", "Compartilhe este contracheque"), linkBalancoPerfil(p), secMensal(p, k), p.k === "v" ? secEquipe(p, k) || secEquipeVereador(p) : secEquipe(p, k), secCota(p, k), secAtividade(p), secRanking(papel, k, p.k === "j"), secComparar(p, k), secBens(p), secResumo(p, k), blocoBaixar(p), blocoErro(p.n, fontesPessoa(p), p.id)]).filter(Boolean));
       navSecoes(["contracheque", "mes-a-mes", "viagens", "meses-jud", "equipe", "cota", "atividade", "ranking", "comparar", "resumo", "entenda", "fontes"]);
       botaoFlutuante(specPessoa(p, k), "#contracheque .conta__resumo");
     } else {
@@ -5696,6 +5752,7 @@
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       const href = a.getAttribute("href");
       if (!href.startsWith("/") || href.startsWith("//")) return;
+      if (paginaDeCargo(decodeURIComponent(href.split(/[?#]/)[0]).replace(/^\/+|\/+$/g, "").toLowerCase())) return; // página pronta: o navegador abre
       ev.preventDefault();
       navegar(href);
     });
@@ -5761,7 +5818,7 @@
   function rotaLeve() {
     const caminho = decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "").replace(/\.html$/, "").toLowerCase();
     if (!caminho) return false;
-    if (caminho === "balanco" || caminho === "entenda" || caminho === "fontes") return true; // só precisa da lista de deputados e senadores (fotos) e do balanco.json
+    if (caminho === "balanco" || caminho === "entenda" || caminho === "fontes" || paginaDeCargo(caminho)) return true; // só precisa da lista de deputados e senadores (fotos) e do balanco.json
     const id = END.porCaminho.get(caminho) || (S.porId.has(caminho) ? caminho : null) || END.antigos[caminho];
     const p = id && S.porId.get(id);
     return !!p && /^(dep|sen|exe)-/.test(p.id) && (!p.rel || S.porId.has(p.rel));
