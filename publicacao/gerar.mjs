@@ -478,6 +478,20 @@ function descricaoPessoa(p, k, r, texto, rotulo) {
   const cheia = cauda.map((c) => `${cabeca} ${c}`.trim());
   return cheia.find((d) => d.length <= MAX) || cabeca;
 }
+// JSON-LD de pessoa: o cargo, o órgão (affiliation) e, só para quem tem foto com crédito em site/fotos/creditos.json, a imagem com o crédito
+const CREDITOS_FOTOS = (() => { try { return JSON.parse(fs.readFileSync(path.join(SITE, "fotos", "creditos.json"), "utf8")).fotos || {}; } catch { return {}; } })();
+function orgaoDe(p) {
+  const cid = p.cid ? cidades[p.cid] : null;
+  const nome = p.k === "d" ? "Câmara dos Deputados" : p.k === "s" ? "Senado Federal" : p.k === "e" || p.k === "j" ? "Governo Federal"
+    : p.k === "v" ? casaDoVereador(p) : p.k === "a" ? (estados[p.uf] || {}).casa || "Assembleia Legislativa"
+    : p.k === "p" ? `Prefeitura ${cid ? deCidade(p.cid, cid.n) : ""}`.trim() : p.k === "g" ? `Governo ${deUF(p.uf)}` : p.k === "t" ? (ORGAOS_J[p.org] || {}).n || p.org : null;
+  return nome ? { "@type": "GovernmentOrganization", name: nome } : null;
+}
+function pessoaLD(p) {
+  const org = orgaoDe(p), c = p.f && !/^(https?:|data:)/.test(p.f) ? CREDITOS_FOTOS[p.id] : null;
+  return { "@type": "Person", name: p.n, jobTitle: p.g, ...(org ? { affiliation: org } : {}),
+    ...(c ? { image: { "@type": "ImageObject", url: `${DOMINIO}/${p.f}`, creditText: [c.autor, c.licenca].filter(Boolean).join(", "), ...(c.url_licenca ? { license: c.url_licenca } : {}), ...(c.pagina ? { acquireLicensePage: c.pagina } : {}) } } : {}) };
+}
 // a Câmara do vereador: o meta das Prefeituras sobrescreve o das Câmaras em `cidades` (mesmo código), por isso o nome da casa vem do meta das Câmaras
 const casaDoVereador = (p) => ((CAM.meta.cidades || {})[p.cid] || {}).casa || "Câmara Municipal";
 // quem tem a série mês a mês (t) num arquivo à parte (dados/pessoa/<id>.json): dados.json, camaras.json e
@@ -519,7 +533,7 @@ for (const p of pessoas) {
   const extras = [...(separados.has(p.id) ? [`/dados/pessoa/${encodeURIComponent(p.id)}.json`] : p.k === "t" ? ["/dados/judiciario.json"] : []),
     ...(p.k === "d" || p.k === "s" ? ["/dados/atividade.json"] : []), // presença e projetos (um arquivo, só nessas páginas)
     ...(BENS_GERAL && BENS_GERAL.p && BENS_GERAL.p[p.id] ? ["/dados/bens.json"] : [])]; // bens declarados (só a página de quem tem registro)
-  paginas.push([caminho, pagina(caminho, titulo, descricao, previaPessoa(p, k, r, texto), { extras, carregando: false, about: { "@type": "Person", name: p.n, jobTitle: p.g }, leve: ["d", "s", "e"].includes(p.k) && (!p.rel || /^(dep|sen|exe)-/.test(p.rel)) })]);
+  paginas.push([caminho, pagina(caminho, titulo, descricao, previaPessoa(p, k, r, texto), { extras, carregando: false, about: pessoaLD(p), leve: ["d", "s", "e"].includes(p.k) && (!p.rel || /^(dep|sen|exe)-/.test(p.rel)) })]);
 }
 
 // ------------------------------------------------------------------ governadores
@@ -992,10 +1006,23 @@ for (const [caminho, html] of paginas) {
   fs.mkdirSync(path.dirname(arq), { recursive: true });
   fs.writeFileSync(arq, html);
 }
-// sitemap.xml: a página inicial e todas as páginas prontas
-const dia = DATA_ATUALIZADA || String(D.meta.gerado_em || new Date().toISOString()).slice(0, 10); // a mesma data do "atualizado em" da abertura
-const urls = ["", ...paginas.map(([c]) => c)].map((c) => `<url><loc>${esc(`${DOMINIO}/${c}`)}</loc><lastmod>${dia}</lastmod></url>`);
-fs.writeFileSync(path.join(SAIDA, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`);
+// Mapa do site: um índice (/sitemap.xml) e três arquivos (pessoas, cidades e as outras páginas), para o Search Console mostrar a indexação de
+// cada grupo. O campo lastmod só vai onde a data em que a página mudou é conhecida (a lista de correções e a atualização dos dados); nas outras
+// não há como saber a data em que os números de cada página mudaram (a base inteira é regravada a cada rodada), e uma data igual para tudo
+// faz o Google ignorar o campo. Melhor sem ele.
+const pessoaCaminhos = new Set(pessoas.map((p) => END.p[p.id] || (p.k === "a" ? p.id : null)).filter(Boolean));
+const LASTMOD = {
+  ...(COR && (COR.c || []).length ? { correcoes: (COR.c || []).map((c) => c.data).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() } : {}),
+  ...(SIT && SIT.gerado_em ? { atualizacao: String(SIT.gerado_em).slice(0, 10) } : {}),
+};
+const grupoMapa = (c) => (c.startsWith("cidade/") ? "cidades" : pessoaCaminhos.has(c) ? "pessoas" : "paginas");
+const GRUPOS_MAPA = { pessoas: [], cidades: [], paginas: [""] };
+for (const [c] of paginas) GRUPOS_MAPA[grupoMapa(c)].push(c);
+const urlMapa = (c) => `<url><loc>${esc(`${DOMINIO}/${c}`)}</loc>${LASTMOD[c] ? `<lastmod>${LASTMOD[c]}</lastmod>` : ""}</url>`;
+for (const [g, cs] of Object.entries(GRUPOS_MAPA))
+  fs.writeFileSync(path.join(SAIDA, `sitemap-${g}.xml`), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${cs.map(urlMapa).join("\n")}\n</urlset>\n`);
+fs.writeFileSync(path.join(SAIDA, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(GRUPOS_MAPA).map((g) => `<sitemap><loc>${DOMINIO}/sitemap-${g}.xml</loc></sitemap>`).join("\n")}\n</sitemapindex>\n`);
+const urls = Object.values(GRUPOS_MAPA).flat();
 // endereços que mudaram (site/dados/enderecos.json, "antigos"): redirecionamento permanente para o atual
 const redir = Object.entries(END.antigos || {}).filter(([, id]) => END.p[id]).map(([velho, id]) => `/${velho} /${END.p[id]} 301`);
 if (redir.length) fs.writeFileSync(path.join(SAIDA, "_redirects"), `${redir.join("\n")}\n`);
