@@ -377,6 +377,22 @@ def executar():
         caso("DF viagens: ordem bancária maior que o empenho faz a coleta falhar", False)
     except RuntimeError:
         caso("DF viagens: ordem bancária maior que o empenho faz a coleta falhar", True)
+    # endereços: nome de pessoa nunca ocupa uma rota do site (páginas por cargo, 30/11/2026)
+    import json as _json
+    import tempfile
+    from pathlib import Path as _Path
+    from . import enderecos
+    with tempfile.TemporaryDirectory() as tmp:
+        fonte, arq = _Path(tmp) / "dados.json", _Path(tmp) / "enderecos.json"
+        fonte.write_text(_json.dumps({"p": [{"id": "sen-1", "n": "Senadores", "k": "s", "g": "Senador", "uf": "RN"},
+                                             {"id": "dep-2", "n": "Deputados Federais", "k": "d", "g": "Deputado Federal", "uf": "SP"}]}))
+        with mock.patch.object(enderecos, "FONTES", [fonte]), mock.patch.object(enderecos, "ARQ", arq), \
+                mock.patch.object(enderecos, "GOVERNADORES", _Path(tmp) / "nada.json"):
+            enderecos.executar()
+        end = _json.loads(arq.read_text())["p"] if arq.exists() else {}
+    caso("endereços: nome igual a página por cargo ganha o cargo (senadores-senador, deputados-federais-deputado)",
+         end.get("sen-1") == "senadores-senador" and end.get("dep-2") == "deputados-federais-deputado"
+         and {"deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais"} <= enderecos.RESERVADOS)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
