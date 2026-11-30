@@ -2,6 +2,22 @@
   "intro": "Quando um número do site está errado por falha nossa (uma conta errada, uma leitura errada da fonte, um valor desatualizado), corrigimos e registramos aqui o que estava errado, o que mudou e quais páginas foram afetadas. A lista começa no lançamento do site, em 29 de setembro de 2026.",
   "c": [
     {
+      "data": "2026-11-30",
+      "titulo": "José Guimarães e Wellington Dias: ministro no cargo depois de voltar ao Congresso",
+      "texto": [
+        "Até 30 de novembro de 2026, José Guimarães aparecia no cargo de ministro-chefe da Secretaria de Relações Institucionais e também no de deputado federal, e Wellington Dias, no cargo de ministro do Desenvolvimento e Assistência Social e também no de senador. O Portal da Transparência publica a folha dos ministros com cerca de dois meses de atraso, e o site mantinha no cargo de ministro quem estava no último mês publicado (setembro de 2026). Pelo histórico da Câmara, José Guimarães voltou ao exercício do mandato em 23 de novembro de 2026; Wellington Dias está na lista de senadores em exercício do Senado, com a equipe do gabinete paga em outubro de 2026. O erro foi nosso.",
+        "Agora, o deputado ou senador que a Câmara ou o Senado mostra em exercício deixa de aparecer no cargo de ministro, e os meses depois do último mês publicado pelo Portal contam como mandato quando o gabinete tem gasto ou equipe. Os valores não mudaram."
+      ],
+      "paginas": [
+        "exe-4253827",
+        "jun-4253827",
+        "dep-141470",
+        "exe-3035730",
+        "jun-3035730",
+        "sen-5016"
+      ]
+    },
+    {
       "data": "2026-11-19",
       "titulo": "Vereadores de Fortaleza, do Recife e de São Luís: quem estava no cargo",
       "texto": [

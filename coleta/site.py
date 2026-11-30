@@ -28,7 +28,7 @@ from datetime import datetime
 
 import pandas as pd
 
-from . import balanco, enderecos
+from . import balanco, enderecos, padronizar
 from .config import BRUTOS, PROCESSADOS, RAIZ
 from .util import gravar_json, ler_json, log, normalizar_nome
 
@@ -110,14 +110,19 @@ def _item_junto(j, per, serie, dt, nv, mm):
     k_par = "d" if par["casa"] == "camara" else "s"
     meses_min = set(e.get("meses_no_cargo") or [])
     ultimo_portal = e.get("ultimo_mes_publicado") or 0
-    ainda_ministro = bool(e.get("em_exercicio"))  # o Portal atrasa ~2 meses: quem estava no cargo segue no cargo
+    # o Portal atrasa ~2 meses: quem era ministro no último mês publicado segue ministro nos meses seguintes, até voltar
+    # ao Congresso (em exercício na lista da Câmara ou do Senado e com cota ou equipe no mês)
+    ministro_no_fim = ultimo_portal in meses_min
+    gabinete = {int(r.ano) * 100 + int(r.mes) for r in mm.itertuples() if r.custa > 0 or r.equipe > 0}
+
+    def ainda_ministro(m):
+        return ministro_no_fim and m > ultimo_portal and not (par.get("em_exercicio") and m in gabinete)
+
     ativos = {int(r.ano) * 100 + int(r.mes) for r in mm.itertuples() if r.ganha > 0 or r.custa > 0 or r.equipe > 0}
-    exercendo = sorted(int(r.ano) * 100 + int(r.mes) for r in mm.itertuples() if (r.custa > 0 or r.equipe > 0)
-                       and int(r.ano) * 100 + int(r.mes) not in meses_min
-                       and not (ainda_ministro and int(r.ano) * 100 + int(r.mes) > ultimo_portal))
+    exercendo = sorted(m for m in gabinete if m not in meses_min and not ainda_ministro(m))
     faixas = []
     for m in sorted(ativos | meses_min):
-        c = "e" if m in meses_min or (ainda_ministro and m > ultimo_portal) else k_par
+        c = "e" if m in meses_min or ainda_ministro(m) else k_par
         if faixas and faixas[-1][2] == c and _mes_seguinte(faixas[-1][1]) == m:
             faixas[-1][1] = m
         else:
@@ -258,7 +263,7 @@ def ajudas_de_custo(lanc):
 
 
 def executar():
-    politicos = ler_json(PROCESSADOS / "politicos.json")
+    politicos = padronizar.ministro_fora_se_no_congresso(ler_json(PROCESSADOS / "politicos.json"))
     meta = ler_json(PROCESSADOS / "metadados.json")
     lanc = pd.read_csv(PROCESSADOS / "lancamentos.csv.gz")
     equipe = pd.read_csv(PROCESSADOS / "equipe.csv")

@@ -393,6 +393,14 @@ def executar():
     caso("endereços: nome igual a página por cargo ganha o cargo (senadores-senador, deputados-federais-deputado)",
          end.get("sen-1") == "senadores-senador" and end.get("dep-2") == "deputados-federais-deputado"
          and {"deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais"} <= enderecos.RESERVADOS)
+    # ministro que voltou ao Congresso: o Portal atrasa, mas a lista de quem está em exercício na Câmara ou no Senado vale
+    pol = [{"id": "dep-1", "casa": "camara", "em_exercicio": True, "relacionado": "exe-1"},
+           {"id": "exe-1", "casa": "executivo", "em_exercicio": True, "relacionado": "dep-1"},
+           {"id": "sen-2", "casa": "senado", "em_exercicio": False, "relacionado": "exe-2"},
+           {"id": "exe-2", "casa": "executivo", "em_exercicio": True, "relacionado": "sen-2"}]
+    padronizar.ministro_fora_se_no_congresso(pol)
+    caso("ministro de volta ao Congresso sai do cargo de ministro; o licenciado continua ministro",
+         [p["em_exercicio"] for p in pol] == [True, False, False, True])
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 

@@ -617,6 +617,20 @@ def _detalhe_desde_anterior(meta):
     return INICIO_LEGISLATURA[0] * 100 + INICIO_LEGISLATURA[1]  # sem pendência: todos os meses já tinham o detalhe
 
 
+def ministro_fora_se_no_congresso(politicos):
+    """Ministro que voltou ao Congresso deixa de estar no cargo de ministro. O Portal da Transparência atrasa ~2 meses e,
+    até lá, o último mês publicado ainda o mostra como ministro; mas o deputado ou senador que está na lista de quem
+    está em exercício na Câmara ou no Senado não é ministro (a Constituição pede a licença do mandato para o cargo).
+    Em 30/11/2026, José Guimarães (de volta à Câmara em 23/11) e Wellington Dias (de volta ao Senado em outubro)
+    apareciam no cargo dos dois lados."""
+    por_id = {p["id"]: p for p in politicos}
+    for e in politicos:
+        par = por_id.get(e.get("relacionado")) if e.get("casa") == "executivo" else None
+        if par and par.get("em_exercicio") and e.get("em_exercicio"):
+            e["em_exercicio"] = False
+    return politicos
+
+
 def executar():
     global DETALHE_DESDE
     log("Padronizando...")
@@ -661,7 +675,7 @@ def executar():
             for p in pc + ps:
                 if p["id"] == e["relacionado"]:
                     p["relacionado"] = e["id"]
-    politicos = pc + ps + pe
+    politicos = ministro_fora_se_no_congresso(pc + ps + pe)
     lanc = lanc + le
 
     # Deixa de fora quem não tem nenhum pagamento na legislatura (ex.: suplente que só aparece na lista)
