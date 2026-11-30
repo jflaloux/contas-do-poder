@@ -386,7 +386,7 @@ const GASTOS = { d: "em gastos do mandato (cota parlamentar e outros)", s: "em g
 // Judiciário: a folha do órgão (ou a cópia dela no DadosJusBr)
 const viaDJB = (v) => /^DadosJusBr/.test(v || ""); // "DadosJusBr" ou "DadosJusBr e consulta oficial" (STM): nos dois, crédito e licença do DadosJusBr
 const fonteJ = (p) => { const o = ORGAOS_J[p.org] || {}; return `da folha ${o.sigla === "PGR" ? "do MPF" : `do ${o.sigla || p.org}`}${viaDJB(o.via) ? (Object.values(o.fonte_mes || {}).some((u) => !/dadosjusbr/i.test(u)) ? " (via DadosJusBr e consulta oficial)" : " (via DadosJusBr)") : ""}`; };
-const FONTE = { d: "da Câmara dos Deputados", s: "do Senado Federal", e: "do Portal da Transparência", j: "do Congresso e do Portal da Transparência" };
+const FONTE = { d: "da Câmara dos Deputados", s: "do Senado Federal", e: "do Portal da Transparência", j: "do Congresso e do Portal da Transparência", g: "do Estado" };
 // o mesmo topo de contracheque que o app.js desenha (secContracheque/resumoTopo), com os números do período padrão
 const partidoUF = (p) => {
   const cid = p.cid ? cidades[p.cid] : null;
@@ -453,14 +453,17 @@ function previaPessoa(p, k, r, texto) {
     + '<p class="carregando" role="status">Carregando os números oficiais…</p></article>';
 }
 // Título da página de cada pessoa: o nome, o cargo e o lugar (as palavras que se digitam na busca). A mesma regra do app.js (tituloPessoa).
-const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1);
+const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1).replace(/\b(Municipal|Geral|Chefe|Especial|Estadual|Federal|Distrital)\b/g, (m) => m.toLowerCase());
+// o cargo já traz o lugar ("Governador de Mato Grosso", "Prefeito do Recife"): não repete
+const comLugar = (g, lugarTxt, nome) => (nome && g.includes(nome) ? g : `${g} ${lugarTxt}`.trim());
 function tituloPessoa(p) {
   const g = minuscula(p.g), cid = p.cid ? cidades[p.cid] : null, de = cid ? deCidade(p.cid, cid.n) : "";
   let quem, fim = "quanto ganha e quanto custa";
-  if (p.k === "d" || p.k === "s" || p.k === "a") { quem = `${g}, ${p.uf}`; fim = "salário e gastos do mandato"; }
-  else if (p.k === "v") { quem = `${g} ${de}`.trim(); fim = semVerbaLida(p) ? "quanto recebe" : "salário e verba do gabinete"; }
-  else if (p.k === "p") { quem = /^(vice-)?prefeit/i.test(p.g) ? `${g} ${de}`.trim() : `${minuscula(p.g.split(",")[0])}, Prefeitura ${de}`.replace(/, Prefeitura $/, ""); fim = "quanto recebe"; }
-  else if (p.k === "g") { quem = `${g} ${deUF(p.uf)}`; fim = "quanto recebe"; }
+  if (p.k === "d" || p.k === "s") { quem = `${g}, ${p.uf}`; fim = "salário e gastos do mandato"; }
+  else if (p.k === "a") { quem = `${g}, ${p.uf}`; fim = ASSEMBLEIA_SEM_VERBA.has(p.uf) ? "quanto recebe" : "salário e gastos do mandato"; }
+  else if (p.k === "v") { quem = comLugar(g, de, cid && cid.n); fim = semVerbaLida(p) ? "quanto recebe" : "salário e verba do gabinete"; }
+  else if (p.k === "p") { quem = /^(vice-)?prefeit/i.test(p.g) ? comLugar(g, de, cid && cid.n) : `${minuscula(p.g.split(",")[0])}, Prefeitura ${de}`.replace(/, Prefeitura $/, ""); fim = "quanto recebe"; }
+  else if (p.k === "g") { quem = comLugar(g, deUF(p.uf), ESTADOS[p.uf]); fim = "quanto recebe"; }
   else if (p.k === "t") { quem = g; fim = "quanto recebe"; }
   else quem = g; // governo federal (e) e dois cargos (j)
   return `${p.n} (${quem}): ${fim} | Contas do Poder`;
@@ -470,10 +473,10 @@ function descricaoPessoa(p, k, r, texto, rotulo) {
   if (!r) return texto.length <= MAX ? texto : `Veja quanto ${p.n} recebe e quanto custa por mês, com números oficiais e a fonte de cada valor.`;
   const gm = r.mg ? (r.g - somaUnicos(p, k, r)) / r.mg : 0, cm = r.mc ? r.c / r.mc : 0, quando_ = nomeK(k, p);
   const fonte = p.k === "v" ? `da ${casaDoVereador(p)}` : p.k === "a" ? `da ${(estados[p.uf] || {}).casa || "Assembleia Legislativa"}`
-    : p.k === "p" ? `da Prefeitura ${deCidade(p.cid, (cidades[p.cid] || {}).n || "")}` : p.k === "t" ? fonteJ(p) : FONTE[p.k];
+    : p.k === "p" ? `da Prefeitura ${deCidade(p.cid, (cidades[p.cid] || {}).n || "")}` : p.k === "t" ? fonteJ(p) : p.k === "g" ? (p.fonte === "lei" ? "da lei do Estado" : "da folha do Estado") : FONTE[p.k];
   const cauda = [`Dados oficiais ${fonte}, com a fonte.`, "Dados oficiais, com a fonte.", ""];
   const cabeca = (soBolso(p) || !cm || semVerbaLida(p))
-    ? `${p.k === "g" && p.fonte === "lei" ? "O salário oficial do cargo foi de" : "Recebeu"} ${reais(gm)} por mês ${quando_} (bruto).`
+    ? `${p.k === "g" && p.fonte === "lei" ? "O salário oficial do cargo foi de" : "Recebeu"} ${reais(gm)} por mês ${quando_}, bruto.`
     : `Custou ${reais(gm + cm)} por mês ${quando_}: ${reais(gm)} para o bolso e ${reais(cm)} ${GASTOS[p.k].replace(/ \(.*\)$/, "")}.`;
   const cheia = cauda.map((c) => `${cabeca} ${c}`.trim());
   return cheia.find((d) => d.length <= MAX) || cabeca;
@@ -500,6 +503,8 @@ const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 // a Câmara do vereador: o meta das Prefeituras sobrescreve o das Câmaras em `cidades` (mesmo código), por isso o nome da casa vem do meta das Câmaras
 const casaDoVereador = (p) => ((CAM.meta.cidades || {})[p.cid] || {}).casa || "Câmara Municipal";
 const ESTADOS_COM_PAGINA = new Set(deputadosEstaduais.filter((p) => p.x && ESTADOS[p.uf] && (estados[p.uf] || {}).casa).map((p) => p.uf));
+// Assembleia cuja verba do gabinete não foi lida (nenhum deputado com gasto na fonte): ausência de dado não é zero, e a página não mostra a verba nem promete
+const ASSEMBLEIA_SEM_VERBA = new Set([...ESTADOS_COM_PAGINA].filter((uf) => !deputadosEstaduais.some((p) => p.uf === uf && Object.values(p.per || {}).some((r) => r && r.c > 0))));
 const ANO_LISTA = "2025"; // o mesmo ano que o ranking do site abre
 const mesAno = (m) => `${MESES[(m % 100) - 1]}/${Math.floor(m / 100)}`;
 const urlPessoaCargo = (p) => `/${END.p[p.id] || p.id}`;
@@ -512,36 +517,52 @@ function custoMes(p, k) {
 }
 // quem entra na lista de um cargo: no cargo hoje, com pelo menos 3 meses no ano e valor positivo; do maior custo ao menor (empate: nome).
 // Câmara sem a verba na fonte que lemos: só o que vai para o bolso (como no ranking do site)
-const naoVerba = (p) => (p.k === "v" ? semVerbaLida(p) : p.k === "a" ? !(estados[p.uf] || {}).verba_nome : false);
+const naoVerba = (p) => (p.k === "v" ? semVerbaLida(p) : p.k === "a" ? ASSEMBLEIA_SEM_VERBA.has(p.uf) : false);
 const valorLista = (x) => (naoVerba(x.p) ? x.c.gm : x.c.tm);
 function listaCargo(doCargo) {
-  return doCargo.filter((p) => p.x && !p.ced).map((p) => ({ p, c: custoMes(p, ANO_LISTA) }))
-    .filter((x) => x.c && x.c.m >= 3 && valorLista(x) > 0)
+  const todos = doCargo.filter((p) => p.x && !p.ced);
+  const main = todos.map((p) => ({ p, c: custoMes(p, ANO_LISTA) })).filter((x) => x.c && x.c.m >= 3 && valorLista(x) > 0)
     .sort((a, b) => valorLista(b) - valorLista(a) || a.p.n.localeCompare(b.p.n, "pt-BR"));
+  const ids = new Set(main.map((x) => x.p.id));
+  // quem está no cargo e não teve 3 meses em ANO_LISTA (entrou depois): vem à parte, com o período mais recente que o site tem
+  const extra = todos.filter((p) => !ids.has(p.id)).map((p) => {
+    const ks = Object.keys(p.per || {}).filter((k) => /^\d{4}$/.test(k) && p.per[k] && p.per[k].m >= 1).sort(), k = ks[ks.length - 1];
+    return { p, k: k || null, c: k ? custoMes(p, k) : null };
+  }).sort((a, b) => a.p.n.localeCompare(b.p.n, "pt-BR"));
+  return { main, extra, total: todos.length };
 }
+const ponto = (t) => (/[.!?]$/.test(String(t).trim()) ? String(t).trim() : `${String(t).trim()}.`);
 function tabelaCargo(rotulo, linhas, { sub = (p) => partidoUF(p), gastos = "Gastos do mandato" } = {}) {
-  const corpo = linhas.map(({ p, c }) => {
-    const nao = naoVerba(p);
-    return `<tr><td><a href="${esc(urlPessoaCargo(p))}">${esc(p.n)}</a><small class="tabela-gov__obs">${esc(sub(p))}</small></td>`
-      + `<td class="num">${nao ? "não calculado" : esc(reais(c.tm))}</td><td class="num">${esc(reais(c.gm))}</td><td class="num">${nao ? "não publicados" : esc(reais(c.cm))}</td></tr>`;
-  }).join("");
-  return `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rotulo)}"><table class="tabela-gov"><thead><tr><th>Nome</th><th class="num">Custo por mês</th><th class="num">Vai para o bolso</th><th class="num">${esc(gastos)}</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
+  const semV = linhas.length > 0 && linhas.every((x) => naoVerba(x.p)); // verba não lida: sem coluna de verba e sem "custo" (ausência de dado não é zero)
+  const corpo = linhas.map(({ p, c }) => `<tr><td><a href="${esc(urlPessoaCargo(p))}">${esc(p.n)}</a><small class="tabela-gov__obs">${esc(sub(p))}</small></td>`
+    + (semV ? `<td class="num">${esc(reais(c.gm))}</td></tr>` : `<td class="num">${esc(reais(c.tm))}</td><td class="num">${esc(reais(c.gm))}</td><td class="num">${esc(reais(c.cm))}</td></tr>`)).join("");
+  const cab = semV ? '<th class="num">Vai para o bolso (por mês)</th>' : `<th class="num">Custo por mês</th><th class="num">Vai para o bolso</th><th class="num">${esc(gastos)}</th>`;
+  return `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rotulo)}"><table class="tabela-gov"><thead><tr><th>Nome</th>${cab}</tr></thead><tbody>${corpo}</tbody></table></div>`;
+}
+// quem está no cargo e não teve 3 meses no ano: nome, período e valor por mês desse período (ou "sem pagamentos registrados")
+function tabelaExtra(rotulo, extra, { sub = (p) => partidoUF(p) } = {}) {
+  if (!extra.length) return "";
+  const corpo = extra.map(({ p, k, c }) => `<tr><td><a href="${esc(urlPessoaCargo(p))}">${esc(p.n)}</a><small class="tabela-gov__obs">${esc(sub(p))}</small></td>`
+    + (c ? `<td>${esc(quando(k, p).replace(/^Em/, "em"))}</td><td class="num">${esc(reais(naoVerba(p) ? c.gm : c.tm))}</td>` : '<td colspan="2">sem pagamentos registrados</td>') + "</tr>").join("");
+  return `<h2 class="h3">Também no cargo, sem ${ANO_LISTA} completo (${extra.length})</h2><p class="discreto">Menos de 3 meses em ${ANO_LISTA} (entraram depois ou voltaram ao cargo): o valor por mês é o do período mais recente que o site tem, na coluna ao lado.</p>`
+    + `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rotulo)}"><table class="tabela-gov"><thead><tr><th>Nome</th><th>Período</th><th class="num">Valor por mês</th></tr></thead><tbody>${corpo}</tbody></table></div>`;
 }
 // a trilha "Início › Deputados federais › SP", em HTML e em BreadcrumbList (a mesma regra do app.js, trilhaPessoa)
 function trilhaItens(p) {
   const cid = p.cid ? cidades[p.cid] : null, caminhoCid = cid ? `/cidade/${slugTxt(cid.n)}-${String(cid.uf || p.uf || "").toLowerCase()}` : null;
-  if (p.k === "d") return [["Deputados federais", "/deputados-federais"], [p.uf, null]];
-  if (p.k === "s") return [["Senadores", "/senadores"], [p.uf, null]];
-  if (p.k === "e") return [["Ministros", "/ministros"]];
-  if (p.k === "g") return [["Governadores", "/governadores"], [ESTADOS[p.uf] || p.uf, `/governador/${String(p.uf).toLowerCase()}`]];
-  if (p.k === "a" && ESTADOS_COM_PAGINA.has(p.uf)) return [[`${maiuscula(depUF(p.uf))} ${deUF(p.uf)}`, `/deputados-estaduais/${p.uf.toLowerCase()}`]];
-  if (p.k === "v" && cid && caminhoCid) return [[`Vereadores ${deCidade(p.cid, cid.n)}`, caminhoCid]];
-  if (p.k === "p" && cid && caminhoCid) return [[`Prefeitura ${deCidade(p.cid, cid.n)}`, caminhoCid]];
-  if (p.k === "t") return [["Judiciário", "/judiciario"], [(ORGAOS_J[p.org] || {}).sigla || p.org, null]];
-  return [];
+  let t = [];
+  if (p.k === "d") t = [["Deputados federais", "/deputados-federais"], [p.uf, null]];
+  else if (p.k === "s") t = [["Senadores", "/senadores"], [p.uf, null]];
+  else if (p.k === "e") t = [["Ministros", "/ministros"]];
+  else if (p.k === "g") t = [["Governadores", "/governadores"], [ESTADOS[p.uf] || p.uf, `/governador/${String(p.uf).toLowerCase()}`]];
+  else if (p.k === "a" && ESTADOS_COM_PAGINA.has(p.uf)) t = [[`${maiuscula(depUF(p.uf))} ${deUF(p.uf)}`, `/deputados-estaduais/${p.uf.toLowerCase()}`]];
+  else if (p.k === "v" && cid && caminhoCid) t = [[`Vereadores ${deCidade(p.cid, cid.n)}`, caminhoCid]];
+  else if (p.k === "p" && cid && caminhoCid) t = [[`Prefeitura ${deCidade(p.cid, cid.n)}`, caminhoCid]];
+  else if (p.k === "t") t = [["Judiciário", "/judiciario"], [(ORGAOS_J[p.org] || {}).sigla || p.org, null]];
+  return t.length ? [...t, [p.n, null]] : []; // o último item é a própria pessoa (a página atual); o meio sem link é só texto
 }
 const trilhaHTML = (itens) => `<nav class="trilha" aria-label="Você está em"><ol><li><a href="/">Início</a></li>${itens.map(([n, u], i) => (u ? `<li><a href="${esc(u)}">${esc(n)}</a></li>` : `<li${i === itens.length - 1 ? ' aria-current="page"' : ""}>${esc(n)}</li>`)).join("")}</ol></nav>`;
-const trilhaLD = (itens) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Início", "/"], ...itens].map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, ...(u ? { item: `${DOMINIO}${u}` } : {}) })) });
+const trilhaLD = (itens) => ({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [["Início", "/"], ...itens].filter(([, u], i, t) => u || i === t.length - 1).map(([n, u], i) => ({ "@type": "ListItem", position: i + 1, name: n, ...(u ? { item: `${DOMINIO}${u}` } : {}) })) });
 
 // quem tem a série mês a mês (t) num arquivo à parte (dados/pessoa/<id>.json): dados.json, camaras.json e
 // assembleias.json; as prefeituras continuam inteiras (o app usa o mês a mês de todos na página da cidade)
@@ -596,7 +617,9 @@ for (const e of GOV.e) {
     + `${e.vv ? ` O do vice é de ${reais(e.vv[0])}.` : ""}${e.m && e.m.length ? " Veja também o que foi pago mês a mês, pela folha de pagamento do Estado." : ""}`
     + `${estados[e.uf] ? ` E quanto ganha e quanto custa cada um dos ${deputadosEstaduais.filter((p) => p.uf === e.uf && p.x).length} ${e.uf === "DF" ? "deputados distritais" : "deputados estaduais"}.` : ""} Com a fonte de cada valor.`;
   const titulo = `Salário do governador ${deUF(e.uf)} (${e.gov.n}) | Contas do Poder`;
-  const descricao = `${reais(e.v[0])} por mês, bruto: o salário ${fem ? "da governadora" : "do governador"} ${deUF(e.uf)}, o ${pos}º maior entre os 27 estados. Com a fonte e a lei de cada valor.`;
+  // quem não recebe o subsídio do cargo (em exercício pago pelo tribunal, ou servidora que recebe pelo cargo de origem): a descrição diz, como a página do estado
+  const descricao = e.recebe ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}, mas ${e.gov.n} ${e.recebe.curto}. Com a fonte e a lei de cada valor.`
+    : `${reais(e.v[0])} por mês, bruto: o salário ${e.gov.ex ? "do governador em exercício" : fem ? "da governadora" : "do governador"} ${deUF(e.uf)}, o ${pos}º maior entre os 27 estados. Com a fonte e a lei de cada valor.`;
   paginas.push([caminho, pagina(caminho, titulo, descricao, resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` } })]);
 }
 
@@ -670,12 +693,14 @@ for (const [cod, n, uf, pop, , nv, custo, ano] of MUN.m) {
     : `Câmara ${de} (${uf}): quanto custa e o teto do salário do vereador | Contas do Poder`;
   const descricao = custo > 0
     ? `Custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.${vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto).` : ""} Contas entregues ao Tesouro Nacional, com a fonte.`
-    : `O gasto da Câmara ${de} (${uf}) não aparece nas contas entregues ao Tesouro Nacional. Veja o teto do salário do vereador, com a fonte.`;
+    : `${vi && vi.med ? `Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto). ` : ""}O gasto da Câmara ${de} (${uf}) não aparece nas contas do Tesouro Nacional.${vi && vi.med ? "" : " Veja o teto do salário do vereador, com a fonte."}`;
   // nas capitais, a lista dos vereadores em HTML (nome, partido, valor por mês, link), do maior para o menor custo por mês
-  const vers = (CAM.meta.cidades || {})[cod] ? listaCargo(CAM.p.filter((q) => q.cid === cod)) : [];
-  const listaVer = vers.length ? `<section class="bloco" id="vereadores-lista"><h2 class="h3">Os ${vers.length} vereadores no cargo, ${ANO_LISTA}: quanto custa cada um por mês</h2>`
-    + `<p class="discreto">Mediana: ${esc(reais(medianaN(vers.map(valorLista))))} por mês. Em ordem do maior para o menor custo por mês, em média em ${ANO_LISTA}; só quem está no cargo hoje e teve pelo menos 3 meses no ano. Dados da ${esc(((CAM.meta.cidades || {})[cod] || {}).casa || "Câmara Municipal")} até ${esc(mesAno(ultimoDe(vers[0].p)))}.</p>`
-    + tabelaCargo(`Vereadores ${de}: custo por mês`, vers, { sub: (q) => q.pt || "sem partido", gastos: "Verba do gabinete" }) + "</section>" : "";
+  const camC = (CAM.meta.cidades || {})[cod], LV = camC ? listaCargo(CAM.p.filter((q) => q.cid === cod)) : null, vers = LV ? LV.main : [];
+  const semVV = vers.length > 0 && vers.every((x) => naoVerba(x.p)); // verba não lida (Aracaju, São Luís, Rio Branco...): "quanto recebe", sem custo
+  const cadeiras = camC && camC.vagas && LV.total !== camC.vagas ? ` A Câmara tem ${camC.vagas} cadeiras e, pelos dados da fonte, ${LV.total} ${LV.total === 1 ? "vereador está" : "vereadores estão"} no cargo.` : "";
+  const listaVer = vers.length ? `<section class="bloco" id="vereadores-lista"><h2 class="h3">Os ${LV.total} vereadores no cargo: ${semVV ? "quanto recebe cada um" : "quanto custa cada um"} por mês, em ${ANO_LISTA}</h2>`
+    + `<p class="discreto">Mediana: ${esc(reais(medianaN(vers.map(valorLista))))} por mês, entre ${vers.length} ${vers.length === 1 ? "vereador" : "vereadores"} com pelo menos 3 meses no cargo em ${ANO_LISTA}.${esc(cadeiras)} Em ordem do maior para o menor valor, em média em ${ANO_LISTA}; só quem está no cargo hoje. Dados da ${esc(camC.casa || "Câmara Municipal")} até ${esc(mesAno(ultimoDe(vers[0].p)))}.</p>`
+    + tabelaCargo(`Vereadores ${de}: valor por mês`, vers, { sub: (q) => q.pt || "sem partido", gastos: "Verba do gabinete" }) + tabelaExtra(`Vereadores ${de} sem ${ANO_LISTA} completo`, LV.extra, { sub: (q) => q.pt || "sem partido" }) + "</section>" : "";
   paginas.push([caminho, pagina(caminho, titulo, descricao.length <= 155 ? descricao : descricao.replace(/ Contas entregues ao Tesouro Nacional, com a fonte\./, " Com a fonte."),  resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, destaqueCidade(cod, n, pop, custo) + listaVer), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` } })]);
 }
 
@@ -685,6 +710,7 @@ const fonteLink = (t, u) => `<a href="${esc(u)}" target="_blank" rel="noopener">
 const SUBSIDIO_TXT = "R$ 46.366,19"; // o mesmo valor de /entenda
 const FONTE_CAMARA_GASTOS = "https://www.camara.leg.br/transparencia/gastos-parlamentares/";
 const mil = (v) => `R$ ${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
+const NOTA_BOLSO = "Valores por mês: o que vai para o bolso (salário e auxílios, em valor bruto). A verba do gabinete não foi lida na fonte e fica de fora: não é zero, é dado que falta. Em ordem do maior para o menor valor, em média em " + ANO_LISTA + "; só quem está no cargo hoje e teve pelo menos 3 meses no ano. Cada nome leva à página da pessoa, com o mês a mês e o link da fonte de cada valor.";
 const NOTA_CUSTO = "Custo por mês: o que vai para o bolso (salário, 13º e auxílios, em valor bruto) mais os gastos do mandato pagos com dinheiro público. A ajuda de custo, paga de uma vez, fica fora do valor por mês. Em ordem do maior para o menor custo por mês, em média em " + ANO_LISTA + "; só quem está no cargo hoje e teve pelo menos 3 meses no ano. Cada nome leva à página da pessoa, com o mês a mês e o link da fonte de cada valor.";
 function paginaCargo({ caminho, titulo, descricao, rotulo, h1, intro, resumo, tabela, nota, trilha, extras = [] }) {
   if (descricao.length > 155) console.warn(`AVISO: descrição de ${caminho} com ${descricao.length} caracteres`);
@@ -697,10 +723,12 @@ for (const r of NOME_RESERVADO) if (Object.values(END.p).some((c) => c === r || 
 {
   const lim = Object.entries((D.meta.limites_cota_camara) || {}).sort((a, b) => a[1] - b[1]);
   const LIM_TXT = lim.length ? ` O limite vai de ${mil(lim[0][1])} (${lim[0][0]}) a ${mil(lim[lim.length - 1][1])} (${lim[lim.length - 1][0]}) por mês, conforme o estado. Fonte: ${fonteLink("limite da cota por estado, Câmara dos Deputados", "https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/guia-para-jornalistas/cota-parlamentar")}.` : "";
-  const dFed = listaCargo(D.p.filter((p) => p.k === "d")), sen = listaCargo(D.p.filter((p) => p.k === "s")), mins = listaCargo(D.p.filter((p) => p.k === "e"));
+  const LCd = listaCargo(D.p.filter((p) => p.k === "d")), LCs = listaCargo(D.p.filter((p) => p.k === "s")), LCm = listaCargo(D.p.filter((p) => p.k === "e"));
+  const dFed = LCd.main, sen = LCs.main, mins = LCm.main;
+  // a lista abaixo da tabela: quem está no cargo e não teve ANO_LISTA completo
+  const fimRes = (L) => (L.extra.length ? ` Os outros ${L.extra.length} estão logo abaixo, com o período mais recente que o site tem.` : "");
   // nos títulos, quantos estão no cargo hoje (o número que o site mostra em toda parte); a lista traz os que tiveram pelo menos 3 meses em ANO_LISTA
-  const noCargoN = (k, f = () => true) => D.p.filter((p) => p.k === k && p.x && f(p)).length;
-  const nFed = noCargoN("d"), nSen = noCargoN("s"), nMin = noCargoN("e");
+  const nFed = LCd.total, nSen = LCs.total, nMin = LCm.total;
   const med = (xs) => medianaN(xs.map(valorLista));
   if (dFed.length) paginaCargo({ caminho: "deputados-federais", rotulo: "Câmara dos Deputados", h1: `Quanto ganha e quanto custa cada um dos ${nFed} deputados federais`,
     titulo: `Salário de deputado federal: quanto ganha e quanto custa cada um dos ${nFed} | Contas do Poder`,
@@ -708,54 +736,56 @@ for (const r of NOME_RESERVADO) if (Object.values(END.p).some((c) => c === r || 
     intro: [`<strong>Salário (subsídio):</strong> ${SUBSIDIO_TXT} por mês, bruto, desde fevereiro de 2025, o mesmo valor do teto do funcionalismo. Fonte: ${fonteLink("Câmara dos Deputados: gastos parlamentares", FONTE_CAMARA_GASTOS)}.`,
       `<strong>Cota parlamentar:</strong> reembolsa, com nota fiscal, despesas do mandato (passagens, escritório no estado, combustível, divulgação).${LIM_TXT}`,
       `<strong>Verba de gabinete:</strong> paga até 25 secretários parlamentares, até R$ 133,2 mil por mês em 2025. Não vai para o bolso do deputado e fica fora dos valores abaixo. Fonte: ${fonteLink("Câmara dos Deputados: gastos parlamentares", FONTE_CAMARA_GASTOS)}.`],
-    resumo: `Mediana de ${ANO_LISTA}: ${reais(med(dFed))} por mês de custo, entre ${dFed.length} dos ${nFed} deputados federais no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}). Dados da Câmara até ${mesAno(ultimoMes)}.`,
-    tabela: tabelaCargo("Deputados federais: custo por mês", dFed), nota: esc(NOTA_CUSTO), trilha: [["Deputados federais", null]] });
+    resumo: `Mediana de ${ANO_LISTA}: ${reais(med(dFed))} por mês de custo, entre ${dFed.length} dos ${nFed} deputados federais no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LCd)} Dados da Câmara até ${mesAno(ultimoMes)}.`,
+    tabela: tabelaCargo("Deputados federais: custo por mês", dFed) + tabelaExtra("Deputados federais sem 2025 completo", LCd.extra), nota: esc(NOTA_CUSTO), trilha: [["Deputados federais", null]] });
   if (sen.length) paginaCargo({ caminho: "senadores", rotulo: "Senado Federal", h1: `Quanto ganha e quanto custa cada um dos ${nSen} senadores`,
     titulo: `Salário de senador: quanto ganha e quanto custa cada um dos ${nSen} | Contas do Poder`,
     descricao: `Mediana de ${reais(med(sen))} por mês em ${ANO_LISTA}. Salário e gastos do mandato de cada um dos ${nSen} senadores no cargo, com a fonte oficial.`,
     intro: [`<strong>Salário (subsídio):</strong> ${SUBSIDIO_TXT} por mês, bruto, o mesmo dos deputados federais. Fonte: ${fonteLink("Senado Federal: folha de pagamento", "https://adm.senado.gov.br/adm-dadosabertos/swagger-ui/index.html")}.`,
       `<strong>Cota e outros gastos do mandato:</strong> a cota parlamentar (CEAPS), passagens, correios e moradia de cada senador. O Senado informa alguns por ano; dividimos pelos meses com salário. Fonte: ${fonteLink("Senado Federal: cota e recursos utilizados", "https://www6g.senado.leg.br/transparencia/sen/")}.`,
       `<strong>Assessores:</strong> são pagos direto pela folha do Senado. O custo e o número de pessoas por senador são uma estimativa nossa, feita a partir da folha, e ficam fora dos valores abaixo.`],
-    resumo: `Mediana de ${ANO_LISTA}: ${reais(med(sen))} por mês de custo, entre ${sen.length} dos ${nSen} senadores no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}). Dados do Senado até ${mesAno(ultimoMes)}.`,
-    tabela: tabelaCargo("Senadores: custo por mês", sen), nota: esc(NOTA_CUSTO), trilha: [["Senadores", null]] });
+    resumo: `Mediana de ${ANO_LISTA}: ${reais(med(sen))} por mês de custo, entre ${sen.length} dos ${nSen} senadores no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LCs)} Dados do Senado até ${mesAno(ultimoMes)}.`,
+    tabela: tabelaCargo("Senadores: custo por mês", sen) + tabelaExtra("Senadores sem 2025 completo", LCs.extra), nota: esc(NOTA_CUSTO), trilha: [["Senadores", null]] });
   if (mins.length) paginaCargo({ caminho: "ministros", rotulo: "Governo federal", h1: "Quanto ganham o presidente, o vice e os ministros",
     titulo: `Salário de ministro: quanto ganha cada um dos ${nMin} do governo federal | Contas do Poder`,
     descricao: `Mediana de ${reais(med(mins))} por mês em ${ANO_LISTA}. Salário, jetons e viagens do presidente, do vice e dos ministros, com a fonte oficial.`,
     intro: [`<strong>Salário:</strong> ${SUBSIDIO_TXT} por mês em 2025, bruto, o mesmo dos parlamentares. Fonte: ${fonteLink("Portal da Transparência", "https://portaldatransparencia.gov.br/download-de-dados")}.`,
       "<strong>Jetons:</strong> pagos a quem participa de conselhos de estatais e de outras entidades; entram no que vai para o bolso. Os de Itaipu, que é binacional, não aparecem no Portal.",
       "<strong>Gastos do cargo:</strong> as viagens oficiais (diárias e passagens compradas). Ministros não têm cota parlamentar nem verba de gabinete. Voos da FAB e do avião presidencial não têm custo publicado."],
-    resumo: `Mediana de ${ANO_LISTA}: ${reais(med(mins))} por mês de custo, entre ${mins.length} dos ${nMin} integrantes do governo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}). Dados do Portal da Transparência até ${mesAno(D.meta.ultimo_mes_executivo || ultimoMes)}.`,
-    tabela: tabelaCargo("Presidente, vice e ministros: custo por mês", mins, { sub: (p) => p.g, gastos: "Gastos do cargo" }), nota: esc(NOTA_CUSTO), trilha: [["Ministros", null]] });
+    resumo: `Mediana de ${ANO_LISTA}: ${reais(med(mins))} por mês de custo, entre ${mins.length} dos ${nMin} integrantes do governo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LCm)} Dados do Portal da Transparência até ${mesAno(D.meta.ultimo_mes_executivo || ultimoMes)}.`,
+    tabela: tabelaCargo("Presidente, vice e ministros: custo por mês", mins, { sub: (p) => p.g, gastos: "Gastos do cargo" }) + tabelaExtra("Presidente, vice e ministros sem 2025 completo", LCm.extra, { sub: (p) => p.g }), nota: esc(NOTA_CUSTO), trilha: [["Ministros", null]] });
   // governadores: a lista dos 27 estados (o salário do cargo, fixado em lei; o vice ao lado)
   if (GOV.e.length) {
     const mg = medianaN(GOV.e.map((e) => e.v[0]));
-    const linhas = ordemGov.map((e) => `<tr><td><a href="/governador/${e.uf.toLowerCase()}">${esc(ESTADOS[e.uf])}</a><small class="tabela-gov__obs">${esc(e.gov.n)}${e.gov.pt ? ` · ${esc(e.gov.pt)}` : ""}</small></td>`
+    // quem não recebe o subsídio do cargo (governador em exercício pago pelo tribunal, governadora que recebe como procuradora) não aparece como se recebesse: a mesma frase da página do estado
+    const obsGov = (e) => (e.ot ? `Em exercício: não recebe o subsídio de governador, recebe pelo ${e.ot.orgao}, onde é ${e.ot.como}.` : e.recebe ? `${e.recebe.texto}.` : e.gov.ex ? "Em exercício." : "");
+    const linhas = ordemGov.map((e) => `<tr><td><a href="/governador/${e.uf.toLowerCase()}">${esc(ESTADOS[e.uf])}</a><small class="tabela-gov__obs">${esc(e.gov.n)}${e.gov.pt ? ` · ${esc(e.gov.pt)}` : ""}${obsGov(e) ? ` · ${esc(obsGov(e))}` : ""}</small></td>`
       + `<td class="num">${esc(reais(e.v[0]))}</td><td class="num">${e.vv ? esc(reais(e.vv[0])) : "—"}</td></tr>`).join("");
     paginaCargo({ caminho: "governadores", rotulo: "Governos estaduais", h1: `Quanto ganha cada um dos ${GOV.e.length} governadores`,
       titulo: `Salário de governador: quanto ganha o governador de cada estado | Contas do Poder`,
       descricao: `Mediana de ${reais(mg)} por mês entre os ${GOV.e.length} estados. O salário do governador e do vice de cada estado, com a lei ou a folha de cada valor.`,
       intro: ["<strong>Salário (subsídio):</strong> é fixado por lei em cada estado, e não há uma fonte nacional. Juntamos a lei, a tabela oficial ou a folha de pagamento de cada estado; a página do estado mostra de onde veio cada valor, com o link.",
-        "<strong>Bruto, por mês:</strong> antes do imposto e da previdência. Nem sempre é o que a pessoa recebe: quem é servidor de carreira pode escolher o salário do cargo de origem.",
+        "<strong>Bruto, por mês:</strong> antes do imposto e da previdência. É o valor do cargo, e nem sempre é o que a pessoa recebe: quem é servidor de carreira pode escolher o salário do cargo de origem, e o governador em exercício pode continuar recebendo pelo próprio órgão. Onde isso acontece, a linha diz.",
         `<strong>Limite:</strong> nenhum governador pode ganhar mais que um ministro do STF (${SUBSIDIO_TXT}).`],
       resumo: `Mediana dos ${GOV.e.length} estados: ${reais(mg)} por mês, o salário do cargo de governador.`,
-      tabela: `<div class="rolagem" tabindex="0" role="region" aria-label="Governadores: salário do cargo por estado"><table class="tabela-gov"><thead><tr><th>Estado</th><th class="num">Governador</th><th class="num">Vice</th></tr></thead><tbody>${linhas}</tbody></table></div>`,
+      tabela: `<div class="rolagem" tabindex="0" role="region" aria-label="Governadores: salário do cargo por estado"><table class="tabela-gov"><thead><tr><th>Estado</th><th class="num">Subsídio do cargo de governador</th><th class="num">Subsídio do cargo de vice</th></tr></thead><tbody>${linhas}</tbody></table></div>`,
       nota: "Em ordem do maior para o menor salário do cargo. É o valor fixado para o cargo no estado; a página de cada um mostra quem governa hoje, a lei e, onde a folha de pagamento abre, o que foi pago mês a mês.", trilha: [["Governadores", null]] });
   }
   // deputados estaduais, um estado por página
   for (const uf of [...ESTADOS_COM_PAGINA].sort()) {
-    const a = estados[uf], ls = listaCargo(deputadosEstaduais.filter((p) => p.uf === uf));
+    const a = estados[uf], LC = listaCargo(deputadosEstaduais.filter((p) => p.uf === uf)), ls = LC.main, semV = ASSEMBLEIA_SEM_VERBA.has(uf);
     if (!ls.length) continue;
     const sub = (a.subsidio || [])[(a.subsidio || []).length - 1];
-    const m = medianaN(ls.map(valorLista)), nomeDep = depUF(uf), de = deUF(uf), nUF = deputadosEstaduais.filter((p) => p.uf === uf && p.x).length;
+    const m = medianaN(ls.map(valorLista)), nomeDep = depUF(uf), de = deUF(uf), nUF = LC.total;
     const intro = [
       `<strong>Salário:</strong> ${a.subsidio_folha ? `vem da folha de pagamento da ${esc(a.casa)}` : sub ? `${esc(reais(sub[1]))} por mês, bruto, fixado em lei, desde ${esc(mesAno(sub[0]))}` : "a fonte não informa o valor"}.${a.fontes && a.fontes.subsidio ? ` Fonte: ${fonteLink(a.casa, a.fontes.subsidio)}.` : ""}`,
-      a.verba_nome ? `<strong>Verba do gabinete (${esc(a.verba_nome)}):</strong> ${esc(a.verba_regra || "valor mensal por gabinete para despesas do mandato")}${a.fontes && a.fontes.verba ? ` Fonte: ${fonteLink(a.casa, a.fontes.verba)}.` : ""}`
-        : `<strong>Verba do gabinete:</strong> a ${esc(a.casa)} não publica a verba de cada deputado na fonte que lemos; por isso o custo por mês não é calculado.`];
-    paginaCargo({ caminho: `deputados-estaduais/${uf.toLowerCase()}`, rotulo: a.casa, h1: `Quanto ganha e quanto custa cada um dos ${nUF} ${nomeDep} ${de}`,
-      titulo: `Salário de ${uf === "DF" ? "deputado distrital" : "deputado estadual"} ${de}: quanto ganha e quanto custa cada um dos ${nUF} | Contas do Poder`,
-      descricao: `Mediana de ${reais(m)} por mês em ${ANO_LISTA}. Salário e verba do gabinete de cada um dos ${nUF} ${nomeDep} ${de}, com a fonte oficial.`,
-      intro, resumo: `Mediana de ${ANO_LISTA}: ${reais(m)} por mês${a.verba_nome ? " de custo" : ", o que vai para o bolso"}, entre ${ls.length} dos ${nUF} ${nomeDep} no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}). Dados da ${a.casa} até ${mesAno(a.ultimo_mes)}.`,
-      tabela: tabelaCargo(`${maiuscula(nomeDep)} ${de}: custo por mês`, ls, { sub: (p) => p.pt || "partido não informado", gastos: a.verba_nome || "Verba do gabinete" }), nota: esc(NOTA_CUSTO), trilha: [[`${maiuscula(nomeDep)} ${de}`, null]] });
+      semV ? `<strong>Verba do gabinete (${esc(a.verba_nome || "verba")}):</strong> ${esc(ponto((a.verba_notas || [])[0] || `a ${a.casa} não publica a verba de cada deputado na fonte que lemos`))} Por isso a página mostra só o que vai para o bolso, e não o custo.`
+        : `<strong>Verba do gabinete (${esc(a.verba_nome)}):</strong> ${esc(ponto(a.verba_regra || "valor mensal por gabinete para despesas do mandato"))}${a.fontes && a.fontes.verba ? ` Fonte: ${fonteLink(a.casa, a.fontes.verba)}.` : ""}`];
+    paginaCargo({ caminho: `deputados-estaduais/${uf.toLowerCase()}`, rotulo: a.casa, h1: `${semV ? "Quanto ganha" : "Quanto ganha e quanto custa"} cada um dos ${nUF} ${nomeDep} ${de}`,
+      titulo: `Salário de ${uf === "DF" ? "deputado distrital" : "deputado estadual"} ${de}: ${semV ? "quanto ganha" : "quanto ganha e quanto custa"} cada um dos ${nUF} | Contas do Poder`,
+      descricao: semV ? `Mediana de ${reais(m)} por mês em ${ANO_LISTA}: o que vai para o bolso de cada um dos ${nUF} ${nomeDep} ${de}, com a fonte oficial.` : `Mediana de ${reais(m)} por mês em ${ANO_LISTA}. Salário e verba do gabinete de cada um dos ${nUF} ${nomeDep} ${de}, com a fonte oficial.`,
+      intro, resumo: `Mediana de ${ANO_LISTA}: ${reais(m)} por mês${semV ? ", o que vai para o bolso" : " de custo"}, entre ${ls.length} dos ${nUF} ${nomeDep} no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LC)} Dados da ${a.casa} até ${mesAno(a.ultimo_mes)}.`,
+      tabela: tabelaCargo(`${maiuscula(nomeDep)} ${de}: custo por mês`, ls, { sub: (p) => p.pt || "partido não informado", gastos: a.verba_nome || "Verba do gabinete" }) + tabelaExtra(`${maiuscula(nomeDep)} ${de} sem ${ANO_LISTA} completo`, LC.extra, { sub: (p) => p.pt || "partido não informado" }), nota: esc(semV ? NOTA_BOLSO : NOTA_CUSTO), trilha: [[`${maiuscula(nomeDep)} ${de}`, null]] });
   }
 }
 

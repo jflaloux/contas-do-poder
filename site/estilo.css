@@ -1130,6 +1130,7 @@ p > a:only-child, li > a:only-child:not(.pessoa-linha):not(.rank) { display: inl
 .cabecalho__tema[data-escuro="0"] .tema-lua { display: block; }
 .rodape__tema { margin-top: 4px; }
 .rodape__links { display: none; line-height: 1.9; }
+.rodape__listas { font-size: .95rem; }
 /* no celular, o rodapé tem duas linhas de links; o texto longo está em /sobre e /fontes */
 @media screen and (max-width: 760px) { .rodape__longo { display: none; } .rodape__links { display: block; } }
 
@@ -1265,7 +1266,10 @@ p > a:only-child, li > a:only-child:not(.pessoa-linha):not(.rank) { display: inl
 .bens-pessoa[open] > summary { margin-bottom: 4px; }
 .erro-aviso__passos { margin-top: 6px; }
 .erro-aviso__passos > summary { border-top: 0; }
-.busca-vazia { gap: 6px; }
+.busca-vazia { gap: 6px; color: var(--ink); }
+.busca-vazia p { color: var(--ink); }
+.busca-vazia .busca-vazia__campo, .cabecalho__busca .busca-vazia .busca-vazia__campo { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.busca-vazia .sugestao { color: var(--ink); }
 .busca-vazia__lista { display: grid; gap: 2px; }
 .cabecalho__busca .busca-vazia { max-height: min(60vh, 420px); }
 

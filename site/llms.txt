@@ -1,6 +1,6 @@
 # Contas do Poder
 
-> Quanto ganha e quanto custa, por mês, cada deputado, senador, ministro, governador, deputado estadual, vereador e juiz de tribunal superior do Brasil, com números de fontes oficiais e o link da fonte de cada valor. Site sem fins lucrativos, sem anúncio e sem candidatos.
+> Quanto ganha e quanto custa, por mês, cada deputado federal, senador, ministro, governador e juiz de tribunal superior do Brasil, os deputados estaduais e os vereadores das capitais (onde a fonte publica o valor por pessoa) e o custo da Câmara de cada cidade, com números de fontes oficiais e o link da fonte de cada valor. Site sem fins lucrativos, sem anúncio e sem candidatos.
 
 Cada número vem de um dado público oficial (Câmara, Senado, Portal da Transparência, Tesouro Nacional, TSE, estados, Assembleias, Câmaras Municipais, tribunais) e leva o link da fonte. Quando a fonte não publica, a página diz isso em vez de estimar.
 

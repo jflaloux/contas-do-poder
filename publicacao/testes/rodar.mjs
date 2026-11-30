@@ -968,7 +968,7 @@ const PAGINAS = [
       ["ministro", primeiro("exe-"), /^.+ \((minist|presidente|vice|advogad)[^)]*\): quanto ganha e quanto custa \| Contas do Poder$/i],
       ["capital", "/cidade/sao-paulo-sp", /^Vereadores de São Paulo \(SP\): quanto ganha cada um e quanto custa a Câmara \| Contas do Poder$/],
       ["sem-valor-por-pessoa", "/cidade/acrelandia-ac", /^Câmara de Acrelândia \(AC\): quanto custa e o teto do salário do vereador \| Contas do Poder$/],
-      ["inicial", "/", /^Quanto ganha cada deputado, senador, governador e vereador \| Contas do Poder$/]]
+      ["inicial", "/", /^Quanto ganha cada deputado, senador e governador \| Contas do Poder$/]]
     .map(([nome, url, re]) => ({ nome: `titulo-${nome}`, url, depois: `(async () => { const f = [], t = document.title, re = ${re.toString()};
       if (!re.test(t)) f.push("título fora do modelo: " + t);
       const html = await (await fetch(location.pathname)).text(), pronto = ((/<title>([^<]*)<\\/title>/.exec(html) || [])[1] || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"');
@@ -1017,11 +1017,28 @@ const PAGINAS = [
       const v = document.querySelector(".busca-vazia"); if (!v || v.hidden) return ["não apareceu o recado da busca sem resultado"];
       if (!/Não temos esse nome\\. Vereadores e prefeitos fora das capitais aparecem na página da cidade:/.test(v.textContent)) f.push("texto do recado: " + v.textContent);
       const c = v.querySelector("input"); if (!c) return f.concat(["sem o campo de cidade"]);
+      c.dispatchEvent(new MouseEvent("click", { bubbles: true })); c.focus(); await esp(200); if (v.hidden) f.push("clicar no campo de cidade fechou o painel");
       c.value = "Campinas"; c.dispatchEvent(new Event("input", { bubbles: true })); await esp(300);
       const b = v.querySelector(".sugestao"); if (!b || !/Campinas/.test(b.textContent)) f.push("o campo de cidade não achou Campinas");
       campo.value = "prefeita de campinas"; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(500);
       if (![...document.querySelectorAll("#sugestoes-topo .sugestao--cidade")].some((x) => /Campinas/.test(x.textContent))) f.push("\\"prefeita de campinas\\" não achou a cidade");
       return f; })()` },
+  // ---- correções da revisão (30/11/2026)
+  { nome: "cargo-pular-conteudo-nao-recarrega", url: "/deputados-federais", acao: true, depois: `(async () => { const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      window.__marca = 1; const a = document.querySelector("a.pular"); if (!a) return ["sem o link Pular para o conteúdo"];
+      a.click(); await esp(600); location.hash = "#cargo"; await esp(600); history.back(); await esp(800);
+      if (window.__marca !== 1) f.push("o # (Pular para o conteúdo, âncora, voltar) recarregou a página por cargo"); return f; })()` },
+  { nome: "estaduais-titulo-na-navegacao", url: "/deputados-estaduais/es", acao: true, depois: `(async () => { const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      const a = document.createElement("a"); a.href = "/deputados-estaduais/rj"; a.textContent = "rj"; document.body.append(a); a.click(); a.remove(); await esp(2500);
+      if (location.pathname !== "/deputados-estaduais/rj") return ["não foi para /deputados-estaduais/rj: " + location.pathname];
+      const html = await (await fetch(location.pathname)).text(), pronto = ((/<title>([^<]*)<\\/title>/.exec(html) || [])[1] || "").replace(/&amp;/g, "&");
+      if (document.title !== pronto) f.push("título do app (" + document.title + ") diferente do HTML pronto (" + pronto + ")"); if (/Espírito/.test(document.title)) f.push("ficou o título de ES"); return f; })()` },
+  { nome: "trilha-termina-na-pessoa", url: primeiro("dep-"), depois: `(() => { const f = [], li = [...document.querySelectorAll(".trilha li")], u = li[li.length - 1];
+      if (!u || u.getAttribute("aria-current") !== "page" || u.querySelector("a")) f.push("o último item da trilha tem de ser a pessoa, sem link e com aria-current");
+      if (li.filter((x) => x.getAttribute("aria-current")).length !== 1) f.push("só um item pode ter aria-current");
+      if (u && !document.querySelector("h1").textContent.includes(u.textContent.trim())) f.push("o último item (" + u.textContent + ") não é o nome da página"); return f; })()` },
+  { nome: "titulo-sem-lugar-em-dobro", url: "/mauro-mendes", depois: `(() => { const t = document.title, f = [];
+      if (/(d[eoa]s? [A-ZÀ-Ú][\\wÀ-ú ]+?) \\1\\b/.test(t)) f.push("lugar em dobro no título: " + t); if (/undefined|null/.test(t)) f.push("título com undefined: " + t); return f; })()` },
 ].filter((p) => p.url);
 
 const TODOS_PERFIS = [

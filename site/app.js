@@ -749,7 +749,7 @@
       else if (e.key === "Escape") fechar();
     });
     input.addEventListener("blur", () => { if (buscaPendente !== null) setTimeout(enviarBuscaVazia, 300); }); // quem sai do campo antes dos 4 s não perde a medida
-    document.addEventListener("click", (e) => { if (!caixa.contains(e.target) && e.target !== input) fechar(); });
+    document.addEventListener("click", (e) => { if (!caixa.contains(e.target) && e.target !== input && !(vazio && vazio.contains(e.target))) fechar(); });
   }
 
   // ================================================================== gráficos
@@ -3320,28 +3320,34 @@
   // A trilha "Início › Deputados federais › SP" (a mesma regra do gerar.mjs, trilhaItens). Só os cargos que têm página própria de lista.
   function trilhaItens(p) {
     const c = p.cid ? (camaraDe(p.cid) || prefeituraDe(p.cid)) : null, caminhoCid = c ? urlCidade({ n: c.n, uf: c.uf || p.uf }) : null;
-    if (p.k === "d") return [["Deputados federais", "/deputados-federais"], [p.uf, null]];
-    if (p.k === "s") return [["Senadores", "/senadores"], [p.uf, null]];
-    if (p.k === "e") return [["Ministros", "/ministros"]];
-    if (p.k === "g") return [["Governadores", "/governadores"], [ESTADOS[p.uf] || p.uf, urlGov(p.uf)]];
-    if (p.k === "a" && assembleiaUF(p.uf) && assembleiaUF(p.uf).cod) return [[`${maiuscula(depUF(p.uf))} ${deUF(p.uf)}`, `/deputados-estaduais/${p.uf.toLowerCase()}`]];
-    if (p.k === "v" && c && caminhoCid) return [[`Vereadores ${deCid(p.cid)}`, caminhoCid]];
-    if (p.k === "p" && c && caminhoCid) return [[`Prefeitura ${deCid(p.cid)}`, caminhoCid]];
-    if (p.k === "t") return [["Judiciário", "/judiciario"], [orgaoJ(p).sigla || p.org, null]];
-    return [];
+    let t = [];
+    if (p.k === "d") t = [["Deputados federais", "/deputados-federais"], [p.uf, null]];
+    if (p.k === "s") t = [["Senadores", "/senadores"], [p.uf, null]];
+    if (p.k === "e") t = [["Ministros", "/ministros"]];
+    if (p.k === "g") t = [["Governadores", "/governadores"], [ESTADOS[p.uf] || p.uf, urlGov(p.uf)]];
+    if (p.k === "a" && assembleiaUF(p.uf) && assembleiaUF(p.uf).cod) t = [[`${maiuscula(depUF(p.uf))} ${deUF(p.uf)}`, `/deputados-estaduais/${p.uf.toLowerCase()}`]];
+    if (p.k === "v" && c && caminhoCid) t = [[`Vereadores ${deCid(p.cid)}`, caminhoCid]];
+    if (p.k === "p" && c && caminhoCid) t = [[`Prefeitura ${deCid(p.cid)}`, caminhoCid]];
+    if (p.k === "t") t = [["Judiciário", "/judiciario"], [orgaoJ(p).sigla || p.org, null]];
+    return t.length ? [...t, [p.n, null]] : []; // o último item é a própria pessoa (a página atual); o meio sem link é só texto
   }
   const trilhaHTML = (itens) => (itens.length ? h("nav", { class: "trilha", "aria-label": "Você está em" }, h("ol", null,
     h("li", null, h("a", { href: "/" }, "Início")),
     itens.map(([n, u], i) => h("li", u ? null : { "aria-current": i === itens.length - 1 ? "page" : null }, u ? h("a", { href: u }, n) : n)))) : null);
-  const TITULO_INICIAL = "Quanto ganha cada deputado, senador, governador e vereador | Contas do Poder";
-  const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1);
+  const TITULO_INICIAL = "Quanto ganha cada deputado, senador e governador | Contas do Poder";
+  const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1).replace(/\b(Municipal|Geral|Chefe|Especial|Estadual|Federal|Distrital)\b/g, (m) => m.toLowerCase());
+  // o cargo já traz o lugar ("Governador de Mato Grosso", "Prefeito do Recife"): não repete (a mesma regra do gerar.mjs)
+  const comLugar = (g, lugarTxt, nome) => (nome && g.includes(nome) ? g : `${g} ${lugarTxt}`.trim());
+  // Assembleia cuja verba não foi lida (nenhum deputado com gasto na fonte): a mesma regra do gerar.mjs (ASSEMBLEIA_SEM_VERBA)
+  const assembleiaSemVerba = (uf) => { const ps = S.D.p.filter((q) => q.k === "a" && q.uf === uf); return ps.length > 0 && !ps.some((q) => Object.values(q.per || {}).some((r) => r && r.c > 0)); };
   function tituloPessoa(p) {
-    const g = minuscula(p.g), de = p.cid ? deCid(p.cid) : "";
+    const g = minuscula(p.g), de = p.cid ? deCid(p.cid) : "", nomeCid = p.cid ? (camaraDe(p.cid) || prefeituraDe(p.cid) || {}).n : "";
     let quem, fim = "quanto ganha e quanto custa";
-    if (p.k === "d" || p.k === "s" || p.k === "a") { quem = `${g}, ${p.uf}`; fim = "salário e gastos do mandato"; }
-    else if (p.k === "v") { quem = `${g} ${de}`.trim(); fim = verbaNaoLida(p) ? "quanto recebe" : "salário e verba do gabinete"; }
-    else if (p.k === "p") { quem = /^(vice-)?prefeit/i.test(p.g) ? `${g} ${de}`.trim() : `${minuscula(p.g.split(",")[0])}, Prefeitura ${de}`.replace(/, Prefeitura $/, ""); fim = "quanto recebe"; }
-    else if (p.k === "g") { quem = `${g} ${deUF(p.uf)}`; fim = "quanto recebe"; }
+    if (p.k === "d" || p.k === "s") { quem = `${g}, ${p.uf}`; fim = "salário e gastos do mandato"; }
+    else if (p.k === "a") { quem = `${g}, ${p.uf}`; fim = assembleiaSemVerba(p.uf) ? "quanto recebe" : "salário e gastos do mandato"; }
+    else if (p.k === "v") { quem = comLugar(g, de, nomeCid); fim = verbaNaoLida(p) ? "quanto recebe" : "salário e verba do gabinete"; }
+    else if (p.k === "p") { quem = /^(vice-)?prefeit/i.test(p.g) ? comLugar(g, de, nomeCid) : `${minuscula(p.g.split(",")[0])}, Prefeitura ${de}`.replace(/, Prefeitura $/, ""); fim = "quanto recebe"; }
+    else if (p.k === "g") { quem = comLugar(g, deUF(p.uf), ESTADOS[p.uf]); fim = "quanto recebe"; }
     else if (p.k === "t") { quem = g; fim = "quanto recebe"; }
     else quem = g;
     return `${p.n} (${quem}): ${fim} | Contas do Poder`;
@@ -3889,7 +3895,8 @@
       h("h2", null, "Um parlamentar e um ministro típicos"),
       h("div", { class: "grade-cartoes grade-cartoes--3" }, bloco("d", "Deputado federal"), bloco("s", "Senador"), bloco("e", "Ministro de Estado")),
       h("p", { class: "nota" }, "Custo total: o que vai para o bolso (salário, 13º e auxílios, em valor bruto) mais os gastos do mandato pagos com dinheiro público (cota parlamentar, diárias e outros gastos). A equipe do gabinete fica à parte, porque é dinheiro que paga outras pessoas. Para os ministros, o bolso inclui os jetons de conselhos e os gastos do cargo são as viagens oficiais."),
-      h("div", { class: "acoes" }, h("button", { type: "button", class: "botao", onclick: abrirGuia }, "Descobrir os meus representantes")));
+      h("div", { class: "acoes" }, h("button", { type: "button", class: "botao", onclick: abrirGuia }, "Descobrir os meus representantes")),
+      h("p", { class: "nota" }, "Listas por cargo: ", h("a", { href: "/deputados-federais" }, "deputados federais"), " · ", h("a", { href: "/senadores" }, "senadores"), " · ", h("a", { href: "/ministros" }, "ministros"), " · ", h("a", { href: "/governadores" }, "governadores"), "."));
   }
   const METRICAS = {
     custo: { nome: "Custo por mês", nomeP: "Quanto recebe por mês", v: (r) => r.tm, cls: "barra__fill--neutra", fmt: reais },
@@ -4424,13 +4431,14 @@
   // elas (ligarLinksInternos) abrem a página de verdade; chegando nelas pelo botão voltar, a página é recarregada.
   const caminhoAtual = () => decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "").replace(/\.html$/, "").toLowerCase();
   const paginaDeCargo = (caminho) => /^(deputados-federais|senadores|ministros|governadores)$/.test(caminho);
+  let paginaDeCargoAberta = null; // o caminho da página por cargo que este documento mostra (só o # mudando, como no "Pular para o conteúdo", não recarrega)
   function aplicarEndereco(modo) {
     if (paginaDeCargo(caminhoAtual())) {
-      if (modo !== "inicio") { location.reload(); return; }
-      evento("ver_cargo", { pagina: caminhoAtual() });
+      if (modo === "inicio") { paginaDeCargoAberta = caminhoAtual(); evento("ver_cargo", { pagina: caminhoAtual() }); return; }
+      if (paginaDeCargoAberta !== caminhoAtual()) location.reload(); // chegou nela pelo histórico ou por navegar(): o HTML pronto vem do servidor
       return;
     }
-    // outra página que precisa dos grupos que ainda não vieram (a inicial, a de uma cidade, a de um governador...): busca e volta aqui
+    paginaDeCargoAberta = null; // saiu dela por dentro do site: o app desenha a próxima página
     if (!S.completo && !rotaLeve()) {
       const app = $("#app");
       if (S.carregado) { app.textContent = ""; app.append(h("p", { class: "carregando" }, "Carregando…")); }
@@ -5641,7 +5649,8 @@
     }
     if (S.estaduais) {
       const uf = S.estaduais, a = assembleiaUF(uf);
-      if (!/^Salário de deputado/.test(document.title)) document.title = `Salário de deputado ${deUF(uf)}: quanto ganha e quanto custa | Contas do Poder`;
+      const nUF = S.D.p.filter((q) => q.k === "a" && q.uf === uf && q.x).length;
+      document.title = `Salário de ${uf === "DF" ? "deputado distrital" : "deputado estadual"} ${deUF(uf)}: ${assembleiaSemVerba(uf) ? "quanto ganha" : "quanto ganha e quanto custa"} cada um dos ${nUF} | Contas do Poder`;
       app.append(...[trilhaHTML([[`${maiuscula(depUF(uf))} ${deUF(uf)}`, null]]), secAssembleia(uf, true), secRanking(null, null, false, "Ver o ranking: quem custa mais e quem custa menos"),
         blocoErro(`${maiuscula(depUF(uf))} ${deUF(uf)}`, a ? fontesCasa(a).map(([t, u]) => [`${maiuscula(t)}: ${a.casa}`, u]) : [], `deputados-estaduais/${uf.toLowerCase()}`)].filter(Boolean));
       navSecoes(["assembleia", "ranking", "entenda", "fontes"], { assembleia: casaUF(uf), ranking: `Ranking da ${casaUF(uf)}` });

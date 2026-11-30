@@ -234,10 +234,10 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   for (const r of htmls.filter((x) => /^governador\/[a-z]{2}\.html$/.test(x))) { const d = descDe(lerH(r)); if (d.length > 155) { confere(`descrição de ${r} com até 155 caracteres`, false, String(d.length)); break; } }
   // 2. a trilha e o BreadcrumbList nas páginas de pessoa
   const kim = lerH(`${END["dep-204536"] || "kim-kataguiri"}.html`);
-  confere("a página de deputado tem a trilha Início › Deputados federais › UF em HTML", /<nav class="trilha"[^>]*><ol><li><a href="\/">Início<\/a><\/li><li><a href="\/deputados-federais">Deputados federais<\/a><\/li><li aria-current="page">SP<\/li><\/ol><\/nav>/.test(kim));
+  confere("a página de deputado tem a trilha Início › Deputados federais › UF em HTML", /<nav class="trilha"[^>]*><ol><li><a href="\/">Início<\/a><\/li><li><a href="\/deputados-federais">Deputados federais<\/a><\/li><li>SP<\/li><li aria-current="page">Kim Kataguiri<\/li><\/ol><\/nav>/.test(kim));
   const lds = [...kim.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => JSON.parse(m[1]));
   const bc = lds.find((o) => o["@type"] === "BreadcrumbList");
-  confere("o BreadcrumbList tem 3 itens, com o endereço dos dois primeiros", !!bc && bc.itemListElement.length === 3 && bc.itemListElement[1].item === "https://contasdopoder.com/deputados-federais" && !bc.itemListElement[2].item);
+  confere("o BreadcrumbList tem 3 itens (a UF, sem página, fica só em HTML) e o último é a pessoa, sem endereço", !!bc && bc.itemListElement.length === 3 && bc.itemListElement[1].item === "https://contasdopoder.com/deputados-federais" && bc.itemListElement[2].name === "Kim Kataguiri" && !bc.itemListElement[2].item);
   const pes = lds.find((o) => o["@type"] === "WebPage").about;
   confere("o Person tem cargo e órgão (affiliation)", pes["@type"] === "Person" && pes.jobTitle === "Deputado federal" && pes.affiliation && pes.affiliation.name === "Câmara dos Deputados");
   const CRED = JSON.parse(fs.readFileSync(path.join(SITE, "fotos", "creditos.json"), "utf8")).fotos || {};
@@ -273,6 +273,51 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   confere("/deputados-federais abre com o subsídio, a cota e a verba de gabinete, cada um com o link da fonte", /Salário \(subsídio\):<\/strong> R\$ 46\.366,19/.test(dfed) && /Cota parlamentar:/.test(dfed) && /Verba de gabinete:/.test(dfed) && (dfed.match(/camara\.leg\.br/g) || []).length >= 3);
   const gov = fs.readFileSync(path.join(PUBLICAR, "governador/es.html"), "utf8");
   confere("a página do governador não leva mais a lista dos deputados estaduais (o link está no app)", !/deputados estaduais, um a um/.test(gov));
+  // 6. correções da revisão: nada de "undefined"/"null", lugar em dobro, verba não lida, listas completas, governadores, cidades e rodapé
+  {
+    const ruins = [], dobro = [];
+    for (const r of htmls) {
+      const h = lerH(r); if (r === "index.html" && false) continue;
+      const alvo = [tituloDe(h), descDe(h), ...[...h.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)].map((m) => m[1])].join("\n");
+      if (/undefined|\bnull\b|NaN/.test(alvo)) ruins.push(r);
+      if (/(?:^|\()[^()]*\b(d[eoa]s? [A-ZÀ-Ú][^():|]{2,40}?) \1\)/.test(tituloDe(h))) dobro.push(`${r}: ${tituloDe(h)}`);
+    }
+    confere(`nenhuma página tem "undefined", "null" ou NaN no título, na descrição ou no JSON-LD (${htmls.length} páginas)`, ruins.length === 0, `${ruins.length}: ${ruins.slice(0, 5).join(", ")}`);
+    confere("nenhum título repete o lugar (governador de Mato Grosso de Mato Grosso)", dobro.length === 0, `${dobro.length}: ${dobro.slice(0, 4).join(" | ")}`);
+    const maius = pessoasH.filter((r) => /\((?:[^()]*)\b(?:secretário|procurador|advogado) (?:Municipal|Geral)|-Geral\b/.test(tituloDe(lerH(r))));
+    confere("o cargo no título não leva maiúscula no meio (procurador-Geral, secretário Municipal)", maius.length === 0, maius.slice(0, 3).join(", "));
+    const sdesc = pessoasH.filter((r) => /\(bruto\)|\) \(/.test(descDe(lerH(r))));
+    confere("a descrição não tem parênteses em dobro", sdesc.length === 0, sdesc.slice(0, 3).join(", "));
+    // verba não lida: nenhuma linha com R$ 0 e nenhuma promessa de verba (Assembleias e capitais)
+    for (const uf of ["rn", "ac", "al", "mt"]) {
+      const h = lerH(`deputados-estaduais/${uf}.html`), t = tituloDe(h), d = descDe(h);
+      confere(`/deputados-estaduais/${uf}: sem R$ 0, sem coluna de custo e sem prometer a verba`, !/R\$ 0\b/.test(h) && !/Custo por mês|Gastos do mandato/.test(h.replace(/<p class="nota">[\s\S]*?<\/p>/g, "")) && !/custa|verba/i.test(t + d) && /Por isso a página mostra só o que vai para o bolso/.test(h) && /\.\s*Por isso/.test(h), `${t} | ${d}`);
+    }
+    for (const c of ["aracaju-se", "sao-luis-ma", "rio-branco-ac"]) {
+      const h = lerH(`cidade/${c}.html`), m = /<h2 class="h3">Os (\d+) vereadores no cargo: ([^<]*)<\/h2>/.exec(h);
+      confere(`/cidade/${c}: a lista dos vereadores não promete custo quando a verba não foi lida`, !!m && /quanto recebe/.test(m[2]) && !/não calculado/.test(h), m ? m[2] : "sem a lista");
+    }
+    // o número do título é o das linhas (as duas tabelas somadas); capitais: o "no cargo" da cidade
+    const linhasDe = (h) => (h.match(/<tr><td><a href="\/[^"]+">/g) || []).length;
+    for (const [c, re] of [["deputados-federais", /cada um dos (\d+) \|/], ["senadores", /cada um dos (\d+) \|/], ["ministros", /cada um dos (\d+) do governo federal/], ["deputados-estaduais/sp", /cada um dos (\d+) \|/]]) {
+      const h = lerH(`${c}.html`), n = Number((re.exec(tituloDe(h)) || [])[1]);
+      confere(`/${c}: o número do título (${n}) é o de linhas da lista (${linhasDe(h)}); quem não teve 2025 completo está à parte`, n === linhasDe(h) && n > 10, `${n} x ${linhasDe(h)}`);
+    }
+    const rio = lerH("cidade/rio-de-janeiro-rj.html"), mrio = /Os (\d+) vereadores no cargo/.exec(rio);
+    confere("capital: a lista de vereadores traz todos os que estão no cargo (Rio)", !!mrio && Number(mrio[1]) === (rio.match(/<tr><td><a href="\/[^"]+">/g) || []).length && Number(mrio[1]) >= 49, mrio ? mrio[1] : "sem a lista");
+    // governadores: quem não recebe o subsídio do cargo diz isso, na lista e na descrição
+    const gs = lerH("governadores.html");
+    confere("/governadores diz que o governador em exercício do RJ recebe pelo tribunal, que a de PE recebe como procuradora e que o de RR está em exercício", /Rio de Janeiro<\/a><small[^>]*>[^<]*recebe pelo Tribunal de Justiça/.test(gs) && /Pernambuco<\/a><small[^>]*>[^<]*procuradora/.test(gs) && /Roraima<\/a><small[^>]*>[^<]*Em exercício/.test(gs), "");
+    confere("a descrição de /governador/rj não afirma salário que ele não recebe", /recebe pelo Tribunal de Justiça/.test(descDe(lerH("governador/rj.html"))) && /procuradora/.test(descDe(lerH("governador/pe.html"))), descDe(lerH("governador/rj.html")));
+    // cidade com valor por pessoa e sem custo no Siconfi: a descrição leva o valor do vereador
+    for (const c of ["curral-de-cima-pb", "emas-pb", "parambu-ce", "santana-do-cariri-ce"]) { const d = descDe(lerH(`cidade/${c}.html`)); confere(`/cidade/${c}: a descrição leva o valor típico do vereador`, /Um vereador recebe R\$ [\d.]+/.test(d) && d.length <= 155, d); }
+    // a inicial e o llms.txt não prometem o salário de cada vereador do país
+    const ini = lerH("index.html"), ll = fs.readFileSync(path.join(PUBLICAR, "llms.txt"), "utf8");
+    confere("a inicial e o llms.txt dizem que o valor por vereador é das capitais", !/cada deputado, senador, governador e vereador/.test(tituloDe(ini)) && /vereadores das capitais/.test(descDe(ini)) && /vereadores das capitais/.test(ll), tituloDe(ini));
+    // rodapé: a licença e o código ficam à vista no celular; as listas por cargo têm link
+    const rod = /<p class="rodape__links">([\s\S]*?)<\/p>/.exec(ini)[1];
+    confere("o rodapé curto tem a licença CC BY 4.0 e o link do código; há links para as listas por cargo", /creativecommons\.org\/licenses\/by\/4\.0/.test(rod) && /github\.com\/jflaloux\/contas-do-poder/.test(rod) && /rodape__listas[\s\S]*\/deputados-federais[\s\S]*\/senadores[\s\S]*\/ministros[\s\S]*\/governadores/.test(ini));
+  }
   // 5. llms.txt
   const llms = fs.readFileSync(path.join(PUBLICAR, "llms.txt"), "utf8"), caminhos = [...new Set([...llms.matchAll(/(?<=[\s(])\/((?:deputados-federais|senadores|ministros|governadores|judiciario|balanco|atualizacao|correcoes|dados-abertos|deputados-estaduais\/sp|dados\/[a-z_]+\.(?:json|csv))\b[^\s,;):]*)/g)].map((m) => m[1].replace(/[.]+$/, "")))];
   const mortos = caminhos.filter((c) => !fs.existsSync(path.join(PUBLICAR, c)) && !fs.existsSync(path.join(PUBLICAR, `${c}.html`)));
