@@ -449,6 +449,7 @@ function previaPessoa(p, k, r, texto) {
     + `${oficial ? `<a href="${esc(oficial[1])}" target="_blank" rel="noopener" class="pequeno conta__oficial">${esc(oficial[0]).replace(/ /g, "&nbsp;")}&nbsp;↗</a>` : ""}</div></div></div>`
     + resumo
     + `<p class="conta__texto">${esc(texto)}</p>`
+    + (r ? `<p class="conta__texto">Dados até ${esc(MESES[(ultimoDe(p) % 100) - 1])}/${Math.floor(ultimoDe(p) / 100)}.${oficial ? ` Fonte oficial: <a href="${esc(oficial[1])}" target="_blank" rel="noopener">${esc(oficial[0])}</a>.` : ""}</p>` : "")
     + '<p class="carregando" role="status">Carregando os números oficiais…</p></article>';
 }
 // Título da página de cada pessoa: o nome, o cargo e o lugar (as palavras que se digitam na busca). A mesma regra do app.js (tituloPessoa).

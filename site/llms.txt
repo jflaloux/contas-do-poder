@@ -1,0 +1,27 @@
+# Contas do Poder
+
+> Quanto ganha e quanto custa, por mês, cada deputado, senador, ministro, governador, deputado estadual, vereador e juiz de tribunal superior do Brasil, com números de fontes oficiais e o link da fonte de cada valor. Site sem fins lucrativos, sem anúncio e sem candidatos.
+
+Cada número vem de um dado público oficial (Câmara, Senado, Portal da Transparência, Tesouro Nacional, TSE, estados, Assembleias, Câmaras Municipais, tribunais) e leva o link da fonte. Quando a fonte não publica, a página diz isso em vez de estimar.
+
+## Endereços
+
+- /<nome-da-pessoa>: o contracheque de um político, mês a mês (ex.: /kim-kataguiri)
+- /deputados-federais, /senadores, /ministros, /governadores: a lista de cada cargo, com o valor por mês
+- /deputados-estaduais/<uf>: os deputados estaduais de um estado (ex.: /deputados-estaduais/sp)
+- /governador/<uf>: o salário do governador e a lei de cada valor (ex.: /governador/es)
+- /cidade/<cidade>-<uf>: quanto custa a Câmara Municipal e o teto do salário do vereador (ex.: /cidade/sao-paulo-sp); nas capitais, cada vereador
+- /judiciario: ministros do STF, STJ, TST, STM, TSE, CNJ e PGR
+- /balanco: o que cada deputado federal e senador recebeu e usou no mandato
+- /atualizacao: até que mês vai cada fonte e quando foi lida pela última vez
+- /correcoes: os erros que já corrigimos
+
+## Dados para baixar
+
+Todos os arquivos estão em /dados-abertos, com tamanho e impressão digital (SHA-256): /dados/dados.json (Congresso e governo federal), /dados/camaras.json (vereadores das capitais), /dados/assembleias.json (deputados estaduais), /dados/governadores.json, /dados/prefeituras.json, /dados/judiciario.json, /dados/municipios.json (as 5.569 câmaras) e /dados/balanco.csv.
+
+Licença dos dados: CC BY 4.0, citando "Contas do Poder" e a fonte oficial. Código aberto (MIT): https://github.com/jflaloux/contas-do-poder
+
+## Como citar
+
+Use o valor com o mês ou o ano a que se refere e o link da página. Os valores são brutos, em reais por mês, e mudam a cada atualização.
