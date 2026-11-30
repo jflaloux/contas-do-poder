@@ -2999,6 +2999,10 @@
   function notaTeto(c, faixa, semFolha) {
     return h("p", { class: "nota" }, `A Constituição (art. 29) deixa uma cidade com ${nomeFaixa(faixa)} pagar ao vereador até ${num(CID.meta.faixas_teto[faixa][1] * 100, 0)}% do salário do deputado estadual, que é no máximo ${reais(CID.meta.teto_deputado_estadual)}. Esse é o teto: o salário de cada vereador é fixado pela própria Câmara e pode ser menor.${semFolha ? " Como ainda não há uma fonte nacional com esse salário, aqui não comparamos o teto com o salário médio da cidade." : ""}`);
   }
+  // Cidade com o salário de cada vereador (capitais e quem tem a folha do Tribunal de Contas): "quanto ganha cada um"; as outras não prometem o salário
+  const tituloCidade = (c) => (camaraDe(c.cod) || vereadoresInterior(c)
+    ? `Vereadores ${deCidade(c)} (${c.uf}): quanto ganha cada um e quanto custa a Câmara | Contas do Poder`
+    : `Câmara ${deCidade(c)} (${c.uf}): quanto custa e o teto do salário do vereador | Contas do Poder`);
   function secCidade(c) {
     const tem = temCusto(c) || c.suspeito;
     const detalhe = (usaTribunal("camara", c) ? null : vereadoresDaCidade(c)) || vereadoresInterior(c);
@@ -3294,7 +3298,20 @@
   const mesTxt = (s) => (s ? fmtMes(Number(s.slice(0, 4)) * 100 + Number(s.slice(5, 7))) : "");
   const govFem = (e) => !!e.gov.fem;
   // o mesmo título que o gerar.mjs põe no HTML de cada pessoa (o app não troca o título quando a página já veio pronta)
-  const tituloPessoa = (p) => `${p.n}: ${soBolso(p) ? "quanto recebe" : "quanto ganha e quanto custa"} | Contas do Poder`;
+  // Título de cada pessoa: o nome, o cargo e o lugar. A mesma regra do gerar.mjs (tituloPessoa); o teste confere que os dois dão o mesmo título.
+  const TITULO_INICIAL = "Quanto ganha cada deputado, senador, governador e vereador | Contas do Poder";
+  const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1);
+  function tituloPessoa(p) {
+    const g = minuscula(p.g), de = p.cid ? deCid(p.cid) : "";
+    let quem, fim = "quanto ganha e quanto custa";
+    if (p.k === "d" || p.k === "s" || p.k === "a") { quem = `${g}, ${p.uf}`; fim = "salário e gastos do mandato"; }
+    else if (p.k === "v") { quem = `${g} ${de}`.trim(); fim = verbaNaoLida(p) ? "quanto recebe" : "salário e verba do gabinete"; }
+    else if (p.k === "p") { quem = /^(vice-)?prefeit/i.test(p.g) ? `${g} ${de}`.trim() : `${minuscula(p.g.split(",")[0])}, Prefeitura ${de}`.replace(/, Prefeitura $/, ""); fim = "quanto recebe"; }
+    else if (p.k === "g") { quem = `${g} ${deUF(p.uf)}`; fim = "quanto recebe"; }
+    else if (p.k === "t") { quem = g; fim = "quanto recebe"; }
+    else quem = g;
+    return `${p.n} (${quem}): ${fim} | Contas do Poder`;
+  }
   const tituloGov = (e) => (e.gov.ex ? (govFem(e) ? "Governadora em exercício" : "Governador em exercício") : govFem(e) ? "Governadora" : "Governador");
   const seloConf = (c) => h("span", { class: `etiqueta conf conf--${c}`, title: CONF[c][1] }, CONF[c][0]);
   // Valor com a origem "imprensa" (confianca nos dados): quem informa é uma notícia, e a norma que ela cita não foi localizada. A fonte
@@ -5581,7 +5598,7 @@
         if (!c) { falhou(espera, "Cidade não encontrada."); return; }
         if (location.pathname !== urlCidade(c)) { trocarEndereco(urlCidade(c) + location.hash); atualizarCanonico(); }
         entrarNaCidade(c);
-        document.title = `Câmara Municipal ${deCidade(c)} (${c.uf}): quanto custa | Contas do Poder`;
+        document.title = tituloCidade(c);
         trocar(espera, ...[secCidade(c), (usaTribunal("prefeitura", c) ? null : secPrefeitura(c)) || secPrefeituraInterior(c) || secPrefeituraCargo(c), secBensInterior(c), camaraDe(c.cod) || prefeituraDe(c.cod) ? secRanking(null, null, false, "Ver o ranking: quem custa mais e quem custa menos") : null,
           secCompartilhar(specCidade(c), `A imagem e o texto mostram o custo da Câmara em ${c.ano}, pelas contas que a prefeitura entregou ao Tesouro Nacional (Siconfi).`),
           recolherNoCelular(secCamaras(c), "camaras-aqui", "Ver as cidades do estado e as capitais", true), blocoErro(`${c.n} (${c.uf})`, fontesCidade(c), `cidade/${c.cod}`)].filter(Boolean));
@@ -5603,7 +5620,7 @@
       navSecoes(["contracheque", "mes-a-mes", "viagens", "meses-jud", "equipe", "cota", "atividade", "ranking", "comparar", "resumo", "entenda", "fontes"]);
       botaoFlutuante(specPessoa(p, k), "#contracheque .conta__resumo");
     } else {
-      document.title = "Contas do Poder";
+      document.title = TITULO_INICIAL;
       if (S.naoAchada) app.append(h("p", { class: "aviso" }, "Não achamos esta página. Procure pelo nome acima ou veja os destaques abaixo."));
       // no celular, as seções longas da inicial ficam com o título e um "Ver ..." (no computador, abertas); a busca de cidade e os três números ficam à vista
       app.append(...[chamadaBalanco(), secTipicos(), recolherNoCelular(secGoverno(), "governo", "Ver o presidente, o vice e os ministros"), recolherNoCelular(secGovernadores(null), "governadores", "Ver os governadores"),

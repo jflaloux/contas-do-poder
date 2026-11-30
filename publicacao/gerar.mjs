@@ -451,6 +451,34 @@ function previaPessoa(p, k, r, texto) {
     + `<p class="conta__texto">${esc(texto)}</p>`
     + '<p class="carregando" role="status">Carregando os números oficiais…</p></article>';
 }
+// Título da página de cada pessoa: o nome, o cargo e o lugar (as palavras que se digitam na busca). A mesma regra do app.js (tituloPessoa).
+const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1);
+function tituloPessoa(p) {
+  const g = minuscula(p.g), cid = p.cid ? cidades[p.cid] : null, de = cid ? deCidade(p.cid, cid.n) : "";
+  let quem, fim = "quanto ganha e quanto custa";
+  if (p.k === "d" || p.k === "s" || p.k === "a") { quem = `${g}, ${p.uf}`; fim = "salário e gastos do mandato"; }
+  else if (p.k === "v") { quem = `${g} ${de}`.trim(); fim = semVerbaLida(p) ? "quanto recebe" : "salário e verba do gabinete"; }
+  else if (p.k === "p") { quem = /^(vice-)?prefeit/i.test(p.g) ? `${g} ${de}`.trim() : `${minuscula(p.g.split(",")[0])}, Prefeitura ${de}`.replace(/, Prefeitura $/, ""); fim = "quanto recebe"; }
+  else if (p.k === "g") { quem = `${g} ${deUF(p.uf)}`; fim = "quanto recebe"; }
+  else if (p.k === "t") { quem = g; fim = "quanto recebe"; }
+  else quem = g; // governo federal (e) e dois cargos (j)
+  return `${p.n} (${quem}): ${fim} | Contas do Poder`;
+}
+function descricaoPessoa(p, k, r, texto, rotulo) {
+  const MAX = 155;
+  if (!r) return texto.length <= MAX ? texto : `Veja quanto ${p.n} recebe e quanto custa por mês, com números oficiais e a fonte de cada valor.`;
+  const gm = r.mg ? (r.g - somaUnicos(p, k, r)) / r.mg : 0, cm = r.mc ? r.c / r.mc : 0, quando_ = nomeK(k, p);
+  const fonte = p.k === "v" ? `da ${casaDoVereador(p)}` : p.k === "a" ? `da ${(estados[p.uf] || {}).casa || "Assembleia Legislativa"}`
+    : p.k === "p" ? `da Prefeitura ${deCidade(p.cid, (cidades[p.cid] || {}).n || "")}` : p.k === "t" ? fonteJ(p) : FONTE[p.k];
+  const cauda = [`Dados oficiais ${fonte}, com a fonte.`, "Dados oficiais, com a fonte.", ""];
+  const cabeca = (soBolso(p) || !cm || semVerbaLida(p))
+    ? `${p.k === "g" && p.fonte === "lei" ? "O salário oficial do cargo foi de" : "Recebeu"} ${reais(gm)} por mês ${quando_} (bruto).`
+    : `Custou ${reais(gm + cm)} por mês ${quando_}: ${reais(gm)} para o bolso e ${reais(cm)} ${GASTOS[p.k].replace(/ \(.*\)$/, "")}.`;
+  const cheia = cauda.map((c) => `${cabeca} ${c}`.trim());
+  return cheia.find((d) => d.length <= MAX) || cabeca;
+}
+// a Câmara do vereador: o meta das Prefeituras sobrescreve o das Câmaras em `cidades` (mesmo código), por isso o nome da casa vem do meta das Câmaras
+const casaDoVereador = (p) => ((CAM.meta.cidades || {})[p.cid] || {}).casa || "Câmara Municipal";
 // quem tem a série mês a mês (t) num arquivo à parte (dados/pessoa/<id>.json): dados.json, camaras.json e
 // assembleias.json; as prefeituras continuam inteiras (o app usa o mês a mês de todos na página da cidade)
 const separados = new Set([...D.p, ...CAM.p, ...deputadosEstaduais, ...governadores.filter((p) => p.t.length)].filter((p) => p.t).map((p) => p.id));
@@ -470,7 +498,7 @@ for (const p of pessoas) {
   else if (!r) texto = `${rotulo}. Veja quanto recebe e quanto custa por mês, com números oficiais.`;
   else {
     const gm = r.mg ? (r.g - somaUnicos(p, k, r)) / r.mg : 0, cm = r.mc ? r.c / r.mc : 0;
-    const fonte = p.k === "v" ? `da ${(cidades[p.cid] || {}).casa || "Câmara Municipal"}` : p.k === "a" ? `da ${(estados[p.uf] || {}).casa || "Assembleia Legislativa"}`
+    const fonte = p.k === "v" ? `da ${casaDoVereador(p)}` : p.k === "a" ? `da ${(estados[p.uf] || {}).casa || "Assembleia Legislativa"}`
       : p.k === "p" ? `da Prefeitura ${deCidade(p.cid, (cidades[p.cid] || {}).n || "")}` : p.k === "t" ? fonteJ(p) : FONTE[p.k];
     // no Congresso e no governo federal, o bolso tem também o 13º (vereador e deputado estadual com o salário da lei, não)
     const bolso = ["d", "s", "e", "j"].includes(p.k) ? "salário, 13º e auxílios" : p.k === "t" ? "bruto, antes do abate-teto" : "salário e auxílios";
@@ -484,11 +512,13 @@ for (const p of pessoas) {
     else if (!cm) texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (${bolso}, bruto).${semVerbaLida(p) ? " Os gastos do mandato não aparecem na fonte que lemos." : ""} Números oficiais ${fonte}, com o link de cada valor.`;
     else texto = `${rotulo}. ${quando(k, p)}, custou ${reais(gm + cm)} por mês: ${reais(gm)} para o bolso (${bolso}) e ${reais(cm)} ${GASTOS[p.k]}. Números oficiais ${fonte}, com o link de cada valor.`;
   }
-  const titulo = `${p.n}: ${soBolso(p) ? "quanto recebe" : "quanto ganha e quanto custa"} | Contas do Poder`;
+  const titulo = tituloPessoa(p);
+  // a descrição para o Google: o número primeiro, até ~155 caracteres (o texto inteiro fica na página, em conta__texto)
+  const descricao = descricaoPessoa(p, k, r, texto, rotulo);
   const extras = [...(separados.has(p.id) ? [`/dados/pessoa/${encodeURIComponent(p.id)}.json`] : p.k === "t" ? ["/dados/judiciario.json"] : []),
     ...(p.k === "d" || p.k === "s" ? ["/dados/atividade.json"] : []), // presença e projetos (um arquivo, só nessas páginas)
     ...(BENS_GERAL && BENS_GERAL.p && BENS_GERAL.p[p.id] ? ["/dados/bens.json"] : [])]; // bens declarados (só a página de quem tem registro)
-  paginas.push([caminho, pagina(caminho, titulo, texto, previaPessoa(p, k, r, texto), { extras, carregando: false, about: { "@type": "Person", name: p.n, jobTitle: p.g }, leve: ["d", "s", "e"].includes(p.k) && (!p.rel || /^(dep|sen|exe)-/.test(p.rel)) })]);
+  paginas.push([caminho, pagina(caminho, titulo, descricao, previaPessoa(p, k, r, texto), { extras, carregando: false, about: { "@type": "Person", name: p.n, jobTitle: p.g }, leve: ["d", "s", "e"].includes(p.k) && (!p.rel || /^(dep|sen|exe)-/.test(p.rel)) })]);
 }
 
 // ------------------------------------------------------------------ governadores
@@ -502,7 +532,8 @@ for (const e of GOV.e) {
     + `${e.vv ? ` O do vice é de ${reais(e.vv[0])}.` : ""}${e.m && e.m.length ? " Veja também o que foi pago mês a mês, pela folha de pagamento do Estado." : ""}`
     + `${estados[e.uf] ? ` E quanto ganha e quanto custa cada um dos ${deputadosEstaduais.filter((p) => p.uf === e.uf && p.x).length} ${e.uf === "DF" ? "deputados distritais" : "deputados estaduais"}.` : ""} Com a fonte de cada valor.`;
   const titulo = `Salário do governador ${deUF(e.uf)} (${e.gov.n}) | Contas do Poder`;
-  paginas.push([caminho, pagina(caminho, titulo, texto, resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` } })]);
+  const descricao = `${reais(e.v[0])} por mês, bruto: o salário ${fem ? "da governadora" : "do governador"} ${deUF(e.uf)}, o ${pos}º maior entre os 27 estados. Com a fonte e a lei de cada valor.`;
+  paginas.push([caminho, pagina(caminho, titulo, descricao, resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` } })]);
 }
 
 // ------------------------------------------------------------------ cidades (as 5.569 câmaras municipais)
@@ -569,8 +600,14 @@ for (const [cod, n, uf, pop, , nv, custo, ano] of MUN.m) {
     + (vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto, na folha que a Câmara manda ao ${vi.tribunal}).` : "")
     + (!vi && cg && cg.c && cg.c.vm ? ` Em média, a Câmara paga ${reais(cg.c.vm)} por ${(dc.meta.papeis || []).includes("prefeito") ? "vereador" : "agente político"} por mês (o total pago ao cargo dividido pelas pessoas no cargo, pelo que informa ao ${dc.meta.tribunal}).` : "")
     + ` Veja o teto do salário do vereador${extras.length ? `, ${extras.join(" e ")}` : ""} e compare com as outras cidades.`;
-  const titulo = `Câmara Municipal ${de} (${uf}): quanto custa | Contas do Poder`;
-  paginas.push([caminho, pagina(caminho, titulo, texto, resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, destaqueCidade(cod, n, pop, custo)), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` } })]);
+  // com o salário de cada vereador (capitais e a folha do Tribunal de Contas): "quanto ganha cada um"; as outras cidades não prometem o salário (mesma regra do app.js, tituloCidade)
+  const porPessoa = !!((CAM.meta.cidades || {})[cod] || vi);
+  const titulo = porPessoa ? `Vereadores ${de} (${uf}): quanto ganha cada um e quanto custa a Câmara | Contas do Poder`
+    : `Câmara ${de} (${uf}): quanto custa e o teto do salário do vereador | Contas do Poder`;
+  const descricao = custo > 0
+    ? `Custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.${vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto).` : ""} Contas entregues ao Tesouro Nacional, com a fonte.`
+    : `O gasto da Câmara ${de} (${uf}) não aparece nas contas entregues ao Tesouro Nacional. Veja o teto do salário do vereador, com a fonte.`;
+  paginas.push([caminho, pagina(caminho, titulo, descricao.length <= 155 ? descricao : descricao.replace(/ Contas entregues ao Tesouro Nacional, com a fonte\./, " Com a fonte."),  resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, destaqueCidade(cod, n, pop, custo)), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` } })]);
 }
 
 // ------------------------------------------------------------------ correções (/correcoes, de site/dados/correcoes.json)
