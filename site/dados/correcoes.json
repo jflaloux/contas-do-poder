@@ -2,6 +2,83 @@
   "intro": "Quando um número do site está errado por falha nossa (uma conta errada, uma leitura errada da fonte, um valor desatualizado), corrigimos e registramos aqui o que estava errado, o que mudou e quais páginas foram afetadas. A lista começa no lançamento do site, em 29 de setembro de 2026.",
   "c": [
     {
+      "data": "2026-12-01",
+      "titulo": "Tribunais superiores e CNJ: total por mês com as diárias na versão da página lida pelos buscadores",
+      "texto": [
+        "Até 1º de dezembro de 2026, a versão da página que o site entrega antes do JavaScript (a que os buscadores leem) somava as diárias ao total por mês de ministros e conselheiros do STJ, do TST, do CNJ, do TSE e do STM. O site deixa as diárias fora desse total. O número que aparecia na tela depois de a página carregar estava certo. A linha \"equivale a N salários mínimos\" da mesma versão seguia o total errado. O erro foi nosso.",
+        "Foram 52 páginas: 12 do STJ, 12 do TST, 19 do CNJ, 8 do TSE e 1 do STM (nenhuma do STF nem da PGR). Exemplos: Afrânio Vilela (STJ), de R$ 89.112 para R$ 88.282 por mês; Alexandre Teixeira de Freitas Bastos Cunha (CNJ), de R$ 12.650 para R$ 2.392. Agora a versão para os buscadores mostra o mesmo total da página carregada."
+      ],
+      "paginas": [
+        "jud-stj-afranio-vilela",
+        "jud-stj-benedito-goncalves",
+        "jud-stj-herman-benjamin",
+        "jud-stj-joel-ilan-paciornik",
+        "jud-stj-maria-marluce-caldas",
+        "jud-stj-maria-thereza-de-assis-moura",
+        "jud-stj-nancy-andrighi",
+        "jud-stj-paulo-sergio-domingues",
+        "jud-stj-regina-helena-costa",
+        "jud-stj-ribeiro-dantas",
+        "jud-stj-sebastiao-reis-junior",
+        "jud-stj-sergio-kukina",
+        "jud-tst-antonio-fabricio-de-matos-goncalves",
+        "jud-tst-claudio-mascarenhas-brandao",
+        "jud-tst-delaide-miranda-arantes",
+        "jud-tst-evandro-valadao",
+        "jud-tst-hugo-carlos-scheuermann",
+        "jud-tst-jose-roberto-freire-pimenta",
+        "jud-tst-katia-magalhaes-arruda",
+        "jud-tst-lelio-bentes-correa",
+        "jud-tst-luiz-philippe-vieira-de-mello-filho",
+        "jud-tst-mauricio-godinho-delgado",
+        "jud-tst-sergio-pinto-martins",
+        "jud-tst-aloysio-correa-da-veiga",
+        "jud-stm-celso-luiz-nazareth",
+        "jud-tse-estela-aranha",
+        "jud-tse-floriano-de-azevedo-marques",
+        "jud-tse-naue-bernardo",
+        "jud-tse-nunes-marques",
+        "jud-tse-andre-ramos-tavares",
+        "jud-tse-carmen-lucia",
+        "jud-tse-isabel-gallotti",
+        "jud-tse-vera-lucia-santana-araujo",
+        "jud-cnj-andrea-cunha-esmeraldo",
+        "jud-cnj-daiane-nogueira-de-lira",
+        "jud-cnj-fabio-francisco-esteves",
+        "jud-cnj-ilan-presser",
+        "jud-cnj-jaceguara-dantas-da-silva",
+        "jud-cnj-noemia-aparecida-garcia-porto",
+        "jud-cnj-paulo-regis-machado-botelho",
+        "jud-cnj-rodrigo-badaro-almeida-de-castro",
+        "jud-cnj-silvio-roberto-oliveira-de-amorim-junior",
+        "jud-cnj-ulisses-rabaneda-dos-santos",
+        "jud-cnj-alexandre-teixeira-de-freitas-bastos-cunha",
+        "jud-cnj-daniela-pereira-madeira",
+        "jud-cnj-guilherme-guimaraes-feliciano",
+        "jud-cnj-joao-paulo-santos-schoucair",
+        "jud-cnj-jose-edivaldo-rocha-rotondano",
+        "jud-cnj-marcello-terto-e-silva",
+        "jud-cnj-monica-autran-machado-nobre",
+        "jud-cnj-pablo-coutinho-barreto",
+        "jud-cnj-renata-gil-de-alcantara-videira"
+      ]
+    },
+    {
+      "data": "2026-12-01",
+      "titulo": "Deputados estaduais de RN, AC, AL e MT e vereadores de Maceió: \"R$ 0 em gastos\" onde a verba não foi lida",
+      "texto": [
+        "Até 1º de dezembro de 2026, a versão da página que o site entrega antes do JavaScript (a que os buscadores leem) mostrava \"R$ 0 em gastos do mandato\" para os deputados estaduais do Rio Grande do Norte, do Acre, de Alagoas e de Mato Grosso e para os vereadores de Maceió. Nesses lugares, a verba do gabinete não foi lida, e a página carregada já dizia isso. O erro foi nosso.",
+        "Agora a versão para os buscadores diz, como a página carregada, que a verba não foi lida, sem mostrar zero."
+      ],
+      "paginas": [
+        "governador/rn",
+        "governador/ac",
+        "governador/al",
+        "governador/mt",
+        "cidade/2704302"
+      ]
+    },
+    {
       "data": "2026-11-30",
       "titulo": "José Guimarães e Wellington Dias: ministro no cargo depois de voltar ao Congresso",
       "texto": [
