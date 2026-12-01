@@ -709,6 +709,7 @@ function governadorHTML(e) {
   const capital = CAPITAL_DO_ESTADO[uf];
   const links = [`<a href="/governadores">Os 27 governadores</a>`,
     ESTADOS_COM_PAGINA.has(uf) ? `<a href="/deputados-estaduais/${uf.toLowerCase()}">${esc(maiuscula(depUF(uf)))} ${esc(deUF(uf))}</a>` : "",
+    MUN.m.some((r) => r[2] === uf) ? `<a href="/cidades/${uf.toLowerCase()}">As Câmaras municipais ${esc(deUF(uf))}, cidade por cidade</a>` : "",
     capital ? `<a href="${capital.caminho}">A Câmara ${esc(deCidade(capital.cod, capital.n))}, a capital</a>` : "",
     `<a href="/indice#indice-${uf.toLowerCase()}">As notas ${esc(deUF(uf))} no Índice de Transparência</a>`].filter(Boolean);
   partes.push(`<section class="bloco" id="gov-links"><h2 class="h3">Veja também</h2><ul class="lista">${links.map((l) => `<li>${l}</li>`).join("")}</ul></section>`);
@@ -809,7 +810,8 @@ for (const [cod, n, uf, pop, , nv, custo, ano] of MUN.m) {
   const listaVer = vers.length ? `<section class="bloco" id="vereadores-lista"><h2 class="h3">Os ${LV.total} vereadores no cargo: ${semVV ? "quanto recebe cada um" : "quanto custa cada um"} por mês, em ${ANO_LISTA}</h2>`
     + `<p class="discreto">Mediana: ${esc(reais(medianaN(vers.map(valorLista))))} por mês, entre ${vers.length} ${vers.length === 1 ? "vereador" : "vereadores"} com pelo menos 3 meses no cargo em ${ANO_LISTA}.${esc(cadeiras)} Em ordem do maior para o menor valor, em média em ${ANO_LISTA}; só quem está no cargo hoje. Dados da ${esc(camC.casa || "Câmara Municipal")} até ${esc(mesAno(ultimoDe(vers[0].p)))}.</p>`
     + tabelaCargo(`Vereadores ${de}: valor por mês`, vers, { sub: (q) => q.pt || "sem partido", gastos: "Verba do gabinete" }) + tabelaExtra(`Vereadores ${de} sem ${ANO_LISTA} completo`, LV.extra, { sub: (q) => q.pt || "sem partido" }) + "</section>" : "";
-  paginas.push([caminho, pagina(caminho, titulo, descricao.length <= 155 ? descricao : descricao.replace(/ Contas entregues ao Tesouro Nacional, com a fonte\./, " Com a fonte."),  resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, destaqueCidade(cod, n, pop, custo) + listaVer), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` } })]);
+  const trilhaCid = ESTADOS[uf] ? [["Cidades", "/cidades"], [ESTADOS[uf], `/cidades/${uf.toLowerCase()}`], [n, null]] : [];
+  paginas.push([caminho, pagina(caminho, titulo, descricao.length <= 155 ? descricao : descricao.replace(/ Contas entregues ao Tesouro Nacional, com a fonte\./, " Com a fonte."),  trilhaHTML(trilhaCid) + resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, destaqueCidade(cod, n, pop, custo) + listaVer), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` }, ld: [trilhaLD(trilhaCid)] })]);
 }
 
 
@@ -826,9 +828,49 @@ function paginaCargo({ caminho, titulo, descricao, rotulo, h1, intro, resumo, ta
     + `<ul class="lista nota">${intro.map((l) => `<li>${l}</li>`).join("")}</ul><p class="destaque">${esc(resumo)}</p>${tabela}<p class="nota">${nota}</p></section>`;
   paginas.push([caminho, pagina(caminho, titulo, descricao, corpo, { carregando: false, leve: true, ld: [trilhaLD(trilha)], extras })]);
 }
-const NOME_RESERVADO = ["deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais"];
+const NOME_RESERVADO = ["deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais", "cidades"];
 for (const r of NOME_RESERVADO) if (Object.values(END.p).some((c) => c === r || c.startsWith(`${r}/`))) throw new Error(`uma pessoa já tem o endereço /${r}: ponha o nome em RESERVADOS (coleta/enderecos.py) e refaça os endereços`);
 
+// ------------------------------------------------------------------ /cidades e /cidades/<uf>: o caminho de links até as câmaras de todas as cidades
+// A lista de cidades de cada estado em ordem alfabética (não é ranking), cada uma com o link da página dela e os mesmos números que a página da cidade
+// mostra (custo da Câmara no ano, por habitante, vereadores), do Tesouro Nacional (Siconfi). Sem custo na fonte: "não consta", nunca R$ 0.
+const SICONFI_URL = "https://siconfi.tesouro.gov.br/siconfi/pages/public/declaracao/declaracao_list.jsf";
+const CIDADES_UF = {};
+for (const r of MUN.m) (CIDADES_UF[r[2]] = CIDADES_UF[r[2]] || []).push(r);
+for (const uf of Object.keys(CIDADES_UF)) CIDADES_UF[uf].sort((a, b) => a[1].localeCompare(b[1], "pt-BR"));
+const UFS_CIDADES = Object.keys(CIDADES_UF).filter((uf) => ESTADOS[uf]).sort((a, b) => ESTADOS[a].localeCompare(ESTADOS[b], "pt-BR"));
+const caminhoCidade = (n, uf) => `cidade/${slugTxt(n)}-${uf.toLowerCase()}`;
+const nCidadesTxt = (n) => `${n.toLocaleString("pt-BR")} ${n === 1 ? "cidade" : "cidades"}`;
+for (const uf of UFS_CIDADES) {
+  const rs = CIDADES_UF[uf], trilha = [["Cidades", "/cidades"], [ESTADOS[uf], null]], de = deUF(uf);
+  const linhas = rs.map(([cod, n, , pop, , nv, custo, ano]) => `<tr><td><a href="/${caminhoCidade(n, uf)}">${esc(n)}</a></td><td class="num">${pop ? esc(num(pop)) : "—"}</td><td class="num">${nv ? esc(num(nv)) : "—"}</td>`
+    + (custo > 0 ? `<td class="num">${esc(reais(custo))}<small class="tabela-gov__obs">em ${esc(String(ano))}</small></td><td class="num">${pop ? esc(reais(custo / pop)) : "—"}</td></tr>` : `<td class="num" colspan="2"><small class="tabela-gov__obs">não consta nas contas entregues ao Tesouro Nacional</small></td></tr>`));
+  const comCusto = rs.filter((r) => r[6] > 0).length, somaPop = rs.reduce((a, r) => a + (r[3] || 0), 0);
+  const tabela = `<div class="rolagem" tabindex="0" role="region" aria-label="Câmaras municipais ${esc(de)}"><table class="tabela-gov"><thead><tr><th>Cidade</th><th class="num">Habitantes</th><th class="num">Vereadores</th><th class="num">Custo da Câmara no ano</th><th class="num">Por habitante, no ano</th></tr></thead><tbody>${linhas.join("")}</tbody></table></div>`;
+  const links = [`<a href="/governador/${uf.toLowerCase()}">O salário do governador e do vice ${esc(de)}</a>`, ESTADOS_COM_PAGINA.has(uf) ? `<a href="/deputados-estaduais/${uf.toLowerCase()}">${esc(maiuscula(depUF(uf)))} ${esc(de)}</a>` : "", `<a href="/cidades">As Câmaras municipais dos outros estados</a>`].filter(Boolean);
+  paginaCargo({ caminho: `cidades/${uf.toLowerCase()}`, rotulo: "Câmaras municipais", h1: `Quanto custa a Câmara de cada uma das ${nCidadesTxt(rs.length)} ${de}`,
+    titulo: `Câmaras municipais ${de}: quanto custa a de cada cidade | Contas do Poder`,
+    descricao: `As ${nCidadesTxt(rs.length)} ${de} em ordem alfabética: o custo da Câmara no ano, por habitante e o número de vereadores. Com a fonte.`,
+    intro: [`<strong>O que mostra:</strong> o que a Câmara Municipal de cada cidade ${esc(de)} gastou no ano, segundo as contas que a prefeitura entrega ao Tesouro Nacional (função Legislativa, despesas liquidadas). É o gasto da Câmara inteira (vereadores, servidores, prédio, contratos), e não o salário de um vereador.`,
+      `<strong>Como ler:</strong> a ordem é alfabética, não é ranking. O valor por habitante é o custo do ano dividido pela população; os vereadores são os eleitos em 2024 (TSE). Cada nome leva à página da cidade, com o teto do salário do vereador e a comparação com cidades do mesmo tamanho.`,
+      `<strong>Veja também:</strong> ${links.join(" · ")}.`],
+    resumo: `${nCidadesTxt(rs.length)} ${de}, com ${num(somaPop)} habitantes no total; ${comCusto === rs.length ? "todas têm" : `${comCusto} têm`} o custo da Câmara nas contas entregues ao Tesouro Nacional.`,
+    tabela, nota: `Fonte: ${fonteLink("Tesouro Nacional (Siconfi), declaração de contas anuais", SICONFI_URL)}; vereadores: TSE, eleitos em 2024; população: IBGE. Cidade sem valor nas contas entregues ao Tesouro Nacional aparece como "não consta": é dado que falta, não é R$ 0.`, trilha });
+}
+if (UFS_CIDADES.length) {
+  const trilha = [["Cidades", null]];
+  const linhas = UFS_CIDADES.map((uf) => `<tr><td><a href="/cidades/${uf.toLowerCase()}">${esc(ESTADOS[uf])}</a></td><td class="num">${esc(num(CIDADES_UF[uf].length))}</td></tr>`);
+  const total = UFS_CIDADES.reduce((a, uf) => a + CIDADES_UF[uf].length, 0);
+  paginaCargo({ caminho: "cidades", rotulo: "Câmaras municipais", h1: `Quanto custa a Câmara de cada uma das ${num(total)} cidades do Brasil`,
+    titulo: `Câmaras municipais do Brasil: quanto custa a de cada cidade, por estado | Contas do Poder`,
+    descricao: `As ${num(total)} cidades do país por estado, com o custo da Câmara Municipal de cada uma, por habitante, e o número de vereadores. Com a fonte.`,
+    intro: [`<strong>Escolha o estado</strong> para ver as cidades dele em ordem alfabética, cada uma com o link da página própria.`,
+      `<strong>De onde vem o número:</strong> as contas que a prefeitura entrega ao Tesouro Nacional (Siconfi, função Legislativa, despesas liquidadas), o mesmo valor da página de cada cidade.`,
+      ...(ESTADOS.DF && !CIDADES_UF.DF ? [`<strong>Distrito Federal:</strong> não tem Câmaras municipais; o Legislativo local é a Câmara Legislativa. Veja ${ESTADOS_COM_PAGINA.has("DF") ? '<a href="/deputados-estaduais/df">os deputados distritais</a>' : '<a href="/governador/df">o governo do Distrito Federal</a>'}.`] : [])],
+    resumo: `${num(total)} cidades em ${UFS_CIDADES.length} estados.`,
+    tabela: `<div class="rolagem" tabindex="0" role="region" aria-label="Estados e número de cidades"><table class="tabela-gov"><thead><tr><th>Estado</th><th class="num">Cidades</th></tr></thead><tbody>${linhas.join("")}</tbody></table></div>`,
+    nota: `Fonte: ${fonteLink("Tesouro Nacional (Siconfi), declaração de contas anuais", SICONFI_URL)}.`, trilha });
+}
 {
   const lim = Object.entries((D.meta.limites_cota_camara) || {}).sort((a, b) => a[1] - b[1]);
   const LIM_TXT = lim.length ? ` O limite vai de ${mil(lim[0][1])} (${lim[0][0]}) a ${mil(lim[lim.length - 1][1])} (${lim[lim.length - 1][0]}) por mês, conforme o estado. Fonte: ${fonteLink("limite da cota por estado, Câmara dos Deputados", "https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/guia-para-jornalistas/cota-parlamentar")}.` : "";

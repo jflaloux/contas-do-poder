@@ -1765,6 +1765,19 @@ caracteres. Para medir de novo: abrir a página com `publicacao/testes/cdp.mjs` 
   abre a seção ao seguir um link para ela). Testes: `inicio-primeira-tela`, `entenda-pagina`, `fontes-pagina`, `pagina-sem-glossario`, `balanco-topo`,
   `balanco-enderecos-do-email`.
 
+## Conteúdo no HTML e caminho de links até as cidades (01/12/2026)
+
+- **Governador no HTML.** `governadorHTML(e)` no `gerar.mjs` põe em `/governador/<uf>`, sem depender do `app.js`: trilha, o salário do cargo, do vice e do
+  secretário com a lei de cada valor, o aviso de quem não recebe o subsídio (governador em exercício pago pelo tribunal, governadora que recebe como
+  procuradora), quem governou desde 2023, o salário ao longo do tempo, os últimos 12 meses da folha, as notas e os links (`/governadores`,
+  `/deputados-estaduais/<uf>`, `/cidades/<uf>`). Tudo sai de `governadores.json` (nada fixo: o governador atual é o do arquivo). O `app.js` desenha de novo por
+  cima, com os mesmos números. `/governador/mg` e `/governador/es` tinham 20 palavras próprias fora de `<script>`; agora têm 206 e 147 (só o `<main>`: 204 de 659).
+- **Sem o bloco da inicial nas páginas internas.** `pagina()` deixa vazios o título, a frase, as 8 contagens e o rótulo da escolha (o `app.js` os devolve em
+  `marcarPagina` ao ir para a página inicial).
+- **`/cidades` e `/cidades/<uf>`** (26 estados: o DF não tem Câmaras municipais): a lista alfabética das cidades com o link, o custo da Câmara no ano (Siconfi),
+  o custo por habitante e os vereadores; sem valor na fonte, "não consta". Trilha `Início › Cidades › Estado › Cidade` em cada `/cidade/<slug>`, links no
+  rodapé, na inicial e no governador. O nome `cidades` precisa estar em `RESERVADOS` (`coleta/enderecos.py`). +27 arquivos (14.821 de 20.000).
+
 ## Melhorias de 30/11/2026: páginas mais curtas, títulos, páginas por cargo e mapa do site
 
 - **Mais curto (estado, cidade e pessoa).** `recolherNoCelular(sec, id, texto, sempre)`: com `sempre`, o bloco começa fechado também no computador

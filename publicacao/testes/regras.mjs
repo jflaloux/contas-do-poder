@@ -291,6 +291,7 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
       if (e.m && e.m.length && !main.includes(`href="${e.mf.u.replace(/&/g, "&amp;")}"`)) falta.push("link da folha");
       for (const n of e.notas || []) if (!t.includes(n.replace(/\s+/g, " ").slice(0, 60))) falta.push("nota");
       if (!/<nav class="trilha"[^>]*><ol><li><a href="\/">Início<\/a><\/li><li><a href="\/governadores">Governadores<\/a><\/li>/.test(h)) falta.push("trilha");
+      if (!main.includes(`href="/cidades/${e.uf.toLowerCase()}"`) !== (e.uf === "DF")) falta.push("link para /cidades/uf");
       if (falta.length) ruins.push(`${e.uf}: ${falta.join(", ")}`);
       // nada de outro estado: a lei de cada valor é a do estado (um link de lei de outro estado, que não seja o mesmo endereço, não pode estar na página)
       const proprios = new Set([e.v, e.vv, e.vs, ...(e.h || [])].filter(Boolean).flatMap((x) => x.filter((y) => typeof y === "string" && /^https?:/.test(y))));
@@ -306,6 +307,35 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
       const h = fs.readFileSync(path.join(PUBLICAR, `governador/${uf}.html`), "utf8");
       confere(`/governador/${uf}: sem o bloco escondido da página inicial (título da abertura, contagens, escolha do estado)`, !/id="titulo-abertura">[^<]/.test(h) && !/class="numero"/.test(h) && !/id="rotulo-escolha">[^<]/.test(h) && !/class="lide">[^<]/.test(h), "sobrou texto da abertura");
     }
+    // 6. /cidades/<uf> e /cidades
+    const porUF = {};
+    for (const r of MUNI) (porUF[r[2]] = porUF[r[2]] || []).push(r);
+    const slug = (n) => n.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const ruinsC = [];
+    for (const [uf, rs] of Object.entries(porUF)) {
+      const arq = path.join(PUBLICAR, `cidades/${uf.toLowerCase()}.html`);
+      if (!fs.existsSync(arq)) { ruinsC.push(`${uf}: sem a página`); continue; }
+      const h = fs.readFileSync(arq, "utf8"), links = [...h.matchAll(/<tr><td><a href="(\/cidade\/[^"]+)">/g)].map((m) => m[1]);
+      if (links.length !== rs.length) ruinsC.push(`${uf}: ${links.length} links, ${rs.length} cidades`);
+      const faltam = links.filter((u) => !fs.existsSync(path.join(PUBLICAR, `${u.replace(/^\//, "")}.html`)));
+      if (faltam.length) ruinsC.push(`${uf}: links quebrados ${faltam.slice(0, 2).join(", ")}`);
+      const esperados = rs.map((r) => `/cidade/${slug(r[1])}-${uf.toLowerCase()}`);
+      if (new Set(links).size !== links.length || esperados.some((u) => !links.includes(u))) ruinsC.push(`${uf}: faltam ou repetem cidades`);
+      const nomes = [...h.matchAll(/<tr><td><a href="\/cidade\/[^"]+">([^<]+)<\/a>/g)].map((m) => m[1].replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, "&"));
+      if (nomes.some((n, i) => i && n.localeCompare(nomes[i - 1], "pt-BR") < 0)) ruinsC.push(`${uf}: fora da ordem alfabética`);
+      if ((h.match(/<h1/g) || []).length !== 1 || !/<nav class="trilha"/.test(h)) ruinsC.push(`${uf}: h1 ou trilha`);
+      if (/\b(undefined|NaN)\b|\bnull\b/.test(texto(h))) ruinsC.push(`${uf}: undefined/null/NaN`);
+    }
+    confere(`as ${Object.keys(porUF).length} páginas /cidades/<uf> listam todas as ${MUNI.length} cidades, em ordem alfabética, cada uma com um link que existe`, !ruinsC.length && Object.keys(porUF).length >= 26, ruinsC.slice(0, 3).join(" | "));
+    const ci = fs.readFileSync(path.join(PUBLICAR, "cidades.html"), "utf8");
+    const ufsLink = [...ci.matchAll(/<tr><td><a href="\/cidades\/([a-z]{2})">/g)].map((m) => m[1]);
+    confere("/cidades lista os estados com cidades, cada um com link para a página dele", ufsLink.length === Object.keys(porUF).length && ufsLink.every((u) => fs.existsSync(path.join(PUBLICAR, `cidades/${u}.html`))) && !/\b(undefined|NaN)\b|\bnull\b/.test(texto(ci)), `${ufsLink.length} estados`);
+    const sm = fs.readFileSync(path.join(PUBLICAR, "sitemap-paginas.xml"), "utf8");
+    confere("o mapa de páginas tem /cidades e as /cidades/<uf>", sm.includes("https://contasdopoder.com/cidades</loc>") && Object.keys(porUF).every((uf) => sm.includes(`https://contasdopoder.com/cidades/${uf.toLowerCase()}</loc>`)));
+    const amostra = ["sao-paulo-sp", "rio-branco-ac"].filter((c) => fs.existsSync(path.join(PUBLICAR, `cidade/${c}.html`)));
+    confere("a página de cada cidade tem a trilha Início › Cidades › Estado › Cidade, com link para /cidades/<uf>", amostra.length > 0 && amostra.every((c) => { const h = fs.readFileSync(path.join(PUBLICAR, `cidade/${c}.html`), "utf8"); return h.includes(`<a href="/cidades/${c.slice(-2)}">`) && h.includes('<li><a href="/cidades">Cidades</a></li>'); }));
+    const inicio = fs.readFileSync(path.join(PUBLICAR, "index.html"), "utf8");
+    confere("o rodapé e a página inicial levam para /cidades", /<a href="\/cidades">Cidades por estado<\/a>/.test(inicio) && /<a href="\/cidades">Cidades por estado<\/a>/.test(gov));
   }
   // 6. correções da revisão: nada de "undefined"/"null", lugar em dobro, verba não lida, listas completas, governadores, cidades e rodapé
   {

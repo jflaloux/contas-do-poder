@@ -3634,7 +3634,7 @@
         // o Distrito Federal não tem Câmaras municipais (só a Câmara Legislativa): sem a página de cidades
         h("p", { class: "nota", style: "margin:0" }, "Veja também: ", h("a", { href: "/governadores" }, "os 27 governadores"),
           assembleiaUF(e.uf) && assembleiaUF(e.uf).cod ? [" · ", h("a", { href: `/deputados-estaduais/${e.uf.toLowerCase()}` }, `${maiuscula(depUF(e.uf))} ${deUF(e.uf)}`)] : null,
-          "."),
+          e.uf !== "DF" ? [" · ", h("a", { href: `/cidades/${e.uf.toLowerCase()}` }, `as Câmaras municipais ${deUF(e.uf)}, cidade por cidade`)] : null, "."),
         foto));
   }
 
@@ -3900,7 +3900,7 @@
       h("div", { class: "grade-cartoes grade-cartoes--3" }, bloco("d", "Deputado federal"), bloco("s", "Senador"), bloco("e", "Ministro de Estado")),
       h("p", { class: "nota" }, "Custo total: o que vai para o bolso (salário, 13º e auxílios, em valor bruto) mais os gastos do mandato pagos com dinheiro público (cota parlamentar, diárias e outros gastos). A equipe do gabinete fica à parte, porque é dinheiro que paga outras pessoas. Para os ministros, o bolso inclui os jetons de conselhos e os gastos do cargo são as viagens oficiais."),
       h("div", { class: "acoes" }, h("button", { type: "button", class: "botao", onclick: abrirGuia }, "Descobrir os meus representantes")),
-      h("p", { class: "nota" }, "Listas por cargo: ", h("a", { href: "/deputados-federais" }, "deputados federais"), " · ", h("a", { href: "/senadores" }, "senadores"), " · ", h("a", { href: "/ministros" }, "ministros"), " · ", h("a", { href: "/governadores" }, "governadores"), "."));
+      h("p", { class: "nota" }, "Listas por cargo: ", h("a", { href: "/deputados-federais" }, "deputados federais"), " · ", h("a", { href: "/senadores" }, "senadores"), " · ", h("a", { href: "/ministros" }, "ministros"), " · ", h("a", { href: "/governadores" }, "governadores"), " · ", h("a", { href: "/cidades" }, "cidades por estado"), "."));
   }
   const METRICAS = {
     custo: { nome: "Custo por mês", nomeP: "Quanto recebe por mês", v: (r) => r.tm, cls: "barra__fill--neutra", fmt: reais },
@@ -4434,7 +4434,7 @@
   // As páginas por cargo (/deputados-federais, /senadores, /ministros, /governadores) são HTML pronto (gerar.mjs): o app não as desenha. Os links para
   // elas (ligarLinksInternos) abrem a página de verdade; chegando nelas pelo botão voltar, a página é recarregada.
   const caminhoAtual = () => decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "").replace(/\.html$/, "").toLowerCase();
-  const paginaDeCargo = (caminho) => /^(deputados-federais|senadores|ministros|governadores)$/.test(caminho);
+  const paginaDeCargo = (caminho) => /^(deputados-federais|senadores|ministros|governadores|cidades(\/[a-z]{2})?)$/.test(caminho);
   let paginaDeCargoAberta = null; // o caminho da página por cargo que este documento mostra (só o # mudando, como no "Pular para o conteúdo", não recarrega)
   function aplicarEndereco(modo) {
     if (paginaDeCargo(caminhoAtual())) {
@@ -5693,7 +5693,7 @@
         if (location.pathname !== urlCidade(c)) { trocarEndereco(urlCidade(c) + location.hash); atualizarCanonico(); }
         entrarNaCidade(c);
         document.title = tituloCidade(c);
-        trocar(espera, ...[secCidade(c), (usaTribunal("prefeitura", c) ? null : secPrefeitura(c)) || secPrefeituraInterior(c) || secPrefeituraCargo(c), secBensInterior(c), camaraDe(c.cod) || prefeituraDe(c.cod) ? secRanking(null, null, false, "Ver o ranking: quem custa mais e quem custa menos") : null,
+        trocar(espera, ...[trilhaHTML([["Cidades", "/cidades"], [ESTADOS[c.uf] || c.uf, `/cidades/${c.uf.toLowerCase()}`], [c.n, null]]), secCidade(c), (usaTribunal("prefeitura", c) ? null : secPrefeitura(c)) || secPrefeituraInterior(c) || secPrefeituraCargo(c), secBensInterior(c), camaraDe(c.cod) || prefeituraDe(c.cod) ? secRanking(null, null, false, "Ver o ranking: quem custa mais e quem custa menos") : null,
           secCompartilhar(specCidade(c), `A imagem e o texto mostram o custo da Câmara em ${c.ano}, pelas contas que a prefeitura entregou ao Tesouro Nacional (Siconfi).`),
           recolherNoCelular(secCamaras(c), "camaras-aqui", "Ver as cidades do estado e as capitais", true), blocoErro(`${c.n} (${c.uf})`, fontesCidade(c), `cidade/${c.cod}`)].filter(Boolean));
         navSecoes(["cidade", "prefeitura", "ranking", "resumo", "cidades", "entenda", "fontes"]);
