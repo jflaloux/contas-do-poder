@@ -273,6 +273,40 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   confere("/deputados-federais abre com o subsídio, a cota e a verba de gabinete, cada um com o link da fonte", /Salário \(subsídio\):<\/strong> R\$ 46\.366,19/.test(dfed) && /Cota parlamentar:/.test(dfed) && /Verba de gabinete:/.test(dfed) && (dfed.match(/camara\.leg\.br/g) || []).length >= 3);
   const gov = fs.readFileSync(path.join(PUBLICAR, "governador/es.html"), "utf8");
   confere("a página do governador não leva mais a lista dos deputados estaduais (o link está no app)", !/deputados estaduais, um a um/.test(gov));
+  // 5. o conteúdo de cada página de governador já no HTML (sem JavaScript): o nome, o salário e o link da lei daquele estado, e nada de outro estado
+  {
+    const G = lerDados("governadores.json").e, MUNI = lerDados("municipios.json").m;
+    const semScript = (h) => h.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
+    const texto = (h) => semScript(h).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ");
+    const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const muda = [], ruins = [];
+    for (const e of G) {
+      const h = fs.readFileSync(path.join(PUBLICAR, `governador/${e.uf.toLowerCase()}.html`), "utf8"), t = texto(h), main = (h.match(/<main[\s\S]*?<\/main>/) || [""])[0];
+      const falta = [];
+      if (!t.includes(e.gov.n)) falta.push("nome");
+      if (!t.includes(brl(e.v[0]).replace(/ /g, " "))) falta.push("salário");
+      if (!main.includes(`href="${e.v[4].replace(/&/g, "&amp;")}"`)) falta.push("link da lei");
+      if (e.vv && !t.includes(brl(e.vv[0]).replace(/ /g, " "))) falta.push("salário do vice");
+      for (const o of e.oc) if (!t.includes(o.n)) falta.push(`quem ocupou: ${o.n}`);
+      if (e.m && e.m.length && !main.includes(`href="${e.mf.u.replace(/&/g, "&amp;")}"`)) falta.push("link da folha");
+      for (const n of e.notas || []) if (!t.includes(n.replace(/\s+/g, " ").slice(0, 60))) falta.push("nota");
+      if (!/<nav class="trilha"[^>]*><ol><li><a href="\/">Início<\/a><\/li><li><a href="\/governadores">Governadores<\/a><\/li>/.test(h)) falta.push("trilha");
+      if (falta.length) ruins.push(`${e.uf}: ${falta.join(", ")}`);
+      // nada de outro estado: a lei de cada valor é a do estado (um link de lei de outro estado, que não seja o mesmo endereço, não pode estar na página)
+      const proprios = new Set([e.v, e.vv, e.vs, ...(e.h || [])].filter(Boolean).flatMap((x) => x.filter((y) => typeof y === "string" && /^https?:/.test(y))));
+      for (const o of G) if (o.uf !== e.uf && o.v[4] && !proprios.has(o.v[4]) && main.includes(`href="${o.v[4].replace(/&/g, "&amp;")}"`)) muda.push(`${e.uf} traz a lei de ${o.uf}`);
+      if (/\b(undefined|NaN)\b|\bnull\b/.test(t)) ruins.push(`${e.uf}: undefined/null/NaN no HTML`);
+    }
+    confere(`as ${G.length} páginas de governador têm no HTML o nome, o salário, o link da lei, o vice, quem ocupou, a folha, as notas e a trilha`, !ruins.length && G.length >= 27, ruins.slice(0, 3).join(" | "));
+    confere("o HTML de cada governador não traz a lei de outro estado", !muda.length, muda.slice(0, 2).join(" | "));
+    const rj = texto(fs.readFileSync(path.join(PUBLICAR, "governador/rj.html"), "utf8")), pe = texto(fs.readFileSync(path.join(PUBLICAR, "governador/pe.html"), "utf8"));
+    confere("RJ no HTML: governador em exercício que recebe pelo Tribunal, sem 'salário de governador' em R$ para ele", /Recebe pelo Tribunal de Justiça, onde é desembargador/.test(rj) && /Não recebe o subsídio de governador/.test(rj) && !/(recebe|ganha|salário d[eo] governador:?) R\$/i.test(rj), "texto do RJ");
+    confere("PE no HTML: a governadora que recebe como procuradora do Estado", /recebe como procuradora do Estado, e não o subsídio de governadora/.test(pe), "texto de PE");
+    for (const uf of ["mg", "es", "sp"]) {
+      const h = fs.readFileSync(path.join(PUBLICAR, `governador/${uf}.html`), "utf8");
+      confere(`/governador/${uf}: sem o bloco escondido da página inicial (título da abertura, contagens, escolha do estado)`, !/id="titulo-abertura">[^<]/.test(h) && !/class="numero"/.test(h) && !/id="rotulo-escolha">[^<]/.test(h) && !/class="lide">[^<]/.test(h), "sobrou texto da abertura");
+    }
+  }
   // 6. correções da revisão: nada de "undefined"/"null", lugar em dobro, verba não lida, listas completas, governadores, cidades e rodapé
   {
     const ruins = [], dobro = [];

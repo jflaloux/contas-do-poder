@@ -335,7 +335,11 @@ function pagina(caminho, titulo, descricao, corpo, { extras = [], carregando = t
     [/<body>/, '<body class="interna">'],
     // a pergunta da página inicial fica escondida nas páginas internas: sai como parágrafo, para o único h1 ser o nome
     // (o app.js volta a fazer dela um h1 se a pessoa for para a página inicial sem recarregar)
-    [/<h1 id="titulo-abertura">([\s\S]*?)<\/h1>/, '<p id="titulo-abertura">$1</p>'],
+    // (e o texto da abertura da página inicial, escondido por CSS nas internas, nem vai no HTML: o app.js o devolve ao ir para a página inicial, ver marcarPagina)
+    [/<h1 id="titulo-abertura">[\s\S]*?<\/h1>/, '<p id="titulo-abertura"></p>'],
+    [/(<section class="abertura"[\s\S]*?)<p class="lide">[^<]*<\/p>/, '$1<p class="lide"></p>'],
+    [/(<div class="numeros" id="chips-info">)[\s\S]*?(<\/div>)/, "$1$2"],
+    [/(<p class="visualmente-oculto" id="rotulo-escolha">)[^<]*(<\/p>)/, "$1$2"],
     [/<\/head>/, `${preloads(extras, leve)}\n${dadosEstruturados}\n</head>`],
     [/<title>[^<]*<\/title>/, `<title>${esc(titulo)}</title>`],
     [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(descricao)}">`],
@@ -607,6 +611,109 @@ for (const p of pessoas) {
 }
 
 // ------------------------------------------------------------------ governadores
+// O conteúdo da página do estado já no HTML (sem depender do app.js): o salário dos cargos com a lei de cada valor, quem governou
+// desde 2023, a folha dos últimos meses e as notas. Tudo sai de governadores.json, o mesmo arquivo que o app.js lê (secGovernador),
+// com os mesmos números e as mesmas ressalvas: nada fica fixo aqui, e o governador atual é o de governadores.json.
+const CONF_G = {
+  lei: "Lei", folha: "Conferido na folha", tabela: "Tabela oficial", calculado: "Cálculo nosso", imprensa: "Só pela imprensa",
+};
+const FOLHA_GOV = {
+  aberta: "O Estado publica a folha de pagamento com o nome de cada servidor, e nós a conferimos.",
+  painel: "O Estado publica a folha com o nome de cada servidor, mas dentro de um painel (Power BI), sem arquivo para baixar. Ainda não conferimos por lá; você pode consultar pelo nome.",
+  token: "O Estado publica a folha com o nome de cada servidor, mas os dados só saem pela página do portal (a consulta automática pede uma chave). Ainda não conferimos; você pode consultar pelo nome.",
+  bloqueada: "O Estado publica a folha com o nome de cada servidor, mas o portal não abriu para o nosso robô (bloqueia acessos automáticos ou vindos de fora do Brasil, ou pede um cadastro). Você pode consultar pelo nome no portal.",
+  suspensa: "O portal da transparência do Estado está fora do ar durante o período eleitoral (Decreto estadual nº 24.400/2026). Voltamos a tentar depois da eleição.",
+  nao_testada: "O Estado publica a folha com o nome de cada servidor no portal; ainda não a conferimos.",
+  captcha: "O Estado publica a folha com o nome de cada servidor, mas a consulta pede um CAPTCHA (o teste para provar que não é um robô), e nós não contornamos esse tipo de bloqueio. Você pode consultar pelo nome no portal.",
+  navegador: "O Estado publica a folha com o nome de cada servidor, mas o portal só funciona clicando na página, sem arquivo para baixar nem acesso para programas. Ainda não automatizamos; você pode consultar pelo nome no portal.",
+};
+const VEICULOS_G = { "diariodoamapa.com.br": "Diário do Amapá" };
+// valor cuja origem é só a imprensa: a fonte diz "notícia (veículo)"; link de órgão público não é notícia (a mesma regra do app.js, fonteImprensa)
+function fonteImprensaG(tipo, texto, url) {
+  if (tipo !== "imprensa") return null;
+  let host = "";
+  try { host = new URL(url).hostname.replace(/^www\./, ""); } catch (e) { /* sem link válido */ }
+  if (!host || /\.(gov|leg|jus|mp|def|mil)\.br$/.test(host)) return null;
+  const t = String(texto || "").trim().replace(/[.;]+$/, "");
+  const m = /^(.*?\bn[ºo°]\s*[\d.]+)\s*(?:\/\s*(\d{4})|,\s*de\s+\d{1,2}\/\d{1,2}\/(\d{4}))/i.exec(t);
+  const norma = /\b(lei|decreto|resolução|emenda)\b/i.test(t) ? (m ? `${m[1]}/${m[2] || m[3]}` : t) : "";
+  return `notícia (${VEICULOS_G[host] || host}); ${norma ? `a norma, ${norma}, não foi localizada` : "a norma não foi localizada"}`;
+}
+const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const mesNum = (m) => (m ? `${MESES[(m % 100) - 1]}/${Math.floor(m / 100)}` : "");
+const mesIso = (s) => mesNum(Number(s.slice(0, 4)) * 100 + Number(s.slice(5, 7)));
+const tabelaG = (rotulo, cabecalho, linhas) => `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rotulo)}"><table class="tabela-gov"><thead><tr>${cabecalho.map(([c, num]) => `<th${num ? ' class="num"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>${linhas.join("")}</tbody></table></div>`;
+const linkExt = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}&nbsp;↗</a>`;
+const PARTES_G = [[4, "Salário"], [5, "13º"], [6, "Férias"], [7, "Auxílios"], [8, "Outros"]];
+// capital de cada estado com página de cidade (as capitais que têm Câmara ou Prefeitura lida): para o link da página do estado
+const CAPITAL_DO_ESTADO = (() => {
+  const m = {};
+  for (const [cod, c] of Object.entries(cidades)) { const uf = String(c.uf || "").toUpperCase(); if (uf && !m[uf]) m[uf] = { n: c.n, cod, caminho: `/cidade/${slugTxt(c.n)}-${uf.toLowerCase()}` }; }
+  return m;
+})();
+function governadorHTML(e) {
+  const uf = e.uf, fem = !!e.gov.fem, cargo = e.gov.ex ? (fem ? "Governadora em exercício" : "Governador em exercício") : fem ? "Governadora" : "Governador";
+  const partes = [];
+  const fonteTxt = (v) => { const f = fonteImprensaG(v[2], v[3], v[4]); return f ? `${linkExt(v[4], "Ver a notícia")}<small class="tabela-gov__obs">${esc(f)}</small>` : linkExt(v[4], v[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte"); };
+  const linhaCargo = (nome, v, quem) => `<tr><td>${esc(nome)}${quem ? `<small class="tabela-gov__obs">${esc(quem)}</small>` : ""}</td><td class="num">${esc(brl(v[0]))}<small class="tabela-gov__obs">${v[2] === "imprensa" ? "valor de" : "desde"} ${esc(mesNum(v[1]))}</small></td><td>${esc(CONF_G[v[2]] || v[2])}</td><td>${fonteTxt(v)}</td></tr>`;
+  const vice = e.vice ? `${e.vice.n}${e.vice.pt ? ` (${e.vice.pt})` : ""}` : "cargo vago hoje";
+  const linhas = [linhaCargo("Subsídio do cargo de " + (fem ? "governadora" : "governador"), e.v, `${e.gov.n}${e.gov.pt ? ` (${e.gov.pt})` : ""}`)];
+  if (e.vv) linhas.push(linhaCargo(e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", e.vv, vice));
+  if (e.vs) linhas.push(linhaCargo("Secretário de Estado", e.vs, ""));
+  partes.push(`<section class="bloco" id="gov-salarios"><h2 class="h3">Os salários dos cargos ${esc(deUF(uf))}</h2>`
+    + `<p class="discreto pequeno">Por mês, bruto (antes do imposto de renda e da previdência), como a lei ou a folha fixam. Não inclui o que cada um gasta com o mandato, a equipe do gabinete nem o 13º e os auxílios. Cada valor tem a lei ou a fonte ao lado.</p>`
+    + tabelaG(`Salários dos cargos ${deUF(uf)}`, [["Cargo"], ["Por mês", true], ["Origem"], ["Lei ou fonte"]], linhas) + "</section>");
+  // quem não recebe o subsídio do cargo: o mesmo aviso do app.js (governador em exercício pago pelo tribunal; servidora que recebe pelo cargo de origem)
+  const ot = e.ot, o = ot && e.oc[ot.i], ult = ot && ot.m[ot.m.length - 1];
+  if (ot && ult) {
+    partes.push(`<section class="bloco" id="recebe-tribunal"><h2 class="h3">Recebe pelo ${esc(ot.orgao.replace(/ do Estado d[eo] .*$/, ""))}, onde é ${esc(ot.como)}</h2>`
+      + `<p>${esc(`${o.n} governa ${deUF(uf)} em exercício desde ${dataBR(o.de)}. Não recebe o subsídio de governador: continua recebendo pelo ${ot.orgao}, onde é ${ot.como}. Em ${mesNum(ult[0])}, ${brl(ult[1])} brutos (antes dos descontos), dos quais ${brl(ult[2])} de subsídio de ${ot.como}.`)}</p>`
+      + tabelaG(`O que ${o.n} recebeu pelo tribunal, mês a mês`, [["Mês"], ["Recebido (bruto)", true], ["Subsídio", true], ["Diárias, à parte", true]],
+        ot.m.map((x) => `<tr><td>${esc(mesNum(x[0]))}${x[8] ? '<small class="tabela-gov__obs">só parte do mês no governo</small>' : ""}</td><td class="num"><strong>${esc(brl(x[1]))}</strong></td><td class="num">${esc(brl(x[2]))}</td><td class="num">${x[7] ? esc(brl(x[7])) : "—"}</td></tr>`))
+      + `<p class="nota">Valores brutos da folha do tribunal, antes dos descontos. Recebido = subsídio + vantagens (pessoais, eventuais e abono de permanência) + 13º + férias + indenizações; as diárias ficam à parte e não entram no recebido. São só os meses em que governa.${ot.falta && ot.falta.length ? ` Sem a folha do tribunal na cópia do DadosJusBr: ${ot.falta.map(mesNum).join(", ")}.` : ""}</p>`
+      + `<p class="nota">Fonte: ${esc(ot.credito)}. ${linkExt(ot.u, "DadosJusBr")}</p></section>`);
+  } else if (e.recebe) {
+    partes.push(`<p class="caixa-nota"><strong>${esc(`${e.recebe.texto}${e.recebe.bruto ? `: ${brl(e.recebe.bruto)} brutos em ${mesIso(e.recebe.mes)}` : ""}. `)}</strong>${e.recebe.bruto ? "Quem é servidor de carreira pode escolher entre o salário do cargo de origem e o subsídio do cargo político. O valor da folha já tem o desconto do teto." : ""}</p>`);
+  }
+  // quem governou desde 2023
+  partes.push(`<section class="bloco" id="gov-quem"><h2 class="h3">Quem governou ${esc(deUF(uf))} desde 2023</h2>`
+    + tabelaG(`Quem governou ${deUF(uf)} desde 2023`, [["Quem"], ["Cargo"], ["De"], ["Até"]], e.oc.map((q) => `<tr><td><strong>${esc(q.n)}</strong>${q.pt ? ` (${esc(q.pt)})` : ""}${q.obs ? `<small class="tabela-gov__obs">${esc(q.obs)}</small>` : ""}</td><td>${esc(({ gov: q.fem ? "Governadora" : "Governador", vice: q.fem ? "Vice-governadora" : "Vice-governador", exercicio: q.fem ? "Governadora em exercício" : "Governador em exercício" })[q.c] || q.c)}</td><td>${esc(dataBR(q.de))}</td><td>${q.ate ? esc(dataBR(q.ate)) : "hoje"}</td></tr>`)) + "</section>");
+  // o salário ao longo do tempo (cada valor com a lei ou a fonte), do mais antigo para o mais recente, como no app.js
+  const cargoH = { gov: fem ? "Governadora" : "Governador", vice: e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", exercicio: "Governador em exercício", sec: "Secretário de Estado" };
+  const linhaH = (x) => { const f = fonteImprensaG(x[3], x[4], x[5]); return `<tr><td>${esc(mesNum(x[1]))}</td><td>${esc(cargoH[x[0]] || x[0])}</td><td class="num">${esc(brl(x[2]))}</td><td>${esc(CONF_G[x[3]] || x[3])}</td><td>${f ? `${esc(f)} ` : `${esc(x[4])} `}${linkExt(x[5], f ? "ver a notícia" : "fonte")}</td></tr>`; };
+  partes.push(`<section class="bloco" id="gov-historico"><h2 class="h3">O salário ao longo do tempo</h2>`
+    + tabelaG(`O salário ao longo do tempo ${deUF(uf)}`, [["Desde"], ["Cargo"], ["Valor por mês", true], ["Origem"], ["Lei ou fonte"]], e.h.map(linhaH))
+    + `<p class="nota">"Desde" é o mês em que o valor passou a valer. Quando a fonte é só a imprensa, é o mês a que o valor se refere.</p></section>`);
+  // a folha de pagamento do Estado: os últimos 12 meses pagos ao governador (onde o Estado publica a folha com o nome de cada servidor)
+  const gm = (e.m || []).filter((x) => x[1] === "gov");
+  const cong = (FONTES_CONGELADAS.split(" ").find((x) => x.startsWith(`folhas/${uf}:`)) || "").split(":")[1];
+  const nomeOc = (i) => (i == null || !e.oc[i] ? "—" : e.oc[i].n);
+  if (gm.length) {
+    const ult12 = gm.slice(-12).reverse();
+    const cols = PARTES_G.filter(([k]) => ult12.some((x) => x[k]));
+    partes.push(`<section class="bloco" id="gov-folha"><h2 class="h3">Quanto recebeu, mês a mês</h2>`
+      + `<p class="discreto pequeno">Pela folha de pagamento ${esc(deUF(uf))}, com o nome de cada servidor: o que ${fem ? "a governadora" : "o governador"} recebeu de fato nos últimos ${ult12.length} meses publicados, com 13º, férias e acertos.</p>`
+      + tabelaG("Quanto recebeu o governador, mês a mês", [["Mês"], ["Quem"], ["Recebeu", true], ...cols.map(([, n]) => [n, true])],
+        ult12.map((x) => `<tr><td>${esc(mesNum(x[0]))}</td><td>${esc(nomeOc(x[2]))}${x[10].includes("s") ? '<small class="tabela-gov__obs">acertos da saída</small>' : ""}${x[10].includes("a") ? '<small class="tabela-gov__obs">13º já sem o adiantamento pago antes</small>' : ""}</td><td class="num"><strong>${esc(brl(x[3]))}</strong></td>${cols.map(([k]) => `<td class="num">${x[k] ? esc(brl(x[k])) : "—"}</td>`).join("")}</tr>`))
+      + `<p class="nota">Recebeu = o bruto do mês na folha do Estado, já sem o abate-teto, antes do imposto de renda e da previdência. Descontos pessoais não entram. ${esc(e.mf.nota)}</p>`
+      + (cong ? `<p class="nota">Folha até ${esc(mesNum(Number(cong)))}: a fonte parou de publicar. O site mostra o último dado publicado (<a href="/atualizacao">ver Atualização dos dados</a>).</p>` : "")
+      + `<p class="nota">Fonte: ${linkExt(e.mf.u, `folha de pagamento ${deUF(uf)}`)}, mês a mês desde ${esc(mesNum(e.m[0][0]))}.</p></section>`);
+  } else {
+    partes.push(`<section class="bloco" id="gov-folha"><h2 class="h3">Dá para conferir na folha de pagamento?</h2><p>${esc(FOLHA_GOV[e.folha.s] || "")}</p>`
+      + (e.folha.c ? `<p class="nota">${esc(`Na folha de ${mesIso(e.folha.c.mes)}, o nome ${e.folha.c.nome} aparece com ${brl(e.folha.c.bruto)} brutos${Math.abs(e.folha.c.bruto - e.v[0]) > 1 ? " (o valor do mês pode incluir 13º, férias, acertos ou descontos; veja as notas)" : ", o mesmo valor do subsídio"}.`)}</p>` : "")
+      + (cong ? `<p class="nota">Folha até ${esc(mesNum(Number(cong)))}: a fonte parou de publicar. O site mostra o último dado publicado (<a href="/atualizacao">ver Atualização dos dados</a>).</p>` : "")
+      + (e.folha.u ? `<p class="nota">${linkExt(e.folha.u, `Folha de pagamento ${deUF(uf)}`)}</p>` : "") + "</section>");
+  }
+  if (e.notas && e.notas.length) partes.push(`<section class="bloco" id="gov-notas"><h2 class="h3">O que mais saber</h2>${e.notas.map((n) => `<p class="nota">${esc(n)}</p>`).join("")}</section>`);
+  // para onde ir a partir daqui
+  const capital = CAPITAL_DO_ESTADO[uf];
+  const links = [`<a href="/governadores">Os 27 governadores</a>`,
+    ESTADOS_COM_PAGINA.has(uf) ? `<a href="/deputados-estaduais/${uf.toLowerCase()}">${esc(maiuscula(depUF(uf)))} ${esc(deUF(uf))}</a>` : "",
+    capital ? `<a href="${capital.caminho}">A Câmara ${esc(deCidade(capital.cod, capital.n))}, a capital</a>` : "",
+    `<a href="/indice#indice-${uf.toLowerCase()}">As notas ${esc(deUF(uf))} no Índice de Transparência</a>`].filter(Boolean);
+  partes.push(`<section class="bloco" id="gov-links"><h2 class="h3">Veja também</h2><ul class="lista">${links.map((l) => `<li>${l}</li>`).join("")}</ul></section>`);
+  return partes.join("");
+}
 const ordemGov = [...GOV.e].sort((a, b) => b.v[0] - a.v[0]);
 for (const e of GOV.e) {
   const caminho = `governador/${e.uf.toLowerCase()}`;
@@ -620,7 +727,8 @@ for (const e of GOV.e) {
   // quem não recebe o subsídio do cargo (em exercício pago pelo tribunal, ou servidora que recebe pelo cargo de origem): a descrição diz, como a página do estado
   const descricao = e.recebe ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}, mas ${e.gov.n} ${e.recebe.curto}. Com a fonte e a lei de cada valor.`
     : `${reais(e.v[0])} por mês, bruto: o salário ${e.gov.ex ? "do governador em exercício" : fem ? "da governadora" : "do governador"} ${deUF(e.uf)}, o ${pos}º maior entre os 27 estados. Com a fonte e a lei de cada valor.`;
-  paginas.push([caminho, pagina(caminho, titulo, descricao, resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` } })]);
+  const trilha = [["Governadores", "/governadores"], [ESTADOS[e.uf] || e.uf, null]];
+  paginas.push([caminho, pagina(caminho, titulo, descricao, trilhaHTML(trilha) + resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto) + governadorHTML(e), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` }, ld: [trilhaLD(trilha)] })]);
 }
 
 // ------------------------------------------------------------------ cidades (as 5.569 câmaras municipais)
@@ -720,6 +828,7 @@ function paginaCargo({ caminho, titulo, descricao, rotulo, h1, intro, resumo, ta
 }
 const NOME_RESERVADO = ["deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais"];
 for (const r of NOME_RESERVADO) if (Object.values(END.p).some((c) => c === r || c.startsWith(`${r}/`))) throw new Error(`uma pessoa já tem o endereço /${r}: ponha o nome em RESERVADOS (coleta/enderecos.py) e refaça os endereços`);
+
 {
   const lim = Object.entries((D.meta.limites_cota_camara) || {}).sort((a, b) => a[1] - b[1]);
   const LIM_TXT = lim.length ? ` O limite vai de ${mil(lim[0][1])} (${lim[0][0]}) a ${mil(lim[lim.length - 1][1])} (${lim[lim.length - 1][0]}) por mês, conforme o estado. Fonte: ${fonteLink("limite da cota por estado, Câmara dos Deputados", "https://www2.camara.leg.br/comunicacao/assessoria-de-imprensa/guia-para-jornalistas/cota-parlamentar")}.` : "";

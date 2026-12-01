@@ -3631,6 +3631,10 @@
           h("li", null, "Subsídio é o salário do cargo, em parcela única, bruto (antes do imposto de renda e da previdência). Muitos estados pagam também 13º e terço de férias ao governador (o STF considera isso compatível com o subsídio). A residência oficial, o carro, a segurança e as viagens do governador são pagos pelo Estado e não entram aqui: os três primeiros não são publicados por pessoa" + (e.vgf ? ". As diárias e as passagens estão na página do governador e na do vice, na seção Viagens." : ", e as diárias e passagens ainda não foram levantadas, estado por estado.")),
           h("li", null, `O subsídio do governador é também o teto salarial dos servidores do Poder Executivo ${deUF(e.uf)} (Constituição, art. 37, XI), a não ser que o Estado adote um teto único, o dos desembargadores. Por isso, um aumento do governador costuma abrir espaço para aumentar outros salários.`),
           h("li", null, "Nenhum governador pode ganhar mais que um ministro do STF (R$ 46.366,19 em 2025 e 2026).")),
+        // o Distrito Federal não tem Câmaras municipais (só a Câmara Legislativa): sem a página de cidades
+        h("p", { class: "nota", style: "margin:0" }, "Veja também: ", h("a", { href: "/governadores" }, "os 27 governadores"),
+          assembleiaUF(e.uf) && assembleiaUF(e.uf).cod ? [" · ", h("a", { href: `/deputados-estaduais/${e.uf.toLowerCase()}` }, `${maiuscula(depUF(e.uf))} ${deUF(e.uf)}`)] : null,
+          "."),
         foto));
   }
 
@@ -5474,6 +5478,13 @@
   function marcarPagina(interna, tipo) {
     document.body.classList.toggle("interna", interna);
     const t = document.getElementById("titulo-abertura");
+    // as páginas internas vêm sem o texto da abertura (gerar.mjs): ao ir para a página inicial, ele volta
+    if (t && !interna && !t.firstChild) t.append("Quanto ganha e quanto custa ", h("span", { class: "realce" }, "quem te representa?"));
+    if (!interna) {
+      const lide = document.querySelector(".abertura .lide"), rot = document.getElementById("rotulo-escolha");
+      if (lide && !lide.textContent) lide.textContent = "Salário, auxílios e gastos de cada político, por mês, com a fonte oficial.";
+      if (rot && !rot.textContent) rot.textContent = "Escolha um deputado, senador, ministro, governador ou a sua cidade";
+    }
     if (t && !interna && t.tagName !== "H1") { const n = h("h1", { id: "titulo-abertura" }); n.append(...t.childNodes); t.replaceWith(n); }
     const li = document.getElementById("link-indice");
     if (li) { if (tipo === "indice") li.setAttribute("aria-current", "page"); else li.removeAttribute("aria-current"); }
@@ -5660,7 +5671,7 @@
     if (S.gov) {
       const e = GOV.porUF[S.gov];
       document.title = `Salário do governador ${deUF(e.uf)} (${e.gov.n}) | Contas do Poder`;
-      app.append(...[secGovernador(e), secAssembleia(e.uf),
+      app.append(...[trilhaHTML([["Governadores", "/governadores"], [ESTADOS[e.uf] || e.uf, null]]), secGovernador(e), secAssembleia(e.uf),
         secCompartilhar(specGov(e), `A imagem e o texto mostram o salário do cargo ${deUF(e.uf)} e de onde vem o valor.`),
         recolherNoCelular(secGovernadores(e), "governadores-aqui", "Ver os governadores", true), blocoErro(`${tituloGov(e)} ${deUF(e.uf)}`, fontesGov(e), `governador/${e.uf.toLowerCase()}`)].filter(Boolean));
       navSecoes(["governador", "assembleia", "resumo", "governadores", "entenda", "fontes"], { assembleia: casaUF(e.uf) });
