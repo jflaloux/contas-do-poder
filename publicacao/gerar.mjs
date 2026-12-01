@@ -414,6 +414,64 @@ const somaUnicos = (p, k, r) => {
   const cats = q === p ? r.cats : ((q.per || {})[k] || {}).cats || {};
   return lista.reduce((s, c) => s + (cats[c] || 0), 0);
 };
+// O corpo do contracheque no HTML (o que o app.js desenha em secContracheque): item por item, por mês, no período padrão; o ano a ano; e as notas que valem
+// para a pessoa. Os mesmos números e as mesmas regras do app.js (porMes, catsMes sem o pagamento único, "não publicados" e não R$ 0). Só o que é da pessoa.
+const ORDEM_GANHA_P = ["salario", "subsidio", "folha_total", "vantagens_pessoais", "abono_permanencia", "indenizacoes", "vantagens_eventuais", "decimo_terceiro", "ferias", "jetons",
+  "auxilio_moradia", "auxilios", "auxilios_folha", "ajuda_de_custo", "pagamento_unico", "outros_rendimentos", "outras"];
+const ORDEM_CUSTA_P = ["cota_parlamentar", "diarias", "outros_gastos_mandato", "viagens_oficiais", "verba_gabinete"];
+const MEDIA_PAGA_P = new Set(["decimo_terceiro", "ferias"]);
+const nomesCats = (p) => ({ ...(ASS.meta.categorias || {}), ...(CAM.meta.categorias || {}), ...(p.k === "t" ? { ...D.meta.categorias, ...((JUD.meta || {}).categorias || {}) } : { ...((JUD.meta || {}).categorias || {}), ...D.meta.categorias }), ...(p.k === "g" ? CATS_G : {}) });
+const semVerbaDaCasa = (p) => (p.k === "v" ? ((CAM.meta.cidades || {})[p.cid] || {}).sem_verba : p.k === "a" ? (estados[p.uf] || {}).sem_verba : "") || "";
+function detalhePessoaHTML(p, k, r) {
+  if (!r || p.k === "j") return ""; // dois cargos somados: só o topo, como antes
+  const nomes = nomesCats(p), rateio = D.meta.rateio || {};
+  const unicos = {};
+  for (const c of UNICOS[p.k] || []) if (r.cats[c]) unicos[c] = r.cats[c];
+  const catsMes = { ...r.cats };
+  for (const [c, v] of Object.entries(unicos)) { catsMes[c] -= v; if (Math.abs(catsMes[c]) < 0.5) delete catsMes[c]; }
+  const nomeC = (c) => { const n = (nomes[c] || { nome: c }).nome; return (p.k === "v" || p.k === "a") && c === "auxilios" ? "Auxílios" : c === "decimo_terceiro" && MEDIA_PAGA_P.has(c) ? `${n} (média por mês)` : c === "ferias" ? n.replace(/ \((.*)\)$/, " (média por mês; $1)").replace(/^(Férias)$/, "$1 (média por mês)") : n; };
+  const linha = (c, div) => (catsMes[c] && div ? `<tr><td>${esc(nomeC(c))}</td><td class="num">${rateio[c] ? "≈ " : ""}${esc(reais(catsMes[c] / div))}</td></tr>` : "");
+  const sem = (nome, valor, det) => `<tr><td>${esc(nome)}<small class="tabela-gov__obs">${esc(det)}</small></td><td class="num">${esc(valor)}</td></tr>`;
+  const ganha = ORDEM_GANHA_P.map((c) => linha(c, r.mg)).join("");
+  const gm = r.mg ? (r.g - somaUnicos(p, k, r)) / r.mg : 0, cm = r.mc ? r.c / r.mc : 0;
+  let custa;
+  if (p.k === "p") custa = sem("Carro oficial, viagens e equipe", "não publicados", "A Prefeitura não informa esses gastos por pessoa.");
+  else if (p.k === "t") custa = r.cats.diarias ? linha("diarias", r.mc) : sem(nomes.diarias ? nomes.diarias.nome : "Diárias", "nenhuma", "nenhuma diária no período");
+  else if (p.k === "g") custa = sem("Residência oficial, carro, segurança e viagens", "não publicados", "O Estado não informa esses gastos por pessoa.");
+  else if (semVerbaDaCasa(p)) custa = sem("Verba de gabinete", "não há", semVerbaDaCasa(p));
+  else if (semVerbaLida(p) || (p.k === "a" && ASSEMBLEIA_SEM_VERBA.has(p.uf))) custa = sem(gastosNome(p), "não publicados", "Não aparecem na fonte que lemos.");
+  else custa = ORDEM_CUSTA_P.map((c) => linha(c, r.mc)).join("");
+  const tituloCusta = p.k === "t" ? "Diárias de viagem (à parte, fora do total)" : `${maiuscula(gastosNome(p))}, pagos com dinheiro público`;
+  const total = soBolso(p) ? gm : gm + cm;
+  const tab = (rot, linhas) => `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rot)}"><table class="tabela-gov"><tbody>${linhas}</tbody></table></div>`;
+  const partes = [`<section class="bloco" id="itens-previa"><h2 class="h3">Item por item, por mês, ${esc(nomeK(k, p))}</h2>`
+    + `<p class="discreto pequeno">Cada valor é a média por mês do período (o total ÷ os meses com pagamento), em valor bruto.</p>`
+    + tab("Vai para o bolso, por mês", `<tr><th colspan="2">Vai para o bolso</th></tr>${ganha}`)
+    + tab(tituloCusta, `<tr><th colspan="2">${esc(tituloCusta)}</th></tr>${custa}`)
+    + `<p class="nota"><strong>${soBolso(p) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>${r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais(r.e / r.me))} por mês${r.mp ? `, em média ${esc(num(r.pm / r.mp, r.pm / r.mp < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
+    + (Object.keys(unicos).length ? `<p class="nota">Pago de uma vez, fora da média por mês: ${Object.entries(unicos).map(([c, v]) => `${esc((nomes[c] || { nome: c }).nome.toLowerCase())}, ${esc(reais(v))}`).join("; ")}.</p>` : "")
+    + "</section>"];
+  // ano a ano: os mesmos números do topo, de cada ano
+  const anos = Object.keys(p.per).filter((a) => a !== "leg" && p.per[a] && p.per[a].m > 0).sort();
+  if (anos.length > 1) {
+    const linhasA = anos.map((a) => { const q = p.per[a], g1 = q.mg ? (q.g - somaUnicos(p, a, q)) / q.mg : 0, c1 = q.mc ? q.c / q.mc : 0;
+      return `<tr><td>${esc(a)}</td><td class="num">${esc(String(q.m))}</td><td class="num">${esc(reais(g1))}</td>${soBolso(p) ? "" : `<td class="num">${esc(reais(c1))}</td>`}<td class="num"><strong>${esc(reais(soBolso(p) ? g1 : g1 + c1))}</strong></td></tr>`; });
+    partes.push(`<section class="bloco" id="ano-a-ano"><h2 class="h3">Ano a ano</h2><div class="rolagem" tabindex="0" role="region" aria-label="Ano a ano"><table class="tabela-gov"><thead><tr><th>Ano</th><th class="num">Meses</th><th class="num">Para o bolso, por mês</th>${soBolso(p) ? "" : '<th class="num">Gastos, por mês</th>'}<th class="num">${soBolso(p) ? "Total por mês" : "Custo por mês"}</th></tr></thead><tbody>${linhasA.join("")}</tbody></table></div></section>`);
+  }
+  // notas que valem para a pessoa (as mesmas do app.js)
+  const notas = [];
+  if (r.mg < r.m && p.k !== "e" && p.k !== "t" && !soBolso(p)) notas.push(`Em ${r.m - r.mg} ${r.m - r.mg === 1 ? "mês" : "meses"} não houve salário (licença, por exemplo), mas o gabinete continuou funcionando. Cada média usa os seus próprios meses.`);
+  if (semVerbaLida(p)) notas.push("Os gastos do mandato não aparecem na fonte que lemos: não são R$ 0, é dado que falta.");
+  if (p.q) notas.push(p.k === "p" ? `No mês da saída, recebeu mais ${reais(p.q[1])} de acertos (férias, 13º proporcional e outros). Esse valor não entra nas médias.` : `Depois de deixar o cargo, recebeu mais ${reais(p.q[1])} em ${p.q[0]} ${p.q[0] === 1 ? "mês" : "meses"} (acertos da saída e quarentena). Esse valor não entra nas médias.`);
+  if (p.k === "e") notas.push(p.tp === "pr" ? "O presidente viaja no avião presidencial, e a estrutura da Presidência é paga à parte. Esses custos não aparecem no nome dele: aqui entra o que ele recebe."
+    : "Ministros não têm cota parlamentar nem verba de gabinete. Entram o salário, os jetons de conselhos e as viagens oficiais (diárias e passagens). Voos da FAB não têm custo publicado.");
+  if (p.k === "p") notas.push("A Prefeitura publica quanto cada servidor recebe, mês a mês, com o nome. Não publica os gastos por pessoa (carro oficial, viagens, equipe): aqui entra só o que vai para o bolso.");
+  if (p.sup) notas.push("Suplente: ocupa a cadeira só nos meses em que o titular está fora.");
+  if (rateados(r, rateio)) notas.push(`≈ ${rateados(r, rateio)} Dividimos o total do ano pelos meses com salário: é uma aproximação.`);
+  if (notas.length) partes.push(`<section class="bloco" id="notas-previa">${notas.map((n) => `<p class="nota">${esc(n)}</p>`).join("")}</section>`);
+  return partes.join("");
+}
+const rateados = (r, rateio) => Object.keys(r.cats).filter((c) => rateio[c]).map((c) => rateio[c]).join(" ");
 function previaPessoa(p, k, r, texto) {
   const foto = p.f ? `<img src="${esc(daRaiz(p.f))}" alt="" referrerpolicy="no-referrer">` : "";
   const rotulo = { e: "Contracheque do cargo", j: "Contracheque dos dois cargos, somados", p: "Contracheque do cargo", g: "Contracheque do cargo", t: "Contracheque do cargo" }[p.k] || "Contracheque do mandato";
@@ -439,8 +497,8 @@ function previaPessoa(p, k, r, texto) {
     const frase = soBolso(p) ? "" : naoLida && gm > 0 ? `Recebe ${reais(gm)} por mês, bruto. Os ${gastosNome(p)} não aparecem na fonte que lemos.` : gm > 0 && cm > 0 ? `Recebe ${reais(gm)} por mês, bruto, e usa mais ${reais(cm)} em ${gastosNome(p)}.` : gm > 0 ? `Recebe ${reais(gm)} por mês, bruto.`
       : cm > 0 ? `Usa ${reais(cm)} por mês em ${gastosNome(p)}. A fonte não traz salário neste período.` : "";
     resumo = `<div class="conta__resumo conta__resumo--duas"><div class="conta__resumo-numero">${frase ? `<p class="resumo-frase">${esc(frase)}</p>` : ""}<p class="rotulo">${soBolso(p) ? rotuloValor(p) : "Custo total por mês"} ${esc(nomeK(k, p))}${esc(como)}</p>`
-      + `<p class="resumo-valor">${esc(reais(gm + cm))}</p><div class="conta__resumo-origem">${partes}</div></div>`
-      + `<div class="conta__resumo-contexto">${salMin ? `<div class="resumo-linha"><p class="resumo-sm">Equivale a ${smTxt((gm + cm) / salMin)} salários mínimos por mês</p></div>` : ""}</div></div>`;
+      + `<p class="resumo-valor">${esc(reais(p.k === "t" ? gm : gm + cm))}</p><div class="conta__resumo-origem">${partes}</div></div>`
+      + `<div class="conta__resumo-contexto">${salMin ? `<div class="resumo-linha"><p class="resumo-sm">Equivale a ${smTxt((p.k === "t" ? gm : gm + cm) / salMin)} salários mínimos por mês</p></div>` : ""}</div></div>`;
   }
   // o link da fonte oficial, na linha do cargo (como no app.js)
   const otE = !r && p.k === "g" ? (GOV.e.find((x) => x.uf === p.uf) || {}) : {};
@@ -454,7 +512,8 @@ function previaPessoa(p, k, r, texto) {
     + resumo
     + `<p class="conta__texto">${esc(texto)}</p>`
     + (r ? `<p class="conta__texto">Dados até ${esc(MESES[(ultimoDe(p) % 100) - 1])}/${Math.floor(ultimoDe(p) / 100)}.${oficial ? ` Fonte oficial: <a href="${esc(oficial[1])}" target="_blank" rel="noopener">${esc(oficial[0])}</a>.` : ""}</p>` : "")
-    + '<p class="carregando" role="status">Carregando os números oficiais…</p></article>';
+    + '<p class="carregando" role="status">Carregando os números oficiais…</p></article>'
+    + detalhePessoaHTML(p, k, r);
 }
 // Título da página de cada pessoa: o nome, o cargo e o lugar (as palavras que se digitam na busca). A mesma regra do app.js (tituloPessoa).
 const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1).replace(/\b(Municipal|Geral|Chefe|Especial|Estadual|Federal|Distrital)\b/g, (m) => m.toLowerCase());
@@ -776,9 +835,37 @@ function destaqueCidade(cod, n, pop, custo) {
   const texto = `Por habitante, a Câmara ${deCidade(cod, n)} custa ${pctMais < 50 ? `mais que ${pct}%` : `menos que ${pctMais}%`} das outras ${num(outras)} cidades do mesmo tamanho (${nomeFaixa(faixa)}). A mediana delas é ${reaisC(medianaCid(vs))} por habitante, por mês.`;
   return `<div class="cidade__corpo"><p class="destaque">${esc(texto)}</p></div>`;
 }
+// O resto do que a página da cidade mostra no topo (secCidade no app.js), já no HTML: os números da Câmara, o teto do salário do vereador, o salário médio da
+// cidade (IBGE) e as notas das fontes. Só o que vale para a cidade; mesmos números e mesmas regras (sem custo ou valor suspeito: o aviso, e nunca R$ 0).
+function compacto(v) { // o mesmo do app.js
+  const a = Math.abs(v);
+  if (a >= 1e9) return `R$ ${num(v / 1e9, 1)} bi`;
+  if (a >= 1e6) return `R$ ${num(v / 1e6, 1)} mi`;
+  if (a >= 1e3) return `R$ ${num(v / 1e3, a >= 1e5 ? 0 : 1)} mil`;
+  return reais(v);
+}
+function detalheCidadeHTML(cod, n, uf, pop, custo, nv, sm, ano, porPessoa, comCargo) {
+  const est = (rotulo, valor, nota) => `<div class="estatistica"><span class="rotulo">${esc(rotulo)}</span><span class="estatistica__valor">${esc(valor)}</span><span class="estatistica__comp">${esc(nota)}</span></div>`;
+  const tem = temCustoCid([cod, n, uf, pop, 0, nv, custo]), suspeito = custo > 0 && pop > 0 && !tem, de = deCidade(cod, n);
+  const partes = [];
+  if (tem) partes.push(`<div class="estatisticas">${est("Custo da Câmara por mês", compacto(custo / 12), `${compacto(custo)} em ${ano}`)}${est("Por habitante", reaisC(porHabMes(custo, pop)), `por mês (${reais(custo / pop)} por ano)`)}${est("Custo da Câmara por vereador", compacto(custo / 12 / Math.max(1, nv)), `por mês: todo o gasto da Câmara dividido pelos ${nv} vereadores (não é o salário)`)}</div>`);
+  else if (!(custo > 0 && pop > 0) && !suspeito) partes.push(`<p class="aviso aviso--forte"><strong>A Prefeitura não informou corretamente o gasto da Câmara. </strong>${esc(`Nas contas que ${n} enviou ao Tesouro Nacional, o gasto da Câmara Municipal não aparece (está vazio ou zerado, ou a declaração não foi entregue). Por isso não dá para mostrar quanto a Câmara custa.`)}</p>`);
+  if (suspeito) partes.push(`<p class="aviso aviso--forte"><strong>Este valor parece errado. </strong>${esc(`É muito menor que o das cidades do mesmo tamanho (mediana de ${reaisC(medFaixa[faixaDe(pop)])} por habitante, por mês). Provavelmente a Prefeitura informou parte do gasto da Câmara em outra função nas contas enviadas ao Tesouro Nacional. Por isso esta cidade fica fora das comparações.`)}</p>`);
+  return { topo: partes.join(""), resto: () => {
+    const out = [];
+    if (FAIXAS.length && pop > 0 && !porPessoa) {
+      const f = faixaDe(pop), teto = FAIXAS[f][1] * MUN.meta.teto_deputado_estadual;
+      out.push(`<div class="estatisticas">${est("Salário máximo do vereador", `até ${reais(teto)}`, "por mês hoje, pela Constituição")}${!comCargo && sm > 0 ? est("Salário médio na cidade", reais(sm), `por mês em ${MUN.meta.salario_medio_ano || ""}: trabalhadores com carteira e servidores (IBGE)`) : ""}</div>`);
+      if (!comCargo) out.push(`<p class="nota">${esc(`A Constituição (art. 29) deixa uma cidade com ${nomeFaixa(f)} pagar ao vereador até ${num(FAIXAS[f][1] * 100)}% do salário do deputado estadual, que é no máximo ${reais(MUN.meta.teto_deputado_estadual)}. Esse é o teto: o salário de cada vereador é fixado pela própria Câmara e pode ser menor. Como ainda não há uma fonte nacional com esse salário, aqui não comparamos o teto com o salário médio da cidade.`)}</p>`);
+    }
+    out.push(`<ul class="lista nota"><li>${esc(`Custo da Câmara: tudo o que ela gastou em ${ano || "no ano"} (salários de vereadores e servidores, prédio, contratos), segundo as contas que a prefeitura entregou ao Tesouro Nacional (Siconfi, função Legislativa). Não é o salário de cada vereador.`)} <a href="https://siconfi.tesouro.gov.br/siconfi/pages/public/declaracao/declaracao_list.jsf" target="_blank" rel="noopener">Siconfi&nbsp;↗</a></li>`
+      + (!porPessoa && !comCargo ? "<li>Vereadores: eleitos em 2024, segundo o TSE. Quem assumiu depois (suplentes) ainda não aparece.</li>" : "") + "</ul>");
+    return out.join("");
+  } };
+}
 const vistos = new Set();
 const CIDADE_POR_COD = new Map(); // código IBGE -> { caminho, n, uf }: para /correcoes levar até a página da cidade
-for (const [cod, n, uf, pop, , nv, custo, ano] of MUN.m) {
+for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const caminho = `cidade/${slugTxt(n)}-${uf.toLowerCase()}`;
   if (vistos.has(caminho)) continue; // não acontece (o nome não se repete no mesmo estado), mas não pode sobrescrever
   vistos.add(caminho);
@@ -810,8 +897,9 @@ for (const [cod, n, uf, pop, , nv, custo, ano] of MUN.m) {
   const listaVer = vers.length ? `<section class="bloco" id="vereadores-lista"><h2 class="h3">Os ${LV.total} vereadores no cargo: ${semVV ? "quanto recebe cada um" : "quanto custa cada um"} por mês, em ${ANO_LISTA}</h2>`
     + `<p class="discreto">Mediana: ${esc(reais(medianaN(vers.map(valorLista))))} por mês, entre ${vers.length} ${vers.length === 1 ? "vereador" : "vereadores"} com pelo menos 3 meses no cargo em ${ANO_LISTA}.${esc(cadeiras)} Em ordem do maior para o menor valor, em média em ${ANO_LISTA}; só quem está no cargo hoje. Dados da ${esc(camC.casa || "Câmara Municipal")} até ${esc(mesAno(ultimoDe(vers[0].p)))}.</p>`
     + tabelaCargo(`Vereadores ${de}: valor por mês`, vers, { sub: (q) => q.pt || "sem partido", gastos: "Verba do gabinete" }) + tabelaExtra(`Vereadores ${de} sem ${ANO_LISTA} completo`, LV.extra, { sub: (q) => q.pt || "sem partido" }) + "</section>" : "";
+  const dc2 = detalheCidadeHTML(cod, n, uf, pop, custo, nv, sm, ano, porPessoa, !!cg);
   const trilhaCid = ESTADOS[uf] ? [["Cidades", "/cidades"], [ESTADOS[uf], `/cidades/${uf.toLowerCase()}`], [n, null]] : [];
-  paginas.push([caminho, pagina(caminho, titulo, descricao.length <= 155 ? descricao : descricao.replace(/ Contas entregues ao Tesouro Nacional, com a fonte\./, " Com a fonte."),  trilhaHTML(trilhaCid) + resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, destaqueCidade(cod, n, pop, custo) + listaVer), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` }, ld: [trilhaLD(trilhaCid)] })]);
+  paginas.push([caminho, pagina(caminho, titulo, descricao.length <= 155 ? descricao : descricao.replace(/ Contas entregues ao Tesouro Nacional, com a fonte\./, " Com a fonte."),  trilhaHTML(trilhaCid) + resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, dc2.topo + destaqueCidade(cod, n, pop, custo) + dc2.resto() + listaVer), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` }, ld: [trilhaLD(trilhaCid)] })]);
 }
 
 

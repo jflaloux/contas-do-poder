@@ -330,6 +330,13 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
     const ci = fs.readFileSync(path.join(PUBLICAR, "cidades.html"), "utf8");
     const ufsLink = [...ci.matchAll(/<tr><td><a href="\/cidades\/([a-z]{2})">/g)].map((m) => m[1]);
     confere("/cidades lista os estados com cidades, cada um com link para a página dele", ufsLink.length === Object.keys(porUF).length && ufsLink.every((u) => fs.existsSync(path.join(PUBLICAR, `cidades/${u}.html`))) && !/\b(undefined|NaN)\b|\bnull\b/.test(texto(ci)), `${ufsLink.length} estados`);
+    // nenhum "undefined", "null" ou "NaN" no texto do <main> de nenhuma página de pessoa nem de cidade
+    {
+      const ruins = [];
+      const varre = (dir) => { for (const f of fs.readdirSync(dir)) { if (!f.endsWith(".html")) continue; const m = (fs.readFileSync(path.join(dir, f), "utf8").match(/<main[\s\S]*?<\/main>/) || [""])[0].replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " "); if (/\b(undefined|NaN)\b|\bnull\b|R\$ -?NaN/.test(m)) ruins.push(path.join(path.basename(dir), f)); } };
+      varre(PUBLICAR); varre(path.join(PUBLICAR, "cidade"));
+      confere("nenhum undefined/null/NaN no texto das páginas de pessoa e de cidade", !ruins.length, ruins.slice(0, 3).join(", "));
+    }
     const sm = fs.readFileSync(path.join(PUBLICAR, "sitemap-paginas.xml"), "utf8");
     confere("o mapa de páginas tem /cidades e as /cidades/<uf>", sm.includes("https://contasdopoder.com/cidades</loc>") && Object.keys(porUF).every((uf) => sm.includes(`https://contasdopoder.com/cidades/${uf.toLowerCase()}</loc>`)));
     const amostra = ["sao-paulo-sp", "rio-branco-ac"].filter((c) => fs.existsSync(path.join(PUBLICAR, `cidade/${c}.html`)));
