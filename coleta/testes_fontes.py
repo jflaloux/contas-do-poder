@@ -385,14 +385,16 @@ def executar():
     with tempfile.TemporaryDirectory() as tmp:
         fonte, arq = _Path(tmp) / "dados.json", _Path(tmp) / "enderecos.json"
         fonte.write_text(_json.dumps({"p": [{"id": "sen-1", "n": "Senadores", "k": "s", "g": "Senador", "uf": "RN"},
-                                             {"id": "dep-2", "n": "Deputados Federais", "k": "d", "g": "Deputado Federal", "uf": "SP"}]}))
+                                             {"id": "dep-2", "n": "Deputados Federais", "k": "d", "g": "Deputado Federal", "uf": "SP"},
+                                             {"id": "dep-3", "n": "Cidades", "k": "d", "g": "Deputado Federal", "uf": "MG"}]}))
         with mock.patch.object(enderecos, "FONTES", [fonte]), mock.patch.object(enderecos, "ARQ", arq), \
                 mock.patch.object(enderecos, "GOVERNADORES", _Path(tmp) / "nada.json"):
             enderecos.executar()
         end = _json.loads(arq.read_text())["p"] if arq.exists() else {}
-    caso("endereços: nome igual a página por cargo ganha o cargo (senadores-senador, deputados-federais-deputado)",
+    caso("endereços: nome igual a página por cargo ou a /cidades ganha o cargo (senadores-senador, cidades-deputado)",
          end.get("sen-1") == "senadores-senador" and end.get("dep-2") == "deputados-federais-deputado"
-         and {"deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais"} <= enderecos.RESERVADOS)
+         and end.get("dep-3") == "cidades-deputado"
+         and {"deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais", "cidades"} <= enderecos.RESERVADOS)
     # ministro que voltou ao Congresso: o Portal atrasa, mas a lista de quem está em exercício na Câmara ou no Senado vale
     pol = [{"id": "dep-1", "casa": "camara", "em_exercicio": True, "relacionado": "exe-1"},
            {"id": "exe-1", "casa": "executivo", "em_exercicio": True, "relacionado": "dep-1"},
