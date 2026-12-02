@@ -1,19 +1,48 @@
 {
- "gerado_em": "2026-11-25T18:03:14-03:00",
- "semana": "2026-11-24",
- "anterior": "2026-11-17",
+ "gerado_em": "2026-12-02T08:30:02-03:00",
+ "semana": "2026-12-01",
+ "anterior": "2026-11-24",
  "lugares": [
-  "brasil",
   "exterior"
  ],
- "quebrou": [],
- "voltou": [
+ "quebrou": [
   {
-   "fonte": "vereadores/manaus",
-   "antes": "falhando",
-   "situacao": "ok"
+   "fonte": "assembleias/pa",
+   "situacao": "atrasada",
+   "desde": null,
+   "ultimo_mes": 202608,
+   "erro": null
+  },
+  {
+   "fonte": "assembleias/pi",
+   "situacao": "atrasada",
+   "desde": null,
+   "ultimo_mes": 202608,
+   "erro": null
+  },
+  {
+   "fonte": "federal/camara",
+   "situacao": "falhando",
+   "desde": "2026-12-02T09:03:34",
+   "ultimo_mes": 202612,
+   "erro": "a base desta rodada ficou com os dados de 24/11/2026 (FileNotFoundError: faltam camara_cota_site.csv em dados/ (a coleta desta parte falhou ou não rodou)). RuntimeError: 1145 consultas falharam, ex.: "
+  },
+  {
+   "fonte": "folhas/AL",
+   "situacao": "atrasada",
+   "desde": null,
+   "ultimo_mes": 202608,
+   "erro": null
+  },
+  {
+   "fonte": "folhas/GO",
+   "situacao": "atrasada",
+   "desde": null,
+   "ultimo_mes": 202608,
+   "erro": "KeyError: 'ANOMES'"
   }
  ],
+ "voltou": [],
  "continua": [
   {
    "fonte": "assembleias/am",
@@ -37,14 +66,13 @@
    "erro": "HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores"
   }
  ],
- "quebrou_e_voltou": [
-  "federal/renda"
- ],
+ "quebrou_e_voltou": [],
  "totais": {
-  "falhando": 3,
+  "falhando": 4,
+  "atrasada": 4,
   "atrasada (fonte)": 4,
   "congelada": 4,
-  "ok": 97
+  "ok": 92
  },
  "historico": [
   {
@@ -206,6 +234,34 @@
     "federal/renda",
     "folhas/SC",
     "vereadores/manaus"
+   ]
+  },
+  {
+   "semana": "2026-12-01",
+   "atualizado_em": "2026-12-02T08:30:02-03:00",
+   "lugares": [
+    "exterior"
+   ],
+   "fontes": 108,
+   "problemas": {
+    "assembleias/am": "falhando",
+    "assembleias/pa": "atrasada",
+    "assembleias/pi": "atrasada",
+    "assembleias/pr": "falhando",
+    "federal/camara": "falhando",
+    "folhas/AL": "atrasada",
+    "folhas/GO": "atrasada",
+    "folhas/SC": "falhando"
+   },
+   "teve_problema": [
+    "assembleias/am",
+    "assembleias/pa",
+    "assembleias/pi",
+    "assembleias/pr",
+    "federal/camara",
+    "folhas/AL",
+    "folhas/GO",
+    "folhas/SC"
    ]
   }
  ]

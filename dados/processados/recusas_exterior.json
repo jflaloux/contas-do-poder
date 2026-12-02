@@ -75,6 +75,20 @@
    ]
   ]
  },
+ "site/dados/bens-interior/ce.json": {
+  "estado": "recusado",
+  "quando": "2026-12-02T11:30:01",
+  "fonte": null,
+  "texto": "m/2304269: 15 para 10 itens",
+  "perdas": [
+   [
+    "m/2304269",
+    15,
+    10,
+    "itens"
+   ]
+  ]
+ },
  "site/dados/camaras.json": {
   "estado": "aceito",
   "quando": "2026-10-27T17:01:58",
