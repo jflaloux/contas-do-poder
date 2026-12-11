@@ -15619,7 +15619,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2025,12,Volnei Weber,TELEFONE,Telefone Móvel,,623.69
 2025,12,Volnei Weber,TELEFONE,Telefone Móvel,,794.18
 2025,12,Volnei Weber,VEÍCULOS,Indenização por utilização de veículo próprio,,9326.87
-2026,1,Alex Brasil,ALMOXARIFADO,Material de Expediente,,354.7
+2026,1,Alex Brasil,ALMOXARIFADO,Material de Expediente,,564.7
 2026,1,Alex Brasil,ASSINATURA DE TV A CABO,Assinatura de TV a Cabo,,103.26
 2026,1,Alex Brasil,DIÁRIAS,Devolução Diária Deputado,,-539.0
 2026,1,Alex Brasil,DIÁRIAS,Devolução Diária Funcionário,,-334.0
@@ -17693,7 +17693,9 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,3,Ana Paula da Silva (Paulinha),PASSAGENS,Passagens Aéreas - Deputado,,3013.94
 2026,3,Ana Paula da Silva (Paulinha),PASSAGENS,Passagens Aéreas - Funcionários,,2857.94
 2026,3,Ana Paula da Silva (Paulinha),PASSAGENS,Passagens Aéreas - Funcionários,,2857.94
+2026,3,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Condomínio Imóvel Capital,Condominio residencial Trompowsky class,749.51
 2026,3,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Divulgação de atividade parlamentar,LETSROCKET COMUNICACAO DIGITAL LTDA,2500.0
+2026,3,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Locação de imóvel na capital do estado,Azevedo e Filhos Neg Imob Ltda,3434.78
 2026,3,Ana Paula da Silva (Paulinha),REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Pinotti Imóveis LTDA ME,4685.72
 2026,3,Ana Paula da Silva (Paulinha),REEMBOLSOS,Escritório de Apoio - Locação de licença de uso de software,CONGRES CONSULTORIA EM GESTAO POR RESULTADOS,1200.0
 2026,3,Ana Paula da Silva (Paulinha),TELEFONE,Telefone Fixo,,22.14
@@ -19326,10 +19328,8 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,4,Ana Paula da Silva (Paulinha),PASSAGENS,Passagens Aéreas - Funcionários,,2316.58
 2026,4,Ana Paula da Silva (Paulinha),PASSAGENS,Passagens Aéreas - Funcionários,,2316.59
 2026,4,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Condomínio Imóvel Capital,Condominio residencial Trompowsky class,749.51
-2026,4,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Condomínio Imóvel Capital,Condominio residencial Trompowsky class,749.51
 2026,4,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Divulgação de atividade parlamentar,LETSROCKET COMUNICACAO DIGITAL LTDA,2500.0
 2026,4,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Divulgação de atividade parlamentar,LETSROCKET COMUNICACAO DIGITAL LTDA,2500.0
-2026,4,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Locação de imóvel na capital do estado,Azevedo e Filhos Neg Imob Ltda,3434.78
 2026,4,Ana Paula da Silva (Paulinha),REEMBOLSOS,Despesas gerais - Locação de imóvel na capital do estado,Azevedo e Filhos Neg Imob Ltda,3434.78
 2026,4,Ana Paula da Silva (Paulinha),REEMBOLSOS,Escritório de Apoio - Locação de licença de uso de software,CONGRES CONSULTORIA EM GESTAO POR RESULTADOS,1200.0
 2026,4,Ana Paula da Silva (Paulinha),TELEFONE,Telefone Fixo,,15.3
@@ -25440,6 +25440,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,8,Lucas Neves,REEMBOLSOS,Escritório de Apoio - Água e Esgoto,Secretaria Municipal de Água e Saneamento - SEMASA LAGES,79.2
 2026,8,Lucas Neves,TELEFONE,Telefone Fixo,,27.43
 2026,8,Luciane Carminatti,ALMOXARIFADO,Material de Expediente,,481.46
+2026,8,Luciane Carminatti,ALUGUEL,Escritório de Apoio - Aluguel (Contrato ALESC) RPP,Jaime Henrique Spagnol,2823.12
 2026,8,Luciane Carminatti,ASSINATURA DE TV A CABO,Assinatura de TV a Cabo,,103.26
 2026,8,Luciane Carminatti,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,24.72
 2026,8,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,1336.0
@@ -25984,6 +25985,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,9,Mauricio Peixer,ALMOXARIFADO,Material de Expediente,,53.39
 2026,9,Mauricio Peixer,ASSINATURA DE TV A CABO,Assinatura de TV a Cabo,,103.26
 2026,9,Mauricio Peixer,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,339.0
+2026,9,Mauricio Peixer,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,339.0
 2026,9,Mauricio Peixer,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,Celesc Distribuição SA,174.21
 2026,9,Mauricio Peixer,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Imobiliaria Cleidi Imóveis LTDA,4000.0
 2026,9,Mauricio Peixer,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Imobiliária Cleidi ImóveisLDTA,4000.0
@@ -26294,7 +26296,9 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,10,Berlanda,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,10,Berlanda,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,10,Berlanda,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,10,Berlanda,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,Celesc Distribuição S.A,57.38
 2026,10,Berlanda,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,Celesc Distribuição S.A,108.49
+2026,10,Berlanda,REEMBOLSOS,Escritório de Apoio - Internet,Unifique Telecomunicações S/A,102.66
 2026,10,Berlanda,REEMBOLSOS,Escritório de Apoio - Internet,Unifique Telecomunicações S/A,102.66
 2026,10,Berlanda,REEMBOLSOS,Escritório de Apoio - Locação de móveis e equipamentos,JOAO BARONI INFORMATICA LTDA,1370.0
 2026,10,Berlanda,TELEFONE,Telefone Fixo,,8.97
@@ -26302,6 +26306,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,10,Berlanda,TELEFONE,Telefone Móvel,,32.48
 2026,10,Berlanda,TELEFONE,Telefone Móvel,,1146.96
 2026,10,Berlanda,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
+2026,10,Camilo Martins,ALUGUEL,Escritório de Apoio - Aluguel (Contrato ALESC) RPP,SANTA CATARINA GESTÃO E PARTICIPAÇÕES LTDA,2410.0
 2026,10,Camilo Martins,ASSINATURA DE TV A CABO,Assinatura de TV a Cabo,,51.63
 2026,10,Camilo Martins,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,10,Camilo Martins,DIÁRIAS,Diárias - Deputado,,539.0
@@ -26611,6 +26616,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,10,José Milton Scheffer,TELEFONE,Telefone Móvel,,1079.16
 2026,10,José Milton Scheffer,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,10,Julio Garcia,ALMOXARIFADO,Material de Expediente,,72.25
+2026,10,Julio Garcia,ALUGUEL,Escritório de Apoio - Aluguel (Contrato ALESC) RPP,ESTEVES ADMINISTRAÇÃO DE BENS LTDA,2381.82
 2026,10,Julio Garcia,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,10,Julio Garcia,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,10,Julio Garcia,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -26662,6 +26668,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,10,Lucas Neves,PASSAGENS,Passagens Aéreas Internacionais,,6452.6
 2026,10,Lucas Neves,PASSAGENS,Passagens Terrestres,,117.54
 2026,10,Lucas Neves,PASSAGENS,Seguro Viagem Internacional,,352.4
+2026,10,Lucas Neves,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,206.3
 2026,10,Lucas Neves,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,CELESC,1021.21
 2026,10,Lucas Neves,REEMBOLSOS,Escritório de Apoio - Locação de móveis e equipamentos,PRO COPIA,155.0
 2026,10,Lucas Neves,REEMBOLSOS,Escritório de Apoio - Taxa de Coleta de Resíduos Sólidos,Secretaria Municipal de Água e Saneamento - SEMASA LAGES,47.06
@@ -27006,6 +27013,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,10,Pepê Collaço,REEMBOLSOS,Despesas gerais - Locação de imóvel na capital do estado,Joares Carlos Ponticelli,4700.0
 2026,10,Pepê Collaço,REEMBOLSOS,Despesas gerais - Telefonia móvel,Telefonica Brasil S.A,220.49
 2026,10,Pepê Collaço,REEMBOLSOS,Escritório de Apoio - Condomínio,Prime Business Center,230.3
+2026,10,Pepê Collaço,REEMBOLSOS,Escritório de Apoio - Condomínio,Prime Business Center,230.3
 2026,10,Pepê Collaço,TELEFONE,Telefone Fixo,,8.95
 2026,10,Pepê Collaço,TELEFONE,Telefone Móvel,,1019.82
 2026,10,Pepê Collaço,TELEFONE,Telefone Móvel,,5.34
@@ -27078,6 +27086,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,10,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,10,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,10,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,10,Vicente Caropreso,REEMBOLSOS,Despesas gerais - Hospedagem,Slavieiro Empreendimentos  Hoteleiros Ltda,604.0
 2026,10,Vicente Caropreso,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,Starlink Brazil Serviços de Internet Ltda,339.0
 2026,10,Vicente Caropreso,REEMBOLSOS,Escritório de Apoio - Condomínio,Condomínio Marcatto Center,509.58
 2026,10,Vicente Caropreso,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Imóveis Planeta Ltda,2389.65
@@ -27144,19 +27153,36 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Alex Brasil,PASSAGENS,Passagens Aéreas Internacionais,,1599.69
 2026,11,Alex Brasil,PASSAGENS,Seguro Viagem Internacional,,317.19
 2026,11,Alex Brasil,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,619.0
+2026,11,Alex Brasil,TELEFONE,Telefone Fixo,,16.08
+2026,11,Alex Brasil,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Altair Silva,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,2478.0
 2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Altair Silva,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Altair Silva,PASSAGENS,Passagens Aéreas - Deputado,,342.86
 2026,11,Altair Silva,PASSAGENS,Passagens Aéreas - Deputado,,777.51
 2026,11,Altair Silva,PASSAGENS,Passagens Aéreas - Deputado,,3016.0
+2026,11,Altair Silva,PASSAGENS,Passagens Aéreas - Deputado,,359.51
+2026,11,Altair Silva,PASSAGENS,Passagens Aéreas - Deputado,,2137.41
 2026,11,Altair Silva,PASSAGENS,Passagens Aéreas - Funcionários,,321.86
 2026,11,Altair Silva,PASSAGENS,Passagens Aéreas - Funcionários,,322.51
 2026,11,Altair Silva,REEMBOLSOS,Despesas gerais - Locação de imóvel na capital do estado,Andreia Cardoso Com.de Imóveis  Ltda,4465.86
 2026,11,Altair Silva,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Santa Maria Imóveis Ltda,4048.38
+2026,11,Altair Silva,TELEFONE,Telefone Fixo,,26.01
+2026,11,Altair Silva,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Ana Caroline Campagnolo,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,19.84
+2026,11,Ana Caroline Campagnolo,DIÁRIAS,Devolução Diária Funcionário,,-334.0
+2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diária Internacional Funcionários,,8062.88
+2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,1670.0
 2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,3006.0
@@ -27177,8 +27203,13 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,1652.0
 2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Ana Caroline Campagnolo,PASSAGENS,Passagens Aéreas - Funcionários,,2162.29
 2026,11,Ana Caroline Campagnolo,PASSAGENS,Passagens Aéreas - Funcionários,,2162.3
+2026,11,Ana Caroline Campagnolo,TELEFONE,Telefone Fixo,,7.92
+2026,11,Ana Caroline Campagnolo,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Ana Paula da Silva (Paulinha),DIÁRIAS,Diárias - Deputado,,2046.0
 2026,11,Ana Paula da Silva (Paulinha),DIÁRIAS,Diárias - Deputado,,1364.0
 2026,11,Ana Paula da Silva (Paulinha),DIÁRIAS,Diárias - Funcionários,,2004.0
@@ -27207,6 +27238,8 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Ana Paula da Silva (Paulinha),PASSAGENS,Passagens Aéreas - Funcionários,,3263.95
 2026,11,Ana Paula da Silva (Paulinha),PASSAGENS,Passagens Aéreas - Funcionários,,2028.86
 2026,11,Ana Paula da Silva (Paulinha),PASSAGENS,Passagens Aéreas - Funcionários,,1875.02
+2026,11,Ana Paula da Silva (Paulinha),TELEFONE,Telefone Fixo,,24.72
+2026,11,Ana Paula da Silva (Paulinha),VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Antídio Lunelli,DIÁRIAS,Devolução Diária Funcionário,,-668.0
 2026,11,Antídio Lunelli,DIÁRIAS,Devolução Diária Funcionário,,-1336.0
 2026,11,Antídio Lunelli,DIÁRIAS,Devolução Diária Funcionário,,-668.0
@@ -27229,8 +27262,13 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Antídio Lunelli,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,619.0
+2026,11,Antídio Lunelli,TELEFONE,Telefone Fixo,,7.95
+2026,11,Antídio Lunelli,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Berlanda,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,44.8
+2026,11,Berlanda,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Berlanda,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Berlanda,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Berlanda,DIÁRIAS,Diárias - Funcionários,,1336.0
@@ -27238,7 +27276,15 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Berlanda,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Berlanda,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Berlanda,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Berlanda,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Berlanda,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Berlanda,PASSAGENS,Passagens Aéreas - Deputado,,315.0
+2026,11,Berlanda,REEMBOLSOS,Escritório de Apoio - Condomínio,CONDOMINIO DO EDIFICIO GABOARDI MASTER C,736.36
+2026,11,Berlanda,REEMBOLSOS,Escritório de Apoio - Locação de móveis e equipamentos,JOAO BARONI INFORMATICA LTDA,1370.0
+2026,11,Berlanda,TELEFONE,Telefone Fixo,,25.09
+2026,11,Berlanda,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Deputado,,539.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Deputado,,539.0
 2026,11,Camilo Martins,DIÁRIAS,Diárias - Deputado,,539.0
 2026,11,Camilo Martins,DIÁRIAS,Diárias - Deputado,,539.0
 2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,1336.0
@@ -27262,6 +27308,16 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Camilo Martins,TELEFONE,Telefone Fixo,,25.67
+2026,11,Camilo Martins,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Carlos Henrique Lima,DIÁRIAS,Diárias - Deputado,,4092.0
 2026,11,Carlos Henrique Lima,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Carlos Henrique Lima,DIÁRIAS,Diárias - Deputado,,1364.0
@@ -27291,6 +27347,8 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Carlos Henrique Lima,PASSAGENS,Passagens Aéreas - Funcionários,,3090.3
 2026,11,Carlos Henrique Lima,PASSAGENS,Passagens Aéreas - Funcionários,,1090.42
 2026,11,Carlos Henrique Lima,PASSAGENS,Passagens Aéreas - Funcionários,,1090.43
+2026,11,Carlos Henrique Lima,TELEFONE,Telefone Fixo,,18.84
+2026,11,Carlos Henrique Lima,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Carlos Humberto Metzner Silva,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Carlos Humberto Metzner Silva,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Carlos Humberto Metzner Silva,DIÁRIAS,Diárias - Funcionários,,334.0
@@ -27300,9 +27358,13 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Carlos Humberto Metzner Silva,DIÁRIAS,Diárias - Funcionários,,2478.0
 2026,11,Carlos Humberto Metzner Silva,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Carlos Humberto Metzner Silva,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Carlos Humberto Metzner Silva,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Carlos Humberto Metzner Silva,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Carlos Humberto Metzner Silva,PASSAGENS,Passagens Aéreas - Funcionários,,2659.28
 2026,11,Carlos Humberto Metzner Silva,PASSAGENS,Passagens Aéreas - Funcionários,,2209.0
+2026,11,Carlos Humberto Metzner Silva,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,619.0
 2026,11,Carlos Humberto Metzner Silva,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,ILHABELA ADMINISTRAÇÃO DE BENS LTDA,2976.2
+2026,11,Carlos Humberto Metzner Silva,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Carolline Sardá,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,31.27
 2026,11,Carolline Sardá,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Carolline Sardá,DIÁRIAS,Diárias - Deputado,,539.0
@@ -27328,11 +27390,14 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Carolline Sardá,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Carolline Sardá,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Carolline Sardá,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Carolline Sardá,TELEFONE,Telefone Fixo,,25.73
 2026,11,Carolline Sardá,VEÍCULOS,Locação de Veículo (Contrato),,4329.8
 2026,11,Fabiano da Luz,DIÁRIAS,Devolução Diária Funcionário,,-1336.0
 2026,11,Fabiano da Luz,DIÁRIAS,Devolução Diária Funcionário,,-668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Devolução Diária Funcionário,,-668.0
 2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Deputado,,1617.0
 2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Deputado,,2728.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Deputado,,1617.0
 2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Deputado,,1617.0
 2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,2004.0
@@ -27356,6 +27421,24 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,1670.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Fabiano da Luz,DIÁRIAS,Diárias - Funcionários,,1002.0
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Deputado,,1329.18
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Deputado,,1329.19
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Deputado,,1911.94
@@ -27368,9 +27451,17 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Deputado,,3576.0
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Deputado,,1615.68
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Deputado,,1615.69
+2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Deputado,,322.18
+2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Deputado,,322.19
+2026,11,Fabiano da Luz,PASSAGENS,Passagens Aéreas - Funcionários,,314.86
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Terrestres,,49.26
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Terrestres,,49.26
 2026,11,Fabiano da Luz,PASSAGENS,Passagens Terrestres,,54.68
+2026,11,Fabiano da Luz,TELEFONE,Telefone Fixo,,8.84
+2026,11,Fabiano da Luz,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
+2026,11,Fernando Krelling,TELEFONE,Telefone Fixo,,24.38
+2026,11,Fernando Krelling,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
+2026,11,Ivan Naatz,DIÁRIAS,Devolução Diária Funcionário,,-668.0
 2026,11,Ivan Naatz,DIÁRIAS,Diária Internacional Funcionários,,34536.42
 2026,11,Ivan Naatz,DIÁRIAS,Diárias - Deputado,,3410.0
 2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -27389,15 +27480,24 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Ivan Naatz,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Ivan Naatz,PASSAGENS,Passagens Aéreas Internacionais,,12284.64
 2026,11,Ivan Naatz,PASSAGENS,Passagens Aéreas Internacionais,,12284.65
+2026,11,Ivan Naatz,PASSAGENS,Passagens Terrestres,,78.63
+2026,11,Ivan Naatz,PASSAGENS,Passagens Terrestres,,77.19
+2026,11,Ivan Naatz,PASSAGENS,Seguro Viagem Internacional,,563.2
 2026,11,Ivan Naatz,REEMBOLSOS,Despesas gerais - Hospedagem,INVESTCITY INVESTIMENTO E ADM DE IMOVEIS LTDA,820.0
 2026,11,Ivan Naatz,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA.,619.0
 2026,11,Ivan Naatz,REEMBOLSOS,Escritório de Apoio - Condomínio,CONDOMINIO NEUMARKT TRADE AND FINANCIAL CENTER,624.06
 2026,11,Ivan Naatz,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,Celesc Distribuição SA,165.65
 2026,11,Ivan Naatz,REEMBOLSOS,Escritório de Apoio - Internet,Claro NXT Telecomunicações S.A.,119.75
 2026,11,Ivan Naatz,REEMBOLSOS,Escritório de Apoio - Água e Esgoto,CONDOMINIO NEUMARKT TRADE AND FINANCIAL CENTER,100.06
+2026,11,Ivan Naatz,TELEFONE,Telefone Fixo,,18.57
+2026,11,Ivan Naatz,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,1336.0
@@ -27412,21 +27512,34 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Jair Antonio Miotto,PASSAGENS,Passagens Aéreas - Deputado,,251.18
+2026,11,Jair Antonio Miotto,PASSAGENS,Passagens Aéreas - Deputado,,251.19
 2026,11,Jair Antonio Miotto,PASSAGENS,Passagens Aéreas - Funcionários,,2908.86
+2026,11,Jair Antonio Miotto,TELEFONE,Telefone Fixo,,30.47
+2026,11,Jair Antonio Miotto,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Deputado,,6468.0
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Deputado,,4312.0
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Deputado,,7546.0
+2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Deputado,,5390.0
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,2672.0
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,4008.0
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,3340.0
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,3340.0
+2026,11,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Jerry Edson Comper,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,SIMOVEIS LTDA,2600.0
+2026,11,Jerry Edson Comper,TELEFONE,Telefone Fixo,,25.5
+2026,11,Jerry Edson Comper,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Jessé de Faria Lopes,REEMBOLSOS,Escritório de Apoio - Condomínio,LOCATIVA EMPREENDIMENTOS IMOBILIÁRIOS LTDA,397.86
 2026,11,Jessé de Faria Lopes,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,Celesc Distribuição S/A,74.55
 2026,11,Jessé de Faria Lopes,REEMBOLSOS,Escritório de Apoio - Internet,ENGEPLUS TELECOM LTDA,99.99
 2026,11,Jessé de Faria Lopes,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,LOCATIVA EMPREENDIMENTOS IMOBILIÁRIOS LTDA,950.0
+2026,11,Jessé de Faria Lopes,TELEFONE,Telefone Fixo,,16.41
 2026,11,José Milton Scheffer,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,45.2
 2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,334.0
@@ -27442,6 +27555,13 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,José Milton Scheffer,DIÁRIAS,Diárias - Funcionários,,1652.0
+2026,11,José Milton Scheffer,TELEFONE,Telefone Fixo,,37.83
+2026,11,José Milton Scheffer,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Julio Garcia,DIÁRIAS,Diárias - Deputado,,1617.0
 2026,11,Julio Garcia,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Julio Garcia,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -27449,6 +27569,8 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Julio Garcia,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Julio Garcia,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Julio Garcia,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Julio Garcia,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Julio Garcia,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Junior Cardoso,DIÁRIAS,Diária Internacional Funcionários,,19312.1
 2026,11,Junior Cardoso,DIÁRIAS,Diária Internacional Funcionários,,19312.1
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Deputado,,539.0
@@ -27458,12 +27580,19 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Deputado,,1078.0
+2026,11,Junior Cardoso,DIÁRIAS,Diárias - Deputado,,2156.0
+2026,11,Junior Cardoso,DIÁRIAS,Diárias - Deputado,,5390.0
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,3340.0
+2026,11,Junior Cardoso,DIÁRIAS,Diárias - Funcionários,,3340.0
 2026,11,Junior Cardoso,PASSAGENS,Passagens Aéreas - Funcionários,,1655.53
 2026,11,Junior Cardoso,PASSAGENS,Passagens Aéreas - Funcionários,,1655.52
 2026,11,Junior Cardoso,PASSAGENS,Passagens Aéreas Internacionais,,1655.53
@@ -27471,6 +27600,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Junior Cardoso,PASSAGENS,Passagens Aéreas Internacionais,,1655.53
 2026,11,Junior Cardoso,PASSAGENS,Passagens Aéreas Internacionais,,1655.53
 2026,11,Junior Cardoso,PASSAGENS,Seguro Viagem Internacional,,268.41
+2026,11,Junior Cardoso,TELEFONE,Telefone Fixo,,10.42
 2026,11,Junior Cardoso,VEÍCULOS,Locação de Veículo (Contrato),,4329.8
 2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,2004.0
@@ -27486,6 +27616,12 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,1670.0
+2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,2478.0
+2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,2672.0
+2026,11,Lucas Neves,DIÁRIAS,Diárias - Funcionários,,2672.0
 2026,11,Lucas Neves,PASSAGENS,Passagens Aéreas - Funcionários,,593.43
 2026,11,Lucas Neves,PASSAGENS,Passagens Aéreas - Funcionários,,593.43
 2026,11,Lucas Neves,REEMBOLSOS,Despesas gerais - Divulgação de atividade parlamentar,JULIANO FERREIRA SCHEMES - EDS Media,7500.0
@@ -27493,7 +27629,10 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Lucas Neves,REEMBOLSOS,Escritório de Apoio - Internet,Vivo Telefonica Brasil S.A,179.99
 2026,11,Lucas Neves,REEMBOLSOS,Escritório de Apoio - Taxa de Coleta de Resíduos Sólidos,Secretaria Municipal de Água e Saneamento - SEMASA LAGES,47.06
 2026,11,Lucas Neves,REEMBOLSOS,Escritório de Apoio - Água e Esgoto,Secretaria Municipal de Água e Saneamento - SEMASA LAGES,79.2
+2026,11,Lucas Neves,TELEFONE,Telefone Fixo,,16.42
+2026,11,Lucas Neves,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Luciane Carminatti,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,198.44
+2026,11,Luciane Carminatti,DIÁRIAS,Devolução Diária Funcionário,,-668.0
 2026,11,Luciane Carminatti,DIÁRIAS,Devolução Diária Funcionário,,-668.0
 2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Deputado,,1078.0
@@ -27530,13 +27669,24 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Luciane Carminatti,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Luciane Carminatti,PASSAGENS,Passagens Aéreas - Deputado,,1292.89
 2026,11,Luciane Carminatti,PASSAGENS,Passagens Aéreas - Deputado,,2542.86
 2026,11,Luciane Carminatti,PASSAGENS,Passagens Aéreas - Deputado,,391.51
 2026,11,Luciane Carminatti,PASSAGENS,Passagens Aéreas - Deputado,,1957.89
 2026,11,Luciane Carminatti,PASSAGENS,Passagens Aéreas - Deputado,,1667.39
+2026,11,Luciane Carminatti,PASSAGENS,Passagens Aéreas - Deputado,,2373.95
 2026,11,Luciane Carminatti,PASSAGENS,Passagens Terrestres,,64.48
 2026,11,Luciane Carminatti,PASSAGENS,Passagens Terrestres,,63.68
+2026,11,Luciane Carminatti,TELEFONE,Telefone Fixo,,17.26
+2026,11,Luciane Carminatti,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Marcius da Silva Machado,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Marcius da Silva Machado,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Marcius da Silva Machado,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -27544,18 +27694,34 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Marcius da Silva Machado,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Marcius da Silva Machado,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Marcius da Silva Machado,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Marcius da Silva Machado,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Marcius da Silva Machado,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVIÇOS DE INTERNET LTDA,619.0
+2026,11,Marcius da Silva Machado,TELEFONE,Telefone Fixo,,8.09
+2026,11,Marcius da Silva Machado,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Marcos Luiz Vieira,DIÁRIAS,Devolução Diária Funcionário,,-2338.0
 2026,11,Marcos Luiz Vieira,DIÁRIAS,Devolução Diária Funcionário,,-2338.0
+2026,11,Marcos Luiz Vieira,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Marcos Luiz Vieira,DIÁRIAS,Diárias - Funcionários,,2338.0
 2026,11,Marcos Luiz Vieira,DIÁRIAS,Diárias - Funcionários,,2338.0
+2026,11,Marcos Luiz Vieira,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,11,Marcos Luiz Vieira,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,11,Marcos Luiz Vieira,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Marcos Luiz Vieira,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Deputado,,2466.82
 2026,11,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Deputado,,1562.86
 2026,11,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Deputado,,909.16
+2026,11,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Deputado,,496.69
+2026,11,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Deputado,,2625.51
+2026,11,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Deputado,,3099.51
 2026,11,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Funcionários,,2274.82
 2026,11,Marcos Luiz Vieira,REEMBOLSOS,Despesas Gerais - Locação de licença de uso de software,Inteligência Digital Tecnologia LTDA,1975.0
+2026,11,Marcos Luiz Vieira,TELEFONE,Telefone Fixo,,113.69
 2026,11,Marcos Luiz Vieira,VEÍCULOS,Locação de Veículo (Contrato),,4329.8
 2026,11,Marcos da Rosa,DIÁRIAS,Devolução Diária Funcionário,,-334.0
+2026,11,Marcos da Rosa,DIÁRIAS,Devolução Diária Funcionário,,-668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Devolução Diária Funcionário,,-668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Devolução Diária Funcionário,,-668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Deputado,,539.0
 2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -27594,15 +27760,30 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Marcos da Rosa,REEMBOLSOS,Despesas gerais - Locação de imóvel na capital do estado,JULIANA DOS SANTOS BITENCOURT,3900.0
 2026,11,Marcos da Rosa,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,339.0
 2026,11,Marcos da Rosa,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,Celesc Distrbuicao S.A,194.37
 2026,11,Marcos da Rosa,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,IRACEMA VIEIRA PIRES,3677.0
 2026,11,Marcos da Rosa,REEMBOLSOS,Escritório de Apoio - Locação de móveis e equipamentos,5R / Reinkjet Toners e Inf. Ltda - EPP,220.0
 2026,11,Marcos da Rosa,REEMBOLSOS,Escritório de Apoio - Telefonia fixa,Unifique Telecomunicações S.A,32.47
+2026,11,Marcos da Rosa,TELEFONE,Telefone Fixo,,25.16
+2026,11,Marcos da Rosa,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
+2026,11,Mario Motta,DIÁRIAS,Devolução Diária Funcionário,,-1336.0
+2026,11,Mario Motta,DIÁRIAS,Devolução Diária Funcionário,,-334.0
+2026,11,Mario Motta,DIÁRIAS,Devolução Diária Funcionário,,-334.0
 2026,11,Mario Motta,DIÁRIAS,Diárias - Deputado,,3410.0
 2026,11,Mario Motta,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Mario Motta,DIÁRIAS,Diárias - Deputado,,2046.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Deputado,,1617.0
 2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,2065.0
 2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,1336.0
@@ -27613,6 +27794,14 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,9499.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Mario Motta,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Mario Motta,PASSAGENS,Passagens Aéreas - Funcionários,,607.86
 2026,11,Mario Motta,PASSAGENS,Passagens Aéreas - Funcionários,,659.85
 2026,11,Mario Motta,PASSAGENS,Passagens Aéreas - Funcionários,,607.86
@@ -27623,9 +27812,14 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Mario Motta,PASSAGENS,Passagens Terrestres,,51.03
 2026,11,Mario Motta,PASSAGENS,Passagens Terrestres,,275.68
 2026,11,Mario Motta,PASSAGENS,Passagens Terrestres,,49.32
+2026,11,Mario Motta,PASSAGENS,Passagens Terrestres,,59.7
+2026,11,Mario Motta,PASSAGENS,Passagens Terrestres,,49.7
+2026,11,Mario Motta,TELEFONE,Telefone Fixo,,12.22
+2026,11,Mario Motta,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Marquito,DIÁRIAS,Diárias - Deputado,,1364.0
 2026,11,Marquito,DIÁRIAS,Diárias - Deputado,,539.0
 2026,11,Marquito,DIÁRIAS,Diárias - Deputado,,1364.0
+2026,11,Marquito,DIÁRIAS,Diárias - Deputado,,2728.0
 2026,11,Marquito,DIÁRIAS,Diárias - Funcionários,,1670.0
 2026,11,Marquito,DIÁRIAS,Diárias - Funcionários,,826.0
 2026,11,Marquito,DIÁRIAS,Diárias - Funcionários,,826.0
@@ -27638,28 +27832,41 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Marquito,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Marquito,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Marquito,DIÁRIAS,Diárias - Funcionários,,1652.0
+2026,11,Marquito,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Marquito,DIÁRIAS,Diárias - Funcionários,,334.0
 2026,11,Marquito,PASSAGENS,Passagens Aéreas - Deputado,,1847.21
 2026,11,Marquito,PASSAGENS,Passagens Aéreas - Deputado,,2730.63
 2026,11,Marquito,PASSAGENS,Passagens Aéreas - Funcionários,,1847.21
 2026,11,Marquito,PASSAGENS,Passagens Aéreas - Funcionários,,3455.84
+2026,11,Marquito,PASSAGENS,Passagens Aéreas - Funcionários,,450.0
 2026,11,Marquito,PASSAGENS,Passagens Terrestres,,279.28
 2026,11,Marquito,PASSAGENS,Passagens Terrestres,,283.49
 2026,11,Marquito,PASSAGENS,Passagens Terrestres,,350.69
 2026,11,Marquito,PASSAGENS,Passagens Terrestres,,283.49
 2026,11,Marquito,PASSAGENS,Passagens Terrestres,,254.99
+2026,11,Marquito,VEÍCULOS,Indenização por utilização de veículo próprio,,6201.06
 2026,11,Matheus Cadorin,REEMBOLSOS,Despesas Gerais - Locação de licença de uso de software,YOULICS LTDA,1300.0
 2026,11,Matheus Cadorin,REEMBOLSOS,Despesas gerais - Contratação de espaço compartilhado de trabalho (Coworking),Anexo X Coworking LTDA,4869.59
 2026,11,Matheus Cadorin,REEMBOLSOS,Despesas gerais - Hospedagem,INVESTCITY INVESTIMENTOS E ADM DE IMÓVEIS,410.0
 2026,11,Matheus Cadorin,REEMBOLSOS,Despesas gerais - Hospedagem,INVESTCITY INVESTIMENTOS E ADM DE,410.0
 2026,11,Matheus Cadorin,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA.,339.0
+2026,11,Matheus Cadorin,TELEFONE,Telefone Fixo,,8.74
+2026,11,Matheus Cadorin,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,1002.0
 2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Mauricio Peixer,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Mauricio Peixer,TELEFONE,Telefone Fixo,,9.19
+2026,11,Mauricio Peixer,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Mauro de Nadal,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,47.12
 2026,11,Mauro de Nadal,DIÁRIAS,Diárias - Deputado,,4312.0
+2026,11,Mauro de Nadal,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Mauro de Nadal,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Mauro de Nadal,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Mauro de Nadal,DIÁRIAS,Diárias - Funcionários,,1336.0
@@ -27681,6 +27888,10 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Mauro de Nadal,PASSAGENS,Passagens Aéreas - Deputado,,2661.86
 2026,11,Mauro de Nadal,PASSAGENS,Passagens Aéreas - Deputado,,3259.51
 2026,11,Mauro de Nadal,PASSAGENS,Passagens Aéreas - Deputado,,3258.86
+2026,11,Mauro de Nadal,PASSAGENS,Passagens Aéreas - Deputado,,478.51
+2026,11,Mauro de Nadal,PASSAGENS,Passagens Aéreas - Deputado,,2031.86
+2026,11,Mauro de Nadal,TELEFONE,Telefone Fixo,,26.21
+2026,11,Mauro de Nadal,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Maurício José Eskudlark,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -27713,8 +27924,11 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Maurício José Eskudlark,PASSAGENS,Passagens Terrestres,,329.89
 2026,11,Maurício José Eskudlark,PASSAGENS,Passagens Terrestres,,326.82
+2026,11,Maurício José Eskudlark,TELEFONE,Telefone Fixo,,16.56
+2026,11,Maurício José Eskudlark,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Napoleão Bernardes,DIÁRIAS,Devolução Diária Funcionário,,-668.0
 2026,11,Napoleão Bernardes,DIÁRIAS,Diárias - Deputado,,1364.0
 2026,11,Napoleão Bernardes,DIÁRIAS,Diárias - Funcionários,,1670.0
@@ -27736,6 +27950,7 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Napoleão Bernardes,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Napoleão Bernardes,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Napoleão Bernardes,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Napoleão Bernardes,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Napoleão Bernardes,REEMBOLSOS,"Despesas gerais - Contratação de Consultoria, Trabalhos Técnicos e Pesquisas Sócioeconômicas",CAROLINA VALLE SCHRUBBE,30000.0
 2026,11,Napoleão Bernardes,REEMBOLSOS,Despesas gerais - Hospedagem,INVESTCITY INVESTIMENTOS E ADM DE IMÓVEIS LTDA,410.0
 2026,11,Napoleão Bernardes,REEMBOLSOS,Despesas gerais - Hospedagem,INVESTCITY INVESTIMENTOS E ADM DE IMÓVEIS LTDA,820.0
@@ -27749,17 +27964,33 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Napoleão Bernardes,REEMBOLSOS,Escritório de Apoio - Locação de móveis e equipamentos,Work Impressoras,226.15
 2026,11,Napoleão Bernardes,REEMBOLSOS,Escritório de Apoio - Telefonia fixa,VIVO TELEFÔNICA BRASIL S.A,41.0
 2026,11,Napoleão Bernardes,REEMBOLSOS,Escritório de Apoio - Água e Esgoto,Condomínio Taruma Office,186.39
+2026,11,Napoleão Bernardes,TELEFONE,Telefone Fixo,,26.81
+2026,11,Napoleão Bernardes,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Neodi Saretta,DIÁRIAS,Diárias - Deputado,,4092.0
+2026,11,Neodi Saretta,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Neodi Saretta,DIÁRIAS,Diárias - Funcionários,,2478.0
+2026,11,Neodi Saretta,PASSAGENS,Passagens Aéreas - Deputado,,322.51
+2026,11,Neodi Saretta,TELEFONE,Telefone Fixo,,25.46
+2026,11,Neodi Saretta,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Oscar Gutz,DIÁRIAS,Devolução Diária Funcionário,,-668.0
 2026,11,Oscar Gutz,DIÁRIAS,Diárias - Deputado,,3234.0
 2026,11,Oscar Gutz,DIÁRIAS,Diárias - Deputado,,4312.0
+2026,11,Oscar Gutz,DIÁRIAS,Diárias - Deputado,,2695.0
 2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,2672.0
 2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,2672.0
+2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,2672.0
+2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Oscar Gutz,DIÁRIAS,Diárias - Funcionários,,334.0
+2026,11,Oscar Gutz,REEMBOLSOS,Despesas Gerais - Locação de licença de uso de software,INOVA SOLUCOES PRESTADORA DE SERVICOS LTDA,299.0
+2026,11,Oscar Gutz,TELEFONE,Telefone Fixo,,16.52
+2026,11,Oscar Gutz,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Pedro Baldissera,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,1300.97
+2026,11,Pedro Baldissera,DIÁRIAS,Devolução Diária Funcionário,,-826.0
+2026,11,Pedro Baldissera,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -27779,8 +28010,11 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,1652.0
 2026,11,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Pedro Baldissera,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,619.0
 2026,11,Pedro Baldissera,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,HABITETO S/A,1200.0
+2026,11,Pedro Baldissera,TELEFONE,Telefone Fixo,,34.95
+2026,11,Pedro Baldissera,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,1336.0
@@ -27789,8 +28023,16 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Pepê Collaço,PASSAGENS,Passagens Aéreas - Deputado,,936.8
+2026,11,Pepê Collaço,PASSAGENS,Passagens Aéreas - Deputado,,936.81
 2026,11,Pepê Collaço,PASSAGENS,Passagens Terrestres,,50.56
+2026,11,Pepê Collaço,TELEFONE,Telefone Fixo,,8.01
+2026,11,Pepê Collaço,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Rodrigo Minotto,CORRESPONDÊNCIA / TELEGRAMA,Correspondência / Telegrama,,43.77
+2026,11,Rodrigo Minotto,DIÁRIAS,Diária Internacional - Deputado,,39700.92
 2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Deputado,,2728.0
 2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Funcionários,,2004.0
@@ -27802,19 +28044,34 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Funcionários,,2004.0
 2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Rodrigo Minotto,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Rodrigo Minotto,PASSAGENS,Passagens Aéreas Internacionais,,8655.83
 2026,11,Rodrigo Minotto,PASSAGENS,Passagens Aéreas Internacionais,,3656.17
 2026,11,Rodrigo Minotto,PASSAGENS,Passagens Aéreas Internacionais,,5805.9
 2026,11,Rodrigo Minotto,PASSAGENS,Passagens Aéreas Internacionais,,22774.24
 2026,11,Rodrigo Minotto,PASSAGENS,Seguro Viagem Internacional,,855.73
 2026,11,Rodrigo Minotto,REEMBOLSOS,Despesas Gerais - Locação de licença de uso de software,JH SOLUÇÕES LTDA ME,530.0
+2026,11,Rodrigo Minotto,REEMBOLSOS,Despesas gerais - Serviço de internet veicular via satélite,STARLINK BRAZILSERVICOS DE INTERNET LTDA.,619.0
 2026,11,Rodrigo Minotto,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,DUDA IMÓVEIS LTDA,2241.75
+2026,11,Rodrigo Minotto,TELEFONE,Telefone Fixo,,16.37
+2026,11,Rodrigo Minotto,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Sergio Motta Ribeiro,DIÁRIAS,Diárias - Deputado,,4092.0
+2026,11,Sergio Motta Ribeiro,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Sergio Motta Ribeiro,DIÁRIAS,Diárias - Funcionários,,2478.0
 2026,11,Sergio Motta Ribeiro,DIÁRIAS,Diárias - Funcionários,,2478.0
+2026,11,Sergio Motta Ribeiro,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Sergio Motta Ribeiro,TELEFONE,Telefone Fixo,,16.77
+2026,11,Sergio Motta Ribeiro,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
+2026,11,Sérgio Guimarães,TELEFONE,Telefone Fixo,,8.13
 2026,11,Tiago Zilli,DIÁRIAS,Diárias - Deputado,,2156.0
 2026,11,Tiago Zilli,DIÁRIAS,Diárias - Deputado,,1617.0
 2026,11,Tiago Zilli,DIÁRIAS,Diárias - Deputado,,4092.0
+2026,11,Tiago Zilli,DIÁRIAS,Diárias - Deputado,,2156.0
+2026,11,Tiago Zilli,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Tiago Zilli,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Tiago Zilli,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Tiago Zilli,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Tiago Zilli,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Tiago Zilli,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -27825,11 +28082,20 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Tiago Zilli,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,Celesc Distribuição S.A.,74.63
 2026,11,Tiago Zilli,REEMBOLSOS,Escritório de Apoio - Energia Elétrica,Celesc Distribuição S.A,96.58
 2026,11,Tiago Zilli,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Cláudio Imóveis LTDA,2500.0
+2026,11,Tiago Zilli,TELEFONE,Telefone Fixo,,16.64
+2026,11,Tiago Zilli,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
 2026,11,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,1670.0
 2026,11,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Vicente Caropreso,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Vicente Caropreso,REEMBOLSOS,Despesas gerais - Hospedagem,Slavieiro Empreendimentos  Hoteleiros Ltda,604.0
+2026,11,Vicente Caropreso,REEMBOLSOS,Despesas gerais - Hospedagem,Slavieiro Empreendimentos  Hoteleiros Ltda,604.0
+2026,11,Vicente Caropreso,REEMBOLSOS,Despesas gerais - Hospedagem,Slavieiro Empreendimentos  Hoteleiros Ltda,906.0
+2026,11,Vicente Caropreso,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Imoveis Planeta Ltda.,2389.65
+2026,11,Vicente Caropreso,TELEFONE,Telefone Fixo,,16.96
 2026,11,Vicente Caropreso,VEÍCULOS,Locação de Veículo (Contrato),,4329.8
 2026,11,Volnei Weber,DIÁRIAS,Diárias - Deputado,,1078.0
 2026,11,Volnei Weber,DIÁRIAS,Diárias - Funcionários,,668.0
@@ -27857,6 +28123,9 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Volnei Weber,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Volnei Weber,DIÁRIAS,Diárias - Funcionários,,668.0
 2026,11,Volnei Weber,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Volnei Weber,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,11,Volnei Weber,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,11,Volnei Weber,DIÁRIAS,Diárias - Funcionários,,1336.0
 2026,11,Volnei Weber,PASSAGENS,Passagens Aéreas - Funcionários,,3098.71
 2026,11,Volnei Weber,PASSAGENS,Passagens Aéreas - Funcionários,,3614.45
 2026,11,Volnei Weber,PASSAGENS,Passagens Aéreas - Funcionários,,3098.71
@@ -27873,3 +28142,53 @@ ano,mes,deputado,verba,descricao,fornecedor,valor
 2026,11,Volnei Weber,REEMBOLSOS,Escritório de Apoio - Internet,VMAISNET Ltda EPP,115.0
 2026,11,Volnei Weber,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Rogério dos Santos,1945.82
 2026,11,Volnei Weber,REEMBOLSOS,Escritório de Apoio - Locação de imóvel,Ivan Isoppo da Rosa,2000.0
+2026,11,Volnei Weber,TELEFONE,Telefone Fixo,,16.59
+2026,11,Volnei Weber,VEÍCULOS,Indenização por utilização de veículo próprio,,10335.11
+2026,12,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,12,Ana Caroline Campagnolo,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,12,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,12,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,2672.0
+2026,12,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Antídio Lunelli,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,12,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,1002.0
+2026,12,Camilo Martins,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Carlos Henrique Lima,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Carlos Henrique Lima,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,12,Carlos Henrique Lima,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,12,Ivan Naatz,DIÁRIAS,Diária Internacional - Deputado,,41729.16
+2026,12,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,12,Jair Antonio Miotto,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,12,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,3340.0
+2026,12,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,7348.0
+2026,12,Jerry Edson Comper,DIÁRIAS,Diárias - Funcionários,,7348.0
+2026,12,Junior Cardoso,PASSAGENS,Passagens Aéreas - Deputado,,2687.89
+2026,12,Junior Cardoso,PASSAGENS,Passagens Aéreas - Deputado,,2636.84
+2026,12,Junior Cardoso,PASSAGENS,Passagens Aéreas - Funcionários,,2321.89
+2026,12,Junior Cardoso,PASSAGENS,Passagens Aéreas - Funcionários,,2636.84
+2026,12,Luciane Carminatti,PASSAGENS,Passagens Aéreas - Deputado,,2542.86
+2026,12,Luciane Carminatti,PASSAGENS,Passagens Aéreas - Deputado,,360.51
+2026,12,Marcos Luiz Vieira,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,12,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Deputado,,360.18
+2026,12,Marcos Luiz Vieira,PASSAGENS,Passagens Aéreas - Deputado,,360.19
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Marcos da Rosa,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Mauro de Nadal,PASSAGENS,Passagens Aéreas - Deputado,,479.51
+2026,12,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,12,Maurício José Eskudlark,DIÁRIAS,Diárias - Funcionários,,668.0
+2026,12,Maurício José Eskudlark,PASSAGENS,Passagens Terrestres,,329.89
+2026,12,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,1336.0
+2026,12,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,1670.0
+2026,12,Pedro Baldissera,DIÁRIAS,Diárias - Funcionários,,1670.0
+2026,12,Pepê Collaço,DIÁRIAS,Diárias - Funcionários,,2004.0
+2026,12,Tiago Zilli,DIÁRIAS,Diárias - Funcionários,,668.0
