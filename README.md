@@ -92,6 +92,10 @@ conferência fica anexado em cada execução.
   artefato de um repositório público pode ser baixado por qualquer conta do GitHub, e o pacote leva `dados/brutos`
   (intermediários que não vão para o Git). O único artefato público é o relatório da conferência. Assim, um estouro do
   limite do job durante a conferência ou o Git não perde a coleta. Os downloads vão no cache de downloads, à parte.
+- **Ponto de retomada parcial:** o mesmo pacote, guardado também antes dos Tribunais de Contas (chave
+  `trabalho-<número da rodada>-parcial`). Quando o próprio GitHub derruba a rodada ("internal error"; em 08/12/2026, depois
+  de 1h27 de coleta), nenhum passo seguinte roda, nem os do fim; a retomada usa então o parcial (o que veio depois dele fica
+  para a próxima rodada).
 - **Retomar:** Actions > Atualizar dados > Run workflow, marcar `retomar` e pôr em `run_id` o número da rodada que não
   salvou (está no resumo dela e na URL), depois de consertar o que falhou na `main`. O workflow busca o pacote no cache
   (falha se não achar) e `coleta/retomada.py restaurar` o valida **antes de extrair** (só arquivos comuns, só em `dados/` e

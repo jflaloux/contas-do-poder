@@ -37,15 +37,15 @@ def executar():
     for mes in range(1, 13):
         linhas += [(1, 2025, mes, "COMBUSTÍVEIS", 10000.0), (1, 2025, mes, compl, 1000.0), (2, 2025, mes, "COMBUSTÍVEIS", 20000.0)]
     cota = pd.DataFrame(linhas, columns=["id_deputado", "ano", "mes", "tipo", "valor"])
-    # total do site = arquivo com a complementação NEGATIVA (11.000 - 2.000 = 9.000)
+    # total do site = arquivo com a complementação positiva (consulta nova da Câmara, desde 11/2026)
     site_linhas = []
     for mes in range(1, 13):
-        t1 = 9000.0 + (3000.0 if mes == 8 else 0) - (500.0 if mes == 9 else 0)
+        t1 = 11000.0 + (3000.0 if mes == 8 else 0) - (500.0 if mes == 9 else 0)
         site_linhas += [(1, 2025, mes, t1), (2, 2025, mes, 19700.0 - (500.0 if mes == 9 else 0))]
     site = pd.DataFrame(site_linhas, columns=["id_deputado", "ano", "mes", "total_site"])
     r = padronizar.completar_cota_com_site(cota, site, {1: "a", 2: "b"})
     por = {(i, a, m): v for i, a, m, _, v in r}
-    caso("cota: meses em que o site e o arquivo concordam (com a complementação negativa no site) não ganham linha", (1, 2025, 3) not in por)
+    caso("cota: meses em que o site e o arquivo concordam (com a complementação positiva nos dois) não ganham linha", (1, 2025, 3) not in por)
     caso("cota: mês com passagem a mais no site é completado", por.get((1, 2025, 8)) == 3000.0)
     caso("cota: crédito só no site (depois de ago/2025) desconta quando o deputado é confiável", por.get((1, 2025, 9)) == -500.0)
     caso("cota: deputado com diferença fixa antes da lacuna não é confiável: sem desconto", (2, 2025, 9) not in por and (2, 2025, 10) not in por)
@@ -403,6 +403,12 @@ def executar():
     padronizar.ministro_fora_se_no_congresso(pol)
     caso("ministro de volta ao Congresso sai do cargo de ministro; o licenciado continua ministro",
          [p["em_exercicio"] for p in pol] == [True, False, False, True])
+    # Câmara: a consulta nova da cota (11/2026) escreve "Janeiro/2025 8.780,39", sem o "R$" da antiga
+    from coleta import camara
+    novo = camara.RX_MES.findall("Valor gasto da cota por Mês/ano Mês/ano Valor gasto (R$) Janeiro/2025 8.780,39 Fevereiro/2025 -6.103,62")
+    antigo = camara.RX_MES.findall("Janeiro/2025 R$ 8.780,39")
+    caso("Câmara: total mensal da cota na consulta nova e na antiga",
+         novo == [("Janeiro", "2025", "8.780,39"), ("Fevereiro", "2025", "-6.103,62")] and antigo == [("Janeiro", "2025", "8.780,39")])
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 

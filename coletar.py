@@ -144,7 +144,12 @@ def main():
                 log(f"Conferência com {resultado} alertas (máximo {args.max_alertas}). Veja dados/processados/conferencia.md.")
                 sys.exit(4)
     except TempoEsgotado:
-        log("Tempo máximo atingido. Rode o mesmo comando de novo para continuar de onde parou.")
+        from coleta import util
+        if util.sigterm_em and (util.restante() or 0) > 60:
+            log("Parada pedida de fora (SIGTERM) antes do tempo máximo: o timeout do shell ou o cancelamento da rodada. "
+                "Rode o mesmo comando de novo para continuar de onde parou.")
+        else:
+            log("Tempo máximo atingido. Rode o mesmo comando de novo para continuar de onde parou.")
         sys.exit(3)
 
 

@@ -100,6 +100,8 @@ jobs:
         with:
           path: ${{ runner.temp }}/trabalho
           key: trabalho-${{ inputs.run_id }}
+          # sem o pacote do fim (a rodada caiu antes dele), o parcial de antes dos Tribunais de Contas
+          restore-keys: trabalho-${{ inputs.run_id }}-parcial
           fail-on-cache-miss: true
 
       - name: Retomar - restaurar o trabalho (valida o pacote e recusa se a main mudou os mesmos arquivos de dados)
@@ -163,6 +165,26 @@ jobs:
       # depois das outras: longe da coleta da Câmara (em 20/10/2026, logo depois dela, a Câmara ainda não respondia)
       - name: "Coletar: Presença e projetos (Câmara e Senado)"
         run: rotina/etapa-github.sh atividade 40
+
+      # ponto de retomada parcial, antes da etapa mais longa: quando o próprio GitHub derruba a rodada ("internal error", em
+      # 08/12/2026 no meio dos Tribunais de Contas, depois de 1h27 de coleta), nem os passos com always() rodam, e o pacote do
+      # fim não é guardado. Com este, a retomada ("retomar" + run_id) aproveita a coleta até aqui; o resto fica para a próxima.
+      - name: Ponto de retomada parcial - guardar o trabalho antes dos Tribunais de Contas
+        id: pacote_parcial
+        continue-on-error: true
+        run: |
+          python -m coleta.retomada guardar "$RUNNER_TEMP/trabalho-parcial" && rc=0 || rc=$?
+          if [ "$rc" = 0 ]; then echo "pacote=sim" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" = 3 ]; then echo "pacote=nao" >> "$GITHUB_OUTPUT"
+          else exit "$rc"; fi
+
+      - name: Ponto de retomada parcial - enviar ao cache (chave trabalho-número da rodada-parcial)
+        if: steps.pacote_parcial.outputs.pacote == 'sim'
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: ${{ runner.temp }}/trabalho-parcial
+          key: trabalho-${{ github.run_id }}-parcial
 
       # com o cache vazio, o TCE do ES baixa ~1,7 GB (~45 min) e o do CE relê ~1.100 blocos (~35 min): 90 min não bastavam
       - name: "Coletar: Tribunais de Contas"

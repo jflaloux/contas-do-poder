@@ -18,7 +18,14 @@ class TempoEsgotado(Exception):
 _prazo = None
 
 
+# hora em que chegou um SIGTERM (None = não chegou): o `timeout` do shell manda um, mas o cancelamento da rodada pelo GitHub
+# também (em 08/12/2026 um "internal error" do GitHub cancelou a rodada, e o log dizia só "Tempo máximo atingido")
+sigterm_em = None
+
+
 def _ao_receber_sigterm(*_):
+    global sigterm_em
+    sigterm_em = time.time()
     raise TempoEsgotado()
 
 

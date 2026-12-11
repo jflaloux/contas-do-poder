@@ -4,6 +4,8 @@ Fontes:
 - API de dados abertos: lista e dados pessoais dos deputados
   https://dadosabertos.camara.leg.br/swagger/api.html
 - Arquivos anuais da Cota Parlamentar (CEAP): https://www.camara.leg.br/cotas/Ano-AAAA.csv.zip
+- Consulta da cota no site (total de cada mês, com as passagens que faltam nos arquivos desde ago/2025):
+  https://www.camara.leg.br/cota-parlamentar/resultado-pesquisa-2?tipoDetalhe=M&idSolicitante=NUDEPUTADOID&...
 - Página principal de cada deputado: verba de gabinete usada em cada mês
   https://www.camara.leg.br/deputados/ID?ano=AAAA
 - Páginas de cada deputado: salário mensal, contracheque detalhado de cada mês e pessoal de gabinete
@@ -143,30 +145,69 @@ def cota():
 # ---------------------------------------------------------------- cota: total mensal do site oficial
 # Desde ago/2025 as passagens compradas pelo sistema da Câmara (SIGEPA) sumiram dos arquivos de
 # dados abertos, mas continuam no site. Por isso guardamos também o total mensal que o site mostra.
+# Em 11/2026 a Câmara trocou a consulta da cota: o endereço antigo (consulta-cota-parlamentar?ideDeputado=...) dá 404, e a
+# nova (resultado-pesquisa-2, "Exibir por: Mês/ano") usa outro número do deputado, o nuDeputadoId dos arquivos da cota
+# (não o ideCadastro da API). Diferença para a antiga: a complementação do auxílio-moradia entra POSITIVA no total do mês,
+# como nos arquivos tratados (conferido em 11/12/2026 com jan a jul/2025: 3.605 de 3.617 meses batem com a soma dos arquivos
+# sem ajuste; os 485 meses com complementação só batiam na antiga somando-a 2 vezes). Por isso o cache é outro (cota_site_v2):
+# o total da consulta antiga não se mistura com o da nova.
 MESES = {"janeiro": 1, "fevereiro": 2, "março": 3, "abril": 4, "maio": 5, "junho": 6, "julho": 7,
          "agosto": 8, "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12}
-RX_MES = re.compile(r"(Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro)/(\d{4})\s*R\$\s*(-?[\d\.,]+)")
+RX_MES = re.compile(r"(Janeiro|Fevereiro|Março|Abril|Maio|Junho|Julho|Agosto|Setembro|Outubro|Novembro|Dezembro)/(\d{4})\s*(?:R\$)?\s*(-?[\d\.,]+)")
+CONSULTA_COTA = f"{SITE}/cota-parlamentar/resultado-pesquisa-2"
+# a página traz um destes quando a consulta deu certo (com meses ou sem gasto no ano); sem nenhum, a página mudou
+MARCAS_COTA = ("Valor gasto da cota por Mês/ano", "Nenhum resultado", "nenhum resultado", "Exibindo resultados 0")
+
+
+def ids_site_cota(lista):
+    """ideCadastro (API) -> nuDeputadoId (consulta do site), pelos arquivos anuais da cota; quem não aparece neles, pelo nome
+    na lista da legislatura que a própria consulta usa (só nome único)."""
+    ids = {}
+    for ano in ANOS:
+        arq = C / "cota" / f"Ano-{ano}.csv.zip"
+        if not arq.exists():
+            continue
+        with zipfile.ZipFile(arq) as z:
+            df = pd.read_csv(z.open(z.namelist()[0]), sep=";", dtype=str, encoding="utf-8",
+                             usecols=["ideCadastro", "nuDeputadoId"])
+        df = df.dropna().drop_duplicates()
+        for ide, nu in zip(df["ideCadastro"], df["nuDeputadoId"]):
+            ids[int(float(ide))] = int(float(nu))
+    faltam = [d for d in lista if d["id"] not in ids]
+    if faltam:
+        try:
+            r = baixar(f"{SITE}/cota-parlamentar/api/dados-legislatura/{LEGISLATURA}", headers=JSON).json()
+            por_nome = {}
+            for x in r.get("deputados", []):
+                nome = normalizar_nome(re.sub(r"\s*\([^)]*\)\s*$", "", x.get("nome", "")))
+                por_nome.setdefault(nome, []).append(x["id"])
+            for d in faltam:
+                achados = por_nome.get(normalizar_nome(d["nome"]), [])
+                if len(achados) == 1:
+                    ids[d["id"]] = int(achados[0])
+        except (requests.RequestException, ValueError) as e:
+            log(f"Câmara: a lista de deputados da consulta da cota não abriu ({e!r}); quem não está nos arquivos fica sem número")
+    return ids
 
 
 def _cota_site_ano(tarefa):
-    id_, ano = tarefa
-    arq = C / "cota_site" / f"{id_}_{ano}.json"
+    id_, ano, nu = tarefa
+    arq = C / "cota_site_v2" / f"{id_}_{ano}.json"
     if cache_valido(arq, 3 if ano == HOJE.year else (30 if ano == HOJE.year - 1 else None)):
         return
-    try:
-        html = baixar(f"{SITE}/cota-parlamentar/consulta-cota-parlamentar",
-                      params={"ideDeputado": id_, "dataInicio": f"01{ano}", "dataFim": f"12{ano}"}).text
-    except requests.HTTPError as e:
-        # O site responde erro 500 para quem não usou a cota no ano (ex.: licenciado para ser ministro).
-        if e.response is not None and e.response.status_code == 500:
-            salvar_json(arq, [])
-            return
-        raise
+    if nu is None:  # nunca usou a cota nos arquivos nem está na lista da consulta: sem gasto para o site mostrar
+        salvar_json(arq, [])
+        return
+    html = baixar(CONSULTA_COTA, params={
+        "tipoPesquisa": "deputado", "tipoDetalhe": "M", "tipoSolicitante": "D", "idSolicitante": nu,
+        "dataInicial": f"01/{ano}", "dataFinal": f"12/{ano}", "legislatura": LEGISLATURA}).text
     texto = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", re.sub(r"<script.*?</script>", "", html, flags=re.S)))
     meses = {}
     for nome_mes, a, valor in RX_MES.findall(texto):
         if int(a) == ano:
             meses[MESES[nome_mes.lower()]] = numero_br(valor)
+    if not meses and not any(m in texto for m in MARCAS_COTA):
+        raise RuntimeError(f"a consulta da cota de {id_} ({nu}) em {ano} não tem a tabela por mês: a página mudou?")
     salvar_json(arq, [{"mes": m, "total_site": v} for m, v in sorted(meses.items())])
 
 
@@ -177,7 +218,11 @@ def cota_site(lista):
     """Só para os anos com lacuna e só para quem recebeu salário naquele ano."""
     rem = pd.read_csv(BRUTOS / "camara_remuneracao.csv")
     ativos = set(map(tuple, rem[rem["valor"] > 0][["id_deputado", "ano"]].drop_duplicates().values.tolist()))
-    tarefas = [(d["id"], ano) for d in lista for ano in ANOS
+    nus = ids_site_cota(lista)
+    sem = sorted({d["id"] for d in lista} - set(nus))
+    if sem:
+        log(f"Câmara: {len(sem)} deputados sem o número da consulta da cota (sem gasto nos arquivos), ex.: {sem[:5]}")
+    tarefas = [(d["id"], ano, nus.get(d["id"])) for d in lista for ano in ANOS
                if ano >= ANO_INICIO_LACUNA and (d["id"], ano) in ativos]
     log(f"Câmara: total mensal da cota no site oficial ({len(tarefas)} consultas, com cache)")
     erros = []
@@ -197,8 +242,8 @@ def cota_site(lista):
     if erros:
         raise RuntimeError(f"{len(erros)} consultas falharam, ex.: {erros[:2]}. Rode de novo.")
     linhas = []
-    for id_, ano in tarefas:
-        linhas += [{"id_deputado": id_, "ano": ano, **x} for x in ler_json(C / "cota_site" / f"{id_}_{ano}.json")]
+    for id_, ano, _ in tarefas:
+        linhas += [{"id_deputado": id_, "ano": ano, **x} for x in ler_json(C / "cota_site_v2" / f"{id_}_{ano}.json")]
     pd.DataFrame(linhas).to_csv(BRUTOS / "camara_cota_site.csv", index=False)
     log(f"Câmara: total mensal do site ok ({len(linhas)} meses)")
 

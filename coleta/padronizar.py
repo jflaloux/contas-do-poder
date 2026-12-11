@@ -110,12 +110,10 @@ def completar_cota_com_site(cota, site, pid):
     diferença para o total mensal do site oficial. cota = camara_cota.csv, site = camara_cota_site.csv, pid = os deputados."""
     saida = []
     soma_csv = cota.groupby(["id_deputado", "ano", "mes"])["valor"].sum()
-    # A complementação do auxílio-moradia vem negativa nos arquivos e no total mensal do site, mas é um gasto da cota (a página
-    # do deputado soma como positivo, e nós viramos o sinal em camara_cota.csv). Para comparar com o total mensal do site, que
-    # a conta como negativa, soma-se de volta 2 vezes o valor dela (07/10/2026: sem isto, os meses completados pelo site
-    # ficavam com a complementação negativa, e o total do ano ficava abaixo do da página do deputado).
-    compl = (cota[cota.tipo.str.contains("COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA", na=False)]
-             .groupby(["id_deputado", "ano", "mes"])["valor"].sum())
+    # A complementação do auxílio-moradia vem negativa nos arquivos, mas é um gasto da cota: nós viramos o sinal em
+    # camara_cota.csv, e a consulta do site (a nova, desde 11/2026) também a soma positiva no total do mês. Até 11/2026 a
+    # consulta antiga a contava negativa, e aqui se somava de volta 2 vezes o valor dela; com a nova, a conta é direta
+    # (coleta/camara.py, cota_site_v2).
     # Só se desconta o que o site tem a menos (créditos e estornos) de quem tem o total mensal do site igual ao dos arquivos
     # nos meses anteriores à lacuna (jan a jul/2025): para alguns deputados a consulta mensal do site deixa de fora um tipo de
     # despesa que está nos arquivos e na página do deputado (diferença fixa todo mês), e aí o total do site não serve de piso.
@@ -123,13 +121,13 @@ def completar_cota_com_site(cota, site, pid):
     for r in site.itertuples():
         if r.id_deputado in pid and not pd.isna(r.total_site) and 202501 <= r.ano * 100 + r.mes < LACUNA_DESDE:
             chave = (r.id_deputado, r.ano, r.mes)
-            ok = abs(r.total_site + 2 * compl.get(chave, 0.0) - soma_csv.get(chave, 0.0)) < 1
+            ok = abs(r.total_site - soma_csv.get(chave, 0.0)) < 1
             confiavel[r.id_deputado] = confiavel.get(r.id_deputado, True) and ok
     for r in site.itertuples():
         if r.id_deputado not in pid or pd.isna(r.total_site):
             continue
         chave = (r.id_deputado, r.ano, r.mes)
-        dif = round(r.total_site + 2 * compl.get(chave, 0.0) - soma_csv.get(chave, 0.0), 2)
+        dif = round(r.total_site - soma_csv.get(chave, 0.0), 2)
         if dif >= 1:
             saida.append((r.id_deputado, r.ano, r.mes,
                           "Passagens aéreas e outros itens sem detalhe nos dados abertos (diferença para o site oficial)", dif))
@@ -720,7 +718,7 @@ def executar():
             "camara_verba_gabinete": "https://www.camara.leg.br/deputados/{id}?ano={ano}",
             "camara_detalhe": "https://www.camara.leg.br/deputados/{id}/remuneracao-deputado-detalhado?mesAno={mes}{ano} (mês com 2 dígitos)",
             "camara_subsidio_lei": "https://www2.camara.leg.br/legin/fed/decleg/2022/decretolegislativo-172-21-dezembro-2022-793529-publicacaooriginal-166604-pl.html",
-            "camara_cota": "https://www.camara.leg.br/cota-parlamentar/consulta-cota-parlamentar?ideDeputado={id}&dataInicio=01{ano}&dataFim=12{ano}",
+            "camara_cota": "https://www.camara.leg.br/cota-parlamentar/resultado-pesquisa-2?tipoPesquisa=deputado&tipoDetalhe=M&tipoSolicitante=D&idSolicitante={nuDeputadoId}&dataInicial=01/{ano}&dataFinal=12/{ano} ({nuDeputadoId} é o número do deputado nos arquivos da cota, não o {id}; o endereço antigo, consulta-cota-parlamentar, dá 404 desde 11/2026)",
             "camara_moradia": "https://www.camara.leg.br/moradia/detalhamento",
             "senado_folha": "https://adm.senado.gov.br/adm-dadosabertos/api/v1/servidores/remuneracoes/{ano}/{mes}/csv",
             "senado_transparencia": "https://www6g.senado.leg.br/transparencia/sen/{id}/?ano={ano}",

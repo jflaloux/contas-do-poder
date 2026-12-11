@@ -399,6 +399,11 @@ def _estrutura(texto, caso):
     caso("o único artefato é o relatório da conferência", "name: conferencia" in texto and "trabalho-da-rodada" not in texto)
     caso("retomar busca o cache pela chave da rodada e falha se não achar", "key: trabalho-${{ inputs.run_id }}" in texto and "fail-on-cache-miss: true" in texto)
     caso("o ponto de retomada vem antes da conferência", texto.index("Ponto de retomada - guardar") < texto.index("Conferir com os sites oficiais"))
+    # em 08/12/2026 um "internal error" do GitHub derrubou a rodada nos Tribunais de Contas, e nem os passos com always() rodaram
+    caso("há um ponto de retomada parcial antes dos Tribunais de Contas, no cache com a chave da rodada",
+         texto.index("Ponto de retomada parcial - guardar") < texto.index('name: "Coletar: Tribunais de Contas"')
+         and "key: trabalho-${{ github.run_id }}-parcial" in texto)
+    caso("retomar usa o pacote parcial quando falta o do fim", "restore-keys: trabalho-${{ inputs.run_id }}-parcial" in texto)
     caso("conferir e salvar têm prazo próprio", texto.count("timeout-minutes: 20") == 2)
     caso("concurrency fila sem cancelar", "group: atualizar-dados" in texto and "cancel-in-progress: false" in texto)
     caso("a suíte de testes roda no workflow", all(t in texto for t in ("coleta.testes_pandas", "coleta.testes_gravacao", "coleta.testes_disjuntor", "coleta.testes_rodada", "coleta.testes_fontes", "coleta.testes_padronizar")))
