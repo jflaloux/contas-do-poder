@@ -174,12 +174,16 @@ console.log("\n-- Câmara sem a verba na fonte que lemos: o HTML pronto diz \"n�
   const html = (id) => { const arq = path.join(PUBLICAR, `${END[id]}.html`); return fs.existsSync(arq) ? fs.readFileSync(arq, "utf8") : ""; };
   const primeiroDe = (cod) => CAMS.p.find((p) => p.k === "v" && String(p.cid) === String(cod) && END[p.id]);
   const nao = Object.entries(CAMS.meta.cidades).filter(([, c]) => !c.verba_nome && !c.sem_verba).map(([cod]) => cod);
-  const com = Object.entries(CAMS.meta.cidades).filter(([, c]) => c.verba_nome).map(([cod]) => cod);
+  const com = Object.entries(CAMS.meta.cidades).filter(([, c]) => c.verba_nome && !(c.verba_fora || []).length).map(([cod]) => cod);
+  // verba_fora: o ano que a verba deixou de fora (Maceió em 2025 e 2026, Recife em 2026): nesse período a página diz "não publicados", nunca R$ 0
+  const fora = Object.entries(CAMS.meta.cidades).filter(([, c]) => (c.verba_fora || []).includes("2025")).map(([cod]) => cod);
   const erradas = [];
   for (const cod of nao) { const p = primeiroDe(cod), h = p ? html(p.id) : "";
     if (!/resumo-parte--texto"><strong>não publicados<\/strong>/.test(h) || !/Os gastos do mandato não aparecem na fonte que lemos/.test(h) || /em gastos do mandato<\/span>/.test(h)) erradas.push(`${CAMS.meta.cidades[cod].n}: o topo do HTML pronto não diz não publicados`); }
   for (const cod of com) { const p = primeiroDe(cod), h = p ? html(p.id) : "";
     if (/resumo-parte--texto/.test(h)) erradas.push(`${CAMS.meta.cidades[cod].n}: tem verba e o HTML pronto diz não publicados`); }
+  for (const cod of fora) { const p = primeiroDe(cod), h = p ? html(p.id) : "";
+    if (!/resumo-parte--texto"><strong>não publicados<\/strong>/.test(h) || /em gastos do mandato<\/span>/.test(h) || /R\$ 0 em/.test(h)) erradas.push(`${CAMS.meta.cidades[cod].n}: a verba de 2025 está de fora e o HTML pronto não diz não publicados`); }
   confere(`o HTML pronto de ${nao.map((c) => CAMS.meta.cidades[c].n).join(" e ") || "nenhuma cidade"} (sem a verba lida) diz "não publicados", e o das ${com.length} cidades com verba não`, nao.length >= 2 && erradas.length === 0, erradas.join(" | "));
 }
 
@@ -580,6 +584,12 @@ try {
   await nav.fechar();
   srv.kill();
   fs.rmSync(TMP, { recursive: true, force: true });
+}
+// o conteúdo no HTML pronto contra a página viva (amostra de pessoas e cidades): roda sempre junto
+{
+  console.log("\n-- conteudo.mjs: o HTML pronto de pessoas e cidades contra a página viva");
+  const rc = spawnSync(process.execPath, [path.join(RAIZ, "publicacao", "testes", "conteudo.mjs")], { stdio: "inherit", env: { ...process.env } });
+  confere("conteudo.mjs: o HTML pronto diz o mesmo que a página viva (amostra de pessoas e cidades)", rc.status === 0, "veja as linhas acima");
 }
 console.log(`\n${total - falhas} de ${total} conferências sem falha.`);
 process.exit(falhas ? 1 : 0);

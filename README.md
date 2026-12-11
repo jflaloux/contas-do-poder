@@ -1777,6 +1777,10 @@ caracteres. Para medir de novo: abrir a página com `publicacao/testes/cdp.mjs` 
 - **`/cidades` e `/cidades/<uf>`** (26 estados: o DF não tem Câmaras municipais): a lista alfabética das cidades com o link, o custo da Câmara no ano (Siconfi),
   o custo por habitante e os vereadores; sem valor na fonte, "não consta". Trilha `Início › Cidades › Estado › Cidade` em cada `/cidade/<slug>`, links no
   rodapé, na inicial e no governador. O nome `cidades` precisa estar em `RESERVADOS` (`coleta/enderecos.py`). +27 arquivos (14.821 de 20.000).
+- **Pessoa e cidade no HTML (regra: o HTML não diz menos nem diferente do app).** `detalhePessoaHTML` põe o "Item por item" e as notas do app (licença, moradia,
+  prefeitura, Assembleia, pagamento único) só para deputado, senador, vereador, prefeito e deputado estadual; ministro, governador, Judiciário e quem aparece
+  como licenciado ficam só com o topo. Gasto não lido (`gastosNaoLidos`, nos dois códigos: Assembleias sem verba, Maceió, Recife 2026 etc.) vira "não publicados",
+  nunca "R$ 0". `/cidades/<uf>` marca a cidade com custo suspeito. `testes/conteudo.mjs` compara o HTML com a página viva (roda dentro do `regras.mjs`).
 
 ## Melhorias de 30/11/2026: páginas mais curtas, títulos, páginas por cargo e mapa do site
 

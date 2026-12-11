@@ -1805,7 +1805,7 @@
         p.k === "t" && r.cm ? h("li", { class: "resumo-parte--custa" }, h("strong", null, reais(r.cm)), h("span", null, "em diárias de viagem, à parte (fora do total)")) : null)
         : h("ul", { class: "resumo-partes", style: `--parte:${parte}`, "aria-label": "De onde vem o custo" },
           h("li", { class: "resumo-parte--ganha" }, h("strong", null, reais(r.gm)), h("span", null, "para o bolso")),
-          verbaNaoLida(p) ? h("li", { class: "resumo-parte--custa resumo-parte--texto" }, h("strong", null, "não publicados"), h("span", null, gastosNome(p).toLowerCase()))
+          gastosNaoLidos(p, k) ? h("li", { class: "resumo-parte--custa resumo-parte--texto" }, h("strong", null, "não publicados"), h("span", null, gastosNome(p).toLowerCase()))
             : h("li", { class: "resumo-parte--custa" }, h("strong", null, reais(r.cm)), h("span", null, `em ${gastosNome(p).toLowerCase()}`))));
     // ajuda de custo (paga de uma vez): fora desta média e da posição, com o valor e o que a média seria com ela
     const sinal = r.unico ? [h("sup", { class: "resumo-sinal", "aria-hidden": "true" }, "*"), h("span", { class: "visualmente-oculto" }, " (veja a nota ao final)")] : null;
@@ -1815,7 +1815,7 @@
     // a frase antes do número (proposta B, escolhida em 07/10/2026): o que recebe e o que usa em gastos, ou só o que existe; quem só recebe
     // (Prefeitura, governador, Judiciário) fica como era. Sempre bruto, e os valores são os mesmos da divisão logo abaixo. A mesma regra no gerar.mjs.
     const g = gastosNome(p).toLowerCase();
-    const frase = recebe ? "" : verbaNaoLida(p) && r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto. Os ${g} não aparecem na fonte que lemos.` : r.gm > 0 && r.cm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto, e usa mais ${reais(r.cm)} em ${g}.` : r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto.`
+    const frase = recebe ? "" : gastosNaoLidos(p, k) && r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto. Os ${g} não aparecem na fonte que lemos.` : r.gm > 0 && r.cm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto, e usa mais ${reais(r.cm)} em ${g}.` : r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto.`
       : r.cm > 0 ? `Usa ${reais(r.cm)} por mês em ${g}. A fonte não traz salário neste período.` : "";
     return h("div", { class: "conta__resumo conta__resumo--duas" }, pil,
       h("div", { class: "conta__resumo-numero" },
@@ -1955,7 +1955,7 @@
           : p.k === "g" ? h("div", { class: "item" }, h("span", { class: "item__nome" }, temViagensG(p) ? "Residência oficial, carro e segurança" : "Residência oficial, carro, segurança e viagens"), h("span", { class: "item__valor" }, "não publicados"),
             h("span", { class: "item__detalhe" }, temViagensG(p) ? "O Estado não informa esses gastos por pessoa. As viagens (diárias e passagens) estão na seção Viagens, abaixo, à parte." : "O Estado não informa esses gastos por pessoa. As diárias e passagens ainda não entram: estão sendo coletadas, estado por estado."))
           : semVerbaCasa(p) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, "Verba de gabinete"), h("span", { class: "item__valor" }, "não há"), h("span", { class: "item__detalhe" }, semVerbaCasa(p)))
-          : verbaNaoLida(p) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, gastosNome(p)), h("span", { class: "item__valor" }, "não publicados"), h("span", { class: "item__detalhe" }, "Não aparecem na fonte que lemos."))
+          : gastosNaoLidos(p, k) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, gastosNome(p)), h("span", { class: "item__valor" }, "não publicados"), h("span", { class: "item__detalhe" }, "Não aparecem na fonte que lemos."))
           : linhas(ORDEM_CUSTA),
         rateados.length ? h("p", { class: "nota", style: "padding:10px 22px 0" },
           `≈ ${rateados.map((c) => meta().rateio[c]).join(" ")} Dividimos o total do ano pelos meses com salário: é uma aproximação.`) : null,
@@ -1963,7 +1963,7 @@
         h("div", { class: "total" },
           h("strong", null, soBolso(p) ? "Total por mês" : "Custo por mês"),
           h("span", { class: "total__valor" }, reais(r.tm)),
-          h("span", { class: "item__detalhe" }, leiG(p) ? "o salário oficial do cargo" : p.k === "t" ? "bruto, antes do abate-teto; as diárias ficam à parte" : soBolso(p) ? "tudo para o bolso" : verbaNaoLida(p) ? `${reais(r.gm)} para o bolso; ${gastosNome(p).toLowerCase()} não publicados` : `${reais(r.gm)} para o bolso + ${reais(r.cm)} em ${gastosNome(p).toLowerCase()}`)),
+          h("span", { class: "item__detalhe" }, leiG(p) ? "o salário oficial do cargo" : p.k === "t" ? "bruto, antes do abate-teto; as diárias ficam à parte" : soBolso(p) ? "tudo para o bolso" : gastosNaoLidos(p, k) ? `${reais(r.gm)} para o bolso; ${gastosNome(p).toLowerCase()} não publicados` : `${reais(r.gm)} para o bolso + ${reais(r.cm)} em ${gastosNome(p).toLowerCase()}`)),
         r.unico ? h("div", { class: "unico" },
           titulo("Pago de uma vez, fora da média por mês", "unico"),
           Object.entries(r.unicos).map(([c, v]) => h("div", { class: "item" }, h("span", { class: "item__nome" }, c === "pagamento_unico" ? "Pagamento único" : nomeCat(c)), h("span", { class: "item__valor" }, reais(v)),
@@ -2003,6 +2003,15 @@
     return c.verba_ate && aaaamm > c.verba_ate ? "atraso" : null;
   };
   // Câmara sem a verba na fonte que lemos: os gastos do mandato aparecem como "não publicados", e não como R$ 0 (não dizemos que a verba não existe)
+  // Os gastos do mandato daquele período não foram lidos (e a página diz "não publicados", nunca R$ 0): a Câmara sem a verba na fonte que lemos; a Assembleia
+  // em que nenhum deputado tem gasto na fonte; o ano que a verba deixou de fora (camaras.json, verba_fora: Maceió em 2025 e 2026, Recife em 2026; no mandato todo,
+  // qualquer ano de fora). A mesma regra do gerar.mjs (gastosNaoLidos).
+  const gastosNaoLidos = (p, k) => {
+    if (verbaNaoLida(p)) return true;
+    if (p.k === "a") return assembleiaSemVerba(p.uf);
+    const c = p.k === "v" ? casaDe(p) : null;
+    return !!c && !c.sem_verba && (c.verba_fora || []).some((x) => k === "leg" || x === k);
+  };
   const verbaNaoLida = (p) => { const c = legisl(p) ? casaDe(p) : null; return !!c && !c.verba_nome && !c.sem_verba; };
   // Câmara que não tem verba de gabinete (campo sem_verba de camaras.json, hoje Vitória): o texto que a própria Câmara dá
   const semVerbaCasa = (p) => (legisl(p) && (casaDe(p) || {}).sem_verba) || "";
@@ -3293,6 +3302,7 @@
   // com o primeiro e o último mês e os nomes das partes da folha
   const GOVP = { meta: null };
   const ART_UF = { AC: "o", AP: "o", AM: "o", BA: "a", CE: "o", DF: "o", ES: "o", MA: "o", PA: "o", PB: "a", PR: "o", PI: "o", RJ: "o", RN: "o", RS: "o", TO: "o" }; // "de Mato Grosso", como no nome oficial
+  const aUF = (uf) => (ART_UF[uf] ? `${ART_UF[uf]} ${ESTADOS[uf]}` : ESTADOS[uf]);
   const deUF = (uf) => (ART_UF[uf] ? `d${ART_UF[uf]} ${ESTADOS[uf]}` : `de ${ESTADOS[uf]}`);
   const CONF = {
     lei: ["Lei", "O valor está no texto da lei (ou do decreto legislativo) que fixa o subsídio."],
@@ -3450,7 +3460,7 @@
       x[9] ? h("p", { class: "tj-mes__fonte" }, h("a", { href: x[9], target: "_blank", rel: "noopener" }, "Dados do mês (zip)\u00a0↗")) : null)));
     return h("div", { class: `bloco-tj${dentro ? " bloco-tj--dentro" : ""}`, id: "recebe-tribunal" },
       h("h2", { class: "h3" }, `Recebe pelo ${ot.orgao.replace(/ do Estado d[eo] .*$/, "")}, onde é ${ot.como}`),
-      h("p", { style: "margin:0" }, `${o.n} governa ${deUF(e.uf)} em exercício desde ${fmtData(o.de)}. Não recebe o subsídio de governador: continua recebendo pelo ${ot.orgao}, onde é ${ot.como}. `,
+      h("p", { style: "margin:0" }, `${o.n} governa ${aUF(e.uf)} em exercício desde ${fmtData(o.de)}. Não recebe o subsídio de governador: continua recebendo pelo ${ot.orgao}, onde é ${ot.como}. `,
         `Em ${fmtMes(ult[0])}, ${reaisC(ult[1])} brutos (antes dos descontos), dos quais ${reaisC(ult[2])} de subsídio de ${ot.como}.`),
       tabela,
       h("p", { class: "nota", style: "margin:0" }, "Valores brutos da folha do tribunal, antes dos descontos. Recebido = subsídio + vantagens (pessoais, eventuais e abono de permanência) + 13º + férias + indenizações; as diárias ficam à parte e não entram no recebido. As parcelas sem valor no mês não aparecem. São só os meses em que governa.",
@@ -5483,6 +5493,7 @@
     if (!interna) {
       const lide = document.querySelector(".abertura .lide"), rot = document.getElementById("rotulo-escolha");
       if (lide && !lide.textContent) lide.textContent = "Salário, auxílios e gastos de cada político, por mês, com a fonte oficial.";
+      const esc = document.querySelector("section.escolha"); if (esc && !esc.hasAttribute("aria-labelledby")) esc.setAttribute("aria-labelledby", "rotulo-escolha");
       if (rot && !rot.textContent) rot.textContent = "Escolha um deputado, senador, ministro, governador ou a sua cidade";
     }
     if (t && !interna && t.tagName !== "H1") { const n = h("h1", { id: "titulo-abertura" }); n.append(...t.childNodes); t.replaceWith(n); }
