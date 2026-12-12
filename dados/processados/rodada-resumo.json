@@ -1,11 +1,46 @@
 {
- "gerado_em": "2026-12-02T08:30:02-03:00",
- "semana": "2026-12-01",
- "anterior": "2026-11-24",
+ "gerado_em": "2026-12-12T19:27:14-03:00",
+ "semana": "2026-12-08",
+ "anterior": "2026-12-01",
  "lugares": [
   "exterior"
  ],
  "quebrou": [
+  {
+   "fonte": "judiciario/cnj",
+   "situacao": "falhando",
+   "desde": "2026-12-12T20:24:23",
+   "ultimo_mes": 202610,
+   "erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php"
+  },
+  {
+   "fonte": "judiciario/stj",
+   "situacao": "falhando",
+   "desde": "2026-12-12T20:24:14",
+   "ultimo_mes": 202610,
+   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.web.stj.jus.br/api/transparencia/consultarmesreferencia/"
+  }
+ ],
+ "voltou": [
+  {
+   "fonte": "federal/camara",
+   "antes": "falhando",
+   "situacao": "ok"
+  },
+  {
+   "fonte": "folhas/SC",
+   "antes": "falhando",
+   "situacao": "ok"
+  }
+ ],
+ "continua": [
+  {
+   "fonte": "assembleias/am",
+   "situacao": "falhando",
+   "desde": "2026-11-17T13:42:04",
+   "ultimo_mes": 202608,
+   "erro": "HTTPError: 400 Client Error: Bad Request for url: https://www.aleam.gov.br/transparencia/wp-content/themes/transparencia/createCeap.php?parlamentar=1&parlamentarJaneiro=&mes=Setembro&ano=2026&formato="
+  },
   {
    "fonte": "assembleias/pa",
    "situacao": "atrasada",
@@ -21,11 +56,11 @@
    "erro": null
   },
   {
-   "fonte": "federal/camara",
+   "fonte": "assembleias/pr",
    "situacao": "falhando",
-   "desde": "2026-12-02T09:03:34",
-   "ultimo_mes": 202612,
-   "erro": "a base desta rodada ficou com os dados de 24/11/2026 (FileNotFoundError: faltam camara_cota_site.csv em dados/ (a coleta desta parte falhou ou não rodou)). RuntimeError: 1145 consultas falharam, ex.: "
+   "desde": "2026-11-03T19:31:32",
+   "ultimo_mes": 202609,
+   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=10&ano=2026&page=1&search=&searchType=nome"
   },
   {
    "fonte": "folhas/AL",
@@ -40,30 +75,6 @@
    "desde": null,
    "ultimo_mes": 202608,
    "erro": "KeyError: 'ANOMES'"
-  }
- ],
- "voltou": [],
- "continua": [
-  {
-   "fonte": "assembleias/am",
-   "situacao": "falhando",
-   "desde": "2026-11-17T13:42:04",
-   "ultimo_mes": 202608,
-   "erro": "HTTPError: 400 Client Error: Bad Request for url: https://www.aleam.gov.br/transparencia/wp-content/themes/transparencia/createCeap.php?parlamentar=1&parlamentarJaneiro=&mes=Setembro&ano=2026&formato="
-  },
-  {
-   "fonte": "assembleias/pr",
-   "situacao": "falhando",
-   "desde": "2026-11-03T19:31:32",
-   "ultimo_mes": 202609,
-   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=10&ano=2026&page=1&search=&searchType=nome"
-  },
-  {
-   "fonte": "folhas/SC",
-   "situacao": "falhando",
-   "desde": "2026-11-03T19:23:19",
-   "ultimo_mes": 202609,
-   "erro": "HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores"
   }
  ],
  "quebrou_e_voltou": [],
@@ -262,6 +273,34 @@
     "folhas/AL",
     "folhas/GO",
     "folhas/SC"
+   ]
+  },
+  {
+   "semana": "2026-12-08",
+   "atualizado_em": "2026-12-12T19:27:14-03:00",
+   "lugares": [
+    "exterior"
+   ],
+   "fontes": 108,
+   "problemas": {
+    "assembleias/am": "falhando",
+    "assembleias/pa": "atrasada",
+    "assembleias/pi": "atrasada",
+    "assembleias/pr": "falhando",
+    "folhas/AL": "atrasada",
+    "folhas/GO": "atrasada",
+    "judiciario/cnj": "falhando",
+    "judiciario/stj": "falhando"
+   },
+   "teve_problema": [
+    "assembleias/am",
+    "assembleias/pa",
+    "assembleias/pi",
+    "assembleias/pr",
+    "folhas/AL",
+    "folhas/GO",
+    "judiciario/cnj",
+    "judiciario/stj"
    ]
   }
  ]

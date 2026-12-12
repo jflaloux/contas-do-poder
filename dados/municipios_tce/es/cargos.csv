@@ -86,6 +86,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200136,Águia Branca,camara,202608,vereador,Vereador,11.00,57640.00,0.00,0.00,0.00,Câmara Municipal de Águia Branca
 3200136,Águia Branca,camara,202609,vereador,Vereador,11.00,59400.00,0.00,0.00,0.00,Câmara Municipal de Águia Branca
 3200136,Águia Branca,camara,202610,vereador,Vereador,,59400.00,0.00,0.00,0.00,Câmara Municipal de Águia Branca
+3200136,Águia Branca,camara,202611,vereador,Vereador,,59400.00,0.00,0.00,0.00,Câmara Municipal de Águia Branca
 3200136,Águia Branca,prefeitura,202501,prefeito,PREFEITO,1.00,22000.00,0.00,0.00,0.00,Prefeitura Municipal de Águia Branca
 3200136,Águia Branca,prefeitura,202501,vice,VICE PREFEITO,1.00,9200.00,0.00,0.00,0.00,Prefeitura Municipal de Águia Branca
 3200136,Águia Branca,prefeitura,202502,prefeito,PREFEITO,1.00,22000.00,0.00,0.00,0.00,Prefeitura Municipal de Águia Branca
@@ -152,6 +153,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200169,Água Doce do Norte,camara,202608,vereador,VEREADOR,9.00,52710.57,0.00,0.00,0.00,Câmara Municipal de Água Doce do Norte
 3200169,Água Doce do Norte,camara,202609,vereador,VEREADOR,9.00,52710.57,0.00,0.00,0.00,Câmara Municipal de Água Doce do Norte
 3200169,Água Doce do Norte,camara,202610,vereador,VEREADOR,,52710.57,0.00,0.00,0.00,Câmara Municipal de Água Doce do Norte
+3200169,Água Doce do Norte,camara,202611,vereador,VEREADOR,,52710.57,0.00,0.00,0.00,Câmara Municipal de Água Doce do Norte
 3200169,Água Doce do Norte,prefeitura,202501,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Água Doce do Norte
 3200169,Água Doce do Norte,prefeitura,202502,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Água Doce do Norte
 3200169,Água Doce do Norte,prefeitura,202503,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Água Doce do Norte
@@ -196,6 +198,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200201,Alegre,camara,202608,vereador,VEREADOR,11.00,95700.00,15000.00,0.00,0.00,Câmara Municipal de Alegre
 3200201,Alegre,camara,202609,vereador,VEREADOR,11.00,95700.00,15000.00,0.00,0.00,Câmara Municipal de Alegre
 3200201,Alegre,camara,202610,vereador,VEREADOR,,95700.00,15000.00,0.00,0.00,Câmara Municipal de Alegre
+3200201,Alegre,camara,202611,vereador,VEREADOR,,95700.00,15000.00,0.00,0.00,Câmara Municipal de Alegre
 3200201,Alegre,prefeitura,202501,prefeito,PREFEITO,1.00,19000.00,0.00,0.00,0.00,Prefeitura Municipal de Alegre
 3200201,Alegre,prefeitura,202501,vice,VICE-PREFEITO,2.00,9500.00,0.00,0.00,0.00,Prefeitura Municipal de Alegre
 3200201,Alegre,prefeitura,202502,prefeito,PREFEITO,1.00,19000.00,0.00,0.00,0.00,Prefeitura Municipal de Alegre
@@ -306,6 +309,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200300,Alfredo Chaves,prefeitura,202609,vice,VICE PREFEITO,1.00,6900.00,0.00,0.00,0.00,Prefeitura Municipal de Alfredo Chaves
 3200300,Alfredo Chaves,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,15800.00,0.00,0.00,0.00,Prefeitura Municipal de Alfredo Chaves
 3200300,Alfredo Chaves,prefeitura,202610,vice,VICE PREFEITO,,6900.00,0.00,0.00,0.00,Prefeitura Municipal de Alfredo Chaves
+3200300,Alfredo Chaves,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,15800.00,0.00,0.00,0.00,Prefeitura Municipal de Alfredo Chaves
+3200300,Alfredo Chaves,prefeitura,202611,vice,VICE PREFEITO,,6900.00,0.00,0.00,0.00,Prefeitura Municipal de Alfredo Chaves
 3200359,Alto Rio Novo,camara,202501,vereador,VEREADOR,9.00,35999.73,0.00,0.00,0.00,Câmara Municipal de Alto Rio Novo
 3200359,Alto Rio Novo,camara,202502,vereador,VEREADOR,9.00,35999.73,0.00,0.00,0.00,Câmara Municipal de Alto Rio Novo
 3200359,Alto Rio Novo,camara,202503,vereador,VEREADOR,9.00,35999.73,0.00,0.00,0.00,Câmara Municipal de Alto Rio Novo
@@ -328,6 +333,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200359,Alto Rio Novo,camara,202608,vereador,VEREADOR,9.00,44999.73,0.00,0.00,0.00,Câmara Municipal de Alto Rio Novo
 3200359,Alto Rio Novo,camara,202609,vereador,VEREADOR,9.00,44999.73,0.00,0.00,0.00,Câmara Municipal de Alto Rio Novo
 3200359,Alto Rio Novo,camara,202610,vereador,VEREADOR,,44999.73,0.00,0.00,0.00,Câmara Municipal de Alto Rio Novo
+3200359,Alto Rio Novo,camara,202611,vereador,VEREADOR,,44999.73,0.00,0.00,0.00,Câmara Municipal de Alto Rio Novo
 3200359,Alto Rio Novo,prefeitura,202501,prefeito,PREFEITO/A,1.00,11725.00,0.00,0.00,0.00,Prefeitura Municipal de Alto Rio Novo
 3200359,Alto Rio Novo,prefeitura,202501,vice,VICE-PREFEITO(A),1.00,,,,,Prefeitura Municipal de Alto Rio Novo
 3200359,Alto Rio Novo,prefeitura,202502,prefeito,PREFEITO/A,1.00,11725.00,0.00,0.00,0.00,Prefeitura Municipal de Alto Rio Novo
@@ -394,6 +400,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200409,Anchieta,camara,202608,vereador,VEREADOR,11.00,134768.04,27390.00,0.00,0.00,Câmara Municipal de Anchieta
 3200409,Anchieta,camara,202609,vereador,VEREADOR,11.00,134768.04,27390.00,0.00,0.00,Câmara Municipal de Anchieta
 3200409,Anchieta,camara,202610,vereador,VEREADOR,,134768.04,27390.00,0.00,0.00,Câmara Municipal de Anchieta
+3200409,Anchieta,camara,202611,vereador,VEREADOR,,134768.04,27390.00,0.00,0.00,Câmara Municipal de Anchieta
 3200409,Anchieta,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,2.00,25154.48,0.00,0.00,0.00,Prefeitura Municipal de Anchieta
 3200409,Anchieta,prefeitura,202501,vice,VICE PREFEITO,1.00,,,,,Prefeitura Municipal de Anchieta
 3200409,Anchieta,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,25154.48,0.00,0.00,0.00,Prefeitura Municipal de Anchieta
@@ -437,6 +444,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200409,Anchieta,prefeitura,202609,prefeito,PREFEITO MUNICIPAL,1.00,27201.43,0.00,0.00,0.00,Prefeitura Municipal de Anchieta
 3200409,Anchieta,prefeitura,202609,vice,VICE PREFEITO,1.00,,,,,Fundo Municipal de Saúde de Anchieta
 3200409,Anchieta,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,27881.47,0.00,0.00,0.00,Prefeitura Municipal de Anchieta
+3200409,Anchieta,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,27881.47,0.00,0.00,0.00,Prefeitura Municipal de Anchieta
 3200508,Apiacá,camara,202501,vereador,VEREADOR,13.00,55800.00,0.00,0.00,0.00,Câmara Municipal de Apiacá
 3200508,Apiacá,camara,202502,vereador,VEREADOR,9.00,56400.00,0.00,0.00,0.00,Câmara Municipal de Apiacá
 3200508,Apiacá,camara,202503,vereador,VEREADOR,9.00,56400.00,0.00,0.00,0.00,Câmara Municipal de Apiacá
@@ -589,7 +597,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200706,Atilio Vivacqua,camara,202605,vereador,VEREADOR PRESIDENTE / VEREADOR,9.00,38142.50,0.00,0.00,0.00,Câmara Municipal de Atílio Vivácqua
 3200706,Atilio Vivacqua,camara,202606,vereador,VEREADOR / VEREADOR PRESIDENTE,9.00,38142.50,0.00,0.00,0.00,Câmara Municipal de Atílio Vivácqua
 3200706,Atilio Vivacqua,camara,202607,vereador,VEREADOR PRESIDENTE / VEREADOR,9.00,38142.50,0.00,0.00,0.00,Câmara Municipal de Atílio Vivácqua
-3200706,Atilio Vivacqua,camara,202608,vereador,VEREADOR,9.00,33440.00,0.00,0.00,0.00,Câmara Municipal de Atílio Vivácqua
+3200706,Atilio Vivacqua,camara,202608,vereador,VEREADOR / VEREADOR PRESIDENTE,9.00,38142.50,0.00,0.00,0.00,Câmara Municipal de Atílio Vivácqua
 3200706,Atilio Vivacqua,camara,202609,vereador,VEREADOR PRESIDENTE / VEREADOR,9.00,38142.50,0.00,0.00,0.00,Câmara Municipal de Atílio Vivácqua
 3200706,Atilio Vivacqua,camara,202610,vereador,VEREADOR / VEREADOR PRESIDENTE,,38142.50,0.00,0.00,0.00,Câmara Municipal de Atílio Vivácqua
 3200706,Atilio Vivacqua,camara,202611,vereador,VEREADOR / VEREADOR PRESIDENTE,,38142.50,0.00,0.00,0.00,Câmara Municipal de Atílio Vivácqua
@@ -661,6 +669,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3200805,Baixo Guandu,camara,202608,vereador,VEREADOR,13.00,97500.00,0.00,0.00,0.00,Câmara Municipal de Baixo Guandu
 3200805,Baixo Guandu,camara,202609,vereador,VEREADOR,13.00,97500.00,0.00,0.00,0.00,Câmara Municipal de Baixo Guandu
 3200805,Baixo Guandu,camara,202610,vereador,VEREADOR,,97500.00,0.00,0.00,0.00,Câmara Municipal de Baixo Guandu
+3200805,Baixo Guandu,camara,202611,vereador,VEREADOR,,97500.00,0.00,0.00,0.00,Câmara Municipal de Baixo Guandu
 3200805,Baixo Guandu,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,23000.00,0.00,0.00,0.00,Secretaria Municipal de Administração de Baixo Guandu
 3200805,Baixo Guandu,prefeitura,202501,vice,VICE - PREFEITO,1.00,12000.00,0.00,0.00,0.00,Secretaria Municipal de Administração de Baixo Guandu
 3200805,Baixo Guandu,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,23000.00,0.00,0.00,0.00,Secretaria Municipal de Administração de Baixo Guandu
@@ -793,6 +802,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201001,Boa Esperança,camara,202608,vereador,VEREADOR,9.00,77889.96,0.00,0.00,0.00,Câmara Municipal de Boa Esperança
 3201001,Boa Esperança,camara,202609,vereador,VEREADOR,9.00,77889.96,0.00,0.00,0.00,Câmara Municipal de Boa Esperança
 3201001,Boa Esperança,camara,202610,vereador,VEREADOR,,77889.96,0.00,0.00,0.00,Câmara Municipal de Boa Esperança
+3201001,Boa Esperança,camara,202611,vereador,VEREADOR,,77889.96,0.00,0.00,0.00,Câmara Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202501,prefeito,PREFEITO,2.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202501,vice,VICE- PREFEITO,2.00,7800.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202502,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
@@ -830,13 +840,15 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201001,Boa Esperança,prefeitura,202606,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202606,vice,VICE- PREFEITO,1.00,7800.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202607,prefeito,PREFEITO,1.00,18666.67,0.00,0.00,10666.67,Prefeitura Municipal de Boa Esperança
-3201001,Boa Esperança,prefeitura,202607,vice,VICE- PREFEITO,1.00,,,,,Prefeitura Municipal de Boa Esperança
+3201001,Boa Esperança,prefeitura,202607,vice,VICE- PREFEITO,1.00,11900.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202608,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202608,vice,VICE- PREFEITO,1.00,7800.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202609,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202609,vice,VICE- PREFEITO,1.00,7800.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202610,prefeito,PREFEITO,,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201001,Boa Esperança,prefeitura,202610,vice,VICE- PREFEITO,,7800.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
+3201001,Boa Esperança,prefeitura,202611,prefeito,PREFEITO,,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
+3201001,Boa Esperança,prefeitura,202611,vice,VICE- PREFEITO,,7800.00,0.00,0.00,0.00,Prefeitura Municipal de Boa Esperança
 3201100,Bom Jesus do Norte,camara,202501,vereador,VEREADOR (A),9.00,67082.04,0.00,0.00,0.00,Câmara Municipal de Bom Jesus do Norte
 3201100,Bom Jesus do Norte,camara,202502,vereador,VEREADOR (A),9.00,67082.04,0.00,0.00,0.00,Câmara Municipal de Bom Jesus do Norte
 3201100,Bom Jesus do Norte,camara,202503,vereador,VEREADOR (A),9.00,67082.04,0.00,0.00,0.00,Câmara Municipal de Bom Jesus do Norte
@@ -925,6 +937,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201159,Brejetuba,camara,202608,vereador,PRESIDENTE DA CAMARA / VEREADOR,9.00,39052.50,0.00,0.00,0.00,Câmara Municipal de Brejetuba
 3201159,Brejetuba,camara,202609,vereador,PRESIDENTE DA CAMARA / VEREADOR,9.00,39052.50,0.00,0.00,0.00,Câmara Municipal de Brejetuba
 3201159,Brejetuba,camara,202610,vereador,VEREADOR / PRESIDENTE DA CAMARA,,39052.50,0.00,0.00,0.00,Câmara Municipal de Brejetuba
+3201159,Brejetuba,camara,202611,vereador,PRESIDENTE DA CAMARA / VEREADOR,,39052.50,0.00,0.00,0.00,Câmara Municipal de Brejetuba
 3201159,Brejetuba,prefeitura,202501,prefeito,PREFEITO,1.00,15900.00,0.00,0.00,0.00,Prefeitura Municipal de Brejetuba
 3201159,Brejetuba,prefeitura,202501,vice,VICE-PREFEITO,1.00,7950.00,0.00,0.00,0.00,Prefeitura Municipal de Brejetuba
 3201159,Brejetuba,prefeitura,202502,prefeito,PREFEITO,1.00,15900.00,0.00,0.00,0.00,Prefeitura Municipal de Brejetuba
@@ -991,6 +1004,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201209,Cachoeiro de Itapemirim,camara,202608,vereador,VEREADOR,20.00,217931.30,0.00,4380.83,5841.11,Câmara Municipal de Cachoeiro de Itapemirim
 3201209,Cachoeiro de Itapemirim,camara,202609,vereador,VEREADOR,20.00,206836.84,0.00,0.00,0.00,Câmara Municipal de Cachoeiro de Itapemirim
 3201209,Cachoeiro de Itapemirim,camara,202610,vereador,VEREADOR,,207627.73,0.00,0.00,0.00,Câmara Municipal de Cachoeiro de Itapemirim
+3201209,Cachoeiro de Itapemirim,camara,202611,vereador,VEREADOR,,204806.54,0.00,0.00,0.00,Câmara Municipal de Cachoeiro de Itapemirim
 3201209,Cachoeiro de Itapemirim,prefeitura,202501,prefeito,PREFEITO,1.00,18596.06,0.00,0.00,0.00,Prefeitura Municipal de Cachoeiro de Itapemirim
 3201209,Cachoeiro de Itapemirim,prefeitura,202501,vice,VICE PREFEITO,1.00,12805.01,0.00,0.00,0.00,Prefeitura Municipal de Cachoeiro de Itapemirim
 3201209,Cachoeiro de Itapemirim,prefeitura,202502,prefeito,PREFEITO,1.00,18596.06,0.00,0.00,0.00,Prefeitura Municipal de Cachoeiro de Itapemirim
@@ -1101,6 +1115,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201308,Cariacica,prefeitura,202609,vice,VICE-PREFEITO,1.00,28070.00,0.00,0.00,0.00,Gabinete do Prefeito de Cariacica
 3201308,Cariacica,prefeitura,202610,prefeito,PREFEITO,,24570.00,0.00,0.00,0.00,Gabinete do Prefeito de Cariacica
 3201308,Cariacica,prefeitura,202610,vice,VICE-PREFEITO,,24150.00,0.00,0.00,0.00,Gabinete do Prefeito de Cariacica
+3201308,Cariacica,prefeitura,202611,prefeito,PREFEITO,,28350.00,0.00,0.00,0.00,Gabinete do Prefeito de Cariacica
+3201308,Cariacica,prefeitura,202611,vice,VICE-PREFEITO,,24150.00,0.00,0.00,0.00,Gabinete do Prefeito de Cariacica
 3201407,Castelo,camara,202501,vereador,VEREADOR,13.00,98670.00,0.00,0.00,0.00,Câmara Municipal de Castelo
 3201407,Castelo,camara,202502,vereador,VEREADOR,13.00,98670.00,0.00,0.00,0.00,Câmara Municipal de Castelo
 3201407,Castelo,camara,202503,vereador,VEREADOR,13.00,98670.00,0.00,0.00,0.00,Câmara Municipal de Castelo
@@ -1135,7 +1151,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201407,Castelo,prefeitura,202505,vice,VICE - PREFEITO,1.00,9000.00,0.00,0.00,0.00,Prefeitura Municipal de Castelo
 3201407,Castelo,prefeitura,202506,prefeito,PREFEITO MUNICIPAL,1.00,46666.67,26666.67,0.00,26666.67,Prefeitura Municipal de Castelo
 3201407,Castelo,prefeitura,202506,vice,VICE - PREFEITO,1.00,9000.00,0.00,0.00,0.00,Prefeitura Municipal de Castelo
-3201407,Castelo,prefeitura,202507,prefeito,PREFEITO MUNICIPAL,1.00,,,,,Prefeitura Municipal de Castelo
+3201407,Castelo,prefeitura,202507,prefeito,PREFEITO MUNICIPAL,1.00,20000.00,0.00,0.00,0.00,Prefeitura Municipal de Castelo
 3201407,Castelo,prefeitura,202507,vice,VICE - PREFEITO,1.00,9000.00,0.00,0.00,0.00,Prefeitura Municipal de Castelo
 3201407,Castelo,prefeitura,202508,prefeito,PREFEITO MUNICIPAL,1.00,20000.00,0.00,0.00,0.00,Prefeitura Municipal de Castelo
 3201407,Castelo,prefeitura,202508,vice,VICE - PREFEITO,1.00,9000.00,0.00,0.00,0.00,Prefeitura Municipal de Castelo
@@ -1311,6 +1327,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201704,Conceição do Castelo,camara,202608,vereador,Vereador(a) / Vereador Presidente,9.00,62710.00,0.00,0.00,0.00,Câmara Municipal de Conceição do Castelo
 3201704,Conceição do Castelo,camara,202609,vereador,Vereador(a) / Vereador Presidente,9.00,59705.70,0.00,0.00,0.00,Câmara Municipal de Conceição do Castelo
 3201704,Conceição do Castelo,camara,202610,vereador,Vereador(a) / Vereador Presidente,,55777.00,0.00,0.00,0.00,Câmara Municipal de Conceição do Castelo
+3201704,Conceição do Castelo,camara,202611,vereador,Vereador Presidente / Vereador(a),,55777.00,0.00,0.00,0.00,Câmara Municipal de Conceição do Castelo
 3201704,Conceição do Castelo,prefeitura,202501,prefeito,PREFEITO,1.00,15504.31,0.00,0.00,0.00,Prefeitura Municipal de Conceição do Castelo
 3201704,Conceição do Castelo,prefeitura,202502,prefeito,PREFEITO,1.00,15504.31,0.00,0.00,0.00,Prefeitura Municipal de Conceição do Castelo
 3201704,Conceição do Castelo,prefeitura,202503,prefeito,PREFEITO,1.00,15504.31,0.00,0.00,0.00,Prefeitura Municipal de Conceição do Castelo
@@ -1420,6 +1437,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201902,Domingos Martins,camara,202608,vereador,VEREADOR,13.00,88664.64,0.00,0.00,0.00,Câmara Municipal de Domingos Martins
 3201902,Domingos Martins,camara,202609,vereador,VEREADOR,13.00,88664.64,0.00,0.00,0.00,Câmara Municipal de Domingos Martins
 3201902,Domingos Martins,camara,202610,vereador,VEREADOR,,88664.64,0.00,0.00,0.00,Câmara Municipal de Domingos Martins
+3201902,Domingos Martins,camara,202611,vereador,VEREADOR,,88664.64,0.00,0.00,0.00,Câmara Municipal de Domingos Martins
 3201902,Domingos Martins,prefeitura,202501,prefeito,PREFEITO,1.00,17262.00,0.00,0.00,0.00,Prefeitura Municipal de Domingos Martins
 3201902,Domingos Martins,prefeitura,202501,vice,VICE-PREFEITO,1.00,9548.90,0.00,0.00,0.00,Prefeitura Municipal de Domingos Martins
 3201902,Domingos Martins,prefeitura,202502,prefeito,PREFEITO,1.00,17262.00,0.00,0.00,0.00,Prefeitura Municipal de Domingos Martins
@@ -1464,6 +1482,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3201902,Domingos Martins,prefeitura,202609,vice,VICE-PREFEITO,1.00,9974.78,0.00,0.00,0.00,Prefeitura Municipal de Domingos Martins
 3201902,Domingos Martins,prefeitura,202610,prefeito,PREFEITO,,18031.88,0.00,0.00,0.00,Prefeitura Municipal de Domingos Martins
 3201902,Domingos Martins,prefeitura,202610,vice,VICE-PREFEITO,,9974.78,0.00,0.00,0.00,Prefeitura Municipal de Domingos Martins
+3201902,Domingos Martins,prefeitura,202611,prefeito,PREFEITO,,18031.88,0.00,0.00,0.00,Prefeitura Municipal de Domingos Martins
+3201902,Domingos Martins,prefeitura,202611,vice,VICE-PREFEITO,,9974.78,0.00,0.00,0.00,Prefeitura Municipal de Domingos Martins
 3202009,Dores do Rio Preto,camara,202501,vereador,VEREADOR (A),13.00,52493.85,0.00,0.00,0.00,Câmara Municipal de Dores do Rio Preto
 3202009,Dores do Rio Preto,camara,202502,vereador,VEREADOR (A),9.00,62964.81,0.00,0.00,0.00,Câmara Municipal de Dores do Rio Preto
 3202009,Dores do Rio Preto,camara,202503,vereador,VEREADOR (A),9.00,57729.33,0.00,0.00,0.00,Câmara Municipal de Dores do Rio Preto
@@ -1530,6 +1550,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202009,Dores do Rio Preto,prefeitura,202609,vice,VICE PREFEITO,1.00,9979.00,0.00,0.00,0.00,Prefeitura Municipal de Dores do Rio Preto
 3202009,Dores do Rio Preto,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,19957.97,0.00,0.00,0.00,Prefeitura Municipal de Dores do Rio Preto
 3202009,Dores do Rio Preto,prefeitura,202610,vice,VICE PREFEITO,,9979.00,0.00,0.00,0.00,Prefeitura Municipal de Dores do Rio Preto
+3202009,Dores do Rio Preto,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,19957.97,0.00,0.00,0.00,Prefeitura Municipal de Dores do Rio Preto
+3202009,Dores do Rio Preto,prefeitura,202611,vice,VICE PREFEITO,,9979.00,0.00,0.00,0.00,Prefeitura Municipal de Dores do Rio Preto
 3202108,Ecoporanga,camara,202501,vereador,VEREADOR,19.00,108940.37,0.00,0.00,0.00,Câmara Municipal de Ecoporanga
 3202108,Ecoporanga,camara,202502,vereador,VEREADOR,11.00,109756.29,0.00,0.00,0.00,Câmara Municipal de Ecoporanga
 3202108,Ecoporanga,camara,202503,vereador,VEREADOR,11.00,109756.29,0.00,0.00,0.00,Câmara Municipal de Ecoporanga
@@ -1552,6 +1574,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202108,Ecoporanga,camara,202608,vereador,VEREADOR,11.00,119356.29,9600.00,0.00,2036.48,Câmara Municipal de Ecoporanga
 3202108,Ecoporanga,camara,202609,vereador,VEREADOR,11.00,119356.29,9600.00,0.00,0.00,Câmara Municipal de Ecoporanga
 3202108,Ecoporanga,camara,202610,vereador,VEREADOR,,119356.29,9600.00,0.00,0.00,Câmara Municipal de Ecoporanga
+3202108,Ecoporanga,camara,202611,vereador,VEREADOR,,119356.29,9600.00,0.00,0.00,Câmara Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,23062.60,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202501,vice,VICE-PREFEITO MUNICIPAL,1.00,11531.30,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,23062.60,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
@@ -1590,12 +1613,14 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202108,Ecoporanga,prefeitura,202606,vice,VICE-PREFEITO MUNICIPAL,1.00,11531.30,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202607,prefeito,PREFEITO MUNICIPAL,1.00,23062.60,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202607,vice,VICE-PREFEITO MUNICIPAL,1.00,11531.30,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
-3202108,Ecoporanga,prefeitura,202608,prefeito,PREFEITO MUNICIPAL,1.00,23062.60,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
+3202108,Ecoporanga,prefeitura,202608,prefeito,PREFEITO MUNICIPAL,1.00,,,,,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202608,vice,VICE-PREFEITO MUNICIPAL,1.00,11531.30,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202609,prefeito,PREFEITO MUNICIPAL,1.00,23062.60,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202609,vice,VICE-PREFEITO MUNICIPAL,1.00,11531.30,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,23062.60,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202108,Ecoporanga,prefeitura,202610,vice,VICE-PREFEITO MUNICIPAL,,11531.30,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
+3202108,Ecoporanga,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,23062.60,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
+3202108,Ecoporanga,prefeitura,202611,vice,VICE-PREFEITO MUNICIPAL,,11531.30,0.00,0.00,0.00,Prefeitura Municipal de Ecoporanga
 3202207,Fundão,camara,202501,vereador,VEREADOR,12.00,71940.00,0.00,0.00,0.00,Câmara Municipal de Fundão
 3202207,Fundão,camara,202502,vereador,VEREADOR,12.00,72600.00,0.00,0.00,0.00,Câmara Municipal de Fundão
 3202207,Fundão,camara,202503,vereador,VEREADOR,12.00,72600.00,0.00,0.00,0.00,Câmara Municipal de Fundão
@@ -1662,6 +1687,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202256,Governador Lindenberg,camara,202608,vereador,VEREADOR,9.00,72854.82,0.00,0.00,0.00,Câmara Municipal de Governador Lindenberg
 3202256,Governador Lindenberg,camara,202609,vereador,VEREADOR,9.00,72854.82,0.00,0.00,0.00,Câmara Municipal de Governador Lindenberg
 3202256,Governador Lindenberg,camara,202610,vereador,VEREADOR,,72854.82,0.00,0.00,0.00,Câmara Municipal de Governador Lindenberg
+3202256,Governador Lindenberg,camara,202611,vereador,VEREADOR,,72854.82,0.00,0.00,0.00,Câmara Municipal de Governador Lindenberg
 3202256,Governador Lindenberg,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,22682.83,0.00,0.00,0.00,Prefeitura Municipal de Governador Lindenberg
 3202256,Governador Lindenberg,prefeitura,202501,vice,VICE-PREFEITO,1.00,11341.44,0.00,0.00,0.00,Prefeitura Municipal de Governador Lindenberg
 3202256,Governador Lindenberg,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,22682.83,0.00,0.00,0.00,Prefeitura Municipal de Governador Lindenberg
@@ -1706,6 +1732,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202256,Governador Lindenberg,prefeitura,202609,vice,VICE-PREFEITO,1.00,12395.71,0.00,0.00,0.00,Prefeitura Municipal de Governador Lindenberg
 3202256,Governador Lindenberg,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,24791.37,0.00,0.00,0.00,Prefeitura Municipal de Governador Lindenberg
 3202256,Governador Lindenberg,prefeitura,202610,vice,VICE-PREFEITO,,12395.71,0.00,0.00,0.00,Prefeitura Municipal de Governador Lindenberg
+3202256,Governador Lindenberg,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,24791.37,0.00,0.00,0.00,Prefeitura Municipal de Governador Lindenberg
+3202256,Governador Lindenberg,prefeitura,202611,vice,VICE-PREFEITO,,12395.71,0.00,0.00,0.00,Prefeitura Municipal de Governador Lindenberg
 3202306,Guaçuí,camara,202501,vereador,VEREADOR,11.00,74238.22,0.00,0.00,0.00,Câmara Municipal de Guaçuí
 3202306,Guaçuí,camara,202502,vereador,VEREADOR,11.00,80838.22,0.00,0.00,0.00,Câmara Municipal de Guaçuí
 3202306,Guaçuí,camara,202503,vereador,VEREADOR,12.00,80100.07,0.00,0.00,0.00,Câmara Municipal de Guaçuí
@@ -1772,6 +1800,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202306,Guaçuí,prefeitura,202609,vice,VICE-PREFEITO,1.00,9513.44,0.00,0.00,0.00,Prefeitura Municipal de Guaçuí
 3202306,Guaçuí,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,19026.89,0.00,0.00,0.00,Prefeitura Municipal de Guaçuí
 3202306,Guaçuí,prefeitura,202610,vice,VICE-PREFEITO,,9513.44,0.00,0.00,0.00,Prefeitura Municipal de Guaçuí
+3202306,Guaçuí,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,19026.89,0.00,0.00,0.00,Prefeitura Municipal de Guaçuí
+3202306,Guaçuí,prefeitura,202611,vice,VICE-PREFEITO,,9513.44,0.00,0.00,0.00,Prefeitura Municipal de Guaçuí
 3202405,Guarapari,camara,202501,vereador,VEREADOR / PRESIDENTE,25.00,259644.32,0.00,0.00,0.00,Câmara Municipal de Guarapari
 3202405,Guarapari,camara,202502,vereador,PRESIDENTE / VEREADOR,17.00,259954.92,0.00,0.00,0.00,Câmara Municipal de Guarapari
 3202405,Guarapari,camara,202503,vereador,PRESIDENTE / VEREADOR,17.00,260711.50,0.00,0.00,0.00,Câmara Municipal de Guarapari
@@ -1838,6 +1868,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202405,Guarapari,prefeitura,202609,vice,Vice Prefeito,1.00,10048.68,0.00,0.00,0.00,Prefeitura Municipal de Guarapari
 3202405,Guarapari,prefeitura,202610,prefeito,Prefeito,,18422.59,0.00,0.00,0.00,Prefeitura Municipal de Guarapari
 3202405,Guarapari,prefeitura,202610,vice,Vice Prefeito,,10048.68,0.00,0.00,0.00,Prefeitura Municipal de Guarapari
+3202405,Guarapari,prefeitura,202611,prefeito,Prefeito,,18422.59,0.00,0.00,0.00,Prefeitura Municipal de Guarapari
+3202405,Guarapari,prefeitura,202611,vice,Vice Prefeito,,10048.68,0.00,0.00,0.00,Prefeitura Municipal de Guarapari
 3202454,Ibatiba,camara,202501,vereador,PRESIDENTE DA CAMARA / VEREADOR,11.00,79982.87,0.00,0.00,0.00,Câmara Municipal de Ibatiba
 3202454,Ibatiba,camara,202502,vereador,VEREADOR / PRESIDENTE DA CAMARA,11.00,79982.87,0.00,0.00,0.00,Câmara Municipal de Ibatiba
 3202454,Ibatiba,camara,202503,vereador,PRESIDENTE DA CAMARA / VEREADOR,11.00,86832.68,0.00,0.00,0.00,Câmara Municipal de Ibatiba
@@ -1860,6 +1892,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202454,Ibatiba,camara,202608,vereador,PRESIDENTE DA CAMARA / VEREADOR,11.00,98944.67,0.00,0.00,0.00,Câmara Municipal de Ibatiba
 3202454,Ibatiba,camara,202609,vereador,VEREADOR / PRESIDENTE DA CAMARA,11.00,98944.67,0.00,0.00,0.00,Câmara Municipal de Ibatiba
 3202454,Ibatiba,camara,202610,vereador,PRESIDENTE DA CAMARA / VEREADOR,,98944.67,0.00,0.00,0.00,Câmara Municipal de Ibatiba
+3202454,Ibatiba,camara,202611,vereador,VEREADOR / PRESIDENTE DA CAMARA,,98944.67,0.00,0.00,0.00,Câmara Municipal de Ibatiba
 3202454,Ibatiba,prefeitura,202501,prefeito,PREFEITO,1.00,16374.38,0.00,0.00,0.00,Prefeitura Municipal de Ibatiba
 3202454,Ibatiba,prefeitura,202501,vice,VICE PREFEITO(A),1.00,7657.09,0.00,0.00,0.00,Prefeitura Municipal de Ibatiba
 3202454,Ibatiba,prefeitura,202502,prefeito,PREFEITO,1.00,16374.38,0.00,0.00,0.00,Prefeitura Municipal de Ibatiba
@@ -1904,6 +1937,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202454,Ibatiba,prefeitura,202609,vice,VICE PREFEITO(A),1.00,8442.70,0.00,0.00,0.00,Prefeitura Municipal de Ibatiba
 3202454,Ibatiba,prefeitura,202610,prefeito,PREFEITO,,18054.38,0.00,0.00,0.00,Prefeitura Municipal de Ibatiba
 3202454,Ibatiba,prefeitura,202610,vice,VICE PREFEITO(A),,8442.70,0.00,0.00,0.00,Prefeitura Municipal de Ibatiba
+3202454,Ibatiba,prefeitura,202611,prefeito,PREFEITO,,18054.38,0.00,0.00,0.00,Prefeitura Municipal de Ibatiba
+3202454,Ibatiba,prefeitura,202611,vice,VICE PREFEITO(A),,8442.70,0.00,0.00,0.00,Prefeitura Municipal de Ibatiba
 3202504,Ibiraçu,camara,202501,vereador,PRESIDENTE DA CÂMARA / VEREADOR,9.00,52183.67,0.00,0.00,0.00,Câmara Municipal de Ibiraçu
 3202504,Ibiraçu,camara,202502,vereador,VEREADOR / PRESIDENTE DA CÂMARA,9.00,57224.63,0.00,0.00,0.00,Câmara Municipal de Ibiraçu
 3202504,Ibiraçu,camara,202503,vereador,VEREADOR / PRESIDENTE DA CÂMARA,9.00,54704.15,0.00,0.00,0.00,Câmara Municipal de Ibiraçu
@@ -1926,6 +1961,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202504,Ibiraçu,camara,202608,vereador,VEREADOR / PRESIDENTE DA CÂMARA,9.00,57034.57,0.00,0.00,0.00,Câmara Municipal de Ibiraçu
 3202504,Ibiraçu,camara,202609,vereador,VEREADOR / PRESIDENTE DA CÂMARA,9.00,57034.57,0.00,0.00,0.00,Câmara Municipal de Ibiraçu
 3202504,Ibiraçu,camara,202610,vereador,VEREADOR / PRESIDENTE DA CÂMARA,,57034.57,0.00,0.00,0.00,Câmara Municipal de Ibiraçu
+3202504,Ibiraçu,camara,202611,vereador,VEREADOR / PRESIDENTE DA CÂMARA,,57034.57,0.00,0.00,0.00,Câmara Municipal de Ibiraçu
 3202504,Ibiraçu,prefeitura,202501,prefeito,PREFEITO,1.00,16417.65,0.00,0.00,0.00,Prefeitura Municipal de Ibiraçu
 3202504,Ibiraçu,prefeitura,202501,vice,VICE-PREFEITO MUNICIPAL,1.00,6782.35,0.00,0.00,0.00,Prefeitura Municipal de Ibiraçu
 3202504,Ibiraçu,prefeitura,202502,prefeito,PREFEITO,1.00,18387.77,0.00,0.00,0.00,Prefeitura Municipal de Ibiraçu
@@ -1992,6 +2028,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202553,Ibitirama,camara,202608,vereador,VEREADOR,9.00,42949.43,0.00,0.00,0.00,Câmara Municipal de Ibitirama
 3202553,Ibitirama,camara,202609,vereador,VEREADOR,9.00,42949.43,0.00,0.00,0.00,Câmara Municipal de Ibitirama
 3202553,Ibitirama,camara,202610,vereador,VEREADOR,,42949.43,0.00,0.00,0.00,Câmara Municipal de Ibitirama
+3202553,Ibitirama,camara,202611,vereador,VEREADOR,,42949.43,0.00,0.00,0.00,Câmara Municipal de Ibitirama
 3202553,Ibitirama,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,15139.42,0.00,0.00,0.00,Prefeitura Municipal de Ibitirama
 3202553,Ibitirama,prefeitura,202501,vice,VICE-PREFEITO MUNICIPAL,1.00,7569.71,0.00,0.00,0.00,Prefeitura Municipal de Ibitirama
 3202553,Ibitirama,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,19235.34,0.00,0.00,0.00,Prefeitura Municipal de Ibitirama
@@ -2093,6 +2130,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202603,Iconha,prefeitura,202609,vice,VICE-PREFEITO,1.00,8319.97,0.00,0.00,0.00,Prefeitura Municipal de Iconha
 3202603,Iconha,prefeitura,202610,prefeito,PREFEITO,,18260.94,0.00,0.00,0.00,Prefeitura Municipal de Iconha / Instituto de Previdência dos Servidores do Município de Iconha
 3202603,Iconha,prefeitura,202610,vice,VICE-PREFEITO,,8319.97,0.00,0.00,0.00,Prefeitura Municipal de Iconha
+3202603,Iconha,prefeitura,202611,prefeito,PREFEITO,,18260.94,0.00,0.00,0.00,Instituto de Previdência dos Servidores do Município de Iconha / Prefeitura Municipal de Iconha
+3202603,Iconha,prefeitura,202611,vice,VICE-PREFEITO,,8319.97,0.00,0.00,0.00,Prefeitura Municipal de Iconha
 3202652,Irupi,camara,202501,vereador,VEREADOR,12.00,69000.00,0.00,0.00,0.00,Câmara Municipal de Irupi
 3202652,Irupi,camara,202502,vereador,VEREADOR,9.00,69000.00,0.00,0.00,0.00,Câmara Municipal de Irupi
 3202652,Irupi,camara,202503,vereador,VEREADOR,9.00,69000.00,0.00,0.00,0.00,Câmara Municipal de Irupi
@@ -2159,9 +2198,11 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202652,Irupi,prefeitura,202609,vice,VICE-PREFEITO,1.00,9836.28,0.00,0.00,0.00,Prefeitura Municipal de Irupi
 3202652,Irupi,prefeitura,202610,prefeito,PREFEITO,,19776.71,0.00,0.00,0.00,Prefeitura Municipal de Irupi
 3202652,Irupi,prefeitura,202610,vice,VICE-PREFEITO,,9836.28,0.00,0.00,0.00,Prefeitura Municipal de Irupi
+3202652,Irupi,prefeitura,202611,prefeito,PREFEITO,,19776.71,0.00,0.00,0.00,Prefeitura Municipal de Irupi
+3202652,Irupi,prefeitura,202611,vice,VICE-PREFEITO,,9836.28,0.00,0.00,0.00,Prefeitura Municipal de Irupi
 3202702,Itaguaçu,camara,202501,vereador,VEREADOR PRESIDENTE / VEREADOR,9.00,80620.00,0.00,0.00,0.00,Câmara Municipal de Itaguaçu
 3202702,Itaguaçu,camara,202502,vereador,VEREADOR / VEREADOR PRESIDENTE,9.00,83020.00,0.00,0.00,0.00,Câmara Municipal de Itaguaçu
-3202702,Itaguaçu,camara,202503,vereador,VEREADOR / VEREADOR PRESIDENTE,9.00,81820.00,0.00,0.00,0.00,Câmara Municipal de Itaguaçu
+3202702,Itaguaçu,camara,202503,vereador,VEREADOR / VEREADOR PRESIDENTE,9.00,21760.00,0.00,0.00,0.00,Câmara Municipal de Itaguaçu
 3202702,Itaguaçu,camara,202504,vereador,VEREADOR PRESIDENTE / VEREADOR,9.00,81820.00,0.00,0.00,0.00,Câmara Municipal de Itaguaçu
 3202702,Itaguaçu,camara,202505,vereador,VEREADOR / VEREADOR PRESIDENTE,9.00,81820.00,0.00,0.00,0.00,Câmara Municipal de Itaguaçu
 3202702,Itaguaçu,camara,202506,vereador,VEREADOR PRESIDENTE / VEREADOR,9.00,91020.00,0.00,0.00,0.00,Câmara Municipal de Itaguaçu
@@ -2247,6 +2288,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202801,Itapemirim,camara,202608,vereador,Vereador,13.00,119600.00,22100.00,0.00,0.00,Câmara Municipal de Itapemirim
 3202801,Itapemirim,camara,202609,vereador,Vereador,13.00,119600.00,22100.00,0.00,0.00,Câmara Municipal de Itapemirim
 3202801,Itapemirim,camara,202610,vereador,Vereador,,119600.00,22100.00,0.00,0.00,Câmara Municipal de Itapemirim
+3202801,Itapemirim,camara,202611,vereador,Vereador,,119600.00,22100.00,0.00,0.00,Câmara Municipal de Itapemirim
 3202801,Itapemirim,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,18000.00,0.00,0.00,0.00,Prefeitura Municipal de Itapemirim
 3202801,Itapemirim,prefeitura,202501,vice,VICE PREFEITO,1.00,11403.04,0.00,0.00,0.00,Prefeitura Municipal de Itapemirim
 3202801,Itapemirim,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,18000.00,0.00,0.00,0.00,Prefeitura Municipal de Itapemirim
@@ -2291,6 +2333,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202801,Itapemirim,prefeitura,202609,vice,VICE PREFEITO,1.00,12927.58,1000.00,0.00,0.00,Prefeitura Municipal de Itapemirim
 3202801,Itapemirim,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,18000.00,0.00,0.00,0.00,Prefeitura Municipal de Itapemirim
 3202801,Itapemirim,prefeitura,202610,vice,VICE PREFEITO,,12927.58,1000.00,0.00,0.00,Prefeitura Municipal de Itapemirim
+3202801,Itapemirim,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,18000.00,0.00,0.00,0.00,Prefeitura Municipal de Itapemirim
+3202801,Itapemirim,prefeitura,202611,vice,VICE PREFEITO,,12927.58,1000.00,0.00,0.00,Prefeitura Municipal de Itapemirim
 3202900,Itarana,camara,202501,vereador,VEREADOR,9.00,50700.00,4000.00,0.00,0.00,Câmara Municipal de Itarana
 3202900,Itarana,camara,202502,vereador,VEREADOR,9.00,50700.00,4000.00,0.00,0.00,Câmara Municipal de Itarana
 3202900,Itarana,camara,202503,vereador,VEREADOR,9.00,50700.00,4000.00,0.00,0.00,Câmara Municipal de Itarana
@@ -2313,6 +2357,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3202900,Itarana,camara,202608,vereador,VEREADOR,9.00,51900.00,5200.00,0.00,0.00,Câmara Municipal de Itarana
 3202900,Itarana,camara,202609,vereador,VEREADOR,9.00,51900.00,5200.00,0.00,0.00,Câmara Municipal de Itarana
 3202900,Itarana,camara,202610,vereador,VEREADOR,,51900.00,5200.00,0.00,0.00,Câmara Municipal de Itarana
+3202900,Itarana,camara,202611,vereador,VEREADOR,,51900.00,5200.00,0.00,0.00,Câmara Municipal de Itarana
 3202900,Itarana,prefeitura,202501,prefeito,PREFEITO,1.00,15860.00,360.00,0.00,0.00,Prefeitura Municipal de Itarana
 3202900,Itarana,prefeitura,202501,vice,VICE PREFEITO,1.00,8500.00,0.00,0.00,0.00,Prefeitura Municipal de Itarana
 3202900,Itarana,prefeitura,202502,prefeito,PREFEITO,1.00,15680.00,180.00,0.00,0.00,Prefeitura Municipal de Itarana
@@ -2423,6 +2468,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203007,Iúna,prefeitura,202609,vice,VICE-PREFEITO,1.00,10113.61,0.00,0.00,0.00,Prefeitura Municipal de Iúna
 3203007,Iúna,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,20227.22,0.00,0.00,0.00,Prefeitura Municipal de Iúna
 3203007,Iúna,prefeitura,202610,vice,VICE-PREFEITO,,10113.61,0.00,0.00,0.00,Prefeitura Municipal de Iúna
+3203007,Iúna,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,23731.22,0.00,0.00,0.00,Prefeitura Municipal de Iúna
+3203007,Iúna,prefeitura,202611,vice,VICE-PREFEITO,,10113.61,0.00,0.00,0.00,Prefeitura Municipal de Iúna
 3203056,Jaguaré,camara,202501,vereador,VEREADOR,19.00,82500.00,0.00,0.00,0.00,Câmara Municipal de Jaguaré
 3203056,Jaguaré,camara,202502,vereador,VEREADOR,11.00,82500.00,0.00,0.00,0.00,Câmara Municipal de Jaguaré
 3203056,Jaguaré,camara,202503,vereador,VEREADOR,11.00,82500.00,0.00,0.00,0.00,Câmara Municipal de Jaguaré
@@ -2512,6 +2559,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203106,Jerônimo Monteiro,camara,202608,vereador,VEREADOR,9.00,67825.71,0.00,0.00,0.00,Câmara Municipal de Jerônimo Monteiro
 3203106,Jerônimo Monteiro,camara,202609,vereador,VEREADOR,9.00,67825.71,0.00,0.00,0.00,Câmara Municipal de Jerônimo Monteiro
 3203106,Jerônimo Monteiro,camara,202610,vereador,VEREADOR,,67825.71,0.00,0.00,0.00,Câmara Municipal de Jerônimo Monteiro
+3203106,Jerônimo Monteiro,camara,202611,vereador,VEREADOR,,67825.71,0.00,0.00,0.00,Câmara Municipal de Jerônimo Monteiro
 3203106,Jerônimo Monteiro,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,15591.53,0.00,0.00,0.00,Prefeitura Municipal de Jerônimo Monteiro
 3203106,Jerônimo Monteiro,prefeitura,202501,vice,VICE PREFEITO,1.00,7483.94,0.00,0.00,0.00,Prefeitura Municipal de Jerônimo Monteiro
 3203106,Jerônimo Monteiro,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,16344.60,0.00,0.00,0.00,Prefeitura Municipal de Jerônimo Monteiro
@@ -2556,6 +2604,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203106,Jerônimo Monteiro,prefeitura,202609,vice,VICE PREFEITO,1.00,8179.62,0.00,0.00,0.00,Prefeitura Municipal de Jerônimo Monteiro
 3203106,Jerônimo Monteiro,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,17040.88,0.00,0.00,0.00,Prefeitura Municipal de Jerônimo Monteiro
 3203106,Jerônimo Monteiro,prefeitura,202610,vice,VICE PREFEITO,,8179.62,0.00,0.00,0.00,Prefeitura Municipal de Jerônimo Monteiro
+3203106,Jerônimo Monteiro,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,17040.88,0.00,0.00,0.00,Prefeitura Municipal de Jerônimo Monteiro
+3203106,Jerônimo Monteiro,prefeitura,202611,vice,VICE PREFEITO,,8179.62,0.00,0.00,0.00,Prefeitura Municipal de Jerônimo Monteiro
 3203130,João Neiva,camara,202501,vereador,Vereador,9.00,63500.00,0.00,0.00,0.00,Câmara Municipal de João Neiva
 3203130,João Neiva,camara,202502,vereador,Vereador,10.00,65000.00,0.00,0.00,0.00,Câmara Municipal de João Neiva
 3203130,João Neiva,camara,202503,vereador,Vereador,10.00,67500.00,0.00,0.00,0.00,Câmara Municipal de João Neiva
@@ -2644,6 +2694,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203163,Laranja da Terra,camara,202608,vereador,Vereador,9.00,65269.11,0.00,0.00,0.00,Câmara Municipal de Laranja da Terra
 3203163,Laranja da Terra,camara,202609,vereador,Vereador,9.00,65269.11,0.00,0.00,0.00,Câmara Municipal de Laranja da Terra
 3203163,Laranja da Terra,camara,202610,vereador,Vereador,,65269.11,0.00,0.00,0.00,Câmara Municipal de Laranja da Terra
+3203163,Laranja da Terra,camara,202611,vereador,Vereador,,65269.11,0.00,0.00,0.00,Câmara Municipal de Laranja da Terra
 3203163,Laranja da Terra,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,15404.40,0.00,0.00,0.00,Prefeitura Municipal de Laranja da Terra
 3203163,Laranja da Terra,prefeitura,202501,vice,VICE PREFEITO MUNICIPAL,1.00,7404.20,0.00,0.00,0.00,Prefeitura Municipal de Laranja da Terra
 3203163,Laranja da Terra,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,15404.40,0.00,0.00,0.00,Prefeitura Municipal de Laranja da Terra
@@ -2697,7 +2748,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203205,Linhares,camara,202507,vereador,VEREADOR,17.00,110764.00,0.00,0.00,0.00,Câmara Municipal de Linhares
 3203205,Linhares,camara,202508,vereador,VEREADOR,17.00,110764.00,0.00,0.00,0.00,Câmara Municipal de Linhares
 3203205,Linhares,camara,202509,vereador,VEREADOR,17.00,110764.00,0.00,0.00,0.00,Câmara Municipal de Linhares
-3203205,Linhares,camara,202510,vereador,VEREADOR,17.00,110764.00,0.00,0.00,0.00,Câmara Municipal de Linhares
+3203205,Linhares,camara,202510,vereador,VEREADOR,17.00,,,,,Câmara Municipal de Linhares
 3203205,Linhares,camara,202511,vereador,VEREADOR,17.00,110764.00,0.00,0.00,0.00,Câmara Municipal de Linhares
 3203205,Linhares,camara,202512,vereador,VEREADOR,17.00,110764.00,0.00,0.00,0.00,Câmara Municipal de Linhares
 3203205,Linhares,camara,202601,vereador,VEREADOR,17.00,110764.00,0.00,0.00,0.00,Câmara Municipal de Linhares
@@ -2768,7 +2819,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203304,Mantenópolis,camara,202512,vereador,VEREADOR,9.00,40360.41,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
 3203304,Mantenópolis,camara,202601,vereador,VEREADOR,9.00,40360.41,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
 3203304,Mantenópolis,camara,202602,vereador,VEREADOR,9.00,40360.41,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
-3203304,Mantenópolis,camara,202603,vereador,VEREADOR,9.00,47697.93,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
+3203304,Mantenópolis,camara,202603,vereador,VEREADOR,9.00,3668.76,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
 3203304,Mantenópolis,camara,202604,vereador,VEREADOR,9.00,44029.17,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
 3203304,Mantenópolis,camara,202605,vereador,VEREADOR,9.00,44029.17,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
 3203304,Mantenópolis,camara,202606,vereador,VEREADOR,9.00,44029.17,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
@@ -2776,6 +2827,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203304,Mantenópolis,camara,202608,vereador,VEREADOR,9.00,44029.17,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
 3203304,Mantenópolis,camara,202609,vereador,VEREADOR,9.00,44029.17,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
 3203304,Mantenópolis,camara,202610,vereador,VEREADOR,,44029.17,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
+3203304,Mantenópolis,camara,202611,vereador,VEREADOR,,44029.17,0.00,0.00,0.00,Câmara Municipal de Mantenópolis
 3203304,Mantenópolis,prefeitura,202501,prefeito,PREFEITO,1.00,14692.05,0.00,0.00,0.00,Prefeitura Municipal de Mantenópolis
 3203304,Mantenópolis,prefeitura,202501,vice,VICE-PREFEITO,2.00,7101.16,0.00,0.00,0.00,Prefeitura Municipal de Mantenópolis
 3203304,Mantenópolis,prefeitura,202502,prefeito,PREFEITO,1.00,14692.05,0.00,0.00,0.00,Prefeitura Municipal de Mantenópolis
@@ -2820,6 +2872,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203304,Mantenópolis,prefeitura,202609,vice,VICE-PREFEITO,1.00,9611.65,0.00,0.00,0.00,Prefeitura Municipal de Mantenópolis
 3203304,Mantenópolis,prefeitura,202610,prefeito,PREFEITO,,17696.02,0.00,0.00,0.00,Prefeitura Municipal de Mantenópolis
 3203304,Mantenópolis,prefeitura,202610,vice,VICE-PREFEITO,,9611.65,0.00,0.00,0.00,Prefeitura Municipal de Mantenópolis
+3203304,Mantenópolis,prefeitura,202611,prefeito,PREFEITO,,17696.02,0.00,0.00,0.00,Prefeitura Municipal de Mantenópolis
+3203304,Mantenópolis,prefeitura,202611,vice,VICE-PREFEITO,,9611.65,0.00,0.00,0.00,Prefeitura Municipal de Mantenópolis
 3203320,Marataízes,camara,202501,vereador,VEREADOR / PRESIDENTE DA CÂMARA,20.00,98150.00,0.00,0.00,0.00,Câmara Municipal de Marataízes
 3203320,Marataízes,camara,202502,vereador,VEREADOR / PRESIDENTE DA CÂMARA,13.00,98150.00,0.00,0.00,0.00,Câmara Municipal de Marataízes
 3203320,Marataízes,camara,202503,vereador,PRESIDENTE DA CÂMARA / VEREADOR,13.00,105700.00,0.00,7550.00,0.00,Câmara Municipal de Marataízes
@@ -2842,6 +2896,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203320,Marataízes,camara,202608,vereador,PRESIDENTE DA CÂMARA / VEREADOR,14.00,109475.00,0.00,11325.00,0.00,Câmara Municipal de Marataízes
 3203320,Marataízes,camara,202609,vereador,VEREADOR / PRESIDENTE DA CÂMARA,14.00,105322.50,0.00,7172.50,0.00,Câmara Municipal de Marataízes
 3203320,Marataízes,camara,202610,vereador,PRESIDENTE DA CÂMARA / VEREADOR,,98150.00,0.00,0.00,0.00,Câmara Municipal de Marataízes
+3203320,Marataízes,camara,202611,vereador,PRESIDENTE DA CÂMARA / VEREADOR,,98150.00,0.00,0.00,0.00,Câmara Municipal de Marataízes
 3203320,Marataízes,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,2.00,20000.00,0.00,0.00,0.00,Prefeitura Municipal de Marataízes
 3203320,Marataízes,prefeitura,202501,vice,VICE PREFEITO,2.00,10000.00,0.00,0.00,0.00,Prefeitura Municipal de Marataízes
 3203320,Marataízes,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,20000.00,0.00,0.00,0.00,Prefeitura Municipal de Marataízes
@@ -2886,6 +2941,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203320,Marataízes,prefeitura,202609,vice,VICE PREFEITO,1.00,10000.00,0.00,0.00,0.00,Prefeitura Municipal de Marataízes
 3203320,Marataízes,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,20000.00,0.00,0.00,0.00,Prefeitura Municipal de Marataízes
 3203320,Marataízes,prefeitura,202610,vice,VICE PREFEITO,,10000.00,0.00,0.00,0.00,Prefeitura Municipal de Marataízes
+3203320,Marataízes,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,20000.00,0.00,0.00,0.00,Prefeitura Municipal de Marataízes
+3203320,Marataízes,prefeitura,202611,vice,VICE PREFEITO,,10000.00,0.00,0.00,0.00,Prefeitura Municipal de Marataízes
 3203346,Marechal Floriano,camara,202501,vereador,Presidente da Câmara / Vereador,11.00,98900.00,0.00,0.00,0.00,Câmara Municipal de Marechal Floriano
 3203346,Marechal Floriano,camara,202502,vereador,Vereador / Presidente da Câmara,11.00,98900.00,0.00,0.00,0.00,Câmara Municipal de Marechal Floriano
 3203346,Marechal Floriano,camara,202503,vereador,Vereador / Presidente da Câmara,11.00,98900.00,0.00,0.00,0.00,Câmara Municipal de Marechal Floriano
@@ -2951,6 +3008,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203346,Marechal Floriano,prefeitura,202609,prefeito,PREFEITO,2.00,,,,,Prefeitura Municipal de Marechal Floriano
 3203346,Marechal Floriano,prefeitura,202609,vice,VICE-PREFEITO,1.00,19545.34,0.00,0.00,0.00,Prefeitura Municipal de Marechal Floriano
 3203346,Marechal Floriano,prefeitura,202610,prefeito,PREFEITO,,23127.87,0.00,0.00,0.00,Prefeitura Municipal de Marechal Floriano
+3203346,Marechal Floriano,prefeitura,202611,prefeito,PREFEITO,,23127.87,0.00,0.00,0.00,Prefeitura Municipal de Marechal Floriano
 3203353,Marilândia,camara,202501,vereador,VEREADOR,13.00,67440.87,9000.00,0.00,0.00,Câmara Municipal de Marilândia
 3203353,Marilândia,camara,202502,vereador,VEREADOR,9.00,67440.87,9000.00,0.00,0.00,Câmara Municipal de Marilândia
 3203353,Marilândia,camara,202503,vereador,VEREADOR,9.00,67440.87,9000.00,0.00,0.00,Câmara Municipal de Marilândia
@@ -2973,6 +3031,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203353,Marilândia,camara,202608,vereador,VEREADOR,9.00,72630.45,11700.00,0.00,0.00,Câmara Municipal de Marilândia
 3203353,Marilândia,camara,202609,vereador,VEREADOR,9.00,72630.45,11700.00,0.00,0.00,Câmara Municipal de Marilândia
 3203353,Marilândia,camara,202610,vereador,VEREADOR,,72630.45,11700.00,0.00,0.00,Câmara Municipal de Marilândia
+3203353,Marilândia,camara,202611,vereador,VEREADOR,,72630.45,11700.00,0.00,0.00,Câmara Municipal de Marilândia
 3203353,Marilândia,prefeitura,202501,prefeito,Prefeito Municipal,1.00,13228.14,0.00,0.00,0.00,Prefeitura Municipal de Marilândia
 3203353,Marilândia,prefeitura,202501,vice,Vice-Prefeito,1.00,7215.35,0.00,0.00,0.00,Prefeitura Municipal de Marilândia
 3203353,Marilândia,prefeitura,202502,prefeito,Prefeito Municipal,1.00,13228.14,0.00,0.00,0.00,Prefeitura Municipal de Marilândia
@@ -3017,6 +3076,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203353,Marilândia,prefeitura,202609,vice,Vice-Prefeito,1.00,7215.35,0.00,0.00,0.00,Prefeitura Municipal de Marilândia
 3203353,Marilândia,prefeitura,202610,prefeito,Prefeito Municipal,,13228.14,0.00,0.00,0.00,Prefeitura Municipal de Marilândia
 3203353,Marilândia,prefeitura,202610,vice,Vice-Prefeito,,7215.35,0.00,0.00,0.00,Prefeitura Municipal de Marilândia
+3203353,Marilândia,prefeitura,202611,prefeito,Prefeito Municipal,,13228.14,0.00,0.00,0.00,Prefeitura Municipal de Marilândia
+3203353,Marilândia,prefeitura,202611,vice,Vice-Prefeito,,7215.35,0.00,0.00,0.00,Prefeitura Municipal de Marilândia
 3203403,Mimoso do Sul,camara,202501,vereador,VEREADOR(A),14.00,85800.00,0.00,0.00,0.00,Câmara Municipal de Mimoso do Sul
 3203403,Mimoso do Sul,camara,202502,vereador,VEREADOR(A),15.00,92726.78,0.00,0.00,0.00,Câmara Municipal de Mimoso do Sul
 3203403,Mimoso do Sul,camara,202503,vereador,VEREADOR(A),15.00,93008.63,0.00,0.00,0.00,Câmara Municipal de Mimoso do Sul
@@ -3099,6 +3160,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203502,Montanha,camara,202608,vereador,VEREADOR,10.00,80250.00,0.00,5250.00,0.00,Câmara Municipal de Montanha
 3203502,Montanha,camara,202609,vereador,VEREADOR,10.00,75000.00,0.00,0.00,0.00,Câmara Municipal de Montanha
 3203502,Montanha,camara,202610,vereador,VEREADOR,,77500.00,0.00,6250.00,0.00,Câmara Municipal de Montanha
+3203502,Montanha,camara,202611,vereador,VEREADOR,,72750.00,0.00,5250.00,0.00,Câmara Municipal de Montanha
 3203502,Montanha,prefeitura,202501,prefeito,PREFEITO,1.00,15000.00,0.00,0.00,0.00,Prefeitura Municipal de Montanha
 3203502,Montanha,prefeitura,202501,vice,VICE-PREFEITO,1.00,7500.00,0.00,0.00,0.00,Prefeitura Municipal de Montanha
 3203502,Montanha,prefeitura,202502,prefeito,PREFEITO,1.00,15000.00,0.00,0.00,0.00,Prefeitura Municipal de Montanha
@@ -3165,6 +3227,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203601,Mucurici,camara,202608,vereador,VEREADOR(A),9.00,52560.00,0.00,0.00,0.00,Câmara Municipal de Mucurici
 3203601,Mucurici,camara,202609,vereador,VEREADOR(A),9.00,52560.00,0.00,0.00,0.00,Câmara Municipal de Mucurici
 3203601,Mucurici,camara,202610,vereador,VEREADOR(A),,52560.00,0.00,0.00,0.00,Câmara Municipal de Mucurici
+3203601,Mucurici,camara,202611,vereador,VEREADOR(A),,52560.00,0.00,0.00,0.00,Câmara Municipal de Mucurici
 3203601,Mucurici,prefeitura,202501,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Mucurici
 3203601,Mucurici,prefeitura,202501,vice,VICE-PREFEITO,1.00,6500.00,0.00,0.00,0.00,Prefeitura Municipal de Mucurici
 3203601,Mucurici,prefeitura,202502,prefeito,PREFEITO,1.00,16000.00,0.00,0.00,0.00,Prefeitura Municipal de Mucurici
@@ -3213,7 +3276,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203700,Muniz Freire,camara,202502,vereador,PRESIDENTE / VEREADOR,9.00,75230.00,0.00,0.00,0.00,Câmara Municipal de Muniz Freire
 3203700,Muniz Freire,camara,202503,vereador,VEREADOR / PRESIDENTE,9.00,75230.00,0.00,0.00,0.00,Câmara Municipal de Muniz Freire
 3203700,Muniz Freire,camara,202504,vereador,VEREADOR / PRESIDENTE,9.00,75230.00,0.00,0.00,0.00,Câmara Municipal de Muniz Freire
-3203700,Muniz Freire,camara,202505,vereador,PRESIDENTE / VEREADOR,9.00,75230.00,0.00,0.00,0.00,Câmara Municipal de Muniz Freire
+3203700,Muniz Freire,camara,202505,vereador,VEREADOR / PRESIDENTE,9.00,75230.00,0.00,0.00,0.00,Câmara Municipal de Muniz Freire
 3203700,Muniz Freire,camara,202506,vereador,PRESIDENTE / VEREADOR,9.00,75230.00,0.00,0.00,0.00,Câmara Municipal de Muniz Freire
 3203700,Muniz Freire,camara,202507,vereador,PRESIDENTE / VEREADOR,9.00,75230.00,0.00,0.00,0.00,Câmara Municipal de Muniz Freire
 3203700,Muniz Freire,camara,202508,vereador,PRESIDENTE / VEREADOR,9.00,75230.00,0.00,0.00,0.00,Câmara Municipal de Muniz Freire
@@ -3276,6 +3339,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203700,Muniz Freire,prefeitura,202609,vice,Vice Prefeito,1.00,13000.00,0.00,0.00,0.00,Prefeitura Municipal de Muniz Freire
 3203700,Muniz Freire,prefeitura,202610,prefeito,Prefeito Municipal,,23000.00,0.00,0.00,0.00,Prefeitura Municipal de Muniz Freire
 3203700,Muniz Freire,prefeitura,202610,vice,Vice Prefeito,,13000.00,0.00,0.00,0.00,Prefeitura Municipal de Muniz Freire
+3203700,Muniz Freire,prefeitura,202611,prefeito,Prefeito Municipal,,23000.00,0.00,0.00,0.00,Prefeitura Municipal de Muniz Freire
+3203700,Muniz Freire,prefeitura,202611,vice,Vice Prefeito,,13000.00,0.00,0.00,0.00,Prefeitura Municipal de Muniz Freire
 3203809,Muqui,camara,202501,vereador,VEREADOR PRESIDENTE DE CAMARA / VEREADOR,14.00,41500.00,0.00,0.00,0.00,Câmara Municipal de Muqui
 3203809,Muqui,camara,202502,vereador,VEREADOR / VEREADOR PRESIDENTE DE CAMARA,9.00,41500.00,0.00,0.00,0.00,Câmara Municipal de Muqui
 3203809,Muqui,camara,202503,vereador,VEREADOR / VEREADOR PRESIDENTE DE CAMARA,9.00,41500.00,0.00,0.00,0.00,Câmara Municipal de Muqui
@@ -3298,6 +3363,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203809,Muqui,camara,202608,vereador,VEREADOR PRESIDENTE DE CAMARA / VEREADOR,9.00,46812.14,0.00,0.00,0.00,Câmara Municipal de Muqui
 3203809,Muqui,camara,202609,vereador,VEREADOR / VEREADOR PRESIDENTE DE CAMARA,9.00,46018.86,0.00,0.00,0.00,Câmara Municipal de Muqui
 3203809,Muqui,camara,202610,vereador,VEREADOR / VEREADOR PRESIDENTE DE CAMARA,,46018.86,0.00,0.00,0.00,Câmara Municipal de Muqui
+3203809,Muqui,camara,202611,vereador,VEREADOR / VEREADOR PRESIDENTE DE CAMARA,,46232.57,0.00,0.00,0.00,Câmara Municipal de Muqui
 3203809,Muqui,prefeitura,202501,prefeito,PREFEITO,1.00,9000.00,0.00,0.00,0.00,Prefeitura Municipal de Muqui
 3203809,Muqui,prefeitura,202502,prefeito,PREFEITO,1.00,9000.00,0.00,0.00,0.00,Prefeitura Municipal de Muqui
 3203809,Muqui,prefeitura,202503,prefeito,PREFEITO,1.00,9000.00,0.00,0.00,0.00,Prefeitura Municipal de Muqui
@@ -3387,7 +3453,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203908,Nova Venécia,prefeitura,202605,prefeito,PREFEITO MUNICIPAL,1.00,22372.26,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
 3203908,Nova Venécia,prefeitura,202605,vice,VICE - PREFEITO,1.00,11186.13,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
 3203908,Nova Venécia,prefeitura,202606,prefeito,PREFEITO MUNICIPAL,1.00,21667.89,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
-3203908,Nova Venécia,prefeitura,202606,vice,VICE - PREFEITO,1.00,10833.94,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
+3203908,Nova Venécia,prefeitura,202606,vice,VICE - PREFEITO,1.00,,,,,Prefeitura Municipal de Nova Venécia
 3203908,Nova Venécia,prefeitura,202607,prefeito,PREFEITO MUNICIPAL,1.00,21667.89,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
 3203908,Nova Venécia,prefeitura,202607,vice,VICE - PREFEITO,1.00,10833.94,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
 3203908,Nova Venécia,prefeitura,202608,prefeito,PREFEITO MUNICIPAL,1.00,21667.89,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
@@ -3396,6 +3462,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3203908,Nova Venécia,prefeitura,202609,vice,VICE - PREFEITO,1.00,10833.94,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
 3203908,Nova Venécia,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,21667.89,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
 3203908,Nova Venécia,prefeitura,202610,vice,VICE - PREFEITO,,10833.94,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
+3203908,Nova Venécia,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,21667.89,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
+3203908,Nova Venécia,prefeitura,202611,vice,VICE - PREFEITO,,10833.94,0.00,0.00,0.00,Prefeitura Municipal de Nova Venécia
 3204005,Pancas,camara,202501,vereador,VEREADOR,11.00,93618.28,0.00,0.00,0.00,Câmara Municipal de Pancas
 3204005,Pancas,camara,202502,vereador,VEREADOR,11.00,108049.34,5500.00,0.00,0.00,Câmara Municipal de Pancas
 3204005,Pancas,camara,202503,vereador,VEREADOR,11.00,103583.81,5500.00,0.00,0.00,Câmara Municipal de Pancas
@@ -3418,6 +3486,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204005,Pancas,camara,202608,vereador,VEREADOR,12.00,109608.98,7700.00,0.00,0.00,Câmara Municipal de Pancas
 3204005,Pancas,camara,202609,vereador,VEREADOR,12.00,109608.98,7700.00,0.00,0.00,Câmara Municipal de Pancas
 3204005,Pancas,camara,202610,vereador,VEREADOR,,109608.98,7700.00,0.00,0.00,Câmara Municipal de Pancas
+3204005,Pancas,camara,202611,vereador,VEREADOR,,109608.98,7700.00,0.00,0.00,Câmara Municipal de Pancas
 3204005,Pancas,prefeitura,202501,prefeito,Prefeito Municipal,1.00,24210.11,0.00,0.00,0.00,Prefeitura Municipal de Pancas
 3204005,Pancas,prefeitura,202501,vice,Vice Prefeito Municipal,1.00,,,,,Prefeitura Municipal de Pancas
 3204005,Pancas,prefeitura,202502,prefeito,Prefeito Municipal,1.00,26519.75,0.00,0.00,0.00,Prefeitura Municipal de Pancas
@@ -3461,6 +3530,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204005,Pancas,prefeitura,202609,prefeito,Prefeito Municipal,1.00,26354.16,0.00,0.00,0.00,Prefeitura Municipal de Pancas
 3204005,Pancas,prefeitura,202609,vice,Vice Prefeito Municipal,1.00,,,,,Prefeitura Municipal de Pancas
 3204005,Pancas,prefeitura,202610,prefeito,Prefeito Municipal,,26354.16,0.00,0.00,0.00,Prefeitura Municipal de Pancas
+3204005,Pancas,prefeitura,202611,prefeito,Prefeito Municipal,,26354.16,0.00,0.00,0.00,Prefeitura Municipal de Pancas
 3204054,Pedro Canário,camara,202501,vereador,PRESIDENTE / VEREADOR,11.00,86800.00,0.00,0.00,0.00,Câmara Municipal de Pedro Canário
 3204054,Pedro Canário,camara,202502,vereador,PRESIDENTE / VEREADOR,11.00,86800.00,0.00,0.00,0.00,Câmara Municipal de Pedro Canário
 3204054,Pedro Canário,camara,202503,vereador,PRESIDENTE / VEREADOR,11.00,86800.00,0.00,0.00,0.00,Câmara Municipal de Pedro Canário
@@ -3517,7 +3587,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204054,Pedro Canário,prefeitura,202604,vice,VICE-PREFEITO,1.00,12800.00,0.00,0.00,0.00,Prefeitura Municipal de Pedro Canário
 3204054,Pedro Canário,prefeitura,202605,prefeito,PREFEITO,1.00,20000.00,0.00,0.00,0.00,Prefeitura Municipal de Pedro Canário
 3204054,Pedro Canário,prefeitura,202605,vice,VICE-PREFEITO,1.00,12800.00,0.00,0.00,0.00,Prefeitura Municipal de Pedro Canário
-3204054,Pedro Canário,prefeitura,202606,prefeito,PREFEITO,2.00,40000.00,0.00,0.00,0.00,Prefeitura Municipal de Pedro Canário
+3204054,Pedro Canário,prefeitura,202606,prefeito,PREFEITO,2.00,20000.00,0.00,0.00,0.00,Prefeitura Municipal de Pedro Canário
 3204054,Pedro Canário,prefeitura,202606,vice,VICE-PREFEITO,1.00,,,,,Prefeitura Municipal de Pedro Canário
 3204054,Pedro Canário,prefeitura,202607,prefeito,PREFEITO,2.00,40000.00,0.00,0.00,0.00,Prefeitura Municipal de Pedro Canário
 3204054,Pedro Canário,prefeitura,202608,prefeito,PREFEITO,2.00,40000.00,0.00,0.00,0.00,Prefeitura Municipal de Pedro Canário
@@ -3545,6 +3615,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204104,Pinheiros,camara,202608,vereador,VEREADOR,11.00,94032.07,0.00,0.00,0.00,Câmara Municipal de Pinheiros
 3204104,Pinheiros,camara,202609,vereador,VEREADOR,11.00,94032.07,0.00,0.00,0.00,Câmara Municipal de Pinheiros
 3204104,Pinheiros,camara,202610,vereador,VEREADOR,,94032.07,0.00,0.00,0.00,Câmara Municipal de Pinheiros
+3204104,Pinheiros,camara,202611,vereador,VEREADOR,,94032.07,0.00,0.00,0.00,Câmara Municipal de Pinheiros
 3204104,Pinheiros,prefeitura,202501,prefeito,PREFEITO,2.00,17585.42,0.00,0.00,0.00,Prefeitura Municipal de Pinheiros
 3204104,Pinheiros,prefeitura,202501,vice,VICE PREFEITO,2.00,8792.71,0.00,0.00,0.00,Prefeitura Municipal de Pinheiros
 3204104,Pinheiros,prefeitura,202502,prefeito,PREFEITO,1.00,17585.42,0.00,0.00,0.00,Prefeitura Municipal de Pinheiros
@@ -3603,7 +3674,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204203,Piúma,camara,202512,vereador,VEREADOR PRESIDENTE / VEREADOR(A),11.00,222600.00,0.00,111300.00,0.00,Câmara Municipal de Piúma
 3204203,Piúma,camara,202601,vereador,VEREADOR PRESIDENTE / VEREADOR(A),11.00,153008.35,0.00,0.00,153008.35,Câmara Municipal de Piúma
 3204203,Piúma,camara,202602,vereador,VEREADOR PRESIDENTE / VEREADOR(A),11.00,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
-3204203,Piúma,camara,202603,vereador,VEREADOR(A) / VEREADOR PRESIDENTE,11.00,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
+3204203,Piúma,camara,202603,vereador,VEREADOR PRESIDENTE / VEREADOR(A),11.00,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
 3204203,Piúma,camara,202604,vereador,VEREADOR PRESIDENTE / VEREADOR(A),11.00,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
 3204203,Piúma,camara,202605,vereador,VEREADOR(A) / VEREADOR PRESIDENTE,11.00,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
 3204203,Piúma,camara,202606,vereador,VEREADOR PRESIDENTE / VEREADOR(A),11.00,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
@@ -3611,6 +3682,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204203,Piúma,camara,202608,vereador,VEREADOR PRESIDENTE / VEREADOR(A),11.00,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
 3204203,Piúma,camara,202609,vereador,VEREADOR(A) / VEREADOR PRESIDENTE,11.00,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
 3204203,Piúma,camara,202610,vereador,VEREADOR PRESIDENTE / VEREADOR(A),,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
+3204203,Piúma,camara,202611,vereador,VEREADOR PRESIDENTE / VEREADOR(A),,116865.00,0.00,0.00,0.00,Câmara Municipal de Piúma
 3204203,Piúma,prefeitura,202501,prefeito,PREFEITO,1.00,18712.69,0.00,0.00,0.00,Prefeitura Municipal de Piúma
 3204203,Piúma,prefeitura,202501,vice,VICE-PREFEITO,1.00,10644.82,0.00,0.00,0.00,Prefeitura Municipal de Piúma
 3204203,Piúma,prefeitura,202502,prefeito,PREFEITO,1.00,25287.31,0.00,0.00,0.00,Prefeitura Municipal de Piúma
@@ -3655,6 +3727,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204203,Piúma,prefeitura,202609,vice,VICE-PREFEITO,1.00,11550.00,0.00,0.00,0.00,Prefeitura Municipal de Piúma
 3204203,Piúma,prefeitura,202610,prefeito,PREFEITO,,23100.00,0.00,0.00,0.00,Prefeitura Municipal de Piúma
 3204203,Piúma,prefeitura,202610,vice,VICE-PREFEITO,,11550.00,0.00,0.00,0.00,Prefeitura Municipal de Piúma
+3204203,Piúma,prefeitura,202611,prefeito,PREFEITO,,23100.00,0.00,0.00,0.00,Prefeitura Municipal de Piúma
+3204203,Piúma,prefeitura,202611,vice,VICE-PREFEITO,,11550.00,0.00,0.00,0.00,Prefeitura Municipal de Piúma
 3204252,Ponto Belo,camara,202501,vereador,VEREADOR,15.00,61440.00,0.00,0.00,0.00,Câmara Municipal de Ponto Belo
 3204252,Ponto Belo,camara,202502,vereador,VEREADOR,9.00,65990.00,0.00,4550.00,0.00,Câmara Municipal de Ponto Belo
 3204252,Ponto Belo,camara,202503,vereador,VEREADOR,9.00,61440.00,0.00,0.00,0.00,Câmara Municipal de Ponto Belo
@@ -3743,6 +3817,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204302,Presidente Kennedy,camara,202608,vereador,VEREADOR 2025-2028,9.00,92743.05,0.00,0.00,0.00,Câmara Municipal de Presidente Kennedy
 3204302,Presidente Kennedy,camara,202609,vereador,VEREADOR 2025-2028,9.00,110040.96,0.00,0.00,0.00,Câmara Municipal de Presidente Kennedy
 3204302,Presidente Kennedy,camara,202610,vereador,VEREADOR 2025-2028,,96208.68,0.00,0.00,0.00,Câmara Municipal de Presidente Kennedy
+3204302,Presidente Kennedy,camara,202611,vereador,VEREADOR 2025-2028,,96208.68,0.00,0.00,0.00,Câmara Municipal de Presidente Kennedy
 3204302,Presidente Kennedy,prefeitura,202501,prefeito,PREFEITO,2.00,20810.00,0.00,0.00,0.00,Prefeitura Municipal de Presidente Kennedy
 3204302,Presidente Kennedy,prefeitura,202502,prefeito,PREFEITO,1.00,20810.00,0.00,0.00,0.00,Prefeitura Municipal de Presidente Kennedy
 3204302,Presidente Kennedy,prefeitura,202503,prefeito,PREFEITO,1.00,20810.00,0.00,0.00,0.00,Prefeitura Municipal de Presidente Kennedy
@@ -3831,6 +3906,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204351,Rio Bananal,prefeitura,202609,vice,VICE-PREFEITO,1.00,10001.68,600.00,0.00,0.00,Prefeitura Municipal de Rio Bananal
 3204351,Rio Bananal,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,20464.81,600.00,0.00,0.00,Prefeitura Municipal de Rio Bananal
 3204351,Rio Bananal,prefeitura,202610,vice,VICE-PREFEITO,,10001.68,600.00,0.00,0.00,Prefeitura Municipal de Rio Bananal
+3204351,Rio Bananal,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,20464.81,600.00,0.00,0.00,Prefeitura Municipal de Rio Bananal
+3204351,Rio Bananal,prefeitura,202611,vice,VICE-PREFEITO,,10001.68,600.00,0.00,0.00,Prefeitura Municipal de Rio Bananal
 3204401,Rio Novo do Sul,camara,202501,vereador,VEREADOR / VEREADOR PRESIDENTE,9.00,58270.00,0.00,0.00,0.00,Câmara Municipal de Rio Novo do Sul
 3204401,Rio Novo do Sul,camara,202502,vereador,VEREADOR PRESIDENTE / VEREADOR,9.00,55306.67,0.00,0.00,0.00,Câmara Municipal de Rio Novo do Sul
 3204401,Rio Novo do Sul,camara,202503,vereador,VEREADOR PRESIDENTE / VEREADOR,9.00,52978.33,0.00,0.00,0.00,Câmara Municipal de Rio Novo do Sul
@@ -3897,6 +3974,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204401,Rio Novo do Sul,prefeitura,202609,vice,Vice-prefeito,1.00,9639.00,0.00,0.00,0.00,Prefeitura Municipal de Rio Novo do Sul
 3204401,Rio Novo do Sul,prefeitura,202610,prefeito,Prefeito Municipal,,19278.00,0.00,0.00,0.00,Prefeitura Municipal de Rio Novo do Sul
 3204401,Rio Novo do Sul,prefeitura,202610,vice,Vice-prefeito,,9639.00,0.00,0.00,0.00,Prefeitura Municipal de Rio Novo do Sul
+3204401,Rio Novo do Sul,prefeitura,202611,prefeito,Prefeito Municipal,,19278.00,0.00,0.00,0.00,Prefeitura Municipal de Rio Novo do Sul
+3204401,Rio Novo do Sul,prefeitura,202611,vice,Vice-prefeito,,9639.00,0.00,0.00,0.00,Prefeitura Municipal de Rio Novo do Sul
 3204500,Santa Leopoldina,camara,202501,vereador,VEREADOR - PRESIDENTE CAMARA / VEREADOR,14.00,62872.39,0.00,0.00,0.00,Câmara Municipal de Santa Leopoldina
 3204500,Santa Leopoldina,camara,202502,vereador,VEREADOR - PRESIDENTE CAMARA / VEREADOR,9.00,62872.39,0.00,0.00,0.00,Câmara Municipal de Santa Leopoldina
 3204500,Santa Leopoldina,camara,202503,vereador,VEREADOR - PRESIDENTE CAMARA / VEREADOR,9.00,62872.39,0.00,0.00,0.00,Câmara Municipal de Santa Leopoldina
@@ -3919,6 +3998,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204500,Santa Leopoldina,camara,202608,vereador,VEREADOR - PRESIDENTE CAMARA / VEREADOR,9.00,73672.39,0.00,0.00,0.00,Câmara Municipal de Santa Leopoldina
 3204500,Santa Leopoldina,camara,202609,vereador,VEREADOR / VEREADOR - PRESIDENTE CAMARA,9.00,73672.39,0.00,0.00,0.00,Câmara Municipal de Santa Leopoldina
 3204500,Santa Leopoldina,camara,202610,vereador,VEREADOR - PRESIDENTE CAMARA / VEREADOR,,73672.39,0.00,0.00,0.00,Câmara Municipal de Santa Leopoldina
+3204500,Santa Leopoldina,camara,202611,vereador,VEREADOR / VEREADOR - PRESIDENTE CAMARA,,73672.39,0.00,0.00,0.00,Câmara Municipal de Santa Leopoldina
 3204500,Santa Leopoldina,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,2.00,,,,,Prefeitura Municipal de Santa Leopoldina
 3204500,Santa Leopoldina,prefeitura,202501,vice,VICE PREFEITO,2.00,9000.00,0.00,0.00,0.00,Prefeitura Municipal de Santa Leopoldina
 3204500,Santa Leopoldina,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,,,,,Prefeitura Municipal de Santa Leopoldina
@@ -3984,6 +4064,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204559,Santa Maria de Jetibá,camara,202608,vereador,Vereador,13.00,148439.85,0.00,0.00,0.00,Câmara Municipal de Santa Maria de Jetibá
 3204559,Santa Maria de Jetibá,camara,202609,vereador,Vereador,13.00,135439.85,0.00,0.00,0.00,Câmara Municipal de Santa Maria de Jetibá
 3204559,Santa Maria de Jetibá,camara,202610,vereador,Vereador,,135439.85,0.00,0.00,0.00,Câmara Municipal de Santa Maria de Jetibá
+3204559,Santa Maria de Jetibá,camara,202611,vereador,Vereador,,132835.24,0.00,0.00,0.00,Câmara Municipal de Santa Maria de Jetibá
 3204559,Santa Maria de Jetibá,prefeitura,202501,prefeito,PREFEITO,1.00,,,,,Prefeitura Municipal de Santa Maria de Jetibá
 3204559,Santa Maria de Jetibá,prefeitura,202501,vice,VICE-PREFEITO,1.00,20969.86,0.00,8634.65,0.00,Prefeitura Municipal de Santa Maria de Jetibá
 3204559,Santa Maria de Jetibá,prefeitura,202502,prefeito,PREFEITO,1.00,,,,,Prefeitura Municipal de Santa Maria de Jetibá
@@ -4028,6 +4109,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204559,Santa Maria de Jetibá,prefeitura,202609,vice,VICE-PREFEITO,1.00,13828.62,0.00,0.00,0.00,Prefeitura Municipal de Santa Maria de Jetibá
 3204559,Santa Maria de Jetibá,prefeitura,202610,prefeito,PREFEITO,,27657.23,0.00,0.00,0.00,Prefeitura Municipal de Santa Maria de Jetibá
 3204559,Santa Maria de Jetibá,prefeitura,202610,vice,VICE-PREFEITO,,13828.62,0.00,0.00,0.00,Prefeitura Municipal de Santa Maria de Jetibá
+3204559,Santa Maria de Jetibá,prefeitura,202611,prefeito,PREFEITO,,27657.23,0.00,0.00,0.00,Prefeitura Municipal de Santa Maria de Jetibá
+3204559,Santa Maria de Jetibá,prefeitura,202611,vice,VICE-PREFEITO,,13828.62,0.00,0.00,0.00,Prefeitura Municipal de Santa Maria de Jetibá
 3204609,Santa Teresa,camara,202501,vereador,VEREADOR / PRESIDENTE DA CÂMARA,11.00,78000.00,0.00,0.00,0.00,Câmara Municipal de Santa Teresa
 3204609,Santa Teresa,camara,202502,vereador,VEREADOR / PRESIDENTE DA CÂMARA,11.00,78000.00,0.00,0.00,0.00,Câmara Municipal de Santa Teresa
 3204609,Santa Teresa,camara,202503,vereador,PRESIDENTE DA CÂMARA / VEREADOR,11.00,78000.00,0.00,0.00,0.00,Câmara Municipal de Santa Teresa
@@ -4050,6 +4133,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204609,Santa Teresa,camara,202608,vereador,PRESIDENTE DA CÂMARA / VEREADOR,11.00,81120.00,0.00,0.00,0.00,Câmara Municipal de Santa Teresa
 3204609,Santa Teresa,camara,202609,vereador,PRESIDENTE DA CÂMARA / VEREADOR,11.00,81120.00,0.00,0.00,0.00,Câmara Municipal de Santa Teresa
 3204609,Santa Teresa,camara,202610,vereador,PRESIDENTE DA CÂMARA / VEREADOR,,81120.00,0.00,0.00,0.00,Câmara Municipal de Santa Teresa
+3204609,Santa Teresa,camara,202611,vereador,VEREADOR / PRESIDENTE DA CÂMARA,,81120.00,0.00,0.00,0.00,Câmara Municipal de Santa Teresa
 3204609,Santa Teresa,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,,,,,Prefeitura Municipal de Santa Teresa
 3204609,Santa Teresa,prefeitura,202501,vice,VICE-PREFEITO,1.00,8400.00,0.00,0.00,0.00,Prefeitura Municipal de Santa Teresa
 3204609,Santa Teresa,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,,,,,Prefeitura Municipal de Santa Teresa
@@ -4227,6 +4311,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204708,São Gabriel da Palha,prefeitura,202609,vice,VICE-PREFEITO,1.00,11087.68,0.00,0.00,0.00,Prefeitura Municipal de São Gabriel da Palha
 3204708,São Gabriel da Palha,prefeitura,202610,prefeito,PREFEITO(A) MUNICIPAL,,21704.97,0.00,0.00,0.00,Prefeitura Municipal de São Gabriel da Palha
 3204708,São Gabriel da Palha,prefeitura,202610,vice,VICE-PREFEITO,,11087.68,0.00,0.00,0.00,Prefeitura Municipal de São Gabriel da Palha
+3204708,São Gabriel da Palha,prefeitura,202611,prefeito,PREFEITO(A) MUNICIPAL,,32557.46,0.00,10852.49,0.00,Prefeitura Municipal de São Gabriel da Palha
+3204708,São Gabriel da Palha,prefeitura,202611,vice,VICE-PREFEITO,,16631.52,0.00,5543.84,0.00,Prefeitura Municipal de São Gabriel da Palha
 3204807,São José do Calçado,camara,202501,vereador,VEREADOR,9.00,79080.00,0.00,0.00,0.00,Câmara Municipal de São José do Calçado
 3204807,São José do Calçado,camara,202502,vereador,VEREADOR,9.00,79081.62,0.00,0.00,0.00,Câmara Municipal de São José do Calçado
 3204807,São José do Calçado,camara,202503,vereador,VEREADOR,9.00,79080.00,0.00,0.00,0.00,Câmara Municipal de São José do Calçado
@@ -4249,6 +4335,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204807,São José do Calçado,camara,202608,vereador,VEREADOR,9.00,79080.00,0.00,0.00,0.00,Câmara Municipal de São José do Calçado
 3204807,São José do Calçado,camara,202609,vereador,VEREADOR,9.00,79080.00,0.00,0.00,0.00,Câmara Municipal de São José do Calçado
 3204807,São José do Calçado,camara,202610,vereador,VEREADOR,,79080.00,0.00,0.00,0.00,Câmara Municipal de São José do Calçado
+3204807,São José do Calçado,camara,202611,vereador,VEREADOR,,79080.00,0.00,0.00,0.00,Câmara Municipal de São José do Calçado
 3204807,São José do Calçado,prefeitura,202501,prefeito,PREFEITO,1.00,18000.00,0.00,0.00,0.00,Prefeitura Municipal de São José do Calçado
 3204807,São José do Calçado,prefeitura,202501,vice,VICE PREFEITO,1.00,10430.00,0.00,0.00,0.00,Prefeitura Municipal de São José do Calçado
 3204807,São José do Calçado,prefeitura,202502,prefeito,PREFEITO,1.00,18000.00,0.00,0.00,0.00,Prefeitura Municipal de São José do Calçado
@@ -4358,6 +4445,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204906,São Mateus,prefeitura,202609,vice,Vice-Prefeito Municipal,1.00,18000.00,0.00,0.00,0.00,Secretaria de Gabinete de São Mateus
 3204906,São Mateus,prefeitura,202610,prefeito,Prefeito Muncipal,,21000.00,0.00,0.00,0.00,Secretaria de Gabinete de São Mateus
 3204906,São Mateus,prefeitura,202610,vice,Vice-Prefeito Municipal,,18000.00,0.00,0.00,0.00,Secretaria de Gabinete de São Mateus
+3204906,São Mateus,prefeitura,202611,prefeito,Prefeito Muncipal,,21000.00,0.00,0.00,0.00,Secretaria de Gabinete de São Mateus
+3204906,São Mateus,prefeitura,202611,vice,Vice-Prefeito Municipal,,18000.00,0.00,0.00,0.00,Secretaria de Gabinete de São Mateus
 3204955,São Roque do Canaã,camara,202501,vereador,VEREADOR,9.00,46660.51,0.00,0.00,0.00,Câmara Municipal de São Roque do Canaã
 3204955,São Roque do Canaã,camara,202502,vereador,VEREADOR,10.00,46660.52,0.00,0.00,0.00,Câmara Municipal de São Roque do Canaã
 3204955,São Roque do Canaã,camara,202503,vereador,VEREADOR,10.00,46660.51,0.00,0.00,0.00,Câmara Municipal de São Roque do Canaã
@@ -4380,6 +4469,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204955,São Roque do Canaã,camara,202608,vereador,VEREADOR,9.00,57648.25,0.00,0.00,0.00,Câmara Municipal de São Roque do Canaã
 3204955,São Roque do Canaã,camara,202609,vereador,VEREADOR,9.00,57648.25,0.00,0.00,0.00,Câmara Municipal de São Roque do Canaã
 3204955,São Roque do Canaã,camara,202610,vereador,VEREADOR,,57648.25,0.00,0.00,0.00,Câmara Municipal de São Roque do Canaã
+3204955,São Roque do Canaã,camara,202611,vereador,VEREADOR,,56180.53,0.00,0.00,0.00,Câmara Municipal de São Roque do Canaã
 3204955,São Roque do Canaã,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,16917.99,0.00,0.00,0.00,Prefeitura Municipal de São Roque do Canaã
 3204955,São Roque do Canaã,prefeitura,202501,vice,VICE PREFEITO,1.00,8458.99,0.00,0.00,0.00,Prefeitura Municipal de São Roque do Canaã
 3204955,São Roque do Canaã,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,16917.99,0.00,0.00,0.00,Prefeitura Municipal de São Roque do Canaã
@@ -4424,6 +4514,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3204955,São Roque do Canaã,prefeitura,202609,vice,VICE PREFEITO,1.00,8819.34,0.00,0.00,0.00,Fundo Municipal de Saúde de São Roque do Canaã
 3204955,São Roque do Canaã,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,17638.69,0.00,0.00,0.00,Prefeitura Municipal de São Roque do Canaã
 3204955,São Roque do Canaã,prefeitura,202610,vice,VICE PREFEITO,,8819.34,0.00,0.00,0.00,Fundo Municipal de Saúde de São Roque do Canaã
+3204955,São Roque do Canaã,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,17638.69,0.00,0.00,0.00,Prefeitura Municipal de São Roque do Canaã
+3204955,São Roque do Canaã,prefeitura,202611,vice,VICE PREFEITO,,8819.34,0.00,0.00,0.00,Fundo Municipal de Saúde de São Roque do Canaã
 3205002,Serra,camara,202501,vereador,VEREADOR - SERRA,23.00,406685.77,0.00,0.00,0.00,Câmara Municipal de Serra
 3205002,Serra,camara,202502,vereador,VEREADOR - SERRA,23.00,406685.77,0.00,0.00,0.00,Câmara Municipal de Serra
 3205002,Serra,camara,202503,vereador,VEREADOR - SERRA,23.00,406685.77,0.00,0.00,0.00,Câmara Municipal de Serra
@@ -4446,6 +4538,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205002,Serra,camara,202608,vereador,VEREADOR - SERRA,27.00,477413.73,0.00,0.00,0.00,Câmara Municipal de Serra
 3205002,Serra,camara,202609,vereador,VEREADOR - SERRA,27.00,477413.73,0.00,0.00,0.00,Câmara Municipal de Serra
 3205002,Serra,camara,202610,vereador,VEREADOR - SERRA,,477413.73,0.00,0.00,0.00,Câmara Municipal de Serra
+3205002,Serra,camara,202611,vereador,VEREADOR - SERRA,,452069.55,0.00,0.00,0.00,Câmara Municipal de Serra
 3205002,Serra,prefeitura,202501,prefeito,Prefeito,2.00,22000.00,0.00,0.00,0.00,Coordenadoria de Governo de Serra
 3205002,Serra,prefeitura,202501,vice,Vice Prefeito,2.00,19500.00,0.00,0.00,0.00,Secretaria Municipal de Defesa Social de Serra
 3205002,Serra,prefeitura,202502,prefeito,Prefeito,1.00,22000.00,0.00,0.00,0.00,Coordenadoria de Governo de Serra
@@ -4512,6 +4605,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205010,Sooretama,camara,202608,vereador,VEREADOR,9.00,63596.60,0.00,0.00,0.00,Câmara Municipal de Sooretama
 3205010,Sooretama,camara,202609,vereador,VEREADOR,9.00,63596.60,0.00,0.00,0.00,Câmara Municipal de Sooretama
 3205010,Sooretama,camara,202610,vereador,VEREADOR,,63596.60,0.00,0.00,0.00,Câmara Municipal de Sooretama
+3205010,Sooretama,camara,202611,vereador,VEREADOR,,63596.60,0.00,0.00,0.00,Câmara Municipal de Sooretama
 3205010,Sooretama,prefeitura,202501,prefeito,PREFEITO,1.00,20700.00,0.00,0.00,0.00,Prefeitura Municipal de Sooretama
 3205010,Sooretama,prefeitura,202501,vice,VICE-PREFEITO,1.00,12700.00,0.00,0.00,0.00,Prefeitura Municipal de Sooretama
 3205010,Sooretama,prefeitura,202502,prefeito,PREFEITO,1.00,20700.00,0.00,0.00,0.00,Prefeitura Municipal de Sooretama
@@ -4556,6 +4650,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205010,Sooretama,prefeitura,202609,vice,VICE-PREFEITO,1.00,12700.00,0.00,0.00,0.00,Prefeitura Municipal de Sooretama
 3205010,Sooretama,prefeitura,202610,prefeito,PREFEITO,,20700.00,0.00,0.00,0.00,Prefeitura Municipal de Sooretama
 3205010,Sooretama,prefeitura,202610,vice,VICE-PREFEITO,,12700.00,0.00,0.00,0.00,Prefeitura Municipal de Sooretama
+3205010,Sooretama,prefeitura,202611,prefeito,PREFEITO,,20700.00,0.00,0.00,0.00,Prefeitura Municipal de Sooretama
+3205010,Sooretama,prefeitura,202611,vice,VICE-PREFEITO,,12700.00,0.00,0.00,0.00,Prefeitura Municipal de Sooretama
 3205036,Vargem Alta,camara,202501,vereador,Vereador,11.00,64998.82,0.00,0.00,0.00,Câmara Municipal de Vargem Alta
 3205036,Vargem Alta,camara,202502,vereador,Vereador,11.00,64998.82,0.00,0.00,0.00,Câmara Municipal de Vargem Alta
 3205036,Vargem Alta,camara,202503,vereador,Vereador,11.00,64998.82,0.00,0.00,0.00,Câmara Municipal de Vargem Alta
@@ -4578,6 +4674,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205036,Vargem Alta,camara,202608,vereador,Vereador,12.00,86027.98,6050.00,0.00,0.00,Câmara Municipal de Vargem Alta
 3205036,Vargem Alta,camara,202609,vereador,Vereador,12.00,85477.98,5500.00,0.00,0.00,Câmara Municipal de Vargem Alta
 3205036,Vargem Alta,camara,202610,vereador,Vereador,,86027.98,6050.00,0.00,0.00,Câmara Municipal de Vargem Alta
+3205036,Vargem Alta,camara,202611,vereador,Vereador,,86027.98,6050.00,0.00,0.00,Câmara Municipal de Vargem Alta
 3205036,Vargem Alta,prefeitura,202501,prefeito,PREFEITO,1.00,15983.29,0.00,0.00,0.00,Prefeitura Municipal de Vargem Alta
 3205036,Vargem Alta,prefeitura,202501,vice,VICE-PREFEITO,1.00,9323.57,0.00,0.00,0.00,Prefeitura Municipal de Vargem Alta
 3205036,Vargem Alta,prefeitura,202502,prefeito,PREFEITO,1.00,15983.29,0.00,0.00,0.00,Prefeitura Municipal de Vargem Alta
@@ -4755,6 +4852,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205101,Viana,prefeitura,202609,vice,VICE-PREFEITO,1.00,25080.00,0.00,0.00,0.00,Prefeitura Municipal de Viana
 3205101,Viana,prefeitura,202610,prefeito,PREFEITO,,21736.00,0.00,0.00,0.00,Prefeitura Municipal de Viana
 3205101,Viana,prefeitura,202610,vice,VICE-PREFEITO,,14212.00,0.00,0.00,0.00,Prefeitura Municipal de Viana
+3205101,Viana,prefeitura,202611,prefeito,PREFEITO,,25080.00,0.00,0.00,0.00,Prefeitura Municipal de Viana
+3205101,Viana,prefeitura,202611,vice,VICE-PREFEITO,,12540.00,0.00,0.00,0.00,Prefeitura Municipal de Viana
 3205150,Vila Pavão,camara,202501,vereador,VEREADOR,9.00,42059.43,0.00,0.00,0.00,Câmara Municipal de Vila Pavão
 3205150,Vila Pavão,camara,202502,vereador,VEREADOR,9.00,42059.43,0.00,0.00,0.00,Câmara Municipal de Vila Pavão
 3205150,Vila Pavão,camara,202503,vereador,VEREADOR,9.00,42059.43,0.00,0.00,0.00,Câmara Municipal de Vila Pavão
@@ -4777,6 +4876,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205150,Vila Pavão,camara,202608,vereador,VEREADOR,9.00,54298.62,0.00,0.00,0.00,Câmara Municipal de Vila Pavão
 3205150,Vila Pavão,camara,202609,vereador,VEREADOR,9.00,54298.62,0.00,0.00,0.00,Câmara Municipal de Vila Pavão
 3205150,Vila Pavão,camara,202610,vereador,VEREADOR,,54298.62,0.00,0.00,0.00,Câmara Municipal de Vila Pavão
+3205150,Vila Pavão,camara,202611,vereador,VEREADOR,,54298.62,0.00,0.00,0.00,Câmara Municipal de Vila Pavão
 3205150,Vila Pavão,prefeitura,202501,prefeito,Prefeito Municipal,1.00,13458.65,0.00,0.00,0.00,Prefeitura Municipal de Vila Pavão
 3205150,Vila Pavão,prefeitura,202501,vice,Vice-Prefeito Municipal,1.00,6729.32,0.00,0.00,0.00,Prefeitura Municipal de Vila Pavão
 3205150,Vila Pavão,prefeitura,202502,prefeito,Prefeito Municipal,1.00,13458.65,0.00,0.00,0.00,Prefeitura Municipal de Vila Pavão
@@ -4821,6 +4921,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205150,Vila Pavão,prefeitura,202609,vice,Vice-Prefeito Municipal,1.00,10420.05,0.00,0.00,0.00,Prefeitura Municipal de Vila Pavão
 3205150,Vila Pavão,prefeitura,202610,prefeito,Prefeito Municipal,,20840.10,0.00,0.00,0.00,Prefeitura Municipal de Vila Pavão
 3205150,Vila Pavão,prefeitura,202610,vice,Vice-Prefeito Municipal,,10420.05,0.00,0.00,0.00,Prefeitura Municipal de Vila Pavão
+3205150,Vila Pavão,prefeitura,202611,prefeito,Prefeito Municipal,,20840.10,0.00,0.00,0.00,Prefeitura Municipal de Vila Pavão
+3205150,Vila Pavão,prefeitura,202611,vice,Vice-Prefeito Municipal,,10420.05,0.00,0.00,0.00,Prefeitura Municipal de Vila Pavão
 3205176,Vila Valério,camara,202501,vereador,VEREADOR,9.00,68491.53,0.00,0.00,0.00,Câmara Municipal de Vila Valério
 3205176,Vila Valério,camara,202502,vereador,VEREADOR,9.00,68491.53,0.00,0.00,0.00,Câmara Municipal de Vila Valério
 3205176,Vila Valério,camara,202503,vereador,VEREADOR,9.00,68491.53,0.00,0.00,0.00,Câmara Municipal de Vila Valério
@@ -4843,6 +4945,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205176,Vila Valério,camara,202608,vereador,VEREADOR,9.00,74958.84,0.00,0.00,0.00,Câmara Municipal de Vila Valério
 3205176,Vila Valério,camara,202609,vereador,VEREADOR,9.00,74958.84,0.00,0.00,0.00,Câmara Municipal de Vila Valério
 3205176,Vila Valério,camara,202610,vereador,VEREADOR,,74958.84,0.00,0.00,0.00,Câmara Municipal de Vila Valério
+3205176,Vila Valério,camara,202611,vereador,VEREADOR,,74958.84,0.00,0.00,0.00,Câmara Municipal de Vila Valério
 3205176,Vila Valério,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,23691.75,2850.00,0.00,0.00,Prefeitura Municipal de Vila Valério
 3205176,Vila Valério,prefeitura,202501,vice,VICE-PREFEITO,1.00,7515.92,0.00,0.00,0.00,Prefeitura Municipal de Vila Valério
 3205176,Vila Valério,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,23091.75,2250.00,0.00,0.00,Prefeitura Municipal de Vila Valério
@@ -4887,6 +4990,8 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205176,Vila Valério,prefeitura,202609,vice,VICE-PREFEITO,1.00,10928.76,2700.00,0.00,0.00,Prefeitura Municipal de Vila Valério
 3205176,Vila Valério,prefeitura,202610,prefeito,PREFEITO MUNICIPAL,,24218.46,1400.00,0.00,0.00,Prefeitura Municipal de Vila Valério
 3205176,Vila Valério,prefeitura,202610,vice,VICE-PREFEITO,,9628.76,1400.00,0.00,0.00,Prefeitura Municipal de Vila Valério
+3205176,Vila Valério,prefeitura,202611,prefeito,PREFEITO MUNICIPAL,,40604.22,1050.00,16735.76,0.00,Prefeitura Municipal de Vila Valério
+3205176,Vila Valério,prefeitura,202611,vice,VICE-PREFEITO,,15462.04,1050.00,6183.28,0.00,Prefeitura Municipal de Vila Valério
 3205200,Vila Velha,camara,202501,vereador,VEREADOR,25.00,340099.49,25090.68,0.00,0.00,Câmara Municipal de Vila Velha
 3205200,Vila Velha,camara,202502,vereador,VEREADOR,23.00,344096.73,25036.38,0.00,0.00,Câmara Municipal de Vila Velha
 3205200,Vila Velha,camara,202503,vereador,VEREADOR,21.00,344260.36,25200.00,0.00,0.00,Câmara Municipal de Vila Velha
@@ -4909,6 +5014,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205200,Vila Velha,camara,202608,vereador,VEREADOR,21.00,319060.35,0.00,0.00,0.00,Câmara Municipal de Vila Velha
 3205200,Vila Velha,camara,202609,vereador,VEREADOR,21.00,319060.35,0.00,0.00,0.00,Câmara Municipal de Vila Velha
 3205200,Vila Velha,camara,202610,vereador,VEREADOR,,319060.35,0.00,0.00,0.00,Câmara Municipal de Vila Velha
+3205200,Vila Velha,camara,202611,vereador,VEREADOR,,319060.35,0.00,0.00,0.00,Câmara Municipal de Vila Velha
 3205200,Vila Velha,prefeitura,202501,prefeito,PREFEITO MUNICIPAL,1.00,29750.00,750.00,0.00,0.00,Secretaria Municipal de Governo de Vila Velha
 3205200,Vila Velha,prefeitura,202501,vice,VICE PREFEITO MUNICIPAL,1.00,,,,,Secretaria Municipal de Governo de Vila Velha
 3205200,Vila Velha,prefeitura,202502,prefeito,PREFEITO MUNICIPAL,1.00,29750.00,750.00,0.00,0.00,Secretaria Municipal de Governo de Vila Velha
@@ -4975,6 +5081,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3205309,Vitória,camara,202608,vereador,VEREADOR,21.00,395321.79,24000.00,0.00,0.00,Câmara Municipal de Vitória
 3205309,Vitória,camara,202609,vereador,VEREADOR,21.00,395321.79,24000.00,0.00,0.00,Câmara Municipal de Vitória
 3205309,Vitória,camara,202610,vereador,VEREADOR,,395321.79,24000.00,0.00,0.00,Câmara Municipal de Vitória
+3205309,Vitória,camara,202611,vereador,VEREADOR,,408877.98,24000.00,0.00,0.00,Câmara Municipal de Vitória
 3205309,Vitória,prefeitura,202501,prefeito,PREFEITO,1.00,19217.12,0.00,0.00,0.00,Secretaria Municipal de Governo de Vitória
 3205309,Vitória,prefeitura,202501,vice,VICE-PREFEITO,2.00,15362.88,0.00,0.00,0.00,Secretaria Municipal de Governo de Vitória
 3205309,Vitória,prefeitura,202502,prefeito,PREFEITO,1.00,19217.12,0.00,0.00,0.00,Secretaria Municipal de Governo de Vitória

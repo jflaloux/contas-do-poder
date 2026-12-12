@@ -174,6 +174,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3300407,Barra Mansa,camara,202607,vereador,Agente Político,19.00,232705.00,,,,CAMARA BARRA MANSA
 3300407,Barra Mansa,camara,202608,vereador,Agente Político,19.00,238305.00,,,,CAMARA BARRA MANSA
 3300407,Barra Mansa,camara,202609,vereador,Agente Político,19.00,232705.00,,,,CAMARA BARRA MANSA
+3300407,Barra Mansa,camara,202610,vereador,Agente Político,19.00,221505.00,,,,CAMARA BARRA MANSA
 3300456,Belford Roxo,camara,202501,vereador,Agente Político,25.00,338800.00,,,,CAMARA BELFORD ROXO
 3300456,Belford Roxo,camara,202502,vereador,Agente Político,26.00,483550.00,,,,CAMARA BELFORD ROXO
 3300456,Belford Roxo,camara,202503,vereador,Agente Político,25.00,446600.00,,,,CAMARA BELFORD ROXO
@@ -349,6 +350,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3300951,Comendador Levy Gasparian,camara,202607,vereador,Agente Político,9.00,46531.53,,,,CAMARA COMENDADOR LEVY GASPARIAN
 3300951,Comendador Levy Gasparian,camara,202608,vereador,Agente Político,9.00,45580.05,,,,CAMARA COMENDADOR LEVY GASPARIAN
 3300951,Comendador Levy Gasparian,camara,202609,vereador,Agente Político,9.00,45580.05,,,,CAMARA COMENDADOR LEVY GASPARIAN
+3300951,Comendador Levy Gasparian,camara,202610,vereador,Agente Político,9.00,45580.05,,,,CAMARA COMENDADOR LEVY GASPARIAN
 3301009,Campos dos Goytacazes,camara,202501,vereador,Agente Político,27.00,369123.53,,,,CAMARA CAMPOS DOS GOYTACAZES
 3301009,Campos dos Goytacazes,camara,202502,vereador,Agente Político,25.00,338092.86,,,,CAMARA CAMPOS DOS GOYTACAZES
 3301009,Campos dos Goytacazes,camara,202503,vereador,Agente Político,25.00,387192.50,,,,CAMARA CAMPOS DOS GOYTACAZES
@@ -370,6 +372,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3301009,Campos dos Goytacazes,camara,202607,vereador,Agente Político,27.00,406473.08,,,,CAMARA CAMPOS DOS GOYTACAZES
 3301009,Campos dos Goytacazes,camara,202608,vereador,Agente Político,27.00,412900.68,,,,CAMARA CAMPOS DOS GOYTACAZES
 3301009,Campos dos Goytacazes,camara,202609,vereador,Agente Político,25.00,405461.11,,,,CAMARA CAMPOS DOS GOYTACAZES
+3301009,Campos dos Goytacazes,camara,202610,vereador,Agente Político,31.00,436087.34,,,,CAMARA CAMPOS DOS GOYTACAZES
 3301108,Cantagalo,camara,202501,vereador,Agente Político,11.00,89726.52,,,,CAMARA CANTAGALO
 3301108,Cantagalo,camara,202502,vereador,Agente Político,11.00,100920.68,,,,CAMARA CANTAGALO
 3301108,Cantagalo,camara,202503,vereador,Agente Político,11.00,89726.52,,,,CAMARA CANTAGALO
@@ -456,6 +459,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3301306,Casimiro de Abreu,camara,202607,vereador,Agente Político,11.00,103085.95,,,,CAMARA CASIMIRO DE ABREU
 3301306,Casimiro de Abreu,camara,202608,vereador,Agente Político,11.00,103085.95,,,,CAMARA CASIMIRO DE ABREU
 3301306,Casimiro de Abreu,camara,202609,vereador,Agente Político,11.00,103085.95,,,,CAMARA CASIMIRO DE ABREU
+3301306,Casimiro de Abreu,camara,202610,vereador,Agente Político,11.00,103085.95,,,,CAMARA CASIMIRO DE ABREU
 3301405,Conceição de Macabu,camara,202501,vereador,Agente Político,11.00,71500.00,,,,CÂMARA CONCEIÇÃO DE MACABU
 3301405,Conceição de Macabu,camara,202502,vereador,Agente Político,11.00,107718.75,,,,CÂMARA CONCEIÇÃO DE MACABU
 3301405,Conceição de Macabu,camara,202503,vereador,Agente Político,11.00,91356.25,,,,CÂMARA CONCEIÇÃO DE MACABU
@@ -785,6 +789,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3302304,Laje do Muriaé,camara,202607,vereador,Agente Político,12.00,72430.38,,,,CAMARA LAJE DO MURIAE
 3302304,Laje do Muriaé,camara,202608,vereador,Agente Político,12.00,72430.38,,,,CAMARA LAJE DO MURIAE
 3302304,Laje do Muriaé,camara,202609,vereador,Agente Político,12.00,72430.38,,,,CAMARA LAJE DO MURIAE
+3302304,Laje do Muriaé,camara,202610,vereador,Agente Político,12.00,72430.38,,,,CAMARA LAJE DO MURIAE
 3302403,Macaé,camara,202501,vereador,Agente Político,17.00,193432.71,,,,CAMARA MACAE
 3302403,Macaé,camara,202502,vereador,Agente Político,17.00,173799.81,,,,CAMARA MACAE
 3302403,Macaé,camara,202503,vereador,Agente Político,17.00,153602.83,,,,CAMARA MACAE
@@ -1264,6 +1269,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3304102,Porciúncula,camara,202607,vereador,Agente Político,12.00,86014.50,,,,CAMARA PORCIUNCULA
 3304102,Porciúncula,camara,202608,vereador,Agente Político,12.00,90575.88,,,,CAMARA PORCIUNCULA
 3304102,Porciúncula,camara,202609,vereador,Agente Político,11.00,86014.50,,,,CAMARA PORCIUNCULA
+3304102,Porciúncula,camara,202610,vereador,Agente Político,11.00,86014.50,,,,CAMARA PORCIUNCULA
 3304110,Porto Real,camara,202501,vereador,Agente Político,15.00,104500.00,,,,CAMARA PORTO REAL
 3304110,Porto Real,camara,202502,vereador,Agente Político,11.00,104500.00,,,,CAMARA PORTO REAL
 3304110,Porto Real,camara,202503,vereador,Agente Político,11.00,104500.00,,,,CAMARA PORTO REAL
@@ -1285,6 +1291,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3304110,Porto Real,camara,202607,vereador,Agente Político,11.00,104500.00,,,,CAMARA PORTO REAL
 3304110,Porto Real,camara,202608,vereador,Agente Político,11.00,104500.00,,,,CAMARA PORTO REAL
 3304110,Porto Real,camara,202609,vereador,Agente Político,11.00,104500.00,,,,CAMARA PORTO REAL
+3304110,Porto Real,camara,202610,vereador,Agente Político,11.00,104500.00,,,,CAMARA PORTO REAL
 3304128,Quatis,camara,202501,vereador,Agente Político,14.00,59475.00,,,,CAMARA QUATIS
 3304128,Quatis,camara,202502,vereador,Agente Político,9.00,59528.52,,,,CAMARA QUATIS
 3304128,Quatis,camara,202503,vereador,Agente Político,9.00,59475.00,,,,CAMARA QUATIS
@@ -1827,6 +1834,7 @@ cod_ibge,municipio,orgao,ano_mes,papel,cargo,quantidade,valor_total,indenizatori
 3305752,Tanguá,camara,202607,vereador,Agente Político,9.00,89117.19,,,,CAMARA TANGUA
 3305752,Tanguá,camara,202608,vereador,Agente Político,9.00,89117.19,,,,CAMARA TANGUA
 3305752,Tanguá,camara,202609,vereador,Agente Político,9.00,83506.11,,,,CAMARA TANGUA
+3305752,Tanguá,camara,202610,vereador,Agente Político,9.00,89117.19,,,,CAMARA TANGUA
 3305802,Teresópolis,camara,202501,vereador,Agente Político,21.00,189399.00,,,,CAMARA TERESOPOLIS
 3305802,Teresópolis,camara,202502,vereador,Agente Político,21.00,189399.00,,,,CAMARA TERESOPOLIS
 3305802,Teresópolis,camara,202503,vereador,Agente Político,21.00,189399.00,,,,CAMARA TERESOPOLIS

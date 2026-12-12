@@ -6982,6 +6982,7 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,10,216447,96039,Fabrício Falcão,Locação de veículo terrestre,0.0
 2026,10,216488,95524,Fabrício Falcão,Locação de veículo terrestre,2450.0
 2026,10,216499,3,Fabrício Falcão,Consultorias,5000.0
+2026,10,218122,10,Fabrício Falcão,Divulgação da  atividade parlamentar,3500.0
 2026,10,214836,877,Felipe Duarte,Assessorias,12000.0
 2026,10,214924,39,Felipe Duarte,Consultorias,12700.0
 2026,10,214927,46,Felipe Duarte,Trabalhos Técnicos,11300.0
@@ -7034,6 +7035,8 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,10,215214,4021,Júnior Muniz,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,650.0
 2026,10,215218,74,Júnior Muniz,Consultorias,12500.0
 2026,10,215333,557,Júnior Muniz,Assessorias,12700.0
+2026,10,217797,7,Júnior Muniz,Pesquisas,12700.0
+2026,10,217988,68,Júnior Muniz,Trabalhos Técnicos,4000.0
 2026,10,214878,116,Júnior Nascimento,Pesquisas,12700.0
 2026,10,214890,88,Júnior Nascimento,Consultorias,12500.0
 2026,10,215016,76,Júnior Nascimento,Assessorias,12500.0
@@ -7089,6 +7092,7 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,10,215749,74,Maria del Carmen,Divulgação da  atividade parlamentar,10000.0
 2026,10,216150,3667,Maria del Carmen,Locação de veículo terrestre,2400.0
 2026,10,216150,3668,Maria del Carmen,Locação de veículo terrestre,9800.0
+2026,10,218105,11911699,Maria del Carmen,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,233.98
 2026,10,214893,57,Marquinho Viana,Consultorias,1500.0
 2026,10,214893,22202,Marquinho Viana,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,500.0
 2026,10,215225,13258852,Marquinho Viana,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,619.0
@@ -7106,6 +7110,7 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,10,215737,37,Marquinho Viana,Divulgação da  atividade parlamentar,500.0
 2026,10,216715,96141,Marquinho Viana,Locação de veículo terrestre,5100.0
 2026,10,216941,018807274,Marquinho Viana,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,70.0
+2026,10,217964,13011535,Marquinho Viana,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,140.9
 2026,10,214702,11,Matheus Ferreira,Trabalhos Técnicos,12700.0
 2026,10,214718,875,Matheus Ferreira,Assessorias,12741.32
 2026,10,214718,876,Matheus Ferreira,Consultorias,12741.32
@@ -7131,6 +7136,8 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,10,216470,05,Olivia Santana,Divulgação da  atividade parlamentar,35000.0
 2026,10,216732,3717,Olivia Santana,Locação de veículo terrestre,4700.0
 2026,10,216732,3718,Olivia Santana,Locação de veículo terrestre,3000.0
+2026,10,218049,6,Olivia Santana,Locação de veículo terrestre,4700.0
+2026,10,218333,105,Olivia Santana,Divulgação da  atividade parlamentar,5772.23
 2026,10,215200,64,Osni Cardoso,Locação de veículo terrestre,12545.0
 2026,10,215235,133,Osni Cardoso,Assessorias,11200.0
 2026,10,215236,89,Osni Cardoso,Consultorias,11190.0
@@ -7189,11 +7196,17 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,10,216737,1,Robinson Almeida,Trabalhos Técnicos,800.0
 2026,10,216745,739,Robinson Almeida,Consultorias,11000.0
 2026,10,217051,2026000000124,Robinson Almeida,Divulgação da  atividade parlamentar,7500.0
+2026,10,217767,1,Robinson Almeida,Divulgação da  atividade parlamentar,11000.0
+2026,10,217905,70,Robinson Almeida,Divulgação da  atividade parlamentar,4681.36
+2026,10,217975,2026000000111,Robinson Almeida,Divulgação da  atividade parlamentar,6250.0
+2026,10,217977,15063,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,2270.0
 2026,10,215129,2026000000051,Rogério Andrade,Assessorias,12700.0
 2026,10,215136,2026000000054,Rogério Andrade,Consultorias,12700.0
 2026,10,215251,7,Rogério Andrade,Trabalhos Técnicos,12700.0
 2026,10,215743,2240,Rosemberg Pinto,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,930.0
 2026,10,217254,121,Rosemberg Pinto,Divulgação da  atividade parlamentar,35100.0
+2026,10,217560,7,Rosemberg Pinto,Consultorias,9500.0
+2026,10,218060,15,Rosemberg Pinto,Locação de veículo terrestre,12000.0
 2026,10,214923,895,Samuel Junior,Assessorias,9500.0
 2026,10,215709,152,Samuel Junior,Locação de veículo terrestre,12000.0
 2026,10,216978,26,Samuel Junior,Divulgação da  atividade parlamentar,40500.0
@@ -7228,8 +7241,8 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,10,215671,52,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,2000.0
 2026,10,215671,2600000000061,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,2000.0
 2026,10,215703,202600000000182,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,5500.0
-2026,10,215744,003185606,Zé Raimundo Fontes,Aluguel  de imóveis para escritório; despesas concernentes a eles,398.31
 2026,10,215744,0010,Zé Raimundo Fontes,Aluguel  de imóveis para escritório; despesas concernentes a eles,8105.0
+2026,10,215744,003185606,Zé Raimundo Fontes,Aluguel  de imóveis para escritório; despesas concernentes a eles,398.31
 2026,10,215763,2600000000073,Zé Raimundo Fontes,Locação de veículo terrestre,5600.0
 2026,10,215826,202600000000026,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,2000.0
 2026,10,215875,2600000000224,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,3000.0
@@ -7238,12 +7251,16 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,10,216478,2600000001730,Zé Raimundo Fontes,Consultorias,10900.0
 2026,10,216913,4,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,4000.0
 2026,10,217589,17,Zé Raimundo Fontes,Trabalhos Técnicos,6000.0
+2026,10,217682,13,Zé Raimundo Fontes,Locação de veículo terrestre,3600.0
+2026,10,217762,15,Zé Raimundo Fontes,Locação de veículo terrestre,4800.0
+2026,10,218071,75,Zé Raimundo Fontes,"Locomoção, hospedagem",2700.0
 2026,10,215713,4817,Zó,Divulgação da  atividade parlamentar,33320.0
 2026,10,215717,922,Zó,Locação de veículo terrestre,3653.71
 2026,10,216241,06,Zó,Divulgação da  atividade parlamentar,7450.0
 2026,10,216458,105,Zó,Assessorias,12700.0
 2026,11,217538,20,Adolfo Menezes,Divulgação da  atividade parlamentar,34200.0
 2026,11,217565,72336,Adolfo Menezes,Locação de veículo terrestre,12500.0
+2026,11,217897,1,Adolfo Menezes,Divulgação da  atividade parlamentar,6500.0
 2026,11,215961,1,Alex da Piatã,Assessorias,12700.0
 2026,11,216120,57,Alex da Piatã,Divulgação da  atividade parlamentar,35000.0
 2026,11,216125,59,Alex da Piatã,Consultorias,12700.0
@@ -7267,6 +7284,10 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216655,449,Bobô,Divulgação da  atividade parlamentar,1200.0
 2026,11,217580,09,Bobô,Assessorias,9500.0
 2026,11,217580,01,Bobô,Divulgação da  atividade parlamentar,500.0
+2026,11,217608,58,Bobô,Locação de veículo terrestre,7586.02
+2026,11,217608,57,Bobô,Locação de veículo terrestre,6684.26
+2026,11,217698,34,Bobô,Divulgação da  atividade parlamentar,2200.0
+2026,11,218106,63,Bobô,Divulgação da  atividade parlamentar,25146.0
 2026,11,216286,1,Cafu Barreto,Consultorias,10243.0
 2026,11,216309,06,Cafu Barreto,Divulgação da  atividade parlamentar,12000.0
 2026,11,216455,05,Cafu Barreto,Divulgação da  atividade parlamentar,28722.23
@@ -7277,6 +7298,12 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216903,15,Cláudia Oliveira,Trabalhos Técnicos,12500.0
 2026,11,217378,98,Cláudia Oliveira,Divulgação da  atividade parlamentar,1500.0
 2026,11,217386,103,Cláudia Oliveira,Divulgação da  atividade parlamentar,1500.0
+2026,11,217793,43,Cláudia Oliveira,Divulgação da  atividade parlamentar,2000.0
+2026,11,217855,211,Cláudia Oliveira,Divulgação da  atividade parlamentar,6000.0
+2026,11,217862,144,Cláudia Oliveira,Divulgação da  atividade parlamentar,5000.0
+2026,11,218068,2026100000050,Cláudia Oliveira,Divulgação da  atividade parlamentar,4000.0
+2026,11,218078,30,Cláudia Oliveira,Divulgação da  atividade parlamentar,1500.0
+2026,11,218092,64,Cláudia Oliveira,Divulgação da  atividade parlamentar,1000.0
 2026,11,216203,2,Dr. Diego Castro,Divulgação da  atividade parlamentar,34000.0
 2026,11,216238,3,Dr. Diego Castro,Consultorias,12700.0
 2026,11,216629,58,Dr. Diego Castro,Assessorias,11200.0
@@ -7292,6 +7319,9 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,217470,185,Eduardo Salles,Divulgação da  atividade parlamentar,1000.0
 2026,11,216617,2600000000499,Euclides Fernandes,Divulgação da  atividade parlamentar,31175.0
 2026,11,217444,1017,Euclides Fernandes,Locação de veículo terrestre,14270.0
+2026,11,217688,2,Euclides Fernandes,Consultorias,12000.0
+2026,11,217688,1,Euclides Fernandes,Assessorias,12000.0
+2026,11,217700,07/09,Euclides Fernandes,Aluguel  de imóveis para escritório; despesas concernentes a eles,4000.0
 2026,11,216032,1,Fabrício Falcão,Assessorias,10000.0
 2026,11,216289,125,Fabrício Falcão,Divulgação da  atividade parlamentar,28000.0
 2026,11,216436,2600000001694,Fabrício Falcão,Divulgação da  atividade parlamentar,9000.0
@@ -7301,12 +7331,16 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,217298,795,Fabrício Falcão,Divulgação da  atividade parlamentar,2000.0
 2026,11,217491,02,Fabrício Falcão,Divulgação da  atividade parlamentar,1500.0
 2026,11,217559,6,Fabrício Falcão,Consultorias,6000.0
+2026,11,217755,96342,Fabrício Falcão,Locação de veículo terrestre,0.0
+2026,11,217755,96341,Fabrício Falcão,Locação de veículo terrestre,2900.0
+2026,11,218122,09,Fabrício Falcão,Divulgação da atividade parlamentar em redes sociais,0.0
 2026,11,216154,1,Felipe Duarte,Assessorias,12000.0
 2026,11,216345,63,Felipe Duarte,Consultorias,12700.0
 2026,11,216347,58,Felipe Duarte,Divulgação da  atividade parlamentar,11300.0
 2026,11,216725,01,Felipe Duarte,Divulgação da  atividade parlamentar,16536.27
 2026,11,216872,4,Fátima Nunes,Assessorias,11200.0
 2026,11,216872,1,Fátima Nunes,Trabalhos Técnicos,12740.0
+2026,11,217634,8,Fátima Nunes,Locação de veículo terrestre,12000.0
 2026,11,215904,1,Hassan,Consultorias,8000.0
 2026,11,215922,1,Hassan,Trabalhos Técnicos,12000.0
 2026,11,215971,1,Hassan,Divulgação da  atividade parlamentar,30000.0
@@ -7317,6 +7351,10 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216934,5,Hilton Coelho,Divulgação da  atividade parlamentar,8000.0
 2026,11,217124,11,Hilton Coelho,Aluguel  de imóveis para escritório; despesas concernentes a eles,9500.0
 2026,11,217124,11/2026,Hilton Coelho,Aluguel  de imóveis para escritório; despesas concernentes a eles,366.64
+2026,11,217133,3722,Hilton Coelho,Locação de veículo terrestre,4887.0
+2026,11,217759,5927709979,Hilton Coelho,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,186.99
+2026,11,217780,12,Hilton Coelho,Divulgação da  atividade parlamentar,8250.0
+2026,11,218416,50,Hilton Coelho,Divulgação da  atividade parlamentar,8772.23
 2026,11,216209,1,Ivana Bastos,Consultorias,12700.0
 2026,11,216579,10,Ivana Bastos,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,2530.0
 2026,11,216579,27,Ivana Bastos,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,412.0
@@ -7325,6 +7363,7 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,217149,4,Ivana Bastos,Divulgação da  atividade parlamentar,8000.0
 2026,11,217292,1,Ivana Bastos,Divulgação da  atividade parlamentar,21800.0
 2026,11,217348,40,Ivana Bastos,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,4000.0
+2026,11,218082,8,Ivana Bastos,Pesquisas,12000.0
 2026,11,216767,59,Jordávio Ramos,Divulgação da  atividade parlamentar,40000.0
 2026,11,216771,66,Jordávio Ramos,Trabalhos Técnicos,12700.0
 2026,11,216773,68,Jordávio Ramos,Consultorias,12700.0
@@ -7346,17 +7385,23 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216843,1,Jurailton Santos,Divulgação da  atividade parlamentar,23760.0
 2026,11,216846,53,Jurailton Santos,Locação de veículo terrestre,2270.0
 2026,11,217111,2,Jurailton Santos,Divulgação da  atividade parlamentar,4240.0
+2026,11,217954,5,Jurailton Santos,Consultorias,10500.0
+2026,11,217976,421,Jurailton Santos,Locação de veículo terrestre,12000.0
+2026,11,218127,7,Jurailton Santos,Assessorias,2200.0
 2026,11,215938,54,Jusmari Oliveira,Consultorias,8000.0
 2026,11,215944,53,Jusmari Oliveira,Divulgação da  atividade parlamentar,39000.0
 2026,11,216206,3,Júnior Muniz,Divulgação da  atividade parlamentar,34000.0
 2026,11,216237,3,Júnior Muniz,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,650.0
 2026,11,216237,4,Júnior Muniz,Consultorias,12500.0
+2026,11,217851,08,Júnior Muniz,Trabalhos Técnicos,12700.0
 2026,11,216169,1,Júnior Nascimento,Assessorias,12500.0
 2026,11,216174,91,Júnior Nascimento,Consultorias,12500.0
 2026,11,216473,12,Júnior Nascimento,Pesquisas,12700.0
 2026,11,216774,3,Júnior Nascimento,Divulgação da  atividade parlamentar,13000.0
 2026,11,217198,72207,Júnior Nascimento,Locação de veículo terrestre,12500.0
 2026,11,216968,2,Kátia Oliveira,Divulgação da  atividade parlamentar,40000.0
+2026,11,218109,8,Kátia Oliveira,Trabalhos Técnicos,12500.0
+2026,11,218111,5,Kátia Oliveira,Locação de veículo terrestre,12500.0
 2026,11,216242,86,Laerte do Vando,Divulgação da  atividade parlamentar,20512.8
 2026,11,216245,85,Laerte do Vando,Divulgação da  atividade parlamentar,6500.0
 2026,11,216308,1,Laerte do Vando,Consultorias,12700.0
@@ -7375,6 +7420,7 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216201,5889,Luciano Ribeiro,Assessorias,11000.0
 2026,11,216221,9,Luciano Ribeiro,Divulgação da  atividade parlamentar,31000.0
 2026,11,216635,11,Luciano Ribeiro,Pesquisas,10000.0
+2026,11,217968,804.632,Luciano Ribeiro,Aluguel  de imóveis para escritório; despesas concernentes a eles,2999.01
 2026,11,216220,50,Luciano Simões Filho,Divulgação da  atividade parlamentar,40000.0
 2026,11,216235,49,Luciano Simões Filho,Trabalhos Técnicos,12700.0
 2026,11,216240,51,Luciano Simões Filho,Consultorias,11600.0
@@ -7390,6 +7436,10 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216718,32,Manuel Rocha,Divulgação da  atividade parlamentar,11000.0
 2026,11,216757,16,Manuel Rocha,Pesquisas,12700.0
 2026,11,216917,2,Manuel Rocha,Consultorias,8000.0
+2026,11,217252,21,Manuel Rocha,Locação de veículo terrestre,14250.0
+2026,11,217648,03,Marcelinho Veiga,Locação de veículo terrestre,14000.0
+2026,11,217773,15,Marcelinho Veiga,Consultorias,11550.0
+2026,11,217773,16,Marcelinho Veiga,Assessorias,11550.0
 2026,11,216043,2,Marcinho Oliveira,Pesquisas,12500.0
 2026,11,216050,3,Marcinho Oliveira,Divulgação da  atividade parlamentar,20000.0
 2026,11,216053,90,Marcinho Oliveira,Consultorias,12500.0
@@ -7410,15 +7460,18 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216941,014878625,Marquinho Viana,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,619.0
 2026,11,216941,789,Marquinho Viana,Divulgação da  atividade parlamentar,600.0
 2026,11,217206,12,Marquinho Viana,Divulgação da  atividade parlamentar,2000.0
+2026,11,217677,96340,Marquinho Viana,Locação de veículo terrestre,5100.0
+2026,11,217964,020388475,Marquinho Viana,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,70.0
 2026,11,216091,2,Matheus Ferreira,Assessorias,12741.32
 2026,11,216091,3,Matheus Ferreira,Consultorias,12741.32
 2026,11,216260,19,Matheus Ferreira,Divulgação da  atividade parlamentar,25000.0
+2026,11,217710,6,Matheus Ferreira,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,706.0
 2026,11,215962,16,Nelson Leal,Assessorias,12700.0
 2026,11,215963,17,Nelson Leal,Consultorias,12700.0
 2026,11,216275,250,Nelson Leal,Locação de veículo terrestre,12500.0
 2026,11,216434,1,Nelson Leal,Trabalhos Técnicos,12700.0
-2026,11,216161,01,Neusa Cadore,Assessorias,12740.0
 2026,11,216161,02,Neusa Cadore,Consultorias,12740.0
+2026,11,216161,01,Neusa Cadore,Assessorias,12740.0
 2026,11,216411,4,Neusa Cadore,Locação de veículo terrestre,12000.0
 2026,11,216864,2,Neusa Cadore,Divulgação da  atividade parlamentar,20700.0
 2026,11,216867,5,Neusa Cadore,Divulgação da  atividade parlamentar,20000.0
@@ -7433,6 +7486,8 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216746,15,Niltinho,Locação de veículo terrestre,12500.0
 2026,11,216735,3719,Olivia Santana,Locação de veículo terrestre,4700.0
 2026,11,216735,3720,Olivia Santana,Locação de veículo terrestre,3000.0
+2026,11,218018,8,Olivia Santana,Divulgação da  atividade parlamentar,35000.0
+2026,11,218052,7,Olivia Santana,Locação de veículo terrestre,4700.0
 2026,11,216592,1,Osni Cardoso,Assessorias,12740.0
 2026,11,216672,01,Osni Cardoso,Consultorias,12720.0
 2026,11,216672,01,Osni Cardoso,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,625.0
@@ -7469,6 +7524,9 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,217381,202600000000058,Pedro Tavares,Divulgação da  atividade parlamentar,1000.0
 2026,11,217406,191,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
 2026,11,217465,23,Pedro Tavares,Divulgação da  atividade parlamentar,1000.0
+2026,11,217641,07,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
+2026,11,217835,16,Pedro Tavares,Divulgação da  atividade parlamentar,1000.0
+2026,11,218037,01,Pedro Tavares,Assessorias,8000.0
 2026,11,215885,525,Penalva,Assessorias,12740.0
 2026,11,216202,02,Penalva,Consultorias,11000.0
 2026,11,216208,47,Penalva,Divulgação da  atividade parlamentar,20000.0
@@ -7493,6 +7551,7 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216642,8,Roberto Carlos,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,865.0
 2026,11,216778,301,Roberto Carlos,Locação de veículo terrestre,14200.0
 2026,11,217019,1,Roberto Carlos,Consultorias,12700.0
+2026,11,217639,6,Roberto Carlos,Assessorias,12700.0
 2026,11,215823,217,Robinho,Assessorias,12500.0
 2026,11,215892,1,Robinho,Locação de veículo terrestre,14000.0
 2026,11,216011,3,Robinho,Pesquisas,9700.0
@@ -7501,8 +7560,25 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216737,1,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,360.0
 2026,11,216737,3,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,760.0
 2026,11,216984,11,Robinson Almeida,Aluguel  de imóveis para escritório; despesas concernentes a eles,5000.0
+2026,11,217781,5,Robinson Almeida,Divulgação da  atividade parlamentar,3000.0
+2026,11,217783,2026000000029,Robinson Almeida,Divulgação da  atividade parlamentar,1000.0
+2026,11,217889,1227,Robinson Almeida,Locação de veículo terrestre,4500.0
+2026,11,217914,102,Robinson Almeida,Divulgação da  atividade parlamentar,1000.0
+2026,11,217914,2,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,800.0
+2026,11,217941,2,Robinson Almeida,Divulgação da  atividade parlamentar,11000.0
+2026,11,217977,15262,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,2182.0
+2026,11,217979,5,Robinson Almeida,Divulgação da  atividade parlamentar,1000.0
+2026,11,217979,86,Robinson Almeida,Divulgação da  atividade parlamentar,1000.0
+2026,11,217981,7,Robinson Almeida,Divulgação da  atividade parlamentar,1500.0
+2026,11,217981,8,Robinson Almeida,Divulgação da  atividade parlamentar,1000.0
+2026,11,217982,103,Robinson Almeida,Divulgação da  atividade parlamentar,1000.0
+2026,11,217983,01,Robinson Almeida,Consultorias,11000.0
+2026,11,218025,303994,Robinson Almeida,Aluguel  de imóveis para escritório; despesas concernentes a eles,5395.27
 2026,11,216379,2026000000057,Rogério Andrade,Assessorias,12700.0
 2026,11,216380,202600000056,Rogério Andrade,Consultorias,12700.0
+2026,11,217581,4,Rogério Andrade,Divulgação da  atividade parlamentar,5000.0
+2026,11,217712,15,Rogério Andrade,Trabalhos Técnicos,12700.0
+2026,11,217749,17,Rogério Andrade,Divulgação da  atividade parlamentar,4000.0
 2026,11,216082,2,Samuel Junior,Assessorias,9500.0
 2026,11,216406,6,Samuel Junior,Divulgação da  atividade parlamentar,40500.0
 2026,11,217202,156,Samuel Junior,Locação de veículo terrestre,12000.0
@@ -7515,6 +7591,8 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216392,8,Tiago Correia,Pesquisas,9500.0
 2026,11,216515,60,Tiago Correia,Divulgação da  atividade parlamentar,40700.0
 2026,11,216826,6,Tiago Correia,Assessorias,12700.0
+2026,11,217675,30,Tiago Correia,Consultorias,6000.0
+2026,11,218104,2,Tiago Correia,Trabalhos Técnicos,1800.0
 2026,11,216129,2736,Vitor Azevedo,Assessorias,8500.0
 2026,11,216374,2,Vitor Azevedo,Assessorias,4000.0
 2026,11,216377,01,Vitor Azevedo,Locação de veículo terrestre,14000.0
@@ -7524,6 +7602,7 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,216196,0016,Vitor Bonfim,Divulgação da  atividade parlamentar,3000.0
 2026,11,216197,64,Vitor Bonfim,Divulgação da  atividade parlamentar,9900.0
 2026,11,216354,4,Vitor Bonfim,Divulgação da  atividade parlamentar,27800.0
+2026,11,217628,127261140,Vitor Bonfim,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,1202.38
 2026,11,216678,597,Zé Raimundo Fontes,Aquisição de material de expediente,2093.0
 2026,11,216915,6,Zé Raimundo Fontes,Assessorias,11000.0
 2026,11,216952,57,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,2000.0
@@ -7537,9 +7616,21 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,11,217197,53,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,27150.75
 2026,11,217317,2600000001822,Zé Raimundo Fontes,Consultorias,10900.0
 2026,11,217573,3,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,3000.0
+2026,11,217660,8,Zé Raimundo Fontes,Trabalhos Técnicos,6000.0
+2026,11,217682,14,Zé Raimundo Fontes,Locação de veículo terrestre,3600.0
+2026,11,217762,16,Zé Raimundo Fontes,Locação de veículo terrestre,4800.0
+2026,11,217965,26,Zé Raimundo Fontes,"Consultorias, assessorias, pesquisas  e trabalhos técnicos",0.0
 2026,11,217147,1,Zó,Assessorias,12700.0
 2026,11,217379,17379,Zó,Divulgação da  atividade parlamentar,28580.0
 2026,11,217387,04,Zó,Locação de veículo terrestre,3653.71
+2026,12,217579,72337,Adolfo Menezes,Locação de veículo terrestre,12500.0
+2026,12,218072,3,Adolfo Menezes,Divulgação da  atividade parlamentar,5100.0
+2026,12,217770,88,Alex da Piatã,Divulgação da  atividade parlamentar,22900.0
+2026,12,217772,83,Alex da Piatã,Consultorias,12700.0
+2026,12,217774,89,Alex da Piatã,Trabalhos Técnicos,12700.0
+2026,12,218035,80,Alex da Piatã,Divulgação da  atividade parlamentar,2900.0
+2026,12,217832,46,Angelo Almeida,Divulgação da  atividade parlamentar,38000.0
+2026,12,218121,611,Angelo Almeida,Consultorias,12700.0
 2026,12,217583,21,Angelo Coronel Filho,Divulgação da  atividade parlamentar,34000.0
 2026,12,217590,4,Angelo Coronel Filho,Consultorias,4230.0
 2026,12,217598,43,Angelo Coronel Filho,Assessorias,12740.0
@@ -7547,45 +7638,308 @@ ano,mes,processo,nf,deputado,categoria,valor
 2026,12,217512,21,Antonio Henrique Júnior,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,1040.0
 2026,12,217512,48,Antonio Henrique Júnior,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,714.0
 2026,12,217518,nan,Antonio Henrique Júnior,Aluguel  de imóveis para escritório; despesas concernentes a eles,4500.0
+2026,12,217711,8,Antonio Henrique Júnior,Consultorias,12700.0
+2026,12,217662,49,Binho Galinha,Divulgação da  atividade parlamentar,6200.0
+2026,12,217689,02,Binho Galinha,Consultorias,12500.0
+2026,12,217790,2,Binho Galinha,Divulgação da  atividade parlamentar,32500.0
 2026,12,217489,35,Bobô,Divulgação da  atividade parlamentar,9400.0
+2026,12,217698,35,Bobô,Divulgação da  atividade parlamentar,2200.0
+2026,12,217894,6,Bobô,Divulgação da  atividade parlamentar,1600.0
+2026,12,217894,7,Bobô,Divulgação da  atividade parlamentar,500.0
+2026,12,217907,465,Bobô,Divulgação da  atividade parlamentar,1800.0
+2026,12,217907,10,Bobô,Divulgação da  atividade parlamentar,500.0
+2026,12,217984,10,Bobô,Assessorias,9500.0
+2026,12,217995,104,Bobô,Locação de veículo terrestre,7794.0
+2026,12,217995,103,Bobô,Locação de veículo terrestre,6468.62
+2026,12,218113,53,Bobô,Divulgação da  atividade parlamentar,24638.0
+2026,12,218119,13,Cafu Barreto,Divulgação da  atividade parlamentar,28722.23
+2026,12,218119,14,Cafu Barreto,Divulgação da  atividade parlamentar,12000.0
+2026,12,218120,2,Cafu Barreto,Consultorias,10243.0
+2026,12,217847,1392,Cláudia Oliveira,Consultorias,11100.0
+2026,12,218043,11,Cláudia Oliveira,Assessorias,11100.0
+2026,12,218087,50,Cláudia Oliveira,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,670.0
+2026,12,218087,22,Cláudia Oliveira,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,520.0
+2026,12,217768,14,Dr. Diego Castro,Consultorias,7600.0
+2026,12,217776,20,Dr. Diego Castro,Divulgação da  atividade parlamentar,34000.0
+2026,12,217836,59,Dr. Diego Castro,Assessorias,11000.0
+2026,12,217680,573/01,Eduardo Alencar,Locação de veículo terrestre,14250.0
+2026,12,217702,18,Eduardo Alencar,Consultorias,8300.0
+2026,12,217702,6,Eduardo Alencar,Assessorias,6000.0
+2026,12,217702,5,Eduardo Alencar,Divulgação da  atividade parlamentar,20900.0
+2026,12,217702,6,Eduardo Alencar,Pesquisas,12700.0
 2026,12,217463,24,Eduardo Salles,Assessorias,7000.0
+2026,12,217474,188,Eduardo Salles,Divulgação da  atividade parlamentar,1000.0
+2026,12,217812,20,Eduardo Salles,Divulgação da  atividade parlamentar,2000.0
+2026,12,217813,15,Eduardo Salles,Divulgação da  atividade parlamentar,2500.0
+2026,12,217816,7,Eduardo Salles,Consultorias,9500.0
 2026,12,217444,1018,Euclides Fernandes,Locação de veículo terrestre,14270.0
-2026,12,217531,4,Fabrício Falcão,Divulgação da  atividade parlamentar,3500.0
+2026,12,217700,08/09,Euclides Fernandes,Aluguel  de imóveis para escritório; despesas concernentes a eles,4000.0
+2026,12,217736,2600000000518,Euclides Fernandes,Consultorias,12000.0
+2026,12,218117,2600000000023,Euclides Fernandes,Assessorias,4640.0
+2026,12,217612,3,Fabrício Falcão,Consultorias,6000.0
+2026,12,217732,202600000000092,Fabrício Falcão,Locação de veículo terrestre,5600.0
+2026,12,217755,96359,Fabrício Falcão,Locação de veículo terrestre,2900.0
+2026,12,217755,96360,Fabrício Falcão,Locação de veículo terrestre,0.0
+2026,12,217853,73,Fabrício Falcão,Assessorias,12700.0
+2026,12,217881,96361,Fabrício Falcão,Locação de veículo terrestre,2450.0
+2026,12,218021,3,Fabrício Falcão,Divulgação da  atividade parlamentar,28000.0
+2026,12,218431,2600000001885,Fabrício Falcão,Divulgação da  atividade parlamentar,11200.0
+2026,12,217814,06,Felipe Duarte,"Consultorias, assessorias, pesquisas  e trabalhos técnicos",12000.0
+2026,12,217826,87,Felipe Duarte,Consultorias,12700.0
+2026,12,217857,2,Felipe Duarte,Divulgação da  atividade parlamentar,14900.0
+2026,12,217950,66,Felipe Duarte,Trabalhos Técnicos,11300.0
+2026,12,217994,5,Fátima Nunes,Assessorias,11200.0
+2026,12,217994,3,Fátima Nunes,Trabalhos Técnicos,12740.0
+2026,12,218077,19,Fátima Nunes,Divulgação da  atividade parlamentar,35250.0
+2026,12,218081,5,Fátima Nunes,Consultorias,12740.0
+2026,12,218167,17,Fátima Nunes,Locação de veículo terrestre,12000.0
 2026,12,217478,02,Hassan,Trabalhos Técnicos,12000.0
 2026,12,217486,15,Hassan,Divulgação da  atividade parlamentar,20000.0
 2026,12,217499,10,Hassan,Assessorias,10000.0
+2026,12,217617,2,Hassan,Divulgação da  atividade parlamentar,20000.0
+2026,12,217621,5,Hassan,Consultorias,8000.0
+2026,12,217884,90,Hassan,Pesquisas,4000.0
+2026,12,217750,8,Hilton Coelho,Assessorias,12520.0
+2026,12,217753,3770,Hilton Coelho,Locação de veículo terrestre,4098.78
+2026,12,217759,12.2026,Hilton Coelho,Aluguel  de imóveis para escritório; despesas concernentes a eles,9500.0
+2026,12,217759,11/11,Hilton Coelho,Aluguel  de imóveis para escritório; despesas concernentes a eles,1770.65
+2026,12,217769,9,Hilton Coelho,Divulgação da  atividade parlamentar,15750.0
+2026,12,217713,5,Ivana Bastos,Consultorias,12000.0
+2026,12,217716,2,Ivana Bastos,Assessorias,12000.0
+2026,12,217719,17,Ivana Bastos,Divulgação da  atividade parlamentar,6500.0
+2026,12,217784,25,Ivana Bastos,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,2530.0
+2026,12,217784,41,Ivana Bastos,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,824.0
+2026,12,217854,9,Ivana Bastos,Divulgação da  atividade parlamentar,22550.0
+2026,12,217864,2,Ivana Bastos,Divulgação da  atividade parlamentar,10900.0
+2026,12,218083,10,Ivana Bastos,Pesquisas,12000.0
+2026,12,218073,97,Jordávio Ramos,Trabalhos Técnicos,12700.0
+2026,12,218079,96,Jordávio Ramos,Consultorias,12700.0
+2026,12,218080,13347,Jordávio Ramos,Assessorias,6000.0
+2026,12,218098,69,Jordávio Ramos,Divulgação da  atividade parlamentar,25000.0
 2026,12,217469,78,Jose de Arimateia,Assessorias,9760.0
 2026,12,217502,2760,Jose de Arimateia,Divulgação da  atividade parlamentar,3000.0
 2026,12,217508,10,Jose de Arimateia,Divulgação da  atividade parlamentar,10000.0
+2026,12,217540,9,Jose de Arimateia,Divulgação da  atividade parlamentar,2200.0
+2026,12,217555,MES 12,Jose de Arimateia,Aluguel  de imóveis para escritório; despesas concernentes a eles,5500.0
+2026,12,217655,5,Jose de Arimateia,Consultorias,9760.0
+2026,12,217673,8,Jose de Arimateia,Divulgação da  atividade parlamentar,10000.0
+2026,12,217760,1,Jose de Arimateia,Divulgação da  atividade parlamentar,3000.0
+2026,12,218123,426,Jose de Arimateia,Locação de veículo terrestre,8500.0
+2026,12,217940,102,Jurailton Santos,Locação de veículo terrestre,2270.0
+2026,12,217956,06,Jurailton Santos,Consultorias,10500.0
+2026,12,217976,420,Jurailton Santos,Locação de veículo terrestre,12000.0
+2026,12,218114,8,Jurailton Santos,Divulgação da  atividade parlamentar,1500.0
+2026,12,218115,7,Jurailton Santos,Divulgação da  atividade parlamentar,9700.0
+2026,12,218116,2,Jurailton Santos,Divulgação da  atividade parlamentar,1500.0
+2026,12,218127,8,Jurailton Santos,Assessorias,2200.0
+2026,12,218129,19,Jurailton Santos,Divulgação da  atividade parlamentar,28000.0
 2026,12,217467,377,Jusmari Oliveira,Locação de veículo terrestre,12500.0
+2026,12,217635,81,Jusmari Oliveira,Consultorias,12000.0
+2026,12,217636,80,Jusmari Oliveira,Trabalhos Técnicos,10000.0
+2026,12,217851,46,Júnior Muniz,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,650.0
+2026,12,217910,17,Júnior Muniz,Consultorias,12500.0
+2026,12,217949,5,Júnior Muniz,Divulgação da  atividade parlamentar,40000.0
+2026,12,218084,92,Júnior Muniz,Trabalhos Técnicos,12700.0
 2026,12,217479,72404,Júnior Nascimento,Locação de veículo terrestre,12500.0
 2026,12,217493,92,Júnior Nascimento,Consultorias,12500.0
 2026,12,217542,10,Júnior Nascimento,Divulgação da  atividade parlamentar,13000.0
+2026,12,217664,13,Júnior Nascimento,Assessorias,12500.0
+2026,12,217671,29,Júnior Nascimento,Divulgação da  atividade parlamentar,1650.0
+2026,12,218110,18,Kátia Oliveira,Divulgação da  atividade parlamentar,10000.0
+2026,12,218112,7,Kátia Oliveira,Locação de veículo terrestre,12500.0
+2026,12,218126,09,Kátia Oliveira,Trabalhos Técnicos,12500.0
 2026,12,217492,88,Laerte do Vando,Divulgação da  atividade parlamentar,6500.0
 2026,12,217519,4,Laerte do Vando,Consultorias,12700.0
 2026,12,217610,2026000000068,Laerte do Vando,Pesquisas,12700.0
+2026,12,217703,12,Laerte do Vando,Assessorias,12700.0
+2026,12,217739,89,Laerte do Vando,Divulgação da  atividade parlamentar,3000.0
+2026,12,217744,87,Laerte do Vando,Divulgação da  atividade parlamentar,23535.6
 2026,12,217549,23,Leandro de Jesus,Divulgação da  atividade parlamentar,21000.0
+2026,12,217850,24,Leandro de Jesus,Divulgação da  atividade parlamentar,7990.0
+2026,12,218074,14,Leandro de Jesus,Consultorias,9500.0
+2026,12,218076,21,Leandro de Jesus,Locação de veículo terrestre,12500.0
 2026,12,217422,171,Luciano Araújo,Trabalhos Técnicos,6000.0
 2026,12,217447,160,Luciano Araújo,Divulgação da  atividade parlamentar,39000.0
+2026,12,217652,12,Luciano Araújo,Assessorias,12400.0
+2026,12,217661,13,Luciano Araújo,Consultorias,12400.0
+2026,12,217670,785,Luciano Araújo,Locação de veículo terrestre,12400.0
 2026,12,217613,5929,Luciano Ribeiro,Assessorias,11000.0
+2026,12,217779,26,Luciano Ribeiro,Divulgação da  atividade parlamentar,31000.0
+2026,12,217869,14,Luciano Ribeiro,Pesquisas,10000.0
+2026,12,217654,82,Luciano Simões Filho,Divulgação da  atividade parlamentar,39965.29
+2026,12,217663,5928,Luciano Simões Filho,Assessorias,11000.0
 2026,12,217395,36,Ludmilla Fiscina,Assessorias,12700.0
 2026,12,217396,59,Ludmilla Fiscina,Trabalhos Técnicos,6765.0
+2026,12,217397,2821,Ludmilla Fiscina,Consultorias,5000.0
 2026,12,217398,15,Ludmilla Fiscina,Consultorias,5000.0
+2026,12,217399,06,Ludmilla Fiscina,Divulgação da  atividade parlamentar,3500.0
+2026,12,217400,39,Ludmilla Fiscina,Trabalhos Técnicos,3500.0
 2026,12,217401,7,Ludmilla Fiscina,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,14500.0
+2026,12,217699,12,Manuel Rocha,Divulgação da  atividade parlamentar,7000.0
+2026,12,217741,24,Manuel Rocha,Pesquisas,12700.0
+2026,12,217961,18,Manuel Rocha,Consultorias,12700.0
+2026,12,217967,23,Manuel Rocha,Locação de veículo terrestre,14250.0
+2026,12,217970,38,Manuel Rocha,Divulgação da  atividade parlamentar,18118.23
+2026,12,217648,4,Marcelinho Veiga,Locação de veículo terrestre,14000.0
+2026,12,217773,16,Marcelinho Veiga,Consultorias,11550.0
+2026,12,217773,17,Marcelinho Veiga,Assessorias,11550.0
+2026,12,217640,93,Marcinho Oliveira,Consultorias,12500.0
+2026,12,217643,28,Marcinho Oliveira,Locação de veículo terrestre,12500.0
+2026,12,217763,23,Marcinho Oliveira,Pesquisas,12500.0
+2026,12,217771,7,Marcinho Oliveira,Assessorias,12500.0
+2026,12,217958,05,Marcinho Oliveira,Divulgação da  atividade parlamentar,14500.0
+2026,12,218033,165,Marcinho Oliveira,Divulgação da  atividade parlamentar,14025.0
+2026,12,218039,25,Marcinho Oliveira,Divulgação da  atividade parlamentar,500.0
+2026,12,218041,3766,Maria del Carmen,Locação de veículo terrestre,2400.0
+2026,12,218041,3767,Maria del Carmen,Locação de veículo terrestre,9800.0
+2026,12,218047,04,Maria del Carmen,Assessorias,10000.0
+2026,12,218103,06,Maria del Carmen,Divulgação da  atividade parlamentar,33000.0
 2026,12,217530,1595,Marquinho Viana,Divulgação da  atividade parlamentar,29900.0
+2026,12,217695,36,Marquinho Viana,Trabalhos Técnicos,5000.0
+2026,12,217730,3,Marquinho Viana,Consultorias,1500.0
+2026,12,217730,13,Marquinho Viana,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,1000.0
+2026,12,217764,96358,Marquinho Viana,Locação de veículo terrestre,5100.0
+2026,12,217792,57,Marquinho Viana,Divulgação da  atividade parlamentar,700.0
+2026,12,217792,27704,Marquinho Viana,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,500.0
+2026,12,217821,17821,Marquinho Viana,Divulgação da  atividade parlamentar,2000.0
+2026,12,217838,93,Marquinho Viana,Divulgação da  atividade parlamentar,5000.0
+2026,12,217964,39,Marquinho Viana,Trabalhos Técnicos,4000.0
+2026,12,217964,818,Marquinho Viana,Divulgação da  atividade parlamentar,600.0
+2026,12,218030,7,Marquinho Viana,Assessorias,12700.0
+2026,12,217710,49,Matheus Ferreira,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,706.0
+2026,12,218061,08,Matheus Ferreira,Consultorias,12741.32
+2026,12,218061,09,Matheus Ferreira,Assessorias,12741.32
+2026,12,218145,25,Matheus Ferreira,Divulgação da  atividade parlamentar,25000.0
+2026,12,217619,22,Nelson Leal,Consultorias,12700.0
+2026,12,217622,23,Nelson Leal,Assessorias,12700.0
+2026,12,217721,252,Nelson Leal,Locação de veículo terrestre,12500.0
+2026,12,217865,4,Nelson Leal,Trabalhos Técnicos,11400.0
+2026,12,218432,125,Nelson Leal,Divulgação da  atividade parlamentar,2428.62
+2026,12,217751,8,Neusa Cadore,Trabalhos Técnicos,12740.0
+2026,12,217765,08,Neusa Cadore,Consultorias,12740.0
+2026,12,217765,09,Neusa Cadore,Assessorias,12740.0
+2026,12,217798,05,Neusa Cadore,Divulgação da  atividade parlamentar,25000.0
+2026,12,217933,16,Neusa Cadore,Locação de veículo terrestre,12000.0
 2026,12,217543,43,Niltinho,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,555.0
 2026,12,217543,19,Niltinho,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,800.0
 2026,12,217567,5,Niltinho,Consultorias,7000.0
 2026,12,217567,4,Niltinho,Assessorias,7000.0
+2026,12,217626,22,Niltinho,Divulgação da  atividade parlamentar,18300.0
+2026,12,217629,17,Niltinho,Consultorias,5700.0
+2026,12,217629,18,Niltinho,Assessorias,4700.0
+2026,12,217775,16,Niltinho,Locação de veículo terrestre,12500.0
+2026,12,218055,8,Olivia Santana,Locação de veículo terrestre,4700.0
+2026,12,218062,3768,Olivia Santana,Locação de veículo terrestre,4700.0
+2026,12,218062,3769,Olivia Santana,Locação de veículo terrestre,3000.0
+2026,12,218234,49,Olivia Santana,Divulgação da  atividade parlamentar,19700.0
+2026,12,217830,72,Osni Cardoso,Locação de veículo terrestre,12545.0
+2026,12,217980,2,Osni Cardoso,Consultorias,12720.0
+2026,12,217980,41,Osni Cardoso,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,625.0
+2026,12,218070,02,Osni Cardoso,Assessorias,12740.0
+2026,12,218085,1,Osni Cardoso,Divulgação da  atividade parlamentar,40535.0
+2026,12,218429,03,Osni Cardoso,Trabalhos Técnicos,9600.0
+2026,12,217766,27,Pancadinha,Locação de veículo terrestre,12500.0
+2026,12,218029,94,Pancadinha,Divulgação da  atividade parlamentar,25780.0
+2026,12,218046,95,Pancadinha,Consultorias,12700.0
+2026,12,217896,278,Patrick Lopes,Assessorias,12700.0
+2026,12,217973,84,Patrick Lopes,Divulgação da  atividade parlamentar,31050.0
+2026,12,217974,85,Patrick Lopes,Trabalhos Técnicos,12700.0
+2026,12,218118,09,Patrick Lopes,Consultorias,12700.0
 2026,12,217466,37,Paulo Câmara,Assessorias,11000.0
 2026,12,217599,29,Paulo Câmara,Locação de veículo terrestre,12500.0
+2026,12,217694,5,Paulo Câmara,Consultorias,11500.0
+2026,12,217715,3,Paulo Câmara,Consultorias,1000.0
+2026,12,217844,45,Paulo Câmara,Trabalhos Técnicos,3000.0
+2026,12,218099,25,Paulo Câmara,Divulgação da  atividade parlamentar,10000.0
+2026,12,218197,300,Paulo Câmara,Divulgação da  atividade parlamentar,19890.0
+2026,12,217827,28,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
+2026,12,217849,2738,Pedro Tavares,Divulgação da  atividade parlamentar,19200.0
+2026,12,217943,11,Pedro Tavares,Consultorias,8000.0
+2026,12,218053,193,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
+2026,12,218134,11,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
+2026,12,218137,29,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
+2026,12,218156,ref. mês 12,Pedro Tavares,Aluguel  de imóveis para escritório; despesas concernentes a eles,1600.0
+2026,12,218178,28,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
+2026,12,218217,12,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
+2026,12,218219,194,Pedro Tavares,Divulgação da  atividade parlamentar,2000.0
+2026,12,218232,3,Pedro Tavares,Divulgação da  atividade parlamentar,1000.0
+2026,12,218236,2,Pedro Tavares,Divulgação da  atividade parlamentar,1000.0
+2026,12,218281,25,Pedro Tavares,Divulgação da  atividade parlamentar,1000.0
+2026,12,218415,15,Pedro Tavares,Pesquisas,9500.0
+2026,12,218427,02,Pedro Tavares,Assessorias,8000.0
+2026,12,217618,530,Penalva,Assessorias,12740.0
+2026,12,217623,48,Penalva,Divulgação da  atividade parlamentar,20055.0
+2026,12,217624,10,Penalva,Consultorias,11000.0
+2026,12,217829,17,Penalva,Divulgação da  atividade parlamentar,1500.0
+2026,12,217833,4,Penalva,Consultorias,1700.0
+2026,12,218005,24,Penalva,Divulgação da  atividade parlamentar,2000.0
+2026,12,218007,10,Penalva,Divulgação da  atividade parlamentar,2000.0
+2026,12,218063,26,Raimundinho da JR,Divulgação da  atividade parlamentar,40770.0
+2026,12,218067,49,Raimundinho da JR,Trabalhos Técnicos,11000.0
+2026,12,217834,24270,Ricardo Rodrigues,Assessorias,11200.0
+2026,12,217839,51,Ricardo Rodrigues,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,1000.0
+2026,12,217856,1871,Ricardo Rodrigues,Locação de veículo terrestre,12500.0
+2026,12,217858,7,Ricardo Rodrigues,Divulgação da  atividade parlamentar,10100.0
+2026,12,217873,19,Ricardo Rodrigues,Consultorias,12700.0
+2026,12,217926,91,Ricardo Rodrigues,Trabalhos Técnicos,11600.0
+2026,12,217951,09,Ricardo Rodrigues,Divulgação da  atividade parlamentar,12000.0
+2026,12,217957,137,Ricardo Rodrigues,Divulgação da  atividade parlamentar,7000.0
+2026,12,218065,27,Ricardo Rodrigues,Divulgação da  atividade parlamentar,11500.0
+2026,12,218075,99,Ricardo Rodrigues,Pesquisas,9900.0
 2026,12,217494,302,Roberto Carlos,Locação de veículo terrestre,14200.0
 2026,12,217587,02,Roberto Carlos,Consultorias,12700.0
-2026,12,217615,8,Roberto Carlos,Divulgação da atividade parlamentar em redes sociais,28000.0
+2026,12,217639,24,Roberto Carlos,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,865.0
+2026,12,217714,09,Roberto Carlos,Divulgação da  atividade parlamentar,28000.0
 2026,12,217416,218,Robinho,Assessorias,12500.0
 2026,12,217521,10,Robinho,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,14000.0
+2026,12,217568,5,Robinho,Consultorias,12500.0
+2026,12,217729,22,Robinho,Pesquisas,5000.0
+2026,12,217783,2026000000023,Robinson Almeida,Divulgação da  atividade parlamentar,1500.0
+2026,12,217889,23,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,760.0
+2026,12,217932,1228,Robinson Almeida,Locação de veículo terrestre,4500.0
+2026,12,217937,12,Robinson Almeida,Aluguel  de imóveis para escritório; despesas concernentes a eles,5000.0
+2026,12,217972,3,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,800.0
+2026,12,217972,31,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,360.0
+2026,12,217977,15655,Robinson Almeida,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,2020.0
+2026,12,217985,6,Robinson Almeida,Consultorias,11000.0
+2026,12,218011,3,Robinson Almeida,Divulgação da  atividade parlamentar,11000.0
+2026,12,218108,17697,Robinson Almeida,Divulgação da atividade parlamentar em redes sociais,46800.0
+2026,12,218185,17709,Robinson Almeida,Divulgação da  atividade parlamentar,6786.0
+2026,12,217757,18,Rogério Andrade,Trabalhos Técnicos,9200.0
+2026,12,217952,2026000000059,Rogério Andrade,Consultorias,12700.0
+2026,12,217564,5,Rosemberg Pinto,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,930.0
+2026,12,217564,20,Rosemberg Pinto,Aquisição ou locação de software; serviços postais  e de segurança; assinaturas de,930.0
+2026,12,218314,156,Rosemberg Pinto,Divulgação da  atividade parlamentar,39800.0
+2026,12,217831,35,Samuel Junior,Assessorias,9500.0
+2026,12,218020,31,Samuel Junior,Divulgação da  atividade parlamentar,40500.0
+2026,12,218180,160,Samuel Junior,Locação de veículo terrestre,12000.0
+2026,12,217690,1353,Sandro Régis,Assessorias,9750.0
+2026,12,217725,25,Sandro Régis,Locação de veículo terrestre,12500.0
+2026,12,218050,15,Sandro Régis,Divulgação da  atividade parlamentar,39000.0
+2026,12,218051,98,Soane Galvão,Divulgação da  atividade parlamentar,27266.0
+2026,12,218054,86,Soane Galvão,Divulgação da  atividade parlamentar,12700.0
+2026,12,218056,6,Soane Galvão,Assessorias,11200.0
+2026,12,217672,63,Tiago Correia,Divulgação da  atividade parlamentar,40722.23
+2026,12,218102,79,Tiago Correia,Consultorias,12700.0
+2026,12,218102,78,Tiago Correia,Trabalhos Técnicos,12700.0
+2026,12,218305,31,Tiago Correia,"Consultorias, assessorias, pesquisas  e trabalhos técnicos",6000.0
 2026,12,217551,2767,Vitor Azevedo,Assessorias,8500.0
 2026,12,217570,5,Vitor Azevedo,Assessorias,4000.0
 2026,12,217594,4,Vitor Azevedo,Divulgação da  atividade parlamentar,40000.0
+2026,12,217646,30,Vitor Azevedo,Locação de veículo terrestre,14000.0
 2026,12,217553,81,Vitor Bonfim,Assessorias,9500.0
 2026,12,217553,65,Vitor Bonfim,Divulgação da  atividade parlamentar,9900.0
+2026,12,217628,2145,Vitor Bonfim,Consultorias,11000.0
+2026,12,217628,18,Vitor Bonfim,Divulgação da  atividade parlamentar,2000.0
+2026,12,217946,5,Vitor Bonfim,Divulgação da  atividade parlamentar,20800.0
+2026,12,217597,43227,Zé Raimundo Fontes,Aluguel  de imóveis para escritório; despesas concernentes a eles,1077.81
+2026,12,217778,REF. DEZ,Zé Raimundo Fontes,Aluguel  de imóveis para escritório; despesas concernentes a eles,8105.0
+2026,12,217778,REF DEZ,Zé Raimundo Fontes,Aluguel  de imóveis para escritório; despesas concernentes a eles,251.74
+2026,12,217815,10,Zé Raimundo Fontes,Assessorias,11000.0
+2026,12,217820,109,Zé Raimundo Fontes,Divulgação da  atividade parlamentar,23600.0
+2026,12,217923,20,Zé Raimundo Fontes,Locação de veículo terrestre,3600.0
+2026,12,217923,21,Zé Raimundo Fontes,Locação de veículo terrestre,4800.0
+2026,12,217965,27,Zé Raimundo Fontes,Locação de veículo terrestre,4600.0
+2026,12,217904,3,Zó,Assessorias,12700.0
+2026,12,217987,14,Zó,Locação de veículo terrestre,3653.71
+2026,12,217989,62,Zó,Divulgação da  atividade parlamentar,34600.0

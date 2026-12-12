@@ -17,10 +17,10 @@ id_senador,ano,tipo,valor,origem
 22,2025,Cotas para Impulsionamento em Mídias Sociais,32581.84,api
 22,2025,Viagens Oficiais - Diárias,84086.49,api
 22,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-22,2026,Aquisição de passagens aéreas (ATC 2/2023),187850.83,api
+22,2026,Aquisição de passagens aéreas (ATC 2/2023),191244.34,api
 22,2026,Consumo de Material - Outros materiais,7216.37,api
-22,2026,Correios,38837.4,api
-22,2026,Cotas para Impulsionamento em Mídias Sociais,13139.68,api
+22,2026,Correios,39547.88,api
+22,2026,Cotas para Impulsionamento em Mídias Sociais,13561.23,api
 22,2026,Viagens Oficiais - Diárias,38847.69,api
 22,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 35,2023,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
@@ -65,7 +65,7 @@ id_senador,ano,tipo,valor,origem
 70,2025,Cotas para Impulsionamento em Mídias Sociais,12761.78,api
 70,2025,Viagens Oficiais - Diárias,11029.82,api
 70,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-70,2026,Aquisição de passagens aéreas (ATC 2/2023),111970.89,api
+70,2026,Aquisição de passagens aéreas (ATC 2/2023),118897.84,api
 70,2026,Consumo de Material - Outros materiais,6181.88,api
 70,2026,Correios,29971.81,api
 70,2026,Cotas para Impulsionamento em Mídias Sociais,1881.63,api
@@ -89,7 +89,7 @@ id_senador,ano,tipo,valor,origem
 285,2025,Cotas para Impulsionamento em Mídias Sociais,27841.6,api
 285,2025,Viagens Oficiais - Diárias,17973.79,api
 285,2025,Viagens Oficiais - Ressarcimento de Passagens,29269.27,api
-285,2026,Aquisição de passagens aéreas (ATC 2/2023),90609.39,api
+285,2026,Aquisição de passagens aéreas (ATC 2/2023),94156.44,api
 285,2026,Consumo de Material - Outros materiais,4733.54,api
 285,2026,Correios,33970.37,api
 285,2026,Cotas para Impulsionamento em Mídias Sociais,6702.78,api
@@ -115,7 +115,7 @@ id_senador,ano,tipo,valor,origem
 345,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 345,2026,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 345,2026,Consumo de Material - Outros materiais,4198.28,api
-345,2026,Correios,30610.34,api
+345,2026,Correios,30739.93,api
 345,2026,Cotas para Impulsionamento em Mídias Sociais,179.43,api
 345,2026,Viagens Oficiais - Diárias,24903.79,api
 345,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -144,11 +144,11 @@ id_senador,ano,tipo,valor,origem
 470,2025,Cotas para Impulsionamento em Mídias Sociais,36000.0,api
 470,2025,Viagens Oficiais - Diárias,66113.13,api
 470,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-470,2026,Aquisição de passagens aéreas (ATC 2/2023),101584.08,api
+470,2026,Aquisição de passagens aéreas (ATC 2/2023),114952.63,api
 470,2026,Consumo de Material - Outros materiais,8344.83,api
-470,2026,Correios,7569.36,api
+470,2026,Correios,15289.37,api
 470,2026,Cotas para Impulsionamento em Mídias Sociais,12000.0,api
-470,2026,Viagens Oficiais - Diárias,10180.71,api
+470,2026,Viagens Oficiais - Diárias,21435.72,api
 470,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 475,2023,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 475,2023,Consumo de Material - Outros materiais,7636.37,api
@@ -192,9 +192,9 @@ id_senador,ano,tipo,valor,origem
 581,2025,Cotas para Impulsionamento em Mídias Sociais,32170.45,api
 581,2025,Viagens Oficiais - Diárias,74493.54,api
 581,2025,Viagens Oficiais - Ressarcimento de Passagens,33071.24,api
-581,2026,Aquisição de passagens aéreas (ATC 2/2023),74448.78,api
+581,2026,Aquisição de passagens aéreas (ATC 2/2023),80311.8,api
 581,2026,Consumo de Material - Outros materiais,6321.38,api
-581,2026,Correios,23616.85,api
+581,2026,Correios,26295.52,api
 581,2026,Cotas para Impulsionamento em Mídias Sociais,7584.84,api
 581,2026,Viagens Oficiais - Diárias,31157.4,api
 581,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -218,7 +218,7 @@ id_senador,ano,tipo,valor,origem
 631,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 631,2026,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 631,2026,Consumo de Material - Outros materiais,5374.32,api
-631,2026,Correios,24575.88,api
+631,2026,Correios,26249.68,api
 631,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 631,2026,Viagens Oficiais - Diárias,0.0,api
 631,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -264,9 +264,9 @@ id_senador,ano,tipo,valor,origem
 742,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 742,2025,Viagens Oficiais - Diárias,0.0,api
 742,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-742,2026,Aquisição de passagens aéreas (ATC 2/2023),104798.61,api
+742,2026,Aquisição de passagens aéreas (ATC 2/2023),127408.96,api
 742,2026,Consumo de Material - Outros materiais,5772.7,api
-742,2026,Correios,14942.91,api
+742,2026,Correios,15911.5,api
 742,2026,Cotas para Impulsionamento em Mídias Sociais,7886.27,api
 742,2026,Viagens Oficiais - Diárias,0.0,api
 742,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -290,8 +290,8 @@ id_senador,ano,tipo,valor,origem
 825,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 825,2026,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 825,2026,Consumo de Material - Outros materiais,5362.32,api
-825,2026,Correios,52797.71,api
-825,2026,Cotas para Impulsionamento em Mídias Sociais,1500.26,api
+825,2026,Correios,56980.1,api
+825,2026,Cotas para Impulsionamento em Mídias Sociais,2638.35,api
 825,2026,Viagens Oficiais - Diárias,0.0,api
 825,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 1173,2023,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
@@ -364,7 +364,7 @@ id_senador,ano,tipo,valor,origem
 3777,2026,Consumo de Material - Outros materiais,8374.09,api
 3777,2026,Correios,11831.11,api
 3777,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
-3777,2026,Viagens Oficiais - Diárias,33260.86,api
+3777,2026,Viagens Oficiais - Diárias,51953.56,api
 3777,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 3806,2023,Aquisição de passagens aéreas (ATC 2/2023),85526.25,api
 3806,2023,Consumo de Material - Outros materiais,5100.93,api
@@ -384,7 +384,7 @@ id_senador,ano,tipo,valor,origem
 3806,2025,Cotas para Impulsionamento em Mídias Sociais,35272.89,api
 3806,2025,Viagens Oficiais - Diárias,15727.43,api
 3806,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-3806,2026,Aquisição de passagens aéreas (ATC 2/2023),139362.37,api
+3806,2026,Aquisição de passagens aéreas (ATC 2/2023),145668.64,api
 3806,2026,Consumo de Material - Outros materiais,5072.11,api
 3806,2026,Correios,19987.94,api
 3806,2026,Cotas para Impulsionamento em Mídias Sociais,3023.13,api
@@ -410,7 +410,7 @@ id_senador,ano,tipo,valor,origem
 3830,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 3830,2026,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 3830,2026,Consumo de Material - Outros materiais,7015.3,api
-3830,2026,Correios,419.65,api
+3830,2026,Correios,419.11,api
 3830,2026,Cotas para Impulsionamento em Mídias Sociais,12394.6,api
 3830,2026,Viagens Oficiais - Diárias,0.0,api
 3830,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -432,7 +432,7 @@ id_senador,ano,tipo,valor,origem
 4531,2025,Cotas para Impulsionamento em Mídias Sociais,8578.38,api
 4531,2025,Viagens Oficiais - Diárias,0.0,api
 4531,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-4531,2026,Aquisição de passagens aéreas (ATC 2/2023),37860.18,api
+4531,2026,Aquisição de passagens aéreas (ATC 2/2023),44335.01,api
 4531,2026,Consumo de Material - Outros materiais,13405.24,api
 4531,2026,Correios,42967.72,api
 4531,2026,Cotas para Impulsionamento em Mídias Sociais,26171.18,api
@@ -463,11 +463,11 @@ id_senador,ano,tipo,valor,origem
 4560,2025,Cotas para Impulsionamento em Mídias Sociais,33922.57,api
 4560,2025,Viagens Oficiais - Diárias,25657.86,api
 4560,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-4560,2026,Aquisição de passagens aéreas (ATC 2/2023),101037.39,api
+4560,2026,Aquisição de passagens aéreas (ATC 2/2023),116991.96,api
 4560,2026,Consumo de Material - Outros materiais,2291.99,api
 4560,2026,Correios,205.53,api
 4560,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
-4560,2026,Viagens Oficiais - Diárias,17186.78,api
+4560,2026,Viagens Oficiais - Diárias,32140.94,api
 4560,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 4605,2023,(lido),0.0,pagina
 4605,2023,Aquisição de passagens aéreas (ATC 2/2023),0.0,pagina
@@ -501,7 +501,7 @@ id_senador,ano,tipo,valor,origem
 4639,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 4639,2025,Viagens Oficiais - Diárias,0.0,api
 4639,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-4639,2026,Aquisição de passagens aéreas (ATC 2/2023),251194.04,api
+4639,2026,Aquisição de passagens aéreas (ATC 2/2023),266197.94,api
 4639,2026,Consumo de Material - Outros materiais,5386.52,api
 4639,2026,Correios,24802.51,api
 4639,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
@@ -525,9 +525,9 @@ id_senador,ano,tipo,valor,origem
 4642,2025,Cotas para Impulsionamento em Mídias Sociais,36000.0,api
 4642,2025,Viagens Oficiais - Diárias,92868.98,api
 4642,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-4642,2026,Aquisição de passagens aéreas (ATC 2/2023),72104.22,api
+4642,2026,Aquisição de passagens aéreas (ATC 2/2023),75259.21,api
 4642,2026,Consumo de Material - Outros materiais,6032.81,api
-4642,2026,Correios,18610.63,api
+4642,2026,Correios,18631.37,api
 4642,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 4642,2026,Viagens Oficiais - Diárias,19693.8,api
 4642,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -549,7 +549,7 @@ id_senador,ano,tipo,valor,origem
 4694,2025,Cotas para Impulsionamento em Mídias Sociais,25171.98,api
 4694,2025,Viagens Oficiais - Diárias,0.0,api
 4694,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-4694,2026,Aquisição de passagens aéreas (ATC 2/2023),35207.33,api
+4694,2026,Aquisição de passagens aéreas (ATC 2/2023),40531.6,api
 4694,2026,Consumo de Material - Outros materiais,10417.26,api
 4694,2026,Correios,31826.87,api
 4694,2026,Cotas para Impulsionamento em Mídias Sociais,1637.63,api
@@ -597,9 +597,9 @@ id_senador,ano,tipo,valor,origem
 4811,2025,Cotas para Impulsionamento em Mídias Sociais,549.14,api
 4811,2025,Viagens Oficiais - Diárias,93797.41,api
 4811,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-4811,2026,Aquisição de passagens aéreas (ATC 2/2023),87454.62,api
+4811,2026,Aquisição de passagens aéreas (ATC 2/2023),85966.41,api
 4811,2026,Consumo de Material - Outros materiais,4630.78,api
-4811,2026,Correios,87185.56,api
+4811,2026,Correios,87375.29,api
 4811,2026,Cotas para Impulsionamento em Mídias Sociais,2017.02,api
 4811,2026,Viagens Oficiais - Diárias,72612.02,api
 4811,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -630,7 +630,7 @@ id_senador,ano,tipo,valor,origem
 4994,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 4994,2026,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 4994,2026,Consumo de Material - Outros materiais,8828.34,api
-4994,2026,Correios,26600.2,api
+4994,2026,Correios,28238.66,api
 4994,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 4994,2026,Viagens Oficiais - Diárias,0.0,api
 4994,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -652,11 +652,11 @@ id_senador,ano,tipo,valor,origem
 5008,2025,Cotas para Impulsionamento em Mídias Sociais,31353.09,api
 5008,2025,Viagens Oficiais - Diárias,110177.27,api
 5008,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5008,2026,Aquisição de passagens aéreas (ATC 2/2023),127926.73,api
+5008,2026,Aquisição de passagens aéreas (ATC 2/2023),130311.18,api
 5008,2026,Consumo de Material - Outros materiais,4928.77,api
-5008,2026,Correios,37049.85,api
+5008,2026,Correios,37092.2,api
 5008,2026,Cotas para Impulsionamento em Mídias Sociais,4885.77,api
-5008,2026,Viagens Oficiais - Diárias,43054.91,api
+5008,2026,Viagens Oficiais - Diárias,61911.72,api
 5008,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5012,2023,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 5012,2023,Consumo de Material - Outros materiais,11871.93,api
@@ -678,7 +678,7 @@ id_senador,ano,tipo,valor,origem
 5012,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5012,2026,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 5012,2026,Consumo de Material - Outros materiais,14883.91,api
-5012,2026,Correios,1200.18,api
+5012,2026,Correios,4875.82,api
 5012,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5012,2026,Viagens Oficiais - Diárias,0.0,api
 5012,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -772,7 +772,7 @@ id_senador,ano,tipo,valor,origem
 5257,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5257,2025,Viagens Oficiais - Diárias,0.0,api
 5257,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5257,2026,Aquisição de passagens aéreas (ATC 2/2023),4461.25,api
+5257,2026,Aquisição de passagens aéreas (ATC 2/2023),12024.51,api
 5257,2026,Consumo de Material - Outros materiais,1438.93,api
 5257,2026,Correios,73.08,api
 5257,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
@@ -796,9 +796,9 @@ id_senador,ano,tipo,valor,origem
 5322,2025,Cotas para Impulsionamento em Mídias Sociais,8750.97,api
 5322,2025,Viagens Oficiais - Diárias,0.0,api
 5322,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5322,2026,Aquisição de passagens aéreas (ATC 2/2023),33092.46,api
+5322,2026,Aquisição de passagens aéreas (ATC 2/2023),42106.66,api
 5322,2026,Consumo de Material - Outros materiais,3262.3,api
-5322,2026,Correios,36818.38,api
+5322,2026,Correios,37227.1,api
 5322,2026,Cotas para Impulsionamento em Mídias Sociais,5016.77,api
 5322,2026,Viagens Oficiais - Diárias,0.0,api
 5322,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -820,9 +820,9 @@ id_senador,ano,tipo,valor,origem
 5352,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5352,2025,Viagens Oficiais - Diárias,85802.3,api
 5352,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5352,2026,Aquisição de passagens aéreas (ATC 2/2023),86666.85,api
+5352,2026,Aquisição de passagens aéreas (ATC 2/2023),88924.3,api
 5352,2026,Consumo de Material - Outros materiais,6054.47,api
-5352,2026,Correios,5435.98,api
+5352,2026,Correios,5853.33,api
 5352,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5352,2026,Viagens Oficiais - Diárias,32796.75,api
 5352,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -846,7 +846,7 @@ id_senador,ano,tipo,valor,origem
 5376,2025,Viagens Oficiais - Ressarcimento de Passagens,10903.75,api
 5376,2026,Aquisição de passagens aéreas (ATC 2/2023),10108.59,api
 5376,2026,Consumo de Material - Outros materiais,5983.25,api
-5376,2026,Correios,31372.58,api
+5376,2026,Correios,32258.94,api
 5376,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5376,2026,Viagens Oficiais - Diárias,17131.96,api
 5376,2026,Viagens Oficiais - Ressarcimento de Passagens,14322.69,api
@@ -870,7 +870,7 @@ id_senador,ano,tipo,valor,origem
 5385,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5385,2026,Aquisição de passagens aéreas (ATC 2/2023),116432.33,api
 5385,2026,Consumo de Material - Outros materiais,8415.08,api
-5385,2026,Correios,102723.21,api
+5385,2026,Correios,102883.49,api
 5385,2026,Cotas para Impulsionamento em Mídias Sociais,28687.07,api
 5385,2026,Viagens Oficiais - Diárias,92868.4,api
 5385,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -892,9 +892,9 @@ id_senador,ano,tipo,valor,origem
 5386,2025,Cotas para Impulsionamento em Mídias Sociais,15907.66,api
 5386,2025,Viagens Oficiais - Diárias,134158.29,api
 5386,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5386,2026,Aquisição de passagens aéreas (ATC 2/2023),86278.94,api
+5386,2026,Aquisição de passagens aéreas (ATC 2/2023),100623.83,api
 5386,2026,Consumo de Material - Outros materiais,10074.37,api
-5386,2026,Correios,17785.68,api
+5386,2026,Correios,18551.7,api
 5386,2026,Cotas para Impulsionamento em Mídias Sociais,12000.0,api
 5386,2026,Viagens Oficiais - Diárias,70065.62,api
 5386,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -916,9 +916,9 @@ id_senador,ano,tipo,valor,origem
 5411,2025,Cotas para Impulsionamento em Mídias Sociais,36000.0,api
 5411,2025,Viagens Oficiais - Diárias,97014.72,api
 5411,2025,Viagens Oficiais - Ressarcimento de Passagens,109719.57,api
-5411,2026,Aquisição de passagens aéreas (ATC 2/2023),103642.06,api
+5411,2026,Aquisição de passagens aéreas (ATC 2/2023),122417.34,api
 5411,2026,Consumo de Material - Outros materiais,6454.49,api
-5411,2026,Correios,17682.41,api
+5411,2026,Correios,17947.11,api
 5411,2026,Cotas para Impulsionamento em Mídias Sociais,10522.6,api
 5411,2026,Viagens Oficiais - Diárias,0.0,api
 5411,2026,Viagens Oficiais - Ressarcimento de Passagens,20919.87,api
@@ -944,7 +944,7 @@ id_senador,ano,tipo,valor,origem
 5422,2026,Consumo de Material - Outros materiais,6137.3,api
 5422,2026,Correios,52.85,api
 5422,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
-5422,2026,Viagens Oficiais - Diárias,0.0,api
+5422,2026,Viagens Oficiais - Diárias,15006.68,api
 5422,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5502,2023,Aquisição de passagens aéreas (ATC 2/2023),126243.64,api
 5502,2023,Consumo de Material - Outros materiais,6447.78,api
@@ -964,7 +964,7 @@ id_senador,ano,tipo,valor,origem
 5502,2025,Cotas para Impulsionamento em Mídias Sociais,30940.84,api
 5502,2025,Viagens Oficiais - Diárias,0.0,api
 5502,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5502,2026,Aquisição de passagens aéreas (ATC 2/2023),55041.32,api
+5502,2026,Aquisição de passagens aéreas (ATC 2/2023),58827.57,api
 5502,2026,Consumo de Material - Outros materiais,4600.29,api
 5502,2026,Correios,610.76,api
 5502,2026,Cotas para Impulsionamento em Mídias Sociais,9230.87,api
@@ -988,7 +988,7 @@ id_senador,ano,tipo,valor,origem
 5523,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5523,2025,Viagens Oficiais - Diárias,0.0,api
 5523,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5523,2026,Aquisição de passagens aéreas (ATC 2/2023),4212.28,api
+5523,2026,Aquisição de passagens aéreas (ATC 2/2023),11459.36,api
 5523,2026,Consumo de Material - Outros materiais,6120.11,api
 5523,2026,Correios,20290.45,api
 5523,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
@@ -1014,7 +1014,7 @@ id_senador,ano,tipo,valor,origem
 5525,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5525,2026,Aquisição de passagens aéreas (ATC 2/2023),3223.07,api
 5525,2026,Consumo de Material - Outros materiais,5748.01,api
-5525,2026,Correios,42593.5,api
+5525,2026,Correios,42966.82,api
 5525,2026,Cotas para Impulsionamento em Mídias Sociais,14764.58,api
 5525,2026,Viagens Oficiais - Diárias,0.0,api
 5525,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1036,7 +1036,7 @@ id_senador,ano,tipo,valor,origem
 5672,2025,Cotas para Impulsionamento em Mídias Sociais,18392.29,api
 5672,2025,Viagens Oficiais - Diárias,107802.0,api
 5672,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5672,2026,Aquisição de passagens aéreas (ATC 2/2023),63530.02,api
+5672,2026,Aquisição de passagens aéreas (ATC 2/2023),67771.2,api
 5672,2026,Consumo de Material - Outros materiais,8447.45,api
 5672,2026,Correios,41003.78,api
 5672,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
@@ -1060,9 +1060,9 @@ id_senador,ano,tipo,valor,origem
 5718,2025,Cotas para Impulsionamento em Mídias Sociais,23759.35,api
 5718,2025,Viagens Oficiais - Diárias,14541.85,api
 5718,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5718,2026,Aquisição de passagens aéreas (ATC 2/2023),131171.58,api
+5718,2026,Aquisição de passagens aéreas (ATC 2/2023),133374.93,api
 5718,2026,Consumo de Material - Outros materiais,777.54,api
-5718,2026,Correios,106516.09,api
+5718,2026,Correios,113860.48,api
 5718,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5718,2026,Viagens Oficiais - Diárias,20952.23,api
 5718,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1112,7 +1112,7 @@ id_senador,ano,tipo,valor,origem
 5736,2025,Cotas para Impulsionamento em Mídias Sociais,17104.99,api
 5736,2025,Viagens Oficiais - Diárias,38157.86,api
 5736,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5736,2026,Aquisição de passagens aéreas (ATC 2/2023),100386.05,api
+5736,2026,Aquisição de passagens aéreas (ATC 2/2023),111046.72,api
 5736,2026,Consumo de Material - Outros materiais,8261.35,api
 5736,2026,Correios,27511.96,api
 5736,2026,Cotas para Impulsionamento em Mídias Sociais,17761.19,api
@@ -1136,9 +1136,9 @@ id_senador,ano,tipo,valor,origem
 5748,2025,Cotas para Impulsionamento em Mídias Sociais,9302.13,api
 5748,2025,Viagens Oficiais - Diárias,41229.57,api
 5748,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5748,2026,Aquisição de passagens aéreas (ATC 2/2023),95527.46,api
+5748,2026,Aquisição de passagens aéreas (ATC 2/2023),119640.61,api
 5748,2026,Consumo de Material - Outros materiais,7884.32,api
-5748,2026,Correios,25356.93,api
+5748,2026,Correios,26595.32,api
 5748,2026,Cotas para Impulsionamento em Mídias Sociais,5590.01,api
 5748,2026,Viagens Oficiais - Diárias,42315.41,api
 5748,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1187,7 +1187,7 @@ id_senador,ano,tipo,valor,origem
 5793,2026,Aquisição de passagens aéreas (ATC 2/2023),93353.3,api
 5793,2026,Consumo de Material - Outros materiais,5295.57,api
 5793,2026,Correios,17650.69,api
-5793,2026,Cotas para Impulsionamento em Mídias Sociais,18133.63,api
+5793,2026,Cotas para Impulsionamento em Mídias Sociais,21431.65,api
 5793,2026,Viagens Oficiais - Diárias,0.0,api
 5793,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5894,2023,Aquisição de passagens aéreas (ATC 2/2023),45422.62,api
@@ -1210,7 +1210,7 @@ id_senador,ano,tipo,valor,origem
 5894,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5894,2026,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 5894,2026,Consumo de Material - Outros materiais,9285.83,api
-5894,2026,Correios,14891.89,api
+5894,2026,Correios,17976.38,api
 5894,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5894,2026,Viagens Oficiais - Diárias,0.0,api
 5894,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1294,9 +1294,9 @@ id_senador,ano,tipo,valor,origem
 5906,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5906,2025,Viagens Oficiais - Diárias,104135.8,api
 5906,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5906,2026,Aquisição de passagens aéreas (ATC 2/2023),134420.87,api
+5906,2026,Aquisição de passagens aéreas (ATC 2/2023),138071.63,api
 5906,2026,Consumo de Material - Outros materiais,8166.77,api
-5906,2026,Correios,13547.58,api
+5906,2026,Correios,14478.58,api
 5906,2026,Cotas para Impulsionamento em Mídias Sociais,260.8,api
 5906,2026,Viagens Oficiais - Diárias,0.0,api
 5906,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1318,9 +1318,9 @@ id_senador,ano,tipo,valor,origem
 5917,2025,Cotas para Impulsionamento em Mídias Sociais,21923.75,api
 5917,2025,Viagens Oficiais - Diárias,31748.98,api
 5917,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5917,2026,Aquisição de passagens aéreas (ATC 2/2023),83625.0,api
+5917,2026,Aquisição de passagens aéreas (ATC 2/2023),90448.64,api
 5917,2026,Consumo de Material - Outros materiais,7347.81,api
-5917,2026,Correios,34065.88,api
+5917,2026,Correios,34448.85,api
 5917,2026,Cotas para Impulsionamento em Mídias Sociais,9000.0,api
 5917,2026,Viagens Oficiais - Diárias,13521.76,api
 5917,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1369,7 +1369,7 @@ id_senador,ano,tipo,valor,origem
 5926,2026,Aquisição de passagens aéreas (ATC 2/2023),148299.44,api
 5926,2026,Consumo de Material - Outros materiais,5873.38,api
 5926,2026,Correios,21505.58,api
-5926,2026,Cotas para Impulsionamento em Mídias Sociais,2882.54,api
+5926,2026,Cotas para Impulsionamento em Mídias Sociais,10050.58,api
 5926,2026,Viagens Oficiais - Diárias,0.0,api
 5926,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5936,2023,Aquisição de passagens aéreas (ATC 2/2023),96144.15,api
@@ -1390,9 +1390,9 @@ id_senador,ano,tipo,valor,origem
 5936,2025,Cotas para Impulsionamento em Mídias Sociais,36000.0,api
 5936,2025,Viagens Oficiais - Diárias,50295.14,api
 5936,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5936,2026,Aquisição de passagens aéreas (ATC 2/2023),155174.64,api
+5936,2026,Aquisição de passagens aéreas (ATC 2/2023),163441.15,api
 5936,2026,Consumo de Material - Outros materiais,5177.69,api
-5936,2026,Correios,46910.08,api
+5936,2026,Correios,49080.79,api
 5936,2026,Cotas para Impulsionamento em Mídias Sociais,8635.28,api
 5936,2026,Viagens Oficiais - Diárias,10161.02,api
 5936,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1414,11 +1414,11 @@ id_senador,ano,tipo,valor,origem
 5942,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5942,2025,Viagens Oficiais - Diárias,0.0,api
 5942,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5942,2026,Aquisição de passagens aéreas (ATC 2/2023),59509.34,api
+5942,2026,Aquisição de passagens aéreas (ATC 2/2023),63200.65,api
 5942,2026,Consumo de Material - Outros materiais,6210.69,api
 5942,2026,Correios,434.78,api
 5942,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
-5942,2026,Viagens Oficiais - Diárias,0.0,api
+5942,2026,Viagens Oficiais - Diárias,37713.63,api
 5942,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5953,2023,Aquisição de passagens aéreas (ATC 2/2023),146943.97,api
 5953,2023,Consumo de Material - Outros materiais,7248.86,api
@@ -1438,10 +1438,10 @@ id_senador,ano,tipo,valor,origem
 5953,2025,Cotas para Impulsionamento em Mídias Sociais,34913.79,api
 5953,2025,Viagens Oficiais - Diárias,71662.56,api
 5953,2025,Viagens Oficiais - Ressarcimento de Passagens,50362.34,api
-5953,2026,Aquisição de passagens aéreas (ATC 2/2023),103286.9,api
+5953,2026,Aquisição de passagens aéreas (ATC 2/2023),105197.89,api
 5953,2026,Consumo de Material - Outros materiais,7267.8,api
 5953,2026,Correios,8381.5,api
-5953,2026,Cotas para Impulsionamento em Mídias Sociais,8862.93,api
+5953,2026,Cotas para Impulsionamento em Mídias Sociais,11273.39,api
 5953,2026,Viagens Oficiais - Diárias,98819.21,api
 5953,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5959,2023,Aquisição de passagens aéreas (ATC 2/2023),77066.45,api
@@ -1462,10 +1462,10 @@ id_senador,ano,tipo,valor,origem
 5959,2025,Cotas para Impulsionamento em Mídias Sociais,36000.0,api
 5959,2025,Viagens Oficiais - Diárias,0.0,api
 5959,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5959,2026,Aquisição de passagens aéreas (ATC 2/2023),106530.32,api
+5959,2026,Aquisição de passagens aéreas (ATC 2/2023),108048.12,api
 5959,2026,Consumo de Material - Outros materiais,3963.68,api
 5959,2026,Correios,11291.04,api
-5959,2026,Cotas para Impulsionamento em Mídias Sociais,12000.0,api
+5959,2026,Cotas para Impulsionamento em Mídias Sociais,22136.79,api
 5959,2026,Viagens Oficiais - Diárias,0.0,api
 5959,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5967,2023,Aquisição de passagens aéreas (ATC 2/2023),34480.99,api
@@ -1512,7 +1512,7 @@ id_senador,ano,tipo,valor,origem
 5973,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5973,2026,Aquisição de passagens aéreas (ATC 2/2023),69939.22,api
 5973,2026,Consumo de Material - Outros materiais,4898.88,api
-5973,2026,Correios,68679.33,api
+5973,2026,Correios,80195.09,api
 5973,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5973,2026,Viagens Oficiais - Diárias,88832.26,api
 5973,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1540,34 +1540,30 @@ id_senador,ano,tipo,valor,origem
 5974,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 5974,2026,Viagens Oficiais - Diárias,0.0,api
 5974,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5976,2023,(lido),0.0,pagina
-5976,2023,Aquisição de passagens aéreas (ATC 2/2023),32544.96,pagina
-5976,2023,Consumo de Material - Outros materiais,6257.53,pagina
-5976,2023,Correios,0.0,pagina
-5976,2023,Cotas para Impulsionamento em Mídias Sociais,25343.18,pagina
-5976,2023,Viagens Oficiais - Diárias,0.0,pagina
-5976,2023,Viagens Oficiais - Ressarcimento de Passagens,0.0,pagina
-5976,2024,(lido),0.0,pagina
-5976,2024,Aquisição de passagens aéreas (ATC 2/2023),32167.66,pagina
-5976,2024,Consumo de Material - Outros materiais,3675.97,pagina
-5976,2024,Correios,0.0,pagina
-5976,2024,Cotas para Impulsionamento em Mídias Sociais,12233.29,pagina
-5976,2024,Viagens Oficiais - Diárias,0.0,pagina
-5976,2024,Viagens Oficiais - Ressarcimento de Passagens,0.0,pagina
-5976,2025,(lido),0.0,pagina
-5976,2025,Aquisição de passagens aéreas (ATC 2/2023),50158.63,pagina
-5976,2025,Consumo de Material - Outros materiais,5867.51,pagina
-5976,2025,Correios,3151.76,pagina
-5976,2025,Cotas para Impulsionamento em Mídias Sociais,23499.89,pagina
-5976,2025,Viagens Oficiais - Diárias,0.0,pagina
-5976,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,pagina
-5976,2026,(lido),0.0,pagina
-5976,2026,Aquisição de passagens aéreas (ATC 2/2023),15639.53,pagina
-5976,2026,Consumo de Material - Outros materiais,3187.46,pagina
-5976,2026,Correios,2816.37,pagina
-5976,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,pagina
-5976,2026,Viagens Oficiais - Diárias,0.0,pagina
-5976,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,pagina
+5976,2023,Aquisição de passagens aéreas (ATC 2/2023),32544.96,api
+5976,2023,Consumo de Material - Outros materiais,6257.53,api
+5976,2023,Correios,0.0,api
+5976,2023,Cotas para Impulsionamento em Mídias Sociais,25343.18,api
+5976,2023,Viagens Oficiais - Diárias,0.0,api
+5976,2023,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
+5976,2024,Aquisição de passagens aéreas (ATC 2/2023),32167.66,api
+5976,2024,Consumo de Material - Outros materiais,3675.97,api
+5976,2024,Correios,0.0,api
+5976,2024,Cotas para Impulsionamento em Mídias Sociais,12233.29,api
+5976,2024,Viagens Oficiais - Diárias,0.0,api
+5976,2024,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
+5976,2025,Aquisição de passagens aéreas (ATC 2/2023),50158.63,api
+5976,2025,Consumo de Material - Outros materiais,5867.51,api
+5976,2025,Correios,3151.76,api
+5976,2025,Cotas para Impulsionamento em Mídias Sociais,23499.89,api
+5976,2025,Viagens Oficiais - Diárias,0.0,api
+5976,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
+5976,2026,Aquisição de passagens aéreas (ATC 2/2023),15639.53,api
+5976,2026,Consumo de Material - Outros materiais,3187.46,api
+5976,2026,Correios,2816.37,api
+5976,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
+5976,2026,Viagens Oficiais - Diárias,0.0,api
+5976,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5977,2023,Aquisição de passagens aéreas (ATC 2/2023),0.0,api
 5977,2023,Consumo de Material - Outros materiais,0.0,api
 5977,2023,Correios,0.0,api
@@ -1638,7 +1634,7 @@ id_senador,ano,tipo,valor,origem
 5982,2025,Cotas para Impulsionamento em Mídias Sociais,8565.14,api
 5982,2025,Viagens Oficiais - Diárias,79575.76,api
 5982,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5982,2026,Aquisição de passagens aéreas (ATC 2/2023),86854.01,api
+5982,2026,Aquisição de passagens aéreas (ATC 2/2023),102857.25,api
 5982,2026,Consumo de Material - Outros materiais,5215.06,api
 5982,2026,Correios,16008.64,api
 5982,2026,Cotas para Impulsionamento em Mídias Sociais,3761.03,api
@@ -1662,10 +1658,10 @@ id_senador,ano,tipo,valor,origem
 5985,2025,Cotas para Impulsionamento em Mídias Sociais,31412.36,api
 5985,2025,Viagens Oficiais - Diárias,162639.59,api
 5985,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5985,2026,Aquisição de passagens aéreas (ATC 2/2023),134850.72,api
+5985,2026,Aquisição de passagens aéreas (ATC 2/2023),158883.67,api
 5985,2026,Consumo de Material - Outros materiais,9303.32,api
-5985,2026,Correios,45279.96,api
-5985,2026,Cotas para Impulsionamento em Mídias Sociais,31258.68,api
+5985,2026,Correios,45314.29,api
+5985,2026,Cotas para Impulsionamento em Mídias Sociais,35583.19,api
 5985,2026,Viagens Oficiais - Diárias,98128.61,api
 5985,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5988,2023,Aquisição de passagens aéreas (ATC 2/2023),86033.01,api
@@ -1686,7 +1682,7 @@ id_senador,ano,tipo,valor,origem
 5988,2025,Cotas para Impulsionamento em Mídias Sociais,12801.51,api
 5988,2025,Viagens Oficiais - Diárias,25931.43,api
 5988,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5988,2026,Aquisição de passagens aéreas (ATC 2/2023),131763.07,api
+5988,2026,Aquisição de passagens aéreas (ATC 2/2023),142270.38,api
 5988,2026,Consumo de Material - Outros materiais,7294.2,api
 5988,2026,Correios,14583.24,api
 5988,2026,Cotas para Impulsionamento em Mídias Sociais,2520.43,api
@@ -1710,11 +1706,11 @@ id_senador,ano,tipo,valor,origem
 5990,2025,Cotas para Impulsionamento em Mídias Sociais,36000.0,api
 5990,2025,Viagens Oficiais - Diárias,32296.16,api
 5990,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5990,2026,Aquisição de passagens aéreas (ATC 2/2023),119814.76,api
+5990,2026,Aquisição de passagens aéreas (ATC 2/2023),127718.39,api
 5990,2026,Consumo de Material - Outros materiais,6565.81,api
 5990,2026,Correios,73231.77,api
 5990,2026,Cotas para Impulsionamento em Mídias Sociais,9000.0,api
-5990,2026,Viagens Oficiais - Diárias,20753.32,api
+5990,2026,Viagens Oficiais - Diárias,32008.33,api
 5990,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 5991,2024,(lido),0.0,pagina
 5991,2024,Aquisição de passagens aéreas (ATC 2/2023),60953.75,pagina
@@ -1741,7 +1737,7 @@ id_senador,ano,tipo,valor,origem
 5998,2025,Cotas para Impulsionamento em Mídias Sociais,7650.0,api
 5998,2025,Viagens Oficiais - Diárias,92796.33,api
 5998,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-5998,2026,Aquisição de passagens aéreas (ATC 2/2023),52673.48,api
+5998,2026,Aquisição de passagens aéreas (ATC 2/2023),59455.38,api
 5998,2026,Consumo de Material - Outros materiais,3744.18,api
 5998,2026,Correios,22379.02,api
 5998,2026,Cotas para Impulsionamento em Mídias Sociais,8043.99,api
@@ -1789,9 +1785,9 @@ id_senador,ano,tipo,valor,origem
 6009,2025,Cotas para Impulsionamento em Mídias Sociais,6235.62,api
 6009,2025,Viagens Oficiais - Diárias,140768.53,api
 6009,2025,Viagens Oficiais - Ressarcimento de Passagens,4521.0,api
-6009,2026,Aquisição de passagens aéreas (ATC 2/2023),56861.35,api
+6009,2026,Aquisição de passagens aéreas (ATC 2/2023),68262.34,api
 6009,2026,Consumo de Material - Outros materiais,5163.95,api
-6009,2026,Correios,137707.19,api
+6009,2026,Correios,138168.44,api
 6009,2026,Cotas para Impulsionamento em Mídias Sociais,21334.18,api
 6009,2026,Viagens Oficiais - Diárias,220360.49,api
 6009,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1813,9 +1809,9 @@ id_senador,ano,tipo,valor,origem
 6010,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6010,2025,Viagens Oficiais - Diárias,0.0,api
 6010,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6010,2026,Aquisição de passagens aéreas (ATC 2/2023),35205.74,api
+6010,2026,Aquisição de passagens aéreas (ATC 2/2023),37157.47,api
 6010,2026,Consumo de Material - Outros materiais,7677.49,api
-6010,2026,Correios,26510.41,api
+6010,2026,Correios,26574.03,api
 6010,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6010,2026,Viagens Oficiais - Diárias,0.0,api
 6010,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -1858,7 +1854,7 @@ id_senador,ano,tipo,valor,origem
 6025,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6025,2025,Viagens Oficiais - Diárias,0.0,api
 6025,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6025,2026,Aquisição de passagens aéreas (ATC 2/2023),173205.15,api
+6025,2026,Aquisição de passagens aéreas (ATC 2/2023),201378.66,api
 6025,2026,Consumo de Material - Outros materiais,3742.75,api
 6025,2026,Correios,0.0,api
 6025,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
@@ -1910,7 +1906,7 @@ id_senador,ano,tipo,valor,origem
 6295,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6295,2025,Viagens Oficiais - Diárias,0.0,api
 6295,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6295,2026,Aquisição de passagens aéreas (ATC 2/2023),54878.17,api
+6295,2026,Aquisição de passagens aéreas (ATC 2/2023),56561.61,api
 6295,2026,Consumo de Material - Outros materiais,3006.84,api
 6295,2026,Correios,44.88,api
 6295,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
@@ -2024,7 +2020,7 @@ id_senador,ano,tipo,valor,origem
 6336,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6336,2025,Viagens Oficiais - Diárias,0.0,api
 6336,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6336,2026,Aquisição de passagens aéreas (ATC 2/2023),64994.06,api
+6336,2026,Aquisição de passagens aéreas (ATC 2/2023),66967.4,api
 6336,2026,Consumo de Material - Outros materiais,7747.3,api
 6336,2026,Correios,4046.34,api
 6336,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
@@ -2072,9 +2068,9 @@ id_senador,ano,tipo,valor,origem
 6338,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6338,2025,Viagens Oficiais - Diárias,21115.23,api
 6338,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6338,2026,Aquisição de passagens aéreas (ATC 2/2023),123332.11,api
+6338,2026,Aquisição de passagens aéreas (ATC 2/2023),125328.17,api
 6338,2026,Consumo de Material - Outros materiais,6049.42,api
-6338,2026,Correios,49014.75,api
+6338,2026,Correios,49131.15,api
 6338,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6338,2026,Viagens Oficiais - Diárias,10141.32,api
 6338,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -2096,10 +2092,10 @@ id_senador,ano,tipo,valor,origem
 6340,2025,Cotas para Impulsionamento em Mídias Sociais,5500.0,api
 6340,2025,Viagens Oficiais - Diárias,9567.62,api
 6340,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6340,2026,Aquisição de passagens aéreas (ATC 2/2023),76539.97,api
+6340,2026,Aquisição de passagens aéreas (ATC 2/2023),77682.34,api
 6340,2026,Consumo de Material - Outros materiais,6248.12,api
-6340,2026,Correios,20487.38,api
-6340,2026,Cotas para Impulsionamento em Mídias Sociais,4000.14,api
+6340,2026,Correios,20528.05,api
+6340,2026,Cotas para Impulsionamento em Mídias Sociais,4028.29,api
 6340,2026,Viagens Oficiais - Diárias,0.0,api
 6340,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 6341,2023,Aquisição de passagens aéreas (ATC 2/2023),65881.08,api
@@ -2120,9 +2116,9 @@ id_senador,ano,tipo,valor,origem
 6341,2025,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6341,2025,Viagens Oficiais - Diárias,20314.79,api
 6341,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6341,2026,Aquisição de passagens aéreas (ATC 2/2023),49703.64,api
+6341,2026,Aquisição de passagens aéreas (ATC 2/2023),55551.05,api
 6341,2026,Consumo de Material - Outros materiais,6898.31,api
-6341,2026,Correios,36463.8,api
+6341,2026,Correios,37680.31,api
 6341,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6341,2026,Viagens Oficiais - Diárias,0.0,api
 6341,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
@@ -2144,7 +2140,7 @@ id_senador,ano,tipo,valor,origem
 6342,2025,Cotas para Impulsionamento em Mídias Sociais,25477.39,api
 6342,2025,Viagens Oficiais - Diárias,188698.36,api
 6342,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6342,2026,Aquisição de passagens aéreas (ATC 2/2023),91738.53,api
+6342,2026,Aquisição de passagens aéreas (ATC 2/2023),94841.18,api
 6342,2026,Consumo de Material - Outros materiais,5033.01,api
 6342,2026,Correios,13831.08,api
 6342,2026,Cotas para Impulsionamento em Mídias Sociais,10815.75,api
@@ -2231,7 +2227,7 @@ id_senador,ano,tipo,valor,origem
 6358,2025,Cotas para Impulsionamento em Mídias Sociais,12903.57,api
 6358,2025,Viagens Oficiais - Diárias,0.0,api
 6358,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
-6358,2026,Aquisição de passagens aéreas (ATC 2/2023),74720.67,api
+6358,2026,Aquisição de passagens aéreas (ATC 2/2023),79681.9,api
 6358,2026,Consumo de Material - Outros materiais,6549.18,api
 6358,2026,Correios,45973.92,api
 6358,2026,Cotas para Impulsionamento em Mídias Sociais,8832.75,api
@@ -2285,7 +2281,7 @@ id_senador,ano,tipo,valor,origem
 6369,2025,Viagens Oficiais - Ressarcimento de Passagens,0.0,api
 6369,2026,Aquisição de passagens aéreas (ATC 2/2023),63295.18,api
 6369,2026,Consumo de Material - Outros materiais,8488.93,api
-6369,2026,Correios,21837.8,api
+6369,2026,Correios,22510.59,api
 6369,2026,Cotas para Impulsionamento em Mídias Sociais,0.0,api
 6369,2026,Viagens Oficiais - Diárias,0.0,api
 6369,2026,Viagens Oficiais - Ressarcimento de Passagens,0.0,api

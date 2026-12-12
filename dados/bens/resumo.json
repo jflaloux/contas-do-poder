@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-02",
+ "gerado_em": "2026-12-12",
  "fonte": [
   "https://dadosabertos.tse.jus.br/dataset/candidatos-2018",
   "https://dadosabertos.tse.jus.br/dataset/candidatos-2022",
@@ -7,11 +7,11 @@
  ],
  "grupos": {
   "deputados estaduais": {
-   "no cargo": 1056,
+   "no cargo": 1059,
    "sem: nenhum candidato com o mesmo nome": 3,
    "sem: homônimo (mais de um candidato com o mesmo nome)": 2,
-   "com declaração": 986,
-   "candidatura sem bens no arquivo do TSE": 65
+   "com declaração": 990,
+   "candidatura sem bens no arquivo do TSE": 64
   },
   "deputados federais": {
    "no cargo": 513,
@@ -29,8 +29,8 @@
    "candidatura sem bens no arquivo do TSE": 1
   },
   "prefeitos e vices do interior": {
-   "no cargo": 1268,
-   "sem: nenhum candidato com o mesmo nome": 39,
+   "no cargo": 1267,
+   "sem: nenhum candidato com o mesmo nome": 38,
    "sem: duas pessoas com o mesmo nome no site": 11,
    "sem: homônimo (mais de um candidato com o mesmo nome)": 1,
    "com declaração": 1066,
@@ -43,18 +43,18 @@
    "candidatura sem bens no arquivo do TSE": 1
   },
   "vereadores das capitais": {
-   "no cargo": 622,
+   "no cargo": 625,
    "sem: nenhum candidato com o mesmo nome": 1,
-   "com declaração": 530,
-   "candidatura sem bens no arquivo do TSE": 91
+   "com declaração": 532,
+   "candidatura sem bens no arquivo do TSE": 92
   },
   "vereadores do interior": {
-   "no cargo": 7473,
+   "no cargo": 7484,
    "sem: nenhum candidato com o mesmo nome": 180,
    "sem: duas pessoas com o mesmo nome no site": 1,
    "sem: homônimo (mais de um candidato com o mesmo nome)": 6,
-   "candidatura sem bens no arquivo do TSE": 2061,
-   "com declaração": 5225
+   "candidatura sem bens no arquivo do TSE": 2066,
+   "com declaração": 5231
   }
  }
 }

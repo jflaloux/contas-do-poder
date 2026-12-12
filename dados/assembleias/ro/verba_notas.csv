@@ -15389,6 +15389,16 @@ ano,mes,gabinete,deputado,lote,tipo,fornecedor,cnpj_cpf,data,valor
 2026,10,20,Ismael Crispin,Principal,Despesas do escritório de apoio,VALMIR FERNANDES,PF,31/10/2026,4600.0
 2026,10,20,Ismael Crispin,Principal,Despesas do escritório de apoio,MAURO PEREIRA,PF,31/10/2026,1160.0
 2026,10,20,Ismael Crispin,Principal,Despesas do escritório de apoio,DORVAL NATALLI,PF,31/10/2026,1000.0
+2026,10,22,Jean Oliveira,Principal,Divulgação de atividades parl,REMA REDE DE TELEVISÃO LTDA,13.477.792/0001-31,08/11/2026,15000.0
+2026,10,22,Jean Oliveira,Principal,Consultorias,PORTO RICO CONTABILIDADE EMPRESARIAL LTDA,6149919000128,10/11/2026,15000.0
+2026,10,22,Jean Oliveira,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,10/11/2026,3500.0
+2026,10,22,Jean Oliveira,Principal,Divulgação de atividades parl,R. SBALCHIERO ME,07.376.388/0001-79,10/11/2026,3350.0
+2026,10,22,Jean Oliveira,Principal,Consultorias,FABIO VILLELA LIMA,PF,11/11/2026,20000.0
+2026,10,22,Jean Oliveira,Principal,Despesas do escritório de apoio,SALVADOR LUIZ FALONI,PF,12/09/2026,2000.0
+2026,10,22,Jean Oliveira,Principal,Divulgação de atividades parl,FRANCIELE OVIRESE VELASQUEZ,46.130.020/0001-88,12/11/2026,3000.0
+2026,10,22,Jean Oliveira,Principal,Despesas do escritório de apoio,VERA MONICA QUEIROZ FERNANDES AGUIAR,PF,20/10/2026,2850.0
+2026,10,22,Jean Oliveira,Principal,Produção de videos ou documentários,EKBALLO PUBLICIDADE LTDA,46.070.886/0001-40,30/11/2026,20000.0
+2026,10,22,Jean Oliveira,Principal,Divulgação de atividades parl,V.A COMUNICACAO E COMERCIO LTDA,25.371.504/0001-49,31/10/2026,37500.0
 2026,10,24,Laerte Gomes,Complementar,Deslocamentos,FERNANDO MORAIS DE CARVALHO,PF,12/11/2026,3240.0
 2026,10,24,Laerte Gomes,Complementar,Consultorias,IHEC INSTITUTO HAVERROTH DE POLITICA ESTATISTICA E COMUNIC,40.434.443/0001-05,26/11/2026,75000.0
 2026,10,24,Laerte Gomes,Principal,Divulgação de atividades parl,R S TRAJANO PEREIRA,49.158.456/0001-73,02/11/2026,400.0
@@ -15515,6 +15525,7 @@ ano,mes,gabinete,deputado,lote,tipo,fornecedor,cnpj_cpf,data,valor
 2026,10,30,Alan Queiroz,Principal,Despesas do escritório de apoio,BENEDITO DA SILVA LEITE FILHO AVENIDA SÃO LUIZ - Rolim de Moura - RO,,31/10/2026,5000.0
 2026,10,30,Alan Queiroz,Principal,Despesas do escritório de apoio,MARCELLO JOSIAS DE MOURA FRANÇA,PF,31/10/2026,4000.0
 2026,10,30,Alan Queiroz,Principal,Divulgação de atividades parl,JH COMUNICAÇÃO E ASSESSORIA LTDA,28.209.256/0001-22,31/10/2026,500.0
+2026,10,33,Jean Mendonça,Complementar,Divulgação de atividades parl,RADIO PORTAL VERDE DE ALTA FLORESTA LTDA ME,22.909.332/0001-26,30/10/2026,2200.0
 2026,10,33,Jean Mendonça,Principal,Despesas do escritório de apoio,OLIVEIRA ATACAREJO LTDA,08.309.987/0001-32,05/10/2026,65.92
 2026,10,33,Jean Mendonça,Principal,Veículos,AUTO POSTO CALMA LTDA,10.976.424/0006-54,07/10/2026,440.14
 2026,10,33,Jean Mendonça,Principal,Veículos,AUTO POSTO PIMENTA BUENO LTDA,04.380.678/0001-06,09/10/2026,581.1
@@ -15870,9 +15881,487 @@ ano,mes,gabinete,deputado,lote,tipo,fornecedor,cnpj_cpf,data,valor
 2026,10,9,Alex Redano,Principal,Despesas do escritório de apoio,JOEL DE SALES LTDA,46.310.681/0001-95,30/10/2026,416.0
 2026,10,9,Alex Redano,Principal,Consultorias,PAULO PEDRO DE CARLI,PF,31/10/2026,6000.0
 2026,10,9,Alex Redano,Principal,Divulgação de atividades parl,CARLOS SEBASTIAO DIAS CALDEIRA,64.313.118/0001-52,31/10/2026,1000.0
+2026,11,14,Cirone Deiró,Complementar,Despesas do escritório de apoio,OI FIBRA - CLIENT CO SERVICOS DE REDE NORDESTE S.A.,53.420.564/0012-00,11/11/2026,185.03
+2026,11,14,Cirone Deiró,Complementar,Consultorias,ALLAN ALMEIDA COSTA SOCIEDADE INDIVIDUAL DE ADVOCACIA,41.563.064/0001-88,30/11/2026,10000.0
+2026,11,14,Cirone Deiró,Complementar,Locação de bens móveis,MARCELO MATIAS DA SILVA,18.662.147/0001-02,30/11/2026,250.0
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,CLICK PRODUTOS E SERVIÇOS LTDA-EPP,09.443.451/0001-78,01/12/2026,330.0
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,MARILENE TEREZINHA SCHARFF,PF,03/11/2026,4930.0
+2026,11,14,Cirone Deiró,Principal,Veículos,SEBASTIAO ERAMIL SPIGUEL EIRELI,05.790.860/0001-90,07/11/2026,549.96
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,"JOAO ALVES DA LUZ LH 12, GL 11- ZONA RURAL - Cacoal - RO",,09/10/2026,260.0
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,10/11/2026,1017.14
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,SERVIÇO AUTÔNOMO DE ÁGUA E ESGOTO DE CACOAL,43.950.670/0001-23,10/11/2026,100.16
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,"JOAO ALVES DA LUZ LH 12, GL 11- ZONA RURAL - Cacoal - RO",,11/09/2026,780.0
+2026,11,14,Cirone Deiró,Principal,Veículos,AUTO POSTO CARGA PESADA LTDA,05.910.245/0002-50,12/11/2026,300.1
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,Claro S/A,40.432.544/0446-08,15/11/2026,560.5
+2026,11,14,Cirone Deiró,Principal,Veículos,SEBASTIAO ERAMIL SPIGUEL EIRELI,05.790.860/0001-90,20/11/2026,478.51
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,ROSE MARIA LOPES SILVA,61.406.164/0001-08,23/11/2026,500.0
+2026,11,14,Cirone Deiró,Principal,Veículos,SEBASTIAO ERAMIL SPIGUEL EIRELI,05.790.860/0001-90,23/11/2026,464.64
+2026,11,14,Cirone Deiró,Principal,Tecnologia da informação,TECNEGÓCIOS SOLUÇÕES EM INFORMATICA EIRELI,11.521.613/0001-90,23/11/2026,399.0
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,CLOVIS BATISTA FIRME,68.182.284/0001-18,25/11/2026,0.0
+2026,11,14,Cirone Deiró,Principal,Veículos,COMERCIO DERIVADOS DE PETROLEO MRA LTDA - MRA I,03.915.997/0001-06,26/11/2026,575.53
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,ROSE MARIA LOPES SILVA,61.406.164/0001-08,27/10/2026,500.0
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,GRAFICA FUTURA,09.328.732/0001-80,27/11/2026,87500.0
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,NELSON DE OLIVEIRA SALES,61.271.014/0001-34,27/11/2026,2500.0
+2026,11,14,Cirone Deiró,Principal,Veículos,E & N COMÉRCIO DE COMBUSTIVEL LTDA,32.650.246/0001-03,28/11/2026,385.69
+2026,11,14,Cirone Deiró,Principal,Locação de bens móveis,"WANDERSON MORONA DE SOUZA 534033210001-01 RUA TIRADENTES, 1499 - Chupinguaia - RO",,29/11/2026,3500.0
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,CERPEL ARTES GRAFICA LTDA,06.119.280/0001-38,30/11/2026,65250.0
+2026,11,14,Cirone Deiró,Principal,Serviços gráficos e informacionais,KELLY CRISTINA FERREIRA SANTOS,48.505.837/0001-19,30/11/2026,19700.0
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,OPTIMIDIA ESTRATEGISTAS DIGITAIS LTDA,58.938.059/0001-05,30/11/2026,8260.0
+2026,11,14,Cirone Deiró,Principal,Consultorias,ANTONIO MARCOS CAVALCANTE,PF,30/11/2026,4000.0
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,RUBENS JOSÉ DA SILVA,PF,30/11/2026,2500.41
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,INFORMA NA HORA SERVIÇOS DE PUBLICIDADE E PROPAGANDA,26.320.603/0001-64,30/11/2026,1500.0
+2026,11,14,Cirone Deiró,Principal,Divulgação de atividades parl,VALDECI FERNANDO NUNES,568756140000171,30/11/2026,1000.0
+2026,11,14,Cirone Deiró,Principal,Veículos,SEBASTIAO ERAMIL SPIGUEL EIRELI,05.790.860/0001-90,30/11/2026,592.62
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,R. T. B. COMERCIO REPRESENTAÇÕES LTDA,34.477.133/0001-75,30/11/2026,479.43
+2026,11,14,Cirone Deiró,Principal,Despesas do escritório de apoio,H. M. DISTRIBUIDORA DE AGUA E GAS LTDA,57.895.604/0001-60,30/11/2026,150.0
+2026,11,17,Eyder Brasil,Complementar,Divulgação de atividades parl,IONE CABRAL GRANJEIRO,51.910.523/0001-06,01/12/2026,4000.0
+2026,11,17,Eyder Brasil,Complementar,Consultorias,LUIS CLODOALDO CAVALCANTE NETO,PF,02/12/2026,25000.0
+2026,11,17,Eyder Brasil,Complementar,Despesas do escritório de apoio,LEONARDO ALENCAR MOREIRA,PF,03/12/2026,6000.0
+2026,11,17,Eyder Brasil,Complementar,Despesas do escritório de apoio,LUIS CLODOALDO CAVALCANTE NETO,PF,03/12/2026,5000.0
+2026,11,17,Eyder Brasil,Complementar,Consultorias,ALMEIDA E GARCIA ADVOCACIA,30.208.349/0001-84,30/11/2026,15000.0
+2026,11,17,Eyder Brasil,Principal,Divulgação de atividades parl,R. X. BARBOSA,36.649.730/0001-65,25/11/2026,15000.0
+2026,11,17,Eyder Brasil,Principal,Divulgação de atividades parl,CMP COMUNICACAO E ASSESSORIA LTDA - ME,08.742.048/0001-87,27/11/2026,1500.0
+2026,11,17,Eyder Brasil,Principal,Consultorias,"SOUZA, PACIFICO & MORELLY SOCIEDADE DE ADVOGADOS",46.888.173/0001-99,30/11/2026,20000.0
+2026,11,17,Eyder Brasil,Principal,Consultorias,SEVEN SERVICE LTDA,55.531.343/0001-74,30/11/2026,15000.0
+2026,11,17,Eyder Brasil,Principal,Divulgação de atividades parl,CAPITAL BRASIL NOTICIAS LTDA,53.889.505/0001-15,30/11/2026,6000.0
+2026,11,17,Eyder Brasil,Principal,Divulgação de atividades parl,ESTADAO RONDONIA,58.186.621/0001-91,30/11/2026,4000.0
+2026,11,17,Eyder Brasil,Principal,Divulgação de atividades parl,JOAO PAULO PRUDENCIO DOS SANTOS,53.129.543/0001-70,30/11/2026,700.0
+2026,11,17,Eyder Brasil,Principal,Divulgação de atividades parl,RONDONIA COMUNICAÇÃO E CONSULTORIA LTDA,33.355.102/0001-89,30/11/2026,500.0
+2026,11,18,Ezequiel Neiva,Principal,Consultorias,LUCAS OLIVEIRA DA SILVA,PF,01/12/2026,20000.0
+2026,11,18,Ezequiel Neiva,Principal,Serviços gráficos e informacionais,GRAFICA FUTURA,09.328.732/0001-80,02/12/2026,50500.0
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,04/11/2026,308.06
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,05/11/2026,205.0
+2026,11,18,Ezequiel Neiva,Principal,Veículos,AUTO POSTO CALAMA LTDA,10.976.424/0001-40,09/11/2026,555.31
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,09/11/2026,283.8
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,11/11/2026,322.89
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,15/11/2026,316.0
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,17/11/2026,323.27
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,18/11/2026,238.71
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,22/11/2026,303.72
+2026,11,18,Ezequiel Neiva,Principal,Consultorias,HELDER RISLER DE OLIVEIRA,PF,25/11/2026,20000.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,NASCIMENTO MONTEIRO PRODUÇÕES LTDA,39.446.452/0001-37,25/11/2026,2000.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,NA HORA ONLINE JORNAL ELETRONICO,07.819.780/0001-45,25/11/2026,1500.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,MARCOS AURELIO CANDIDO,43.205.730/0001-31,25/11/2026,1000.0
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,25/11/2026,328.59
+2026,11,18,Ezequiel Neiva,Principal,Despesas do escritório de apoio,MARIA LISETE DA SILVA,PF,26/11/2026,1700.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,MARCOS A COSTA ASSESSORIA ME,24.260.492/0001-12,26/11/2026,500.0
+2026,11,18,Ezequiel Neiva,Principal,Veículos,AUTO POSTO CALAMA LTDA,10.976.424/0001-40,26/11/2026,330.01
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,EMPRESA JORNALISTICA EXTRA DE RONDONIA LTDA,05.248.037/0001-57,27/11/2026,5000.0
+2026,11,18,Ezequiel Neiva,Principal,Produção de videos ou documentários,Gustavo Pinheiro Nobre,68.712.024/0001-07,27/11/2026,2500.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,RONDONIA DINAMICA COM. E SERV. DE INFORMATICA LTDA,08.941.827/0001-01,27/11/2026,2000.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,TIAGO SANTOS DE OLIVEIRA,50.332.539/0001-16,27/11/2026,2000.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,GEMELLI RADIODIFUSÃO LTDA,02.384.613/0001-03,27/11/2026,1500.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,CMP COMUNICACAO E ASSESSORIA LTDA - ME,08.742.048/0001-87,27/11/2026,1500.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,ELIZEU FANCISCO SILVA,21.067.429/0001-76,27/11/2026,1500.0
+2026,11,18,Ezequiel Neiva,Principal,Despesas do escritório de apoio,JESSICA OLIVEIRA DE LIMA RECH,PF,27/11/2026,1200.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,SISTEMA ZANON DE TELECOMUNICAÇÃO LTDA ME,04.272.671/0001-62,27/11/2026,1000.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,INFORMA NA HORA SERVIÇOS DE PUBLICIDADE E PROPAGANDA,26.320.603/0001-64,27/11/2026,1000.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,EMPRESA JORNALISTICA TRIBUNA POPULAR LTDA ME,3718553000172,27/11/2026,800.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,IDEAL COMUNICAÇÃO LTDA,46.937.240/0001-18,27/11/2026,800.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,YALLE CRISTINA SILVA DANTAS LTDA,42.381.980/0001-60,27/11/2026,700.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,YAN BERNAD DE OLIVEIRA SIMON,58.550.094/0001-52,27/11/2026,600.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,WILMER GARCIA BORGES,PF,27/11/2026,600.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,27/11/2026,500.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,GLEIDOSN RODRIGUES ALVES,60.582.154/0001-60,27/11/2026,400.0
+2026,11,18,Ezequiel Neiva,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,27/11/2026,310.36
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,REDE BOTO DE COMUNICACAO LTDA,42.025.021/0001-01,29/11/2026,1400.0
+2026,11,18,Ezequiel Neiva,Principal,Veículos,AUTO POSTO CALAMA LTDA,10.976.424/0001-40,29/11/2026,470.0
+2026,11,18,Ezequiel Neiva,Principal,Consultorias,M R S CONSULTORIA LTDA,03.888.030/0001-74,30/11/2026,9000.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,RADIO TERRA FM LTDA,03.881.284/0001-60,30/11/2026,2000.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,EMPRESA JORNALISTICA FOLHA DA CAPITAL,03.903.724/0001-33,30/11/2026,1500.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,GRAPHITE GRAFICA E EDITORA LTDA ME,05.155.654/0001-08,30/11/2026,1500.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,ANTONIOALEXANDRE ARAUJO,18.445.474/0001-02,30/11/2026,1200.0
+2026,11,18,Ezequiel Neiva,Principal,Divulgação de atividades parl,LUIZ GONZAGA SALES LOBATO-ME,24.280.898/0001-67,30/11/2026,1000.0
+2026,11,27,Luizinho Goebel,Complementar,Divulgação de atividades parl,PAULO SERGIO MENDES,57.069.231/0001-79,02/12/2026,1200.0
+2026,11,27,Luizinho Goebel,Complementar,Despesas do escritório de apoio,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,40.154.884/0001-53,18/11/2026,619.0
+2026,11,27,Luizinho Goebel,Complementar,Divulgação de atividades parl,MULTI GRAFICA SERVIÇOS GRAFICOS LTDA,14.655.103/0001-02,19/11/2026,66000.0
+2026,11,27,Luizinho Goebel,Complementar,Divulgação de atividades parl,GW SERVIÇOS DE COMUNICAÇÕES LTDA ME / SIC TV VILHENA,35.688.451/0001-48,30/11/2026,2000.0
+2026,11,27,Luizinho Goebel,Principal,Consultorias,ELIZEU E SGUISSARDI ASSESSORIA LTDA,49.795.603/0001-16,01/12/2026,11000.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,DEBORA LATARO,29.371.048/0001-98,01/12/2026,1500.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,REPORTER DO POVO. COM - EDILSON SOARES,37.221.971/0001-71,01/12/2026,800.0
+2026,11,27,Luizinho Goebel,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,05/11/2026,337.41
+2026,11,27,Luizinho Goebel,Principal,Despesas do escritório de apoio,LUCIA DAL BOSCO,PF,06/11/2026,521.44
+2026,11,27,Luizinho Goebel,Principal,Veículos,AUTO POSTO CATARINENSE LTDA,22.840.706/0001-02,11/11/2026,251.14
+2026,11,27,Luizinho Goebel,Principal,Veículos,AUTO POSTO CATARINENSE LTDA,22.840.706/0001-02,13/11/2026,497.97
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,GW SERVIÇOS DE COMUNICAÇÕES LTDA ME / SIC TV VILHENA,35.688.451/0001-48,16/11/2026,2000.0
+2026,11,27,Luizinho Goebel,Principal,Veículos,VIOLATO & CIA LTDA,04.903.852/0002-20,16/11/2026,343.04
+2026,11,27,Luizinho Goebel,Principal,Despesas do escritório de apoio,LIBERDADE E SILVA LTDA-ME,02.990.016/0001-14,17/11/2026,89.7
+2026,11,27,Luizinho Goebel,Principal,Despesas do escritório de apoio,LUCIA DAL BOSCO,PF,19/11/2026,78.76
+2026,11,27,Luizinho Goebel,Principal,Veículos,VJJ COMERCIO DE DERIVADOS DE PETROLEO LTDA,05.886.460/0001-82,19/11/2026,0.0
+2026,11,27,Luizinho Goebel,Principal,Veículos,AUTO POSTO CATARINENSE LTDA,22.840.706/0004-47,21/11/2026,589.76
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,ROSE MARIA LOPES SILVA,61.406.164/0001-08,23/11/2026,600.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,"RADIO ONDA SUL - 94,9 FM",8575232000180,24/11/2026,2200.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,"RADIO TROPICAL FM 92,7/ EDILSON SOARES SERV. DE COM E PROP. LTDA",37.221.971/0003-33,24/11/2026,1200.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,BRUNA DOS SANTOS VARGAS - RONDONIA EM PAUTA,46.938.291/0001-64,24/11/2026,1000.0
+2026,11,27,Luizinho Goebel,Principal,Veículos,AUTO POSTO CAVALO BRANCO,19.036.700/0001-64,24/11/2026,292.64
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,NASCIMENTO MONTEIRO PRODUÇÕES LTDA,39.446.452/0001-37,25/11/2026,2500.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,PLAN SERVIÇOS DE COMUNICAÇÕES E PROPAGANDA,38.281.573/0001-03,25/11/2026,2100.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,EDITORA GRAFICA VOZ REGIONAL LTDA,10.483.593/0001-48,25/11/2026,1100.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,LUIZ ANTONIO DE CARVALHO,34.714.217/0001-85,25/11/2026,1000.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,RONDONIA AGENCIA DE PUBLICIDADE LTDA,40.812.897/0001-72,25/11/2026,800.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,ALBERTINO DAS NEVES EVANGELISTA,65.365.987/0001-93,25/11/2026,800.0
+2026,11,27,Luizinho Goebel,Principal,Veículos,AUTO POSTO IRMAOS LEITE LTDA,03.754.107/0001-13,25/11/2026,297.53
+2026,11,27,Luizinho Goebel,Principal,Despesas do escritório de apoio,SAAE VILHENA,1933030000113,26/10/2026,76.91
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,CN EDITORA DE JORNAIS E REVISTAS LTDA-ME,83.790.006/0001-23,26/11/2026,1500.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,INFORMA NA HORA SERVIÇOS DE PUBLICIDADE E PROPAGANDA,26.320.603/0001-64,26/11/2026,1500.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,INFORMA NA HORA SERVIÇOS DE PUBLICIDADE E PROPAGANDA,26.320.603/0001-64,26/11/2026,1500.0
+2026,11,27,Luizinho Goebel,Principal,Despesas do escritório de apoio,UNI TELECOM LTDA,49.271.108/0001-08,27/06/2026,119.8
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,CMP COMUNICACAO E ASSESSORIA LTDA - ME,08.742.048/0001-87,27/11/2026,1500.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,GEMELLI RADIODIFUSÃO LTDA,02.384.613/0001-03,27/11/2026,1500.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,ELIZEU FANCISCO SILVA,21.067.429/0001-76,27/11/2026,800.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,R S TRAJANO PEREIRA,49.158.456/0001-73,27/11/2026,500.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,ASSOCIAÇÃO RADIO COM. EDU. CRISTAL FM,02.952.610/0001-10,27/11/2026,450.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,MARIANE CANEDO GABRIEL,52.304.929/0001-08,28/11/2026,1000.0
+2026,11,27,Luizinho Goebel,Principal,Consultorias,IHEC INSTITUTO HAVERROTH DE POLITICA ESTATISTICA E COMUNIC,40.434.443/0001-05,30/11/2026,35000.0
+2026,11,27,Luizinho Goebel,Principal,Consultorias,SCHRAMM ADVOCACIA,15.340.752/0001-79,30/11/2026,16000.0
+2026,11,27,Luizinho Goebel,Principal,Despesas do escritório de apoio,JOEL DE SOUZA E SILVA JUNIOR,PF,30/11/2026,5300.0
+2026,11,27,Luizinho Goebel,Principal,Tecnologia da informação,GABZAP TECNOLOGIA LTDA,59.108.240/0001-57,30/11/2026,3200.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,TUDORONDONIA COMERCIO E SERVIÇOS DE INFORMATICA LT,04.322.910/0001-41,30/11/2026,3000.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,GRAPHITE GRAFICA E EDITORA LTDA ME,05.155.654/0001-08,30/11/2026,2500.0
+2026,11,27,Luizinho Goebel,Principal,Despesas do escritório de apoio,LUCIA DAL BOSCO,PF,30/11/2026,2500.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,M. R. GRABRIEL & CIA LTDA,02.770.020/0001-77,30/11/2026,1200.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,30/11/2026,1200.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,ZELINDA RACKI,61.106.645/0001-06,30/11/2026,1000.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,LUIZ GONZAGA SALES LOBATO-ME,24.280.898/0001-67,30/11/2026,900.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,TIAGO SANTOS DE OLIVEIRA,50.332.539/0001-16,30/11/2026,900.0
+2026,11,27,Luizinho Goebel,Principal,Divulgação de atividades parl,ANTONIO CARLOS DA SILVA SANTOS ROTA POLICIAL,64.638.972/0001-99,30/11/2026,500.0
+2026,11,28,Marcelo Cruz,Principal,Reembolso de despesas de saúde,,,24/11/2026,710.0
+2026,11,28,Marcelo Cruz,Principal,Reembolso de despesas de saúde,,,26/11/2026,12000.0
+2026,11,29,Rosângela Donadon,Principal,Veículos,PERFIL PATRÃO AUTO POSTO LTDA,06.081.720/0001-05,02/11/2026,523.08
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,06/11/2026,528.74
+2026,11,29,Rosângela Donadon,Principal,Veículos,PERFIL PATRÃO AUTO POSTO LTDA,06.081.720/0001-05,08/11/2026,275.39
+2026,11,29,Rosângela Donadon,Principal,Veículos,MIRIAN CANDEIAS AUTO POSTO LTDA,20.981.640/0001-37,08/11/2026,220.1
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,09/11/2026,200.0
+2026,11,29,Rosângela Donadon,Principal,Despesas do escritório de apoio,AIRTON FRANCISCO PACOLA,PF,12/11/2026,1000.0
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,13/11/2026,200.0
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,16/11/2026,200.0
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,19/11/2026,200.0
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,21/11/2026,200.0
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,23/11/2026,100.0
+2026,11,29,Rosângela Donadon,Principal,Divulgação de atividades parl,BRUNA DOS SANTOS VARGAS - RONDONIA EM PAUTA,46.938.291/0001-64,24/11/2026,2000.0
+2026,11,29,Rosângela Donadon,Principal,Divulgação de atividades parl,EMPRESA JORNALISTICA EXTRA DE RONDONIA LTDA,5248037000157,25/11/2026,2500.0
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,25/11/2026,200.0
+2026,11,29,Rosângela Donadon,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,25/11/2026,190.76
+2026,11,29,Rosângela Donadon,Principal,Veículos,PODIUM AUTO POSTO LTDA,49.243.111/0001-18,26/11/2026,400.0
+2026,11,29,Rosângela Donadon,Principal,Consultorias,ESTEBAN VERA LABAJOS SOCIEDADE INDIVIDUAL DE ADVOCACIA,47.675.386/0001-03,27/11/2026,10000.0
+2026,11,29,Rosângela Donadon,Principal,Produção de videos ou documentários,ANILSON PUBLICIDADES,25.696.082/0001-81,27/11/2026,3000.0
+2026,11,29,Rosângela Donadon,Principal,Divulgação de atividades parl,MULTI GRAFICA SERVIÇOS GRAFICOS LTDA,14.655.103/0001-02,30/11/2026,200000.0
+2026,11,29,Rosângela Donadon,Principal,Produção de videos ou documentários,H P DE LIMA NOVITY FILMS,60.535.577/0001-20,30/11/2026,3000.0
+2026,11,29,Rosângela Donadon,Principal,Produção de videos ou documentários,LUCAS PITONDO ANELLI,17.981.091/0001-96,30/11/2026,2500.0
+2026,11,29,Rosângela Donadon,Principal,Divulgação de atividades parl,EMPRESA JORNALISTICA FOLHA DA CAPITAL,03.903.724/0001-33,30/11/2026,2500.0
+2026,11,29,Rosângela Donadon,Principal,Divulgação de atividades parl,GRAPHITE GRAFICA E EDITORA LTDA ME,05.155.654/0001-08,30/11/2026,2000.0
+2026,11,29,Rosângela Donadon,Principal,Divulgação de atividades parl,ASSOCIAÇÃO DE DIFUSÃO COMUNITÁRIA CIDADE FM,03.440.890/0001-40,30/11/2026,1700.0
+2026,11,29,Rosângela Donadon,Principal,Divulgação de atividades parl,TIAGO SANTOS DE OLIVEIRA,50.332.539/0001-16,30/11/2026,1500.0
+2026,11,29,Rosângela Donadon,Principal,Divulgação de atividades parl,ANTONIO CARLOS DA SILVA SANTOS ROTA POLICIAL,64.638.972/0001-99,30/11/2026,1000.0
+2026,11,33,Jean Mendonça,Principal,Veículos,AUTO POSTO PIMENTA BUENO LTDA,04.380.678/0001-06,03/11/2026,200.0
+2026,11,33,Jean Mendonça,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,05/11/2026,0.0
+2026,11,33,Jean Mendonça,Principal,Veículos,AUTO POSTO PIMENTA BUENO LTDA,04.380.678/0001-06,06/11/2026,0.0
+2026,11,33,Jean Mendonça,Principal,Veículos,AUTO POSTO PIMENTA BUENO LTDA,04.380.678/0001-06,09/11/2026,0.0
+2026,11,33,Jean Mendonça,Principal,Veículos,J L DA COSTA E CIA LTDA,63.755.987/0001-74,18/11/2026,0.0
+2026,11,33,Jean Mendonça,Principal,Serviço de segurança,PROVISA VIGILANCIA E SEGURANÇA LTDA,26.156.245/0001-04,26/11/2026,14000.0
+2026,11,33,Jean Mendonça,Principal,Consultorias,CLEBER JAIR AMARAL SOCIEDADE INDIVIDUAL DEADVOCAC,10.870.207/0001-70,27/11/2026,20000.0
+2026,11,33,Jean Mendonça,Principal,Tecnologia da informação,STRATEGIA SERVICOS E CONSULTORIA LTDA,62.242.759/0001-38,27/11/2026,699.0
+2026,11,33,Jean Mendonça,Principal,Serviços gráficos e informacionais,GRAFICA EDITORA E IMPRESSOS NACIONAL EIRELI - ME,02.635.441/0001-95,30/11/2026,175000.0
+2026,11,33,Jean Mendonça,Principal,Consultorias,SCARCELLI E FERRO ADVOGADOS ASSOCIADOS,23.884.009/0001-08,30/11/2026,20000.0
+2026,11,33,Jean Mendonça,Principal,Consultorias,JANIO TEODORO VILELA CONTABILIDADE LTDA,64.599.564/0001-75,30/11/2026,12000.0
+2026,11,33,Jean Mendonça,Principal,Divulgação de atividades parl,RADIO PORTAL VERDE DE ALTA FLORESTA LTDA ME,22.909.332/0001-26,30/11/2026,2200.0
+2026,11,40,Cássio Gois,Principal,Veículos,M & B COMERCIO DE COMBUSTIVEL LTDA EPP,27.239.499/0001-40,03/11/2026,534.06
+2026,11,40,Cássio Gois,Principal,Despesas do escritório de apoio,RONDONIA COMERCIO DE EMBALAGENS EIRELI,22.107.863/0004-48,04/11/2026,358.85
+2026,11,40,Cássio Gois,Principal,Veículos,VIOLATO & CIA LTDA,04.903.852/0002-20,04/11/2026,318.35
+2026,11,40,Cássio Gois,Principal,Veículos,AUTO POSTO SOBERANO LTDA,07.219.464/0001-32,10/11/2026,438.7
+2026,11,40,Cássio Gois,Principal,Veículos,MIRIAN CANDEIAS AUTO POSTO LTDA,20.981.640/0001-37,14/11/2026,217.42
+2026,11,40,Cássio Gois,Principal,Veículos,VICENTE E TESTONI LTDA,63.755.391/0001-74,14/11/2026,0.0
+2026,11,40,Cássio Gois,Principal,Veículos,M & B COMERCIO DE COMBUSTIVEL LTDA EPP,27.239.499/0001-40,15/11/2026,295.62
+2026,11,40,Cássio Gois,Principal,Veículos,PERFIL PATRÃO AUTO POSTO LTDA,06.081.720/0001-05,15/11/2026,150.06
+2026,11,40,Cássio Gois,Principal,Veículos,VIOLATO & CIA LTDA,04.903.852/0002-20,16/11/2026,544.57
+2026,11,40,Cássio Gois,Principal,Despesas do escritório de apoio,CLICK PRODUTOS E SERVIÇOS LTDA-EPP,09.443.451/0001-78,17/07/2026,250.0
+2026,11,40,Cássio Gois,Principal,Veículos,MIRIAN CANDEIAS AUTO POSTO LTDA,20.981.640/0001-37,18/11/2026,531.85
+2026,11,40,Cássio Gois,Principal,Veículos,SEBASTIAO ERAMIL SPIGUEL EIRELI,05.790.860/0001-90,19/11/2026,149.88
+2026,11,40,Cássio Gois,Principal,Veículos,RODOVIA AUTO POSTO LTDA,26.324.372/0001-67,20/11/2026,200.05
+2026,11,40,Cássio Gois,Principal,Veículos,VIOLATO & CIA LTDA,04.903.852/0002-20,22/11/2026,515.13
+2026,11,40,Cássio Gois,Principal,Despesas do escritório de apoio,MARCOS CONSULTORIA E SERVIÇOS IMOBILIARIOS LTDA,18.809.041/0001-99,23/11/2026,4938.12
+2026,11,40,Cássio Gois,Principal,Veículos,AUTO POSTO SOBERANO LTDA,07.219.464/0001-32,24/11/2026,561.13
+2026,11,40,Cássio Gois,Principal,Despesas do escritório de apoio,IRMAOS GONÇALVES COMERCIO E INDUSTRIA LTDA,04.082.624/0014-70,24/11/2026,107.03
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,EMPRESA JORNALISTICA EXTRA DE RONDONIA LTDA,05.248.037/0001-57,25/11/2026,1000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,R DE FREITAS COMUNICAÇÃO LTDA,45.452.999/0001-48,25/11/2026,800.0
+2026,11,40,Cássio Gois,Principal,Consultorias,CASTRO CHAVES ADVOGADOS ME,18.253.151/0001-17,27/11/2026,15000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,CMP COMUNICACAO E ASSESSORIA LTDA - ME,08.742.048/0001-87,27/11/2026,1500.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,IDEAL COMUNICAÇÃO LTDA,46.937.240/0001-18,27/11/2026,1000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,NELSON DE OLIVEIRA SALES,61.271.014/0001-34,27/11/2026,1000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,EMPRESA JORNALISTICA TRIBUNA POPULAR LTDA ME,3718553000172,27/11/2026,800.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,LUIZ ANTONIO DE CARVALHO,34.714.217/0001-85,27/11/2026,800.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,RONDONIA DINAMICA COM. E SERV. DE INFORMATICA LTDA,08.941.827/0001-01,27/11/2026,700.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,FERNANDO DIAS SOARES,21.641.106/0001-44,27/11/2026,500.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,FABIANO DA SILVA COUTINHO - ME,13.226.805/0001-08,27/11/2026,500.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,27/11/2026,500.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,JORNAL RONDONIENSE LTDA,58.210.403/0001-45,27/11/2026,300.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,CARLOS SEBASTIAO DIAS CALDEIRA,64.313.118/0001-52,28/11/2026,800.0
+2026,11,40,Cássio Gois,Principal,Veículos,AUTO POSTO SOBERANO LTDA,07.219.464/0001-32,28/11/2026,705.03
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,JH COMUNICAÇÃO E ASSESSORIA LTDA,28.209.256/0001-22,29/11/2026,500.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,GRAFICA FUTURA,09.328.732/0001-80,30/11/2026,150000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,A. RAMALHO COELHO PAINEIS LTDA,17.140.285/0001-69,30/11/2026,28600.0
+2026,11,40,Cássio Gois,Principal,Consultorias,SILVARES ASSESSORIA CONTABIL LTDA,35.314.289/0001-06,30/11/2026,7000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,SUPREMA COMERCIO E EMPREENDIMENTOS LTDA ME,1618554000110,30/11/2026,5000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,ECOAR COMUNICACAO E PUBLICIDADE LTDA,44.302.590/0001-82,30/11/2026,5000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,W S DOS SANTOS MATTOS LTDA,60.105.469/0001-17,30/11/2026,4000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,KTV RADIO E TELEVISÃO,03.776.336/0001-39,30/11/2026,4000.0
+2026,11,40,Cássio Gois,Principal,Locação de bens móveis,NATÃ DE OLIVEIRA,16.608.921/0001-71,30/11/2026,3500.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,OSEA - O SENHOR ESTA AQUI LTDA - ME,08.444.217/0001-00,30/11/2026,2000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,REDETV CACOAL LTDA,54.647.224/0001-19,30/11/2026,1600.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,G.M. PRODUCOES E PUBLICIDADE LTDA,60.181.795/0001-03,30/11/2026,1000.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,LUAHANA GABRYELA LOPES DA SILVA,69.607.690/0001-48,30/11/2026,500.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,ZELINDA RACKI,61.106.645/0001-06,30/11/2026,400.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,R S TRAJANO PEREIRA,49.158.456/0001-73,30/11/2026,300.0
+2026,11,40,Cássio Gois,Principal,Divulgação de atividades parl,BENEDITO APARECIDO BARBOZA,49.534.890/0001-00,30/11/2026,300.0
+2026,11,41,Cláudia de Jesus,Principal,Consultorias,SEGISMUNDO ADVOGADOS,06.053.777/0001-09,01/12/2026,5000.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,ASSOCIAÇÃO DE RADIO E DIFUSÃO EDUCATIVA INTERATIVA JARUENSE,02.795.569/0001-16,01/12/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,03/11/2026,619.91
+2026,11,41,Cláudia de Jesus,Principal,Veículos,AMAZON COMBUSTÍVEIS PARA VEÍCULOS E CONSTRUÇÕES LTDA,10.988.014/0006-23,03/11/2026,318.7
+2026,11,41,Cláudia de Jesus,Principal,Veículos,PETROBRASIL LTDA,03.604.591/0001-02,06/11/2026,602.05
+2026,11,41,Cláudia de Jesus,Principal,Veículos,AMAZON COMBUSTÍVEIS PARA VEÍCULOS E CONSTRUÇÕES LTDA,10.988.014/0006-23,06/11/2026,220.43
+2026,11,41,Cláudia de Jesus,Principal,Veículos,PETROBRASIL LTDA,03.604.591/0001-02,09/11/2026,320.1
+2026,11,41,Cláudia de Jesus,Principal,Veículos,PETROBRASIL LTDA,03.604.591/0001-02,11/11/2026,563.54
+2026,11,41,Cláudia de Jesus,Principal,Veículos,PETROBRASIL LTDA,03.604.591/0001-02,13/11/2026,230.15
+2026,11,41,Cláudia de Jesus,Principal,Despesas do escritório de apoio,DHC COMERCIO DE GAS E AGUA MINERAL LTDA,30.756.595/0001-70,13/11/2026,84.0
+2026,11,41,Cláudia de Jesus,Principal,Veículos,PETROBRASIL LTDA,03.604.591/0001-02,14/11/2026,512.91
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,16/11/2026,600.0
+2026,11,41,Cláudia de Jesus,Principal,Despesas do escritório de apoio,IRMAOS GONCALVES COMERCIO E INDUSTRIA LTDA,04.082.624/0008-22,16/11/2026,504.89
+2026,11,41,Cláudia de Jesus,Principal,Veículos,AMAZON COMBUSTÍVEIS PARA VEÍCULOS E CONSTRUÇÕES LTDA,10.988.014/0006-23,16/11/2026,310.66
+2026,11,41,Cláudia de Jesus,Principal,Despesas do escritório de apoio,MATRIZ SINAL FERRAGENS E PARAFUSOS,13.980.662/0001-17,17/11/2026,74.8
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,RADIO CANDELARIA FM LTDA,04.485.882/0001-83,18/11/2026,600.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,ROBERTO GUTIERREZ DA ROCHA,65.120.425/0001-80,18/11/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Consultorias,ELEGIS GESTÃO ESTRATEGICA CONSULTORIA E TECNOLOGIA LTDA,2806741000179,19/11/2026,649.0
 2026,11,41,Cláudia de Jesus,Principal,Reembolso de despesas de saúde,,,22/10/2026,900.0
+2026,11,41,Cláudia de Jesus,Principal,Veículos,AMAZON COMBUSTÍVEIS PARA VEÍCULOS E CONSTRUÇÕES LTDA,10.988.014/0006-23,23/11/2023,338.29
+2026,11,41,Cláudia de Jesus,Principal,Veículos,PETROBRASIL LTDA,03.604.591/0001-02,23/11/2026,534.63
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,CN EDITORA DE JORNAIS E REVISTAS LTDA-ME,83.790.006/0001-23,24/11/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Consultorias,DANIEL MATIAS SOCIEDADE INDIVIDUAL DE ADVOCACIA,56.922.778/0001-02,25/11/2026,15000.0
+2026,11,41,Cláudia de Jesus,Principal,Consultorias,ESCRITORIO CONTABIL ORGANIZA,28.375.692/0001-71,25/11/2026,5000.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,W S DOS SANTOS MATTOS ME,23.852.707/0001-21,25/11/2026,4000.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,REDE TV JI- PARANA,34.459.933/0001-63,25/11/2026,1500.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,PLAN SERVIÇO DE COMUNICAÇÃO E PROPAGANDA JI - PARANA LTDA,65.538.591/0001-09,25/11/2026,1000.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,E NASCIMENTO AGENCIA DE PUBLICIDADE E MARKETING,13.279.434/0001-14,25/11/2026,1000.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,"RADIO TROPICAL FM 92,7/ EDILSON SOARES SERV. DE COM E PROP. LTDA",37.221.971/0003-33,25/11/2026,800.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,R DE FREITAS COMUNICAÇÃO LTDA,45.452.999/0001-48,25/11/2026,800.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,MARCOS A COSTA ASSESSORIA ME,24.260.492/0001-12,25/11/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,JOSUE MENDES,PF,25/11/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Veículos,AMAZON COMBUSTÍVEIS PARA VEÍCULOS E CONSTRUÇÕES LTDA,10.988.014/0006-23,25/11/2026,131.05
+2026,11,41,Cláudia de Jesus,Principal,Consultorias,PAULO NUNES RIBEIRO,PF,26/11/2026,10000.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,SOCIEDADE DE CULTURA RADIO CAIARI LTDA,05.904.727/0001-17,26/11/2026,1000.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,RADIO ALVORADA DE RONDONIA LTDA ME,05.208.699/0001-01,26/11/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,FOLHA DO INTERIOR DE RONDONIA LTDA,02.580.011/0001-13,26/11/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,ASSOCIACAO COMUNITARIA JIPARANAENSE - ASCOJIPA,02.147.085/0001-60,26/11/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Veículos,AUTO POSTO E TRANSPORTADORA SAVANA,02.754.502/0001-33,26/11/2026,314.13
+2026,11,41,Cláudia de Jesus,Principal,Despesas do escritório de apoio,CAERD COMPANHIA DE AGUAS E ESGOTOS DE RONDONIA,05.914.254/0001-39,27/10/2026,28.9
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,RAIZ DE RONDONIA LTDA,69.656.923/0001-00,27/11/2026,3000.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,ALAN SOUZA DA SILVA,58.151.460/0001-09,27/11/2026,1500.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,PORTAL DE NOTICIAS COMUNICAÇÃO E PUBLICIDADE LTDA,15.706.075/0001-60,27/11/2026,1500.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,ELIZEU FANCISCO SILVA,21.067.429/0001-76,27/11/2026,500.0
+2026,11,41,Cláudia de Jesus,Principal,Despesas do escritório de apoio,A B C COMERCIO E REPRESENTACOES LTDA EPP,34.749.515/0001-00,27/11/2026,78.3
 2026,11,41,Cláudia de Jesus,Principal,Reembolso de despesas de saúde,,,28/10/2026,800.0
 2026,11,41,Cláudia de Jesus,Principal,Reembolso de despesas de saúde,,,28/10/2026,630.0
+2026,11,41,Cláudia de Jesus,Principal,Veículos,PETROBRASIL LTDA,03.604.591/0001-02,30/10/2026,614.29
+2026,11,41,Cláudia de Jesus,Principal,Veículos,PETROBRASIL LTDA,03.604.591/0001-02,30/10/2026,568.14
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,C. DE FATIMA FERRARI EIRELI ME,20.785.092/0001-70,30/11/2026,40000.0
+2026,11,41,Cláudia de Jesus,Principal,Consultorias,BENDITO ASSESSORIA LTDA,51.014.833/0001-42,30/11/2026,17000.0
+2026,11,41,Cláudia de Jesus,Principal,Consultorias,JEFFERSON J. DE OLIVEIRA SOCIEDADE INDIVIDUAL DE ADVOCACIA,68.099.087/0001-30,30/11/2026,5000.0
+2026,11,41,Cláudia de Jesus,Principal,Despesas do escritório de apoio,SERGIO ANDRE FERREIRA CAVALCANTE,PF,30/11/2026,4500.0
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,E. P. DE ADRADE COM. E SERVIÇOS,29.093.789/0001-54,30/11/2026,4497.6
+2026,11,41,Cláudia de Jesus,Principal,Divulgação de atividades parl,DIGITAL MIDIA INTEGRADA LTDA,62.729.913/0001-09,30/11/2026,1500.0
+2026,11,41,Cláudia de Jesus,Principal,Despesas do escritório de apoio,RAI FONSECA PEREIRA DE ANDRADE,60.457.103/0001-07,30/11/2026,800.0
+2026,11,43,Ieda Chaves,Principal,Despesas do escritório de apoio,VALDENIZIA DOS SANTOS VIEIRA TINOCO,PF,01/11/2026,7500.0
+2026,11,43,Ieda Chaves,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,01/11/2026,2936.56
+2026,11,43,Ieda Chaves,Principal,Consultorias,SEVEN SERVICE LTDA,55.531.343/0001-74,01/12/2026,15000.0
+2026,11,43,Ieda Chaves,Principal,Divulgação de atividades parl,OPS MIDIA EIRELI,41.015.260/0001-18,02/12/2026,154800.0
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,574.12
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,565.87
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,496.43
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,475.13
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,405.88
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,370.01
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,355.91
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,320.71
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,306.96
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,298.5
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,290.42
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,284.58
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,281.06
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,0.0
+2026,11,43,Ieda Chaves,Principal,Veículos,O SAPEKA COMÉRCIO DE COMBUSTIVEIS E LUBRIFICANTES LTDA,11.602.493/0001-56,02/12/2026,0.0
+2026,11,43,Ieda Chaves,Principal,Veículos,MUCURIPE COMÉRCIO DE COMBUSTÍVEIS LTDA,84.110.394/0044-60,05/11/2026,271.88
+2026,11,43,Ieda Chaves,Principal,Serviço de segurança,LACERDA RODRIGUES MONITORAMENTO ELETRONICO EIRELLI,19.268.632/0001-69,06/11/2026,337.0
+2026,11,43,Ieda Chaves,Principal,Despesas do escritório de apoio,CAERD COMPANHIA DE AGUAS E ESGOTOS DE RONDONIA,05.914.254/0001-39,15/11/2026,923.19
+2026,11,43,Ieda Chaves,Principal,Veículos,SCHONS & SCHONS LTDA,03.147.414/0001-36,24/11/2026,97.15
+2026,11,43,Ieda Chaves,Principal,Veículos,SCHONS & SCHONS LTDA,03.147.414/0001-36,25/11/2026,529.26
+2026,11,43,Ieda Chaves,Principal,Consultorias,NOBRE SERVIÇOS DIGITAIS LTDA,20.433.203/0001-89,27/11/2026,48000.0
+2026,11,43,Ieda Chaves,Principal,Consultorias,ALMEIDA SOCIEDADE INDIVIDUAL DE ADVOCACIA,14.624.362/0001-68,27/11/2026,25000.0
+2026,11,44,Gislaine Lebrinha,Complementar,Reembolso de despesas de saúde,,,19/11/2026,500.0
+2026,11,44,Gislaine Lebrinha,Complementar,Reembolso de despesas de saúde,,,25/11/2026,8000.0
+2026,11,44,Gislaine Lebrinha,Complementar,Reembolso de despesas de saúde,,,26/11/2026,26624.7
+2026,11,44,Gislaine Lebrinha,Complementar,Reembolso de despesas de saúde,,,27/11/2026,7469.6
 2026,11,44,Gislaine Lebrinha,Principal,Reembolso de despesas de saúde,,,04/11/2026,900.0
 2026,11,44,Gislaine Lebrinha,Principal,Reembolso de despesas de saúde,,,04/11/2026,900.0
 2026,11,44,Gislaine Lebrinha,Principal,Reembolso de despesas de saúde,,,04/11/2026,200.0
+2026,11,44,Gislaine Lebrinha,Principal,Veículos,AUTO POSTO PENTA LTDA,57.840.893/0001-09,09/11/2026,150.0
+2026,11,44,Gislaine Lebrinha,Principal,Veículos,AUTO POSTO CALAMA LTDA,10.976.424/0007-35,13/11/2026,150.0
+2026,11,44,Gislaine Lebrinha,Principal,Divulgação de atividades parl,ROSE MARIA LOPES SILVA,61.406.164/0001-08,24/11/2026,1000.0
+2026,11,44,Gislaine Lebrinha,Principal,Consultorias,ELEN CAROLINE MENEZES BARROSO,PF,27/11/2026,23000.0
+2026,11,44,Gislaine Lebrinha,Principal,Consultorias,CLEBER JAIR AMARAL SOCIEDADE INDIVIDUAL DEADVOCAC,10.870.207/0001-70,27/11/2026,20000.0
+2026,11,44,Gislaine Lebrinha,Principal,Divulgação de atividades parl,W.O. DOS SANTOS-ME,13.875.801/0001-42,27/11/2026,15000.0
+2026,11,44,Gislaine Lebrinha,Principal,Produção de videos ou documentários,HELENA DE SOUZA PENHA LOPES,55.428.065/0001-24,27/11/2026,15000.0
+2026,11,44,Gislaine Lebrinha,Principal,Divulgação de atividades parl,REMA REDE DE TELEVISÃO LTDA,13.477.792/0001-31,27/11/2026,10000.0
+2026,11,44,Gislaine Lebrinha,Principal,Consultorias,EDILEUSA CARDOSO CRUZ,PF,27/11/2026,9000.0
+2026,11,44,Gislaine Lebrinha,Principal,Divulgação de atividades parl,RONDONIA DINAMICA COM. E SERV. DE INFORMATICA LTDA,08.941.827/0001-01,27/11/2026,1200.0
+2026,11,44,Gislaine Lebrinha,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,27/11/2026,500.0
+2026,11,44,Gislaine Lebrinha,Principal,Divulgação de atividades parl,VERSÁTIL INDÚSTRIA GRÁFICA LTDA,33.267.567/0001-88,30/11/2026,72200.0
+2026,11,44,Gislaine Lebrinha,Principal,Divulgação de atividades parl,M. R. GRABRIEL & CIA LTDA,02.770.020/0001-77,30/11/2026,40590.0
+2026,11,44,Gislaine Lebrinha,Principal,Divulgação de atividades parl,LJ PRINT COMERCIO E SERVICOS GRAFICOS LTDA,45.289.698/0001-45,30/11/2026,24300.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,MARCOS AURELIO CANDIDO,43.205.730/0001-31,25/11/2026,300.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,CEU ASSESSORIA E PUBLICACOES EIRELI - ME,18.777.220/0001-91,27/11/2026,49000.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,IFP BRASIL SOLUCOES LTDA,57.718.174/0001-01,27/11/2026,47500.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,IFP BRASIL SOLUCOES LTDA,57.718.174/0001-01,27/11/2026,40500.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,IFP BRASIL SOLUCOES LTDA,57.718.174/0001-01,27/11/2026,35100.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,IFP BRASIL SOLUCOES LTDA,57.718.174/0001-01,27/11/2026,28500.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,IFP BRASIL SOLUCOES LTDA,57.718.174/0001-01,27/11/2026,27500.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,58.736.686EDUARDOSILVEIRAFIGUEIREDO,58.736.686/0001-63,27/11/2026,4000.0
+2026,11,45,Pedro Fernandes,Principal,Despesas do escritório de apoio,VAGNER LOPES DOS SANTOS,PF,27/11/2026,2600.0
+2026,11,45,Pedro Fernandes,Principal,Tecnologia da informação,STRATEGIA SERVICOS E CONSULTORIA LTDA,62.242.759/0001-38,27/11/2026,699.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,AR ALERTA RONDONIA LTDA - ME,18.132.816/0001-34,27/11/2026,600.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,FABIANO DA SILVA COUTINHO - ME,13.226.805/0001-08,27/11/2026,600.0
+2026,11,45,Pedro Fernandes,Principal,Consultorias,RENAN DE ARRUDA REGINATO SOCIEDADE INDIVIDUAL DE,54.387.937/0001-90,30/11/2026,20000.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,JOTTA MARKETING LTDA,55.540.324/0001-04,30/11/2026,20000.0
+2026,11,45,Pedro Fernandes,Principal,Consultorias,MICHEL MADELLA E ADVOGADOS ASSOCIADOS,31.255.845/0001-51,30/11/2026,20000.0
+2026,11,45,Pedro Fernandes,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,30/11/2026,500.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,CARLOS GOMES LIMA,58.740.585/0001-66,01/12/2026,30000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Consultorias,POPE SOCIEDADE INDIVIDUAL DE ADVOCACIA,6553263800119,01/12/2026,27000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,N S VIEIRA SERVICO DE CONSULTORIA LTDA,43.884.905/0001-84,01/12/2026,25000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,REDE BOTO DE COMUNICACAO LTDA,42.025.021/0001-01,01/12/2026,6000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,L F F DUARTE SERVIÇOS DE COMUNICAÇÃO,60.581.657/0001-11,26/11/2026,10000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,GAZETA RONDONIENSE,58.210.403/0001-45,27/11/2026,9000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,JOAO PAULO PRUDENCIO DOS SANTOS,53.129.543/0001-70,27/11/2026,6000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,CMP COMUNICACAO E ASSESSORIA LTDA - ME,08.742.048/0001-87,27/11/2026,1500.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,JH COMUNICAÇÃO E ASSESSORIA LTDA,28.209.256/0001-22,29/11/2026,9000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Despesas do escritório de apoio,Uiliam Eugênio de Souza,PF,30/11/2026,9000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,RAFAEL GUILHERME ROSAS DA SILVA,32.836.697/0001-21,30/11/2026,9000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,ANTONIOALEXANDRE ARAUJO,18.445.474/0001-02,30/11/2026,9000.0
+2026,11,47,Ribeiro do Sinpol,Principal,Divulgação de atividades parl,IDEAL COMUNICAÇÃO LTDA,46.937.240/0001-18,30/11/2026,4000.0
+2026,11,48,Delegado Camargo,Principal,Despesas do escritório de apoio,IAN RODRIGUES MUÑOZ,PF,06/11/2026,4570.44
+2026,11,48,Delegado Camargo,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,06/11/2026,2127.57
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,GRAFICA ALFA,11.077.347/0001-59,10/11/2026,20100.0
+2026,11,48,Delegado Camargo,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,11/11/2026,1527.66
+2026,11,48,Delegado Camargo,Principal,Despesas do escritório de apoio,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,11/11/2026,800.0
+2026,11,48,Delegado Camargo,Principal,Despesas do escritório de apoio,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,11/11/2026,600.0
+2026,11,48,Delegado Camargo,Principal,Veículos,IRMÃOS RUSSI LTDA - POSTO SÃO ROQUE,34.770.685/0003-39,11/11/2026,470.06
+2026,11,48,Delegado Camargo,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,11/11/2026,302.59
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,GRAFICA ALFA,11.077.347/0001-59,12/11/2026,17400.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,GRAFICA ALFA,11.077.347/0001-59,12/11/2026,14100.0
+2026,11,48,Delegado Camargo,Principal,Locação de bens móveis,GRAFICA ALFA,11.077.347/0001-59,12/11/2026,4200.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,IMPACT COMUNICAÇÃO VISUAL LTDA,41.676.221/0001-61,24/11/2026,19100.0
+2026,11,48,Delegado Camargo,Principal,Locação de bens móveis,GRAFICA ALFA,11.077.347/0001-59,24/11/2026,4800.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,24/11/2026,1979.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,24/11/2026,1945.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,24/11/2026,1944.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,24/11/2026,1921.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,GRAFICA ALFA,11.077.347/0001-59,25/11/2026,17600.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,GRAFICA ALFA,11.077.347/0001-59,25/11/2026,14300.0
+2026,11,48,Delegado Camargo,Principal,Locação de bens móveis,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,25/11/2026,2600.0
+2026,11,48,Delegado Camargo,Principal,Locação de bens móveis,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,25/11/2026,2200.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,IMPACT COMUNICAÇÃO VISUAL LTDA,41.676.221/0001-61,25/11/2026,1600.0
+2026,11,48,Delegado Camargo,Principal,Veículos,IRMÃOS RUSSI LTDA - POSTO SÃO ROQUE,34.770.685/0003-39,25/11/2026,443.58
+2026,11,48,Delegado Camargo,Principal,Despesas do escritório de apoio,MAURICIO DA SILVA REZENDE GONÇALVES,PF,26/11/2026,10900.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,GRAFICA ALFA,11.077.347/0001-59,27/11/2026,26800.0
+2026,11,48,Delegado Camargo,Principal,Despesas do escritório de apoio,MARISTELA GERA KRAJEVISKI,PF,27/11/2026,4009.89
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,CMP COMUNICACAO E ASSESSORIA LTDA - ME,08.742.048/0001-87,27/11/2026,2000.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,IMPACT COMUNICAÇÃO VISUAL LTDA,41.676.221/0001-61,28/11/2026,25360.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,28/11/2026,16800.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,28/11/2026,9800.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,28/11/2026,9800.0
+2026,11,48,Delegado Camargo,Principal,Consultorias,NORTE SOLUÇÕES E LOCAÇÕES LTDA,58.976.984/0001-20,28/11/2026,3800.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,A.J.B.DA CRUZ COMUNICAÇAO ME,23.740.463/0001-95,28/11/2026,2500.0
+2026,11,48,Delegado Camargo,Principal,Divulgação de atividades parl,JH COMUNICAÇÃO E ASSESSORIA LTDA,28.209.256/0001-22,29/11/2026,1000.0
+2026,11,48,Delegado Camargo,Principal,Consultorias,CARINA RAUBACH SOCIEDADE INDIVIDUAL DE ADVOCACIA,54.696.812/0001-42,30/11/2026,15000.0
+2026,11,49,Delegado Lucas,Principal,Despesas do escritório de apoio,LUIZ OLIVERO,PF,01/12/2026,4500.0
+2026,11,49,Delegado Lucas,Principal,Despesas do escritório de apoio,ENERGISA RONDONIA - DISTRIBUIDORA DE ENERGIA S.A,05.914.650/0001-66,03/11/2026,900.1
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO M M KURIYAMA DE COMERCIO DE DERIVADOS,36.447.682/0002-03,03/11/2026,329.49
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,04/11/2026,308.44
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,05/11/2026,528.96
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO M M KURIYAMA DE COMERCIO DE DERIVADOS,36.447.682/0002-03,05/11/2026,293.01
+2026,11,49,Delegado Lucas,Principal,Despesas do escritório de apoio,TURBO NET TELECOM LTDA,09.391.548/0001-84,06/01/2026,119.99
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO M M KURIYAMA DE COMERCIO DE DERIVADOS,36.447.682/0002-03,06/11/2026,316.15
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO M M KURIYAMA DE COMERCIO DE DERIVADOS,36.447.682/0002-03,09/11/2026,296.83
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,10/11/2026,536.88
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,10/11/2026,322.37
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,11/11/2026,318.25
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,12/11/2026,280.05
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO M M KURIYAMA DE COMERCIO DE DERIVADOS,36.447.682/0002-03,14/11/2026,315.03
+2026,11,49,Delegado Lucas,Principal,Despesas do escritório de apoio,STARLINK BRAZIL SERVICOS DE INTERNET LTDA,40.154.884/0001-53,16/11/2026,576.0
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,17/11/2026,306.57
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,17/11/2026,290.16
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,18/11/2026,269.86
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,19/11/2026,285.98
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,CLAUDEMIR FERNANDES SIQUEIRA,46.596.096/0001-01,23/11/2026,1518.0
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO M M KURIYAMA DE COMERCIO DE DERIVADOS,36.447.682/0002-03,23/11/2026,309.49
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,24/11/2026,296.83
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,FRANCIELI DOS SANTOS,57.891.412/0001-86,26/09/2026,1000.0
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,26/11/2026,497.94
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO MM KURIYAMA COMERCIO DE DERIVADOS DE PETROLEO LTDA,36.447.682/0001-22,26/11/2026,320.26
+2026,11,49,Delegado Lucas,Principal,Consultorias,ALMEIDA SOCIEDADE INDIVIDUAL DE ADVOCACIA,14.624.362/0001-68,27/11/2026,48000.0
+2026,11,49,Delegado Lucas,Principal,Consultorias,MASTER CONTABILIDADE LTDA,21.669.091/0001-22,27/11/2026,12000.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,JH COMUNICAÇÃO E ASSESSORIA LTDA,28.209.256/0001-22,27/11/2026,2800.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,CMP COMUNICACAO E ASSESSORIA LTDA - ME,08.742.048/0001-87,27/11/2026,2000.0
+2026,11,49,Delegado Lucas,Principal,Locação de bens móveis,H2AR CLIMATIZAÇÃO LTDA,35.910.320/0001-63,27/11/2026,1943.78
+2026,11,49,Delegado Lucas,Principal,Locação de bens móveis,H2AR CLIMATIZAÇÃO LTDA,35.910.320/0001-63,27/11/2026,1254.78
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,AR ALERTA RONDONIA LTDA - ME,18.132.816/0001-34,27/11/2026,1000.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,IDEAL COMUNICAÇÃO LTDA,46.937.240/0001-18,27/11/2026,1000.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,27/11/2026,600.0
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO M M KURIYAMA DE COMERCIO DE DERIVADOS,36.447.682/0002-03,27/11/2026,292.04
+2026,11,49,Delegado Lucas,Principal,Alimentação,C.S. DE ALMEIDA- ME,09.141.020/0001-57,27/11/2026,168.0
+2026,11,49,Delegado Lucas,Principal,Despesas do escritório de apoio,AGUAS DE BURITIS S/A,21.918.616/0001-16,27/11/2026,76.99
+2026,11,49,Delegado Lucas,Principal,Veículos,APP COMERCIO DE COMB DERIV,84.713.262/0001-93,28/11/2026,467.24
+2026,11,49,Delegado Lucas,Principal,Consultorias,BORGES IA OFICIAL LTDA,49.653.497/0001-36,30/11/2026,15000.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,AGENCIA BURITIS AGORA PRODUTORA MARKETING E EVENTOS LTDA,59.616.370/0001-09,30/11/2026,4000.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,REDE DE COMUNICAÇÕES SCHWANTES LTDA ME,05.244.225/0001-07,30/11/2026,1500.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,ASSOSSIAÇÃO RADIO COMUNITARIA VERDE AMAZONIA-FM,02.630.029/0001-82,30/11/2026,1200.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,51.397.266 ANDRE ELISIO DANTAS DA SILVA,51.397.266/0001-50,30/11/2026,1000.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,EMPRESA JORNALISTICA EXTRA DE RONDONIA LTDA,05.248.037/0001-57,30/11/2026,1000.0
+2026,11,49,Delegado Lucas,Principal,Divulgação de atividades parl,ASSOSSIAÇÃO RADIO COMUNITARIA VERDE AMAZONIA-FM,02.630.029/0001-82,30/11/2026,800.0
+2026,11,49,Delegado Lucas,Principal,Veículos,POSTO M M KURIYAMA DE COMERCIO DE DERIVADOS,36.447.682/0002-03,30/11/2026,300.12
+2026,11,50,Nim Barroso,Complementar,Consultorias,CAMILO DE SOUZA PIMENTEL,20.006.618/0001-76,07/12/2026,12000.0
+2026,11,50,Nim Barroso,Complementar,Divulgação de atividades parl,DIGITAL MIDIA INTEGRADA LTDA,62.729.913/0001-09,07/12/2026,2244.0
+2026,11,50,Nim Barroso,Complementar,Divulgação de atividades parl,L.H.C COM. E SERVICOS LTDA - ME,01.060.256/0001-57,09/12/2026,25000.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,V. B. O. COMUNICACAO E MARKETING LTDA,47.630.244/0001-11,01/12/2026,400.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,CLARILAINE DE FATIMA FERRARI,34.771.154/0001-07,23/11/2026,8300.0
+2026,11,50,Nim Barroso,Principal,Consultorias,FATIMA NAGILA SOCIEDADE INDIVIDUAL DE ADVOCACIA,56.259.148/0001-08,26/11/2026,25000.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,ASSOCIACAO COMUNITARIA JIPARANAENSE - ASCOJIPA,02.147.085/0001-60,26/11/2026,500.0
+2026,11,50,Nim Barroso,Principal,Despesas do escritório de apoio,MARCO ANTONIO FELIX DA ROCHA,PF,27/11/2026,3300.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,SUPERAVIT ASSESSORIA E SERVICOS LTDA,64.010.686/0001-84,30/11/2026,35000.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,DAVID LUCAS LIMA DE OLIVEIRA,53.661.520/0001-01,30/11/2026,25000.0
+2026,11,50,Nim Barroso,Principal,Consultorias,ELIANE CRISTINE DE PAULA,60.167.595/0001-04,30/11/2026,15000.0
+2026,11,50,Nim Barroso,Principal,Locação de bens móveis,CLEMILSON SILVA DA CUNHA JUNIOR,41.383.870/0001-74,30/11/2026,10000.0
+2026,11,50,Nim Barroso,Principal,Consultorias,MARCOS MEDINOPOLESKI,PF,30/11/2026,7000.0
+2026,11,50,Nim Barroso,Principal,Consultorias,NILTON CEZAR RIOS,PF,30/11/2026,4000.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,ARAUJO REPRESENTAÇÕES E EVENTOS LTDA,50.218.625/0001-00,30/11/2026,3300.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,CESAR OLIVEIRA DOS SANTOS,50.366.692/0001-64,30/11/2026,3000.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,W S DOS SANTOS MATTOS ME,23.852.707/0001-21,30/11/2026,3000.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,SANTOS & LUCENA LTDA ME,19.376.955/0001-76,30/11/2026,1700.0
+2026,11,50,Nim Barroso,Principal,Divulgação de atividades parl,JEAN CARLOS LEMOS CIRINO,53.178.004/0001-20,30/11/2026,500.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,CARLOS GOMES LIMA,58.740.585/0001-66,02/12/2026,120000.0
+2026,11,52,Edevaldo Neves,Principal,Consultorias,N S VIEIRA SERVICO DE CONSULTORIA LTDA,43.884.905/0001-84,02/12/2026,40000.0
+2026,11,52,Edevaldo Neves,Principal,Consultorias,N S VIEIRA SERVICO DE CONSULTORIA LTDA,43.884.905/0001-84,02/12/2026,0.0
+2026,11,52,Edevaldo Neves,Principal,Tecnologia da informação,GABZAP TECNOLOGIA LTDA,59.108.240/0001-57,03/12/2026,6000.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,FABIANO DA SILVA COUTINHO - ME,13.226.805/0001-08,26/11/2026,500.0
+2026,11,52,Edevaldo Neves,Principal,Consultorias,BARROZO ELHAGE SOCIEDADE INDIVIDUAL DE ADVOCACIA,63.068.732/0001-33,27/11/2026,20000.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,CMP COMUNICACAO E ASSESSORIA LTDA - ME,08.742.048/0001-87,27/11/2026,2000.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,MARCOS A COSTA ASSESSORIA ME,24.260.492/0001-12,27/11/2026,1500.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,FRANCISCO GUIMARÃES DOS SANTOS,10.939.671/0001-76,27/11/2026,500.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,JH COMUNICAÇÃO E ASSESSORIA LTDA,28.209.256/0001-22,29/11/2026,1500.0
+2026,11,52,Edevaldo Neves,Principal,Consultorias,ULISSES ANTONIO SIVEIRA DA SILVA - ME,11.971.032/0001-50,30/11/2026,15000.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,CAPITAL BRASIL NOTICIAS LTDA,53.889.505/0001-15,30/11/2026,6000.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,53.417.156 DHEMERSON LIMA OLIVEIRA,53.417.156/0001-39,30/11/2026,3000.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,70.000.092 JUAN PABLO DA FONSECA LIMA,70.000.092/0001-95,30/11/2026,2500.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,B. K. H. DE OLIVEIRA LTDA,29.161.139/0002-80,30/11/2026,2000.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,NOTICIAS PORTO VELHO E COMUNICAÇÕES LTDA,59.779.790/0001-06,30/11/2026,1000.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,RONDONIA DINAMICA COM. E SERV. DE INFORMATICA LTDA,08.941.827/0001-01,30/11/2026,600.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,RONDONIA COMUNICAÇÃO E CONSULTORIA LTDA,33.355.102/0001-89,30/11/2026,500.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,ANDRE LUIZ SOARES MACHADO,32.223.966/0001-84,30/11/2026,300.0
+2026,11,52,Edevaldo Neves,Principal,Divulgação de atividades parl,R S TRAJANO PEREIRA,49.158.456/0001-73,30/11/2026,300.0

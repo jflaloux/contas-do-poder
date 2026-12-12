@@ -1,11 +1,6 @@
 {
- "gerado_em": "2026-12-02T11:28:50",
- "base_anterior": {
-  "camara": {
-   "motivo": "FileNotFoundError: faltam camara_cota_site.csv em dados/ (a coleta desta parte falhou ou não rodou)",
-   "dados_de": "2026-11-24T23:45:25"
-  }
- },
+ "gerado_em": "2026-12-12T22:25:26",
+ "base_anterior": {},
  "camara_detalhe_desde": 202302,
  "legislatura": 57,
  "periodo": "02/2023 até hoje",
@@ -81,7 +76,7 @@
   "camara_verba_gabinete": "https://www.camara.leg.br/deputados/{id}?ano={ano}",
   "camara_detalhe": "https://www.camara.leg.br/deputados/{id}/remuneracao-deputado-detalhado?mesAno={mes}{ano} (mês com 2 dígitos)",
   "camara_subsidio_lei": "https://www2.camara.leg.br/legin/fed/decleg/2022/decretolegislativo-172-21-dezembro-2022-793529-publicacaooriginal-166604-pl.html",
-  "camara_cota": "https://www.camara.leg.br/cota-parlamentar/consulta-cota-parlamentar?ideDeputado={id}&dataInicio=01{ano}&dataFim=12{ano}",
+  "camara_cota": "https://www.camara.leg.br/cota-parlamentar/resultado-pesquisa-2?tipoPesquisa=deputado&tipoDetalhe=M&tipoSolicitante=D&idSolicitante={nuDeputadoId}&dataInicial=01/{ano}&dataFinal=12/{ano} ({nuDeputadoId} é o número do deputado nos arquivos da cota, não o {id}; o endereço antigo, consulta-cota-parlamentar, dá 404 desde 11/2026)",
   "camara_moradia": "https://www.camara.leg.br/moradia/detalhamento",
   "senado_folha": "https://adm.senado.gov.br/adm-dadosabertos/api/v1/servidores/remuneracoes/{ano}/{mes}/csv",
   "senado_transparencia": "https://www6g.senado.leg.br/transparencia/sen/{id}/?ano={ano}",
