@@ -5,22 +5,21 @@
   "ultimo_sucesso": "2026-10-02T15:35:56"
  },
  "assembleias/al": {
-  "ultima_tentativa": "2026-11-17T13:46:43",
+  "ultima_tentativa": "2026-12-15T13:52:52",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:46:43"
+  "ultimo_sucesso": "2026-12-15T13:52:52"
  },
  "assembleias/am": {
-  "ultima_tentativa": "2026-11-17T13:42:04",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-10-22T09:56:41",
-  "primeira_falha": "2026-11-17T13:42:04",
+  "ultima_tentativa": "2026-12-15T13:50:15",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-15T13:50:15",
   "ultimo_erro": "HTTPError: 400 Client Error: Bad Request for url: https://www.aleam.gov.br/transparencia/wp-content/themes/transparencia/createCeap.php?parlamentar=1&parlamentarJaneiro=&mes=Setembro&ano=2026&formato=csv",
   "ultima_falha": "2026-11-17T13:42:04"
  },
  "assembleias/ap": {
-  "ultima_tentativa": "2026-11-17T13:39:41",
+  "ultima_tentativa": "2026-12-15T13:46:16",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:39:41"
+  "ultimo_sucesso": "2026-12-15T13:46:16"
  },
  "assembleias/ba": {
   "ultima_tentativa": "2026-10-02T15:31:25",
@@ -33,31 +32,31 @@
   "ultimo_sucesso": "2026-10-02T15:31:36"
  },
  "assembleias/df": {
-  "ultima_tentativa": "2026-11-17T13:41:13",
+  "ultima_tentativa": "2026-12-15T13:48:04",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:41:13",
+  "ultimo_sucesso": "2026-12-15T13:48:04",
   "ultimo_erro": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
   "ultima_falha": "2026-10-27T11:08:37"
  },
  "assembleias/es": {
-  "ultima_tentativa": "2026-11-17T13:36:15",
+  "ultima_tentativa": "2026-12-15T13:42:35",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:36:15"
+  "ultimo_sucesso": "2026-12-15T13:42:35"
  },
  "assembleias/go": {
-  "ultima_tentativa": "2026-11-17T13:35:18",
+  "ultima_tentativa": "2026-12-15T13:41:29",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:35:18"
+  "ultimo_sucesso": "2026-12-15T13:41:29"
  },
  "assembleias/ma": {
-  "ultima_tentativa": "2026-11-17T13:43:13",
+  "ultima_tentativa": "2026-12-15T13:51:03",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:43:13"
+  "ultimo_sucesso": "2026-12-15T13:51:03"
  },
  "assembleias/mg": {
-  "ultima_tentativa": "2026-11-17T13:26:38",
+  "ultima_tentativa": "2026-12-15T13:34:15",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:26:38"
+  "ultimo_sucesso": "2026-12-15T13:34:15"
  },
  "assembleias/ms": {
   "ultima_tentativa": "2026-10-02T15:31:40",
@@ -65,9 +64,9 @@
   "ultimo_sucesso": "2026-10-02T15:31:40"
  },
  "assembleias/mt": {
-  "ultima_tentativa": "2026-11-10T21:14:57",
+  "ultima_tentativa": "2026-12-15T13:56:16",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-10T21:14:57",
+  "ultimo_sucesso": "2026-12-15T13:56:16",
   "ultimo_erro": "HostIndisponivel: https://almt.eloweb.net não responde (várias falhas seguidas); sem novos pedidos por 15 min",
   "ultima_falha": "2026-10-29T19:27:28"
  },
@@ -84,9 +83,9 @@
   "ultimo_sucesso": "2026-10-02T19:39:14"
  },
  "assembleias/pe": {
-  "ultima_tentativa": "2026-10-22T09:51:56",
+  "ultima_tentativa": "2026-12-15T13:39:27",
   "falhas": 0,
-  "ultimo_sucesso": "2026-10-22T09:51:56"
+  "ultimo_sucesso": "2026-12-15T13:39:27"
  },
  "assembleias/pi": {
   "ultima_tentativa": "2026-10-02T15:35:46",
@@ -94,17 +93,20 @@
   "ultimo_sucesso": "2026-10-02T15:35:46"
  },
  "assembleias/pr": {
-  "ultima_tentativa": "2026-11-17T13:46:11",
-  "falhas": 1,
+  "ultima_tentativa": "2026-12-15T13:52:20",
+  "falhas": 2,
   "ultimo_sucesso": "2026-10-02T15:35:44",
   "primeira_falha": "2026-11-17T13:46:11",
-  "ultimo_erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=9&ano=2026&page=1&search=&searchType=nome",
-  "ultima_falha": "2026-11-17T13:46:11"
+  "ultimo_erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=10&ano=2026&page=1&search=&searchType=nome",
+  "ultima_falha": "2026-12-15T13:52:20"
  },
  "assembleias/rj": {
-  "ultima_tentativa": "2026-11-17T13:30:59",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:30:59"
+  "ultima_tentativa": "2026-12-15T13:38:36",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-11-17T13:30:59",
+  "primeira_falha": "2026-12-15T13:38:36",
+  "ultimo_erro": "ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-15T13:38:36"
  },
  "assembleias/rn": {
   "ultima_tentativa": "2026-10-02T15:35:46",
@@ -122,9 +124,9 @@
   "ultimo_sucesso": "2026-10-02T15:36:01"
  },
  "assembleias/rs": {
-  "ultima_tentativa": "2026-11-17T13:37:41",
+  "ultima_tentativa": "2026-12-15T13:43:58",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:37:41"
+  "ultimo_sucesso": "2026-12-15T13:43:58"
  },
  "assembleias/sc": {
   "ultima_tentativa": "2026-10-02T15:31:39",
@@ -137,9 +139,12 @@
   "ultimo_sucesso": "2026-10-02T15:31:51"
  },
  "assembleias/sp": {
-  "ultima_tentativa": "2026-10-02T15:31:16",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-10-02T15:31:16"
+  "ultima_tentativa": "2026-12-15T13:33:34",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-10-02T15:31:16",
+  "primeira_falha": "2026-12-15T13:33:34",
+  "ultimo_erro": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.al.sp.gov.br/repositorioDados/deputados/deputados.xml",
+  "ultima_falha": "2026-12-15T13:33:34"
  },
  "assembleias/to": {
   "ultima_tentativa": "2026-10-02T15:31:41",
@@ -157,24 +162,30 @@
   "ultimo_sucesso": "2026-10-02T15:42:03"
  },
  "folhas/AL": {
-  "ultima_tentativa": "2026-11-17T13:50:45",
+  "ultima_tentativa": "2026-12-15T14:41:05",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:50:45"
+  "ultimo_sucesso": "2026-12-15T14:41:05"
  },
  "folhas/AM": {
-  "ultima_tentativa": "2026-11-17T13:50:48",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:50:48"
+  "ultima_tentativa": "2026-12-15T14:41:12",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-11-17T13:50:48",
+  "primeira_falha": "2026-12-15T14:41:12",
+  "ultimo_erro": "HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remuneracoes?nome=ROBERTO+MAIA+CIDADE+FILHO&ano=2026&page=0&size=100",
+  "ultima_falha": "2026-12-15T14:41:12"
  },
  "folhas/BA": {
-  "ultima_tentativa": "2026-10-02T15:42:15",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-10-02T15:42:15"
+  "ultima_tentativa": "2026-12-15T14:42:25",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-10-02T15:42:15",
+  "primeira_falha": "2026-12-15T14:42:25",
+  "ultimo_erro": "AttributeError: 'NoneType' object has no attribute 'group'",
+  "ultima_falha": "2026-12-15T14:42:25"
  },
  "folhas/CE": {
-  "ultima_tentativa": "2026-11-17T13:50:51",
+  "ultima_tentativa": "2026-12-15T14:42:28",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:50:51"
+  "ultimo_sucesso": "2026-12-15T14:42:28"
  },
  "folhas/DF": {
   "ultima_tentativa": "2026-10-02T15:43:50",
@@ -187,14 +198,17 @@
   "ultimo_sucesso": "2026-10-02T15:44:04"
  },
  "folhas/GO": {
-  "ultima_tentativa": "2026-10-02T15:45:08",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-10-02T15:45:08"
+  "ultima_tentativa": "2026-12-15T14:42:48",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-10-02T15:45:08",
+  "primeira_falha": "2026-12-15T14:42:48",
+  "ultimo_erro": "KeyError: 'ANOMES'",
+  "ultima_falha": "2026-12-15T14:42:48"
  },
  "folhas/MA": {
-  "ultima_tentativa": "2026-11-17T13:51:13",
+  "ultima_tentativa": "2026-12-15T14:43:23",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:51:13"
+  "ultimo_sucesso": "2026-12-15T14:43:23"
  },
  "folhas/MG": {
   "ultima_tentativa": "2026-10-02T15:45:55",
@@ -212,9 +226,12 @@
   "ultimo_sucesso": "2026-10-02T15:46:57"
  },
  "folhas/PB": {
-  "ultima_tentativa": "2026-11-17T13:51:24",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:51:24"
+  "ultima_tentativa": "2026-12-15T14:43:32",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-11-17T13:51:24",
+  "primeira_falha": "2026-12-15T14:43:32",
+  "ultimo_erro": "HTTPError: 404 Client Error: Not Found for url: https://api.dadosabertos.codata.pb.gov.br/api/v1/remuneracao/servidor?ano=2026&mes=10&page=1&per_page=100&cnpjOrgao=08761124000100",
+  "ultima_falha": "2026-12-15T14:43:32"
  },
  "folhas/PE": {
   "ultima_tentativa": "2026-10-02T15:47:41",
@@ -222,9 +239,9 @@
   "ultimo_sucesso": "2026-10-02T15:47:41"
  },
  "folhas/PI": {
-  "ultima_tentativa": "2026-11-17T13:51:43",
+  "ultima_tentativa": "2026-12-15T14:45:13",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:51:43"
+  "ultimo_sucesso": "2026-12-15T14:45:13"
  },
  "folhas/PR": {
   "ultima_tentativa": "2026-10-02T15:48:33",
@@ -237,9 +254,9 @@
   "ultimo_sucesso": "2026-10-02T15:48:47"
  },
  "folhas/RN": {
-  "ultima_tentativa": "2026-11-17T13:51:48",
+  "ultima_tentativa": "2026-12-15T14:45:20",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:51:48"
+  "ultimo_sucesso": "2026-12-15T14:45:20"
  },
  "folhas/RO": {
   "ultima_tentativa": "2026-10-02T19:14:20",
@@ -256,9 +273,12 @@
   "ultimo_sucesso": "2026-10-03T14:54:32"
  },
  "folhas/RS": {
-  "ultima_tentativa": "2026-10-02T15:57:05",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-10-02T15:57:05"
+  "ultima_tentativa": "2026-12-15T14:46:15",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-10-02T15:57:05",
+  "primeira_falha": "2026-12-15T14:46:15",
+  "ultimo_erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b-b544-4b77-8f4d-4e95ec395dc9/modelsAndExploration?preferReadOnlySession=true",
+  "ultima_falha": "2026-12-15T14:46:15"
  },
  "folhas/SC": {
   "ultima_tentativa": "2026-11-17T13:52:45",
@@ -269,19 +289,31 @@
   "ultima_falha": "2026-11-17T13:52:45"
  },
  "folhas/SE": {
-  "ultima_tentativa": "2026-11-17T13:52:45",
+  "ultima_tentativa": "2026-12-15T14:46:16",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:52:45"
+  "ultimo_sucesso": "2026-12-15T14:46:16"
  },
  "folhas/SP": {
   "ultima_tentativa": "2026-10-02T15:58:24",
   "falhas": 0,
   "ultimo_sucesso": "2026-10-02T15:58:24"
  },
- "judiciario/stm_oficial": {
-  "ultima_tentativa": "2026-10-08T15:48:40",
+ "judiciario/cnj": {
+  "ultima_tentativa": "2026-12-15T14:55:07",
+  "primeira_falha": "2026-12-15T14:55:07",
+  "falhas": 1,
+  "ultimo_erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php",
+  "ultima_falha": "2026-12-15T14:55:07"
+ },
+ "judiciario/stj": {
+  "ultima_tentativa": "2026-12-15T14:54:56",
   "falhas": 0,
-  "ultimo_sucesso": "2026-10-08T15:48:40"
+  "ultimo_sucesso": "2026-12-15T14:54:56"
+ },
+ "judiciario/stm_oficial": {
+  "ultima_tentativa": "2026-12-15T14:55:08",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-15T14:55:08"
  },
  "judiciario/tst": {
   "ultima_tentativa": "2026-11-17T14:05:19",
@@ -294,9 +326,12 @@
   "ultimo_sucesso": "2026-10-02T15:30:28"
  },
  "prefeituras/curitiba": {
-  "ultima_tentativa": "2026-10-02T15:30:07",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-10-02T15:30:07"
+  "ultima_tentativa": "2026-12-15T13:31:05",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-10-02T15:30:07",
+  "primeira_falha": "2026-12-15T13:31:05",
+  "ultimo_erro": "HTTPError: 468 Client Error:  for url: https://www.transparencia.curitiba.pr.gov.br/meta4/servidores.aspx?quadro=",
+  "ultima_falha": "2026-12-15T13:31:05"
  },
  "prefeituras/fortaleza": {
   "ultima_tentativa": "2026-10-02T15:26:55",
@@ -304,9 +339,12 @@
   "ultimo_sucesso": "2026-10-02T15:26:55"
  },
  "prefeituras/natal": {
-  "ultima_tentativa": "2026-11-17T13:23:33",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:23:33"
+  "ultima_tentativa": "2026-12-15T13:31:05",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-11-17T13:23:33",
+  "primeira_falha": "2026-12-15T13:31:05",
+  "ultimo_erro": "ConnectionError: o robots.txt de www2.natal.rn.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-15T13:31:05"
  },
  "prefeituras/porto_alegre": {
   "ultima_tentativa": "2026-10-02T15:28:21",
@@ -314,9 +352,9 @@
   "ultimo_sucesso": "2026-10-02T15:28:21"
  },
  "prefeituras/recife": {
-  "ultima_tentativa": "2026-10-02T15:26:43",
+  "ultima_tentativa": "2026-12-15T13:30:28",
   "falhas": 0,
-  "ultimo_sucesso": "2026-10-02T15:26:43"
+  "ultimo_sucesso": "2026-12-15T13:30:28"
  },
  "prefeituras/rio": {
   "ultima_tentativa": "2026-10-02T15:26:27",
@@ -379,14 +417,14 @@
   "ultimo_sucesso": "2026-10-02T15:25:51"
  },
  "vereadores/cuiaba": {
-  "ultima_tentativa": "2026-11-17T13:23:01",
+  "ultima_tentativa": "2026-12-15T13:29:52",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:23:01"
+  "ultimo_sucesso": "2026-12-15T13:29:52"
  },
  "vereadores/fortaleza": {
-  "ultima_tentativa": "2026-11-17T13:07:10",
+  "ultima_tentativa": "2026-12-15T13:07:13",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:07:10"
+  "ultimo_sucesso": "2026-12-15T13:07:13"
  },
  "vereadores/goiania": {
   "ultima_tentativa": "2026-10-02T15:06:13",
@@ -399,26 +437,26 @@
   "ultimo_sucesso": "2026-10-22T09:49:55"
  },
  "vereadores/maceio": {
-  "ultima_tentativa": "2026-11-17T13:13:58",
+  "ultima_tentativa": "2026-12-15T13:17:09",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:13:58"
+  "ultimo_sucesso": "2026-12-15T13:17:09"
  },
  "vereadores/manaus": {
-  "ultima_tentativa": "2026-11-19T16:04:52",
+  "ultima_tentativa": "2026-12-15T13:18:09",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-19T16:04:52",
+  "ultimo_sucesso": "2026-12-15T13:18:09",
   "ultimo_erro": "ConnectionError: o robots.txt de sapl.cmm.am.gov.br não abriu (site fora do ar ou bloqueado)",
   "ultima_falha": "2026-11-17T13:15:11"
  },
  "vereadores/natal": {
-  "ultima_tentativa": "2026-11-17T13:15:30",
+  "ultima_tentativa": "2026-12-15T13:21:28",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:15:30"
+  "ultimo_sucesso": "2026-12-15T13:21:28"
  },
  "vereadores/porto_alegre": {
-  "ultima_tentativa": "2026-11-17T13:19:49",
+  "ultima_tentativa": "2026-12-15T13:25:49",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:19:49"
+  "ultimo_sucesso": "2026-12-15T13:25:49"
  },
  "vereadores/porto_velho": {
   "ultima_tentativa": "2026-10-08T16:29:55",
@@ -426,9 +464,9 @@
   "ultimo_sucesso": "2026-10-08T16:29:55"
  },
  "vereadores/recife": {
-  "ultima_tentativa": "2026-11-18T18:43:41",
+  "ultima_tentativa": "2026-12-15T13:27:53",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-18T18:43:41",
+  "ultimo_sucesso": "2026-12-15T13:27:53",
   "ultimo_erro": "ConnectionError: o robots.txt de transparenciacamara.recife.pe.gov.br não abriu (site fora do ar ou bloqueado)",
   "ultima_falha": "2026-11-17T13:21:43"
  },
@@ -444,9 +482,9 @@
   "ultimo_sucesso": "2026-10-02T14:45:19"
  },
  "vereadores/sao_luis": {
-  "ultima_tentativa": "2026-11-17T13:22:53",
+  "ultima_tentativa": "2026-12-15T13:29:46",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:22:53"
+  "ultimo_sucesso": "2026-12-15T13:29:46"
  },
  "vereadores/sp": {
   "ultima_tentativa": "2026-10-02T14:45:06",
@@ -459,14 +497,17 @@
   "ultimo_sucesso": "2026-10-22T09:50:11"
  },
  "vereadores/vitoria": {
-  "ultima_tentativa": "2026-11-17T13:23:00",
+  "ultima_tentativa": "2026-12-15T13:29:51",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:23:00"
+  "ultimo_sucesso": "2026-12-15T13:29:51"
  },
  "viagens/AM": {
-  "ultima_tentativa": "2026-11-17T13:52:52",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:52:52"
+  "ultima_tentativa": "2026-12-15T14:46:23",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-11-17T13:52:52",
+  "primeira_falha": "2026-12-15T14:46:23",
+  "ultimo_erro": "HTTPError: 500 Server Error: Internal Server Error for url: https://www.transparencia.am.gov.br/servicos/scdp/diarias/75/2026/9",
+  "ultima_falha": "2026-12-15T14:46:23"
  },
  "viagens/BA": {
   "ultima_tentativa": "2026-11-10T04:23:12",
@@ -489,9 +530,9 @@
   "ultimo_sucesso": "2026-10-03T15:09:49"
  },
  "viagens/PB": {
-  "ultima_tentativa": "2026-11-17T13:53:30",
+  "ultima_tentativa": "2026-12-15T14:47:24",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:53:30"
+  "ultimo_sucesso": "2026-12-15T14:47:24"
  },
  "viagens/RS": {
   "ultima_tentativa": "2026-11-10T04:23:17",
@@ -499,9 +540,12 @@
   "ultimo_sucesso": "2026-11-10T04:23:17"
  },
  "viagens/SE": {
-  "ultima_tentativa": "2026-11-17T13:53:38",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-11-17T13:53:38"
+  "ultima_tentativa": "2026-12-15T14:47:32",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-11-17T13:53:38",
+  "primeira_falha": "2026-12-15T14:47:32",
+  "ultimo_erro": "ReadTimeout: HTTPSConnectionPool(host='api.transparencia.se.gov.br', port=443): Read timed out. (read timeout=120)",
+  "ultima_falha": "2026-12-15T14:47:32"
  },
  "viagens/SP": {
   "ultima_tentativa": "2026-10-03T15:09:52",

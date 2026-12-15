@@ -3413,12 +3413,26 @@ ano,mes,id,inciso,descricao,valor
 2026,6,12,IX,Combustíveis e lubrificantes,14000.0
 2026,6,12,VI,Fornecimento de alimentação ao parlamentar e assessores,564.2
 2026,6,12,XVII,Diária de servidor do gabinete,33600.0
+2026,6,17,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",22000.0
+2026,6,17,XVI,"Manutenção, peças e acessórios de veículos",12198.66
+2026,6,17,XVII,Diária de servidor do gabinete,13800.0
 2026,6,26,I,Passagens,12637.45
 2026,6,26,IX,Combustíveis e lubrificantes,7744.38
 2026,6,26,VI,Fornecimento de alimentação ao parlamentar e assessores,7007.56
 2026,6,26,XVI,"Manutenção, peças e acessórios de veículos",5900.0
 2026,6,26,XVII,Diária de servidor do gabinete,15000.0
+2026,6,28,XVII,Diária de servidor do gabinete,27600.0
+2026,6,31,IX,Combustíveis e lubrificantes,4070.07
+2026,6,31,VI,Fornecimento de alimentação ao parlamentar e assessores,14040.9
+2026,6,31,VII,"Hospedagem, exceto do parlamentar em São Luís - MA",450.0
+2026,6,31,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",10000.0
+2026,6,31,XVII,Diária de servidor do gabinete,19480.0
 2026,6,40,III,"Serviços postais, vedada a aquisição de selos",47993.6
+2026,6,45,IX,Combustíveis e lubrificantes,14706.02
+2026,6,45,VI,Fornecimento de alimentação ao parlamentar e assessores,1801.15
+2026,6,45,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",10000.0
+2026,6,45,XVI,"Manutenção, peças e acessórios de veículos",1946.99
+2026,6,45,XVII,Diária de servidor do gabinete,14100.0
 2026,6,49,IX,Combustíveis e lubrificantes,11385.01
 2026,6,49,XII,Divulgação da atividade parlamentar,6000.0
 2026,6,49,XIV,"Reprografia, fotografia e filmagem",5000.0
@@ -3457,9 +3471,23 @@ ano,mes,id,inciso,descricao,valor
 2026,6,66,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",3000.0
 2026,6,66,XVI,"Manutenção, peças e acessórios de veículos",1490.0
 2026,6,66,XVII,Diária de servidor do gabinete,5100.0
+2026,6,72,IX,Combustíveis e lubrificantes,14020.65
+2026,6,72,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",35000.0
+2026,6,79,IX,Combustíveis e lubrificantes,14430.36
+2026,6,79,VI,Fornecimento de alimentação ao parlamentar e assessores,4082.8
+2026,6,79,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",14500.0
+2026,6,79,XVII,Diária de servidor do gabinete,15000.0
 2026,6,80,IX,Combustíveis e lubrificantes,5091.05
 2026,6,80,XVI,"Manutenção, peças e acessórios de veículos",845.0
 2026,6,80,XVII,Diária de servidor do gabinete,11700.0
+2026,6,81,IV,Manutenção de escritórios de apoio à atividade parlamentar,5000.0
+2026,6,81,IX,Combustíveis e lubrificantes,9650.34
+2026,6,81,VI,Fornecimento de alimentação ao parlamentar e assessores,6750.0
+2026,6,81,XVII,Diária de servidor do gabinete,26400.0
+2026,6,82,IX,Combustíveis e lubrificantes,14000.0
+2026,6,82,VIII,Outras despesas com locomoção,18000.0
+2026,6,82,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",15000.0
+2026,6,82,XVII,Diária de servidor do gabinete,1200.0
 2026,6,83,IX,Combustíveis e lubrificantes,13320.35
 2026,6,83,VI,Fornecimento de alimentação ao parlamentar e assessores,5000.0
 2026,6,83,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",9000.0
@@ -3470,14 +3498,28 @@ ano,mes,id,inciso,descricao,valor
 2026,6,84,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",15000.0
 2026,6,84,XIII,Material de expediente e suprimentos de informática,3186.0
 2026,6,84,XVII,Diária de servidor do gabinete,7800.0
+2026,6,85,IX,Combustíveis e lubrificantes,13339.41
+2026,6,85,VI,Fornecimento de alimentação ao parlamentar e assessores,16090.0
+2026,6,85,VIII,Outras despesas com locomoção,9000.0
+2026,6,85,XVII,Diária de servidor do gabinete,10500.0
 2026,6,86,IX,Combustíveis e lubrificantes,9500.0
 2026,6,86,VIII,Outras despesas com locomoção,24600.0
 2026,6,86,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",4900.0
 2026,6,86,XVII,Diária de servidor do gabinete,9000.0
 2026,6,87,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",47000.0
+2026,6,88,IX,Combustíveis e lubrificantes,13722.4
+2026,6,88,VI,Fornecimento de alimentação ao parlamentar e assessores,4644.05
+2026,6,88,VIII,Outras despesas com locomoção,1175.2
+2026,6,88,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",20800.0
+2026,6,88,XVII,Diária de servidor do gabinete,7800.0
 2026,6,89,VIII,Outras despesas com locomoção,26100.0
 2026,6,89,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",10830.0
 2026,6,89,XVII,Diária de servidor do gabinete,11130.0
+2026,6,90,IX,Combustíveis e lubrificantes,8500.0
+2026,6,90,VI,Fornecimento de alimentação ao parlamentar e assessores,7580.0
+2026,6,90,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",15000.0
+2026,6,90,XIV,"Reprografia, fotografia e filmagem",8850.0
+2026,6,90,XVII,Diária de servidor do gabinete,6600.0
 2026,6,91,VIII,Outras despesas com locomoção,26250.0
 2026,6,91,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",21800.0
 2026,6,92,IX,Combustíveis e lubrificantes,1430.0
@@ -3488,6 +3530,11 @@ ano,mes,id,inciso,descricao,valor
 2026,6,94,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",6600.0
 2026,6,94,XIII,Material de expediente e suprimentos de informática,13000.0
 2026,6,94,XVII,Diária de servidor do gabinete,12000.0
+2026,6,95,I,Passagens,8879.94
+2026,6,95,IX,Combustíveis e lubrificantes,10700.0
+2026,6,95,VI,Fornecimento de alimentação ao parlamentar e assessores,3091.42
+2026,6,95,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",5600.0
+2026,6,95,XVII,Diária de servidor do gabinete,20700.0
 2026,6,96,IX,Combustíveis e lubrificantes,10831.06
 2026,6,96,VI,Fornecimento de alimentação ao parlamentar e assessores,4852.59
 2026,6,96,X,"Serviços de segurança, prestados por empresa especializada",3928.0
@@ -3512,6 +3559,10 @@ ano,mes,id,inciso,descricao,valor
 2026,6,101,VI,Fornecimento de alimentação ao parlamentar e assessores,1629.18
 2026,6,101,VIII,Outras despesas com locomoção,35000.0
 2026,6,101,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",7000.0
+2026,6,102,IX,Combustíveis e lubrificantes,4226.34
+2026,6,102,VI,Fornecimento de alimentação ao parlamentar e assessores,3358.48
+2026,6,102,VIII,Outras despesas com locomoção,7000.0
+2026,6,102,XVII,Diária de servidor do gabinete,33600.0
 2026,6,103,IX,Combustíveis e lubrificantes,6580.48
 2026,6,103,VI,Fornecimento de alimentação ao parlamentar e assessores,8687.56
 2026,6,103,VIII,Outras despesas com locomoção,816.4
@@ -3529,3 +3580,183 @@ ano,mes,id,inciso,descricao,valor
 2026,6,113,VI,Fornecimento de alimentação ao parlamentar e assessores,4721.62
 2026,6,113,VIII,Outras despesas com locomoção,538.4
 2026,6,113,XVII,Diária de servidor do gabinete,38400.0
+2026,6,117,IX,Combustíveis e lubrificantes,2000.0
+2026,6,117,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",42480.0
+2026,8,3,IX,Combustíveis e lubrificantes,14329.36
+2026,8,3,VI,Fornecimento de alimentação ao parlamentar e assessores,6000.0
+2026,8,3,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",15000.0
+2026,8,3,XVII,Diária de servidor do gabinete,12600.0
+2026,8,12,VI,Fornecimento de alimentação ao parlamentar e assessores,4758.6
+2026,8,12,XVII,Diária de servidor do gabinete,43200.0
+2026,8,17,IX,Combustíveis e lubrificantes,10974.25
+2026,8,17,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",22000.0
+2026,8,17,XVI,"Manutenção, peças e acessórios de veículos",6332.83
+2026,8,17,XVII,Diária de servidor do gabinete,9000.0
+2026,8,26,IX,Combustíveis e lubrificantes,14296.51
+2026,8,26,VI,Fornecimento de alimentação ao parlamentar e assessores,2533.24
+2026,8,26,VII,"Hospedagem, exceto do parlamentar em São Luís - MA",5315.0
+2026,8,26,XVI,"Manutenção, peças e acessórios de veículos",9000.0
+2026,8,26,XVII,Diária de servidor do gabinete,16800.0
+2026,8,28,IX,Combustíveis e lubrificantes,4850.81
+2026,8,28,XVII,Diária de servidor do gabinete,22200.0
+2026,8,31,IX,Combustíveis e lubrificantes,3482.19
+2026,8,31,VI,Fornecimento de alimentação ao parlamentar e assessores,15057.8
+2026,8,31,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",10000.0
+2026,8,31,XVII,Diária de servidor do gabinete,19480.0
+2026,8,40,IX,Combustíveis e lubrificantes,10238.88
+2026,8,40,VI,Fornecimento de alimentação ao parlamentar e assessores,23855.62
+2026,8,40,XVI,"Manutenção, peças e acessórios de veículos",13933.0
+2026,8,45,IX,Combustíveis e lubrificantes,12884.77
+2026,8,45,VI,Fornecimento de alimentação ao parlamentar e assessores,2177.51
+2026,8,45,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",15000.0
+2026,8,45,XVI,"Manutenção, peças e acessórios de veículos",2598.35
+2026,8,45,XVII,Diária de servidor do gabinete,14100.0
+2026,8,49,IX,Combustíveis e lubrificantes,8330.68
+2026,8,49,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",7000.0
+2026,8,49,XVI,"Manutenção, peças e acessórios de veículos",7500.0
+2026,8,49,XVII,Diária de servidor do gabinete,25200.0
+2026,8,50,IX,Combustíveis e lubrificantes,4888.35
+2026,8,50,VI,Fornecimento de alimentação ao parlamentar e assessores,8152.73
+2026,8,50,VIII,Outras despesas com locomoção,16000.0
+2026,8,50,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",11500.0
+2026,8,50,XII,Divulgação da atividade parlamentar,7500.0
+2026,8,51,IX,Combustíveis e lubrificantes,8553.04
+2026,8,51,VI,Fornecimento de alimentação ao parlamentar e assessores,8094.21
+2026,8,51,VIII,Outras despesas com locomoção,7020.0
+2026,8,51,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",12500.0
+2026,8,51,XVII,Diária de servidor do gabinete,12300.0
+2026,8,53,IX,Combustíveis e lubrificantes,9508.0
+2026,8,53,VI,Fornecimento de alimentação ao parlamentar e assessores,5695.02
+2026,8,53,VII,"Hospedagem, exceto do parlamentar em São Luís - MA",984.0
+2026,8,53,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",10000.0
+2026,8,53,XVII,Diária de servidor do gabinete,21600.0
+2026,8,56,II,Telefonia,576.85
+2026,8,56,IX,Combustíveis e lubrificantes,10999.03
+2026,8,56,VI,Fornecimento de alimentação ao parlamentar e assessores,6000.0
+2026,8,56,X,"Serviços de segurança, prestados por empresa especializada",9000.0
+2026,8,56,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",10000.0
+2026,8,56,XVI,"Manutenção, peças e acessórios de veículos",9000.0
+2026,8,56,XVII,Diária de servidor do gabinete,4500.0
+2026,8,58,VIII,Outras despesas com locomoção,26400.0
+2026,8,58,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",18000.0
+2026,8,58,XVII,Diária de servidor do gabinete,3710.0
+2026,8,66,IX,Combustíveis e lubrificantes,13097.51
+2026,8,66,VI,Fornecimento de alimentação ao parlamentar e assessores,19375.81
+2026,8,66,VII,"Hospedagem, exceto do parlamentar em São Luís - MA",1210.0
+2026,8,66,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",3000.0
+2026,8,66,XVI,"Manutenção, peças e acessórios de veículos",4230.0
+2026,8,66,XVII,Diária de servidor do gabinete,6600.0
+2026,8,67,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",38000.0
+2026,8,67,XVII,Diária de servidor do gabinete,4500.0
+2026,8,72,IX,Combustíveis e lubrificantes,13384.06
+2026,8,72,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",35000.0
+2026,8,79,IX,Combustíveis e lubrificantes,14032.45
+2026,8,79,VI,Fornecimento de alimentação ao parlamentar e assessores,5000.0
+2026,8,79,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",14500.0
+2026,8,79,XVII,Diária de servidor do gabinete,15000.0
+2026,8,80,VIII,Outras despesas com locomoção,1800.0
+2026,8,80,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",8620.0
+2026,8,80,XVII,Diária de servidor do gabinete,10500.0
+2026,8,81,IV,Manutenção de escritórios de apoio à atividade parlamentar,5000.0
+2026,8,81,IX,Combustíveis e lubrificantes,9700.0
+2026,8,81,VI,Fornecimento de alimentação ao parlamentar e assessores,6850.0
+2026,8,81,XVII,Diária de servidor do gabinete,26400.0
+2026,8,82,IX,Combustíveis e lubrificantes,14000.01
+2026,8,82,VI,Fornecimento de alimentação ao parlamentar e assessores,942.66
+2026,8,82,VIII,Outras despesas com locomoção,18000.0
+2026,8,82,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",15000.0
+2026,8,83,IX,Combustíveis e lubrificantes,13323.49
+2026,8,83,VI,Fornecimento de alimentação ao parlamentar e assessores,5600.27
+2026,8,83,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",9000.0
+2026,8,83,XVII,Diária de servidor do gabinete,20100.0
+2026,8,84,IV,Manutenção de escritórios de apoio à atividade parlamentar,4000.0
+2026,8,84,IX,Combustíveis e lubrificantes,12875.0
+2026,8,84,VI,Fornecimento de alimentação ao parlamentar e assessores,5035.75
+2026,8,84,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",15000.0
+2026,8,84,XVII,Diária de servidor do gabinete,11100.0
+2026,8,85,IX,Combustíveis e lubrificantes,13596.1
+2026,8,85,VI,Fornecimento de alimentação ao parlamentar e assessores,11000.0
+2026,8,85,VIII,Outras despesas com locomoção,9000.0
+2026,8,85,XVII,Diária de servidor do gabinete,15000.0
+2026,8,86,VIII,Outras despesas com locomoção,3280.0
+2026,8,86,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",5000.0
+2026,8,87,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",47000.0
+2026,8,88,IX,Combustíveis e lubrificantes,14076.1
+2026,8,88,VI,Fornecimento de alimentação ao parlamentar e assessores,2500.7
+2026,8,88,VIII,Outras despesas com locomoção,390.0
+2026,8,88,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",20800.0
+2026,8,88,XVII,Diária de servidor do gabinete,10200.0
+2026,8,89,VIII,Outras despesas com locomoção,26100.0
+2026,8,89,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",10750.0
+2026,8,89,XVII,Diária de servidor do gabinete,11130.0
+2026,8,90,IX,Combustíveis e lubrificantes,10050.0
+2026,8,90,VI,Fornecimento de alimentação ao parlamentar e assessores,8500.0
+2026,8,90,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",13900.0
+2026,8,90,XIV,"Reprografia, fotografia e filmagem",10100.0
+2026,8,90,XVII,Diária de servidor do gabinete,5400.0
+2026,8,91,IX,Combustíveis e lubrificantes,614.97
+2026,8,91,VIII,Outras despesas com locomoção,26250.0
+2026,8,91,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",21100.0
+2026,8,92,IX,Combustíveis e lubrificantes,2843.1
+2026,8,92,VI,Fornecimento de alimentação ao parlamentar e assessores,148.0
+2026,8,92,VIII,Outras despesas com locomoção,20000.0
+2026,8,92,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",21200.0
+2026,8,94,X,"Serviços de segurança, prestados por empresa especializada",15300.0
+2026,8,94,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",6600.0
+2026,8,94,XIII,Material de expediente e suprimentos de informática,14000.0
+2026,8,94,XVII,Diária de servidor do gabinete,12000.0
+2026,8,95,IX,Combustíveis e lubrificantes,2546.02
+2026,8,95,VI,Fornecimento de alimentação ao parlamentar e assessores,2307.36
+2026,8,95,X,"Serviços de segurança, prestados por empresa especializada",12000.0
+2026,8,95,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",13360.0
+2026,8,95,XVII,Diária de servidor do gabinete,18000.0
+2026,8,96,II,Telefonia,445.96
+2026,8,96,IX,Combustíveis e lubrificantes,16157.83
+2026,8,96,VI,Fornecimento de alimentação ao parlamentar e assessores,838.89
+2026,8,96,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",22000.0
+2026,8,96,XIII,Material de expediente e suprimentos de informática,70.0
+2026,8,96,XVI,"Manutenção, peças e acessórios de veículos",1000.0
+2026,8,96,XVII,Diária de servidor do gabinete,9900.0
+2026,8,97,VI,Fornecimento de alimentação ao parlamentar e assessores,370.9
+2026,8,97,VII,"Hospedagem, exceto do parlamentar em São Luís - MA",2185.0
+2026,8,97,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",21500.0
+2026,8,97,XVI,"Manutenção, peças e acessórios de veículos",4272.9
+2026,8,97,XVII,Diária de servidor do gabinete,19800.0
+2026,8,99,II,Telefonia,339.0
+2026,8,99,IX,Combustíveis e lubrificantes,10771.53
+2026,8,99,VI,Fornecimento de alimentação ao parlamentar e assessores,769.21
+2026,8,99,VIII,Outras despesas com locomoção,28100.0
+2026,8,99,XVII,Diária de servidor do gabinete,8100.0
+2026,8,100,II,Telefonia,296.53
+2026,8,100,IX,Combustíveis e lubrificantes,10180.28
+2026,8,100,VI,Fornecimento de alimentação ao parlamentar e assessores,12678.51
+2026,8,100,VII,"Hospedagem, exceto do parlamentar em São Luís - MA",1430.0
+2026,8,100,XVII,Diária de servidor do gabinete,23400.0
+2026,8,101,IX,Combustíveis e lubrificantes,1909.1
+2026,8,101,VI,Fornecimento de alimentação ao parlamentar e assessores,1885.9
+2026,8,101,VII,"Hospedagem, exceto do parlamentar em São Luís - MA",2580.0
+2026,8,101,VIII,Outras despesas com locomoção,35000.0
+2026,8,101,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",7000.0
+2026,8,102,IX,Combustíveis e lubrificantes,4749.27
+2026,8,102,VI,Fornecimento de alimentação ao parlamentar e assessores,2769.5
+2026,8,102,VIII,Outras despesas com locomoção,7000.0
+2026,8,102,XVII,Diária de servidor do gabinete,33600.0
+2026,8,103,IX,Combustíveis e lubrificantes,7460.86
+2026,8,103,VI,Fornecimento de alimentação ao parlamentar e assessores,7802.99
+2026,8,103,VII,"Hospedagem, exceto do parlamentar em São Luís - MA",570.0
+2026,8,103,VIII,Outras despesas com locomoção,265.2
+2026,8,103,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",29000.0
+2026,8,103,XVI,"Manutenção, peças e acessórios de veículos",1380.0
+2026,8,103,XVII,Diária de servidor do gabinete,1500.0
+2026,8,104,IX,Combustíveis e lubrificantes,3365.82
+2026,8,104,VIII,Outras despesas com locomoção,24600.0
+2026,8,104,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",20000.0
+2026,8,112,IV,Manutenção de escritórios de apoio à atividade parlamentar,5453.33
+2026,8,112,VIII,Outras despesas com locomoção,15000.0
+2026,8,112,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",25000.0
+2026,8,112,XVII,Diária de servidor do gabinete,3300.0
+2026,8,113,IX,Combustíveis e lubrificantes,1754.08
+2026,8,113,VI,Fornecimento de alimentação ao parlamentar e assessores,3111.86
+2026,8,113,XVII,Diária de servidor do gabinete,43200.0
+2026,8,117,IX,Combustíveis e lubrificantes,3000.0
+2026,8,117,XI,"Contratação de assessorias, consultorias e trabalhos técnicos",44050.0

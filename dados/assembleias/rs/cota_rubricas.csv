@@ -5931,6 +5931,7 @@ ano,mes,codigo,rubrica,valor
 2026,10,65,Publicações,786.98
 2026,10,65,Telefones,297.15
 2026,10,93,Impressoras - serviços de impressão local,46.02
+2026,10,93,Indenização por Uso de Veículo Particular em Serviço,18087.5
 2026,10,93,Materiais Expediente,33.48
 2026,10,93,Publicações,1169.05
 2026,10,93,Telefones,378.0
@@ -5985,6 +5986,7 @@ ano,mes,codigo,rubrica,valor
 2026,10,2095,Publicações,802.13
 2026,10,2095,Telefones,436.71
 2026,10,2100,Impressoras - serviços de impressão local,38.15
+2026,10,2100,Indenização por Uso de Veículo Particular em Serviço,6825.0
 2026,10,2100,Materiais Expediente,140.17
 2026,10,2100,Passagens Aereas,17778.41
 2026,10,2100,Publicações,665.78
@@ -5999,11 +6001,13 @@ ano,mes,codigo,rubrica,valor
 2026,10,2111,Telefones,84.45
 2026,10,2112,Acertos de Debitos,327.33
 2026,10,2112,Impressoras - serviços de impressão local,536.7
+2026,10,2112,Indenização por Uso de Veículo Particular em Serviço,0.0
 2026,10,2112,Materiais Expediente,251.04
 2026,10,2112,Passagens Aéreas Internacionais,13869.24
 2026,10,2112,Publicações,608.1
 2026,10,2112,Telefones,401.02
 2026,10,2122,Impressoras - serviços de impressão local,47.07
+2026,10,2122,Indenização por Uso de Veículo Particular em Serviço,6725.0
 2026,10,2122,Publicações,508.4
 2026,10,2122,Telefones,495.42
 2026,10,2123,Impressoras - serviços de impressão local,235.86
@@ -6012,6 +6016,7 @@ ano,mes,codigo,rubrica,valor
 2026,10,2123,Publicações,458.4
 2026,10,2123,Telefones,143.16
 2026,10,2125,Impressoras - serviços de impressão local,545.15
+2026,10,2125,Indenização por Uso de Veículo Particular em Serviço,7942.5
 2026,10,2125,Publicações,1000.95
 2026,10,2125,Telefones,436.71
 2026,10,2130,Acertos de Debitos,206.33
@@ -6025,9 +6030,11 @@ ano,mes,codigo,rubrica,valor
 2026,10,2136,Publicações,167.45
 2026,10,2136,Telefones,201.87
 2026,10,2137,Impressoras - serviços de impressão local,11.03
+2026,10,2137,Indenização por Uso de Veículo Particular em Serviço,17055.0
 2026,10,2137,Publicações,836.98
 2026,10,2137,Telefones,260.58
 2026,10,2142,Impressoras - serviços de impressão local,38.85
+2026,10,2142,Indenização por Uso de Veículo Particular em Serviço,4830.0
 2026,10,2142,Telefones,84.45
 2026,10,2144,Impressoras - serviços de impressão local,100.31
 2026,10,2144,Indenização por Uso de Veículo Particular em Serviço,19742.5
@@ -6081,6 +6088,7 @@ ano,mes,codigo,rubrica,valor
 2026,10,2155,Indenização por Uso de Veículo Particular em Serviço,9982.5
 2026,10,2155,Telefones,61.87
 2026,10,2156,Impressoras - serviços de impressão local,63.49
+2026,10,2156,Indenização por Uso de Veículo Particular em Serviço,6140.0
 2026,10,2156,Materiais Expediente,59.09
 2026,10,2156,Publicações,335.4
 2026,10,2156,Telefones,363.28
@@ -6090,6 +6098,7 @@ ano,mes,codigo,rubrica,valor
 2026,10,2157,Publicações,817.27
 2026,10,2157,Telefones,495.42
 2026,10,2158,Impressoras - serviços de impressão local,95.76
+2026,10,2158,Indenização por Uso de Veículo Particular em Serviço,14560.0
 2026,10,2158,Materiais Expediente,108.53
 2026,10,2158,Outros Materiais e Serviços,78.44
 2026,10,2158,Passagens Aereas,6100.45
@@ -6112,6 +6121,7 @@ ano,mes,codigo,rubrica,valor
 2026,10,2161,Telefones,436.71
 2026,10,2162,Acertos de Debitos,371.4
 2026,10,2162,Impressoras - serviços de impressão local,215.56
+2026,10,2162,Indenização por Uso de Veículo Particular em Serviço,7247.25
 2026,10,2162,Materiais Expediente,77.81
 2026,10,2162,Publicações,982.0
 2026,10,2162,Telefones,156.71
@@ -6123,3 +6133,224 @@ ano,mes,codigo,rubrica,valor
 2026,10,2168,Materiais Expediente,143.83
 2026,10,2168,Publicações,986.33
 2026,10,2168,Telefones,495.42
+2026,11,13,Impressoras - serviços de impressão local,382.24
+2026,11,13,Indenização por Uso de Veículo Particular em Serviço,7182.5
+2026,11,13,Publicações,242.7
+2026,11,28,Impressoras - serviços de impressão local,305.94
+2026,11,28,Publicações,242.7
+2026,11,28,Sedex,19.84
+2026,11,58,Impressoras - serviços de impressão local,123.06
+2026,11,58,Indenização por Uso de Veículo Particular em Serviço,9513.0
+2026,11,58,Publicações,518.1
+2026,11,65,Acertos de Debitos,41.26
+2026,11,65,Copias,237.55
+2026,11,65,Encardenações,22.95
+2026,11,65,Impressoras - serviços de impressão local,347.34
+2026,11,65,Indenização por Uso de Veículo Particular em Serviço,2515.0
+2026,11,65,Passagens Aereas,3791.55
+2026,11,65,Publicações,458.4
+2026,11,65,Veiculos -Solicitadas no Mês - Deb no mês Posterior,1185.28
+2026,11,93,Debitadas no Mês e Solicitadas em Meses Anteriores,298.33
+2026,11,93,Impressoras - serviços de impressão local,1295.3
+2026,11,93,Indenização por Uso de Veículo Particular em Serviço,18707.5
+2026,11,93,Materiais Expediente,12.45
+2026,11,93,Publicações,518.1
+2026,11,93,Sedex,261.57
+2026,11,134,Impressoras - serviços de impressão local,182.58
+2026,11,134,Indenização por Uso de Veículo Particular em Serviço,19932.5
+2026,11,134,Passagens Aereas,4102.19
+2026,11,134,Publicações,458.4
+2026,11,194,Acertos de Debitos,349.51
+2026,11,194,Impressoras - serviços de impressão local,32.8
+2026,11,194,Indenização por Uso de Veículo Particular em Serviço,9085.0
+2026,11,194,Passagens Aéreas Internacionais,21957.11
+2026,11,194,Publicações,458.4
+2026,11,194,Sedex,37.69
+2026,11,1500,Encardenações,22.95
+2026,11,1500,Impressoras - serviços de impressão local,272.08
+2026,11,1500,Indenização por Uso de Veículo Particular em Serviço,14320.0
+2026,11,1500,Passagens Aereas,8882.35
+2026,11,1500,Passagens Aéreas Internacionais,3022.98
+2026,11,1500,Publicações,458.4
+2026,11,1504,Impressoras - serviços de impressão local,639.82
+2026,11,1504,Materiais Expediente,134.85
+2026,11,1504,Passagens Aereas,2909.57
+2026,11,1504,Publicações,458.4
+2026,11,1509,Impressoras - serviços de impressão local,130.32
+2026,11,1509,Publicações,335.4
+2026,11,1511,Impressoras - serviços de impressão local,49.76
+2026,11,1511,Indenização por Uso de Veículo Particular em Serviço,8977.5
+2026,11,1511,Materiais Expediente,136.53
+2026,11,1511,Publicações,335.4
+2026,11,2032,Impressoras - serviços de impressão local,199.36
+2026,11,2032,Indenização por Uso de Veículo Particular em Serviço,18257.5
+2026,11,2032,Passagens Aereas,10811.46
+2026,11,2032,Publicações,335.4
+2026,11,2032,Requisições Impressos,10600.0
+2026,11,2032,Sedex,20.57
+2026,11,2036,Acertos de Debitos,619.0
+2026,11,2036,Impressoras - serviços de impressão local,61.76
+2026,11,2036,Indenização por Uso de Veículo Particular em Serviço,18487.5
+2026,11,2036,Publicações,458.4
+2026,11,2086,Impressoras - serviços de impressão local,126.3
+2026,11,2086,Indenização por Uso de Veículo Particular em Serviço,12270.0
+2026,11,2086,Materiais Expediente,113.64
+2026,11,2086,Publicações,458.4
+2026,11,2095,Acertos de Debitos,619.0
+2026,11,2095,Impressoras - serviços de impressão local,140.28
+2026,11,2095,Indenização por Uso de Veículo Particular em Serviço,11325.0
+2026,11,2095,Publicações,458.4
+2026,11,2095,Veiculos -Solicitadas no Mês,3206.88
+2026,11,2095,Veiculos -Solicitadas no Mês - Deb no mês Posterior,1581.26
+2026,11,2100,Impressoras - serviços de impressão local,185.96
+2026,11,2100,Indenização por Uso de Veículo Particular em Serviço,7120.0
+2026,11,2100,Passagens Aereas,16769.37
+2026,11,2100,Passagens Aéreas Internacionais,9363.84
+2026,11,2100,Publicações,242.7
+2026,11,2100,Sedex,43.02
+2026,11,2110,Impressoras - serviços de impressão local,198.12
+2026,11,2110,Indenização por Uso de Veículo Particular em Serviço,11698.5
+2026,11,2110,Materiais Expediente,160.91
+2026,11,2110,Passagens Aereas,4578.62
+2026,11,2110,Publicações,458.4
+2026,11,2111,Copias,1241.0
+2026,11,2111,Impressoras - serviços de impressão local,335.68
+2026,11,2111,Indenização por Uso de Veículo Particular em Serviço,19989.5
+2026,11,2111,Materiais Expediente,137.1
+2026,11,2111,Publicações,458.4
+2026,11,2111,Sedex,29.73
+2026,11,2112,Impressoras - serviços de impressão local,620.54
+2026,11,2112,Indenização por Uso de Veículo Particular em Serviço,1715.0
+2026,11,2112,Passagens Aéreas Internacionais,13869.25
+2026,11,2112,Postagens,7161.53
+2026,11,2112,Publicações,458.4
+2026,11,2112,Requisições Impressos,5150.0
+2026,11,2122,Impressoras - serviços de impressão local,232.22
+2026,11,2122,Indenização por Uso de Veículo Particular em Serviço,9387.5
+2026,11,2122,Passagens Aéreas Internacionais,3723.93
+2026,11,2122,Publicações,458.4
+2026,11,2122,Veiculos -Solicitadas no Mês - Deb no mês Posterior,1048.93
+2026,11,2123,Acertos de Debitos,619.0
+2026,11,2123,Impressoras - serviços de impressão local,684.74
+2026,11,2123,Indenização por Uso de Veículo Particular em Serviço,10040.0
+2026,11,2123,Publicações,458.4
+2026,11,2125,Acertos de Debitos,619.0
+2026,11,2125,Impressoras - serviços de impressão local,259.66
+2026,11,2125,Indenização por Uso de Veículo Particular em Serviço,10165.0
+2026,11,2125,Publicações,518.1
+2026,11,2130,Acertos de Debitos,619.0
+2026,11,2130,Impressoras - serviços de impressão local,77.34
+2026,11,2130,Indenização por Uso de Veículo Particular em Serviço,3000.0
+2026,11,2130,Publicações,242.7
+2026,11,2136,Impressoras - serviços de impressão local,153.16
+2026,11,2136,Indenização por Uso de Veículo Particular em Serviço,5560.0
+2026,11,2136,Publicações,59.7
+2026,11,2136,Requisições Impressos,3060.0
+2026,11,2137,Impressoras - serviços de impressão local,35.06
+2026,11,2137,Passagens Aereas,20388.66
+2026,11,2137,Passagens Aéreas Internacionais,29802.22
+2026,11,2137,Publicações,458.4
+2026,11,2137,Sedex,41.81
+2026,11,2142,Impressoras - serviços de impressão local,504.36
+2026,11,2142,Materiais Expediente,119.09
+2026,11,2142,Outros Materiais e Serviços,33.62
+2026,11,2142,Passagens Aereas,5530.81
+2026,11,2142,Requisições Impressos,2600.0
+2026,11,2144,Impressoras - serviços de impressão local,187.92
+2026,11,2144,Indenização por Uso de Veículo Particular em Serviço,15830.5
+2026,11,2144,Passagens Aereas,21943.11
+2026,11,2144,Publicações,335.4
+2026,11,2145,Impressoras - serviços de impressão local,331.46
+2026,11,2145,Indenização por Uso de Veículo Particular em Serviço,19528.25
+2026,11,2145,Passagens Aereas,23269.5
+2026,11,2145,Requisições Impressos,26700.0
+2026,11,2146,Impressoras - serviços de impressão local,919.56
+2026,11,2146,Indenização por Uso de Veículo Particular em Serviço,2407.5
+2026,11,2146,Passagens Aereas,12807.56
+2026,11,2146,Publicações,518.1
+2026,11,2147,,0.0
+2026,11,2148,Acertos de Debitos,1222.18
+2026,11,2148,Impressoras - serviços de impressão local,450.44
+2026,11,2148,Impulsionamento Digital,568.83
+2026,11,2148,Indenização por Uso de Veículo Particular em Serviço,18428.8
+2026,11,2148,Materiais Expediente,245.96
+2026,11,2148,Postagens,966.21
+2026,11,2148,Veiculos -Solicitadas no Mês - Deb no mês Posterior,5034.84
+2026,11,2149,Encardenações,4.59
+2026,11,2149,Impressoras - serviços de impressão local,272.18
+2026,11,2149,Indenização por Uso de Veículo Particular em Serviço,8125.0
+2026,11,2149,Outros Materiais e Serviços,1715.73
+2026,11,2149,Passagens Aéreas Internacionais,3122.0
+2026,11,2149,Publicações,458.4
+2026,11,2149,Sedex,33.93
+2026,11,2149,Veiculos -Solicitadas no Mês,2237.88
+2026,11,2149,Veiculos -Solicitadas no Mês - Deb no mês Posterior,4741.12
+2026,11,2151,Copias,10784.18
+2026,11,2151,Encardenações,1110.78
+2026,11,2151,Impressoras - serviços de impressão local,142.04
+2026,11,2151,Indenização por Uso de Veículo Particular em Serviço,5987.5
+2026,11,2151,Passagens Aereas,12810.28
+2026,11,2151,Publicações,335.4
+2026,11,2152,Acertos de Debitos,339.0
+2026,11,2152,Impressoras - serviços de impressão local,36.74
+2026,11,2152,Indenização por Uso de Veículo Particular em Serviço,1287.5
+2026,11,2153,Acertos de Debitos,732.6
+2026,11,2153,Impressoras - serviços de impressão local,323.14
+2026,11,2153,Indenização por Uso de Veículo Particular em Serviço,5237.5
+2026,11,2153,Passagens Aereas,11207.96
+2026,11,2153,Requisições Impressos,1540.0
+2026,11,2154,Impressoras - serviços de impressão local,625.24
+2026,11,2154,Indenização por Uso de Veículo Particular em Serviço,3217.5
+2026,11,2154,Materiais Expediente,129.86
+2026,11,2154,Passagens Aéreas Internacionais,15280.35
+2026,11,2154,Publicações,458.4
+2026,11,2155,Impressoras - serviços de impressão local,377.78
+2026,11,2155,Indenização por Uso de Veículo Particular em Serviço,10692.5
+2026,11,2156,Acertos de Debitos,619.0
+2026,11,2156,Impressoras - serviços de impressão local,453.96
+2026,11,2156,Indenização por Uso de Veículo Particular em Serviço,10600.0
+2026,11,2156,Passagens Aereas,15434.95
+2026,11,2156,Publicações,335.4
+2026,11,2157,Impressoras - serviços de impressão local,29.24
+2026,11,2157,Indenização por Uso de Veículo Particular em Serviço,7302.5
+2026,11,2157,Outros Materiais e Serviços,312.0
+2026,11,2157,Passagens Aereas,22023.24
+2026,11,2157,Passagens Aéreas Internacionais,13289.18
+2026,11,2157,Publicações,518.1
+2026,11,2158,Acertos de Debitos,1948.24
+2026,11,2158,Impressoras - serviços de impressão local,634.84
+2026,11,2158,Materiais Expediente,109.39
+2026,11,2158,Passagens Aereas,21723.91
+2026,11,2158,Publicações,458.4
+2026,11,2158,Sedex,31.27
+2026,11,2159,Acertos de Debitos,619.0
+2026,11,2159,Impressoras - serviços de impressão local,225.2
+2026,11,2159,Indenização por Uso de Veículo Particular em Serviço,17195.0
+2026,11,2159,Passagens Aereas,3910.62
+2026,11,2159,Publicações,458.4
+2026,11,2160,Impressoras - serviços de impressão local,291.72
+2026,11,2160,Indenização por Uso de Veículo Particular em Serviço,3210.0
+2026,11,2160,Passagens Aereas,9526.83
+2026,11,2160,Publicações,458.4
+2026,11,2161,Acertos de Debitos,619.0
+2026,11,2161,Impressoras - serviços de impressão local,215.32
+2026,11,2161,Indenização por Uso de Veículo Particular em Serviço,5627.5
+2026,11,2161,Passagens Aereas,4832.16
+2026,11,2161,Publicações,518.1
+2026,11,2162,Acertos de Debitos,619.0
+2026,11,2162,Impressoras - serviços de impressão local,352.24
+2026,11,2162,Postagens,395.9
+2026,11,2162,Publicações,518.1
+2026,11,2162,Sedex,19.41
+2026,11,2164,Acertos de Debitos,619.0
+2026,11,2164,Impressoras - serviços de impressão local,234.98
+2026,11,2164,Impulsionamento Digital,2000.02
+2026,11,2164,Indenização por Uso de Veículo Particular em Serviço,2070.0
+2026,11,2168,Acertos de Debitos,619.0
+2026,11,2168,Impressoras - serviços de impressão local,81.0
+2026,11,2168,Indenização por Uso de Veículo Particular em Serviço,15527.5
+2026,11,2168,Materiais Expediente,31.29
+2026,11,2168,Publicações,458.4
+2026,11,2168,Requisições Impressos,13960.0
+2026,11,2168,Veiculos -Solicitadas no Mês,1711.56
+2026,11,2168,Veiculos -Solicitadas no Mês - Deb no mês Posterior,1468.5
