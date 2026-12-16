@@ -39,7 +39,10 @@ SO_O_QUE_FALTA = False
 # Fontes que não abrem de fora do Brasil (conferido em 01/10/2026 de um servidor nos EUA e de um computador no Brasil). Em dúvida, a fonte
 # fica fora daqui: se falhar no exterior, a rodada do Brasil passa a rodá-la sozinha (ver precisa_brasil).
 SO_BRASIL = {
-    "vereadores": {"belo_horizonte", "fortaleza", "maceio", "manaus", "natal", "porto_alegre", "rio_de_janeiro", "sao_luis", "vitoria"},
+    # cuiaba: de fora, o robots.txt de legislativo.camaracuiaba.mt.gov.br nunca abriu (desde a primeira tentativa, 20/10/2026;
+    # do Mac, todas as rodadas deram certo); recife: de fora, tempo esgotado desde 27/10/2026 (do Mac, certo em 17/11 e 15/12)
+    "vereadores": {"belo_horizonte", "cuiaba", "fortaleza", "maceio", "manaus", "natal", "porto_alegre", "recife", "rio_de_janeiro",
+                   "sao_luis", "vitoria"},
     "prefeituras": {"natal"},
     # pr, rn, pi, pa, ac e rr abrem de fora; mt também abre, mas roda no Mac desde 10/11/2026: o servidor corta depois de
     # ~330 pedidos seguidos, e o cache da equipe (3,8 mil servidores de gabinete, dados/cache/assembleias/mt) só está
@@ -75,6 +78,12 @@ CONGELADAS = {
                           "motivo": "a consulta da verba indenizatória no servidor da Câmara do Recife retorna erro HTTP 500 desde "
                                     "20/10/2026; a coleta da verba está parada por decisão de 27/10/2026 (a folha continua) e o site "
                                     "mostra a verba de 2025"},
+    # coleta parada porque o órgão bloqueou o robô ("bloqueio": True, e o site em util.SITES_PARADOS): nenhuma rodada tenta de
+    # novo, nem a cada 90 dias (resposta 403 ao robô identificado é bloqueio, regra do CLAUDE.md); volta só à mão, se o órgão
+    # liberar. 403 de fora desde 03/11/2026 e do Mac em 17/11 e 15/12/2026, na lista da folha (/api/remuneracao)
+    "assembleias/pr": {"desde": "2026-12-16", "ate": 202609, "bloqueio": True,
+                       "motivo": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com "
+                                 "acesso negado (HTTP 403) às consultas do robô, e a coleta está parada"},
 }
 REVER_CONGELADA_DIAS = 90
 
@@ -127,6 +136,8 @@ def congelada(ch):
     """True se a fonte está congelada e não é a vez de tentar de novo (uma vez a cada REVER_CONGELADA_DIAS dias)."""
     if ch not in CONGELADAS or CONGELADAS[ch].get("so_a_verba"):
         return False  # (congelamento só da verba: o módulo não chama a verba, e o resto da fonte segue)
+    if CONGELADAS[ch].get("bloqueio"):
+        return True  # o órgão bloqueou o robô: não tenta de novo
     ultima = _ultima_tentativa(ch)
     return bool(ultima) and datetime.now() - ultima < timedelta(days=REVER_CONGELADA_DIAS)
 
@@ -145,11 +156,19 @@ def em_dia(ch):
     return bool(meses.get(ch)) and meses[ch] >= fechado
 
 
+def conta_no_aviso(ch):
+    """A falha anotada de fora (coletas_exterior.json) conta no aviso da rodada do GitHub? Não conta a da fonte só do Brasil
+    (não é tentada daqui: o contador fica parado na última tentativa, de antes de ela entrar em SO_BRASIL) nem a da fonte
+    congelada (a situação dela é "congelada", com o motivo)."""
+    return not _so_brasil(ch) and not congelada(ch)
+
+
 def pular(grupo, fonte):
     """True se esta rodada deve pular a fonte (e diz por quê no log)."""
     ch = chave(grupo, fonte)
     if congelada(ch):
-        log(f"  {ch}: congelada ({CONGELADAS[ch]['motivo']}); tenta de novo a cada {REVER_CONGELADA_DIAS} dias")
+        log(f"  {ch}: " + (f"coleta parada ({CONGELADAS[ch]['motivo']}); não tenta de novo" if CONGELADAS[ch].get("bloqueio") else
+                           f"congelada ({CONGELADAS[ch]['motivo']}); tenta de novo a cada {REVER_CONGELADA_DIAS} dias"))
         return True
     if LUGAR == "brasil":
         if not SO_O_QUE_FALTA:

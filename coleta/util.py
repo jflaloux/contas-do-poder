@@ -76,7 +76,11 @@ class SiteParado(Exception):
 
 # Sites que pediram para o robô parar, ou que bloquearam o robô: (começo do endereço, desde quando e por quê). Nenhum
 # pedido sai para eles (SiteParado), e quem chama segue com o que já estava gravado.
-SITES_PARADOS = []
+SITES_PARADOS = [
+    # Alep (assembleias/pr): a lista da folha (/api/remuneracao) responde 403 ao robô, de fora desde 03/11/2026 e do Mac em
+    # 17/11 e 15/12/2026 (onde.CONGELADAS["assembleias/pr"], "bloqueio")
+    ("https://transparencia.assembleia.pr.leg.br/", "desde 16/12/2026: o portal responde 403 ao robô"),
+]
 
 # APIs feitas para robôs, com regras próprias de uso (a da Wikimedia pede só um User-Agent identificado e ritmo
 # moderado): o robots.txt desses sites nem é lido

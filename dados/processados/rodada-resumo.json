@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-15T14:55:41-03:00",
+ "gerado_em": "2026-12-16T13:47:24-03:00",
  "semana": "2026-12-15",
  "anterior": "2026-12-08",
  "lugares": [
@@ -84,6 +84,11 @@
    "situacao": "ok"
   },
   {
+   "fonte": "assembleias/pr",
+   "antes": "falhando",
+   "situacao": "congelada"
+  },
+  {
    "fonte": "folhas/AL",
    "antes": "atrasada",
    "situacao": "ok"
@@ -110,13 +115,6 @@
    "erro": null
   },
   {
-   "fonte": "assembleias/pr",
-   "situacao": "falhando",
-   "desde": "2026-11-03T19:31:32",
-   "ultimo_mes": 202609,
-   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=10&ano=2026&page=1&search=&searchType=nome"
-  },
-  {
    "fonte": "folhas/GO",
    "situacao": "falhando",
    "desde": "2026-11-24T22:06:23",
@@ -133,10 +131,10 @@
  ],
  "quebrou_e_voltou": [],
  "totais": {
-  "falhando": 13,
+  "falhando": 12,
   "atrasada": 2,
   "atrasada (fonte)": 3,
-  "congelada": 4,
+  "congelada": 5,
   "ok": 86
  },
  "historico": [
@@ -359,7 +357,7 @@
   },
   {
    "semana": "2026-12-15",
-   "atualizado_em": "2026-12-15T14:55:41-03:00",
+   "atualizado_em": "2026-12-16T13:47:24-03:00",
    "lugares": [
     "brasil"
    ],
@@ -367,7 +365,6 @@
    "problemas": {
     "assembleias/pa": "atrasada",
     "assembleias/pi": "atrasada",
-    "assembleias/pr": "falhando",
     "assembleias/rj": "falhando",
     "assembleias/sp": "falhando",
     "folhas/AM": "falhando",

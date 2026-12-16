@@ -102,6 +102,22 @@ def executar():
             mock.patch.object(recife, "verba") as v:
         recife.coletar()
     caso("Recife: coletar() não chama a verba", not v.called)
+    # 16/12/2026: Cuiabá e Recife só do Brasil; a Alep (PR) parada por bloqueio (403 ao robô), sem nova tentativa
+    from . import util
+    caso("Cuiabá e Recife só do Brasil: o GitHub não tenta e a falha antiga de fora não conta no aviso",
+         onde._so_brasil("vereadores/cuiaba") and onde._so_brasil("vereadores/recife") and not onde.conta_no_aviso("vereadores/recife"))
+    caso("Alep parada por bloqueio: nunca é a vez de tentar de novo e não conta no aviso",
+         onde.CONGELADAS["assembleias/pr"].get("bloqueio") and onde.congelada("assembleias/pr") and not onde.conta_no_aviso("assembleias/pr"))
+    with mock.patch.object(onde, "_ultima_tentativa", return_value=None):
+        caso("Alep parada mesmo sem tentativa anotada", onde.congelada("assembleias/pr"))
+    caso("Alep: nenhum pedido sai para o portal (SITES_PARADOS)", bool(util.site_parado("https://transparencia.assembleia.pr.leg.br/api/remuneracao")))
+    caso("fonte comum que falha de fora conta no aviso", onde.conta_no_aviso("assembleias/sp"))
+    from .assembleias import pr as alep
+    with mock.patch.object(onde, "LUGAR", "exterior"):
+        de_fora = onde.pular("assembleias", alep)
+    with mock.patch.object(onde, "LUGAR", "brasil"), mock.patch.object(onde, "SO_O_QUE_FALTA", False):
+        do_brasil = onde.pular("assembleias", alep)
+    caso("Alep: as duas rodadas (e a etapa rodada à mão no Brasil) pulam a fonte parada", de_fora and do_brasil)
     # 19/11/2026: a lista oficial também põe no cargo (titular que voltou, fora da folha do último mês), sem mudar valores
     from .vereadores import comum as vc
     lm = [{"codigo": 1, "inicio": "2025-01-01", "fim": "2026-08-31"}, {"codigo": 2, "inicio": "2025-01-01", "fim": ""}]

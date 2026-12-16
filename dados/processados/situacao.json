@@ -1,18 +1,7 @@
 {
- "gerado_em": "2026-12-15T14:55:41",
+ "gerado_em": "2026-12-16T13:47:24",
  "ultimo_mes_fechado": 202611,
  "fontes": [
-  {
-   "fonte": "assembleias/pr",
-   "situacao": "falhando",
-   "ultimo_mes": 202609,
-   "meses_atras": 2,
-   "ultimo_sucesso": "2026-10-27T18:03:59",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-11-03T19:31:32",
-   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+estadual&mes=10&ano=2026&page=1&search=&searchType=nome"
-  },
   {
    "fonte": "assembleias/rj",
    "situacao": "falhando",
@@ -201,6 +190,17 @@
    "erro": "o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte"
   },
   {
+   "fonte": "assembleias/pr",
+   "situacao": "congelada",
+   "ultimo_mes": 202609,
+   "meses_atras": 2,
+   "ultimo_sucesso": "2026-10-27T18:03:59",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-11-03T19:31:32",
+   "erro": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado (HTTP 403) às consultas do robô, e a coleta está parada"
+  },
+  {
    "fonte": "folhas/PA",
    "situacao": "congelada",
    "ultimo_mes": 202603,
@@ -240,7 +240,7 @@
    "meses_atras": 0,
    "ultimo_sucesso": "2026-12-15T13:27:53",
    "onde": "brasil",
-   "so_brasil": false,
+   "so_brasil": true,
    "falha_desde": null,
    "erro": "a consulta da verba indenizatória no servidor da Câmara do Recife retorna erro HTTP 500 desde 20/10/2026; a coleta da verba está parada por decisão de 27/10/2026 (a folha continua) e o site mostra a verba de 2025"
   },
@@ -955,9 +955,9 @@
    "meses_atras": 0,
    "ultimo_sucesso": "2026-12-15T13:29:52",
    "onde": "brasil",
-   "so_brasil": false,
+   "so_brasil": true,
    "falha_desde": null,
-   "erro": "ConnectionError: o robots.txt de legislativo.camaracuiaba.mt.gov.br não abriu (site fora do ar ou bloqueado)"
+   "erro": null
   },
   {
    "fonte": "vereadores/fortaleza",

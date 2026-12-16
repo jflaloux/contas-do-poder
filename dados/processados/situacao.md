@@ -1,18 +1,17 @@
-# Situação das fontes (15/12/2026 14:55, rodada: brasil)
+# Situação das fontes (16/12/2026 13:47, rodada: brasil)
 
-Último mês fechado: 11/2026. 108 fontes: 86 ok, 3 com o atraso da própria fonte, 2 atrasadas, 13 falhando, 4 congeladas.
+Último mês fechado: 11/2026. 108 fontes: 86 ok, 3 com o atraso da própria fonte, 2 atrasadas, 12 falhando, 5 congeladas.
 
 Desde a rodada anterior (semana de 08/12/2026):
 
 - Quebrou: assembleias/rj (falhando desde 02/12/2026), assembleias/sp (falhando desde 17/11/2026), folhas/AM (falhando desde 15/12/2026), folhas/BA (falhando desde 12/12/2026), folhas/PB (falhando desde 15/12/2026), folhas/RS (falhando desde 12/12/2026), prefeituras/curitiba (falhando desde 12/12/2026), prefeituras/natal (falhando desde 15/12/2026), viagens/AM (falhando desde 15/12/2026), viagens/SE (falhando desde 15/12/2026).
-- Voltou: assembleias/am (agora: ok), folhas/AL (agora: ok), judiciario/stj (agora: ok).
-- Continua com problema: assembleias/pa (atrasada), assembleias/pi (atrasada), assembleias/pr (falhando desde 03/11/2026), folhas/GO (falhando desde 24/11/2026), judiciario/cnj (falhando desde 12/12/2026).
+- Voltou: assembleias/am (agora: ok), assembleias/pr (agora: congelada), folhas/AL (agora: ok), judiciario/stj (agora: ok).
+- Continua com problema: assembleias/pa (atrasada), assembleias/pi (atrasada), folhas/GO (falhando desde 24/11/2026), judiciario/cnj (falhando desde 12/12/2026).
 
 Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo anterior): site/dados/bens-interior/ce.json: m/2304269: 15 para 10 itens (em 2026-12-12)
 
 | Fonte | Situação | Último mês no site | Última coleta certa | Onde | Último erro ou motivo |
 |---|---|---|---|---|---|
-| assembleias/pr | falhando | 09/2026 | 2026-10-27 | exterior | HTTPError: 403 Client Error: Forbidden for url: https://transparencia.assembleia.pr.leg.br/api/remuneracao?t=deputado+es |
 | assembleias/rj | falhando | 07/2026 | 2026-11-24 | exterior | ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado) |
 | assembleias/sp | falhando | 10/2026 | 2026-11-10 | exterior | HTTPError: 503 Server Error: Service Unavailable for url: https://www.al.sp.gov.br/repositorioDados/deputados/deputados. |
 | folhas/AM (só do Brasil) | falhando | 10/2026 | 2026-11-17 | brasil | HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remunerac |
@@ -30,10 +29,11 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | assembleias/ma (só do Brasil) | atrasada (fonte) | 08/2026 | 2026-12-15 | brasil | a Alema publica a prestação de contas de cada deputado com meses de atraso; o site vai até o último mês com 80% dos depu |
 | folhas/SP | atrasada (fonte) | 04/2026 | 2026-12-12 | exterior | o Estado publica a série histórica com alguns meses de atraso |
 | judiciario/stf | atrasada (fonte) | 08/2026 | 2026-12-12 | exterior | o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte |
+| assembleias/pr | congelada | 09/2026 | 2026-10-27 | exterior | desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado (HTTP 40 |
 | folhas/PA (só do Brasil) | congelada | 03/2026 | 2026-10-02 | brasil | desde abr/2026 a consulta pública da folha do Estado não mostra quem tem mandato eletivo |
 | folhas/RJ (só do Brasil) | congelada | 03/2026 | 2026-10-02 | brasil | desde mar/2026 o governador em exercício é o presidente do Tribunal de Justiça, pago pelo Tribunal, e o cargo de vice es |
 | prefeituras/campo_grande | congelada | 02/2026 | 2026-10-02 | brasil | a consulta da Prefeitura não traz a folha depois de fev/2026 |
-| vereadores/recife | congelada | 11/2026 | 2026-12-15 | brasil | a consulta da verba indenizatória no servidor da Câmara do Recife retorna erro HTTP 500 desde 20/10/2026; a coleta da ve |
+| vereadores/recife (só do Brasil) | congelada | 11/2026 | 2026-12-15 | brasil | a consulta da verba indenizatória no servidor da Câmara do Recife retorna erro HTTP 500 desde 20/10/2026; a coleta da ve |
 | assembleias/ac | ok | 11/2026 | 2026-12-12 | exterior |  |
 | assembleias/al (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | assembleias/am (só do Brasil) | ok | 10/2026 | 2026-12-15 | brasil |  |
@@ -98,7 +98,7 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | vereadores/aracaju | ok | 10/2026 | 2026-12-12 | exterior |  |
 | vereadores/belo_horizonte (só do Brasil) | ok | 11/2026 | 2026-10-02 | brasil |  |
 | vereadores/boa_vista | ok | 11/2026 | 2026-12-12 | exterior |  |
-| vereadores/cuiaba | ok | 11/2026 | 2026-12-15 | brasil | ConnectionError: o robots.txt de legislativo.camaracuiaba.mt.gov.br não abriu (site fora do ar ou bloqueado) |
+| vereadores/cuiaba (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | vereadores/fortaleza (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | vereadores/goiania | ok | 11/2026 | 2026-12-12 | exterior |  |
 | vereadores/joao_pessoa | ok | 11/2026 | 2026-12-12 | exterior |  |

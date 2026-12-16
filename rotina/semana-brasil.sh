@@ -27,8 +27,10 @@ mkdir -p "$ESTADO" "$LOGS"
 LOG="$LOGS/semana-brasil-$(date +%Y-%m-%d).log"
 exec >>"$LOG" 2>&1
 export CONTAS_ONDE=brasil PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
-# o que o commit leva (só dados e arquivos do site gerados a partir deles)
-DADOS=(dados/municipios dados/municipios_tce dados/assembleias dados/governadores dados/processados/coletas_brasil.json
+# o que o commit leva (só dados e arquivos do site gerados a partir deles); dados/judiciario desde 16/12/2026 (a consulta
+# oficial do STM só abre do Brasil, e o STJ entra quando falha de fora: em 15/12 os CSVs ficaram fora do commit, e o
+# judiciario.json foi com eles)
+DADOS=(dados/municipios dados/municipios_tce dados/assembleias dados/governadores dados/judiciario dados/processados/coletas_brasil.json
        dados/processados/situacao.md dados/processados/situacao.json dados/processados/rodada-resumo.json site/dados site/fotos)
 
 avisar() { osascript -e "display notification \"$2\" with title \"Contas do Poder\" subtitle \"$1\"" >/dev/null 2>&1 || true; echo "AVISO: $1 — $2"; }

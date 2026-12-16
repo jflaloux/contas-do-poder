@@ -469,6 +469,9 @@ def publicar(linhas, fechado, resumo=None):
             if cg.get("so_a_verba"):
                 sit, texto = "congelada", (f"Verba congelada: dados até {fmt_mes(cg['ate'])}. {cg['motivo'][0].upper() + cg['motivo'][1:]}. "
                                            "O site mostra o último dado publicado; a coleta da verba não tenta de novo.")
+            elif cg.get("bloqueio"):
+                sit, texto = "congelada", (f"Coleta parada: dados até {fmt_mes(cg['ate'])}. {cg['motivo'][0].upper() + cg['motivo'][1:]}. "
+                                           "O site mostra os últimos dados obtidos; a coleta não tenta de novo.")
             else:
                 sit, texto = "congelada", (f"Congelada: dados até {fmt_mes(cg['ate'])}. {cg['motivo'][0].upper() + cg['motivo'][1:]}. "
                                            "O site mostra o último dado publicado; a coleta tenta de novo a cada três meses.")
@@ -489,5 +492,7 @@ def publicar(linhas, fechado, resumo=None):
     if resumo:
         ids = {f["id"] for f in fontes}
         dados["rodada"] = {"semana": resumo["semana"], "anterior": resumo["anterior"],
-                           **{k: [i["fonte"] for i in resumo[k] if i["fonte"] in ids] for k in ("quebrou", "voltou", "continua")}}
+                           # a fonte que saiu de "falhando" para "congelada" (parada) não voltou: fica fora de "voltou" no site
+                           **{k: [i["fonte"] for i in resumo[k] if i["fonte"] in ids and not (k == "voltou" and i.get("situacao") == "congelada")]
+                              for k in ("quebrou", "voltou", "continua")}}
     SAIDA_SITE.write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

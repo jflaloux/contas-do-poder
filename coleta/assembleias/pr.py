@@ -15,6 +15,11 @@ Fontes (Portal da Transparência da Alep, https://transparencia.assembleia.pr.le
 - Nome parlamentar, gênero e eleito/suplente: TSE (eleição de 2022); partido: candidatura de 2026 no TSE.
 Quem está no cargo: os meses com o gabinete na lista de comissionados (54 por mês). O titular licenciado continua na folha
 com o subsídio, mas o gabinete dele fica sem comissionados enquanto o suplente exerce.
+
+Coleta parada desde 16/12/2026: a lista da folha (/api/remuneracao) responde 403 ao robô, de fora desde 03/11/2026 e do
+Brasil em 17/11 e 15/12/2026. 403 ao robô identificado é bloqueio (CLAUDE.md): o site está em util.SITES_PARADOS e a fonte
+em onde.CONGELADAS ("bloqueio"); o site fica com os dados até set/2026. Volta só se a Alep liberar: tirar das duas listas
+(e a primeira nota de CFG["notas"]).
 """
 import difflib
 import io
@@ -56,7 +61,9 @@ CFG = {
     "equipe_nota": ("Equipe: servidores comissionados lotados no gabinete do deputado, pela lista de comissionados da Alep no "
                     "mês. A lista traz o valor de cada um depois dos descontos obrigatórios; o custo da equipe não entra."),
     "pagina": "https://www.assembleia.pr.leg.br/",
-    "notas": ["Quem está no cargo: os meses com o gabinete na lista de comissionados da Alep (54 gabinetes por mês). O titular "
+    "notas": ["Dados até setembro de 2026: desde novembro de 2026 o Portal da Transparência da Alep responde com acesso negado "
+              "(HTTP 403) às consultas do robô, e a coleta está parada. O site mostra os últimos dados obtidos.",
+              "Quem está no cargo: os meses com o gabinete na lista de comissionados da Alep (54 gabinetes por mês). O titular "
               "licenciado continua na folha com o subsídio (o salário aparece), mas o gabinete dele fica sem comissionados "
               "enquanto o suplente exerce.",
               "Partido: o da candidatura de 2026 no TSE. Quem não é candidato em 2026 aparece sem partido."],

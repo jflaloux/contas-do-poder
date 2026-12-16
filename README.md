@@ -163,6 +163,10 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   Campo Grande (dados até fev/2026: a consulta não traz a folha depois disso). Desde 27/10/2026, só a verba
   da Câmara do Recife (dados até dez/2025: o servidor da Câmara responde HTTP 500 à consulta desde 20/10/2026), por decisão do
   Jean-François: `"so_a_verba"` em `CONGELADAS`, a folha e a lista de vereadores seguem e a coleta da verba não tenta de novo.
+  Desde 16/12/2026, a Assembleia do Paraná (dados até set/2026), com `"bloqueio"`: o portal da Alep responde 403 ao robô
+  (de fora desde 03/11/2026 e do Brasil em 17/11 e 15/12/2026), o site está em `SITES_PARADOS` e nenhuma rodada tenta de
+  novo, nem a cada 90 dias; a página de atualização diz "Coleta parada: dados até 09/2026" com o motivo. Fonte congelada
+  ou parada não faz a execução do GitHub terminar com erro (`onde.conta_no_aviso`).
 - **Folha de governador é complemento da lei**: o subsídio dos 27 governadores e vices vem da lei, e o site o mostra
   sempre; a folha só acrescenta 13º, férias e abate-teto. Folha de governador que quebrar e cujo conserto passar de
   cerca de 1 hora é congelada, e o site fica com o valor da lei.
@@ -206,7 +210,8 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   fonte, a última tentativa, o último sucesso, as falhas seguidas e o erro, num arquivo só seu
   (`dados/processados/coletas_exterior.json` e `coletas_brasil.json`, para as duas não brigarem no Git). Uma fonte que
   falha de fora passa sozinha para a rodada do Brasil seguinte; depois de 2 falhas de fora, o GitHub deixa de tentar (e tenta
-  de novo uma vez por mês).
+  de novo uma vez por mês). Fonte que falha sempre de fora e abre do Brasil entra em `SO_BRASIL` (desde 16/12/2026, as
+  Câmaras de Cuiabá, que nunca abriu de fora, e do Recife, com tempo esgotado de fora desde 27/10/2026).
 - **Situação das fontes** (`python3 coletar.py situacao`, no fim de cada rodada): `dados/processados/situacao.md`,
   com o último mês no site, a última coleta certa e onde, e o último erro de cada fonte. "falhando" = a última
   tentativa falhou; "atrasada" = 3 meses ou mais atrás do último mês fechado; "atrasada (fonte)" = o atraso é da própria
@@ -814,7 +819,7 @@ salário, verba com fornecedores, mês a mês desde jan/2025. Saída: `site/dado
 | Distrito Federal | Dados abertos da CLDF (CKAN; só abre do Brasil: entra na rodada do Brasil): o CSV mensal do quadro demonstrativo de pessoal; o quadro mensal consolidado da verba indenizatória (PDF) | Folha de cada deputado (subsídio, 13º, auxílios, acertos; sem descontos); verba por deputado, mês e categoria (sem fornecedor); equipe do gabinete (pessoas lotadas no gabinete e a soma dos rendimentos, sem nomes). Quem está no cargo: quem está na folha do mês. Fev/2026: o arquivo publicado é cópia do de jun/2025, e vale o subsídio da lei (Decreto Legislativo 2.383/2022) |
 | Amazonas | Portal da Transparência da Aleam (só abre do Brasil: entra na rodada do Brasil): o CSV do botão "Exportar para CSV" da página da cota parlamentar, por deputado e mês | Subsídio da lei (Lei 4.729/2018, ratificado pela Lei 8.161/2026); CEAP nota a nota (beneficiário, CNPJ, verba, valor reembolsado). A consulta de vencimentos nominal não devolve resultado. Quem está no cargo: os meses com resumo da CEAP |
 | Maranhão | Portal da Transparência da Alema (só abre do Brasil: entra na rodada do Brasil): a consulta de verbas por competência e a página de cada deputado no mês | Subsídio da lei (Lei 11.876/2023); CEAP por deputado, mês e inciso (sem fornecedor), pelo valor ressarcido (o que passa dos limites aparece à parte). Quem está no cargo: os meses em que o deputado aparece na consulta. O site vai até o último mês em que 80% dos deputados já prestaram contas |
-| Paraná | Portal da Transparência da Alep: o que as páginas "Parlamentares" e "Comissionados" usam e a exportação da "Consulta de despesa" (pagamentos do SIAFIC) | Folha de cada deputado (subsídio, 1/3 de férias, vantagens transitórias, benefícios, menos o redutor; sem descontos); verba de ressarcimento pelos pagamentos ao próprio deputado, por natureza e mês do pagamento (sem fornecedor: as notas estão na consulta com reCAPTCHA, que não é lida); equipe: comissionados lotados em cada gabinete (sem custo). Quem está no cargo: os gabinetes com comissionados no mês (o titular licenciado continua na folha) |
+| Paraná | Portal da Transparência da Alep: o que as páginas "Parlamentares" e "Comissionados" usam e a exportação da "Consulta de despesa" (pagamentos do SIAFIC) | Folha de cada deputado (subsídio, 1/3 de férias, vantagens transitórias, benefícios, menos o redutor; sem descontos); verba de ressarcimento pelos pagamentos ao próprio deputado, por natureza e mês do pagamento (sem fornecedor: as notas estão na consulta com reCAPTCHA, que não é lida); equipe: comissionados lotados em cada gabinete (sem custo). Quem está no cargo: os gabinetes com comissionados no mês (o titular licenciado continua na folha). Coleta parada desde 16/12/2026 (o portal responde 403 ao robô desde novembro): o site fica com os dados até set/2026 |
 | Rio Grande do Norte | Lista de deputados do sistema legislativo da ALRN (Transparência Legislativa) e a página de deputados | Subsídio da lei (Lei 11.315/2022). Verba e folha não entram: a API do Portal da Transparência exige autenticação e não é usada. Quem está no cargo: a lista atual (24), desde jan/2025; partido: a filiação em vigor na ALRN |
 | Piauí | Portal da Transparência da Alepi: as consultas da verba indenizatória e da remuneração | Folha de cada deputado pela busca do nome (subsídio, gratificação, férias, 13º; sem previdência e IR); verba indenizatória nota a nota, por subcota (o fornecedor só está no PDF de cada nota). Quem está no cargo: os meses com notas da verba (o licenciado continua na folha). O site vai até o último mês com a verba de 80% dos deputados |
 | Pará | Portal da Transparência da Alepa: o JSON do painel da verba indenizatória e o que as páginas "Remuneração de Pessoal", "Relação de Pessoal" e "Verba de Gabinete" usam | Folha de cada deputado pela matrícula (remuneração, férias, 13º adiantado, pecúnia, menos o redutor; sem descontos); verba indenizatória e indenização de transporte por mês (sem fornecedor; o imposto retido volta para o valor do auxílio); equipe: assessores e total pago por gabinete, desde abr/2026. Quem está no cargo: os meses com verba ou gabinete (o licenciado continua na folha) |
@@ -1279,7 +1284,8 @@ Todo pedido passa por `coleta.util._sessao()` (`SessaoEducada`); quem cria um ro
 `requests` direto. A sessão lê o robots.txt de cada site só para as pausas: respeita o `Crawl-delay` (um pedido por vez
 naquele site, com a pausa pedida), usa a pausa própria do endereço quando há (`PAUSAS`) e, onde o robots.txt pede que
 robôs não entrem, espera 1 s entre os pedidos (`PAUSA_SE_O_ROBOTS_PROIBE`). Site que pede para parar ou bloqueia o robô
-entra em `SITES_PARADOS` (`coleta/util.py`; hoje, nenhum) ou, no módulo do robô, em `BLOQUEADO_ROBOTS = True`, e o site
+entra em `SITES_PARADOS` (`coleta/util.py`; hoje, o portal da transparência da Assembleia do Paraná, que responde 403 ao
+robô desde novembro de 2026) ou, no módulo do robô, em `BLOQUEADO_ROBOTS = True`, e o site
 segue com o que já estava gravado. As APIs da Wikimedia ficam de fora (têm regras próprias para robôs).
 
 | Site | O que o robots.txt pede que robôs não abram | O que lemos | Pausa |
