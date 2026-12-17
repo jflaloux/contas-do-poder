@@ -4,13 +4,10 @@ https://www.transparencia.ba.gov.br/ServidorPessoal/PainelDiarias
 A pessoa é achada pelo cargo ("Governador", "Vice Governador"), como na folha; as colunas de nome e de CPF do modelo não
 são pedidas, e a pessoa é a que ocupava o cargo no dia (comum.nome_no_cargo). Uma linha por diária (destino, datas) e o
 valor da ordem bancária que a pagou. O motivo (texto livre) não é lido. Não há passagens no painel."""
-import base64
 import datetime
-import json
-import re
 
 from ..folhas_estaduais import powerbi
-from ..util import _sessao
+from ..folhas_estaduais.ba import chave
 from . import comum
 
 UF = "BA"
@@ -26,10 +23,7 @@ def _dia(ms):
 
 
 def _painel():
-    html = _sessao().get(FONTE, timeout=60).text
-    token = re.search(r'const accessToken = "([^"]+)"', html).group(1)
-    rel = re.search(r'const embedReportId = "([^"]+)"', html).group(1)
-    cluster = json.loads(base64.b64decode(token.split(".")[1] + "==")).get("clusterUrl", "").lower()
+    cluster, token, rel = chave(FONTE)  # a chave como a da folha (desde 12/2026 pedida ao portal, em /PainelToken/Gerar)
     return cluster, token, powerbi.modelo(cluster, token, rel)
 
 

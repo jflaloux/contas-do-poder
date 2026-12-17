@@ -23,6 +23,20 @@ def em(fonte, prop, valores):
     return {"Condition": {"In": {"Expressions": [_coluna(fonte, prop)], "Values": [[{"Literal": {"Value": f"'{v}'"}}] for v in valores]}}}
 
 
+def cluster_da_url(embed_url, padrao=None):
+    """O endereço do serviço do Power BI ("clusterUrl") que vem no parâmetro `config` (JSON em base64) do endereço de
+    incorporação do painel (embedUrl). O serviço muda de endereço: em 12/2026, de wabi-brazil-south-redirect para
+    wabi-brazil-south-d-primary-redirect (o antigo passou a responder 421)."""
+    import base64
+    from urllib.parse import parse_qs, urlsplit
+    try:
+        cfg = parse_qs(urlsplit(embed_url or "").query).get("config", [""])[0]
+        url = json.loads(base64.b64decode(cfg + "=" * (-len(cfg) % 4))).get("clusterUrl")
+    except ValueError:
+        url = None
+    return (url or padrao or "").lower().rstrip("/")
+
+
 def modelo(cluster, token, relatorio):
     r = _sessao().get(f"{cluster}/explore/reports/{relatorio}/modelsAndExploration?preferReadOnlySession=true",
                       headers={"Authorization": f"EmbedToken {token}"}, timeout=90)

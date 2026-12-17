@@ -1,5 +1,5 @@
 """Bahia: Portal da Transparência, painel "Dados dos Servidores" (Power BI), com a chave anônima que a própria página
-entrega a qualquer visitante (ver powerbi.py). O painel mostra o nome mascarado ("JERONIMO R*** S***"); a coluna com o
+entrega a qualquer visitante (ver powerbi.py; desde 12/2026 a página a pede ao portal, em /PainelToken/Gerar, ao abrir). O painel mostra o nome mascarado ("JERONIMO R*** S***"); a coluna com o
 nome completo existe no modelo, mas o portal não a mostra, e não a pedimos. Governador e vice são achados pelo cargo em
 comissão ("Governador", "Vice Governador"). Para cada mês: valor bruto, 13º, férias, outras verbas temporárias e o
 estorno do teto; descontos não são lidos. https://www.transparencia.ba.gov.br/ServidorPessoal/PainelDadosServidores"""
@@ -12,18 +12,36 @@ from . import comum, powerbi
 
 UF = "BA"
 FONTE = "https://www.transparencia.ba.gov.br/ServidorPessoal/PainelDadosServidores?Aba=Remuneracao"
+TOKEN = "https://www.transparencia.ba.gov.br/PainelToken/Gerar"
+CLUSTER = "https://wabi-brazil-south-d-primary-redirect.analysis.windows.net"  # se o embedUrl não trouxer o endereço do serviço
 CARGOS = ["Governador", "Vice Governador"]
 PARTE = {"Valor Bruto": "salario", "13º Salário": "decimo", "Férias": "ferias", "Outras": "outros"}
+
+
+def chave(pagina):
+    """(endereço do serviço, chave anônima, relatório) do painel Power BI de uma página do Portal da Transparência da
+    Bahia (a folha e o Painel de Diárias)."""
+    html = _sessao().get(pagina, timeout=60).text
+    rel = re.search(r'const embedReportId = "([^"]+)"', html)
+    if not rel:
+        raise RuntimeError("a página do painel não traz mais o número do relatório (embedReportId)")
+    rel = rel.group(1)
+    token = re.search(r'const accessToken = "([^"]+)"', html)  # até 11/2026 a chave vinha na própria página
+    if token:
+        token = token.group(1)
+        return json.loads(base64.b64decode(token.split(".")[1] + "==")).get("clusterUrl", "").lower(), token, rel
+    # desde 12/2026 a página pede a chave ao portal quando abre o painel (POST /PainelToken/Gerar, com o relatório)
+    r = _sessao().post(TOKEN, data={"reportId": rel}, headers={"Referer": pagina}, timeout=60)
+    r.raise_for_status()
+    embed = re.search(r'const embedUrl = "([^"]+)"', html)
+    return powerbi.cluster_da_url(embed.group(1) if embed else None, CLUSTER), r.json()["token"], rel
 
 
 def coletar():
     meses = set(comum.a_fazer(UF, comum.ultimo_possivel()))
     if not meses:
         return 0
-    html = _sessao().get(FONTE, timeout=60).text
-    token = re.search(r'const accessToken = "([^"]+)"', html).group(1)
-    rel = re.search(r'const embedReportId = "([^"]+)"', html).group(1)
-    cluster = json.loads(base64.b64decode(token.split(".")[1] + "==")).get("clusterUrl", "").lower()
+    cluster, token, rel = chave(FONTE)
     mid = powerbi.modelo(cluster, token, rel)
     dados = powerbi.consultar(cluster, token, mid, [("r", "Remuneracao"), ("v", "Remuneracao_Valores")],
                               [("r", "ano_referencia", None), ("r", "mes_referencia", None), ("r", "nom_servidor_mascarado", None),

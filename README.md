@@ -166,7 +166,10 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   Desde 16/12/2026, a Assembleia do Paraná (dados até set/2026), com `"bloqueio"`: o portal da Alep responde 403 ao robô
   (de fora desde 03/11/2026 e do Brasil em 17/11 e 15/12/2026), o site está em `SITES_PARADOS` e nenhuma rodada tenta de
   novo, nem a cada 90 dias; a página de atualização diz "Coleta parada: dados até 09/2026" com o motivo. Fonte congelada
-  ou parada não faz a execução do GitHub terminar com erro (`onde.conta_no_aviso`).
+  ou parada não faz a execução do GitHub terminar com erro (`onde.conta_no_aviso`). Desde 17/12/2026: a Prefeitura de
+  Curitiba (dados até out/2026), com `"bloqueio"`: a página responde ao robô com o desafio anti-robô de um firewall (SafeLine,
+  HTTP 468, do Brasil) e com 403 de fora; e a verba da Assembleia do Rio de Janeiro (dados até jul/2026): a Alerj refez o
+  portal DOCIGP em dez/2026 (página Livewire, sem a API `/api/v1` que o robô lia), e refazer o robô passa de 1 hora.
 - **Folha de governador é complemento da lei**: o subsídio dos 27 governadores e vices vem da lei, e o site o mostra
   sempre; a folha só acrescenta 13º, férias e abate-teto. Folha de governador que quebrar e cujo conserto passar de
   cerca de 1 hora é congelada, e o site fica com o valor da lei.
@@ -774,7 +777,7 @@ um único candidato a prefeito, vice ou vereador da cidade). Uma cidade fora do 
 | Porto Alegre | Portal Transparência (Procempa), "Remuneração dos servidores": a pesquisa do mês e o CSV da pesquisa, como o botão do site | Remuneração básica, abate-teto, 13º (folha "natalina" de dezembro), férias, eventuais e jetons |
 | Salvador | Portal da Transparência, "Remunerações": a API pública da página (lista do mês filtrada pelo cargo e o detalhe de cada pessoa) | Remuneração básica, 13º, férias e abate-teto (verbas indenizatórias à parte, fora do bruto). Vínculo "regime especial outra esfera" = recebe de outro órgão |
 | Curitiba | Portal da Transparência, "Remuneração dos Servidores": o CSV do mês inteiro, como o botão "Exportar para CSV" | Só o total bruto do mês: o que passa do normal da pessoa vira "outros". Só entra quem tem o cargo "secretário" na lista (o secretário de carreira que recebe pelo cargo de origem não aparece como secretário). Remuneração zero = recebe de outro órgão |
-| Natal | Natal Transparente, "Servidores - Folha de Pagamento": a pesquisa por cargo e o contracheque de cada pessoa | Subsídio ou cargo em comissão, 13º, férias, rescisão e o "jeton indenizatório" mensal (Lei 7.274/2021). Sem contracheque no mês = recebe de outro órgão |
+| Natal | Portal da Transparência (transparencia.natal.rn.gov.br, desde dez/2026; antes, o Natal Transparente em www2): as "ações de servidor" que a página chama, a busca por cargo e mês e o histórico de remuneração de cada pessoa, com as rubricas | Subsídio ou cargo em comissão, 13º, férias, rescisão e o "jeton indenizatório" mensal (Lei 7.274/2021). Sem contracheque no mês = recebe de outro órgão. O portal novo põe no cargo de secretário também o servidor de carreira que o ocupa (o de Finanças) |
 | Campo Grande | SIG Transparência, "Consultar Remuneração dos Servidores": a pesquisa por cargo e mês, com o botão "Download JSON" | Só a remuneração bruta do mês. De jan a mai/2025 o cargo vem vazio na consulta: os dados começam em jun/2025 |
 | Rio de Janeiro | "Consultar Remuneração do Servidor": a base mensal em CSV (`contrachequedoc.rio.gov.br/repositorio/ArquivoTCAAAAMM.csv`, ~21 MB) | Bruto por tipo de folha (normal, 13º, suplementos, rescisão) e abate-teto. O arquivo não diz o cargo: só entram o prefeito e o vice, pelo nome (eleitos de 2024) |
 
@@ -802,7 +805,7 @@ salário, verba com fornecedores, mês a mês desde jan/2025. Saída: `site/dado
 |---|---|---|
 | Minas Gerais | Dados abertos da ALMG (`dadosabertos.almg.gov.br/ws/`; o robots.txt pede que robôs não entrem, ver "Robôs e robots.txt"): deputados em exercício e que saíram, e a verba indenizatória de cada deputado e mês | Subsídio da lei (Lei 24.266/2022); verba indenizatória nota a nota (emitente, CNPJ, documento, valor reembolsado). Quem está no cargo: a situação na ALMG (em exercício; para quem saiu, a data da renúncia ou do fim da suplência). O site vai até o último mês em que 80% dos deputados já prestaram contas |
 | Rio de Janeiro | DOCIGP, o portal da verba da Alerj (o robots.txt pede que robôs não entrem): o orçamento mensal de cada gabinete e os lançamentos publicados; a página "Quem são" do site da Alerj | Subsídio da lei (Lei 11.074/2025), desde fev/2025; lançamentos de débito um a um (centro de custo, fornecedor, CNPJ, documento), sem o saldo que passa de mês, os créditos e a devolução do saldo. Quem está no cargo e o partido de hoje: a página "Quem são" (70); desde quando: os meses com orçamento. O site vai até o último mês em que 80% dos gabinetes já foram publicados |
-| São Paulo | Dados abertos da Alesp: `deputados.xml` e `despesas_gabinetes_AAAA.xml` | Subsídio da lei (Leis 17.617/2023 e 18.384/2025); verba de gabinete por mês, tipo e fornecedor (a Alesp soma as notas do mesmo fornecedor no mês) |
+| São Paulo | Dados abertos da Alesp (www3.al.sp.gov.br desde dez/2026): `deputados.xml` e `despesas.xml` (todos os anos, ~210 MB, lido aos poucos) | Subsídio da lei (Leis 17.617/2023 e 18.384/2025); verba de gabinete por mês, tipo e fornecedor (a Alesp soma as notas do mesmo fornecedor no mês) |
 | Bahia | Transparência da ALBA: a lista de deputados e a planilha mensal da verba (botão Excel) | Subsídio da lei (Lei 14.532/2023), desde fev/2025; verba indenizatória processo por processo, por categoria (o fornecedor só está na página de cada processo, ainda fora) |
 | Pernambuco | Portal da Transparência da Alepe: a lista de dados abertos e o que a página usa (prestações da verba e as notas de cada uma) | Subsídio da lei (Lei 18.138/2023); verba indenizatória nota a nota (rubrica, CNPJ, empresa, valor). As notas chegam aos poucos (no máximo 400 prestações por vez) |
 | Ceará | Portal da Transparência da Alece: CSV mensal da folha de pagamento (categoria "DEPUTADOS") e CSV mensal da VDP | Salário e 13º da folha (remuneração bruta menos abate-teto; sem descontos pessoais); Verba de Desempenho Parlamentar empenho por empenho, com credor e CNPJ. Quem esteve no cargo: quem está na folha do mês; hoje, a página de deputados da Alece (o licenciado continua na folha e a página o marca) |
@@ -933,7 +936,7 @@ Cada estado grava `dados/governadores/folha/<uf>.csv` (vai para o Git; só os me
 | DF | Portal da Transparência do DF | API por nome e mês (subsídio, benefícios, verbas eventuais, reposições) |
 | ES | Dados abertos, "Portal da Transparência - Pessoal" | CSV mensal de 85-195 MB, uma linha por rubrica, lido aos poucos |
 | MG | Dados abertos, "Remuneração dos servidores ativos" | CSV mensal de ~130 MB (dois leiautes), com 13º, férias, jetons e abate-teto |
-| PB | Dados abertos (API da Codata) | Por órgão e mês: parte fixa e parte variável |
+| PB | Dados abertos (API api.dados.pb.gov.br; até nov/2026, api.dadosabertos.codata.pb.gov.br) | Por órgão e mês: parte fixa e parte variável |
 | PE | Dados abertos, "Remuneração de servidores" | CSV mensal; a governadora é achada pelo nome (recebe como procuradora) |
 | PR | Portal da Transparência, "Remuneração" | Busca pelo nome e página de detalhes (20 meses; o robots.txt pede que robôs não entrem) |
 | RO | API do Portal da Transparência | Por cargo e mês, com as rubricas; o 13º numa folha à parte |
@@ -1009,7 +1012,10 @@ favorecidos vier sem os nomes, a coleta falha e o arquivo e o mês lido ficam co
   empenho, a coleta falha (a ordem pagaria também outro empenho, talvez de outra pessoa).
 - **Plano de queda** (desde 10/11/2026, também em `dados/referencia/plano-de-queda.json`): viagens são complemento; o
   site sempre mostra o que já está gravado, com o "até" do último mês lido. BA e RS (Power BI): se a chave anônima ou o
-  nome das tabelas mudar, conferir o modelo do painel (`explore/conceptualschema`); passou de 1 hora, congelar. ES: se o
+  nome das tabelas mudar, conferir o modelo do painel (`explore/conceptualschema`); passou de 1 hora, congelar. O endereço
+  do serviço do Power BI sai do `config` do endereço do painel (`powerbi.cluster_da_url`; em dez/2026 mudou e o antigo
+  passou a responder 421), e a chave da BA, desde dez/2026, do `POST /PainelToken/Gerar` que a página faz ao abrir
+  (`folhas_estaduais/ba.chave`, usada também pela folha). ES: se o
   conjunto mudar de nome ou de colunas, achar o arquivo novo na página do conjunto; se o histórico deixar de trazer as
   datas, as viagens entram com a data do empenho (marcadas em "obs"); passou de 1 hora, congelar. DF (desde 11/11/2026):
   se a API mudar os endereços ou os campos, conferir o `app.min.js` do portal (`DespesasService`); se a descrição deixar
@@ -1543,7 +1549,7 @@ Veja `metadados.json` → `pendencias`. As principais:
   [Porto Alegre](https://portaltransparenciapmpa.procempa.com.br/portalpmpa/fpRemuneracaoPesquisa.do?viaMenu=true),
   [Salvador](https://transparencia.salvador.ba.gov.br/#/RemuneracaoDadosFuncionais),
   [Curitiba](https://www.transparencia.curitiba.pr.gov.br/meta4/servidores.aspx?quadro=),
-  [Natal](https://www2.natal.rn.gov.br/transparencia/servidores.php) e
+  [Natal](https://transparencia.natal.rn.gov.br/servidores) e
   [Rio de Janeiro](https://transparencia.prefeitura.rio/servidor-municipal/remuneracao/).
 - Renda de quem trabalha no Brasil ("ganha mais que X% dos brasileiros que trabalham"): microdados dos 4 trimestres
   mais recentes da [PNAD Contínua do IBGE](https://www.ibge.gov.br/estatisticas/sociais/trabalho/9173-pesquisa-nacional-por-amostra-de-domicilios-continua-trimestral.html?t=microdados)

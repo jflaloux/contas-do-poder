@@ -684,7 +684,7 @@
     "por_deputado": true,
     "granularidade": "mensal por fornecedor (com CNPJ)",
     "formato": "XML",
-    "url": "https://www.al.sp.gov.br/repositorioDados/deputados/despesas_gabinetes.xml",
+    "url": "https://www3.al.sp.gov.br/repositorio/dados-abertos/output/xml/despesas.xml",
     "desde": "2002"
    },
    "folha_nominal": {

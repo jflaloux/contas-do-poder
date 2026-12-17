@@ -19,7 +19,7 @@ UF = "RS"
 FONTE = "https://www.transparencia.rs.gov.br/viagens/viagens-do-governador/dados/"
 TOKEN = "https://www.transparencia.rs.gov.br/umbraco/Surface/PowerBI/Report"
 PAINEL = {"workspaceId": "48138f86-653d-4a67-98d5-4cf00cdbcf4a", "reportId": "256079ca-fe2b-4681-a5e3-b0e692e56f72"}
-CLUSTER = "https://wabi-brazil-south-redirect.analysis.windows.net"
+CLUSTER = "https://wabi-brazil-south-d-primary-redirect.analysis.windows.net"  # se o EmbedUrl não trouxer o endereço do serviço
 CARGO = {"Governador": "gov", "Vice-Governador": "vice"}
 CASA = "Porto Alegre"
 NOTA = ("Passagens aéreas e seguro-viagem do governador e do vice, bilhete por bilhete, e despesas de viagem do governador "
@@ -42,12 +42,13 @@ def _ler():
     r.raise_for_status()
     d = r.json()
     token, rel = d["Token"], d.get("Id") or PAINEL["reportId"]
-    mid = powerbi.modelo(CLUSTER, token, rel)
-    bilhetes = powerbi.consultar(CLUSTER, token, mid, [("p", "ViagensGovernador2")],
+    cluster = powerbi.cluster_da_url(d.get("EmbedUrl"), CLUSTER)
+    mid = powerbi.modelo(cluster, token, rel)
+    bilhetes = powerbi.consultar(cluster, token, mid, [("p", "ViagensGovernador2")],
                                  [("p", "Id", None), ("p", "Autoridade", None), ("p", "Data da viagem", None),
                                   ("p", "Data da compra da passagem", None), ("p", "Serviço", None), ("p", "Rota", None),
                                   ("p", "MunicipioOrigem", None), ("p", "MunicipioDestino", None), ("p", "Valor", powerbi.SOMA)], limite=30000)
-    despesas = powerbi.consultar(CLUSTER, token, mid, [("v", "ViagensGovernador")],
+    despesas = powerbi.consultar(cluster, token, mid, [("v", "ViagensGovernador")],
                                  [("v", "Autoridade", None), ("v", "Data Início", None), ("v", "Data Fim", None), ("v", "Municipio", None),
                                   ("v", "Rubrica", None), ("v", "Valor", powerbi.SOMA)], limite=30000)
     return bilhetes, despesas

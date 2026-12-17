@@ -1,4 +1,4 @@
-"""Paraíba: API de dados abertos da Codata, remuneração por órgão e mês.
+"""Paraíba: API de dados abertos do Estado (a mesma das diárias), remuneração por órgão e mês.
 https://dados.pb.gov.br/dataset/remuneracao-servidores
 O governador está na Secretaria de Estado do Governo e o vice na Vice-Governadoria; a API só filtra pelo órgão (CNPJ).
 A resposta traz o CPF, que não é guardado."""
@@ -8,7 +8,7 @@ from ..util import TempoEsgotado, _sessao, verificar_prazo
 from . import comum
 
 UF = "PB"
-API = "https://api.dadosabertos.codata.pb.gov.br/api/v1/remuneracao/servidor"
+API = "https://api.dados.pb.gov.br/api/v1/remuneracao/servidor"  # antes em api.dadosabertos.codata.pb.gov.br (404 em tudo desde 15/12/2026)
 FONTE = "https://dados.pb.gov.br/dataset/remuneracao-servidores"
 ORGAOS = ["08761124000100", "08761124000363"]  # Secretaria de Estado do Governo; Vice-Governadoria
 

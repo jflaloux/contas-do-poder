@@ -6,6 +6,11 @@ https://www.transparencia.curitiba.pr.gov.br/meta4/servidores.aspx?quadro=
 A página oferece a lista inteira do mês em CSV (o botão "Exportar para CSV"); o robô faz o mesmo que o botão, mês a
 mês. A lista dá só o total bruto do mês. Guardamos só o prefeito, o vice e os secretários em dados/municipios/curitiba/
 (não guardamos o líquido).
+
+Coleta parada desde 17/12/2026: a página responde ao robô com o desafio anti-robô de um firewall de aplicação (SafeLine,
+HTTP 468) do Brasil, em 15 e 17/12/2026, e com 403 de fora, desde 12/12/2026. É barreira que não se contorna (CLAUDE.md):
+o site está em util.SITES_PARADOS e a fonte em onde.CONGELADAS ("bloqueio"); o site fica com os dados até out/2026. Volta só
+se a Prefeitura liberar: tirar das duas listas (e a primeira nota de CFG["notas"]).
 """
 import csv
 import io
@@ -33,7 +38,9 @@ CFG = {
     "fonte": PAGINA, "pagina": PAGINA,
     "salario_nota": ("Remuneração bruta da folha da Prefeitura, antes dos descontos. A lista de Curitiba dá só o total do mês: o que passa "
                      "do valor normal da própria pessoa (13º, férias, atrasados) aparece como \"outros pagamentos\"."),
-    "notas": ["O Portal da Transparência de Curitiba publica a remuneração bruta de cada servidor ativo, mês a mês, com o nome, o "
+    "notas": ["Dados até outubro de 2026: desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do "
+              "robô com uma verificação anti-robô, e a coleta está parada. O site mostra os últimos dados obtidos.",
+              "O Portal da Transparência de Curitiba publica a remuneração bruta de cada servidor ativo, mês a mês, com o nome, o "
               "cargo e a lotação. Entram o prefeito, o vice e quem aparece na lista com o cargo de secretário. Secretário que é "
               "servidor de carreira e recebe pelo cargo de origem aparece na lista com esse cargo, sem dizer que é secretário, e "
               "por isso não entra. Os presidentes de fundações e institutos (como o IPPUC e a FAS) também não entram.",

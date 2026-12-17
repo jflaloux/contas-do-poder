@@ -101,12 +101,12 @@
   "ultima_falha": "2026-12-15T13:52:20"
  },
  "assembleias/rj": {
-  "ultima_tentativa": "2026-12-15T13:38:36",
-  "falhas": 1,
+  "ultima_tentativa": "2026-12-17T20:42:33",
+  "falhas": 2,
   "ultimo_sucesso": "2026-11-17T13:30:59",
   "primeira_falha": "2026-12-15T13:38:36",
-  "ultimo_erro": "ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado)",
-  "ultima_falha": "2026-12-15T13:38:36"
+  "ultimo_erro": "HTTPError: 500 Server Error: Internal Server Error for url: https://docigp.alerj.rj.gov.br/api/v1/congressmen?query=%7B%22filter%22%3A+%7B%22text%22%3A+null%2C+%22checkboxes%22%3A+%7B%22withMandate%22%3A+false%2C+%22withoutMandate%22%3A+false%2C+%22withPendency%22%3A+false%2C+%22withoutPendency%22%3",
+  "ultima_falha": "2026-12-17T20:42:33"
  },
  "assembleias/rn": {
   "ultima_tentativa": "2026-10-02T15:35:46",
@@ -139,12 +139,11 @@
   "ultimo_sucesso": "2026-10-02T15:31:51"
  },
  "assembleias/sp": {
-  "ultima_tentativa": "2026-12-15T13:33:34",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-10-02T15:31:16",
-  "primeira_falha": "2026-12-15T13:33:34",
-  "ultimo_erro": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.al.sp.gov.br/repositorioDados/deputados/deputados.xml",
-  "ultima_falha": "2026-12-15T13:33:34"
+  "ultima_tentativa": "2026-12-17T20:46:33",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-17T20:46:33",
+  "ultimo_erro": "RuntimeError: o arquivo de despesas da Alesp não trouxe nenhuma linha desde 2025",
+  "ultima_falha": "2026-12-17T20:44:54"
  },
  "assembleias/to": {
   "ultima_tentativa": "2026-10-02T15:31:41",
@@ -175,10 +174,9 @@
   "ultima_falha": "2026-12-15T14:41:12"
  },
  "folhas/BA": {
-  "ultima_tentativa": "2026-12-15T14:42:25",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-10-02T15:42:15",
-  "primeira_falha": "2026-12-15T14:42:25",
+  "ultima_tentativa": "2026-12-17T20:42:25",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-17T20:42:25",
   "ultimo_erro": "AttributeError: 'NoneType' object has no attribute 'group'",
   "ultima_falha": "2026-12-15T14:42:25"
  },
@@ -226,10 +224,9 @@
   "ultimo_sucesso": "2026-10-02T15:46:57"
  },
  "folhas/PB": {
-  "ultima_tentativa": "2026-12-15T14:43:32",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-11-17T13:51:24",
-  "primeira_falha": "2026-12-15T14:43:32",
+  "ultima_tentativa": "2026-12-17T20:17:43",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-17T20:17:43",
   "ultimo_erro": "HTTPError: 404 Client Error: Not Found for url: https://api.dadosabertos.codata.pb.gov.br/api/v1/remuneracao/servidor?ano=2026&mes=10&page=1&per_page=100&cnpjOrgao=08761124000100",
   "ultima_falha": "2026-12-15T14:43:32"
  },
@@ -273,10 +270,9 @@
   "ultimo_sucesso": "2026-10-03T14:54:32"
  },
  "folhas/RS": {
-  "ultima_tentativa": "2026-12-15T14:46:15",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-10-02T15:57:05",
-  "primeira_falha": "2026-12-15T14:46:15",
+  "ultima_tentativa": "2026-12-17T20:42:15",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-17T20:42:15",
   "ultimo_erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b-b544-4b77-8f4d-4e95ec395dc9/modelsAndExploration?preferReadOnlySession=true",
   "ultima_falha": "2026-12-15T14:46:15"
  },
@@ -339,12 +335,11 @@
   "ultimo_sucesso": "2026-10-02T15:26:55"
  },
  "prefeituras/natal": {
-  "ultima_tentativa": "2026-12-15T13:31:05",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-11-17T13:23:33",
-  "primeira_falha": "2026-12-15T13:31:05",
-  "ultimo_erro": "ConnectionError: o robots.txt de www2.natal.rn.gov.br não abriu (site fora do ar ou bloqueado)",
-  "ultima_falha": "2026-12-15T13:31:05"
+  "ultima_tentativa": "2026-12-17T20:28:57",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-17T20:28:57",
+  "ultimo_erro": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+  "ultima_falha": "2026-12-17T20:25:28"
  },
  "prefeituras/porto_alegre": {
   "ultima_tentativa": "2026-10-02T15:28:21",
@@ -510,9 +505,9 @@
   "ultima_falha": "2026-12-15T14:46:23"
  },
  "viagens/BA": {
-  "ultima_tentativa": "2026-11-10T04:23:12",
+  "ultima_tentativa": "2026-12-17T20:48:05",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-10T04:23:12"
+  "ultimo_sucesso": "2026-12-17T20:48:05"
  },
  "viagens/DF": {
   "ultima_tentativa": "2026-11-11T01:19:20",
@@ -535,9 +530,9 @@
   "ultimo_sucesso": "2026-12-15T14:47:24"
  },
  "viagens/RS": {
-  "ultima_tentativa": "2026-11-10T04:23:17",
+  "ultima_tentativa": "2026-12-17T20:48:16",
   "falhas": 0,
-  "ultimo_sucesso": "2026-11-10T04:23:17"
+  "ultimo_sucesso": "2026-12-17T20:48:16"
  },
  "viagens/SE": {
   "ultima_tentativa": "2026-12-15T14:47:32",

@@ -84,6 +84,15 @@ CONGELADAS = {
     "assembleias/pr": {"desde": "2026-12-16", "ate": 202609, "bloqueio": True,
                        "motivo": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com "
                                  "acesso negado (HTTP 403) às consultas do robô, e a coleta está parada"},
+    # o DOCIGP foi refeito em dez/2026 (página Livewire, sem a API que o robô lia; /api/v1/congressmen responde 500); refazer o
+    # robô passa de 1 hora (plano de queda). Ver coleta/assembleias/rj.py
+    "assembleias/rj": {"desde": "2026-12-17", "ate": 202607,
+                       "motivo": "em dezembro de 2026 a Alerj refez o portal da verba indenizatória (DOCIGP), e a consulta que o "
+                                 "robô usava deixou de funcionar; a coleta da verba está parada até o robô ser refeito"},
+    # 403 de fora em 12/12/2026; do Mac, em 15 e 17/12/2026, o desafio anti-robô do firewall SafeLine (HTTP 468)
+    "prefeituras/curitiba": {"desde": "2026-12-17", "ate": 202610, "bloqueio": True,
+                             "motivo": "desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô "
+                                       "com uma verificação anti-robô (de fora, acesso negado, HTTP 403), e a coleta está parada"},
 }
 REVER_CONGELADA_DIAS = 90
 

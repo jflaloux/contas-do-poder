@@ -13,7 +13,7 @@ UF = "RS"
 FONTE = "https://www.transparencia.rs.gov.br/"
 TOKEN = "https://www.transparencia.rs.gov.br/umbraco/Surface/PowerBI/Report"
 PAINEL = {"workspaceId": "48138f86-653d-4a67-98d5-4cf00cdbcf4a", "reportId": "a6f4998b-b544-4b77-8f4d-4e95ec395dc9"}
-CLUSTER = "https://wabi-brazil-south-redirect.analysis.windows.net"
+CLUSTER = "https://wabi-brazil-south-d-primary-redirect.analysis.windows.net"  # se o EmbedUrl não trouxer o endereço do serviço
 CARGOS = ["Governador do Estado", "Vice-governador"]
 # rubricas que são descontos (não entram no bruto): impostos, previdência, estorno de adiantamento do 13º, consignados...
 DESCONTO = re.compile(r"IMPOSTO|INSS|PREVID|IPE|CONSIG|PENS[AO]|ESTORNO|DESCONTO|CONTRIB|EMPREST|SINDIC|PLANO|SEGURO|ASSOC|FALTA")
@@ -27,11 +27,12 @@ def coletar():
     r.raise_for_status()
     d = r.json()
     token, rel = d["Token"], d.get("Id") or PAINEL["reportId"]
-    mid = powerbi.modelo(CLUSTER, token, rel)
+    cluster = powerbi.cluster_da_url(d.get("EmbedUrl"), CLUSTER)
+    mid = powerbi.modelo(cluster, token, rel)
     filtro = [powerbi.em("d", "Cargo", CARGOS)]
-    vinc = powerbi.consultar(CLUSTER, token, mid, [("d", "DimServidor"), ("f", "FatoVinculos")],
+    vinc = powerbi.consultar(cluster, token, mid, [("d", "DimServidor"), ("f", "FatoVinculos")],
                              [("d", "Servidor", None), ("d", "Cargo", None), ("f", "Periodo", None), ("f", "VlrBruto", powerbi.SOMA)], filtro)
-    rub = powerbi.consultar(CLUSTER, token, mid, [("d", "DimServidor"), ("f", "FatoVinculos"), ("r", "FatoRubricas")],
+    rub = powerbi.consultar(cluster, token, mid, [("d", "DimServidor"), ("f", "FatoVinculos"), ("r", "FatoRubricas")],
                             [("d", "Servidor", None), ("f", "Periodo", None), ("r", "TipoFolhaTratado", None), ("r", "Rubrica_Descr", None), ("r", "Valor", powerbi.SOMA)], filtro)
     partes, redutor = {}, {}
     for nome, am, folha, desc, valor in rub:

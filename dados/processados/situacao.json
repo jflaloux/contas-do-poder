@@ -1,29 +1,7 @@
 {
- "gerado_em": "2026-12-16T13:47:24",
+ "gerado_em": "2026-12-17T20:49:38",
  "ultimo_mes_fechado": 202611,
  "fontes": [
-  {
-   "fonte": "assembleias/rj",
-   "situacao": "falhando",
-   "ultimo_mes": 202607,
-   "meses_atras": 4,
-   "ultimo_sucesso": "2026-11-24T22:18:13",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-12-02T10:04:00",
-   "erro": "ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado)"
-  },
-  {
-   "fonte": "assembleias/sp",
-   "situacao": "falhando",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-11-10T22:39:23",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-11-17T20:50:17",
-   "erro": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.al.sp.gov.br/repositorioDados/deputados/deputados.xml"
-  },
   {
    "fonte": "folhas/AM",
    "situacao": "falhando",
@@ -34,17 +12,6 @@
    "so_brasil": true,
    "falha_desde": "2026-12-15T14:41:12",
    "erro": "HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remuneracoes?nome=ROBERTO+MAIA+CIDADE+FILHO&ano=2026&page=0&size=100"
-  },
-  {
-   "fonte": "folhas/BA",
-   "situacao": "falhando",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-02T09:52:49",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-12-12T20:47:44",
-   "erro": "ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "folhas/GO",
@@ -58,28 +25,6 @@
    "erro": "KeyError: 'ANOMES'"
   },
   {
-   "fonte": "folhas/PB",
-   "situacao": "falhando",
-   "ultimo_mes": 202609,
-   "meses_atras": 2,
-   "ultimo_sucesso": "2026-11-17T13:51:24",
-   "onde": "brasil",
-   "so_brasil": true,
-   "falha_desde": "2026-12-15T14:43:32",
-   "erro": "HTTPError: 404 Client Error: Not Found for url: https://api.dadosabertos.codata.pb.gov.br/api/v1/remuneracao/servidor?ano=2026&mes=10&page=1&per_page=100&cnpjOrgao=08761124000100"
-  },
-  {
-   "fonte": "folhas/RS",
-   "situacao": "falhando",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-02T09:59:57",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-12-12T20:51:47",
-   "erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b-b544-4b77-8f4d-4e95ec395dc9/modelsAndExploration?preferReadOnlySession=true"
-  },
-  {
    "fonte": "judiciario/cnj",
    "situacao": "falhando",
    "ultimo_mes": 202610,
@@ -89,28 +34,6 @@
    "so_brasil": false,
    "falha_desde": "2026-12-12T20:24:23",
    "erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php"
-  },
-  {
-   "fonte": "prefeituras/curitiba",
-   "situacao": "falhando",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-02T09:51:19",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-12-12T20:46:25",
-   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://www.transparencia.curitiba.pr.gov.br/meta4/servidores.aspx?quadro="
-  },
-  {
-   "fonte": "prefeituras/natal",
-   "situacao": "falhando",
-   "ultimo_mes": 202609,
-   "meses_atras": 2,
-   "ultimo_sucesso": "2026-11-17T13:23:33",
-   "onde": "brasil",
-   "so_brasil": true,
-   "falha_desde": "2026-12-15T13:31:05",
-   "erro": "ConnectionError: o robots.txt de www2.natal.rn.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "viagens/AM",
@@ -201,6 +124,17 @@
    "erro": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado (HTTP 403) às consultas do robô, e a coleta está parada"
   },
   {
+   "fonte": "assembleias/rj",
+   "situacao": "congelada",
+   "ultimo_mes": 202607,
+   "meses_atras": 4,
+   "ultimo_sucesso": "2026-11-24T22:18:13",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-12-02T10:04:00",
+   "erro": "em dezembro de 2026 a Alerj refez o portal da verba indenizatória (DOCIGP), e a consulta que o robô usava deixou de funcionar; a coleta da verba está parada até o robô ser refeito"
+  },
+  {
    "fonte": "folhas/PA",
    "situacao": "congelada",
    "ultimo_mes": 202603,
@@ -232,6 +166,17 @@
    "so_brasil": false,
    "falha_desde": null,
    "erro": "a consulta da Prefeitura não traz a folha depois de fev/2026"
+  },
+  {
+   "fonte": "prefeituras/curitiba",
+   "situacao": "congelada",
+   "ultimo_mes": 202610,
+   "meses_atras": 1,
+   "ultimo_sucesso": "2026-12-02T09:51:19",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-12-12T20:46:25",
+   "erro": "desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô com uma verificação anti-robô (de fora, acesso negado, HTTP 403), e a coleta está parada"
   },
   {
    "fonte": "vereadores/recife",
@@ -465,6 +410,17 @@
    "erro": null
   },
   {
+   "fonte": "assembleias/sp",
+   "situacao": "ok",
+   "ultimo_mes": 202610,
+   "meses_atras": 1,
+   "ultimo_sucesso": "2026-12-17T20:46:33",
+   "onde": "brasil",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.al.sp.gov.br/repositorioDados/deputados/deputados.xml"
+  },
+  {
    "fonte": "assembleias/to",
    "situacao": "ok",
    "ultimo_mes": 202611,
@@ -564,6 +520,17 @@
    "erro": null
   },
   {
+   "fonte": "folhas/BA",
+   "situacao": "ok",
+   "ultimo_mes": 202610,
+   "meses_atras": 1,
+   "ultimo_sucesso": "2026-12-17T20:42:25",
+   "onde": "brasil",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": "ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado)"
+  },
+  {
    "fonte": "folhas/CE",
    "situacao": "ok",
    "ultimo_mes": 202609,
@@ -626,6 +593,17 @@
    "ultimo_sucesso": "2026-12-12T20:50:02",
    "onde": "exterior",
    "so_brasil": false,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
+   "fonte": "folhas/PB",
+   "situacao": "ok",
+   "ultimo_mes": 202609,
+   "meses_atras": 2,
+   "ultimo_sucesso": "2026-12-17T20:17:43",
+   "onde": "brasil",
+   "so_brasil": true,
    "falha_desde": null,
    "erro": null
   },
@@ -694,6 +672,17 @@
    "so_brasil": false,
    "falha_desde": null,
    "erro": null
+  },
+  {
+   "fonte": "folhas/RS",
+   "situacao": "ok",
+   "ultimo_mes": 202610,
+   "meses_atras": 1,
+   "ultimo_sucesso": "2026-12-17T20:42:15",
+   "onde": "brasil",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b-b544-4b77-8f4d-4e95ec395dc9/modelsAndExploration?preferReadOnlySession=true"
   },
   {
    "fonte": "folhas/SC",
@@ -791,6 +780,17 @@
    "ultimo_sucesso": "2026-12-12T20:39:25",
    "onde": "exterior",
    "so_brasil": false,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
+   "fonte": "prefeituras/natal",
+   "situacao": "ok",
+   "ultimo_mes": 202609,
+   "meses_atras": 2,
+   "ultimo_sucesso": "2026-12-17T20:28:57",
+   "onde": "brasil",
+   "so_brasil": true,
    "falha_desde": null,
    "erro": null
   },
@@ -1118,8 +1118,8 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-02T10:00:22",
-   "onde": "exterior",
+   "ultimo_sucesso": "2026-12-17T20:48:05",
+   "onde": "brasil",
    "so_brasil": false,
    "falha_desde": null,
    "erro": "ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado)"
@@ -1173,8 +1173,8 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-02T10:02:35",
-   "onde": "exterior",
+   "ultimo_sucesso": "2026-12-17T20:48:16",
+   "onde": "brasil",
    "so_brasil": false,
    "falha_desde": null,
    "erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/256079ca-fe2b-4681-a5e3-b0e692e56f72/modelsAndExploration?preferReadOnlySession=true"

@@ -1,11 +1,14 @@
 """Assembleia Legislativa de São Paulo (Alesp): deputado estadual por deputado estadual.
 
-Fontes (dados abertos da Alesp, https://www.al.sp.gov.br/dados-abertos/, sem cadastro):
-- Deputados em exercício: https://www.al.sp.gov.br/repositorioDados/deputados/deputados.xml (atualizado todo dia):
-  nome parlamentar, partido, matrícula, gabinete.
+Fontes (dados abertos da Alesp, https://dadosabertos.al.sp.gov.br/, sem cadastro; os arquivos ficam em www3.al.sp.gov.br):
+- Deputados em exercício: https://www3.al.sp.gov.br/repositorio/dados-abertos/output/xml/deputados.xml (atualizado todo
+  dia): nome parlamentar, partido, matrícula, gabinete.
 - Verba de gabinete (auxílio-encargos gerais de gabinete, Resolução 822/2001), por deputado, mês, tipo de despesa e
-  fornecedor (CNPJ): https://www.al.sp.gov.br/repositorioDados/deputados/despesas_gabinetes_AAAA.xml. A Alesp soma
-  as notas do mesmo fornecedor no mês: não há o número nem a data de cada nota.
+  fornecedor (CNPJ): https://www3.al.sp.gov.br/repositorio/dados-abertos/output/xml/despesas.xml, um arquivo só com todos
+  os anos (~210 MB), lido aos poucos, sem gravar: ficam só as linhas desde INICIO. A Alesp soma as notas do mesmo
+  fornecedor no mês: não há o número nem a data de cada nota.
+  Até nov/2026 os arquivos ficavam em www.al.sp.gov.br/repositorioDados/deputados/ (deputados.xml e um
+  despesas_gabinetes_AAAA.xml por ano), que responde 503 desde 17/11/2026; o deputados.xml novo tem outros nomes de campo.
 - Subsídio: Lei 17.617/2023 (R$ 33.006,39 desde fev/2024 e R$ 34.774,64 desde fev/2025) e Lei 18.384/2025
   (R$ 34.774,64 em 2026). A folha nominal dos deputados só está publicada desde nov/2025, então o salário vem da lei.
 - Nome completo, gênero e eleito/suplente: TSE (eleição de 2022).
@@ -27,7 +30,10 @@ from . import comum
 UF = "SP"
 COD = comum.CODIGOS_UF[UF]
 INICIO = 202501
-BASE = "https://www.al.sp.gov.br/repositorioDados/deputados"
+BASE = "https://www3.al.sp.gov.br/repositorio/dados-abertos/output/xml"
+# campos do deputados.xml novo (dez/2026) -> os nomes que o robô usa (os do arquivo antigo, em deputados.csv)
+CAMPOS = {"idDeputado": "IdDeputado", "matricula": "Matricula", "nomeDeputado": "NomeParlamentar", "siglaPartido": "Partido",
+          "idGabinete": "IdUA", "situacaoMandatoAtual": "Situacao", "email": "Email"}
 PASTA = DADOS / "assembleias" / "sp"
 C = CACHE / "assembleias" / "sp"
 CFG = {
@@ -42,7 +48,7 @@ CFG = {
     "credito_foto": "Assembleia Legislativa de São Paulo", "pagina": "https://www.al.sp.gov.br/deputado/lista/",
     "notas": ["Quem estava no cargo: os deputados em exercício hoje, na lista de dados abertos da Alesp, e, para quem saiu, os meses em "
               "que aparece na verba de gabinete."],
-    "fontes": {"deputados": f"{BASE}/deputados.xml", "verba": f"{BASE}/despesas_gabinetes.xml",
+    "fontes": {"deputados": f"{BASE}/deputados.xml", "verba": f"{BASE}/despesas.xml",
                "subsidio": "https://www.al.sp.gov.br/repositorio/legislacao/lei/2025/lei-18384-23.12.2025.html"},
 }
 
@@ -73,10 +79,60 @@ def _registros(xml):
     return [{c.tag: (c.text or "").strip() for c in e} for e in raiz]
 
 
+def _despesa(reg):
+    """Uma despesa do arquivo (campos em minúsculas) com os nomes de campo que o robô usa. O arquivo novo traz o CPF do
+    fornecedor pessoa física num campo à parte: ele nunca é guardado (fica só a marca "PF", vc.mascarar); o CPF no nome do
+    fornecedor (MEI) também sai aqui, antes do arquivo de cache."""
+    pf = (reg.get("tipofornecedor") or "").upper() == "PF" or bool(re.sub(r"\D", "", reg.get("cpf") or ""))
+    return {"Ano": reg.get("ano", ""), "Mes": reg.get("mes", ""), "Matricula": reg.get("matricula", ""),
+            "Deputado": reg.get("deputado", ""), "Tipo": reg.get("tipo", ""), "Fornecedor": vc.sem_cpf(reg.get("fornecedor", "")),
+            "Valor": reg.get("valor", ""), "CNPJ": vc.PF if pf else vc.mascarar(reg.get("cnpj", ""))}
+
+
+def _despesas(desde_ano, dias=3):
+    """Linhas da verba (dicionários com os campos do XML) desde `desde_ano`. O arquivo da Alesp tem todos os anos num só
+    (~210 MB): é lido aos poucos, direto da resposta, e só as linhas desde `desde_ano` ficam guardadas (em
+    C/despesas_recentes.json, refeito depois de `dias` dias)."""
+    import json
+    arq = C / "despesas_recentes.json"
+    if arq.exists() and time.time() - arq.stat().st_mtime < dias * 86400:
+        guardado = json.loads(arq.read_text(encoding="utf-8"))
+        if guardado.get("desde") == desde_ano:
+            return guardado["linhas"]
+    verificar_prazo()
+    for tentativa in range(3):
+        try:
+            linhas = []
+            with _sessao().get(f"{BASE}/despesas.xml", stream=True, timeout=300) as r:
+                r.raise_for_status()
+                r.raw.decode_content = True
+                partes = ET.iterparse(r.raw, events=("start", "end"))
+                _, raiz = next(partes)
+                for evento, e in partes:
+                    if evento == "end" and len(e) and (e.find("ano") is not None or e.find("Ano") is not None):  # uma despesa
+                        reg = {c.tag.lower(): (c.text or "").strip() for c in e}
+                        if int(reg.get("ano") or 0) >= desde_ano:
+                            linhas.append(_despesa(reg))
+                        raiz.clear()  # o registro já foi lido: sai da memória
+            break
+        except TempoEsgotado:
+            raise
+        except Exception:
+            if tentativa == 2:
+                raise
+            dormir(20)
+    if not linhas:
+        raise RuntimeError(f"o arquivo de despesas da Alesp não trouxe nenhuma linha desde {desde_ano}")
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    arq.write_text(json.dumps({"desde": desde_ano, "linhas": linhas}, ensure_ascii=False), encoding="utf-8")
+    dormir(3)
+    return linhas
+
+
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
-    deps = pd.DataFrame(_registros(_baixar(f"{BASE}/deputados.xml", C / "deputados.xml")))
-    deps = deps[["IdDeputado", "Matricula", "NomeParlamentar", "Partido", "IdUA", "Situacao", "Email"]]
+    deps = pd.DataFrame(_registros(_baixar(f"{BASE}/deputados.xml", C / "deputados.xml"))).rename(columns=CAMPOS)
+    deps = deps[list(CAMPOS.values())]
     antigos = pd.read_csv(PASTA / "deputados.csv", dtype=str) if (PASTA / "deputados.csv").exists() else pd.DataFrame(columns=deps.columns)
     hoje = time.strftime("%Y-%m-%d")
     deps = deps.assign(visto_em=hoje)
@@ -84,13 +140,10 @@ def coletar():
     todos = pd.concat([deps, antigos[~antigos.Matricula.isin(deps.Matricula)]], ignore_index=True)
     gravar_csv(todos.sort_values("Matricula"), PASTA / "deputados.csv")
     linhas = []
-    for ano in range(INICIO // 100, int(time.strftime("%Y")) + 1):
-        recente = ano >= int(time.strftime("%Y")) - (1 if int(time.strftime("%m")) <= 2 else 0)
-        xml = _baixar(f"{BASE}/despesas_gabinetes_{ano}.xml", C / f"despesas_{ano}.xml", dias=3 if recente else 3650)
-        for r in _registros(xml):
-            linhas.append({"ano": int(r["Ano"]), "mes": int(r["Mes"]), "matricula": r["Matricula"], "deputado": r.get("Deputado", ""),
-                           "tipo": r.get("Tipo", ""), "fornecedor": r.get("Fornecedor", ""), "cnpj_cpf": vc.mascarar(r.get("CNPJ", "")),
-                           "valor": float(r.get("Valor") or 0)})
+    for r in _despesas(INICIO // 100):
+        linhas.append({"ano": int(r["Ano"]), "mes": int(r["Mes"]), "matricula": r["Matricula"], "deputado": r.get("Deputado", ""),
+                       "tipo": r.get("Tipo", ""), "fornecedor": r.get("Fornecedor", ""), "cnpj_cpf": vc.mascarar(r.get("CNPJ", "")),
+                       "valor": float(r.get("Valor") or 0)})
     verba = pd.DataFrame(linhas)
     verba = verba[verba.ano * 100 + verba.mes >= INICIO]
     gravar_csv(verba.sort_values(["ano", "mes", "matricula", "tipo", "fornecedor"]), PASTA / "verba_gabinete.csv")

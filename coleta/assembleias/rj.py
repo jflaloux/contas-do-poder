@@ -11,6 +11,12 @@ Fontes:
   sem robots.txt); o partido do DOCIGP está desatualizado (ainda tem DEM, PSL, PHS): para quem saiu, vale o da eleição de 2022.
 - Nome completo, gênero e eleito/suplente: TSE (eleição de 2022).
 Desde quando: os meses com orçamento no DOCIGP.
+
+Congelada desde 17/12/2026 (onde.CONGELADAS): em dez/2026 o DOCIGP foi refeito (a página de transparência passou a ser um
+componente Livewire, sem a API /api/v1 que o robô lia: /api/v1/congressmen responde 500) e trocou o certificado (o
+servidor não manda o intermediário: util.CADEIA_INCOMPLETA). Refazer o robô passa de 1 hora (plano de queda): o site fica
+com a verba até jul/2026. Para voltar: ler a página nova (eventos do componente "entries.index": selectCongressmanWithLegislature,
+selectCongressmanBudget, selectEntry) e tirar a fonte de onde.CONGELADAS.
 """
 import json
 import re
@@ -42,7 +48,9 @@ CFG = {
     "verba_notas": ["Entram os lançamentos de débito publicados no DOCIGP (o saldo que passa de um mês para o outro, os créditos e a devolução do saldo não gasto não).",
                     "O DOCIGP publica o mês de cada gabinete depois da análise da prestação de contas: o site vai até o último mês em que pelo menos 80% dos gabinetes já foram publicados."],
     "pagina": "https://www.alerj.rj.gov.br/Deputados",
-    "notas": ["Quem está no cargo hoje: a lista de deputados em exercício do site da Alerj. Desde quando: os meses com orçamento no DOCIGP.",
+    "notas": ["Verba até julho de 2026: em dezembro de 2026 a Alerj refez o portal da verba indenizatória (DOCIGP), e a leitura "
+              "dos meses seguintes está parada até o robô ser refeito. O site mostra os últimos dados obtidos.",
+              "Quem está no cargo hoje: a lista de deputados em exercício do site da Alerj. Desde quando: os meses com orçamento no DOCIGP.",
               "Partido: o do site da Alerj; para quem saiu, o da eleição de 2022 (TSE)."],
     "fontes": {"verba": "https://docigp.alerj.rj.gov.br/transparencia", "subsidio": "https://transparencia.alerj.rj.gov.br/section/report/62"},
 }

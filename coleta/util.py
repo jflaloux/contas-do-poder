@@ -80,6 +80,9 @@ SITES_PARADOS = [
     # Alep (assembleias/pr): a lista da folha (/api/remuneracao) responde 403 ao robô, de fora desde 03/11/2026 e do Mac em
     # 17/11 e 15/12/2026 (onde.CONGELADAS["assembleias/pr"], "bloqueio")
     ("https://transparencia.assembleia.pr.leg.br/", "desde 16/12/2026: o portal responde 403 ao robô"),
+    # Prefeitura de Curitiba (prefeituras/curitiba): 403 de fora em 12/12/2026 e, do Mac, o desafio anti-robô do firewall
+    # SafeLine (HTTP 468) em 15 e 17/12/2026 (onde.CONGELADAS["prefeituras/curitiba"], "bloqueio")
+    ("https://www.transparencia.curitiba.pr.gov.br/", "desde 17/12/2026: o portal responde com um desafio anti-robô (firewall)"),
 ]
 
 # APIs feitas para robôs, com regras próprias de uso (a da Wikimedia pede só um User-Agent identificado e ritmo
@@ -294,6 +297,9 @@ def _robots_de(origem, sessao):
 CADEIA_INCOMPLETA = {
     "transparenciacamara.recife.pe.gov.br": "camara-recife",  # folha da Câmara do Recife (visto em 18/11/2026)
     "sapl.cmm.am.gov.br": "cmm-sapl",  # SAPL da Câmara de Manaus (visto em 19/11/2026)
+    # verba da Alerj (assembleias/rj): certificado novo (AC Prodesp Site Seguro AR46 OV TLS CA 2026), sem o intermediário,
+    # desde dez/2026 (visto em 17/12/2026); o erro aparecia como "o robots.txt não abriu"
+    "docigp.alerj.rj.gov.br": "alerj-docigp",
 }
 
 

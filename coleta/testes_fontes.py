@@ -118,6 +118,31 @@ def executar():
     with mock.patch.object(onde, "LUGAR", "brasil"), mock.patch.object(onde, "SO_O_QUE_FALTA", False):
         do_brasil = onde.pular("assembleias", alep)
     caso("Alep: as duas rodadas (e a etapa rodada à mão no Brasil) pulam a fonte parada", de_fora and do_brasil)
+    # 17/12/2026: a Prefeitura de Curitiba parada por bloqueio (desafio anti-robô do firewall, 403 de fora)
+    from .prefeituras import curitiba
+    caso("Curitiba parada por bloqueio: nunca é a vez de tentar de novo e não conta no aviso",
+         onde.congelada("prefeituras/curitiba") and not onde.conta_no_aviso("prefeituras/curitiba")
+         and bool(util.site_parado(curitiba.PAGINA)))
+    with mock.patch.object(onde, "LUGAR", "brasil"), mock.patch.object(onde, "SO_O_QUE_FALTA", False):
+        caso("Curitiba: a etapa rodada à mão no Brasil pula a fonte parada", onde.pular("prefeituras", curitiba))
+    # 17/12/2026: Power BI mudou de endereço (o antigo responde 421); o endereço vem do embedUrl do painel
+    from .folhas_estaduais import powerbi
+    caso("Power BI: endereço do serviço lido do embedUrl",
+         powerbi.cluster_da_url("https://app.powerbi.com/reportEmbed?reportId=x&config=eyJjbHVzdGVyVXJsIjoiaHR0cHM6Ly9XQUJJLUJSQVpJTC1TT1VUSC1ELVBSSU1BUlktcmVkaXJlY3QuYW5hbHlzaXMud2luZG93cy5uZXQiLCJlbWJlZEZlYXR1cmVzIjp7InVzYWdlTWV0cmljc1ZOZXh0Ijp0cnVlfX0%3d")
+         == "https://wabi-brazil-south-d-primary-redirect.analysis.windows.net"
+         and powerbi.cluster_da_url("https://app.powerbi.com/reportEmbed?reportId=x", "https://Padrao/") == "https://padrao")
+    # 17/12/2026: Natal, resposta das ações de servidor do portal novo (formato RSC)
+    from .prefeituras import natal
+    caso("Natal: dados da resposta da ação (linha apontada pela linha 0)",
+         natal._resposta('0:{"a":"$@1","q":"","i":false}\n1:{"dados":[{"x":1}]}\n') == {"dados": [{"x": 1}]})
+    soma = natal._contracheque([{"detalhamento": [
+        {"tipo": "PROVENTO", "origem": "gerfsal", "descricao": "SUBSIDIO", "categoria": "outros_proventos", "valor": 26000},
+        {"tipo": "PROVENTO", "origem": "gerfsal", "descricao": "JETON INDENIZATORIO LEI 7274/21", "categoria": "indenizacoes", "valor": 15600},
+        {"tipo": "PROVENTO", "origem": "gerfs13", "descricao": "13 SALARIO", "categoria": "decimo_terceiro", "valor": 26000},
+        {"tipo": "DESCONTO", "origem": "gerfsal", "descricao": "IRRF", "categoria": "x", "valor": 999}]}])
+    caso("Natal: rubricas do contracheque (subsídio, jeton, 13º; desconto fora)",
+         soma[0] == "salario,13salario" and abs(soma[1]["basica"] - 26000) < 0.01 and abs(soma[1]["jetons"] - 15600) < 0.01
+         and abs(soma[1]["decimo"] - 26000) < 0.01 and abs(soma[1]["outros"]) < 0.01)
     # 19/11/2026: a lista oficial também põe no cargo (titular que voltou, fora da folha do último mês), sem mudar valores
     from .vereadores import comum as vc
     lm = [{"codigo": 1, "inicio": "2025-01-01", "fim": "2026-08-31"}, {"codigo": 2, "inicio": "2025-01-01", "fim": ""}]

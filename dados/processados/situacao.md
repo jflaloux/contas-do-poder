@@ -1,27 +1,21 @@
-# Situação das fontes (16/12/2026 13:47, rodada: brasil)
+# Situação das fontes (17/12/2026 20:49, rodada: brasil)
 
-Último mês fechado: 11/2026. 108 fontes: 86 ok, 3 com o atraso da própria fonte, 2 atrasadas, 12 falhando, 5 congeladas.
+Último mês fechado: 11/2026. 108 fontes: 91 ok, 3 com o atraso da própria fonte, 2 atrasadas, 5 falhando, 7 congeladas.
 
 Desde a rodada anterior (semana de 08/12/2026):
 
-- Quebrou: assembleias/rj (falhando desde 02/12/2026), assembleias/sp (falhando desde 17/11/2026), folhas/AM (falhando desde 15/12/2026), folhas/BA (falhando desde 12/12/2026), folhas/PB (falhando desde 15/12/2026), folhas/RS (falhando desde 12/12/2026), prefeituras/curitiba (falhando desde 12/12/2026), prefeituras/natal (falhando desde 15/12/2026), viagens/AM (falhando desde 15/12/2026), viagens/SE (falhando desde 15/12/2026).
+- Quebrou: folhas/AM (falhando desde 15/12/2026), viagens/AM (falhando desde 15/12/2026), viagens/SE (falhando desde 15/12/2026).
 - Voltou: assembleias/am (agora: ok), assembleias/pr (agora: congelada), folhas/AL (agora: ok), judiciario/stj (agora: ok).
 - Continua com problema: assembleias/pa (atrasada), assembleias/pi (atrasada), folhas/GO (falhando desde 24/11/2026), judiciario/cnj (falhando desde 12/12/2026).
+- Quebrou e voltou nesta semana: assembleias/rj, assembleias/sp, folhas/BA, folhas/PB, folhas/RS, prefeituras/curitiba, prefeituras/natal.
 
 Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo anterior): site/dados/bens-interior/ce.json: m/2304269: 15 para 10 itens (em 2026-12-12)
 
 | Fonte | Situação | Último mês no site | Última coleta certa | Onde | Último erro ou motivo |
 |---|---|---|---|---|---|
-| assembleias/rj | falhando | 07/2026 | 2026-11-24 | exterior | ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado) |
-| assembleias/sp | falhando | 10/2026 | 2026-11-10 | exterior | HTTPError: 503 Server Error: Service Unavailable for url: https://www.al.sp.gov.br/repositorioDados/deputados/deputados. |
 | folhas/AM (só do Brasil) | falhando | 10/2026 | 2026-11-17 | brasil | HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remunerac |
-| folhas/BA | falhando | 10/2026 | 2026-12-02 | exterior | ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado) |
 | folhas/GO | falhando | 08/2026 | 2026-11-17 | exterior | KeyError: 'ANOMES' |
-| folhas/PB (só do Brasil) | falhando | 09/2026 | 2026-11-17 | brasil | HTTPError: 404 Client Error: Not Found for url: https://api.dadosabertos.codata.pb.gov.br/api/v1/remuneracao/servidor?an |
-| folhas/RS | falhando | 10/2026 | 2026-12-02 | exterior | HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b- |
 | judiciario/cnj | falhando | 10/2026 | 2026-12-02 | exterior | HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php Plano de queda: sem reserva (o DadosJusBr não bate com a página do CNJ); conferir se só mudou o formato dos números; passou de 1 hora, congelar com os meses já lidos |
-| prefeituras/curitiba | falhando | 10/2026 | 2026-12-02 | exterior | HTTPError: 403 Client Error: Forbidden for url: https://www.transparencia.curitiba.pr.gov.br/meta4/servidores.aspx?quadr |
-| prefeituras/natal (só do Brasil) | falhando | 09/2026 | 2026-11-17 | brasil | ConnectionError: o robots.txt de www2.natal.rn.gov.br não abriu (site fora do ar ou bloqueado) |
 | viagens/AM (só do Brasil) | falhando | 10/2026 | 2026-11-17 | brasil | HTTPError: 500 Server Error: Internal Server Error for url: https://www.transparencia.am.gov.br/servicos/scdp/diarias/75 |
 | viagens/SE (só do Brasil) | falhando | 10/2026 | 2026-11-17 | brasil | ReadTimeout: HTTPSConnectionPool(host='api.transparencia.se.gov.br', port=443): Read timed out. (read timeout=120) |
 | assembleias/pa | atrasada | 08/2026 | 2026-12-12 | exterior |  Plano de queda: congelar só a parte que quebrou (painel da verba, equipe ou folha); se for a folha, usar o subsídio da lei |
@@ -30,9 +24,11 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | folhas/SP | atrasada (fonte) | 04/2026 | 2026-12-12 | exterior | o Estado publica a série histórica com alguns meses de atraso |
 | judiciario/stf | atrasada (fonte) | 08/2026 | 2026-12-12 | exterior | o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte |
 | assembleias/pr | congelada | 09/2026 | 2026-10-27 | exterior | desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado (HTTP 40 |
+| assembleias/rj | congelada | 07/2026 | 2026-11-24 | exterior | em dezembro de 2026 a Alerj refez o portal da verba indenizatória (DOCIGP), e a consulta que o robô usava deixou de func |
 | folhas/PA (só do Brasil) | congelada | 03/2026 | 2026-10-02 | brasil | desde abr/2026 a consulta pública da folha do Estado não mostra quem tem mandato eletivo |
 | folhas/RJ (só do Brasil) | congelada | 03/2026 | 2026-10-02 | brasil | desde mar/2026 o governador em exercício é o presidente do Tribunal de Justiça, pago pelo Tribunal, e o cargo de vice es |
 | prefeituras/campo_grande | congelada | 02/2026 | 2026-10-02 | brasil | a consulta da Prefeitura não traz a folha depois de fev/2026 |
+| prefeituras/curitiba | congelada | 10/2026 | 2026-12-02 | exterior | desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô com uma verificação anti-robô |
 | vereadores/recife (só do Brasil) | congelada | 11/2026 | 2026-12-15 | brasil | a consulta da verba indenizatória no servidor da Câmara do Recife retorna erro HTTP 500 desde 20/10/2026; a coleta da ve |
 | assembleias/ac | ok | 11/2026 | 2026-12-12 | exterior |  |
 | assembleias/al (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
@@ -54,6 +50,7 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | assembleias/rs (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | assembleias/sc | ok | 11/2026 | 2026-12-12 | exterior |  |
 | assembleias/se | ok | 10/2026 | 2026-12-12 | exterior |  |
+| assembleias/sp | ok | 10/2026 | 2026-12-17 | brasil | HTTPError: 503 Server Error: Service Unavailable for url: https://www.al.sp.gov.br/repositorioDados/deputados/deputados. |
 | assembleias/to | ok | 11/2026 | 2026-12-12 | exterior |  |
 | federal/atividade | ok | 12/2026 | 2026-12-12 | exterior |  |
 | federal/camara | ok | 12/2026 | 2026-12-12 | exterior |  |
@@ -63,18 +60,21 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | federal/senado | ok | 12/2026 | 2026-12-12 | exterior |  |
 | folhas/AC | ok | 11/2026 | 2026-12-12 | exterior |  |
 | folhas/AL (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
+| folhas/BA | ok | 10/2026 | 2026-12-17 | brasil | ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado) |
 | folhas/CE (só do Brasil) | ok | 09/2026 | 2026-12-15 | brasil |  |
 | folhas/DF | ok | 10/2026 | 2026-12-12 | exterior |  |
 | folhas/ES | ok | 10/2026 | 2026-12-12 | exterior |  |
 | folhas/MA (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | folhas/MG | ok | 10/2026 | 2026-12-12 | exterior |  |
 | folhas/MS | ok | 11/2026 | 2026-12-12 | exterior |  |
+| folhas/PB (só do Brasil) | ok | 09/2026 | 2026-12-17 | brasil |  |
 | folhas/PE | ok | 10/2026 | 2026-12-12 | exterior |  |
 | folhas/PI (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | folhas/PR | ok | 11/2026 | 2026-12-12 | exterior |  |
 | folhas/RN (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | folhas/RO | ok | 11/2026 | 2026-12-12 | exterior |  |
 | folhas/RR | ok | 11/2026 | 2026-12-12 | exterior |  |
+| folhas/RS | ok | 10/2026 | 2026-12-17 | brasil | HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b- |
 | folhas/SC | ok | 11/2026 | 2026-12-12 | exterior | HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores |
 | folhas/SE (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | judiciario/pgr | ok | 10/2026 | 2026-12-12 | exterior |  |
@@ -84,6 +84,7 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | judiciario/tse | ok | 09/2026 | 2026-12-12 | exterior |  |
 | judiciario/tst | ok | 10/2026 | 2026-12-12 | exterior |  |
 | prefeituras/fortaleza | ok | 11/2026 | 2026-12-12 | exterior |  |
+| prefeituras/natal (só do Brasil) | ok | 09/2026 | 2026-12-17 | brasil |  |
 | prefeituras/porto_alegre | ok | 11/2026 | 2026-12-12 | exterior |  |
 | prefeituras/recife | ok | 11/2026 | 2026-12-15 | brasil | HTTPError: 503 Server Error: Service Unavailable for url: https://dados.recife.pe.gov.br/dataset/servidores |
 | prefeituras/rio | ok | 10/2026 | 2026-12-12 | exterior |  |
@@ -113,10 +114,10 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | vereadores/sp | ok | 11/2026 | 2026-12-12 | exterior |  |
 | vereadores/teresina | ok | 10/2026 | 2026-12-12 | exterior |  |
 | vereadores/vitoria (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
-| viagens/BA | ok | 11/2026 | 2026-12-02 | exterior | ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado) |
+| viagens/BA | ok | 11/2026 | 2026-12-17 | brasil | ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado) |
 | viagens/DF | ok | 11/2026 | 2026-12-12 | exterior |  |
 | viagens/ES | ok | 11/2026 | 2026-12-12 | exterior |  |
 | viagens/MG | ok | 11/2026 | 2026-12-12 | exterior |  |
 | viagens/PB (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
-| viagens/RS | ok | 11/2026 | 2026-12-02 | exterior | HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/256079ca- |
+| viagens/RS | ok | 11/2026 | 2026-12-17 | brasil | HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/256079ca- |
 | viagens/SP | ok | 11/2026 | 2026-12-12 | exterior |  |

@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-16T13:47:24-03:00",
+ "gerado_em": "2026-12-17T20:49:38-03:00",
  "semana": "2026-12-15",
  "anterior": "2026-12-08",
  "lugares": [
@@ -7,60 +7,11 @@
  ],
  "quebrou": [
   {
-   "fonte": "assembleias/rj",
-   "situacao": "falhando",
-   "desde": "2026-12-02T10:04:00",
-   "ultimo_mes": 202607,
-   "erro": "ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado)"
-  },
-  {
-   "fonte": "assembleias/sp",
-   "situacao": "falhando",
-   "desde": "2026-11-17T20:50:17",
-   "ultimo_mes": 202610,
-   "erro": "HTTPError: 503 Server Error: Service Unavailable for url: https://www.al.sp.gov.br/repositorioDados/deputados/deputados.xml"
-  },
-  {
    "fonte": "folhas/AM",
    "situacao": "falhando",
    "desde": "2026-12-15T14:41:12",
    "ultimo_mes": 202610,
    "erro": "HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remuneracoes?nome=ROBERTO+MAIA+CIDADE+FILHO&ano=2026&page=0&size=100"
-  },
-  {
-   "fonte": "folhas/BA",
-   "situacao": "falhando",
-   "desde": "2026-12-12T20:47:44",
-   "ultimo_mes": 202610,
-   "erro": "ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado)"
-  },
-  {
-   "fonte": "folhas/PB",
-   "situacao": "falhando",
-   "desde": "2026-12-15T14:43:32",
-   "ultimo_mes": 202609,
-   "erro": "HTTPError: 404 Client Error: Not Found for url: https://api.dadosabertos.codata.pb.gov.br/api/v1/remuneracao/servidor?ano=2026&mes=10&page=1&per_page=100&cnpjOrgao=08761124000100"
-  },
-  {
-   "fonte": "folhas/RS",
-   "situacao": "falhando",
-   "desde": "2026-12-12T20:51:47",
-   "ultimo_mes": 202610,
-   "erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b-b544-4b77-8f4d-4e95ec395dc9/modelsAndExploration?preferReadOnlySession=true"
-  },
-  {
-   "fonte": "prefeituras/curitiba",
-   "situacao": "falhando",
-   "desde": "2026-12-12T20:46:25",
-   "ultimo_mes": 202610,
-   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://www.transparencia.curitiba.pr.gov.br/meta4/servidores.aspx?quadro="
-  },
-  {
-   "fonte": "prefeituras/natal",
-   "situacao": "falhando",
-   "desde": "2026-12-15T13:31:05",
-   "ultimo_mes": 202609,
-   "erro": "ConnectionError: o robots.txt de www2.natal.rn.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "viagens/AM",
@@ -129,13 +80,21 @@
    "erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php"
   }
  ],
- "quebrou_e_voltou": [],
+ "quebrou_e_voltou": [
+  "assembleias/rj",
+  "assembleias/sp",
+  "folhas/BA",
+  "folhas/PB",
+  "folhas/RS",
+  "prefeituras/curitiba",
+  "prefeituras/natal"
+ ],
  "totais": {
-  "falhando": 12,
+  "falhando": 5,
   "atrasada": 2,
   "atrasada (fonte)": 3,
-  "congelada": 5,
-  "ok": 86
+  "congelada": 7,
+  "ok": 91
  },
  "historico": [
   {
@@ -357,7 +316,7 @@
   },
   {
    "semana": "2026-12-15",
-   "atualizado_em": "2026-12-16T13:47:24-03:00",
+   "atualizado_em": "2026-12-17T20:49:38-03:00",
    "lugares": [
     "brasil"
    ],
@@ -365,16 +324,9 @@
    "problemas": {
     "assembleias/pa": "atrasada",
     "assembleias/pi": "atrasada",
-    "assembleias/rj": "falhando",
-    "assembleias/sp": "falhando",
     "folhas/AM": "falhando",
-    "folhas/BA": "falhando",
     "folhas/GO": "falhando",
-    "folhas/PB": "falhando",
-    "folhas/RS": "falhando",
     "judiciario/cnj": "falhando",
-    "prefeituras/curitiba": "falhando",
-    "prefeituras/natal": "falhando",
     "viagens/AM": "falhando",
     "viagens/SE": "falhando"
    },
