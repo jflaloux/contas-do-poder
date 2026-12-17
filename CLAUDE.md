@@ -118,7 +118,8 @@ armadilhas que não estão escritas em outro lugar.
 - Rio Grande do Norte limita as consultas (erro 429): pausa de 10 s. A exportação em CSV por órgão passou a dar 429
   sempre; o robô usa a busca pelo nome (JSON), que sai antes da lista por órgão. Cada mês leva ~1 min.
 - Bahia e Rio Grande do Sul: painéis Power BI, lidos com a chave anônima que a própria página entrega
-  (`coleta/folhas_estaduais/powerbi.py`).
+  (`coleta/folhas_estaduais/powerbi.py`). O endereço do serviço muda (em 12/2026 o antigo passou a responder 421): sempre
+  lido do `config` do endereço do painel (`powerbi.cluster_da_url`), nunca fixo no código.
 - Node 22: `fs.cpSync` falha em pastas montadas de máquina virtual; `gerar.mjs` copia arquivo por arquivo.
 - Ao passar arquivos entre máquinas, use nomes únicos e confira o md5 (uma cópia antiga já foi publicada por engano).
 - Câmara: o robots.txt (desde 18/09/2026) pede que robôs não abram `/deputados/*/*`; lemos com 0,25 s entre os pedidos
