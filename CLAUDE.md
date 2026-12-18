@@ -202,7 +202,9 @@ armadilhas que não estão escritas em outro lugar.
   "Gravação segura"; redução legítima só com `motivo=` no código de quem grava).
 - "No cargo" nas Assembleias: estar na folha ou nas notas da verba no último mês não basta (licenciados continuam
   recebendo; suplentes saem quando o titular volta; quem ainda não lançou a verba some). Use a lista de quem está em
-  exercício que a própria Assembleia publica (e a de afastamentos, com as datas, em GO).
+  exercício que a própria Assembleia publica (e a de afastamentos, com as datas, em GO). Nome da lista ainda sem dado nenhum
+  (o suplente que acabou de assumir) não vira pessoa: conta em `lista_sem_dados` (`casar_em_exercicio(..., sem_dados=)`), que a
+  conferência soma aos no cargo; sem isso, a checagem de sanidade falha, vale 10 alertas e a rodada do GitHub não salva (AP, 12/2026).
 - "No cargo" nas Câmaras das capitais: o mesmo vale para a folha do último mês, que paga o suplente que saiu quando o
   titular voltou, o titular licenciado e até quem já tem data de saída (em 19/11/2026, Fortaleza 47/43, Recife 41/39, São
   Luís 36/31). Conferir sempre "no cargo" ≤ cadeiras e usar o que a Câmara publica: Fortaleza, o "ativo" da legislatura no
