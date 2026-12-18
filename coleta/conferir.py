@@ -133,7 +133,7 @@ def _vereadores_capitais(notas=None):
             # tem gasto miúdo e irregular (Belo Horizonte) ou publicado com atraso de meses (combustível no Rio)
             com_gasto = None
         saida.append((c["n"], c.get("vagas") or 0, sum(p["x"] for p in ps), com_gasto, retrasado, bool(c.get("nota_cadeiras")),
-                      bool(c.get("lista_oficial"))))
+                      bool(c.get("lista_oficial")), pior_mes_preenchido(ps)))
     return saida
 
 
@@ -166,7 +166,20 @@ def _assembleias():
         return []
     d = json.load(open(arq, encoding="utf-8"))
     return [(uf, m.get("vagas") or 0, sum(1 for p in d["p"] if p["uf"] == uf and p["x"]) + int(m.get("lista_sem_dados") or 0),
-             bool(m.get("nota_cadeiras")), bool(m.get("lista_oficial"))) for uf, m in d["meta"]["estados"].items()]
+             bool(m.get("nota_cadeiras")), bool(m.get("lista_oficial")), pior_mes_preenchido([p for p in d["p"] if p["uf"] == uf]))
+            for uf, m in d["meta"]["estados"].items()]
+
+
+def pior_mes_preenchido(pessoas):
+    """(no cargo, AAAAMM) do mês com mais gente no cargo entre os meses que a lista oficial de exercício preencheu (o campo
+    "va" da pessoa: em exercício, mas sem a prestação do mês publicada), contando pelos períodos "oc" de todos do lugar e
+    descontando as trocas do mês (vereadores.comum.ocupacao_minima). None se a lista não preencheu mês nenhum."""
+    from .vereadores.comum import ocupacao_minima
+    meses = sorted({int(m) for p in pessoas for m in (p.get("va") or [])})
+    if not meses:
+        return None
+    oc = ocupacao_minima({p["id"]: p.get("oc") or [] for p in pessoas}, meses[0], meses[-1])
+    return max((oc[m], m) for m in meses)
 
 
 PESO_FALHA = 10        # checagem de sanidade que falha: trava a publicação automática (--max-alertas 8)
@@ -183,6 +196,18 @@ def checagem_cadeiras(lugar, vagas, no_cargo, lista_oficial, nota):
     peso = PESO_FALHA if lista_oficial else PESO_TROCA_FOLHA
     rotulo = "" if lista_oficial else " (sem lista oficial de exercício)"
     return [(f"{lugar}: cadeiras menos os no cargo{rotulo} (não pode ser negativo)", vagas - no_cargo, 0, peso)]
+
+
+def checagem_cadeiras_mes(lugar, vagas, pior, lista_oficial, nota):
+    """A mesma checagem, mês a mês, nos meses que a lista oficial preencheu (pior = (no cargo, AAAAMM) ou None): em 12/2026,
+    a Alerj punha no cargo quem estava em exercício hoje também no mês em que um suplente ocupava a cadeira (71 para 70
+    cadeiras em jul/2026). Mesmo peso e mesma exceção de checagem_cadeiras."""
+    if not pior or nota:
+        return []
+    n, m = pior
+    peso = PESO_FALHA if lista_oficial else PESO_TROCA_FOLHA
+    return [(f"{lugar}: cadeiras menos os no cargo em {m % 100:02d}/{m // 100}, o pior mês preenchido pela lista de exercício "
+             "(não pode ser negativo)", vagas - n, 0, peso)]
 
 
 def contar_checagens(checagens):
@@ -418,17 +443,19 @@ def executar():
         (f"Governo federal: no cargo em {ult_e % 100:02d}/{ult_e // 100}", len(no_cargo_e), 30),
         ("Câmaras municipais com custo no arquivo do site", _cidades_com_custo(), 5000),
         ("Vereadores eleitos no arquivo do site", _vereadores_no_site(), 55000),
-        *[c for n, vagas, no_cargo, com_gasto, mes_g, nota, lista in _vereadores_capitais(notas_capitais) for c in (
+        *[c for n, vagas, no_cargo, com_gasto, mes_g, nota, lista, pior in _vereadores_capitais(notas_capitais) for c in (
             (f"Vereadores de {n} no cargo (camaras.json)", no_cargo, int(vagas * 0.85)),
             *checagem_cadeiras(f"Vereadores de {n}", vagas, no_cargo, lista, nota),  # no cargo <= cadeiras (CLAUDE.md)
+            *checagem_cadeiras_mes(f"Vereadores de {n}", vagas, pior, lista, nota),
             *([(f"Vereadores de {n} com gastos do gabinete no mês retrasado ({mes_g % 100:02d}/{mes_g // 100})", com_gasto,
                 int(vagas * 0.6))] if com_gasto is not None else []))],
         *[c for n, pr, se, maximo in _prefeituras() for c in (
             (f"Prefeitura {n}: prefeito na folha do último mês", pr, 1),
             (f"Prefeitura {n}: secretários na folha do último mês", se, int(maximo * 0.6)))],
-        *[c for uf, vagas, no_cargo, nota, lista in _assembleias() for c in (
+        *[c for uf, vagas, no_cargo, nota, lista, pior in _assembleias() for c in (
             (f"Assembleia {uf}: deputados estaduais no cargo", no_cargo, int(vagas * 0.9)),
-            *checagem_cadeiras(f"Assembleia {uf}", vagas, no_cargo, lista, nota))],  # no cargo <= cadeiras (CLAUDE.md)
+            *checagem_cadeiras(f"Assembleia {uf}", vagas, no_cargo, lista, nota),  # no cargo <= cadeiras (CLAUDE.md)
+            *checagem_cadeiras_mes(f"Assembleia {uf}", vagas, pior, lista, nota))],
         ("Governadores no arquivo do site", _governadores()[0], 27),
         ("Governadores com o valor da lei, da folha ou da tabela oficial", _governadores()[1], 18),
         ("Estados com o mês a mês do governador pela folha", _governadores()[2], 20),

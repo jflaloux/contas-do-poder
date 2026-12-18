@@ -263,6 +263,40 @@ def executar():
     caso("Conferência: a cidade com a nota do site (Aracaju) fica de fora; checagem sem peso vale 10",
          conferir.checagem_cadeiras("Vereadores de Aracaju", 24, 27, False, True) == []
          and conferir.contar_checagens([("x", 1, 2)])[0] == 10)
+    # 19/12/2026: no cargo <= cadeiras também mês a mês, nos meses que a lista de exercício preencheu ("va"). Os períodos
+    # vêm em meses inteiros: quem sai e quem entra no mesmo mês aparecem no mês todo, e a conta desconta essas trocas.
+    troca = {"a": [("20250201", "20250731")], "b": [("20250701", None)], "c": [("20250201", None)]}
+    caso("Ocupação mínima: troca no mês (um sai, outro entra) não passa das cadeiras; os dois no mês seguinte passam",
+         vc.ocupacao_minima(troca, 202506, 202508) == {202506: 2, 202507: 2, 202508: 2}
+         and vc.ocupacao_minima({**troca, "a": [("20250201", "2025-08-31")]}, 202508, 202508) == {202508: 3}
+         and vc.ocupacao_minima({"a": [("2025-02-01", "")], "b": [("20250201", "")]}, 202502, 202502) == {202502: 2})
+    julho = [{"id": "t", "oc": [["20250201", None]], "va": [202507, 202508]}, {"id": "s", "oc": [["20250701", "20250828"]]},
+             {"id": "c", "oc": [["20250201", None]]}]
+    caso("Conferência: titular posto no cargo pela lista no mês em que a suplente ocupava a cadeira (Alerj, jul/2026) falha",
+         conferir.pior_mes_preenchido(julho) == (3, 202508)
+         and conferir.contar_checagens(conferir.checagem_cadeiras_mes("Assembleia X", 2, (3, 202508), True, False))[0] == 10
+         and conferir.contar_checagens(conferir.checagem_cadeiras_mes("Vereadores de X", 2, (3, 202508), False, False))[0] == 3
+         and conferir.checagem_cadeiras_mes("Vereadores de Aracaju", 2, (3, 202508), False, True) == []
+         and conferir.checagem_cadeiras_mes("Assembleia X", 2, None, True, False) == []
+         and conferir.pior_mes_preenchido([{"id": "t", "oc": [["20250201", None]]}]) is None)
+    # Alerj: a suplente que passa a ter verba no DOCIGP entra na cadeira de alguém do mesmo partido de 2022 que parou de ter
+    # verba logo antes (Fabiani Vasconcellos na de Julio Rocha); quem saiu de vez vem antes de quem está em exercício sem a
+    # prestação publicada (Wellington José na de Thiago Rangel, não na de Arthur Monteiro)
+    from .assembleias import rj as alerj
+    def lin(todos, partido, eleito="eleito", ex=True):
+        return {"todos": set(todos), "partido": partido, "eleito": eleito, "ex": ex}
+    ocup = alerj._ocupados({111: lin([202605, 202606], "AGIR"), 139: lin([202607, 202608, 202609], "AGIR", "suplente", False),
+                            97: lin([202512, 202601], "PODE"), 121: lin([202603, 202604], "PODE", ex=False),
+                            87: lin([202606, 202607, 202608], "PODE", "suplente"), 1: lin([202502, 202503], "PL"),
+                            2: lin([202502, 202503], "PL", "suplente")}, 202502)
+    caso("Alerj: a suplente ocupa a cadeira de quem parou de ter verba antes da chegada, do mesmo partido de 2022",
+         ocup == {111: {202607, 202608, 202609}, 121: {202606, 202607, 202608}})
+    linhas = {1: {"meses": {202606, 202607}, "dados": {202606, 202607}, "ex": True},
+              2: {"meses": {202606, 202607}, "dados": {202606}, "ex": True},
+              3: {"meses": {202607}, "dados": {202607}, "ex": False}}
+    alerj._dentro_das_cadeiras(linhas, 2, 202606, 202607, 202607)
+    caso("Alerj: mês que passaria das cadeiras perde os meses sem verba no DOCIGP, nunca os com verba",
+         linhas[2]["meses"] == {202606} and linhas[1]["meses"] == {202606, 202607} and linhas[3]["meses"] == {202607})
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",
          conferir.ultimo_mes_da_verba(lanc, (2026, 11)) == ((2026, 7), 4))
     caso("Conferência: atraso de 6 meses ainda passa, de 7 não",

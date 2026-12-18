@@ -3,12 +3,14 @@
   "c": [
     {
       "data": "2026-12-18",
-      "titulo": "Deputados estaduais do Rio de Janeiro: meses no cargo sem a prestação de contas publicada",
+      "titulo": "Deputados estaduais do Rio de Janeiro: meses no cargo e verba do gabinete",
       "texto": [
-        "Até 18 de dezembro de 2026, as páginas de cinco deputados estaduais do Rio de Janeiro não contavam como no cargo os meses em que a prestação de contas da verba do gabinete ainda não tinha sido publicada no DOCIGP, o sistema da Alerj. Esses meses eram: de fevereiro a julho de 2026 para Arthur Monteiro, de maio a julho para Flavio Serafini e Renato Miranda, e junho e julho para Dani Balbi e Jair Bittencourt. Nesses meses o salário não aparecia. Nos mesmos meses, as listas de presença das sessões da Alerj mostram os cinco em exercício. O erro foi nosso.",
-        "Agora, para quem está em exercício, os meses depois do último publicado no DOCIGP contam como meses no cargo, com o salário da lei. A verba desses meses fica fora da média por mês até a Alerj publicar a prestação. Os valores da verba já publicados não mudaram."
+        "Até 18 de dezembro de 2026, as páginas dos deputados estaduais do Rio de Janeiro mostravam R$ 0 de verba do gabinete em julho de 2026 para 14 deputados e em junho de 2026 para 2. Para 8 deles (Arthur Monteiro, Dani Balbi, Flavio Serafini, Guilherme Delaroli, Jair Bittencourt, Julio Rocha, Luiz Paulo e Renato Miranda), o DOCIGP, o sistema da Alerj, ainda não tinha publicado a prestação de contas de julho (nem a de junho, de Jair Bittencourt). Para os outros 6 (Alan Lopes, Bruno Dauaire, Douglas Ruas, Professor Josemar, Renato Machado e Vinicius Cozzolino), o mês já estava publicado, mas o arquivo do site não tinha os lançamentos. O erro foi nosso.",
+        "As mesmas páginas não contavam como no cargo meses de 2026 em que o deputado estava em exercício: de fevereiro a junho para Arthur Monteiro, de abril a junho para Renato Miranda e maio e junho para Flavio Serafini e Dani Balbi. Nesses meses o salário não aparecia. As listas de presença das sessões da Alerj, publicadas desde março de 2026, mostram os quatro em exercício em todos esses meses (não há lista de fevereiro).",
+        "E contavam como no cargo, com o salário da lei: Julio Rocha em julho de 2026, quando a suplente Fabiani Vasconcellos ocupava a cadeira dele (o DOCIGP mostra a verba do gabinete dela desde 3 de julho); Elton Cristo em fevereiro e março de 2025 e Thiago Rangel em maio de 2026, meses em que o orçamento do gabinete deles no DOCIGP é zero; e Douglas Gomes em abril de 2025, mês sem orçamento dele no DOCIGP.",
+        "Agora, para quem está em exercício, os meses depois do último publicado no DOCIGP contam como meses no cargo, com o salário da lei, e a verba desses meses aparece como ainda não publicada, fora da média por mês, menos nos meses em que um suplente do mesmo partido ocupava a cadeira. Mês com o orçamento zero não conta, e nenhum mês passa das 70 cadeiras. Os lançamentos que faltavam foram lidos, e os valores da verba já publicados não mudaram."
       ],
-      "paginas": ["governador/rj", "est-33-97", "est-33-27", "est-33-118", "est-33-101", "est-33-33"]
+      "paginas": ["governador/rj", "est-33-97", "est-33-27", "est-33-118", "est-33-101", "est-33-33", "est-33-111", "est-33-108", "est-33-38", "est-33-95", "est-33-8", "est-33-102", "est-33-115", "est-33-117", "est-33-123", "est-33-83", "est-33-121", "est-33-137"]
     },
     {
       "data": "2026-12-18",

@@ -52,9 +52,10 @@ CFG = {
     "verba_notas": ["Entram os lançamentos de débito publicados no DOCIGP (o saldo que passa de um mês para o outro, os créditos e a devolução do saldo não gasto não).",
                     "O DOCIGP publica o mês de cada gabinete depois da análise da prestação de contas: o site vai até o último mês em que pelo menos 80% dos gabinetes já foram publicados."],
     "pagina": "https://www.alerj.rj.gov.br/Deputados",
-    "notas": ["Quem está no cargo hoje: a lista de deputados em exercício do site da Alerj. Desde quando: os meses com orçamento no DOCIGP. "
-              "Para quem está em exercício, os meses depois do último publicado no DOCIGP (a prestação ainda não saiu) contam como "
-              "meses no cargo, e a verba desses meses aparece como não publicada, fora da média.",
+    "notas": ["Quem está no cargo hoje: a lista de deputados em exercício do site da Alerj. Desde quando: os meses com orçamento no DOCIGP "
+              "(o mês com orçamento zero não conta). Para quem está em exercício, os meses depois do último publicado no DOCIGP "
+              "(a prestação ainda não saiu) contam como meses no cargo, e a verba desses meses aparece como não publicada, fora da "
+              "média; não contam os meses em que um suplente do mesmo partido ocupava a cadeira.",
               "Partido: o do site da Alerj; para quem saiu, o da eleição de 2022 (TSE)."],
     "fontes": {"verba": PAGINA, "subsidio": "https://transparencia.alerj.rj.gov.br/section/report/62"},
 }
@@ -380,6 +381,79 @@ def _tipo(t):
     return vc.tipo_curto(t)
 
 
+def _meses_dos_periodos(per, ultimo):
+    """[(inicio, fim)] (AAAA-MM-DD, fim "" = no cargo) -> (meses AAAAMM cobertos até `ultimo`, se o último fica aberto)."""
+    ms, aberto = set(), False
+    for i, f in per:
+        m, fim = int(i[:7].replace("-", "")), (int(f[:7].replace("-", "")) if f else ultimo)
+        aberto = aberto or not f
+        while m <= fim:
+            ms.add(m)
+            m = vc.mes_seguinte(m)
+    return ms, aberto
+
+
+def _corridas(meses):
+    """Meses AAAAMM -> listas de meses seguidos."""
+    saida = []
+    for m in sorted(meses):
+        if saida and vc.mes_seguinte(saida[-1][-1]) == m:
+            saida[-1].append(m)
+        else:
+            saida.append([m])
+    return saida
+
+
+def _ocupados(linhas, inicio):
+    """{codigo: meses em que um suplente ocupava a cadeira dele}. O suplente (eleição de 2022) que passa a ter verba no
+    DOCIGP depois do começo do período entra na cadeira de alguém do mesmo partido de 2022 que teve verba nos dois meses
+    antes da chegada (ou no próprio mês) e não tem no mês seguinte a ela. Com mais de um assim, vale primeiro quem não está
+    em exercício hoje (saiu de vez) e depois quem teve verba até mais tarde. Fabiani Vasconcellos (Agir, verba de jul a
+    set/2026) ocupou a cadeira de Julio Rocha (Agir, verba até jun/2026, em exercício de novo em dez/2026); Wellington José
+    (Podemos, desde jun/2026), a de Thiago Rangel (Podemos, verba até abr/2026), e não a de Arthur Monteiro (Podemos, sem
+    mês publicado desde fev/2026). Os meses com verba da própria pessoa nunca saem."""
+    bloq = {}
+    for s, x in linhas.items():
+        if x["eleito"] != "suplente" or not x["partido"]:
+            continue
+        for corrida in _corridas(x["todos"]):
+            chegada = corrida[0]
+            if chegada <= inicio:
+                continue
+            cands = []
+            for p, y in linhas.items():
+                if p == s or y["partido"] != x["partido"]:
+                    continue
+                antes = [m for m in y["todos"] if vc.menos_meses(chegada, 2) <= m <= chegada]
+                if antes and vc.mes_seguinte(chegada) not in y["todos"]:
+                    cands.append((y["ex"], -max(antes), p))
+            if cands:
+                bloq.setdefault(min(cands)[2], set()).update(corrida)
+    return bloq
+
+
+def _dentro_das_cadeiras(linhas, vagas, inicio, ultimo_dado, ultimo):
+    """Garante que em nenhum mês até `ultimo_dado` fiquem mais pessoas no cargo do que cadeiras (vc.ocupacao_minima). Num
+    mês que passa, saem os meses sem verba no DOCIGP (os do intervalo de um mês e os de quem está em exercício sem a
+    prestação publicada): sem saber quem ocupava a cadeira, ninguém é posto no cargo nesse mês. Avisa no log."""
+    def periodos():
+        return {c: vc.periodos_de_meses(sorted(x["meses"]), ultimo, aberto=x["ex"]) for c, x in linhas.items() if x["meses"]}
+    so_dados = set()
+    for _ in range(48):
+        acima = sorted(m for m, n in vc.ocupacao_minima(periodos(), inicio, ultimo_dado).items() if n > vagas and m not in so_dados)
+        if not acima:
+            return
+        m = acima[0]
+        tirados = [c for c, x in linhas.items() if m in x["meses"] and m not in x["dados"]]
+        if not tirados:
+            log(f"  Alerj: {m % 100:02d}/{m // 100} passa das {vagas} cadeiras só com os meses que têm verba no DOCIGP")
+            so_dados.add(m)
+            continue
+        log(f"  Alerj: {m % 100:02d}/{m // 100} passaria das {vagas} cadeiras; sem esse mês no cargo: {len(tirados)} deputados")
+        for c in tirados:
+            linhas[c]["meses"].discard(m)
+
+
 def montar(tipos):
     arq_d, arq_o = PASTA / "deputados.csv", PASTA / "orcamentos.csv"
     if not arq_d.exists() or not arq_o.exists():
@@ -398,11 +472,17 @@ def montar(tipos):
     por_mes = pub.groupby("am").deputado.nunique()
     cheios = [int(m) for m, n in por_mes.items() if n >= 0.8 * CFG["vagas"]]
     ultimo_dado = max(cheios) if cheios else int(por_mes.index.max())
-    ver, mandatos, pendentes = [], [], {}
+    # O mês com orçamento zero no DOCIGP (o gabinete não teve verba: Elton Cristo em fev e mar/2025, sem nenhum lançamento,
+    # e Thiago Rangel em mai/2026, só com a devolução do saldo) não conta como mês no cargo.
+    orc_c = orc[pd.to_numeric(orc.valor_mes, errors="coerce").fillna(0) > 0]
+    ver, pendentes, linhas, sem_dados = [], {}, {}, 0
     for d in deps.itertuples():
-        g = orc[orc.deputado == d.id]
+        g = orc_c[orc_c.deputado == d.id]
         meses_g = sorted(set(g.am[g.am <= ultimo_dado]))
-        if not meses_g and not d.em_exercicio:
+        if not meses_g:
+            # em exercício sem nenhum mês no DOCIGP até o último mês do site (o suplente que acabou de assumir, o eleito de
+            # uma legislatura nova): não vira pessoa nem ganha mês no cargo antes de assumir; a conferência conta pela lista
+            sem_dados += bool(d.em_exercicio)
             continue
         t = por_civil.get(normalizar_nome(d.nome_completo)) or comum.achar(d.nome, tse) or comum.achar(d.nome_completo, por_civil) or {}
         # a Alerj escreve alguns nomes em maiúsculas ("ATILA NUNES"): aí vale o nome de urna do TSE, que tem os acentos
@@ -410,28 +490,58 @@ def montar(tipos):
         ver.append({"codigo": int(d.id), "nome": nome, "nome_civil": vc.titulo(t.get("nome") or d.nome_completo),
                     "partido": d.partido if d.em_exercicio else (t.get("partido") or d.partido),
                     "genero": t.get("genero") or ("F" if feminino(d.nome_completo) else "M"), "eleito": t.get("eleito", ""), "pagina": CFG["pagina"]})
+        falta = []
         if d.em_exercicio:
-            # em exercício hoje (lista da Alerj): os meses depois do último publicado no DOCIGP são de prestação ainda não
-            # publicada (o DOCIGP publica cada gabinete depois da análise), não de afastamento. As listas de presença das
-            # sessões da Alerj mostram esses deputados em exercício (em dez/2026: Arthur Monteiro sem mês publicado desde
-            # fev/2026, Flavio Serafini e Renato Miranda desde mai, Dani Balbi e Jair Bittencourt desde jun, todos nas listas
-            # de mar a set). Contam como meses no cargo, e a verba deles fica de fora da média até sair (verba_pendente).
-            # Antes de 19/12/2026, só o último mês com dados entrava, e o tempo do meio saía do cargo.
-            falta, m = [], (max(meses_g) if meses_g else None)
-            while m is not None and m < ultimo_dado:
+            # em exercício hoje (lista da Alerj): os meses depois do último publicado no DOCIGP são, em geral, de prestação
+            # ainda não publicada (o DOCIGP publica cada gabinete depois da análise), não de afastamento. Em dez/2026, as
+            # listas de presença das sessões da Alerj (desde mar/2026, sem a de julho, mês de recesso) mostram os 14
+            # deputados nessa situação em todos esses meses que têm lista. Julio Rocha não: a suplente Fabiani Vasconcellos
+            # (Agir, verba no DOCIGP de jul a set/2026, desde 03/07) ocupou a cadeira dele, e as listas de set e out/2026
+            # trazem ela, não ele (a de ago ainda traz ele, como a de jun ainda trazia Thiago Rangel: a lista demora a mudar
+            # nas trocas). Contam como meses no cargo, com a verba de fora da média até sair (verba_pendente), salvo quando
+            # outra pessoa ocupava a cadeira (_ocupados) ou o mês passaria das cadeiras (_dentro_das_cadeiras). Antes de
+            # 19/12/2026, só o último mês com dados entrava.
+            m = max(meses_g)
+            while m < ultimo_dado:
                 m = vc.mes_seguinte(m)
                 falta.append(m)
-            if not meses_g:
-                falta = [ultimo_dado]
-            if falta:
-                pendentes[int(d.id)] = falta
-            meses_g = sorted(set(meses_g) | set(falta) | {ultimo_dado})
-        per = comum.periodos(meses_g, ultimo_dado, ultimo, folga=1)
+        alvo = sorted(set(meses_g) | set(falta) | ({ultimo_dado} if d.em_exercicio else set()))
+        per = comum.periodos(alvo, ultimo_dado, ultimo, folga=1)
+        ms, aberto = _meses_dos_periodos(per, ultimo)
         if not d.em_exercicio:
-            fim = max(meses_g)
-            per = [(i, f or f"{fim // 100}-{fim % 100:02d}-28") for i, f in per]
-        for i, f in per:
-            mandatos.append({"codigo": int(d.id), "inicio": i, "fim": f})
+            ms = {x for x in ms if x <= max(alvo)}
+        linhas[int(d.id)] = {"dados": set(meses_g), "meses": ms, "aberto": aberto, "ex": bool(d.em_exercicio), "ate": max(alvo), "todos": set(g.am),
+                             "falta": set(falta), "partido": t.get("partido") or "", "eleito": t.get("eleito") or ""}
+    for cod, bloqueados in _ocupados(linhas, INICIO).items():
+        x = linhas[cod]
+        tirar = bloqueados - x["dados"]
+        x["meses"] -= tirar
+        if x["ex"] and tirar and max(tirar) > max(x["dados"]):
+            # voltou depois do suplente, sem data da volta (Julio Rocha: a lista de presença de out/2026 ainda traz Fabiani
+            # Vasconcellos): no cargo pela lista de hoje, desde o mês seguinte ao último fechado (como voltou_sem_folha)
+            x["meses"] = {m for m in x["meses"] if m <= max(x["dados"])}
+    _dentro_das_cadeiras(linhas, CFG["vagas"], INICIO, ultimo_dado, ultimo)
+    mandatos = []
+    for cod, x in linhas.items():
+        ms = sorted(x["meses"])
+        if not ms:
+            continue
+        if x["ex"]:
+            per = vc.periodos_de_meses(ms, ultimo, aberto=True)
+            if per[-1][1]:  # em exercício hoje, mas outra pessoa ocupava a cadeira nos últimos meses: no cargo desde o seguinte
+                a, m = divmod(vc.mes_seguinte(ultimo), 100)
+                per.append((f"{a}-{m:02d}-01", ""))
+        else:
+            per = vc.periodos_de_meses(ms, ultimo, aberto=False)
+            if x["aberto"] and ms[-1] == x["ate"]:  # saiu depois do último mês com dados: fim no dia 28 desse mês
+                i, _ = per[-1]
+                per[-1] = (i, f"{ms[-1] // 100}-{ms[-1] % 100:02d}-28")
+        mandatos += [{"codigo": cod, "inicio": i, "fim": f} for i, f in per]
+        falta = sorted(m for m in x["falta"] if m in x["meses"])
+        if falta:
+            pendentes[cod] = falta
+    com_periodo = {m["codigo"] for m in mandatos}
+    ver = [v for v in ver if v["codigo"] in com_periodo]
     mes_do = dict(zip(orc.orcamento, orc.am))
     lan = lan[lan.orcamento.map(mes_do).notna()]
     # A devolução de saldo é o dinheiro que não foi gasto voltando para a Alerj: não é despesa do gabinete.
@@ -441,5 +551,5 @@ def montar(tipos):
     desp = pd.DataFrame({"ano": am // 100, "mes": am % 100, "codigo": lan.deputado.astype(int), "tipo": lan.centro_custo.map(_tipo),
                          "fornecedor": lan.fornecedor, "cnpj_cpf": lan.cnpj_cpf, "valor": lan.valor})
     cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=True,  # em exercício: os deputados da página da Alerj
-               verba_pendente=pendentes)
+               verba_pendente=pendentes, lista_sem_dados=sem_dados)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp)

@@ -215,7 +215,10 @@ armadilhas que não estão escritas em outro lugar.
   sai da lista oficial de exercício (`lista_oficial=True` no `cfg` da montagem), passar é erro nosso: 10 alertas, trava
   a rodada. Sem a lista, é troca de titular e suplente na folha: 3 alertas, que sozinhos não travam (uma cidade não segura
   a semana de dados). A cidade com a nota do site (`nota_cadeiras=True`, Aracaju) fica de fora. Robô novo que aplica uma
-  lista oficial: passar `lista_oficial` só quando a lista foi de fato usada.
+  lista oficial: passar `lista_oficial` só quando a lista foi de fato usada. A lista de hoje não diz quem estava no cargo
+  nos meses passados: antes de pôr alguém no cargo num mês sem dado, ver se outra pessoa ocupava a cadeira (em 12/2026, a
+  Alerj ficou com 71 no cargo em jul/2026: Julio Rocha, em exercício hoje, no mês em que a suplente dele tinha a verba).
+  Esses meses (`va`) passam pela checagem mês a mês (`conferir.checagem_cadeiras_mes`), com o mesmo peso.
 - Servidor sem o certificado intermediário (o erro aparece como "o robots.txt não abriu"): o host em
   `util.CADEIA_INCOMPLETA`, que completa a cadeia pelo AIA sem desligar a verificação (Recife e Manaus, 11/2026).
 - Câmara: depois de ~6.000 pedidos em ~40 min, www.camara.leg.br e dadosabertos param de responder por um tempo (do Mac em

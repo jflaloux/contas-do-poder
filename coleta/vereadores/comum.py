@@ -115,6 +115,41 @@ def dias_no_mes(periodos, ano, mes):
     return min(total, monthrange(ano, mes)[1])
 
 
+def _dia(texto):
+    t = str(texto).replace("-", "")
+    return date(int(t[:4]), int(t[4:6]), int(t[6:8]))
+
+
+def ocupacao_minima(periodos, de, ate):
+    """No mínimo quantas pessoas estavam no cargo ao mesmo tempo em cada mês de `de` a `ate` (AAAAMM): {AAAAMM: n}.
+    `periodos` é {pessoa: [(inicio, fim), ...]}, com as datas em AAAA-MM-DD ou AAAAMMDD e o fim vazio (ou None) para quem
+    continua no cargo. Os períodos vêm em meses inteiros, e no mês em que um sai e outro entra os dois aparecem no mês
+    todo: quem chegou no mês pode ter entrado no lugar de quem saiu no mês. Por isso a conta é a dos que ficaram o mês todo
+    mais o maior entre os que saíram durante o mês, os que chegaram durante o mês e 1, se alguém chegou e saiu no mesmo
+    mês (esses podem ter passado um depois do outro). Passar das cadeiras por esta conta quer dizer que não há como caberem
+    todos."""
+    from datetime import timedelta
+    longe = date(9999, 12, 31)
+    ps = [[(_dia(i), _dia(f) if f else longe) for i, f in lista] for lista in periodos.values()]
+    saida, m = {}, int(de)
+    while m <= int(ate):
+        a, mm = divmod(m, 100)
+        p1, pn = date(a, mm, 1), date(a, mm, monthrange(a, mm)[1])
+        antes, depois = p1 - timedelta(days=1), pn + timedelta(days=1)
+        todo = saem = chegam = so_no_mes = 0
+        for iv in ps:
+            if not any(i <= pn and f >= p1 for i, f in iv):
+                continue
+            ja, fica = any(i <= antes <= f for i, f in iv), any(i <= depois <= f for i, f in iv)
+            todo += ja and fica
+            saem += ja and not fica
+            chegam += fica and not ja
+            so_no_mes += not ja and not fica
+        saida[m] = todo + max(saem, chegam, min(so_no_mes, 1))
+        m = mes_seguinte(m)
+    return saida
+
+
 # ---------------------------------------------------------------- textos
 _MINUSCULAS = {"da", "de", "do", "das", "dos", "e"}
 _SIGLAS = {"ltda": "Ltda", "me": "ME", "epp": "EPP", "s/a": "S/A", "sa": "S/A", "s.a.": "S.A.", "eireli": "Eireli", "mei": "MEI"}
