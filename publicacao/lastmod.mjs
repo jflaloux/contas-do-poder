@@ -8,7 +8,9 @@ import crypto from "node:crypto";
 // Metas do <head> que são iguais em todas as páginas e mudam a cada rodada (a data de atualização, a lista de páginas corrigidas, as
 // fontes congeladas...): não são conteúdo da página, e entrando no resumo fariam as 8.976 páginas "mudarem" toda semana.
 const METAS_COMUNS = /<meta name="(?:dado-n-cidades|dado-brasil|dados-atualizados|dados-bens|dados-interior|dados-interior-cargo|correcoes-paginas|fontes-congeladas|reservas-tce|endereco-do-site)"[^>]*>\n?/g;
-export const resumo = (html) => crypto.createHash("sha1").update(html.replace(METAS_COMUNS, "")).digest("hex").slice(0, 12);
+// O cabeçalho e o rodapé também são iguais em todas as páginas (um link novo no rodapé não é mudança de conteúdo de 8.976 páginas)
+const CABECALHO_E_RODAPE = /<header class="cabecalho"[\s\S]*?<\/header>|<footer class="rodape">[\s\S]*?<\/footer>/g;
+export const resumo = (html) => crypto.createHash("sha1").update(html.replace(METAS_COMUNS, "").replace(CABECALHO_E_RODAPE, "")).digest("hex").slice(0, 12);
 
 // anterior: { caminho: [hash, data|null] }; paginas: [[caminho, html], ...]; dataDados: "AAAA-MM-DD"
 // devolve { manifesto, datas } (datas: { caminho: "AAAA-MM-DD" } só dos que têm data)

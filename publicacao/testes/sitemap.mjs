@@ -24,6 +24,10 @@ assert.deepEqual(r.datas, { a: "2026-12-22", b: "2027-01-10" });
 const pg = (d) => `<head><meta name="dados-atualizados" content="${d}">\n<meta name="correcoes-paginas" content="x ${d}">\n<meta name="dados-leve" content="1"></head><body>texto</body>`;
 assert.equal(resumo(pg("2026-12-17")), resumo(pg("2026-12-24")), "só o gerado_em do situacao.json mudou: o resumo é o mesmo");
 assert.notEqual(resumo(pg("2026-12-17")), resumo(pg("2026-12-17").replace("texto", "outro")), "o corpo muda o resumo");
+// o cabeçalho e o rodapé (iguais em todas as páginas) não entram no resumo: um link novo no rodapé não muda a data de nenhuma página
+const comMoldura = (rodape) => `<header class="cabecalho" id="cabecalho"><a href="/">início</a></header><main>texto</main><footer class="rodape"><p>${rodape}</p></footer>`;
+assert.equal(resumo(comMoldura("a")), resumo(comMoldura("a · <a href=\"/brasil\">Brasil</a>")), "o rodapé não muda o resumo");
+assert.notEqual(resumo(comMoldura("a")), resumo(comMoldura("a").replace("texto", "outro")), "mas o corpo muda");
 r = atualizar(atualizar({}, [["z", pg("2026-12-17")]], "2026-12-17").manifesto, [["z", pg("2026-12-24")]], "2026-12-24");
 assert.deepEqual(r.datas, {}, "sem mudança de conteúdo, sem data nova");
 console.log("ok  sitemap: lastmod muda só com o conteúdo da página");

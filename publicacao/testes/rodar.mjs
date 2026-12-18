@@ -152,7 +152,8 @@ const BRASIL_T = (() => {
   const comValor = mun.filter((r) => r[6] > 0), tot = comValor.reduce((a, r) => a + r[6], 0), gov = lerDados("governadores.json").e.map((e) => e.v[0]);
   const bi = (v) => pt(v / 1e9, v >= 1e10 ? 1 : 2);
   return { cidades: pt(mun.length), comValor: pt(comValor.length), semValor: pt(mun.length - comValor.length), total: pt(Math.round(tot)), totalBi: bi(tot),
-    vereadores: pt(mun.reduce((a, r) => a + r[5], 0)), dep: pt(bal.casa.d.n), depTotal: pt(bal.casa.d.t.s), depBi: bi(bal.casa.d.t.s), depMd: pt(bal.casa.d.t.md),
+    vereadores: pt(mun.reduce((a, r) => a + (r[5] || 0), 0)), comVereadores: pt(mun.filter((r) => r[5] > 0).length), semVereadores: pt(mun.filter((r) => !(r[5] > 0)).length),
+    faixaD: bal.meta.faixas.d, faixaS: bal.meta.faixas.s, dep: pt(bal.casa.d.n), depTotal: pt(bal.casa.d.t.s), depBi: bi(bal.casa.d.t.s), depMd: pt(bal.casa.d.t.md),
     sen: pt(bal.casa.s.n), senTotal: pt(bal.casa.s.t.ss), senMi: pt(Math.round(bal.casa.s.t.ss / 1e6)), senEquipe: pt(bal.casa.s.e.s / 1e9, 2), govSoma: pt(gov.reduce((a, x) => a + x, 0), 2), n: gov.length };
 })();
 // os nomes de uma cidade do interior, como os arquivos do site trazem (a chave é o nome civil, ou o de urna se não houver)
@@ -242,11 +243,28 @@ const PAGINAS = [
     simular: (c) => (c === "/dados/bens-interior/ce.json" ? { status: 404, corpo: "" } : null), semPagina: [/Bens declarados/i] },
   // O Brasil em números: os números da página são os dos arquivos, as linhas não somam cargos, os links abrem, e a inicial tem o bloco
   { nome: "brasil-pagina", url: "/brasil", pagina: [/O Brasil em números/, new RegExp(`${BRASIL_T.comValor} das ${BRASIL_T.cidades} cidades`), new RegExp(`R\\$\\s${BRASIL_T.total}`), new RegExp(`R\\$\\s${BRASIL_T.totalBi.replace(".", "\\.")} bilh`),
-      new RegExp(`${BRASIL_T.vereadores} vereadores eleitos em 2024`), new RegExp(`Os ${BRASIL_T.dep} deputados`), new RegExp(`R\\$\\s${BRASIL_T.depTotal}`), new RegExp(`mediana por deputado é de R\\$\\s${BRASIL_T.depMd}`),
+      new RegExp(`${BRASIL_T.vereadores} vereadores eleitos em 2024, em ${BRASIL_T.comVereadores} das ${BRASIL_T.cidades} cidades`), new RegExp(`Nas outras ${BRASIL_T.semVereadores}, o arquivo do TSE`), new RegExp(`Os ${BRASIL_T.dep} deputados`), new RegExp(`R\\$\\s${BRASIL_T.depTotal}`), new RegExp(`mediana por deputado é de R\\$\\s${BRASIL_T.depMd}`),
       new RegExp(`Os ${BRASIL_T.sen} senadores`), new RegExp(`R\\$\\s${BRASIL_T.senTotal}\\)`), /estimativa feita a partir da folha/, new RegExp(`soma dos ${BRASIL_T.n} é de R\\$\\s${BRASIL_T.govSoma.replace(".", "\\.")}`),
       /Assembleias Legislativas/, new RegExp(`${BRASIL_T.semValor} cidades não têm valor`), /O que não está aqui/, /não é R\$ 0|isso não é R\$ 0/],
     semPagina: [/total geral/i, /todo o Legislativo custa/i, /mais caro/i, /maior gasto/i], ter: [["#cargo article.cartao", 6], ["#fora", 1]],
     depois: `(async () => { const f = [], vistos = new Set(); for (const a of document.querySelectorAll("#cargo a[href^='/']")) { const u = a.getAttribute("href"); if (vistos.has(u)) continue; vistos.add(u); const r = await fetch(u); if (!r.ok) f.push("link quebrado: " + u + " " + r.status); } if (vistos.size < 5) f.push("poucos links internos: " + vistos.size); return f; })()` },
+  // cidade sem o número de vereadores no arquivo do TSE (nv null, como Ananindeua): nem a contagem nem o custo por vereador, e nada de "null" ou "0 vereadores"; a nota diz o porquê
+  { nome: "cidade-sem-numero-de-vereadores", url: "/cidade/ananindeua-pa", pagina: [/Vereadores eleitos em 2024/, /não traz os vereadores eleitos desta cidade/],
+    semPagina: [/\bnull\b/, /\bNaN\b/, /por vereador/i, /\b0 vereadores/, /Os 0 vereadores/] },
+  { nome: "cidade-sem-numero-de-vereadores-na-busca", acao: true, url: "/", depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)), campo = document.querySelector("#busca"), sug = document.querySelector("#sugestoes"); if (!campo || !sug) return ["sem a busca"];
+      campo.focus(); await esp(2500); campo.value = "Ananindeua"; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(800); const t = sug.innerText; const f = [];
+      if (!/Ananindeua/.test(t)) f.push("a busca não achou Ananindeua: " + t.slice(0, 120)); if (/null|\\b0 vereadores|NaN/.test(t)) f.push("a busca mostra vereadores sem número: " + t.slice(0, 160)); return f; })()` },
+  // o arquivo completo da pessoa (JSON) leva a marca va: os meses sem verba publicada não saem como verba 0 sem aviso
+  { nome: "alerj-json-completo-tem-va", url: "/", depois: `(async () => { const r = await fetch("/dados/pessoa/est-33-97.json"); const d = await r.json(); return Array.isArray(d.va) && d.va.includes(202602) ? [] : ["o arquivo da pessoa não traz va: " + JSON.stringify(d.va)]; })()` },
+  // o período de cada cargo vem de meta.faixas do balanco.json (cada parte até o seu último mês), nunca o do mandato inteiro: a folha e a cota da Câmara vão até nov/2026 e a equipe até jul/2026
+  { nome: "brasil-periodo-pelas-faixas", url: "/brasil", recorte: "#cargo",
+    depois: `(() => { const f = [], F = ${JSON.stringify({ d: BRASIL_T.faixaD, s: BRASIL_T.faixaS })}, M = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"], mes = (m) => M[(m % 100) - 1] + "/" + Math.floor(m / 100);
+      const cartao = (t) => [...document.querySelectorAll("#cargo article.cartao")].find((a) => a.querySelector("h2").textContent.trim() === t);
+      for (const [casa, titulo] of [["d", "Deputados federais"], ["s", "Senadores"]]) { const a = cartao(titulo); if (!a) { f.push("sem o cartão " + titulo); continue; } const txt = a.textContent.replace(/\\u00a0/g, " ");
+        const fins = [...new Set(Object.values(F[casa]).map((x) => x[1]))]; for (const fim of fins) if (!txt.includes(mes(fim))) f.push(titulo + ": falta o mês final " + mes(fim));
+        const max = Math.max(...fins), ate = (k) => F[casa][k][1];
+        if (fins.length > 1 && !/até/.test(txt)) f.push(titulo + ": as partes têm fins diferentes e o texto não diz até quando cada uma vai"); if (!fins.includes(202612) && txt.includes("dez/2026")) f.push(titulo + ": diz dez/2026, que nenhuma parte alcança"); }
+      if (!/dez\\/2024/.test(cartao("Deputados federais").textContent)) f.push("Deputados federais: falta a lacuna de dez/2024 da equipe"); return f; })()` },
   { nome: "brasil-inicial", url: "/", ter: [["#brasil", 1], ["#brasil article.cartao", 3]], pagina: [/No Brasil/, /Ver todos os números do Brasil/, new RegExp(`R\\$\\s${BRASIL_T.totalBi.replace(".", "\\.")} bi`), new RegExp(`R\\$\\s${BRASIL_T.depBi.replace(".", "\\.")} bi`), new RegExp(`R\\$\\s${BRASIL_T.senMi} mi`), /sem a equipe/],
     semPagina: [/total geral/i],
     depois: `(() => { const f = [], a = [...document.querySelectorAll("#brasil a")].find((x) => x.getAttribute("href") === "/brasil"); if (!a) f.push("sem o link para /brasil no bloco"); if (document.documentElement.scrollWidth > innerWidth + 1) f.push("rolagem horizontal na inicial"); return f; })()` },

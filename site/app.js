@@ -704,7 +704,7 @@
       campo.addEventListener("input", () => {
         lista.textContent = "";
         encontrarCidades(campo.value, 5).forEach((c) => lista.append(h("button", { type: "button", class: "sugestao", onclick: () => { fechar(); input.value = ""; irParaCidade(c, "busca_sem_resultado"); } },
-          avatarCidade("p"), h("span", null, `${c.n} (${c.uf})`, h("small", null, `${num(c.pop, 0)} habitantes · ${c.nv} vereadores`)))));
+          avatarCidade("p"), h("span", null, `${c.n} (${c.uf})`, h("small", null, `${num(c.pop, 0)} habitantes${c.nv ? ` · ${c.nv} vereadores` : ""}`)))));
       });
       vazio.append(h("p", { class: "pequeno", style: "margin:4px 6px 8px" }, "Não temos esse nome. Vereadores e prefeitos fora das capitais aparecem na página da cidade:"), campo, lista);
       vazio.hidden = false;
@@ -722,7 +722,7 @@
           ? h("span", null, `Governo ${deUF(e.uf)}`, h("small", null, `${tituloGov(e)}: ${e.gov.n} · o salário do cargo${assembleiaUF(e.uf) ? " e a Assembleia" : ""}`))
           : h("span", null, e.gov.n, h("small", null, `${tituloGov(e)} ${deUF(e.uf)}${partidoTxt(e.gov).replace(/[()]/g, "").replace(/^ /, " · ")}`)))));
       cid.forEach((c) => caixa.append(h("button", { type: "button", class: "sugestao sugestao--cidade", role: "option", onclick: () => { fechar(); input.value = ""; irParaCidade(c, origemBusca); } },
-        avatarCidade("p"), h("span", null, `Câmara Municipal ${deCidade(c)} (${c.uf})`, h("small", null, `${c.nv} vereadores · ${num(c.pop, 0)} habitantes`)))));
+        avatarCidade("p"), h("span", null, `Câmara Municipal ${deCidade(c)} (${c.uf})`, h("small", null, `${c.nv ? `${c.nv} vereadores · ` : ""}${num(c.pop, 0)} habitantes`)))));
       const botaoPessoa = (p) => h("button", { type: "button", class: "sugestao", role: "option", onclick: () => { fechar(); input.value = ""; aoEscolher(p); } },
         avatar(p, "p"), h("span", null, p.n, h("small", null, `${p.g} · ${partidoUF(p)}${p.x ? "" : " · fora do cargo"}${p.rel && S.porId.get(p.rel) ? ` · também ${nomeRel(p.rel)}` : ""}`)));
       const aviso = (t) => h("p", { class: "pequeno discreto", style: "padding:8px", role: "option", "aria-disabled": "true", "aria-selected": "false" }, t);
@@ -1338,7 +1338,7 @@
     return comFolga(async (t) => {
     const { C } = t;
     const cp = comparacaoCidade(c);
-    const cab = await cabecaImagem(t, { predio: true, nome: `${c.n} (${c.uf})`, rotulo: "CÂMARA MUNICIPAL", sub: `${num(c.pop, 0)} habitantes · ${c.nv} vereadores${c.cap ? " · capital" : ""}` });
+    const cab = await cabecaImagem(t, { predio: true, nome: `${c.n} (${c.uf})`, rotulo: "CÂMARA MUNICIPAL", sub: `${num(c.pop, 0)} habitantes${c.nv ? ` · ${c.nv} vereadores` : ""}${c.cap ? " · capital" : ""}` });
     let y = valorImagem(t, cab.y + respiro(t), `CUSTO DA CÂMARA POR MÊS · ${c.ano}`, compacto(c.custo / 12));
     if (cp.pct !== null) {
       const frase = `Por habitante, custa ${cp.pctMais < 50 ? `mais que ${cp.pct}%` : `menos que ${cp.pctMais}%`} das cidades do mesmo tamanho`;
@@ -1346,7 +1346,7 @@
     } else y += 4;
     y = cartoesImagem(t, y + respiro(t), [
       [C.custa, "POR HABITANTE", reaisC(porHabMes(c)), cp.med ? `mediana: ${reaisC(cp.med)}` : "por mês"],
-      [C.regua, "CÂMARA POR VEREADOR", compacto(c.custo / 12 / Math.max(1, c.nv)), `o gasto todo ÷ ${c.nv}; não é o salário`]]);
+      ...(c.nv ? [[C.regua, "CÂMARA POR VEREADOR", compacto(c.custo / 12 / c.nv), `o gasto todo ÷ ${c.nv}; não é o salário`]] : [])]);
     // o salário do vereador e, embaixo, o salário médio da cidade (IBGE), cada um com o seu ano. Sem o salário de verdade
     // (fora das capitais com vereador por vereador), só o teto, sem o salário médio ao lado
     const anoSm = (CID.meta || {}).salario_medio_ano, real = salarioReal(c);
@@ -2540,7 +2540,7 @@
       CID.carregando = fetch("/dados/municipios.json").then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); }).then((d) => {
         CID.meta = d.meta;
         // sm: salário médio mensal do pessoal assalariado formal da cidade (IBGE, Cempre), em reais do ano meta.salario_medio_ano
-        CID.m = d.m.map(([cod, n, uf, pop, cap, nv, custo, ano, sm]) => ({ cod, id: `cid-${cod}`, n, uf, pop, cap, nv, custo, ano, sm }));
+        CID.m = d.m.map(([cod, n, uf, pop, cap, nv, custo, ano, sm]) => ({ cod, id: `cid-${cod}`, n, uf, pop, cap, nv: nv > 0 ? nv : null, custo, ano, sm })); // nv: null (ou 0) = o arquivo do TSE não traz os vereadores eleitos: ausência não é zero, e a página não mostra a contagem nem o custo por vereador
         CID.m.forEach((c) => CID.porId.set(c.id, c));
         CID.porSlug = new Map(CID.m.map((c) => [urlCidade(c).slice("/cidade/".length), c]));
         // mediana do custo por habitante em cada faixa de população; valor muito abaixo dela é suspeito
@@ -2647,7 +2647,7 @@
     const cargoVm = cg && cg.c && cg.c.vm ? { vm: cg.c.vm, meta: cg.meta, gente: (cg.meta.papeis || []).includes("prefeito") ? "vereador" : "agente político" } : null;
     return [
       `*Câmara Municipal ${deCidade(c)} (${c.uf})*`,
-      temCusto(c) ? `Custa *${compacto(c.custo / 12)} por mês* (${reaisC(porHabMes(c))} por habitante, por mês), com ${c.nv} vereadores.` : `${c.nv} vereadores.`,
+      temCusto(c) ? `Custa *${compacto(c.custo / 12)} por mês* (${reaisC(porHabMes(c))} por habitante, por mês)${c.nv ? `, com ${c.nv} vereadores` : ""}.` : (c.nv ? `${c.nv} vereadores.` : null),
       real ? (real.tribunal ? `Um vereador recebe ${reais(real.v)} por mês (valor típico, bruto, na folha que a Câmara manda ao ${real.tribunal}).` : real.folha ? `Um vereador recebe ${reais(real.v)} por mês pela folha da Câmara (mediana de 2025).` : `Cada vereador recebe ${reaisC(real.v)} por mês (desde ${fmtMes(real.desde)}).`)
         : `Um vereador daqui pode ganhar até ${reais(tetoVereador(c.pop))} por mês: é o teto da Constituição, e o salário fixado pela Câmara pode ser menor.`,
       cargoVm ? `Em média, a Câmara paga ${reais(cargoVm.vm)} por ${cargoVm.gente} por mês (o total pago ao cargo dividido pelas pessoas no cargo, pelo que informa ao ${cargoVm.meta.tribunal}).` : null,
@@ -3071,13 +3071,13 @@
         h("div", null,
           h("p", { class: "rotulo" }, "Câmara Municipal"),
           h("h1", { class: "conta__nome" }, `${c.n} (${c.uf})`),
-          h("div", { class: "conta__sub" }, h("span", null, `${num(c.pop, 0)} habitantes · ${c.nv} vereadores${c.cap ? " · capital" : ""}`))),
+          h("div", { class: "conta__sub" }, h("span", null, `${num(c.pop, 0)} habitantes${c.nv ? ` · ${c.nv} vereadores` : ""}${c.cap ? " · capital" : ""}`))),
         null),
       h("div", { class: "cidade__corpo" },
         tem ? h("div", { class: "estatisticas" },
           estatistica("Custo da Câmara por mês", compacto(c.custo / 12), `${compacto(c.custo)} em ${c.ano}`),
           estatistica("Por habitante", reaisC(porHabMes(c)), `por mês (${reais(c.custo / c.pop)} por ano)`),
-          estatistica("Custo da Câmara por vereador", compacto(c.custo / 12 / Math.max(1, c.nv)), `por mês: todo o gasto da Câmara dividido pelos ${c.nv} vereadores (não é o salário)`)) :
+          c.nv ? estatistica("Custo da Câmara por vereador", compacto(c.custo / 12 / c.nv), `por mês: todo o gasto da Câmara dividido pelos ${c.nv} vereadores (não é o salário)`) : null) :
           h("p", { class: "aviso aviso--forte" }, h("strong", null, "A Prefeitura não informou corretamente o gasto da Câmara. "), `Nas contas que ${c.n} enviou ao Tesouro Nacional, o gasto da Câmara Municipal não aparece (está vazio ou zerado, ou a declaração não foi entregue). Por isso não dá para mostrar quanto a Câmara custa.`),
         tem ? botaoCompartilhar(spec, "cartao") : null,
         c.suspeito ? h("p", { class: "aviso aviso--forte" }, h("strong", null, "Este valor parece errado. "), `É muito menor que o das cidades do mesmo tamanho (mediana de ${reaisC(med)} por habitante, por mês). Provavelmente a Prefeitura informou parte do gasto da Câmara em outra função nas contas enviadas ao Tesouro Nacional. Por isso esta cidade fica fora das comparações.`) : null,
@@ -3090,7 +3090,7 @@
           estatistica("Salário máximo do vereador", `até ${reais(teto)}`, "por mês hoje, pela Constituição"),
           cg ? null : estatSalarioMedio(c)),
         cg ? null : notaTeto(c, faixa, true),
-        h("h2", { class: "h3" }, `Os ${c.nv} vereadores eleitos em 2024`), lista]],
+        h("h2", { class: "h3" }, c.nv ? `Os ${c.nv} vereadores eleitos em 2024` : "Vereadores eleitos em 2024"), c.nv ? null : h("p", { class: "nota" }, "O arquivo do TSE que o site lê não traz os vereadores eleitos desta cidade: por isso a página não mostra quantos são nem divide o gasto da Câmara entre eles."), lista]],
         fimCompartilhar(spec),
         h("ul", { class: "lista nota" },
           h("li", null, `Custo da Câmara: tudo o que ela gastou em ${c.ano || "no ano"} (salários de vereadores e servidores, prédio, contratos), segundo as contas que a prefeitura entregou ao Tesouro Nacional (Siconfi, função Legislativa). Não é o salário de cada vereador.`),
@@ -3159,7 +3159,7 @@
     input.addEventListener("input", () => {
       sug.textContent = "";
       encontrarCidades(input.value, 8).forEach((c) => sug.append(h("button", { type: "button", class: "sugestao", onclick: () => irParaCidade(c, "busca_cidade") },
-        avatarCidade("p"), h("span", null, `${c.n} (${c.uf})`, h("small", null, `${num(c.pop, 0)} habitantes · ${c.nv} vereadores`)))));
+        avatarCidade("p"), h("span", null, `${c.n} (${c.uf})`, h("small", null, `${num(c.pop, 0)} habitantes${c.nv ? ` · ${c.nv} vereadores` : ""}`)))));
       sug.hidden = !sug.children.length;
     });
     // a lista completa do estado: ordenada por habitante (como antes), pelo custo da Câmara, pela população ou pelo nome, com filtro
@@ -3219,7 +3219,7 @@
         h("div", { class: "estatisticas" },
           estatistica("Todas as câmaras do Brasil", compacto(total / 12), `por mês, ${num(todas.length, 0)} cidades com dados`),
           estatistica("Por habitante", reaisC(total / pop / 12), "por mês, em média no Brasil"),
-          estatistica("Vereadores", num(CID.m.reduce((a, c) => a + c.nv, 0), 0), "eleitos em 2024")),
+          estatistica("Vereadores", num(CID.m.reduce((a, c) => a + (c.nv || 0), 0), 0), "eleitos em 2024")),
         h("div", { class: "filtros" }, h("div", { class: "campo" }, h("label", { for: "uf-cidades" }, "Estado"), seletorUF("uf-cidades", uf, (v) => { uf = v || "SP"; completo = false; evento("ver_estado_cidades", { uf }); desenhar(); }, "Escolha o estado"))),
         doEstado.length && completo ? listaCompleta(doEstado, linha) : null,
         doEstado.length && !completo ? h("div", { class: "duas-colunas" },
@@ -3954,7 +3954,7 @@
       h("div", { class: "grade-cartoes grade-cartoes--3" }, bloco("d", "Deputado federal"), bloco("s", "Senador"), bloco("e", "Ministro de Estado")),
       h("p", { class: "nota" }, "Custo total: o que vai para o bolso (salário, 13º e auxílios, em valor bruto) mais os gastos do mandato pagos com dinheiro público (cota parlamentar, diárias e outros gastos). A equipe do gabinete fica à parte, porque é dinheiro que paga outras pessoas. Para os ministros, o bolso inclui os jetons de conselhos e os gastos do cargo são as viagens oficiais."),
       h("div", { class: "acoes" }, h("button", { type: "button", class: "botao", onclick: abrirGuia }, "Descobrir os meus representantes")),
-      h("p", { class: "nota" }, "Listas por cargo: ", h("a", { href: "/deputados-federais" }, "deputados federais"), " · ", h("a", { href: "/senadores" }, "senadores"), " · ", h("a", { href: "/ministros" }, "ministros"), " · ", h("a", { href: "/governadores" }, "governadores"), " · ", h("a", { href: "/cidades" }, "cidades por estado"), " · ", h("a", { href: "/brasil" }, "o Brasil em números"), "."));
+      h("p", { class: "nota" }, "Listas por cargo: ", h("a", { href: "/deputados-federais" }, "deputados federais"), " · ", h("a", { href: "/senadores" }, "senadores"), " · ", h("a", { href: "/ministros" }, "ministros"), " · ", h("a", { href: "/governadores" }, "governadores"), " · ", h("a", { href: "/cidades" }, "cidades por estado"), document.querySelector('meta[name="dado-brasil"]') ? [" · ", h("a", { href: "/brasil" }, "o Brasil em números")] : null, "."));
   }
   // "No Brasil" na inicial: os três quadros vêm prontos do build (<meta name="dado-brasil">, feita a partir dos arquivos de dados), sem baixar municipios.json nem balanco.json
   function secBrasil() {
@@ -3967,7 +3967,7 @@
       h("div", { class: "grade-cartoes grade-cartoes--3" }, q.map((c) => h("article", { class: "cartao" },
         h("div", { class: "cartao__cabeca" }, h("h3", null, c.t)),
         estatistica(c.r, c.v, c.s)))),
-      h("p", { class: "nota" }, "Cada número tem um período e um conceito próprios: não se somam."),
+      h("p", { class: "nota" }, "Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte."),
       h("p", null, h("a", { class: "botao botao--leve", href: "/brasil", onclick: () => { S.origem = "inicio"; evento("abrir_brasil", { origem: "inicio" }); } }, "Ver todos os números do Brasil\u00a0→")));
   }
   const METRICAS = {
