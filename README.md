@@ -319,7 +319,10 @@ site estático. Para os links de compartilhamento apontarem para o endereço cer
 ```bash
 node publicacao/gerar.mjs                       # os testes leem publicar/
 node publicacao/testes/rodar.mjs                # sobe o servidor local numa porta própria e roda tudo
+node publicacao/testes/sitemap.mjs              # a regra do <lastmod> do mapa do site (sem navegador)
 ```
+
+Mapa do site: o `<lastmod>` de cada endereço vem de `publicacao/lastmod.json`, que o `gerar.mjs` atualiza (resumo do HTML de cada página e a data em que mudou). Página sem mudança mantém a data; página que mudou ganha a data dos dados (a mais nova entre os `gerado_em` dos arquivos), nunca a do build; página que entra no arquivo pela primeira vez fica sem `lastmod`. O arquivo precisa ir no commit da rodada de dados, senão a data anda a cada build.
 
 Abre 91 tipos de página (a inicial; deputado federal, senador, ministro, ministro que também é deputado, vereador,
 prefeitura, deputado estadual, governador (com e sem viagens) e pessoa do Judiciário; cidade de capital, do interior e pequena; estado; os

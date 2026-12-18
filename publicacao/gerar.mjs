@@ -24,6 +24,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { atualizar as atualizarLastmod } from "./lastmod.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(RAIZ, "site");
@@ -1457,11 +1458,18 @@ for (const [caminho, html] of paginas) {
   fs.writeFileSync(arq, html);
 }
 // Mapa do site: um índice (/sitemap.xml) e três arquivos (pessoas, cidades e as outras páginas), para o Search Console mostrar a indexação de
-// cada grupo. O campo lastmod só vai onde a data em que a página mudou é conhecida (a lista de correções e a atualização dos dados); nas outras
-// não há como saber a data em que os números de cada página mudaram (a base inteira é regravada a cada rodada), e uma data igual para tudo
-// faz o Google ignorar o campo. Melhor sem ele.
+// cada grupo. O campo lastmod vem de publicacao/lastmod.mjs: a data em que o HTML da página mudou de fato (ver o arquivo); a lista de
+// correções e a atualização dos dados usam a data que a própria página mostra. Sem data conhecida, sem lastmod.
 const pessoaCaminhos = new Set(pessoas.map((p) => END.p[p.id] || (p.k === "a" ? p.id : null)).filter(Boolean));
+// Build de teste (GERAR_SAIDA ou GERAR_DADOS, com dados inventados) não toca no manifesto de verdade: só com GERAR_LASTMOD explícito.
+const ARQ_LASTMOD = process.env.GERAR_LASTMOD ? path.resolve(process.env.GERAR_LASTMOD) : process.env.GERAR_SAIDA || process.env.GERAR_DADOS ? null : path.join(RAIZ, "publicacao", "lastmod.json");
+let lmAnterior = {};
+try { if (ARQ_LASTMOD) lmAnterior = JSON.parse(fs.readFileSync(ARQ_LASTMOD, "utf8")); } catch {}
+const dataDados = [D.meta, CAM.meta, PRE.meta, GOV.meta, ASS.meta, JUD.meta].map((m) => m && String(m.gerado_em || "").slice(0, 10)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop();
+const lm = atualizarLastmod(lmAnterior, paginas, dataDados);
+if (ARQ_LASTMOD) fs.writeFileSync(ARQ_LASTMOD, JSON.stringify(lm.manifesto));
 const LASTMOD = {
+  ...lm.datas,
   ...(COR && (COR.c || []).length ? { correcoes: (COR.c || []).map((c) => c.data).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() } : {}),
   ...(SIT && SIT.gerado_em ? { atualizacao: String(SIT.gerado_em).slice(0, 10) } : {}),
 };
