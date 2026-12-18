@@ -36,7 +36,9 @@ RESERVADOS = {"cidade", "governador", "dados", "fotos", "entenda", "fontes", "so
               # páginas por cargo (30/11/2026): /deputados-federais, /senadores, /ministros, /governadores, /deputados-estaduais/<uf>
               "deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais",
               # cidades por estado (01/12/2026): /cidades e /cidades/<uf>
-              "cidades"}
+              "cidades",
+              # "O Brasil em números" (18/12/2026): /brasil
+              "brasil"}
 # quem fica com o nome quando dois chegam juntos: "tudo junto", Congresso, governo federal, governadores, prefeituras,
 # câmaras, Assembleias (os deputados estaduais, "est-", também têm k "e")
 PRIORIDADE = {"j": 0, "d": 1, "s": 2, "e": 3, "g": 4, "p": 5, "v": 6, "t": 8}
