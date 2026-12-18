@@ -135,6 +135,17 @@ const simularBens = (interior = {}) => (caminho) => {
   const m = /^\/dados\/bens-interior\/([a-z]{2})\.json$/.exec(caminho);
   return m && interior[m[1]] ? JSON.stringify({ meta: META_BENS, m: interior[m[1]] }) : null;
 };
+// bens.json com o bloco "el" (a decisão de 18/12/2026: a declaração de 2026 vale desde a posse): hoje com a de 2022 (o reeleito Tarcísio, o vice Felício, quem sai Paulo Dantas);
+// a partir de el.de, el.p troca: Tarcísio com a de 2026, Felício sem bens, Paulo Dantas null (sem bloco). A meta não tem a eleição de 2026: o link é o do conjunto de dados.
+const simularBensEl = (caminho) => {
+  if (caminho !== "/dados/bens.json") return null;
+  const d = JSON.parse(simularBens()(caminho));
+  d.meta.fontes = { 2022: "https://dadosabertos.tse.jus.br/dataset/candidatos-2022", 2026: "https://dadosabertos.tse.jus.br/dataset/candidatos-2026" };
+  d.p["gov-sp-tarcisio-de-freitas"] = [2022, 111111, 1, 111111, 0, 0, 0, 0, "SP", "250001"]; d.p["gov-sp-felicio-ramuth"] = [2022, 222222, 1, 222222, 0, 0, 0, 0, "SP", "250002"];
+  d.p["gov-al-paulo-dantas"] = [2022, 333333, 1, 333333, 0, 0, 0, 0, "AL", "250003"];
+  d.el = { de: "2027-01-06", p: { "gov-sp-tarcisio-de-freitas": [2026, 777777, 2, 700000, 77777, 0, 0, 0, "SP", "260001"], "gov-sp-felicio-ramuth": [2026, 0, 0, 0, 0, 0, 0, 0, "SP", "260002"], "gov-al-paulo-dantas": null } };
+  return JSON.stringify(d);
+};
 // os nomes de uma cidade do interior, como os arquivos do site trazem (a chave é o nome civil, ou o de urna se não houver)
 const nomesInterior = (arq, cod, blocos) => { const d = lerDados(arq).m[String(cod)]; return blocos.flatMap((b) => { const x = d[b]; const l = Array.isArray(x) ? x.filter((q) => q.x === 1) : (x && x.ps) || []; return l.map((q) => q.nc || q.n); }); };
 const BENS_CE = (() => { const [pf, vp, ...v] = [...nomesInterior("interior/ce.json", 2300101, ["pf"]), ...nomesInterior("interior/ce.json", 2300101, ["vp"]), ...nomesInterior("interior/ce.json", 2300101, ["v"])];
@@ -220,6 +231,16 @@ const PAGINAS = [
     simular: (c) => (c === "/dados/bens.json" ? "isto não é JSON" : null), semPagina: [/Bens declarados/i] },
   { nome: "bens-cidade-arquivo-ausente", url: "/cidade/abaiara-ce", metas: { "dados-bens": "ce" }, falhasEsperadas: ["/dados/bens-interior/ce.json"], maxPedidos: { "/dados/bens-interior/ce.json": 4 },
     simular: (c) => (c === "/dados/bens-interior/ce.json" ? { status: 404, corpo: "" } : null), semPagina: [/Bens declarados/i] },
+  // bens de 2026 desde a posse (el): até 05/01 a de 2022; desde 06/01 (Brasília) só a de 2026 no reeleito, vice sem bens, quem sai sem bloco; nunca as duas
+  { nome: "bens-el-reeleito-0501", recorte: "#bens", url: ENDERECOS["gov-sp-tarcisio-de-freitas"] ? `/${ENDERECOS["gov-sp-tarcisio-de-freitas"]}` : null, relogio: "2027-01-05T23:30:00-03:00", metas: { "dados-bens": "br" }, simular: simularBensEl,
+    pagina: [/Na candidatura de 2022, declarou ao TSE bens que somam R\$\s111\.111,00/], semPagina: [/Na candidatura de 2026/, /777\.777/] },
+  { nome: "bens-el-reeleito-0601", recorte: "#bens", url: ENDERECOS["gov-sp-tarcisio-de-freitas"] ? `/${ENDERECOS["gov-sp-tarcisio-de-freitas"]}` : null, relogio: "2027-01-06T00:30:00-03:00", metas: { "dados-bens": "br" }, simular: simularBensEl,
+    pagina: [/Na candidatura de 2026, declarou ao TSE bens que somam R\$\s777\.777,00/, /autodeclarad|Declaração feita pela própria pessoa/i, /Ver os dados no TSE/], semPagina: [/111\.111/, /Na candidatura de 2022/, /evolu|aumentou|diminuiu/i],
+    depois: `(() => { const a = document.querySelector("#bens a[href]"); return a && a.href === "https://dadosabertos.tse.jus.br/dataset/candidatos-2026" ? [] : ["o link devia ser o do conjunto de 2026: " + (a && a.href)]; })()` },
+  { nome: "bens-el-vice-sem-bens-0601", recorte: "#bens", url: ENDERECOS["gov-sp-felicio-ramuth"] ? `/${ENDERECOS["gov-sp-felicio-ramuth"]}` : null, relogio: "2027-01-06T00:30:00-03:00", metas: { "dados-bens": "br" }, simular: simularBensEl,
+    pagina: [/Na candidatura de 2026, não declarou bens à Justiça Eleitoral/], semPagina: [/222\.222/, /Na candidatura de 2022/] },
+  { nome: "bens-el-quem-sai-0601", url: ENDERECOS["gov-al-paulo-dantas"] ? `/${ENDERECOS["gov-al-paulo-dantas"]}` : null, relogio: "2027-01-06T00:30:00-03:00", metas: { "dados-bens": "br" }, simular: simularBensEl,
+    ter: [["#bens", 0]], semPagina: [/333\.333/] },
   // bens declarados ao TSE (arquivos simulados): texto neutro, aviso de que é autodeclarado e não é valor de mercado, link para o TSE, crédito, e nada de
   // ranking, comparação, evolução ou "mais rico"; só tipo e valor; o bloco fica à parte, depois da comparação e antes do "Compartilhar"
   { nome: "bens-deputado", recorte: "#bens", url: `/${ENDERECOS[BENS_FALSOS.dep]}`, metas: { "dados-bens": "br" }, simular: simularBens(),

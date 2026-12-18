@@ -2350,8 +2350,10 @@
   const fraseBens = (r) => (r.sem ? `Na candidatura de ${r.ano}, não declarou bens à Justiça Eleitoral.`
     : `Na candidatura de ${r.ano}, declarou ao TSE bens que somam ${reaisC(r.total)}, em ${r.itens} ${r.itens === 1 ? "item" : "itens"}${r.tipos.length ? `: ${r.tipos.join("; ")}` : ""}.`);
   const AVISO_BENS = "Declaração feita pela própria pessoa ao se candidatar. Os valores são os informados por ela, em geral o valor de compra, e não o valor de mercado de hoje; a Justiça Eleitoral não confere esses valores.";
-  const linkTSE = (url) => (url ? h("a", { href: url, target: "_blank", rel: "noopener" }, "Ver a declaração no TSE ↗") : null);
+  const linkTSE = (url, conjunto) => (url ? h("a", { href: url, target: "_blank", rel: "noopener" }, conjunto ? "Ver os dados no TSE ↗" : "Ver a declaração no TSE ↗") : null);
   // a página da pessoa: um bloco à parte, perto do fim
+  // o registro do dia (contrato com o dados): a partir de el.de (dia de Brasília) vale o de el.p (null = sem bloco, nunca a declaração velha), senão o de p
+  const bensDoDia = (B, id) => (B.el && hojeBR() >= B.el.de && B.el.p && id in B.el.p ? B.el.p[id] : (B.p && B.p[id]) || null);
   function secBens(p) {
     if (!COM_BENS.includes(p.k) || !temBens("br")) return null;
     if (!BENS.dados.br && BENS.falhou.br) return null; // o arquivo não veio: nada na tela (o bloco é opcional) e sem pedir de novo
@@ -2360,7 +2362,7 @@
       carregarBens("br").then(() => { if (vaga.isConnected) { const nova = secBens(p); if (nova) vaga.replaceWith(nova); else vaga.remove(); } });
       return vaga;
     }
-    const B = BENS.dados.br, reg = B.p && B.p[p.id];
+    const B = BENS.dados.br, reg = bensDoDia(B, p.id);
     if (!reg) return null;
     const r = leituraBens(B.meta, reg);
     return h("section", { class: "bloco", id: "bens", "aria-labelledby": "t-bens" },
@@ -2368,7 +2370,7 @@
       h("h2", { id: "t-bens" }, "Bens declarados à Justiça Eleitoral"),
       h("article", { class: "cartao bens" },
         h("p", { class: "bens__frase" }, fraseBens(r)),
-        h("p", { class: "nota" }, AVISO_BENS, " ", linkTSE(linkBens(B.meta, reg, p.uf))),
+        h("p", { class: "nota" }, AVISO_BENS, " ", linkBens(B.meta, reg, p.uf) ? linkTSE(linkBens(B.meta, reg, p.uf)) : linkTSE((B.meta.fontes || {})[reg[0]], true)),
         B.meta.credito ? h("p", { class: "pequeno discreto" }, B.meta.credito) : null));
   }
   // a página da cidade do interior (CE, PB, ES, PE): quem está no cargo e tem declaração, pelo nome como está nos arquivos da cidade; em ordem

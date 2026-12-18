@@ -1752,7 +1752,7 @@ Um bloco "Bens declarados à Justiça Eleitoral" (`secBens`, na página da pesso
 partir de 26/10/2026** (regra eleitoral; o `dados` não os grava antes): o `gerar.mjs` põe `<meta name="dados-bens" content="br ce pb ...">`
 com o que existe (`br` = `bens.json`, e as UFs de `bens-interior/`), e **sem os arquivos nada aparece, nem título nem aviso**, e o app nem
 pede o arquivo (hoje é assim). Com eles: na página de quem tem registro (dep-, sen-, gov-, est-, ver-, pre-), o bloco fica à parte, depois
-de "Comparar" e antes de "Compartilhar", sem botão no menu das seções; o `gerar.mjs` põe `bens.json` no preload só nessas páginas. Na
+de "Comparar" e antes de "Compartilhar", sem botão no menu das seções; o `gerar.mjs` põe `bens.json` no preload só nessas páginas. **Bens de 2026 (decisão de 18/12/2026):** `bens.json` pode ter `el: {de, p: {id: registro|null}}`; desde `el.de` (dia de Brasília, no build e no navegador: `bensDoDia`) vale o registro de `el.p` no lugar do de `p` (null = sem bloco, o reeleito nunca fica com a de 2022 nem com as duas); sem registro com link do DivulgaCandContas (2026 não está em `meta.eleicao`), o link é o do conjunto de dados do TSE (`meta.fontes[ano]`, "Ver os dados no TSE"). Testes: `bens-el-*` em `rodar.mjs` e o bloco de bens em `posse.mjs`. Na
 cidade do interior (CE, PB, ES, PE; o arquivo do estado só é baixado ao abrir uma cidade dele), uma lista de quem está no cargo e tem
 declaração, prefeito e vice primeiro e os vereadores em ordem alfabética (nunca por valor), ligada pelo nome civil (ou o de urna, se não há
 civil) como está nos arquivos da cidade. Texto: "Na candidatura de 2022, declarou ao TSE bens que somam R$ 366.907,22, em 5 itens: imóveis

@@ -68,6 +68,22 @@ for (const e of GOV.filter((x) => x.el)) {
 }
 // o RJ depois da posse: a frase do salário não fala do governador em exercício pago pelo tribunal
 assert.doesNotMatch(ler(depois, "governador/rj"), /não recebe esse valor/, "RJ: sem a frase do governador em exercício");
+// bens declarados (decisão de 18/12/2026): com um bens.json que tem "el" (montado aqui), a página do eleito e a do reeleito pedem o arquivo desde 06/01; quem sai (null) não
+{
+  const real = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "bens.json"), "utf8"));
+  const reg = (ano, total) => [ano, total, 1, total, 0, 0, 0, 0, "XX", "1"];
+  const idsAl = { saiu: al.gov.id, entra: al.el.gov.id }, ac2 = { fica: ac.gov.id };
+  const bens = { ...real, p: { ...real.p, [idsAl.saiu]: reg(2022, 100), [ac2.fica]: reg(2022, 300) },
+    el: { de: "2027-01-06", p: { [idsAl.entra]: reg(2026, 200), [idsAl.saiu]: null, [ac2.fica]: reg(2026, 400) } } };
+  const dd2 = path.join(tmp, "dados-bens"); fs.mkdirSync(dd2); fs.writeFileSync(path.join(dd2, "bens.json"), JSON.stringify(bens));
+  const veiBens = build("bens-vespera", "2027-01-05", dd2), posBens = build("bens-posse", "2027-01-06", dd2);
+  const pede = (h) => h.includes("/dados/bens.json");
+  const pagina = (saida, id) => ler(saida, fs.readFileSync(path.join(RAIZ, "site", "dados", "enderecos.json"), "utf8") && JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "enderecos.json"), "utf8")).p[id] || id);
+  assert.ok(pede(pagina(veiBens, idsAl.saiu)), "véspera: o governador de hoje pede a declaração de 2022");
+  assert.ok(!pede(pagina(posBens, idsAl.saiu)), "posse: quem saiu (null em el.p) não pede mais o arquivo");
+  assert.ok(pede(ler(posBens, "jhc")), "posse: o eleito, que só está em el.p, pede o arquivo");
+  assert.ok(pede(pagina(posBens, ac2.fica)), "posse: o reeleito pede o arquivo (a de 2026)");
+}
 // os dois caminhos: o robô no dia da posse (sem "el") dá o mesmo título e as mesmas páginas
 const py = path.join(RAIZ, ".venv", "bin", "python");
 if (fs.existsSync(py)) {

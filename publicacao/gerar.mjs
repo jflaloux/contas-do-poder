@@ -91,6 +91,8 @@ const CARGO = Object.fromEntries(UFS_CARGO.map((u) => [u.toUpperCase(), ler(`int
 const PASTA_BENS = path.join(SITE, "dados", "bens-interior");
 const BENS_GERAL = fs.existsSync(path.join(SITE, "dados", "bens.json")) ? ler("bens.json", null) : null;
 const UFS_BENS = fs.existsSync(PASTA_BENS) ? fs.readdirSync(PASTA_BENS).filter((a) => /^[a-z]{2}\.json$/.test(a)).map((a) => a.slice(0, 2)).sort() : [];
+// o registro de bens do dia (contrato com o dados, bens.json): a partir de el.de (dia de Brasília) vale o de el.p (null = nada), senão o de p
+const bensDoDia = (B, id, hoje) => (!B ? null : B.el && hoje >= B.el.de && B.el.p && id in B.el.p ? B.el.p[id] : (B.p && B.p[id]) || null);
 const DADOS_BENS = [BENS_GERAL && BENS_GERAL.p ? "br" : null, ...UFS_BENS].filter(Boolean).join(" ");
 let MODELO = fs.readFileSync(path.join(SITE, "index.html"), "utf8"); // com os números da abertura: ver numerosHTML
 // /como-calculamos (site/como-calculamos.json): o mesmo formato, mais **negrito**. Só sai quando o texto foi revisado ("publicar": true no
@@ -762,7 +764,7 @@ for (const p of pessoas) {
   const descricao = descricaoPessoa(p, k, r, texto, rotulo);
   const extras = [...(separados.has(p.id) ? [`/dados/pessoa/${encodeURIComponent(p.id)}.json`] : p.k === "t" ? ["/dados/judiciario.json"] : []),
     ...(p.k === "d" || p.k === "s" ? ["/dados/atividade.json"] : []), // presença e projetos (um arquivo, só nessas páginas)
-    ...(BENS_GERAL && BENS_GERAL.p && BENS_GERAL.p[p.id] ? ["/dados/bens.json"] : [])]; // bens declarados (só a página de quem tem registro)
+    ...(bensDoDia(BENS_GERAL, p.id, HOJE) ? ["/dados/bens.json"] : [])]; // bens declarados (só a página de quem tem registro)
   paginas.push([caminho, pagina(caminho, titulo, descricao, (trilhaItens(p).length ? trilhaHTML(trilhaItens(p)) : "") + previaPessoa(p, k, r, texto), { ld: trilhaItens(p).length ? [trilhaLD(trilhaItens(p))] : [], extras, carregando: false, about: pessoaLD(p), leve: ["d", "s", "e"].includes(p.k) && (!p.rel || /^(dep|sen|exe)-/.test(p.rel)) })]);
 }
 
