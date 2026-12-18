@@ -3,9 +3,14 @@ Creative Commons Atribuição (como as fotos das candidaturas).
 
 Fontes: as declarações de bens das candidaturas (https://dadosabertos.tse.jus.br/dataset/candidatos-<ano>, arquivo
 bem_candidato_<ano>.zip) cruzadas com o arquivo de candidatos do mesmo ano (consulta_cand_<ano>.zip) pelo SQ do
-candidato. Eleições: 2022 (deputados federais e estaduais, senadores eleitos em 2022, governadores e vices), 2018
-(senadores eleitos em 2018) e 2024 (prefeitos, vices e vereadores das capitais e das cidades do interior que o site
-mostra pessoa por pessoa ou por cargo com os nomes). Só as eleições ordinárias: nada de eleição suplementar nem de 2026.
+candidato. A candidatura é a do mandato que a pessoa exerce: 2022 (deputados federais e estaduais da legislatura 57,
+senadores eleitos em 2022, governadores e vices até a posse de 06/01/2027), 2018 (senadores eleitos em 2018), 2024
+(prefeitos, vices e vereadores das capitais e das cidades do interior que o site mostra pessoa por pessoa ou por cargo
+com os nomes) e 2026 (decisão do Jean-François de 18/12/2026: governadores e vices desde a posse de 06/01/2027, pelo dia
+de Brasília; deputados federais e senadores eleitos em 2026 com a legislatura 58, pelo coleta/config.py; deputados
+estaduais desde 01/02/2027). O reeleito mostra só a declaração do mandato que exerce: a de 2022 até a posse e a de 2026
+depois, nunca as duas. Só as eleições ordinárias (nada de eleição suplementar) e, de 2026 em diante, só candidaturas
+eleitas ou suplentes.
 
 Ligação com as pessoas do site: o mesmo critério das fotos do TSE (coleta/fotos_tse.py): o nome civil exatamente igual
 ao de um único candidato do mesmo cargo e lugar (UF; na eleição municipal, também a cidade) ou, sem ele, o nome de urna
@@ -18,16 +23,21 @@ arquivo de candidatos não é lida. Saída: dados/bens/declaracoes.csv e dados/b
 
 O site só mostra a partir de 26/10/2026 (regra eleitoral): exportar_site(), chamado pela etapa `site`, só grava
 site/dados/bens.json e site/dados/bens-interior/<uf>.json a partir dessa data.
+
+Troca já marcada (a posse dos governadores de 06/01/2027): na semana antes dela, bens.json traz também o bloco "el":
+{"de": dia, "p": {id: registro ou null}}. A partir do dia (em Brasília), o site usa o registro de "el.p" no lugar do de
+"p" (o eleito e o reeleito, com a declaração de 2026) e null tira o bloco (quem sai, ou o reeleito sem a declaração de
+2026 ligada). A rodada depois da posse já grava "p" assim, sem "el".
 """
 import csv
 import io
 import json
 import zipfile
 from collections import Counter, defaultdict
-from datetime import date
+from datetime import date, timedelta
 
 from .config import CACHE, DADOS, RAIZ
-from .util import baixar, cache_valido, gravar_json, gravar_linhas, log, normalizar_nome
+from .util import baixar, cache_valido, gravar_json, gravar_linhas, hoje_brasil, log, normalizar_nome
 
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele"
 C = CACHE / "bens"
@@ -38,8 +48,32 @@ PAGINA = "https://dadosabertos.tse.jus.br/dataset/candidatos-{ano}"
 LICENCA = "CC BY (Creative Commons Atribuição)"
 CREDITO = "Tribunal Superior Eleitoral, Portal de Dados Abertos (declarações de bens das candidaturas), licença CC BY"
 # eleições ordinárias de cada ano (CD_ELEICAO nos arquivos do TSE) e o código da mesma eleição no DivulgaCandContas
-ELEICOES = {2018: {"297", "298"}, 2022: {"546", "547"}, 2024: {"619", "620"}}
+ELEICOES = {2018: {"297", "298"}, 2022: {"546", "547"}, 2024: {"619", "620"}, 2026: {"6259", "6260"}}
+# 2026: o código da eleição no DivulgaCandContas não é conhecido (o sistema responde 403 a robôs): sem o link da página
+# do candidato; a fonte fica a página do conjunto de dados (meta.fontes)
 DIVULGA = {2018: "2022802018", 2022: "2040602022", 2024: "2045202024"}
+# de 2026 em diante, só as candidaturas eleitas ou suplentes (DS_SIT_TOT_TURNO): o arquivo traz também quem perdeu, e um
+# deputado de antes que perdeu em 2026 não pode ganhar a declaração da candidatura que perdeu (a de 2026 não é a do
+# mandato dele); no 2º turno, a linha do 1º diz "2º TURNO" e a do 2º, "ELEITO" ou "NÃO ELEITO"
+SITUACOES = {2026: {"ELEITO", "ELEITO POR QP", "ELEITO POR MÉDIA", "SUPLENTE"}}
+# o dia em que começa o mandato dos governadores e vices eleitos em cada ano (EC 111/2021: 06/01 desde 2027) e o das
+# Assembleias (1º de fevereiro)
+POSSE_GOVERNADORES = {2022: "2023-01-01", 2026: "2027-01-06"}
+POSSE_ASSEMBLEIAS = {2022: "2023-02-01", 2026: "2027-02-01"}
+# o bloco "el" (troca já marcada) só entra na semana antes da troca: antes disso, a declaração de 2026 de quem ainda não
+# tomou posse não vai para o arquivo do site
+EL_DIAS = 7
+
+
+def ano_eleicao(legislatura):
+    """O ano da eleição de uma legislatura do Congresso: a 57ª (2023–2027) foi eleita em 2022, a 58ª em 2026."""
+    return 2022 + 4 * (int(legislatura) - 57)
+
+
+def _ano_do_mandato(posses, de):
+    """O ano da eleição do mandato em curso no dia `de` (AAAA-MM-DD): a última posse até esse dia."""
+    anos = [a for a, d in posses.items() if d <= de]
+    return max(anos) if anos else None
 # a página do candidato: região (maiúsculas, sem acento), UF, código da eleição, SQ, ano e UE (a UF nas eleições gerais,
 # o código TSE do município em 2024), formato conferido num navegador em 03/10/2026
 LINK = "https://divulgacandcontas.tse.jus.br/divulga/#/candidato/{regiao}/{uf}/{eleicao}/{sq}/{ano}/{ue}"
@@ -90,7 +124,7 @@ def _candidatos(ano, uf):
         return _cand[(ano, uf)]
     idx, info = defaultdict(lambda: {"civil": defaultdict(list), "urna": defaultdict(list)}), {}
     for l in _linhas(_arquivo("consulta_cand", ano), f"consulta_cand_{ano}", uf):
-        if l["CD_ELEICAO"] not in ELEICOES[ano]:
+        if l["CD_ELEICAO"] not in ELEICOES[ano] or (ano in SITUACOES and l["DS_SIT_TOT_TURNO"] not in SITUACOES[ano]):
             continue
         sq = l["SQ_CANDIDATO"]
         ue = normalizar_nome(l["NM_UE"]) if ano == 2024 else uf
@@ -162,9 +196,9 @@ def _slug(nome):
 
 
 def _mandato_senador(cod):
-    """(ano da eleição, cargos no TSE) do mandato atual do senador, pelos mandatos do Senado (dados/cache/senado):
-    eleito em 2018 se a 2ª legislatura do mandato é a 57ª, em 2022 se é a 1ª; titular = cargo 5, 1º suplente = 9,
-    2º suplente = 10. Sem o mandato, (None, ...): fica sem."""
+    """(ano da eleição, cargos no TSE) do mandato atual do senador, pelos mandatos do Senado (dados/cache/senado): se a
+    legislatura atual (coleta/config.py) é a 1ª do mandato, eleito no ano dela (2022 na 57ª, 2026 na 58ª); se é a 2ª,
+    quatro anos antes; titular = cargo 5, 1º suplente = 9, 2º suplente = 10. Sem o mandato, (None, ...): fica sem."""
     from .config import LEGISLATURA
     from .senado import C as CS, _como_lista
     arq = CS / "mandatos" / f"{cod}.json"
@@ -182,43 +216,63 @@ def _mandato_senador(cod):
             continue
         part = (m.get("DescricaoParticipacao") or "").lower()
         cargos = {"9"} if part.startswith("1") else {"10"} if part.startswith("2") else {"5"}
-        return (2022 if leg1 == str(LEGISLATURA) else 2018), cargos
+        return ano_eleicao(LEGISLATURA) - (0 if leg1 == str(LEGISLATURA) else 4), cargos
     return None, set()
 
 
-def _pessoas():
-    """[(grupo, chave, uf, cidade ou None, ano(s), cargos, {n, nc})] de quem está no cargo, pelos arquivos do site."""
+def _governadores(curado, hoje):
+    """[(chave, uf, ano, {n, nc}, de, ate)] dos governadores e vices (e governadores em exercício) no cargo no dia `hoje`
+    (date, em Brasília) e de quem entra numa troca já marcada nos próximos EL_DIAS dias (com "de"), pelo arquivo curado e
+    pela data, como coleta/governadores.py. O ano é o da eleição do mandato da linha: quem assumiu no meio do mandato (o
+    vice que virou governador) é da eleição de 2022; a linha do reeleito que começa na posse é da de 2026. "ate": o fim
+    já marcado da linha (o reeleito tem duas linhas: a de 2022 até a posse e a de 2026 desde ela)."""
+    from .governadores import _ordem, no_cargo
+    dia = hoje.isoformat()
+    # quem entra só na semana antes da troca (EL_DIAS): antes disso, nada de 2026 de quem ainda não está no cargo, nem
+    # em dados/bens/declaracoes.csv (que vai para o Git)
+    ate_quando = (hoje + timedelta(days=EL_DIAS)).isoformat()
+    saida = []
+    for e in curado:
+        for o in sorted(e["ocupantes"], key=_ordem):
+            if o["cargo"] not in ("gov", "vice", "exercicio") or not (no_cargo(o, dia) or dia < o["de"] <= ate_quando):
+                continue
+            chave = f"gov-{e['uf'].lower()}-{_slug(o['nome'])}"
+            # o nome civil vem do arquivo curado ("civil" ou o nome na folha do Estado, "folha_nome")
+            pessoa = {"n": o["nome"], "nc": o.get("civil") or o.get("folha_nome")}
+            saida.append((chave, e["uf"], _ano_do_mandato(POSSE_GOVERNADORES, o["de"]), pessoa,
+                          o["de"] if o["de"] > dia else "", o.get("ate") or ""))
+    return saida
+
+
+def _pessoas(hoje=None):
+    """[(grupo, chave, uf, cidade ou None, ano(s), cargos, {n, nc}, de, ate)] de quem está no cargo, pelos arquivos do
+    site (e, nos governadores, pelo arquivo curado e pela data). "de" e "ate": só nos governadores, a troca já marcada."""
+    hoje = hoje or hoje_brasil()
+    from .config import LEGISLATURA
     ler = lambda n: json.loads((SITE / n).read_text(encoding="utf-8")) if (SITE / n).exists() else {}
     cidades = {str(m[0]): m[1] for m in ler("municipios.json").get("m", [])}
     saida = []
     for p in ler("dados.json").get("p", []):
         if p.get("x") not in (1, "1"):
             continue
-        if p["k"] == "d":
-            saida.append(("deputados federais", p["id"], p["uf"], None, (2022,), CARGOS["dep"], p))
+        if p["k"] == "d":  # o ano vem da legislatura dos dados (config.py), e não da data
+            saida.append(("deputados federais", p["id"], p["uf"], None, (ano_eleicao(LEGISLATURA),), CARGOS["dep"], p, "", ""))
         elif p["k"] == "s":
             ano, cargos = _mandato_senador(p["id"].split("-", 1)[1])
-            saida.append(("senadores", p["id"], p["uf"], None, (ano,) if ano else (), cargos, p))
-    # governadores: o nome civil vem do arquivo curado ("civil" ou o nome na folha do Estado, "folha_nome")
+            saida.append(("senadores", p["id"], p["uf"], None, (ano,) if ano else (), cargos, p, "", ""))
     curado = json.loads((DADOS / "governadores" / "governadores.json").read_text(encoding="utf-8"))
-    civis = {}
-    for e in curado:
-        for o in e["ocupantes"]:
-            civis.setdefault(f"gov-{e['uf'].lower()}-{_slug(o['nome'])}", o.get("civil") or o.get("folha_nome"))
-    for e in ler("governadores.json").get("e", []):
-        for o in (e.get("gov"), e.get("vice")):
-            if o:
-                saida.append(("governadores e vices", o["id"], e["uf"], None, (2022,), CARGOS["gov"],
-                              {**o, "nc": o.get("nc") or civis.get(o["id"])}))
+    for chave, uf, ano, p, de, ate in _governadores(curado, hoje):
+        saida.append(("governadores e vices", chave, uf, None, (ano,) if ano else (), CARGOS["gov"], p, de, ate))
+    ano_est = _ano_do_mandato(POSSE_ASSEMBLEIAS, hoje.isoformat())
     for p in ler("assembleias.json").get("p", []):
         if p.get("x") in (1, "1"):
-            saida.append(("deputados estaduais", p["id"], p["uf"], None, (2022,), CARGOS["est"], p))
+            saida.append(("deputados estaduais", p["id"], p["uf"], None, (ano_est,), CARGOS["est"], p, "", ""))
     for p in ler("camaras.json").get("p", []):
         if p.get("x") in (1, "1"):
-            saida.append(("vereadores das capitais", p["id"], p["uf"], cidades.get(str(p["cid"])), (2024,), CARGOS["ver"], p))
+            saida.append(("vereadores das capitais", p["id"], p["uf"], cidades.get(str(p["cid"])), (2024,), CARGOS["ver"], p, "", ""))
     for p in ler("prefeituras.json").get("p", []):
         if p.get("tp") in ("pr", "vp") and p.get("x") in (1, "1"):
-            saida.append(("prefeitos e vices das capitais", p["id"], p["uf"], cidades.get(str(p["cid"])), (2024,), CARGOS["pre"], p))
+            saida.append(("prefeitos e vices das capitais", p["id"], p["uf"], cidades.get(str(p["cid"])), (2024,), CARGOS["pre"], p, "", ""))
     # interior: a chave é "<código IBGE>|<nome como no arquivo do site>"
     for pasta, blocos in (("interior", {"v": "ver", "pf": "pre", "vp": "pre"}), ("interior-cargo", {"c": "ver", "pf": "pre", "vp": "pre"})):
         for arq in sorted((SITE / pasta).glob("*.json")) if (SITE / pasta).exists() else []:
@@ -233,7 +287,7 @@ def _pessoas():
                         if p.get("x") in (1, "1") and (p.get("nc") or p.get("n")):
                             grupo = "vereadores do interior" if cargo == "ver" else "prefeitos e vices do interior"
                             saida.append((grupo, f"{cid}|{p.get('nc') or p.get('n')}", uf, m.get("n") or cidades.get(cid), (2024,),
-                                          CARGOS[cargo], p))
+                                          CARGOS[cargo], p, "", ""))
     return saida
 
 
@@ -247,14 +301,17 @@ def coletar():
         return 0
 
 
-def _coletar():
-    pessoas = _pessoas()
+def _coletar(hoje=None, saida=None):
+    """`hoje` e `saida` (outra pasta para declaracoes.csv e resumo.json): para os testes simularem um dia."""
+    saida = saida or SAIDA
+    pessoas = _pessoas(hoje)
     contagem = defaultdict(Counter)
     linhas, casados = [], []
-    vistos = Counter(chave for _, chave, *_ in pessoas)
-    for grupo, chave, uf, cidade, anos, cargos, p in pessoas:
-        contagem[grupo]["no cargo"] += 1
-        if vistos[chave] > 1:  # duas pessoas com o mesmo nome na mesma cidade (interior): fica sem
+    # a chave e o começo: o reeleito tem duas linhas (o mandato de hoje e o que começa na posse)
+    vistos = Counter((x[1], x[7]) for x in pessoas)
+    for grupo, chave, uf, cidade, anos, cargos, p, de, ate in pessoas:
+        contagem[grupo]["no cargo" if not de else "entra numa troca já marcada"] += 1
+        if vistos[(chave, de)] > 1:  # duas pessoas com o mesmo nome na mesma cidade (interior): fica sem
             contagem[grupo]["sem: duas pessoas com o mesmo nome no site"] += 1
             continue
         sq, motivo, ano = None, "sem o mandato no Senado para saber o ano da eleição", None
@@ -265,50 +322,59 @@ def _coletar():
         if not sq:
             contagem[grupo][f"sem: {motivo}"] += 1
             continue
-        casados.append((grupo, chave, uf, ano, sq))
+        casados.append((grupo, chave, uf, ano, sq, de, ate))
     por_ano_uf = defaultdict(set)
-    for _, _, uf, ano, sq in casados:
+    for _, _, uf, ano, sq, _, _ in casados:
         por_ano_uf[(ano, uf)].add(sq)
     decl = {}
     for (ano, uf), sqs in por_ano_uf.items():
         for sq, d in _declaracoes(ano, uf, sqs).items():
             decl[(ano, sq)] = d
-    for grupo, chave, uf, ano, sq in casados:
+    for grupo, chave, uf, ano, sq, de, ate in casados:
         _, info = _candidatos(ano, uf)
         ue, nm_ue, cargo = info[sq]
         d = decl.get((ano, sq)) or {"itens": 0, "total": 0.0, **{g: 0.0 for g in GRUPOS}}
-        contagem[grupo]["com declaração" if d["itens"] else "candidatura sem bens no arquivo do TSE"] += 1
+        n = "com declaração" if d["itens"] else "candidatura sem bens no arquivo do TSE"
+        contagem[grupo][n if not de else f"entra numa troca já marcada, {n}"] += 1
         linhas.append({"chave": chave, "grupo": grupo, "uf": uf, "ano": ano, "sq": sq, "cargo_tse": cargo, "ue": ue,
                        "municipio": nm_ue if ano == 2024 else "", "itens": d["itens"], "total": round(d["total"], 2),
                        **{g: round(d[g], 2) for g in GRUPOS},
-                       "link": LINK.format(regiao=REGIOES[uf], uf=uf, eleicao=DIVULGA[ano], sq=sq, ano=ano, ue=ue)})
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    campos = ["chave", "grupo", "uf", "ano", "sq", "cargo_tse", "ue", "municipio", "itens", "total", *GRUPOS, "link"]
-    if not gravar_linhas(SAIDA / "declaracoes.csv", campos, sorted(linhas, key=lambda l: (l["grupo"], l["chave"]))):
+                       "link": LINK.format(regiao=REGIOES[uf], uf=uf, eleicao=DIVULGA[ano], sq=sq, ano=ano, ue=ue) if ano in DIVULGA else "",
+                       "de": de, "ate": ate})
+    saida.mkdir(parents=True, exist_ok=True)
+    campos = ["chave", "grupo", "uf", "ano", "sq", "cargo_tse", "ue", "municipio", "itens", "total", *GRUPOS, "link", "de", "ate"]
+    if not gravar_linhas(saida / "declaracoes.csv", campos, sorted(linhas, key=lambda l: (l["grupo"], l["chave"], l["de"]))):
         return 0  # recusado por perda de cobertura (util.gravar_com): fica o arquivo anterior
-    resumo = {"gerado_em": date.today().isoformat(), "fonte": [PAGINA.format(ano=a) for a in sorted(ELEICOES)],
+    resumo = {"gerado_em": hoje_brasil().isoformat(), "fonte": [PAGINA.format(ano=a) for a in sorted(ELEICOES)],
               "grupos": {g: dict(c) for g, c in sorted(contagem.items())}}
-    gravar_json(SAIDA / "resumo.json", resumo, compacto=False, indent=1)
+    gravar_json(saida / "resumo.json", resumo, compacto=False, indent=1)
     for g, c in sorted(contagem.items()):
         log(f"Bens declarados, {g}: {c['no cargo']} no cargo, {c['com declaração']} com declaração")
     return len(linhas)
 
 
-def exportar_site(hoje=None):
+def exportar_site(hoje=None, saida=None, site=None):
     """site/dados/bens.json (quem tem página no site) e site/dados/bens-interior/<uf>.json (interior, pela cidade e pelo
-    nome), só a partir de DESDE (26/10/2026). Antes disso, não grava nada."""
-    hoje = hoje or date.today()
+    nome), só a partir de DESDE (26/10/2026). Antes disso, não grava nada. `hoje` (date, em Brasília), `saida` (a pasta
+    de declaracoes.csv) e `site` (a pasta do site): para os testes simularem um dia."""
+    hoje = hoje or hoje_brasil()
+    saida, site = saida or SAIDA, site or SITE
     if hoje < DESDE:
         log(f"Bens declarados: o site só mostra a partir de {DESDE:%d/%m/%Y}; arquivo do site não gerado")
         return False
-    arq = SAIDA / "declaracoes.csv"
+    arq = saida / "declaracoes.csv"
     if not arq.exists():
         return False
     with open(arq, encoding="utf-8", newline="") as f:
         linhas = list(csv.DictReader(f))
+    dia = hoje.isoformat()
+    vale = lambda l: (not l.get("de") or l["de"] <= dia) and (not l.get("ate") or dia < l["ate"])
+    # troca já marcada (a posse): a próxima data de começo ou de fim depois de hoje, se cair nos próximos EL_DIAS dias
+    trocas = sorted({x for l in linhas for x in (l.get("de"), l.get("ate")) if x and x > dia})
+    troca = trocas[0] if trocas and trocas[0] <= (hoje + timedelta(days=EL_DIAS)).isoformat() else None
     num = lambda v: int(float(v)) if float(v) == int(float(v)) else round(float(v), 2)
     reg = lambda l: [int(l["ano"]), num(l["total"]), int(l["itens"]), *[num(l[g]) for g in GRUPOS], l["ue"], l["sq"]]
-    meta = {"gerado_em": date.today().isoformat(), "credito": CREDITO, "licenca": LICENCA,
+    meta = {"gerado_em": hoje_brasil().isoformat(), "credito": CREDITO, "licenca": LICENCA,
             "fontes": {str(a): PAGINA.format(ano=a) for a in sorted(ELEICOES)},
             "campos": ["ano da eleição", "total declarado (R$)", "número de itens", *[NOMES_GRUPOS[g] for g in GRUPOS],
                        "ue (o lugar da candidatura no TSE)", "sq (o número da candidatura no TSE)"],
@@ -316,16 +382,24 @@ def exportar_site(hoje=None):
             # a página do candidato no DivulgaCandContas: LINK com a região da UF (regiao), a UF, o código da eleição
             # (eleicao[ano]), o SQ, o ano e a UE
             "link": LINK, "eleicao": {str(a): c for a, c in DIVULGA.items()}, "regiao": REGIOES}
-    pessoas = {l["chave"]: reg(l) for l in linhas if "|" not in l["chave"]}
-    gravar_json(SITE / "bens.json", {"meta": meta, "p": pessoas}, final="\n", pessoas=("p",))
+    pessoas = {l["chave"]: reg(l) for l in linhas if "|" not in l["chave"] and vale(l)}
+    dados = {"meta": meta, "p": pessoas}
+    if troca:
+        # no dia da troca: quem entra (e o reeleito, com a declaração do mandato novo) e null para quem sai do cargo ou
+        # não tem a declaração do mandato novo ligada (o reeleito nunca fica com a do mandato anterior)
+        el = {l["chave"]: None for l in linhas if "|" not in l["chave"] and l.get("ate") == troca}
+        el.update({l["chave"]: reg(l) for l in linhas if "|" not in l["chave"] and l.get("de") == troca})
+        dados["el"] = {"de": troca, "p": el}
+    gravar_json(site / "bens.json", dados, final="\n", pessoas=("p",))
     interior = defaultdict(lambda: defaultdict(dict))
     for l in linhas:
         if "|" in l["chave"]:
             cid, nome = l["chave"].split("|", 1)
             interior[l["uf"].lower()][cid][nome] = reg(l)
-    pasta = SITE / "bens-interior"
+    pasta = site / "bens-interior"
     pasta.mkdir(exist_ok=True)
     for uf, m in interior.items():
         gravar_json(pasta / f"{uf}.json", {"meta": meta, "m": m}, final="\n")
-    log(f"Bens declarados: {len(pessoas)} pessoas em site/dados/bens.json e o interior de {', '.join(sorted(interior)).upper()}")
+    log(f"Bens declarados: {len(pessoas)} pessoas em site/dados/bens.json e o interior de {', '.join(sorted(interior)).upper()}"
+        + (f"; troca já marcada em {troca}: {len(dados['el']['p'])} registros no bloco \"el\"" if troca else ""))
     return True

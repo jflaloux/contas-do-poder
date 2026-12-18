@@ -548,10 +548,22 @@ O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o e
 
 Robô `coleta/bens.py` (`python3 coletar.py bens`, na rodada do GitHub): os bens que quem está no cargo declarou à
 Justiça Eleitoral ao se candidatar, pelo [Portal de Dados Abertos do TSE](https://dadosabertos.tse.jus.br/dataset/candidatos-2022)
-(arquivos `bem_candidato_<ano>` e `consulta_cand_<ano>`, licença CC BY, com o crédito, como nas fotos). Eleições
-ordinárias de 2022 (deputados federais e estaduais, senadores eleitos em 2022, governadores e vices), 2018 (senadores
-eleitos em 2018: o ano e o papel, titular ou suplente, vêm do mandato no Senado) e 2024 (prefeitos, vices e vereadores
-das capitais e das cidades do interior que o site mostra com os nomes: CE, PB, ES e PE). Nada de 2026.
+(arquivos `bem_candidato_<ano>` e `consulta_cand_<ano>`, licença CC BY, com o crédito, como nas fotos). A candidatura é
+a do mandato que a pessoa exerce, nas eleições ordinárias: 2022 (deputados federais e estaduais, senadores eleitos em
+2022, governadores e vices), 2018 (senadores eleitos em 2018: o ano e o papel, titular ou suplente, vêm do mandato no
+Senado), 2024 (prefeitos, vices e vereadores das capitais e das cidades do interior que o site mostra com os nomes: CE,
+PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas eleitas ou suplentes):
+- **Quando a de 2026 entra**: governadores e vices desde a posse de 06/01/2027, pelo dia de Brasília (o ano vem da linha
+  em `ocupantes`: a que começa na posse é da eleição de 2026); deputados federais e senadores pela legislatura de
+  `coleta/config.py` (`bens.ano_eleicao`: a 57ª foi eleita em 2022, a 58ª em 2026); deputados estaduais desde
+  01/02/2027 (`POSSE_ASSEMBLEIAS`). O reeleito mostra só a declaração do mandato que exerce (a de 2022 até a posse, a
+  de 2026 depois), nunca as duas.
+- **A posse sem esperar a rodada**: na semana antes dela (`EL_DIAS`), `declaracoes.csv` ganha as linhas de quem entra
+  (colunas `de` e `ate`: o reeleito tem a de 2022 até a posse e a de 2026 desde ela) e `bens.json` ganha o bloco
+  `el` (`{"de", "p": {id: registro ou null}}`): a partir do dia, o site usa o registro de `el.p` (null tira o bloco de
+  quem sai, ou do reeleito sem a de 2026 ligada). Antes dessa semana, nada de 2026 de quem ainda não está no cargo, nem no
+  Git. Na de 2026, o link da página do candidato no DivulgaCandContas fica vazio (o código da eleição de 2026 nesse
+  sistema não é conhecido, e ele responde 403 a robôs); a fonte é a página do conjunto de dados de 2026 do TSE.
 
 - **Ligação com a pessoa**: o mesmo critério das fotos do TSE: o nome civil exatamente igual ao de um único candidato
   do mesmo cargo e lugar (UF; em 2024, também a cidade) ou, sem ele, o nome de urna exatamente igual ao de um único

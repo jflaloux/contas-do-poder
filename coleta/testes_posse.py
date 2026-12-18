@@ -297,6 +297,95 @@ def _posse_notas(caso):
          all(hoje[uf]["el"]["notas"] == posse[uf]["notas"] for uf in ("RO", "PI", "AL", "SC")))
 
 
+def _bens_no_site(d, chave, dia):
+    """O registro de bens que o site mostra no dia (o contrato com o site): a partir de el.de, o de el.p (null = nada)."""
+    el = d.get("el")
+    if el and dia >= el["de"] and chave in el["p"]:
+        return el["p"][chave]
+    return d["p"].get(chave)
+
+
+def _posse_bens(caso):
+    """Bens declarados (decisão de 18/12/2026, a de 2026 liberada): o governador e o vice mostram a declaração da
+    candidatura do mandato que exercem, a de 2022 até a posse e a de 2026 desde 06/01/2027 (dia de Brasília); o reeleito
+    nunca as duas; quem entra só aparece no arquivo na semana da posse; os deputados pelo ano da legislatura."""
+    import csv
+    import zipfile
+    from . import bens as B
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    caso("bens: legislatura 57 = eleição de 2022, 58 = 2026", B.ano_eleicao(57) == 2022 and B.ano_eleicao(58) == 2026)
+    caso("bens: Assembleias, 2022 até 31/01/2027 e 2026 desde 01/02/2027",
+         B._ano_do_mandato(B.POSSE_ASSEMBLEIAS, "2027-01-31") == 2022 and B._ano_do_mandato(B.POSSE_ASSEMBLEIAS, "2027-02-01") == 2026)
+    longe = B._governadores(est, date(2026, 12, 22))
+    vespera = B._governadores(est, date(2027, 1, 5))
+    posse = B._governadores(est, DEPOIS)
+    caso("bens: em 22/12, ninguém de depois da posse (nem em declaracoes.csv)", not any(x[4] for x in longe) and all(x[2] == 2022 for x in longe))
+    caso("bens: em 05/01, quem entra vem com a eleição de 2026 e a data da posse",
+         [x for x in vespera if x[4]] and all(x[2] == 2026 and x[4] == POSSE for x in vespera if x[4]))
+    caso("bens: em 05/01, quem está no cargo, com a eleição de 2022", all(x[2] == 2022 for x in vespera if not x[4]))
+    caso("bens: em 06/01, só a eleição de 2026", posse and all(x[2] == 2026 and not x[4] for x in posse))
+    sp = [x for x in vespera if x[0] == "gov-sp-tarcisio-de-freitas"]
+    caso("bens: reeleito (SP), duas linhas: a de 2022 até a posse e a de 2026 desde ela",
+         sorted((x[2], x[4], x[5]) for x in sp) == [(2022, "", POSSE), (2026, POSSE, "")])
+    # o arquivo do site, com uma declaracoes.csv de mentira
+    campos = ["chave", "grupo", "uf", "ano", "sq", "cargo_tse", "ue", "municipio", "itens", "total", *B.GRUPOS, "link", "de", "ate"]
+    linha = lambda chave, ano, total, de="", ate="": {"chave": chave, "grupo": "g", "uf": "SP", "ano": ano, "sq": "1", "cargo_tse": "3",
+                                                     "ue": "SP", "municipio": "", "itens": 1, "total": total, "imoveis": total,
+                                                     "veiculos": 0, "aplicacoes": 0, "participacoes": 0, "outros": 0, "link": "",
+                                                     "de": de, "ate": ate}
+    linhas = [linha("gov-xx-reeleito", 2022, 100, ate=POSSE), linha("gov-xx-reeleito", 2026, 200, de=POSSE),
+              linha("gov-xx-sai", 2022, 300, ate=POSSE), linha("gov-xx-entra", 2026, 400, de=POSSE),
+              linha("gov-xx-reeleito-sem-2026", 2022, 500, ate=POSSE), linha("dep-1", 2022, 600)]
+    arquivos = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        with open(tmp / "declaracoes.csv", "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=campos)
+            w.writeheader()
+            w.writerows(linhas)
+        for dia in (date(2026, 12, 22), date(2027, 1, 5), DEPOIS):
+            (tmp / str(dia)).mkdir()
+            B.exportar_site(dia, tmp, tmp / str(dia))
+            arquivos[dia] = json.loads((tmp / str(dia) / "bens.json").read_text(encoding="utf-8"))
+        # a situação da candidatura em 2026: quem perdeu não liga (um zip de mentira no lugar do arquivo do TSE)
+        zarq = tmp / "consulta_cand_2026.zip"
+        cab = "CD_ELEICAO;SQ_CANDIDATO;NM_UE;SG_UE;CD_CARGO;NM_CANDIDATO;NM_URNA_CANDIDATO;DS_SIT_TOT_TURNO\n"
+        with zipfile.ZipFile(zarq, "w") as z:
+            z.writestr("consulta_cand_2026_XX.csv", (cab + "6259;11;XX;XX;7;FULANO DE TAL;FULANO;NÃO ELEITO\n"
+                                                     "6259;12;XX;XX;7;BELTRANO DE TAL;BELTRANO;ELEITO POR QP\n"
+                                                     "6259;13;XX;XX;3;CICRANO;CICRANO;2º TURNO\n"
+                                                     "6260;13;XX;XX;3;CICRANO;CICRANO;NÃO ELEITO\n").encode("latin1"))
+        orig = B._arquivo
+        B._arquivo = lambda tipo, ano: zarq if (tipo, ano) == ("consulta_cand", 2026) else orig(tipo, ano)
+        B._cand.pop((2026, "XX"), None)
+        try:
+            perdeu = B._casar(2026, "XX", {"7"}, {"n": "FULANO", "nc": "FULANO DE TAL"})
+            ganhou = B._casar(2026, "XX", {"7"}, {"n": "BELTRANO", "nc": "BELTRANO DE TAL"})
+            segundo = B._casar(2026, "XX", {"3"}, {"n": "CICRANO", "nc": "CICRANO"})
+        finally:
+            B._arquivo = orig
+            B._cand.pop((2026, "XX"), None)
+    a, b, c = arquivos[date(2026, 12, 22)], arquivos[date(2027, 1, 5)], arquivos[DEPOIS]
+    caso("bens no site: em 22/12, sem o bloco da posse", "el" not in a and a["p"].keys() == b["p"].keys())
+    caso("bens no site: em 05/01, só as declarações de 2022 em p", sorted(b["p"]) == ["dep-1", "gov-xx-reeleito", "gov-xx-reeleito-sem-2026", "gov-xx-sai"]
+         and all(r[0] == 2022 for r in b["p"].values()))
+    caso("bens no site: em 05/01, o bloco da posse", b.get("el", {}).get("de") == POSSE and b["el"]["p"] == {
+        "gov-xx-reeleito": [2026, 200, 1, 200, 0, 0, 0, 0, "SP", "1"], "gov-xx-entra": [2026, 400, 1, 400, 0, 0, 0, 0, "SP", "1"],
+        "gov-xx-sai": None, "gov-xx-reeleito-sem-2026": None})
+    caso("bens no site, 05/01: o governador de hoje com a de 2022, o eleito sem nada",
+         _bens_no_site(b, "gov-xx-reeleito", "2027-01-05")[0] == 2022 and _bens_no_site(b, "gov-xx-entra", "2027-01-05") is None)
+    caso("bens no site, arquivo de 05/01 visto em 06/01: o eleito e o reeleito só com a de 2026, quem sai sem nada",
+         _bens_no_site(b, "gov-xx-entra", POSSE)[0] == 2026 and _bens_no_site(b, "gov-xx-reeleito", POSSE)[0] == 2026
+         and _bens_no_site(b, "gov-xx-sai", POSSE) is None and _bens_no_site(b, "gov-xx-reeleito-sem-2026", POSSE) is None)
+    caso("bens no site: arquivo de 06/01, só a de 2026 e sem bloco", "el" not in c and sorted(c["p"]) == ["dep-1", "gov-xx-entra", "gov-xx-reeleito"]
+         and c["p"]["gov-xx-reeleito"][0] == 2026)
+    caso("bens: 2026, quem perdeu não liga", perdeu[0] is None)
+    caso("bens: 2026, o eleito liga", ganhou[0] == "12")
+    caso("bens: 2026, quem perdeu no 2º turno não liga", segundo[0] is None)
+    caso("bens: declaracoes.csv sem CPF nem descrição do bem", not any(x in c.lower() for c in campos for x in ("cpf", "descri", "ds_")))
+
+
 def _posse_fuso(caso):
     """O dia que decide a posse é o de Brasília, não o da máquina: o GitHub roda em UTC, e 06/01 01:00 (UTC) ainda é 05/01 no
     Brasil (22:00). Sem dia dado, montar, a conferência, a folha estadual, o e.ot e o índice usam util.hoje_brasil()."""
@@ -392,6 +481,7 @@ def executar():
     _posse_indice(caso)
     _posse_outro_orgao(caso)
     _posse_notas(caso)
+    _posse_bens(caso)
     _posse_fuso(caso)
     _periodos_2027(caso)
     for f in falhas:
