@@ -15,7 +15,9 @@ base é um arquivo mantido à mão, dados/governadores/governadores.json, com a 
 - "ocupantes": quem foi governador, vice ou governador em exercício desde 2023, com as datas (e o nome civil, que
   ajuda a achar a foto, e "fem" para as mulheres: "governadora").
 - "folha": se a folha nominal do Estado abriu para o nosso robô, e o que ela mostrou.
-- "notas": o que for preciso explicar sobre o estado.
+- "notas": o que for preciso explicar sobre o estado. Nota sobre quem está no cargo, no presente, nunca fica solta (na
+  posse, passaria para quem entra): ou tem prazo ({"texto", "ate"}, com a versão no passado em {"texto", "de"} no dia
+  da troca), ou fica presa à pessoa ({"texto", "ocupante"}). Solta, só o que vale para o cargo (testes_posse confere).
 
 Para atualizar: quando sair uma lei nova, acrescente uma linha em "subsidio"; quando mudar o governador, feche a linha
 dele em "ocupantes" (ate) e abra outra. Este robô confere o arquivo, escolhe o valor em vigor e gera
@@ -66,9 +68,17 @@ def _no_dia(ocupantes, dia, cargos):
 
 def _notas(e, dia):
     """As notas que valem no dia (AAAA-MM-DD). Nota com prazo: {"texto", "de", "ate"} (o que está no presente e deixa
-    de valer numa troca, como "governa em exercício" ou "o cargo de vice está vago"); sem prazo: o texto."""
-    return [n if isinstance(n, str) else n["texto"] for n in e.get("notas") or []
-            if isinstance(n, str) or ((not n.get("de") or n["de"] <= dia) and (not n.get("ate") or dia < n["ate"]))]
+    de valer numa troca, como "governa em exercício" ou "o cargo de vice está vago"; a versão no passado entra com "de"
+    no dia da troca); nota presa à pessoa: {"texto", "ocupante"} (sobre quem está no cargo, como "a governadora recebe
+    auxílio-alimentação"), que vale só enquanto essa pessoa está no cargo (governador, vice ou em exercício); sem prazo
+    nem pessoa: o texto, que vale para o cargo, seja quem for (o valor da lei, por exemplo)."""
+    def vale(n):
+        if isinstance(n, str):
+            return True
+        if n.get("ocupante") and not any(o["nome"] == n["ocupante"] for o in _no_dia(e["ocupantes"], dia, ("gov", "vice", "exercicio"))):
+            return False
+        return (not n.get("de") or n["de"] <= dia) and (not n.get("ate") or dia < n["ate"])
+    return [n if isinstance(n, str) else n["texto"] for n in e.get("notas") or [] if vale(n)]
 
 
 def _mandato(ocupantes, o):
@@ -141,6 +151,8 @@ def _conferir(estados, hoje=None):
             if isinstance(n, dict) and (not n.get("texto") or any(n.get(k) and not re.match(r"^\d{4}-\d{2}-\d{2}$", n[k])
                                                                   for k in ("de", "ate"))):
                 erros.append(f"{uf}: nota com texto ou data inválidos: {n}")
+            elif isinstance(n, dict) and n.get("ocupante") and n["ocupante"] not in {o["nome"] for o in e["ocupantes"]}:
+                erros.append(f"{uf}: nota presa a quem não está em ocupantes: {n['ocupante']}")
     return erros
 
 

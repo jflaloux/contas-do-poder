@@ -948,8 +948,10 @@ posse e outra depois, com o mesmo id (a folha estadual lê as duas como uma só)
 traz quem está no cargo hoje em `gov`, `vice`, `v` e `oc` (com `ate` vazio para quem ainda não saiu) e os eleitos no bloco
 `el`: `de`, `gov`, `vice`, `v`, `vv` e `vs` do mês da posse e `oc` como fica no dia da posse (`oc` é o começo de
 `el.oc`, e os índices de `m` valem para os dois), mais `notas` e `recebe` como ficam nesse dia. Quem entra não herda o
-que é de quem sai: nota no presente que deixa de valer na troca ("governa em exercício", "o cargo de vice está vago") tem
-prazo (`{"texto", "de", "ate"}`); `recebe` (quem recebe por outro órgão ou cargo) só vale para a pessoa de
+que é de quem sai: nota no presente sobre quem está no cargo ("governa em exercício", "o cargo de vice está vago", "o
+governador tem um segundo vínculo") tem prazo (`{"texto", "ate"}`, com a versão no passado em `{"texto", "de"}` no dia da
+troca) ou fica presa à pessoa (`{"texto", "ocupante"}`, que vale enquanto ela está no cargo), e solta fica só a nota que
+vale para o cargo, como o valor da lei (`coleta/testes_posse.py` confere por frase); `recebe` (quem recebe por outro órgão ou cargo) só vale para a pessoa de
 `recebe.ocupante`, no tempo seguido no cargo em que isso foi visto (`desde` ou `mes`); e `e.ot` (RJ) é só da pessoa de
 `ot.id`, com `ot.ate` e a nota no passado depois da saída. Os eleitos já têm endereço em `enderecos.json`. Foto: a da candidatura
 de 2022 no TSE ou a do Commons; só quem não tem nenhuma foto livre (nem pela outra página) fica com a da candidatura de

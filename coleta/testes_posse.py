@@ -6,6 +6,7 @@ ainda não tomou posse, os endereços, o critério da lei do índice e o que que
 """
 import copy
 import json
+import re
 import sys
 import tempfile
 from datetime import date
@@ -220,6 +221,82 @@ def _posse_outro_orgao(caso):
     caso("notas com prazo: antes e depois da troca", G._notas(e3, "2027-01-05") == ["sempre", "até"] and G._notas(e3, POSSE) == ["sempre", "depois"])
 
 
+# Nota solta (sem prazo nem pessoa) vale para quem estiver no cargo, inclusive quem entra na posse. Por isso, no presente,
+# ela não pode falar de quem está no cargo: "o governador tem um segundo vínculo" (RO), "o governador e o vice recebem"
+# (PI), "governa em exercício" (RJ, RR), "o cargo de vice está vago" (GO). A conferência abaixo é por frase.
+_LETRA = r"[\wÀ-ÿ]"
+_PAPEL = re.compile(rf"(?<!{_LETRA})(?:o|a)\s+(?:governador|governadora|vice|vice-governador|vice-governadora)(?![\wÀ-ÿ-])", re.I)
+_PRESENTE = re.compile(rf"(?<!{_LETRA})(?:recebe|recebem|tem|têm|é|está|estão|governa|governam|aparece|aparecem|acumula|"
+                       rf"ganha|ganham|continua|continuam|segue|seguem|exerce|mantém)(?!{_LETRA})", re.I)
+_SITUACAO = re.compile(rf"(?<!{_LETRA})(?:está|estão|fica|ficam)\s+(?:vago|vaga|sem vice|sem governador)(?!{_LETRA})", re.I)
+_NO_CARGO = re.compile(rf"(?<!{_LETRA})(?:governa|governam|exerce|está no cargo|segue no cargo|continua no cargo|"
+                       rf"é o governador|é a governadora|é o vice|é a vice)(?!{_LETRA})", re.I)
+# notas soltas que citam o cargo no presente, conferidas em 18/12/2026: falam do valor da lei, que vale para quem estiver
+# no cargo (mudou o texto, a nota sai daqui e tem de ser conferida de novo)
+_DO_CARGO = {
+    "BA": "Pela Lei 14.728/2024, o vice e os secretários recebem 95% do subsídio do governador. Nenhuma lei nova de 2024 a set/2026.",
+    "CE": "O governador do Ceará tem um dos menores subsídios do país. A lei de 2026 dá dois aumentos: em janeiro e em maio.",
+    "RS": "A Lei nº 15.940/2023 fixou os valores, que continuam os mesmos nas tabelas oficiais do Tesouro do Estado em 2026. "
+          "O vice e os secretários recebem o mesmo valor.",
+}
+
+
+def _notas_soltas_no_presente(e):
+    """As frases das notas soltas de um estado (curado) que falam no presente de quem está no cargo, ou de quem sai na
+    posse pelo nome."""
+    saem = {o["nome"] for o in e["ocupantes"] if o.get("ate") == POSSE} - {o["nome"] for o in e["ocupantes"] if o["de"] == POSSE}
+    achadas = []
+    for n in e.get("notas") or []:
+        texto = n if isinstance(n, str) else n["texto"]
+        if isinstance(n, dict) and (n.get("ate") or n.get("ocupante")):
+            continue  # tem prazo ou é da pessoa
+        if texto == _DO_CARGO.get(e["uf"]):
+            continue
+        for frase in re.split(r"(?<=[.;])\s+", texto):
+            if ((_PAPEL.search(frase) and _PRESENTE.search(frase)) or _SITUACAO.search(frase)
+                    or any(nome in frase for nome in saem) and _NO_CARGO.search(frase)):
+                achadas.append(f"{e['uf']}: {frase[:90]}")
+    return achadas
+
+
+def _posse_notas(caso):
+    """Nenhuma nota no presente sobre quem está no cargo passa para quem entra: ou tem prazo, ou fica presa à pessoa."""
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    soltas = [x for e in est for x in _notas_soltas_no_presente(e)]
+    caso(f"notas: nenhuma solta no presente sobre quem está no cargo ({'; '.join(soltas)})", not soltas)
+    # a conferência pega as notas como eram antes de 18/12/2026
+    antigas = {"RO": "Conferido na folha (API aberta do Estado). O governador tem um segundo vínculo, como coronel reformado da "
+                     "Polícia Militar, com o desconto do teto; aqui entra só o subsídio.",
+               "PI": "Na folha de pagamento do Estado, o governador e o vice recebem R$ 35.574,64 por mês, R$ 800 a mais que o valor da lei.",
+               "AC": "Na folha, além do subsídio, a governadora recebe auxílio-alimentação.",
+               "GO": "Desde abril de 2026, com a saída de Ronaldo Caiado, o cargo de vice está vago.",
+               "RR": "Antonio Denarium renunciou, e o presidente da Assembleia, Soldado Sampaio, governa interinamente."}
+    for uf, texto in antigas.items():
+        e = next(x for x in est if x["uf"] == uf)
+        caso(f"notas: a conferência pega a nota antiga de {uf}", bool(_notas_soltas_no_presente({**e, "notas": [texto]})))
+    caso("notas: a conferência deixa passar o valor da lei (MS)", not _notas_soltas_no_presente(
+        {"uf": "MS", "ocupantes": [], "notas": ["Governador e vice recebem o mesmo valor desde 2023."]}))
+    # nota presa à pessoa: vale enquanto ela está no cargo
+    ocs = [{"nome": "A", "cargo": "gov", "de": "2023-01-01", "ate": POSSE}, {"nome": "B", "cargo": "gov", "de": POSSE},
+           {"nome": "C", "cargo": "vice", "de": "2023-01-01", "ate": POSSE}, {"nome": "C", "cargo": "vice", "de": POSSE}]
+    e = {"ocupantes": ocs, "notas": [{"texto": "de A", "ocupante": "A"}, {"texto": "de C", "ocupante": "C"}, "do cargo"]}
+    caso("notas presas à pessoa: antes da posse", G._notas(e, "2027-01-05") == ["de A", "de C", "do cargo"])
+    caso("notas presas à pessoa: na posse, sai a de quem saiu e fica a de quem segue", G._notas(e, POSSE) == ["de C", "do cargo"])
+    caso("notas presas à pessoa: nome fora de ocupantes é erro", any("nota presa a quem não está em ocupantes" in x for x in G._conferir(
+        [{**copy.deepcopy(est[0]), "notas": [{"texto": "x", "ocupante": "Ninguém"}]}] + copy.deepcopy(est[1:]), ANTES)))
+    hoje = {e["uf"]: e for e in G.montar(est, ANTES)}
+    posse = {e["uf"]: e for e in G.montar(est, DEPOIS)}
+    caso("notas: AC e PE, reeleitas, seguem com as notas delas na posse",
+         any("auxílio-alimentação" in n for n in posse["AC"]["notas"]) and any("procuradora" in n for n in posse["PE"]["notas"]))
+    caso("notas: RO na posse, o segundo vínculo é de Marcos Rocha", any(n.startswith("Conferido na folha") and "Marcos Rocha" in n
+                                                                        for n in posse["RO"]["notas"]))
+    caso("notas: PI na posse, o valor da folha é de quem recebeu", any("Themístocles Filho receberam" in n for n in posse["PI"]["notas"])
+         and not any("o vice recebem" in n for n in posse["PI"]["notas"]))
+    caso("notas: o bloco dos eleitos traz as notas do dia da posse (RO, PI, AL, SC)",
+         all(hoje[uf]["el"]["notas"] == posse[uf]["notas"] for uf in ("RO", "PI", "AL", "SC")))
+
+
 def _posse_fuso(caso):
     """O dia que decide a posse é o de Brasília, não o da máquina: o GitHub roda em UTC, e 06/01 01:00 (UTC) ainda é 05/01 no
     Brasil (22:00). Sem dia dado, montar, a conferência, a folha estadual, o e.ot e o índice usam util.hoje_brasil()."""
@@ -314,6 +391,7 @@ def executar():
     _posse_enderecos(caso)
     _posse_indice(caso)
     _posse_outro_orgao(caso)
+    _posse_notas(caso)
     _posse_fuso(caso)
     _periodos_2027(caso)
     for f in falhas:
