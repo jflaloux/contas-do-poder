@@ -1,6 +1,6 @@
 """Testes da troca de mandatos: o fim da legislatura (as etapas que param e as que seguem) e a posse dos governadores
 (quem está no cargo pela data, o bloco "el" dos eleitos, as marcas da folha no mês da posse, a folha estadual sem quem
-ainda não tomou posse, os endereços e o critério da lei do índice). Não coleta nada nem abre a internet.
+ainda não tomou posse, os endereços, o critério da lei do índice e o que quem entra não herda de quem sai). Não coleta nada nem abre a internet.
 
     python3 -m coleta.testes_posse
 """
@@ -179,6 +179,47 @@ def _posse_indice(caso):
     caso("índice: em 2027, vale a lei nova", indice._lei(e, DEPOIS)[0] == 1)
 
 
+def _posse_outro_orgao(caso):
+    """Quem entra não herda o que é de quem sai: o "recebe" (recebe por outro órgão ou cargo), o e.ot (a folha do órgão de
+    origem, no RJ) e as notas no presente ("governa em exercício", "o cargo de vice está vago")."""
+    import re
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    hoje = {e["uf"]: e for e in G.montar(est, ANTES)}
+    posse = {e["uf"]: e for e in G.montar(est, DEPOIS)}
+    for uf, e in posse.items():
+        r, ot = e.get("recebe"), e.get("ot")
+        caso(f"{uf}, dia da posse: o \"recebe\" é do governador do dia", not r or r.get("ocupante") == e["gov"]["n"])
+        if ot:
+            caso(f"{uf}, dia da posse: e.ot é da pessoa da linha que ele aponta", ot["id"] == e["oc"][ot["i"]]["id"])
+            caso(f"{uf}, dia da posse: e.ot de quem saiu tem a data da saída", ot["id"] == e["gov"]["id"] or bool(ot["ate"]))
+        caso(f"{uf}, dia da posse: nenhuma nota no presente sobre quem saiu",
+             not any(re.search(r"governa em exercício|governa interinamente|está vago|está sem vice", n) for n in e["notas"]))
+        el = hoje[uf]["el"]
+        caso(f"{uf}: as notas do bloco dos eleitos são as do dia da posse", el["notas"] == e["notas"])
+        caso(f"{uf}: o \"recebe\" do bloco dos eleitos é o do dia da posse", el.get("recebe") == e.get("recebe"))
+    rj0, rj1 = hoje["RJ"], posse["RJ"]
+    caso("RJ hoje: o governador em exercício recebe pelo Tribunal (recebe e e.ot)",
+         rj0.get("recebe", {}).get("ocupante") == "Ricardo Couto" and rj0["ot"]["id"] == rj0["gov"]["id"] and rj0["ot"]["ate"] is None)
+    caso("RJ na posse: o eleito não herda o recebe", "recebe" not in rj1 and "recebe" not in rj0["el"])
+    caso("RJ na posse: e.ot continua de Ricardo Couto, com a saída e a nota no passado",
+         rj1["ot"]["id"] == "gov-rj-ricardo-couto" != rj1["gov"]["id"] and rj1["ot"]["ate"] == POSSE
+         and rj1["ot"]["nota"].startswith("Governou em exercício de 23/03/2026 a 05/01/2027"))
+    caso("PE na posse: a reeleita segue com o recebe", posse["PE"].get("recebe", {}).get("ocupante") == "Raquel Lyra")
+    # de mentira: outra pessoa, e a mesma pessoa num mandato que não é seguido
+    ocs = [{"nome": "A", "cargo": "gov", "de": "2015-01-01", "ate": "2019-01-01"}, {"nome": "B", "cargo": "gov", "de": "2019-01-01", "ate": POSSE},
+           {"nome": "A", "cargo": "gov", "de": POSSE}]
+    e = {"ocupantes": ocs, "recebe": {"texto": "x", "ocupante": "A", "desde": "2016-05-01"}}
+    caso("recebe: outra pessoa no cargo não herda", G._recebe(e, "2020-01-01", ocs[1]) is None)
+    caso("recebe: a mesma pessoa, de volta depois de outro mandato, não herda", G._recebe(e, "2027-02-01", ocs[2]) is None)
+    caso("recebe: a pessoa no mandato em que foi visto", G._recebe(e, "2017-01-01", ocs[0]) is not None)
+    e2 = {"ocupantes": [{"nome": "A", "cargo": "gov", "de": "2023-01-01", "ate": POSSE}, {"nome": "A", "cargo": "gov", "de": POSSE}],
+          "recebe": {"texto": "x", "ocupante": "A", "mes": "2026-08"}}
+    caso("recebe: o reeleito segue com ele", G._recebe(e2, "2027-02-01", e2["ocupantes"][1]) is not None)
+    e3 = {"notas": ["sempre", {"texto": "até", "ate": POSSE}, {"texto": "depois", "de": POSSE}]}
+    caso("notas com prazo: antes e depois da troca", G._notas(e3, "2027-01-05") == ["sempre", "até"] and G._notas(e3, POSSE) == ["sempre", "depois"])
+
+
 def executar():
     falhas, total = [], 0
 
@@ -194,6 +235,7 @@ def executar():
     _posse_folha_estadual(caso)
     _posse_enderecos(caso)
     _posse_indice(caso)
+    _posse_outro_orgao(caso)
     for f in falhas:
         print(f"FALHOU: {f}")
     print(f"Testes da troca de mandatos: {total - len(falhas)} de {total} certos")

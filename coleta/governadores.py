@@ -64,6 +64,37 @@ def _no_dia(ocupantes, dia, cargos):
     return [o for o in ocupantes if o["cargo"] in cargos and no_cargo(o, dia)]
 
 
+def _notas(e, dia):
+    """As notas que valem no dia (AAAA-MM-DD). Nota com prazo: {"texto", "de", "ate"} (o que está no presente e deixa
+    de valer numa troca, como "governa em exercício" ou "o cargo de vice está vago"); sem prazo: o texto."""
+    return [n if isinstance(n, str) else n["texto"] for n in e.get("notas") or []
+            if isinstance(n, str) or ((not n.get("de") or n["de"] <= dia) and (not n.get("ate") or dia < n["ate"]))]
+
+
+def _mandato(ocupantes, o):
+    """Início do tempo seguido no cargo de quem ocupa a linha `o` (linhas seguidas da mesma pessoa no mesmo cargo, como
+    a do reeleito, contam juntas)."""
+    de = o["de"]
+    while True:
+        antes = next((x for x in ocupantes if x["nome"] == o["nome"] and x["cargo"] == o["cargo"] and x.get("ate") == de), None)
+        if not antes:
+            return de
+        de = antes["de"]
+
+
+def _recebe(e, dia, chefe):
+    """O "recebe" do estado (quem recebe por outro órgão ou outro cargo, no lugar do subsídio) só vale para a pessoa que
+    ele cita ("ocupante") e no tempo seguido no cargo em que isso foi visto ("desde" ou "mes"): quem entra depois, mesmo
+    no mesmo estado, não herda."""
+    r = e.get("recebe")
+    if not r or not chefe or r.get("ocupante") != chefe["nome"]:
+        return None
+    visto = r.get("desde") or (f"{r['mes']}-01" if r.get("mes") else None)
+    if visto and not (_mandato(e["ocupantes"], chefe) <= visto <= dia):
+        return None
+    return r
+
+
 def _dias_a_conferir(ocupantes, hoje):
     """Hoje e cada dia de troca já marcado no futuro (posse de quem ainda vai entrar)."""
     return [hoje, *sorted({o["de"] for o in ocupantes if o["de"] > hoje})]
@@ -103,6 +134,13 @@ def _conferir(estados, hoje=None):
                 erros.append(f"{uf}: mais de um vice no cargo {quando}")
         if e["folha"]["situacao"] not in SITUACOES:
             erros.append(f"{uf}: situação da folha inválida")
+        r = e.get("recebe")
+        if r and r.get("ocupante") not in {o["nome"] for o in e["ocupantes"] if o["cargo"] in ("gov", "exercicio")}:
+            erros.append(f"{uf}: \"recebe\" sem \"ocupante\" (o nome de quem recebe por outro órgão, em ocupantes)")
+        for n in e.get("notas") or []:
+            if isinstance(n, dict) and (not n.get("texto") or any(n.get(k) and not re.match(r"^\d{4}-\d{2}-\d{2}$", n[k])
+                                                                  for k in ("de", "ate"))):
+                erros.append(f"{uf}: nota com texto ou data inválidos: {n}")
     return erros
 
 
@@ -396,8 +434,8 @@ def montar(estados, hoje=None):
                   for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
             "oc": [linha_oc(o, dia) for o in e["ocupantes"] if o["de"] <= dia],
             "folha": {"s": e["folha"]["situacao"], "u": e["folha"].get("url"), **({"c": e["folha"]["conferido"]} if e["folha"].get("conferido") else {})},
-            **({"recebe": e["recebe"]} if e.get("recebe") else {}),
-            "notas": e.get("notas") or [],
+            **({"recebe": r} if (r := _recebe(e, dia, chefe)) else {}),
+            "notas": _notas(e, dia),
         })
         futuros = sorted({o["de"] for o in e["ocupantes"] if o["de"] > dia})
         if futuros:
@@ -414,6 +452,9 @@ def montar(estados, hoje=None):
                 "vv": _linha_valor(_vigente(e["subsidio"], "vice", am)),
                 "vs": _linha_valor(_vigente(e["subsidio"], "sec", am)),
                 "oc": [linha_oc(o, posse) for o in e["ocupantes"] if o["de"] <= posse],
+                # as notas e o "recebe" como ficam no dia da posse (quem entra não herda o "recebe" de quem sai)
+                "notas": _notas(e, posse),
+                **({"recebe": r} if (r := _recebe(e, posse, chefe2)) else {}),
             }
         m = _serie(e, hoje)
         if m:
@@ -423,7 +464,7 @@ def montar(estados, hoje=None):
         from . import viagens_governadores
         viagens_governadores.anexar(saida[-1], e)  # e.vg e e.vgf, onde o estado publica as viagens por pessoa
         from . import governadores_tribunal
-        governadores_tribunal.anexar(saida[-1], e)  # e.ot: governador em exercício pago pelo órgão de origem (RJ)
+        governadores_tribunal.anexar(saida[-1], e, hoje)  # e.ot: governador em exercício pago pelo órgão de origem (RJ)
     return saida
 
 

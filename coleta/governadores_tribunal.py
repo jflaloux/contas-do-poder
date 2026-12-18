@@ -9,7 +9,8 @@ eventuais, abono de permanência, indenizações, férias, 13º; diárias à par
 
 Grava dados/governadores/outro_orgao/<uf>.csv (vai para o Git), uma linha por mês, e anexar() põe e.ot no estado de
 site/dados/governadores.json:
-    e.ot = {"i": índice em e.oc, "orgao": nome do órgão, "como": o cargo lá, "lotacao": a lotação na folha,
+    e.ot = {"i": índice em e.oc, "id": o id da pessoa (só dela: quem entra depois não herda), "ate": a data em que
+            deixou o governo (AAAA-MM-DD, ou null), "orgao": nome do órgão, "como": o cargo lá, "lotacao": a lotação na folha,
             "de": AAAAMM do primeiro mês no governo, "falta": meses no governo sem a folha no DadosJusBr,
             "u": página da fonte, "credito": o crédito do DadosJusBr,
             "nota": frase pronta, "m": [[aaaamm, recebido, subsídio, vantagens, 13º, férias, indenizações, diárias,
@@ -107,8 +108,12 @@ def coletar():
                 f"({min(lidos)} a {max(lidos)}), lidos agora {len(fazer)}")
 
 
-def anexar(estado_site, curado_uf):
-    """Põe e.ot no estado do site, se ele tem um caso e meses lidos."""
+def anexar(estado_site, curado_uf, hoje=None):
+    """Põe e.ot no estado do site, se ele tem um caso e meses lidos. O e.ot é da pessoa do caso ("i" e "id") e do tempo em
+    que ela governou ("de" e "ate"); depois da saída, a nota fica no passado."""
+    from datetime import date
+    from .governadores import _slug
+    dia = (hoje or date.today()).isoformat()
     uf = estado_site["uf"]
     caso = CASOS.get(uf)
     lidos = _ler(uf) if caso else {}
@@ -124,13 +129,23 @@ def anexar(estado_site, curado_uf):
                   n(r["indenizacoes"]), n(r["diarias"]), int(r["parcial"] or 0), r["fonte"]])
     lot = lidos[max(lidos)]["lotacao"]
     de = int(o["de"][:4] + o["de"][5:7])
-    falta = [am for am in JC.meses(de, max(lidos)) if am not in lidos]  # meses no governo que o DadosJusBr não tem
+    ate = o.get("ate")
+    fim = min(max(lidos), int(ate[:4] + ate[5:7])) if ate else max(lidos)
+    falta = [am for am in JC.meses(de, fim) if am not in lidos]  # meses no governo que o DadosJusBr não tem
+    saiu = bool(ate and ate <= dia)
+    desde = f"{o['de'][8:10]}/{o['de'][5:7]}/{o['de'][:4]}"
+    if saiu:
+        from datetime import date as _d, timedelta
+        ultimo = _d.fromisoformat(ate) - timedelta(days=1)
+        nota = (f"Governou em exercício de {desde} a {ultimo:%d/%m/%Y} e recebeu pelo {caso['orgao']}, onde é {caso['como']}, "
+                "não o subsídio de governador.")
+    else:
+        nota = f"Governa em exercício desde {desde} e recebe pelo {caso['orgao']}, onde é {caso['como']}, não o subsídio de governador."
     estado_site["ot"] = {
-        "i": i, "orgao": caso["orgao"], "como": caso["como"], "lotacao": lot,
+        "i": i, "id": f"gov-{uf.lower()}-{_slug(o['nome'])}", "ate": ate if saiu else None,
+        "orgao": caso["orgao"], "como": caso["como"], "lotacao": lot,
         "de": de, "falta": falta, "u": caso["u"], "credito": CREDITO,
-        "nota": (f"Governa em exercício desde {o['de'][8:10]}/{o['de'][5:7]}/{o['de'][:4]} e recebe pelo {caso['orgao']}, onde é "
-                 f"{caso['como']}, não o subsídio de governador. Valores brutos da folha do tribunal, antes dos descontos; "
-                 "as diárias ficam à parte."),
+        "nota": nota + " Valores brutos da folha do tribunal, antes dos descontos; as diárias ficam à parte.",
         "m": m,
     }
     return estado_site
@@ -141,10 +156,18 @@ def so_anexar():
     muda mais do que se quer)."""
     dados = json.loads(SITE.read_text(encoding="utf-8"))
     curado = {e["uf"]: e for e in json.loads((DADOS / "governadores" / "governadores.json").read_text(encoding="utf-8"))}
+    from datetime import date
+    from .governadores import _no_dia, _notas, _ordem, _recebe
+    dia = date.today().isoformat()
     for e in dados["e"]:
-        anexar(e, curado[e["uf"]])
-        if e["uf"] in CASOS and curado[e["uf"]].get("recebe"):
-            e["recebe"] = curado[e["uf"]]["recebe"]
-            e["notas"] = curado[e["uf"]].get("notas") or []
+        c = {**curado[e["uf"]], "ocupantes": sorted(curado[e["uf"]]["ocupantes"], key=_ordem)}
+        anexar(e, c)
+        if e["uf"] in CASOS:
+            r = _recebe(c, dia, _no_dia(c["ocupantes"], dia, ("gov", "exercicio"))[0])
+            if r:
+                e["recebe"] = r
+            else:
+                e.pop("recebe", None)
+            e["notas"] = _notas(c, dia)
     gravar_json(SITE, dados)
     log(f"Site: {SITE.relative_to(RAIZ)}: pagamento pelo órgão de origem anexado em {', '.join(e['uf'] for e in dados['e'] if 'ot' in e)}")

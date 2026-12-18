@@ -931,7 +931,11 @@ quem sai, com `ate` 2027-01-06; quem segue no cargo (reeleito, ou eleito depois 
 posse e outra depois, com o mesmo id (a folha estadual lê as duas como uma só). Até a posse, `site/dados/governadores.json`
 traz quem está no cargo hoje em `gov`, `vice`, `v` e `oc` (com `ate` vazio para quem ainda não saiu) e os eleitos no bloco
 `el`: `de`, `gov`, `vice`, `v`, `vv` e `vs` do mês da posse e `oc` como fica no dia da posse (`oc` é o começo de
-`el.oc`, e os índices de `m` valem para os dois). Os eleitos já têm endereço em `enderecos.json`. Foto: a da candidatura
+`el.oc`, e os índices de `m` valem para os dois), mais `notas` e `recebe` como ficam nesse dia. Quem entra não herda o
+que é de quem sai: nota no presente que deixa de valer na troca ("governa em exercício", "o cargo de vice está vago") tem
+prazo (`{"texto", "de", "ate"}`); `recebe` (quem recebe por outro órgão ou cargo) só vale para a pessoa de
+`recebe.ocupante`, no tempo seguido no cargo em que isso foi visto (`desde` ou `mes`); e `e.ot` (RJ) é só da pessoa de
+`ot.id`, com `ot.ate` e a nota no passado depois da saída. Os eleitos já têm endereço em `enderecos.json`. Foto: a da candidatura
 de 2022 no TSE ou a do Commons; só quem não tem nenhuma foto livre (nem pela outra página) fica com a da candidatura de
 2026 no TSE (decisão de 18/12/2026; só a foto). Na folha, o mês da posse vem marcado quando o pago fica abaixo de 95% do
 subsídio (`e` para quem entra no dia 6, `s` para quem sai) e fica fora das médias. Para testar o site num dia
