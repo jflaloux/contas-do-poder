@@ -205,6 +205,22 @@ jobs:
       - name: "Coletar: Situação das fontes"
         run: rotina/etapa-github.sh situacao 5 essencial
 
+      # o mapa do site (<lastmod>) usa publicacao/lastmod.json, a data em que o HTML de cada página mudou; o Cloudflare roda o
+      # build a cada push mas não grava nada de volta no Git, então o arquivo vai no commit da rodada. O Node 22 é o da imagem
+      # do runner e o do build do Cloudflare Pages (HTML igual = mesmo resumo); se este passo falhar, fica o Node da imagem
+      - name: Preparar o Node (para o mapa do site)
+        continue-on-error: true
+        uses: actions/setup-node@v7.1.0  # v7.2.0 saiu em 02/12/2026: fica a anterior até ter algumas semanas
+        with:
+          node-version: "22"
+
+      # roda também na retomada (o site foi refeito); build numa cópia à parte, ~10 s; se falhar ou passar do tempo, fica o
+      # lastmod.json anterior, com aviso no resumo (rotina/lastmod.sh nunca termina com erro)
+      - name: "Mapa do site: data em que cada página mudou (publicacao/lastmod.json)"
+        timeout-minutes: 5
+        continue-on-error: true
+        run: bash rotina/lastmod.sh 180
+
       - name: Ponto de retomada - guardar o trabalho da coleta (antes da conferência e do Git)
         id: pacote
         if: always()
@@ -262,7 +278,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # tudo o que a rodada grava em dados/ e site/ (dados/referencia inteira: em 27/10/2026, o histórico dos deputados da Câmara,
           # dados/referencia/camara_historico.json, mudou e ficou de fora da lista; o pull --rebase recusou "unstaged changes")
-          git add dados/processados dados/portal_transparencia dados/municipios dados/municipios_tce dados/judiciario dados/governadores dados/camara dados/senado dados/atividade dados/bens dados/assembleias dados/referencia dados/indice site/dados site/fotos
+          git add dados/processados dados/portal_transparencia dados/municipios dados/municipios_tce dados/judiciario dados/governadores dados/camara dados/senado dados/atividade dados/bens dados/assembleias dados/referencia dados/indice site/dados site/fotos publicacao/lastmod.json
           if git diff --cached --quiet; then
             echo "Nada mudou desde a última atualização."
             touch "$RUNNER_TEMP/salvo"
@@ -277,21 +293,23 @@ jobs:
               git stash push -q
             fi
             if ! git pull --rebase; then
-              # conflito com a rodada do Brasil: só nos arquivos do site gerados a partir dos CSVs. Fica a versão de lá
-              # e os arquivos são refeitos com os CSVs das duas rodadas
+              # conflito com a rodada do Brasil: só nos arquivos do site gerados a partir dos CSVs (e no lastmod.json do mapa do
+              # site). Fica a versão de lá e os arquivos são refeitos com os CSVs das duas rodadas
               git diff --name-only --diff-filter=U -z > "$RUNNER_TEMP/conflitos.nul"
               if [ ! -s "$RUNNER_TEMP/conflitos.nul" ]; then
                 # o pull falhou por outro motivo (não é conflito de arquivo): não há o que resolver
                 echo "O git pull --rebase falhou sem conflito de arquivo (veja o erro acima): nada será enviado." | tee "$RUNNER_TEMP/motivo.txt"; git rebase --abort 2>/dev/null || true; exit 1
               fi
-              if tr '\0' '\n' < "$RUNNER_TEMP/conflitos.nul" | grep -qvE '^(site/dados/|site/fotos/creditos.json|dados/processados/)'; then
+              if tr '\0' '\n' < "$RUNNER_TEMP/conflitos.nul" | grep -qvE '^(site/dados/|site/fotos/creditos.json|dados/processados/|publicacao/lastmod.json$)'; then
                 echo "Conflito fora dos arquivos gerados: $(tr '\0' ' ' < "$RUNNER_TEMP/conflitos.nul")" | tee "$RUNNER_TEMP/motivo.txt"; git rebase --abort; exit 1
               fi
               xargs -0 git checkout --ours -- < "$RUNNER_TEMP/conflitos.nul"
               xargs -0 git add -- < "$RUNNER_TEMP/conflitos.nul"
               GIT_EDITOR=true git rebase --continue
               python coletar.py montar || { echo "Os arquivos do site não foram refeitos depois do rebase: nada será enviado." | tee "$RUNNER_TEMP/motivo.txt"; exit 1; }
-              git add dados/processados site/dados site/fotos
+              # o mapa do site sobre a árvore juntada, a partir do lastmod.json de lá (nunca falha: se o build falhar, fica o de lá)
+              bash rotina/lastmod.sh 180 || true
+              git add dados/processados site/dados site/fotos publicacao/lastmod.json
               git diff --cached --quiet || git commit -m "Arquivos do site refeitos depois das duas rodadas"
             fi
             # a árvore que vai ser enviada (depois do rebase e do montar) passa de novo pela conferência

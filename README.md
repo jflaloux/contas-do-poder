@@ -235,6 +235,15 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
 - **Conflitos**: os CSVs de cada rodada são de fontes diferentes; os arquivos do site saem dos CSVs. Se as duas rodadas
   mexerem no mesmo arquivo do site, a segunda fica com a versão da outra e refaz os arquivos (`python3 coletar.py
   montar`, que só monta, sem coletar).
+- **Mapa do site** (`rotina/lastmod.sh`, desde 18/12/2026): depois de refazer os arquivos do site, as duas rodadas rodam o
+  build (`node publicacao/gerar.mjs`) e põem `publicacao/lastmod.json` (a data em que o HTML de cada página mudou) no commit
+  da rodada, porque o Cloudflare roda o build a cada push mas não grava nada de volta no Git. O build roda numa cópia à
+  parte (o site do último commit, com o `site/dados` e o `site/fotos` da rodada, e o `lastmod.json` do último commit como
+  ponto de partida; `publicar/` não muda) e leva uns 10 s. No GitHub, é um passo de até 5 minutos, com o Node 22 (o da
+  imagem do runner e o do build do Cloudflare); no Mac, o Node do Homebrew. Se falhar, fica o `lastmod.json` anterior,
+  com aviso, e a rodada segue. Conflito no `lastmod.json` com a outra rodada: fica o de lá, e ele é refeito depois do
+  `montar`. Na rodada do Brasil, o `lastmod.json` mudado por um build feito à mão volta ao do último commit antes do
+  `git pull`. Testes: `python3 -m coleta.testes_rodada`.
 - **Commits feitos à mão**: se houver commits esperando o push, a rodada do Brasil faz o seu commit
   mas não envia nada (avisa). Se houver mudança sem commit nos arquivos de dados ou no código, ela não roda (avisa e
   tenta no dia seguinte).

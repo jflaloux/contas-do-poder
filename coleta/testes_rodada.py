@@ -83,7 +83,9 @@ def executar():
     reserva = int(re.search(r'RESERVA_MIN="\$\{RESERVA_MIN:-(\d+)\}"', SCRIPT.read_text(encoding="utf-8")).group(1))
     essenciais = sum(int(m.group(1)) for m in re.finditer(r"etapa-github.sh \w+ (\d+) essencial", texto))
     caso("as etapas essenciais cabem na reserva (com 20 min para conferir e salvar)", essenciais + 20 <= reserva)
-    pior = (prazo - reserva) + 3 + essenciais + 9 + 20
+    # o passo do mapa do site (rotina/lastmod.sh) roda depois das essenciais, com o seu próprio tempo máximo
+    lastmod = int(re.search(r"- name: \"Mapa do site[^\n]*\n        timeout-minutes: (\d+)", texto).group(1))
+    pior = (prazo - reserva) + 3 + essenciais + 9 + lastmod + 20
     caso(f"o pior caso ({pior} min) cabe no job ({job} min)", pior < job)
 
     # o passo de conferência recusa salvar com padronizar/site com erro ou etapa com código 5
@@ -98,6 +100,7 @@ def executar():
     _avisar(caso, texto)
     _salvar(texto, caso)
     _estrutura(texto, caso)
+    _lastmod(caso)
 
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
@@ -330,7 +333,10 @@ def _salvar(texto, caso):
         base = {"dados/processados/conferencia.md": "antigo\n", "dados/processados/situacao.md": "s\n", "dados/camara/a.csv": "1\n",
                 "dados/portal_transparencia/.gitkeep": "", "dados/municipios/.gitkeep": "", "dados/municipios_tce/.gitkeep": "",
                 "dados/judiciario/.gitkeep": "", "dados/governadores/.gitkeep": "", "dados/atividade/.gitkeep": "", "dados/bens/.gitkeep": "",
-                "dados/assembleias/.gitkeep": "", "dados/senado/.gitkeep": "", "dados/referencia/renda_trabalho.json": "{}", "dados/referencia/camara_historico.json": "{}", "dados/indice/i.json": "{}", "LEIAME.md": "l\n", "site/dados/s.json": "{}", "site/fotos/f.txt": "f"}
+                "dados/assembleias/.gitkeep": "", "dados/senado/.gitkeep": "", "dados/referencia/renda_trabalho.json": "{}", "dados/referencia/camara_historico.json": "{}", "dados/indice/i.json": "{}", "LEIAME.md": "l\n", "site/dados/s.json": "{}", "site/fotos/f.txt": "f",
+                "publicacao/lastmod.json": "{}",
+                # rotina/lastmod.sh de mentira: marca que o mapa do site foi refeito (o de verdade tem o teste próprio, _lastmod)
+                "rotina/lastmod.sh": "#!/bin/bash\necho '{\"refeito\":1}' > publicacao/lastmod.json\n"}
 
         def cenario(nome, rejeitar_primeiro_push=False, outra_rodada=None, stub_rc=0, stub_montar=0, tambem_muda=None):
             origem = tmp / f"{nome}.git"
@@ -381,6 +387,19 @@ def _salvar(texto, caso):
         r, remoto, salvo, motivo, rodada = cenario("fora-da-lista", tambem_muda={"LEIAME.md": "mudou\n"})
         caso("salvar: arquivo rastreado mudado fora da lista não trava o pull --rebase: sai da árvore, com aviso, e o resto é enviado",
              r.returncode == 0 and salvo and remoto == "2\n" and "mudados fora do que é salvo" in r.stdout and "LEIAME.md" in r.stdout)
+        # o mapa do site (publicacao/lastmod.json) vai no commit da rodada
+        r, remoto, salvo, motivo, rodada = cenario("lastmod", tambem_muda={"publicacao/lastmod.json": '{"github":1}'})
+        lm = subprocess.run(["git", "--git-dir", str(tmp / "lastmod.git"), "show", "main:publicacao/lastmod.json"], capture_output=True, text=True).stdout
+        caso("salvar: publicacao/lastmod.json entra no commit da rodada", r.returncode == 0 and salvo and remoto == "2\n" and lm == '{"github":1}')
+        # as duas rodadas mudaram o lastmod.json: fica o de lá, e ele é refeito depois do montar (não recusa como conflito de dados)
+        r, remoto, salvo, motivo, rodada = cenario("lastmod-conflito", tambem_muda={"publicacao/lastmod.json": '{"github":1}'},
+                                                   outra_rodada={"publicacao/lastmod.json": '{"brasil":1}'})
+        lm = subprocess.run(["git", "--git-dir", str(tmp / "lastmod-conflito.git"), "show", "main:publicacao/lastmod.json"], capture_output=True, text=True).stdout
+        caso("salvar: conflito no lastmod.json com a rodada do Brasil: fica o de lá, refeito depois do montar, e envia",
+             r.returncode == 0 and salvo and remoto == "2\n" and lm == '{"refeito":1}\n')
+        r, remoto, salvo, motivo, rodada = cenario("brasil-lastmod", outra_rodada={"site/dados/s.json": '{"brasil":1}'})
+        lm = subprocess.run(["git", "--git-dir", str(tmp / "brasil-lastmod.git"), "show", "main:publicacao/lastmod.json"], capture_output=True, text=True).stdout
+        caso("salvar: conflito nos arquivos do site: o lastmod.json é refeito depois do montar e vai junto", r.returncode == 0 and salvo and lm == '{"refeito":1}\n')
         r, remoto, salvo, motivo, _ = cenario("recusado", rejeitar_primeiro_push=True)
         caso("salvar: push recusado uma vez (conferência reescreveu o relatório): o pull --rebase seguinte funciona e a 2ª tentativa envia",
              r.returncode == 0 and remoto == "2\n" and salvo)
@@ -420,6 +439,107 @@ def _estrutura(texto, caso):
     caso(f"o git add do passo de salvar cobre todas as pastas rastreadas de dados/ (faltam: {faltam})", not faltam)
     caso("o passo de salvar só trata como conflito se houver arquivo em conflito", "[ ! -s \"$RUNNER_TEMP/conflitos.nul\" ]" in texto)
     caso("a retomada refaz os arquivos do site quando ficou a versão da main", "mantidos.txt" in texto and "coletar.py montar" in texto)
+    # o mapa do site: depois das essenciais, antes do ponto de retomada e de salvar, sem derrubar a rodada, também na retomada
+    i = texto.index('- name: "Mapa do site')
+    passo = texto[i:texto.index("- name:", i + 10)]
+    caso("o passo do mapa do site vem depois da situação e antes de salvar", texto.index('name: "Coletar: Situação das fontes"') < i
+         < texto.index("Ponto de retomada - guardar") < texto.index("Salvar os números novos"))
+    caso("o passo do mapa do site não derruba a rodada, tem tempo máximo e roda também na retomada",
+         "continue-on-error: true" in passo and "timeout-minutes:" in passo and "rotina/lastmod.sh" in passo and "if:" not in passo)
+    no = texto[texto.index("- name: Preparar o Node"):i]
+    caso("o Node do mapa do site é fixo (22, o do Cloudflare) e a falha dele não derruba a rodada",
+         'node-version: "22"' in no and "continue-on-error: true" in no and "actions/setup-node@" in no)
+    caso("o lastmod.json vai no git add do passo de salvar e é refeito depois do montar",
+         "publicacao/lastmod.json" in re.search(r"\n *git add (dados/processados [^\n]*)", texto).group(1)
+         and re.search(r"coletar.py montar[^\n]*\n[^\n]*\n *bash rotina/lastmod.sh", texto) is not None)
+    brasil = (RAIZ / "rotina" / "semana-brasil.sh").read_text(encoding="utf-8")
+    caso("a rodada do Brasil refaz o lastmod.json antes do commit e depois do montar, e o põe no commit",
+         brasil.count('bash "$REPO/rotina/lastmod.sh"') == 2 and brasil.count('git add -- "${DADOS[@]}" "$LASTMOD"') == 2
+         and brasil.index('bash "$REPO/rotina/lastmod.sh"') > brasil.index('"$PY" coletar.py brasil'))
+    caso("as duas rodadas aceitam conflito no lastmod.json", "publicacao/lastmod.json$)" in texto and "publicacao/lastmod.json$)" in brasil)
+
+
+def _lastmod(caso):
+    """rotina/lastmod.sh numa cópia pequena do projeto: só o build (node publicacao/gerar.mjs) é de mentira; a cópia do último
+    commit, a de site/dados, o tempo máximo e a leitura do resultado (com o Node de verdade) são os de verdade. Sem Node, pula."""
+    import shutil
+    node = shutil.which("node")
+    if not node:
+        print("(sem Node instalado: os casos de rotina/lastmod.sh ficam de fora)")
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "bin").mkdir()
+        # node de mentira só para o build (STUB_BUILD diz o que ele faz; o que ele viu vai para STUB_SAIDA); --version e -e vão
+        # para o de verdade, menos com STUB_VERSAO
+        (tmp / "bin/node").write_text(f"""#!/bin/bash
+if [ "${{1:-}}" = "--version" ] && [ -n "${{STUB_VERSAO:-}}" ]; then echo "$STUB_VERSAO"; exit 0; fi
+if [ "${{1:-}}" = "publicacao/gerar.mjs" ]; then
+  pwd > "$STUB_SAIDA/pasta"; cp site/dados/x.json "$STUB_SAIDA/dados"; cp site/app.js "$STUB_SAIDA/app"; cp publicacao/lastmod.json "$STUB_SAIDA/base"
+  [ -e site/dados/.novo.x.json ] && touch "$STUB_SAIDA/novo"
+  case "$STUB_BUILD" in
+    ok) echo '{{"a":["h2","2026-12-22"],"b":["h1",null]}}' > publicacao/lastmod.json;;
+    erro) echo quebrou >&2; exit 1;;
+    lento) exec sleep 20;;
+    lixo) echo 'nao e json' > publicacao/lastmod.json;;
+  esac
+  exit 0
+fi
+exec "{node}" "$@"
+""")
+        (tmp / "bin/node").chmod(0o755)
+        repo, rt, saida = tmp / "repo", tmp / "rt", tmp / "saida"
+        rt.mkdir()
+        base = '{"a":["h1",null],"b":["h1",null]}'
+        _novo_repo(repo, {"publicacao/gerar.mjs": "// build\n", "publicacao/lastmod.json": base, "site/app.js": "app do commit\n",
+                          "site/dados/x.json": "dados do commit\n", "site/fotos/f.txt": "f\n",
+                          "rotina/lastmod.sh": (RAIZ / "rotina/lastmod.sh").read_text(encoding="utf-8")})
+
+        def rodar(build, limite="60", github=False, versao=None, sujo=None):
+            _git(repo, "reset", "-q", "--hard")
+            _git(repo, "clean", "-fdxq")
+            shutil.rmtree(saida, ignore_errors=True)
+            saida.mkdir()
+            for arq, conteudo in (sujo or {}).items():
+                (repo / arq).write_text(conteudo)
+            env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(rt), "STUB_BUILD": build,
+                   "STUB_SAIDA": str(saida)}
+            for k in ("GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY", "GERAR_SAIDA", "GERAR_DADOS", "GERAR_LASTMOD", "STUB_VERSAO"):
+                env.pop(k, None)
+            if github:
+                env.update(GITHUB_ACTIONS="true", GITHUB_STEP_SUMMARY=str(tmp / "resumo.md"))
+            if versao:
+                env["STUB_VERSAO"] = versao
+            r = subprocess.run(["bash", "rotina/lastmod.sh", limite], cwd=repo, env=env, capture_output=True, text=True)
+            return r.returncode, r.stdout + r.stderr, (repo / "publicacao/lastmod.json").read_text()
+
+        rc, out, lm = rodar("ok")
+        caso("lastmod: build certo troca o lastmod.json e diz o que mudou", rc == 0 and lm.strip() == '{"a":["h2","2026-12-22"],"b":["h1",null]}'
+             and "2 páginas: 1 mudaram (data 2026-12-22), 0 novas, 0 saíram" in out)
+        caso("lastmod: o build roda numa cópia à parte (nada em publicar/ do projeto)",
+             (saida / "pasta").read_text().strip() != str(repo) and not (repo / "publicar").exists())
+        rc, out, lm = rodar("igual")
+        caso("lastmod: HTML igual, arquivo igual", rc == 0 and lm == base and "sem mudança" in out)
+        rc, out, lm = rodar("erro")
+        caso("lastmod: build com erro: fica o anterior, com aviso, e sai com 0", rc == 0 and lm == base and "AVISO" in out and "erro 1" in out)
+        rc, out, lm = rodar("erro", github=True)
+        resumo = (tmp / "resumo.md").read_text() if (tmp / "resumo.md").exists() else ""
+        caso("lastmod: no GitHub, o aviso vai para a execução e para o resumo", rc == 0 and "::warning::" in out and "Mapa do site" in resumo)
+        inicio = time.time()
+        rc, out, lm = rodar("lento", limite="1")
+        caso("lastmod: build que passa do tempo é parado: fica o anterior", rc == 0 and lm == base and "passou de 1 s" in out and time.time() - inicio < 15)
+        rc, out, lm = rodar("lixo")
+        caso("lastmod: resultado que não se lê: fica o anterior", rc == 0 and lm == base and "não se lê" in out)
+        rc, out, lm = rodar("ok", versao="v16.20.0")
+        caso("lastmod: Node antigo: não roda o build, fica o anterior", rc == 0 and lm == base and "pede 18" in out and not (saida / "pasta").exists())
+        # árvore suja (um build à mão mudou o lastmod.json, alguém mexe no app.js) e a rodada refez site/dados: o build usa o
+        # site e o lastmod.json do último commit, e os dados da árvore, sem os temporários da gravação segura
+        rc, out, lm = rodar("igual", sujo={"site/dados/x.json": "dados da rodada\n", "site/app.js": "app sem commit\n",
+                                            "site/dados/.novo.x.json": "{}", "publicacao/lastmod.json": '{"sujo":["h9",null]}'})
+        caso("lastmod: usa os dados da árvore e o site e o lastmod.json do último commit",
+             rc == 0 and (saida / "dados").read_text() == "dados da rodada\n" and (saida / "app").read_text() == "app do commit\n"
+             and (saida / "base").read_text() == base and not (saida / "novo").exists() and lm == base)
+        caso("lastmod: a pasta temporária é apagada", not any(rt.iterdir()))
 
 
 if __name__ == "__main__":

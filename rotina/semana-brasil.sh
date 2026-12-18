@@ -9,8 +9,10 @@
 #   1. confere que não há mudança sem commit nos arquivos de dados (se houver, alguém está trabalhando: tenta amanhã);
 #   2. git pull (traz o que o GitHub coletou) e instala o que faltar do requirements.txt no .venv;
 #   3. python coletar.py brasil (coleta/onde.py diz o que rodar: pula as fontes congeladas e as que já estão em dia;
-#      os arquivos do site são refeitos a partir dos CSVs);
-#   4. commit só dos dados e push. Se o push conflitar com outra rodada, refaz os arquivos do site e tenta de novo.
+#      os arquivos do site são refeitos a partir dos CSVs); depois, rotina/lastmod.sh (a data em que cada página mudou,
+#      para o mapa do site, em publicacao/lastmod.json; se falhar, fica o anterior);
+#   4. commit só dos dados (e do lastmod.json) e push. Se o push conflitar com outra rodada, refaz os arquivos do site e o
+#      lastmod.json e tenta de novo.
 #   5. avisa no Mac (Central de Notificações) o resultado: primeiro o que quebrou desde a rodada anterior
 #      (dados/processados/rodada-resumo.json), depois as fontes com problema (dados/processados/situacao.md).
 #
@@ -32,6 +34,9 @@ export CONTAS_ONDE=brasil PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 # judiciario.json foi com eles)
 DADOS=(dados/municipios dados/municipios_tce dados/assembleias dados/governadores dados/judiciario dados/processados/coletas_brasil.json
        dados/processados/situacao.md dados/processados/situacao.json dados/processados/rodada-resumo.json site/dados site/fotos)
+# a data em que o HTML de cada página mudou (o <lastmod> do mapa do site): refeita pela rodada, vai no mesmo commit. Fica
+# fora de DADOS porque todo build feito à mão (node publicacao/gerar.mjs) também a grava: mudada, não adia a rodada
+LASTMOD=publicacao/lastmod.json
 
 avisar() { osascript -e "display notification \"$2\" with title \"Contas do Poder\" subtitle \"$1\"" >/dev/null 2>&1 || true; echo "AVISO: $1 — $2"; }
 
@@ -66,6 +71,13 @@ if [ -f .git/index.lock ] || [ -n "$(git status --porcelain --untracked-files=no
   exit 0
 fi
 
+# lastmod.json mudado por um build feito à mão (não por commit): volta ao do último commit, senão o pull --rebase recusa a
+# árvore suja; a rodada o refaz a partir do do último commit (rotina/lastmod.sh)
+if [ -n "$(git status --porcelain --untracked-files=no -- "$LASTMOD")" ]; then
+  echo "$LASTMOD mudado fora de um commit (build feito à mão): volta ao do último commit; a rodada o refaz."
+  git checkout -- "$LASTMOD"
+fi
+
 git fetch --quiet || { avisar "Rodada parou" "git fetch falhou (sem internet?); veja $LOG"; exit 1; }
 # commits feitos à mão que ainda esperam o push: a rodada não os envia
 ESPERANDO=$(git rev-list --count origin/main..HEAD)
@@ -82,7 +94,10 @@ if [ $STATUS -ne 0 ]; then
   avisar "Rodada com erro" "coletar.py brasil terminou com erro $STATUS; veja $LOG"
 fi
 
-git add -- "${DADOS[@]}" 2>/dev/null
+# o mapa do site (data em que cada página mudou); nunca para a rodada: se o build falhar, fica o anterior, com aviso no log
+bash "$REPO/rotina/lastmod.sh" 300
+
+git add -- "${DADOS[@]}" "$LASTMOD" 2>/dev/null
 # gravações recusadas por perda de cobertura (coleta/util.py, gravar_com): só existe depois da primeira recusa
 [ -f dados/processados/recusas_brasil.json ] && git add -- dados/processados/recusas_brasil.json
 if git diff --cached --quiet; then
@@ -94,10 +109,10 @@ else
       git push --quiet && break
       echo "push recusado (tentativa $tentativa): trazendo a outra rodada"
       if ! git pull --rebase --quiet; then
-        # conflito: só pode ser nos arquivos do site gerados (os CSVs de cada rodada são de fontes diferentes); fica a
-        # versão de lá, e os arquivos do site são refeitos a partir dos CSVs juntos
+        # conflito: só pode ser nos arquivos do site gerados (os CSVs de cada rodada são de fontes diferentes) e no
+        # lastmod.json; fica a versão de lá, e os arquivos do site e o lastmod.json são refeitos a partir dos CSVs juntos
         CONFLITOS=$(git diff --name-only --diff-filter=U)
-        if echo "$CONFLITOS" | grep -qvE '^(site/dados/|site/fotos/creditos.json|dados/processados/(situacao|rodada-resumo))'; then
+        if echo "$CONFLITOS" | grep -qvE '^(site/dados/|site/fotos/creditos.json|dados/processados/(situacao|rodada-resumo)|publicacao/lastmod.json$)'; then
           git rebase --abort; avisar "Rodada parou" "conflito do Git fora dos arquivos gerados: $CONFLITOS"; exit 1
         fi
         echo "$CONFLITOS" | xargs git checkout --ours --
@@ -105,7 +120,8 @@ else
         GIT_EDITOR=true git rebase --continue || { git rebase --abort; avisar "Rodada parou" "rebase falhou; veja $LOG"; exit 1; }
         # se refazer os arquivos falhar, nada é enviado: o laço não pode seguir e empurrar o conflito resolvido sem refazer
         "$PY" coletar.py montar || { avisar "Rodada parou" "os arquivos do site não foram refeitos depois do rebase; veja $LOG"; exit 1; }
-        git add -- "${DADOS[@]}" && { git diff --cached --quiet || git commit --quiet -m "Arquivos do site refeitos depois das duas rodadas"; } \
+        bash "$REPO/rotina/lastmod.sh" 300
+        git add -- "${DADOS[@]}" "$LASTMOD" && { git diff --cached --quiet || git commit --quiet -m "Arquivos do site refeitos depois das duas rodadas"; } \
           || { avisar "Rodada parou" "commit dos arquivos refeitos falhou; veja $LOG"; exit 1; }
       fi
     done
@@ -128,7 +144,8 @@ elif v:
     print(f"Rodada feita: {len(v)} voltaram e nenhuma quebrou|{nomes(v)}")
 PYEOF
 )
-PROBLEMAS=$(grep -cE '\| (falhando|atrasada) \|' dados/processados/situacao.md 2>/dev/null || echo 0)
+# (grep -c já escreve 0 quando não acha, e sai com 1: com "|| echo 0" ficava "0 0", e o teste abaixo dava erro)
+PROBLEMAS=$(grep -cE '\| (falhando|atrasada) \|' dados/processados/situacao.md 2>/dev/null); PROBLEMAS=${PROBLEMAS:-0}
 if [ -n "$NOVIDADE" ]; then
   avisar "${NOVIDADE%%|*}" "${NOVIDADE#*|}"
 elif [ "$PROBLEMAS" -gt 0 ]; then
