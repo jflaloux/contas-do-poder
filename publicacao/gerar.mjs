@@ -176,14 +176,19 @@ const BRASIL = (() => {
     const NOMES = { r: "o que receberam", c: "a cota parlamentar", o: "outros gastos", e: "a equipe do gabinete" };
     const faixas = (casa) => { const f = (BAL.meta.faixas || {})[casa] || {}, g = {}; for (const [k, [, fim]] of Object.entries(f)) (g[fim] = g[fim] || []).push(k); return Object.entries(g).sort((a, b) => b[0] - a[0]); };
     const lista = (ks) => ks.map((k) => NOMES[k]).join(", ").replace(/, ([^,]*)$/, " e $1");
+    // O total do período vai até meta.periodo[1]: a cota do mês em curso entra no total (só fica fora da média, balanço aecb127), então a frase diz o que entra na soma:
+    // cada parte até o seu último mês, e a cota, as notas já lançadas até o fim do período
+    const fimTotal = ((BAL.meta && BAL.meta.periodo) || [])[1] || 0;
     const periodoDe = (casa) => { const g = faixas(casa), lac = ((BAL.meta.lacunas || {})[casa] || {}); const ini = i ? mesAno(i) : "";
-      if (!g.length) return ini ? `desde ${ini}` : "";
-      const minFim = Math.min(...g.map(([fim]) => Number(fim)));
-      const partes = g.length === 1 ? `de ${ini} a ${mesAno(Number(g[0][0]))}` : `de ${ini}: ${g.map(([fim, ks]) => `${lista(ks)} até ${mesAno(Number(fim))}`).join("; ")}`;
-      const faltas = Object.entries(lac).flatMap(([k, ms]) => ms.map((m) => `${NOMES[k]} de ${mesAno(m)}`));
+      if (!g.length) return { longo: ini ? `desde ${ini}` : "", curto: ini ? `desde ${ini}` : "" };
       const fimDe = (k) => Number((((BAL.meta.faixas || {})[casa] || {})[k] || [])[1]) || null;
-      const base = Math.min(...["r", "c", "o"].map(fimDe).filter(Boolean)), fe = fimDe("e");
-      return { longo: partes + (faltas.length ? `; sem ${faltas.join(" e sem ")}` : ""), curto: `${ini} a ${mesAno(base)}${fe && fe < base ? `, equipe até ${mesAno(fe)}` : ""}` };
+      const notasCota = fimTotal && fimDe("c") && fimDe("c") < fimTotal ? `, mais as notas da cota de ${mesAno(fimTotal)} já lançadas` : "";
+      const parte = ([fim, ks]) => `${lista(ks)} até ${mesAno(Number(fim))}${ks.includes("c") ? notasCota : ""}`;
+      const longo = (g.length === 1 && !notasCota ? `de ${ini} a ${mesAno(Number(g[0][0]))}` : `de ${ini}: ${g.map(parte).join("; ")}`);
+      const faltas = Object.entries(lac).flatMap(([k, ms]) => ms.map((m) => `${NOMES[k]} de ${mesAno(m)}`));
+      const fim = fimTotal || Math.max(...g.map(([f]) => Number(f)));
+      const antes = g.map(([f, ks]) => [Number(f), ks.filter((k) => k !== "c")]).filter(([f, ks]) => f < fim && ks.length);
+      return { longo: longo + (faltas.length ? `; sem ${faltas.join(" e sem ")}` : ""), curto: `${ini} a ${mesAno(fim)}${antes.length ? ` (${antes.map(([f, ks]) => `${ks.map((k) => ({ r: "recebido", o: "outros gastos", e: "equipe" }[k])).join(" e ")} até ${mesAno(f)}`).join("; ")})` : ""}` };
     };
     B.periodoD = periodoDe("d"); B.periodoS = periodoDe("s");
     B.periodo = i ? mesAno(i) : "";

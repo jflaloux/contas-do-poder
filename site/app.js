@@ -2906,7 +2906,7 @@
         estatSalarioMedio(c)),
       auxilio ? h("p", { class: "nota" }, `Desse valor, ${reais(auxilio)} em média são auxílios (parte indenizatória, como auxílio-alimentação).`) : null,
       h("p", { class: "discreto" }, `É uma média: o total que a Câmara pagou ao cargo ${rj ? "de agente político" : "de vereador"}, dividido pelo número de pessoas no cargo. O ${tribunal(c.uf)} não publica quanto recebe cada ${gente}: o presidente da Câmara, quem entrou ou saiu no meio do mês e quem teve 13º ou férias ficam somados aos outros.`),
-      n ? h("p", { class: "discreto" }, `Em ${fmtMes(mes)}: ${pessoasC(n)} ${rj ? "como agente político na Câmara" : "no cargo de vereador"}${total != null ? `, ${reais(total)} no total pago ao cargo` : ""}. A cidade tem ${cad} vereadores eleitos${n !== cad ? `; com outra quantidade na folha (suplente, quem saiu no meio do mês), a média não representa um vereador` : ""}.`) : null,
+      n ? h("p", { class: "discreto" }, `Em ${fmtMes(mes)}: ${pessoasC(n)} ${rj ? "como agente político na Câmara" : "no cargo de vereador"}${total != null ? `, ${reais(total)} no total pago ao cargo` : ""}. ${cad ? `A cidade tem ${cad} vereadores eleitos${n !== cad ? `; com outra quantidade na folha (suplente, quem saiu no meio do mês), a média não representa um vereador` : ""}.` : ""}`) : null,
       !q.vm && n ? h("p", { class: "nota" }, "Não há meses suficientes com a quantidade esperada de pessoas para calcular uma média por vereador: aqui só estão o total e a quantidade.") : null,
       comNomes ? [
         h("h2", { class: "h3" }, `Quem está no cargo de vereador, na folha de ${fmtMes(q.pm)}`),
