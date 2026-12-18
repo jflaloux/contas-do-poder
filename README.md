@@ -1879,6 +1879,12 @@ caracteres. Para medir de novo: abrir a página com `publicacao/testes/cdp.mjs` 
   prefeitura, Assembleia, pagamento único) só para deputado, senador, vereador, prefeito e deputado estadual; ministro, governador, Judiciário e quem aparece
   como licenciado ficam só com o topo. Gasto não lido (`gastosNaoLidos`, nos dois códigos: Assembleias sem verba, Maceió, Recife 2026 etc.) vira "não publicados",
   nunca "R$ 0". `/cidades/<uf>` marca a cidade com custo suspeito. `testes/conteudo.mjs` compara o HTML com a página viva (roda dentro do `regras.mjs`).
+- **`/brasil` ("O Brasil em números") e o bloco "No Brasil" da inicial** (C-017, fase 1): um cartão por cargo (Câmaras municipais, vereadores, deputados federais, senadores, governadores,
+  deputados estaduais) com uma frase, o período, a fonte e o link da lista, mais "O que não está aqui". Tudo sai de `municipios.json`, `balanco.json` e `governadores.json` a cada build
+  (`BRASIL` no `gerar.mjs`; nada fixo no código) e **nunca há total geral**: as linhas têm períodos e conceitos diferentes. A equipe do Senado vai à parte, como estimativa; os deputados
+  estaduais não têm total (cada Assembleia publica uma parte). A inicial recebe só as três frases prontas na `<meta name="dado-brasil">` (o app não baixa `municipios.json` nem `balanco.json`
+  para o bloco); a meta fica fora do hash do lastmod. `brasil` está em `NOME_RESERVADO` (o `dados` deve pôr em `RESERVADOS`, `coleta/enderecos.py`). Testes: `brasil-*` em `rodar.mjs`, que
+  recalculam os números dos arquivos por conta própria.
 
 ## Melhorias de 30/11/2026: páginas mais curtas, títulos, páginas por cargo e mapa do site
 

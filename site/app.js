@@ -3952,7 +3952,21 @@
       h("div", { class: "grade-cartoes grade-cartoes--3" }, bloco("d", "Deputado federal"), bloco("s", "Senador"), bloco("e", "Ministro de Estado")),
       h("p", { class: "nota" }, "Custo total: o que vai para o bolso (salário, 13º e auxílios, em valor bruto) mais os gastos do mandato pagos com dinheiro público (cota parlamentar, diárias e outros gastos). A equipe do gabinete fica à parte, porque é dinheiro que paga outras pessoas. Para os ministros, o bolso inclui os jetons de conselhos e os gastos do cargo são as viagens oficiais."),
       h("div", { class: "acoes" }, h("button", { type: "button", class: "botao", onclick: abrirGuia }, "Descobrir os meus representantes")),
-      h("p", { class: "nota" }, "Listas por cargo: ", h("a", { href: "/deputados-federais" }, "deputados federais"), " · ", h("a", { href: "/senadores" }, "senadores"), " · ", h("a", { href: "/ministros" }, "ministros"), " · ", h("a", { href: "/governadores" }, "governadores"), " · ", h("a", { href: "/cidades" }, "cidades por estado"), "."));
+      h("p", { class: "nota" }, "Listas por cargo: ", h("a", { href: "/deputados-federais" }, "deputados federais"), " · ", h("a", { href: "/senadores" }, "senadores"), " · ", h("a", { href: "/ministros" }, "ministros"), " · ", h("a", { href: "/governadores" }, "governadores"), " · ", h("a", { href: "/cidades" }, "cidades por estado"), " · ", h("a", { href: "/brasil" }, "o Brasil em números"), "."));
+  }
+  // "No Brasil" na inicial: os três quadros vêm prontos do build (<meta name="dado-brasil">, feita a partir dos arquivos de dados), sem baixar municipios.json nem balanco.json
+  function secBrasil() {
+    let q = null;
+    try { q = JSON.parse((document.querySelector('meta[name="dado-brasil"]') || {}).content || "null"); } catch { q = null; }
+    if (!Array.isArray(q) || !q.length) return null;
+    return h("section", { class: "bloco", id: "brasil", "aria-labelledby": "t-brasil" },
+      h("p", { class: "rotulo" }, "O Brasil em números"),
+      h("h2", { id: "t-brasil" }, "No Brasil"),
+      h("div", { class: "grade-cartoes grade-cartoes--3" }, q.map((c) => h("article", { class: "cartao" },
+        h("div", { class: "cartao__cabeca" }, h("h3", null, c.t)),
+        estatistica(c.r, c.v, c.s)))),
+      h("p", { class: "nota" }, "Cada número tem um período e um conceito próprios: não se somam."),
+      h("p", null, h("a", { class: "botao botao--leve", href: "/brasil", onclick: () => { S.origem = "inicio"; evento("abrir_brasil", { origem: "inicio" }); } }, "Ver todos os números do Brasil\u00a0→")));
   }
   const METRICAS = {
     custo: { nome: "Custo por mês", nomeP: "Quanto recebe por mês", v: (r) => r.tm, cls: "barra__fill--neutra", fmt: reais },
@@ -4486,7 +4500,7 @@
   // As páginas por cargo (/deputados-federais, /senadores, /ministros, /governadores) são HTML pronto (gerar.mjs): o app não as desenha. Os links para
   // elas (ligarLinksInternos) abrem a página de verdade; chegando nelas pelo botão voltar, a página é recarregada.
   const caminhoAtual = () => decodeURIComponent(location.pathname).replace(/^\/+|\/+$/g, "").replace(/\.html$/, "").toLowerCase();
-  const paginaDeCargo = (caminho) => /^(deputados-federais|senadores|ministros|governadores|cidades(\/[a-z]{2})?)$/.test(caminho);
+  const paginaDeCargo = (caminho) => /^(deputados-federais|senadores|ministros|governadores|brasil|cidades(\/[a-z]{2})?)$/.test(caminho);
   let paginaDeCargoAberta = null; // o caminho da página por cargo que este documento mostra (só o # mudando, como no "Pular para o conteúdo", não recarrega)
   function aplicarEndereco(modo) {
     if (paginaDeCargo(caminhoAtual())) {
@@ -5770,7 +5784,7 @@
       document.title = TITULO_INICIAL;
       if (S.naoAchada) app.append(h("p", { class: "aviso" }, "Não achamos esta página. Procure pelo nome acima ou veja os destaques abaixo."));
       // no celular, as seções longas da inicial ficam com o título e um "Ver ..." (no computador, abertas); a busca de cidade e os três números ficam à vista
-      app.append(...[chamadaBalanco(), secTipicos(), recolherNoCelular(secGoverno(), "governo", "Ver o presidente, o vice e os ministros"), recolherNoCelular(secGovernadores(null), "governadores", "Ver os governadores"),
+      app.append(...[chamadaBalanco(), secTipicos(), secBrasil(), recolherNoCelular(secGoverno(), "governo", "Ver o presidente, o vice e os ministros"), recolherNoCelular(secGovernadores(null), "governadores", "Ver os governadores"),
         recolherNoCelular(secJudiciarioInicio(), "judiciario-inicio", "Ver os tribunais superiores"), secCamaras(null), rankingInicio(), recolherNoCelular(secResumoGeral(), "resumo", "Ver o resumo para compartilhar")].filter(Boolean));
       navSecoes(["tipico", "governo", "governadores", "judiciario-inicio", "cidades", "ranking", "resumo", "entenda", "fontes"]);
     }

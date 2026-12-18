@@ -146,6 +146,15 @@ const simularBensEl = (caminho) => {
   d.el = { de: "2027-01-06", p: { "gov-sp-tarcisio-de-freitas": [2026, 777777, 2, 700000, 77777, 0, 0, 0, "SP", "260001"], "gov-sp-felicio-ramuth": [2026, 0, 0, 0, 0, 0, 0, 0, "SP", "260002"], "gov-al-paulo-dantas": null } };
   return JSON.stringify(d);
 };
+// O Brasil em números (/brasil e o bloco da inicial): os números esperados saem dos mesmos arquivos de dados, calculados aqui por conta própria
+const BRASIL_T = (() => {
+  const pt = (v, c = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c }), mun = lerDados("municipios.json").m, bal = lerDados("balanco.json");
+  const comValor = mun.filter((r) => r[6] > 0), tot = comValor.reduce((a, r) => a + r[6], 0), gov = lerDados("governadores.json").e.map((e) => e.v[0]);
+  const bi = (v) => pt(v / 1e9, v >= 1e10 ? 1 : 2);
+  return { cidades: pt(mun.length), comValor: pt(comValor.length), semValor: pt(mun.length - comValor.length), total: pt(Math.round(tot)), totalBi: bi(tot),
+    vereadores: pt(mun.reduce((a, r) => a + r[5], 0)), dep: pt(bal.casa.d.n), depTotal: pt(bal.casa.d.t.s), depBi: bi(bal.casa.d.t.s), depMd: pt(bal.casa.d.t.md),
+    sen: pt(bal.casa.s.n), senTotal: pt(bal.casa.s.t.ss), senMi: pt(Math.round(bal.casa.s.t.ss / 1e6)), senEquipe: pt(bal.casa.s.e.s / 1e9, 2), govSoma: pt(gov.reduce((a, x) => a + x, 0), 2), n: gov.length };
+})();
 // os nomes de uma cidade do interior, como os arquivos do site trazem (a chave é o nome civil, ou o de urna se não houver)
 const nomesInterior = (arq, cod, blocos) => { const d = lerDados(arq).m[String(cod)]; return blocos.flatMap((b) => { const x = d[b]; const l = Array.isArray(x) ? x.filter((q) => q.x === 1) : (x && x.ps) || []; return l.map((q) => q.nc || q.n); }); };
 const BENS_CE = (() => { const [pf, vp, ...v] = [...nomesInterior("interior/ce.json", 2300101, ["pf"]), ...nomesInterior("interior/ce.json", 2300101, ["vp"]), ...nomesInterior("interior/ce.json", 2300101, ["v"])];
@@ -231,6 +240,18 @@ const PAGINAS = [
     simular: (c) => (c === "/dados/bens.json" ? "isto não é JSON" : null), semPagina: [/Bens declarados/i] },
   { nome: "bens-cidade-arquivo-ausente", url: "/cidade/abaiara-ce", metas: { "dados-bens": "ce" }, falhasEsperadas: ["/dados/bens-interior/ce.json"], maxPedidos: { "/dados/bens-interior/ce.json": 4 },
     simular: (c) => (c === "/dados/bens-interior/ce.json" ? { status: 404, corpo: "" } : null), semPagina: [/Bens declarados/i] },
+  // O Brasil em números: os números da página são os dos arquivos, as linhas não somam cargos, os links abrem, e a inicial tem o bloco
+  { nome: "brasil-pagina", url: "/brasil", pagina: [/O Brasil em números/, new RegExp(`${BRASIL_T.comValor} das ${BRASIL_T.cidades} cidades`), new RegExp(`R\\$\\s${BRASIL_T.total}`), new RegExp(`R\\$\\s${BRASIL_T.totalBi.replace(".", "\\.")} bilh`),
+      new RegExp(`${BRASIL_T.vereadores} vereadores eleitos em 2024`), new RegExp(`Os ${BRASIL_T.dep} deputados`), new RegExp(`R\\$\\s${BRASIL_T.depTotal}`), new RegExp(`mediana por deputado é de R\\$\\s${BRASIL_T.depMd}`),
+      new RegExp(`Os ${BRASIL_T.sen} senadores`), new RegExp(`R\\$\\s${BRASIL_T.senTotal}\\)`), /estimativa feita a partir da folha/, new RegExp(`soma dos ${BRASIL_T.n} é de R\\$\\s${BRASIL_T.govSoma.replace(".", "\\.")}`),
+      /Assembleias Legislativas/, new RegExp(`${BRASIL_T.semValor} cidades não têm valor`), /O que não está aqui/, /não é R\$ 0|isso não é R\$ 0/],
+    semPagina: [/total geral/i, /todo o Legislativo custa/i, /mais caro/i, /maior gasto/i], ter: [["#cargo article.cartao", 6], ["#fora", 1]],
+    depois: `(async () => { const f = [], vistos = new Set(); for (const a of document.querySelectorAll("#cargo a[href^='/']")) { const u = a.getAttribute("href"); if (vistos.has(u)) continue; vistos.add(u); const r = await fetch(u); if (!r.ok) f.push("link quebrado: " + u + " " + r.status); } if (vistos.size < 5) f.push("poucos links internos: " + vistos.size); return f; })()` },
+  { nome: "brasil-inicial", url: "/", ter: [["#brasil", 1], ["#brasil article.cartao", 3]], pagina: [/No Brasil/, /Ver todos os números do Brasil/, new RegExp(`R\\$\\s${BRASIL_T.totalBi.replace(".", "\\.")} bi`), new RegExp(`R\\$\\s${BRASIL_T.depBi.replace(".", "\\.")} bi`), new RegExp(`R\\$\\s${BRASIL_T.senMi} mi`), /sem a equipe/],
+    semPagina: [/total geral/i],
+    depois: `(() => { const f = [], a = [...document.querySelectorAll("#brasil a")].find((x) => x.getAttribute("href") === "/brasil"); if (!a) f.push("sem o link para /brasil no bloco"); if (document.documentElement.scrollWidth > innerWidth + 1) f.push("rolagem horizontal na inicial"); return f; })()` },
+  { nome: "brasil-inicial-link-roda", url: "/", depois: `(async () => { const a = document.querySelector("#brasil a[href='/brasil']"); if (!a) return ["sem o link"]; const r = await fetch("/brasil"); return r.ok ? [] : ["/brasil: " + r.status]; })()` },
+  { nome: "brasil-celular-sem-rolagem", url: "/brasil", depois: `(() => document.documentElement.scrollWidth > innerWidth + 1 ? ["rolagem horizontal na página: " + document.documentElement.scrollWidth] : [])()` },
   // bens de 2026 desde a posse (el): até 05/01 a de 2022; desde 06/01 (Brasília) só a de 2026 no reeleito, vice sem bens, quem sai sem bloco; nunca as duas
   { nome: "bens-el-reeleito-0501", recorte: "#bens", url: ENDERECOS["gov-sp-tarcisio-de-freitas"] ? `/${ENDERECOS["gov-sp-tarcisio-de-freitas"]}` : null, relogio: "2027-01-05T23:30:00-03:00", metas: { "dados-bens": "br" }, simular: simularBensEl,
     pagina: [/Na candidatura de 2022, declarou ao TSE bens que somam R\$\s111\.111,00/], semPagina: [/Na candidatura de 2026/, /777\.777/] },

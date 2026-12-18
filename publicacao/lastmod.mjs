@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 
 // Metas do <head> que são iguais em todas as páginas e mudam a cada rodada (a data de atualização, a lista de páginas corrigidas, as
 // fontes congeladas...): não são conteúdo da página, e entrando no resumo fariam as 8.976 páginas "mudarem" toda semana.
-const METAS_COMUNS = /<meta name="(?:dado-n-cidades|dados-atualizados|dados-bens|dados-interior|dados-interior-cargo|correcoes-paginas|fontes-congeladas|reservas-tce|endereco-do-site)"[^>]*>\n?/g;
+const METAS_COMUNS = /<meta name="(?:dado-n-cidades|dado-brasil|dados-atualizados|dados-bens|dados-interior|dados-interior-cargo|correcoes-paginas|fontes-congeladas|reservas-tce|endereco-do-site)"[^>]*>\n?/g;
 export const resumo = (html) => crypto.createHash("sha1").update(html.replace(METAS_COMUNS, "")).digest("hex").slice(0, 12);
 
 // anterior: { caminho: [hash, data|null] }; paginas: [[caminho, html], ...]; dataDados: "AAAA-MM-DD"
