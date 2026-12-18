@@ -3,6 +3,25 @@
   "c": [
     {
       "data": "2026-12-18",
+      "titulo": "Deputados estaduais do Maranhão e do Piauí: quem estava no cargo",
+      "texto": [
+        "Até 18 de dezembro de 2026, as páginas do Maranhão e do Piauí mostravam mais deputados estaduais no cargo do que cadeiras: 44 para 42 no Maranhão e 32 para 30 no Piauí. O site contava como no cargo quem aparecia nos últimos meses publicados da verba (a cota parlamentar, no Maranhão) ou da verba e da folha de pagamento (no Piauí), e suplentes que já tinham deixado a cadeira continuavam contados. O erro foi nosso.",
+        "Agora, quem está no cargo hoje segue a lista que a própria Assembleia publica: no Maranhão, a página de deputados do site da Assembleia, sem a seção dos licenciados; no Piauí, os parlamentares em exercício no sistema legislativo da Assembleia (a mesma lista da página inicial do site). O Maranhão passa a 41 no cargo, o número de deputados em exercício na página da Assembleia, e o Piauí a 30.",
+        "No Maranhão, deixam de aparecer no cargo os suplentes Júnior Vieira, Prof. Marco Aurélio e Pará Figueiredo, com o período até agosto de 2026, o último mês da cota publicada. No Piauí, deixam de aparecer no cargo os suplentes Dr. Marcus Vinicius, Elisangela Moura e Helio Rodrigues, com o período até novembro de 2026, o último mês em que estão na folha; Ana Paula, que a Assembleia mostra em exercício, passa a aparecer no cargo. Os valores pagos não mudaram."
+      ],
+      "paginas": ["governador/ma", "governador/pi", "est-21-100001620096", "est-21-100001607079", "est-21-100001603171", "est-22-180001605674", "est-22-180001605697", "est-22-180001605684", "est-22-180001605751"]
+    },
+    {
+      "data": "2026-12-18",
+      "titulo": "Vereadores de Goiânia: um suplente que já tinha saído aparecia no cargo",
+      "texto": [
+        "Até 18 de dezembro de 2026, a página da Câmara de Goiânia mostrava 38 vereadores no cargo, para 37 cadeiras: o suplente Dr Amarildo, exonerado em 1º de dezembro de 2026, ainda aparecia no cargo, porque estava na folha de pagamento de novembro, o último mês publicado. O erro foi nosso.",
+        "Agora, quem está no cargo hoje segue a página de vereadores do site da Câmara, e quem tem a data da exoneração na folha do último mês sai do cargo nessa data. A página da cidade volta a mostrar 37 vereadores no cargo, e a de Dr Amarildo mostra o período de novembro de 2026 a 1º de dezembro de 2026. Os valores não mudaram."
+      ],
+      "paginas": ["cidade/5208707", "ver-5208707-90002064967"]
+    },
+    {
+      "data": "2026-12-18",
       "titulo": "Piauí: portal da folha de pagamento dado como fora do ar",
       "texto": [
         "Até 18 de dezembro de 2026, a página do Piauí dizia que o Portal da Transparência do Estado estava fora do ar pelo período eleitoral. A frase, de 30 de setembro de 2026, ficou desatualizada: o portal está no ar, e o mês a mês do governador e do vice que o site mostra, até novembro de 2026, foi lido nele. O erro foi nosso.",

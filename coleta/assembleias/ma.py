@@ -11,7 +11,9 @@ este robô roda no Mac):
 - Subsídio: Lei 11.876/2023 (R$ 33.006,39 desde fev/2024; R$ 34.774,64 desde fev/2025). A Alema não publica a folha dos
   deputados (a consulta de remuneração dos servidores não traz os deputados).
 - Nome completo, gênero e eleito/suplente: TSE (eleição de 2022); partido: candidatura de 2026 no TSE.
-Quem está no cargo: os meses em que o deputado aparece na consulta da CEAP.
+Quem está no cargo: os meses em que o deputado aparece na consulta da CEAP. Quem está no cargo hoje: a página "Deputados" do
+site da Alema (https://www.al.ma.leg.br/sitealema/deputados/), sem a seção "Deputados licenciados" (desde 18/12/2026; antes,
+o suplente que saiu continuava no cargo até a CEAP mostrar a saída, e o site chegou a 44 no cargo para 42 cadeiras).
 O robots.txt de sistemas.al.ma.leg.br responde 403. Para a sessão do projeto (util._robots_de), um erro 4xx no robots.txt
 quer dizer que não há robots.txt (RFC 9309, 2.3.1.3) e nada fica proibido; o robô pede uma página por vez em cada linha, com
 pausa entre os pedidos.
@@ -39,6 +41,7 @@ SITE = "https://sistemas.al.ma.leg.br"
 LISTA = f"{SITE}/transparencia/lista-parlamentar.html"
 DETALHE = f"{SITE}/transparencia/lista-sintetico.html"
 PASTA = DADOS / "assembleias" / "ma"
+DEPUTADOS = "https://www.al.ma.leg.br/sitealema/deputados/"
 SIMULTANEOS = 3
 AJAX = {"Faces-Request": "partial/ajax", "X-Requested-With": "XMLHttpRequest"}
 CFG = {
@@ -59,9 +62,10 @@ CFG = {
                     "\"Acima dos limites da CEAP (não ressarcido)\".",
                     "A prestação de contas chega depois do mês: o site vai até o último mês em que pelo menos 80% dos deputados já "
                     "aparecem na consulta, e os meses mais recentes ainda podem crescer."],
-    "pagina": "https://www.al.ma.leg.br/sitealema/deputados/",
+    "pagina": DEPUTADOS,
     "notas": ["Quem está no cargo: os meses em que o deputado aparece na consulta da CEAP da Alema (até dois meses seguidos sem "
-              "prestação de contas contam como meses no cargo).",
+              "prestação de contas contam como meses no cargo). Quem está no cargo hoje: a página de deputados do site da Alema, "
+              "sem os licenciados.",
               "Partido: o da candidatura de 2026 no TSE. Quem não é candidato em 2026 aparece sem partido."],
     "fontes": {"verba": LISTA, "subsidio": "https://arquivos.al.ma.leg.br:8443/ged/legislacao/LEI_11876",
                "verba_regra": f"{SITE}/transparencia/pagina.html?p=legislacao-sobre-a-cota-para-o-exercicio-da-atividade-parlamentar-ceap"},
@@ -192,6 +196,24 @@ def _detalhe(am, n):
             num(res.group(1)) if res and res.group(1) else None, num(gasto.group(1)) if gasto and gasto.group(1) else None)
 
 
+def _em_exercicio(t=None):
+    """Nomes da página "Deputados" do site da Alema antes da seção "Deputados licenciados" (quem está em exercício hoje).
+    Cada deputado é um link /sitealema/deputado/<nome>/ com o nome no texto."""
+    if t is None:
+        verificar_prazo()
+        t = _sessao().get(DEPUTADOS, timeout=60).text
+    t = re.sub(r"(?s)<(script|style).*?</\1>", "", t)
+    corte = re.search(r"Deputados\s+licenciados", t, re.I)
+    if corte:
+        t = t[:corte.start()]
+    nomes = []
+    for bloco in re.findall(r'(?s)<a[^>]+href="[^"]*/sitealema/deputado/[^"/]+/?"[^>]*>(.*?)</a>', t):
+        n = " ".join(H.unescape(re.sub(r"<[^>]+>", " ", bloco)).split())
+        if n and n not in nomes:
+            nomes.append(n)
+    return nomes
+
+
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
     try:  # de fora do Brasil o portal não responde: desiste logo (o site usa o que já está gravado)
@@ -199,6 +221,12 @@ def coletar():
     except Exception as e:  # noqa: BLE001
         log(f"  Alema: o portal não abriu ({type(e).__name__}); fica o que já estava gravado (este robô roda no Brasil)")
         return
+    try:
+        comum.gravar_em_exercicio(PASTA, _em_exercicio(), CFG["vagas"], DEPUTADOS)
+    except TempoEsgotado:
+        raise
+    except Exception as e:  # noqa: BLE001 — sem a lista, fica a que já estava gravada
+        log(f"  Alema: a página de deputados não abriu ({type(e).__name__}); fica a lista já gravada")
     meses = _meses()
     hoje = time.strftime("%Y-%m-%d")
     arq_p, arq_c, arq_l = PASTA / "parlamentares.csv", PASTA / "competencias.csv", PASTA / "lista.csv"
@@ -355,5 +383,9 @@ def montar(tipos):
                           "fornecedor": "", "cnpj_cpf": "", "valor": x})
     if acima:
         desp = pd.concat([desp, pd.DataFrame(acima)])
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado))
+    lista, atual, sem = comum.ler_em_exercicio(PASTA), None, []  # quem está no cargo hoje; a CEAP diz desde quando
+    if lista:
+        atual = comum.casar_em_exercicio(lista, ver, UF, sem_dados=sem)
+        mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, folga=2)
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem))
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp)

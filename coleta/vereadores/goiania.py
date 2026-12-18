@@ -89,7 +89,7 @@ def lista_site():
         partido = re.sub(r"\s+", " ", html_lib.unescape(depois)).strip()
         linhas.append({"pagina": a.group(1), "foto": img.group(1) if img else "", "nome": re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", nome.group(1)))).strip(),
                        "partido": partido})
-    df = pd.DataFrame(linhas).drop_duplicates("pagina")
+    df = pd.DataFrame(linhas).drop_duplicates("pagina").assign(lido_em=time.strftime("%Y-%m-%d"))
     PASTA.mkdir(parents=True, exist_ok=True)
     gravar_csv(df, PASTA / "site_vereadores.csv")
     log(f"  Goiânia: {len(df)} vereadores na página da Câmara")
@@ -278,9 +278,29 @@ def montar(tipos):
     pagos = fv[fv.folha.map(normalizar_nome).eq("MENSAL") & (fv.valor > 0)]
     linhas_m = []
     for cod, g in pagos.groupby("codigo"):
-        for de, fim in comum.periodos_de_meses(set(g.ano * 100 + g.mes), ultimo_folha):
+        periodos = comum.periodos_de_meses(set(g.ano * 100 + g.mes), ultimo_folha)
+        # período ainda aberto e a folha do último mês já traz a exoneração (o suplente que saiu quando o titular voltou,
+        # Goiânia em nov/2026): fecha no dia da exoneração
+        ex = [e for e in g[g.ano * 100 + g.mes == ultimo_folha].exoneracao.dropna().astype(str) if re.fullmatch(r"\d{2}/\d{2}/\d{4}", e)]
+        if periodos and not periodos[-1][1] and ex:
+            d, m, a = max(ex, key=lambda e: e[6:] + e[3:5] + e[:2]).split("/")
+            if f"{a}-{m}-{d}" <= comum.HOJE.isoformat():
+                periodos[-1] = (periodos[-1][0], f"{a}-{m}-{d}")
+        for de, fim in periodos:
             linhas_m.append({"codigo": int(cod), "inicio": de, "fim": fim})
     mandatos_df = pd.DataFrame(linhas_m, columns=["codigo", "inicio", "fim"])
+    # quem está no cargo hoje: a página de vereadores da Câmara (a composição atual). A folha do último mês paga também quem
+    # já saiu ou está licenciado (em nov/2026, 38 para 37 cadeiras). Só vale com a página lida há pouco, com todos os nomes
+    # casados e com o número de nomes perto das cadeiras; quem está fora dela fica com os valores e sai do "no cargo"
+    fora_hoje = []
+    lida = "lido_em" in site and len(site) and comum.lista_recente(site.lido_em.astype(str).max())
+    casados = {p["codigo"] for p in pessoas.values() if p["site"] is not None}
+    if lida and len(casados) == len(site) and 0.9 * CFG["vagas"] <= len(casados) <= CFG["vagas"]:
+        abertos = {int(m["codigo"]) for m in linhas_m if not m["fim"]}
+        fora_hoje = sorted(abertos - casados)
+        if fora_hoje:
+            log(f"  Goiânia: na folha do último mês e fora da página de vereadores da Câmara (fora do cargo hoje): "
+                f"{', '.join(p['civil'] for p in pessoas.values() if p['codigo'] in fora_hoje)}")
 
     # gabinetes: em cada mês, o gabinete é de quem está lotado nele como vereador (o suplente herda o do titular)
     no_mes = {}  # (ano, mês, gabinete) -> {vereador: valor}; na troca, fica com quem recebeu mais no mês
@@ -323,7 +343,7 @@ def montar(tipos):
         despesas = ce[ce.codigo.notna()].astype({"codigo": int})[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]]
     ultimo = min(ate, ultimo_folha or ate)
     ultimo_eq = f"{int(fc.mes.iloc[0]):02d}/{int(fc.ano.iloc[0])}" if len(fc) else ""
-    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, subsidio=_subsidio(fv), salario_nota=_salario_nota(fv))
+    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, subsidio=_subsidio(fv), salario_nota=_salario_nota(fv), fora_hoje=fora_hoje)
     return comum.montar(cfg, tipos, ver, mandatos_df, ganha=ganha, despesas=despesas, equipe=equipe, cargos=cargos)
 
 

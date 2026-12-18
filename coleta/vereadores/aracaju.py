@@ -206,5 +206,5 @@ def montar(tipos):
         notas.append(f"A folha de {ultimo % 100:02d}/{ultimo // 100} traz {n_ult} vereadores para as {CFG['vagas']} cadeiras. "
                      "A lista de vereadores do site da Câmara não abriu (erro 504 em 19/11/2026); por isso aparecem no cargo "
                      "todos os que estão nessa folha.")
-    cfg = dict(CFG, ultimo_mes=min(ate, ultimo), notas=notas)
+    cfg = dict(CFG, ultimo_mes=min(ate, ultimo), notas=notas, nota_cadeiras=n_ult > CFG["vagas"])
     return comum.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha))

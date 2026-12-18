@@ -11,7 +11,10 @@ pesquisa na sessão):
   Previdência e imposto de renda não são guardados (as deduções pessoais a Alepi não publica).
 - Nome parlamentar, gênero e eleito/suplente: TSE (eleição de 2022); partido: candidatura de 2026 no TSE.
 Quem está no cargo: os meses com notas da verba (o licenciado continua na folha como parlamentar, sem verba) e, depois do
-último mês com a verba publicada, os meses na folha; para quem não tem verba nenhuma, os meses na folha.
+último mês com a verba publicada, os meses na folha; para quem não tem verba nenhuma, os meses na folha. Quem está no cargo
+hoje: os parlamentares "ativos" da legislatura em curso no SAPL da Alepi (https://sapl.al.pi.leg.br/api/, a mesma lista de 30
+da página inicial do site da Alepi), desde 18/12/2026; antes, o suplente que saiu continuava no cargo até a verba mostrar a
+saída, e o site chegou a 32 no cargo para 30 cadeiras.
 """
 import html as H
 import re
@@ -34,6 +37,7 @@ SITE = "https://transparencia.al.pi.leg.br"
 VERBA = SITE + "/grid_transp_publico_gecop/"
 FOLHA = SITE + "/grid_transp_publico_remuneracao/"
 PASTA = DADOS / "assembleias" / "pi"
+SAPL = "https://sapl.al.pi.leg.br"
 POR_PAGINA = 500
 SIMULTANEOS = 3
 CFG = {
@@ -53,7 +57,8 @@ CFG = {
     "pagina": "https://www.al.pi.leg.br/",
     "notas": ["Quem está no cargo: os meses com notas da verba indenizatória e, depois do último mês com a verba publicada, "
               "os meses na folha da Alepi como parlamentar. Até mar/2026 a folha traz cerca de 39 parlamentares para 30 vagas: "
-              "os licenciados (secretários de Estado) continuam nela.",
+              "os licenciados (secretários de Estado) continuam nela. Quem está no cargo hoje: os parlamentares ativos da "
+              "legislatura no SAPL da Alepi (a mesma lista da página inicial do site).",
               "Partido: o da candidatura de 2026 no TSE. Quem não é candidato em 2026 aparece sem partido."],
     "fontes": {"verba": VERBA, "folha": FOLHA},
 }
@@ -285,6 +290,18 @@ def _coletar_folha(meses, alvos_nomes):
         log(f"  Alepi: folha, {len(buscas)} de {len(pedir)} buscas feitas agora ({len(novas)} linhas)")
 
 
+def _em_exercicio():
+    """Nomes dos parlamentares "ativos" da legislatura em curso (a de hoje pelas datas) no SAPL da Alepi."""
+    from datetime import date
+    from ..vereadores import sapl
+    hoje = date.today().isoformat()
+    legs = sapl._get(SAPL, "parlamentares/legislatura/", {"o": "-numero", "page_size": 3}, pausa=5)["results"]
+    leg = next((x for x in legs if (x.get("data_inicio") or "") <= hoje <= (x.get("data_fim") or "9999")), None) \
+        or max(legs, key=lambda x: x["numero"])
+    ps = sapl._todas(SAPL, f"parlamentares/legislatura/{leg['id']}/parlamentares", {}, pausa=5)
+    return [" ".join(str(x.get("nome_parlamentar") or "").split()) for x in ps if x.get("ativo")]
+
+
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
     try:
@@ -292,6 +309,12 @@ def coletar():
     except Exception as e:  # noqa: BLE001
         log(f"  Alepi: o portal não abriu ({type(e).__name__}); fica o que já estava gravado")
         return
+    try:
+        comum.gravar_em_exercicio(PASTA, _em_exercicio(), CFG["vagas"], f"{SAPL}/parlamentar/")
+    except TempoEsgotado:
+        raise
+    except Exception as e:  # noqa: BLE001 — sem a lista, fica a que já estava gravada
+        log(f"  Alepi: a lista de parlamentares do SAPL não abriu ({type(e).__name__}); fica a já gravada")
     meses = _meses()
     _coletar_verba(meses)
     vb = pd.read_csv(PASTA / "verba_notas.csv", dtype=str) if (PASTA / "verba_notas.csv").exists() else pd.DataFrame(columns=["parlamentar"])
@@ -384,7 +407,12 @@ def montar(tipos):
     vb["codigo"] = [cod_mat.get(mat_de.get(p) or f"N:{normalizar_nome(p)}") for p in vb.parlamentar]
     d = vb[vb.valor.abs() >= 0.005]
     desp = pd.DataFrame({"ano": d.ano, "mes": d.mes, "codigo": d.codigo, "tipo": d.subcota.map(_tipo), "fornecedor": "", "cnpj_cpf": "", "valor": d.valor}).dropna(subset=["codigo"])
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado, ultimo_verba))  # até o último mês com a verba de quase todos publicada
+    lista, atual, sem = comum.ler_em_exercicio(PASTA), None, []  # quem está no cargo hoje; a verba e a folha dizem desde quando
+    if lista:
+        atual = comum.casar_em_exercicio(lista, ver, UF, sem_dados=sem)
+        mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, folga=2)
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado, ultimo_verba),  # até o último mês com a verba de quase todos publicada
+               fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem))
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos),
                      ganha=pd.DataFrame(ganha, columns=["ano", "mes", "codigo", "categoria", "valor"]), despesas=desp)
 

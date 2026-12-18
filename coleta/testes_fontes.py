@@ -180,6 +180,12 @@ def executar():
             m = natal.montar()
     caso("Natal: abate-teto descontado do bruto (51.086,62 - 7.359,57)",
          len(m) == 1 and abs(float(m.bruta.iloc[0]) - 43727.05) < 0.01 and abs(float(m.salario.iloc[0]) - 17360.34) < 0.01)
+    # 18/12/2026: Alema, quem está em exercício pela página de deputados (sem a seção dos licenciados)
+    from .assembleias import ma
+    card = '<div><a href="https://www.al.ma.leg.br/sitealema/deputado/%s/"><img src="x.jpg"></a><a href="/sitealema/deputado/%s/"><h3>%s</h3></a></div>'
+    h = (card % ("a", "a", "Ana do G&aacute;s") + card % ("b", "b", "Dr.  Yglésio") + card % ("a", "a", "Ana do G&aacute;s")
+         + "<h2>Deputados licenciados</h2>" + card % ("c", "c", "Edson Araújo"))
+    caso("Alema: nomes da página de deputados, sem os licenciados e sem repetir", ma._em_exercicio(h) == ["Ana do Gás", "Dr. Yglésio"])
     # 19/11/2026: a lista oficial também põe no cargo (titular que voltou, fora da folha do último mês), sem mudar valores
     from .vereadores import comum as vc
     lm = [{"codigo": 1, "inicio": "2025-01-01", "fim": "2026-08-31"}, {"codigo": 2, "inicio": "2025-01-01", "fim": ""}]

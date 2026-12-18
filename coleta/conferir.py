@@ -132,7 +132,7 @@ def _vereadores_capitais(notas=None):
             # a verba desse ano ficou de fora de propósito (o site da Câmara está com erro, e o site avisa), ou a cidade
             # tem gasto miúdo e irregular (Belo Horizonte) ou publicado com atraso de meses (combustível no Rio)
             com_gasto = None
-        saida.append((c["n"], c.get("vagas") or 0, sum(p["x"] for p in ps), com_gasto, retrasado))
+        saida.append((c["n"], c.get("vagas") or 0, sum(p["x"] for p in ps), com_gasto, retrasado, bool(c.get("nota_cadeiras"))))
     return saida
 
 
@@ -164,8 +164,8 @@ def _assembleias():
     if not arq.exists():
         return []
     d = json.load(open(arq, encoding="utf-8"))
-    return [(uf, m.get("vagas") or 0, sum(1 for p in d["p"] if p["uf"] == uf and p["x"]) + int(m.get("lista_sem_dados") or 0))
-            for uf, m in d["meta"]["estados"].items()]
+    return [(uf, m.get("vagas") or 0, sum(1 for p in d["p"] if p["uf"] == uf and p["x"]) + int(m.get("lista_sem_dados") or 0),
+             bool(m.get("nota_cadeiras"))) for uf, m in d["meta"]["estados"].items()]
 
 
 def _governadores():
@@ -388,14 +388,19 @@ def executar():
         (f"Governo federal: no cargo em {ult_e % 100:02d}/{ult_e // 100}", len(no_cargo_e), 30),
         ("Câmaras municipais com custo no arquivo do site", _cidades_com_custo(), 5000),
         ("Vereadores eleitos no arquivo do site", _vereadores_no_site(), 55000),
-        *[c for n, vagas, no_cargo, com_gasto, mes_g in _vereadores_capitais(notas_capitais) for c in (
+        *[c for n, vagas, no_cargo, com_gasto, mes_g, nota in _vereadores_capitais(notas_capitais) for c in (
             (f"Vereadores de {n} no cargo (camaras.json)", no_cargo, int(vagas * 0.85)),
+            # no cargo <= cadeiras (CLAUDE.md); a cidade sem lista oficial que abra, em que o site diz isso numa nota, não reprova
+            *([] if nota else [(f"Vereadores de {n}: cadeiras menos os no cargo (não pode ser negativo)", vagas - no_cargo, 0)]),
             *([(f"Vereadores de {n} com gastos do gabinete no mês retrasado ({mes_g % 100:02d}/{mes_g // 100})", com_gasto,
                 int(vagas * 0.6))] if com_gasto is not None else []))],
         *[c for n, pr, se, maximo in _prefeituras() for c in (
             (f"Prefeitura {n}: prefeito na folha do último mês", pr, 1),
             (f"Prefeitura {n}: secretários na folha do último mês", se, int(maximo * 0.6)))],
-        *[(f"Assembleia {uf}: deputados estaduais no cargo", no_cargo, int(vagas * 0.9)) for uf, vagas, no_cargo in _assembleias()],
+        *[c for uf, vagas, no_cargo, nota in _assembleias() for c in (
+            (f"Assembleia {uf}: deputados estaduais no cargo", no_cargo, int(vagas * 0.9)),
+            # no cargo <= cadeiras (CLAUDE.md: usar a lista de quem está em exercício que a Assembleia publica)
+            *([] if nota else [(f"Assembleia {uf}: cadeiras menos os no cargo (não pode ser negativo)", vagas - no_cargo, 0)]))],
         ("Governadores no arquivo do site", _governadores()[0], 27),
         ("Governadores com o valor da lei, da folha ou da tabela oficial", _governadores()[1], 18),
         ("Estados com o mês a mês do governador pela folha", _governadores()[2], 20),
