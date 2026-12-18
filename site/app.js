@@ -2002,6 +2002,7 @@
   const verbaPendente = (p, aaaamm) => {
     const c = legisl(p) ? casaDe(p) : null;
     if (!c) return null;
+    if ((p.va || []).includes(aaaamm)) return "analise"; // Alerj: o gabinete ainda não teve o mês publicado (a prestação de contas está em análise): em exercício, com o salário, e sem verba lida
     if (!c.verba_nome && !c.sem_verba) return "nao";
     if ((c.verba_sem || []).includes(aaaamm)) return "falta";
     return c.verba_ate && aaaamm > c.verba_ate ? "atraso" : null;
@@ -2135,7 +2136,7 @@
       h("div", { class: "legenda" }, h("span", null, h("span", { class: "chave chave--ganha" }), "Vai para o bolso"), h("span", null, h("span", { class: "chave chave--custa" }), gastosNome(p)),
         p.k === "j" ? p.cg.map((c) => h("span", null, h("span", { class: `chave chave--faixa faixa-cargo--${S.porId.get(c.id) ? S.porId.get(c.id).k : "e"}` }), `Mês como ${c.g.split(/[ -]/)[0].toLowerCase()}`)) : null),
       caixa,
-      tabela(["Mês", "Bolso", gastosNome(p), "Custo total"], pontos.map((q) => (q.sv ? [nomeMes(q), reais(q.g), q.sv === "atraso" ? "ainda não publicados" : "não publicados", `${reais(q.g)}, sem os gastos`]
+      tabela(["Mês", "Bolso", gastosNome(p), "Custo total"], pontos.map((q) => (q.sv ? [nomeMes(q), reais(q.g), q.sv === "atraso" || q.sv === "analise" ? "ainda não publicados" : "não publicados", `${reais(q.g)}, sem os gastos`]
         : [nomeMes(q), `${reais(q.g)}${q.un ? " *" : ""}`, reais(q.c), `${q.ra ? "≈ " : ""}${reais(q.g + q.c)}`]))),
       h("ul", { class: "lista nota" },
         pontos.some((q) => q.ra) ? h("li", null, casaBase(p) === "d"
@@ -2148,6 +2149,7 @@
         pontos.some((q) => q.un) ? h("li", null, `* ${listaE(pontos.filter((q) => q.un).map((q) => `${nomeMes(q)} inclui ${reais(q.un)}`))} de pagamento único, que fica fora da média por mês (veja “Pago de uma vez”, acima).`) : null,
         pontos.some((q) => q.sv === "nao") ? h("li", null, `Os gastos do mandato não aparecem na fonte que lemos da ${(casaDe(p) || {}).casa || "Câmara"}: a coluna mostra “não publicados”, e não R$ 0.`) : null,
         pontos.some((q) => q.sv === "atraso") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Câmara"} publica a verba com atraso em relação à folha: os meses mais recentes mostram “ainda não publicados”, e não R$ 0. A média por mês não conta esses meses.`) : null,
+        pontos.some((q) => q.sv === "analise") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Assembleia"} ainda não publicou a prestação de contas da verba de gabinete de ${listaE(pontos.filter((q) => q.sv === "analise").map(nomeMes))}: ${pontos.filter((q) => q.sv === "analise").length === 1 ? "esse mês mostra" : "esses meses mostram"} “ainda não publicados”, e não R$ 0. O salário aparece e a média por mês da verba não conta ${pontos.filter((q) => q.sv === "analise").length === 1 ? "esse mês" : "esses meses"}.`) : null,
         pontos.some((q) => q.sv === "falta") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Câmara"} não publicou a verba de ${listaE(pontos.filter((q) => q.sv === "falta").map(nomeMes))}: ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês mostra" : "esses meses mostram"} “não publicados”, e não R$ 0. A média por mês não conta ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês" : "esses meses"}.`) : null,
         p.k === "j" ? h("li", null, "A faixa embaixo das colunas mostra em qual cargo a pessoa estava em cada mês.") : null,
         p.k === "e" ? h("li", null, "As viagens entram no mês em que começaram. Os salários saem no Portal com uns 2 meses de atraso.")
@@ -2156,7 +2158,7 @@
           : h("li", null, "Os 3 últimos meses ainda podem receber notas da cota.")));
     graficoColunas(caixa, pontos,
       [{ k: "g", cls: "seg-ganha" }, { k: "c", cls: "seg-custa" }],
-      (q) => [linhaDica("ganha", reais(q.g), "para o bolso"), q.sv ? h("div", { class: "pequeno" }, `${gastosNome(p)}: ${q.sv === "atraso" ? "ainda não publicados" : "não publicados"}`) : linhaDica("custa", reais(q.c), `em ${gastosNome(p).toLowerCase()}`),
+      (q) => [linhaDica("ganha", reais(q.g), "para o bolso"), q.sv ? h("div", { class: "pequeno" }, `${gastosNome(p)}: ${q.sv === "atraso" || q.sv === "analise" ? "ainda não publicados" : "não publicados"}`) : linhaDica("custa", reais(q.c), `em ${gastosNome(p).toLowerCase()}`),
         h("div", null, q.sv ? "Custo total, sem os gastos " : "Custo total ", h("strong", null, reais(q.g + q.c))),
         q.ra ? h("div", { class: "pequeno" }, `≈ inclui ${reais(q.ra)} de valores informados por ano, divididos por mês`) : null,
         q.un ? h("div", { class: "pequeno" }, `inclui ${reais(q.un)} de pagamento único (fora da média por mês)`) : null,
