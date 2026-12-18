@@ -53,7 +53,8 @@ async function baixarAxe() {
 // ------------------------------------------------------------------ as páginas
 const lerDados = (arq) => JSON.parse(fs.readFileSync(path.join(SITE, "dados", arq), "utf8"));
 const ENDERECOS = lerDados("enderecos.json").p;
-const primeiro = (prefixo) => { const id = Object.keys(ENDERECOS).filter((k) => k.startsWith(prefixo)).sort()[0]; return id ? `/${ENDERECOS[id]}` : null; };
+// só ids com página no build (antes da posse de 06/01/2027, o eleito já tem endereço em enderecos.json mas ainda não tem página)
+const primeiro = (prefixo) => { const id = Object.keys(ENDERECOS).filter((k) => k.startsWith(prefixo) && fs.existsSync(path.join(PUBLICAR, `${ENDERECOS[k]}.html`))).sort()[0]; return id ? `/${ENDERECOS[id]}` : null; };
 // o que cada página tem de ter (seletor e quantidade mínima); sem "ter", só valem as conferências comuns
 // o primeiro (por id) que recebeu 13º em 2025 (dados.json): a linha do 13º só existe para quem recebeu
 const primeiroCom13 = (prefixo) => {
@@ -303,6 +304,12 @@ const PAGINAS = [
   // fontes congeladas (situacao.json): a página diz "Folha até mar/2026: a fonte parou de publicar" (PA e RJ: governador; Campo Grande: Prefeitura)
   { nome: "governador-pa-congelada", url: primeiro("gov-pa-"), pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   { nome: "estado-pa-congelada", url: "/governador/pa", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
+  // posse de 06/01/2027 (EC 111/2021): até lá, a linha do eleito com o governador de hoje; a partir de lá, o eleito no lugar (a mesma regra do gerar.mjs, com a data do navegador)
+  { nome: "estado-al-posse-2027", url: "/governador/al", ...(new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) < "2027-01-06" ? { pagina: [/Eleito para 2027–2030: JHC \(PSDB\), com posse em 06\/01\/2027/], ter: [["#gov-eleito", 1]] } : { semPagina: [/Eleito para 2027–2030/] }) },
+  // o app.js troca pela data do navegador: com a posse "já passada" no arquivo, o eleito vira o governador e quem saiu vai para o histórico, uma linha só para o reeleito
+  { nome: "estado-al-depois-da-posse", url: "/governador/al", simular: (c) => { if (c !== "/dados/governadores.json") return null; const d = lerDados("governadores.json"); d.e.forEach((e) => { if (e.el) e.el.de = "2000-01-01"; }); return JSON.stringify(d); },
+    pagina: [/Quem governou desde 2023/], semPagina: [/Eleito para 2027–2030/],
+    depois: `(() => { const f = [], h1 = document.querySelector("h1"); if (!h1 || h1.textContent.trim() !== "JHC") f.push("o h1 não é o eleito: " + (h1 && h1.textContent)); if (!document.body.textContent.includes("Paulo Dantas") || !document.body.textContent.includes("06/01/2027")) f.push("quem saiu não está em 'quem governou', com a data"); return f; })()` },
   { nome: "estado-rj-congelada", url: "/governador/rj", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   { nome: "cidade-campo-grande-congelada", url: "/cidade/campo-grande-ms", pagina: [/folha até fev\/2026: a fonte parou de publicar/i] },
   { nome: "governador-sp-sem-congelada", url: primeiro("gov-sp-"), semPagina: [/a fonte parou de publicar/i] },

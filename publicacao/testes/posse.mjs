@@ -1,0 +1,67 @@
+#!/usr/bin/env node
+// A posse dos governadores e vices eleitos em 2026 (06/01/2027, EC 111/2021): o build da véspera mostra o eleito numa linha e não cria a página dele;
+// o build do dia troca o governador no mesmo endereço, põe quem saiu no histórico e cria a página do eleito. Dois caminhos dão o mesmo resultado:
+// o arquivo de hoje (com o bloco "el") com a data de 06/01 e o arquivo que o robô grava no dia da posse (sem "el").
+// Uso: node publicacao/testes/posse.mjs   (demora uns 3 min: faz 3 builds numa pasta de fora; não toca em publicar/ nem em publicacao/lastmod.json)
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "posse-"));
+const build = (nome, hoje, dados) => {
+  const saida = path.join(tmp, nome);
+  const r = spawnSync(process.execPath, [path.join(RAIZ, "publicacao", "gerar.mjs")], { env: { ...process.env, GERAR_SAIDA: saida, GERAR_HOJE: hoje, ...(dados ? { GERAR_DADOS: dados } : {}) }, encoding: "utf8", maxBuffer: 1e8 });
+  assert.equal(r.status, 0, `build ${nome} falhou: ${(r.stderr || r.stdout).slice(-400)}`);
+  return saida;
+};
+const ler = (saida, caminho) => fs.readFileSync(path.join(saida, `${caminho}.html`), "utf8");
+const titulo = (h) => (/<title>([^<]*)<\/title>/.exec(h) || [])[1];
+const descricao = (h) => (/<meta name="description" content="([^"]*)"/.exec(h) || [])[1];
+const GOV = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "governadores.json"), "utf8")).e;
+const al = GOV.find((e) => e.uf === "AL"), ac = GOV.find((e) => e.uf === "AC");
+assert.ok(al.el && ac.el, "o arquivo de hoje precisa ter o bloco el (este teste vale até a rodada que o troca)");
+const velho = al.gov.n, novo = al.el.gov.n;
+
+// 05/01/2027: ainda é o governador de hoje, com a linha do eleito
+const antes = build("antes", "2027-01-05");
+let h = ler(antes, "governador/al");
+assert.match(titulo(h), new RegExp(`\\(${velho}\\)`), "véspera: o título leva o governador de hoje");
+assert.match(h, new RegExp(`id="gov-eleito"><strong>Eleito para 2027–2030: ${novo} \\([A-Z]+\\), com posse em 06/01/2027`), "véspera: a linha do eleito");
+assert.ok(!fs.existsSync(path.join(antes, "jhc.html")), "véspera: o eleito não ganha página");
+assert.doesNotMatch(ler(antes, "governadores"), /<tr><td><a href="\/governador\/al">Alagoas<\/a><small class="tabela-gov__obs">JHC/, "véspera: a lista não troca o governador");
+assert.match(ler(antes, "governadores"), new RegExp(`Alagoas</a><small class="tabela-gov__obs">${velho}[^<]*Eleito para 2027–2030: ${novo}`), "véspera: a lista traz o eleito ao lado");
+assert.match(ler(antes, "governador/ac"), /Reeleita? para 2027–2030|Eleita para 2027–2030/, "véspera: a linha vale também onde o eleito é quem já governa");
+
+// 06/01/2027, pelo arquivo de hoje (com "el")
+const depois = build("depois", "2027-01-06");
+h = ler(depois, "governador/al");
+assert.equal(titulo(h), `Salário do governador de Alagoas (${novo}) | Contas do Poder`, "posse: o título leva o nome novo, sem ano e sem 'novo salário'");
+assert.doesNotMatch(descricao(h), /2027|novo salário/, "posse: a descrição também não");
+assert.ok(!/id="gov-eleito"/.test(h), "posse: a linha do eleito some");
+assert.match(h, new RegExp(`<strong>${velho}</strong>[\\s\\S]{0,400}06/01/2027`), "posse: quem saiu fica em 'quem governou', com a data de saída");
+assert.ok(fs.existsSync(path.join(depois, "jhc.html")), "posse: o eleito ganha a página");
+const saiu = ler(depois, "paulo-dantas");
+assert.match(titulo(saiu), /\(governador de Alagoas, de 2023 a 2027\): quanto recebeu/, "quem saiu: o título diz o período, não o presente");
+assert.doesNotMatch(descricao(saiu), /governa|é o governador/, "quem saiu: a descrição não fala no presente");
+// reeleito: uma linha só em 'quem governou', e a página dele segue
+h = ler(depois, "governador/ac");
+const nomeAc = ac.el.gov.n, linhas = (h.match(new RegExp(`<strong>${nomeAc}</strong>`, "g")) || []).length;
+assert.equal(linhas, ac.oc.filter((o) => o.id === ac.el.gov.id).length, "reeleito: o mandato novo não vira outra linha (continua uma só por cargo)");
+// os dois caminhos: o robô no dia da posse (sem "el") dá o mesmo título e as mesmas páginas
+const py = path.join(RAIZ, ".venv", "bin", "python");
+if (fs.existsSync(py)) {
+  const dd = path.join(tmp, "dados-posse");
+  fs.mkdirSync(dd);
+  const r = spawnSync(py, ["-m", "coleta.governadores", "2027-01-06", dd], { cwd: RAIZ, encoding: "utf8" });
+  assert.equal(r.status, 0, `coleta.governadores falhou: ${(r.stderr || "").slice(-300)}`);
+  const sem = build("robo", "2027-01-06", dd);
+  assert.equal(titulo(ler(sem, "governador/al")), titulo(ler(depois, "governador/al")), "sem el: o mesmo título");
+  assert.ok(fs.existsSync(path.join(sem, "jhc.html")), "sem el: a página do eleito existe");
+  assert.equal(titulo(ler(sem, "paulo-dantas")), titulo(saiu), "sem el: o mesmo título de quem saiu");
+}
+fs.rmSync(tmp, { recursive: true, force: true });
+console.log("ok  posse: a véspera tem a linha do eleito; a partir de 06/01 o governador troca no mesmo endereço");

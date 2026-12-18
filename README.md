@@ -333,7 +333,10 @@ site estático. Para os links de compartilhamento apontarem para o endereço cer
 node publicacao/gerar.mjs                       # os testes leem publicar/
 node publicacao/testes/rodar.mjs                # sobe o servidor local numa porta própria e roda tudo
 node publicacao/testes/sitemap.mjs              # a regra do <lastmod> do mapa do site (sem navegador)
+node publicacao/testes/posse.mjs                # a posse de 06/01/2027: a véspera e o dia (3 builds numa pasta de fora, uns 3 min)
 ```
+
+Posse dos governadores (06/01/2027, EC 111/2021): `governadores.json` traz em cada estado o bloco `el` (governador, vice, valores e "quem governou" como ficam no dia da posse). O `aplicarPosse` do `gerar.mjs` (data do build, dia em Brasília; `GERAR_HOJE` só para teste) e o do `app.js` (data do navegador) trocam `gov`, `vice`, `v`, `vv`, `vs` e `oc` pelos de `el` a partir de `el.de`; até lá, o estado mostra o governador de hoje e uma linha sobre o eleito, e o eleito não ganha página. Sem `el` (rodada depois da posse), nada muda. Quem saiu fica em "quem governou" e a página dele diz o período no título; o reeleito aparece numa linha só. A página de quem toma posse mostra o salário da lei, pelos dias no cargo, marcado "não é o que foi pago", até a folha dele sair. Um build com o push do dia 06/01 deixa o HTML certo para o Google; o `publicacao/lastmod.json` refeito vai no mesmo commit.
 
 Mapa do site: o `<lastmod>` de cada endereço vem de `publicacao/lastmod.json`, que o `gerar.mjs` atualiza (resumo do HTML de cada página e a data em que mudou). Página sem mudança mantém a data; página que mudou ganha a data dos dados (a mais nova entre os `gerado_em` dos arquivos), nunca a do build; página que entra no arquivo pela primeira vez fica sem `lastmod`. O arquivo precisa ir no commit da rodada de dados, senão a data anda a cada build.
 

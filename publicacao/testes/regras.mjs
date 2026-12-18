@@ -260,7 +260,7 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   const esperadas = new Set(["https://contasdopoder.com/", ...htmls.filter((r) => r !== "index.html").map((r) => `https://contasdopoder.com/${r.replace(/\.html$/, "")}`)]);
   confere(`o mapa tem ${esperadas.size} endereços, um por página, sem repetir`, locs.length === esperadas.size && new Set(locs).size === locs.length && locs.every((l) => esperadas.has(l)), `${locs.length} no mapa x ${esperadas.size} páginas`);
   const datas = ["pessoas", "cidades", "paginas"].flatMap((g) => [...fs.readFileSync(path.join(PUBLICAR, `sitemap-${g}.xml`), "utf8").matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1]));
-  confere("lastmod só onde a data é conhecida (não é a mesma data em milhares de páginas)", datas.length <= 5, `${datas.length} datas`);
+  confere("lastmod só onde a data é conhecida (publicacao/lastmod.mjs; não é a data de quase todas as páginas)", datas.length < locs.length / 2, `${datas.length} datas em ${locs.length} páginas`);
   confere("as páginas por cargo e as dos deputados estaduais estão no mapa", ["deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais/sp"].every((c) => locs.includes(`https://contasdopoder.com/${c}`)));
   // 4. as páginas por cargo
   for (const [c, minimo] of [["deputados-federais", 400], ["senadores", 60], ["ministros", 15], ["governadores", 27], ["deputados-estaduais/sp", 60]]) {

@@ -1014,7 +1014,7 @@
       `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})`,
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
       p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : verbaNaoLida(p) ? `• ${gastosNome(p)}: não publicados na fonte que lemos` : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
-      leiG(p) ? "(o salário oficial do cargo, pelos dias no cargo: o Estado não publica a folha em dados abertos)" : null,
+      leiG(p) ? (p.af ? "(o salário oficial do cargo, pelos dias no cargo: a folha dele ainda não foi publicada)" : "(o salário oficial do cargo, pelos dias no cargo: o Estado não publica a folha em dados abertos)") : null,
       r.em ? `À parte, a equipe do gabinete: ${pessoasTxt(r.pessoas)}, ${reais(r.em)} por mês` : null,
       !r.em && legisl(p) && p.eq ? `À parte, a equipe do gabinete: ${pessoasTxt(p.eq.n)} (a ${nomeCasa(p)} não publica o custo)` : null,
       pos ? fraseposicao(p, pos) : null,
@@ -1287,7 +1287,7 @@
     const aviso = legisl(p) ? avisoVereador(p)
       : p.k === "p" ? "A Prefeitura publica só o que cada um recebe, não os gastos por pessoa."
       : p.k === "t" ? "Valores brutos, antes do abate-teto e dos descontos; diárias à parte."
-      : leiG(p) ? "Salário oficial do cargo, pelos dias no cargo: a folha não é aberta."
+      : leiG(p) ? (p.af ? "Salário oficial do cargo, pelos dias no cargo: a folha dele ainda não saiu." : "Salário oficial do cargo, pelos dias no cargo: a folha não é aberta.")
       : p.k === "g" ? "O Estado publica só o que cada um recebe, não os gastos por pessoa."
       : p.k === "j" ? "Soma dos dois cargos, sem contar o salário duas vezes."
       : p.tp === "pr" ? "O avião presidencial e a estrutura da Presidência não entram na conta."
@@ -1711,15 +1711,16 @@
       linhaCongelada(`folhas/${p.uf}`),
       atual && !temAtual && !leiG(p) ? h("p", { class: "nota" }, `A folha ${deUF(p.uf)} não mostra pagamentos a ${p.n} como ${nomeCargoG(atual, p.fem)}: os dados vão até ${fmtMes(p.um)} (veja abaixo por quê).`) : null,
       leiG(p) ? h("p", { class: "aviso aviso--forte" }, h("strong", null, "Não é o que foi pago. "),
-        "O Estado não publica a folha de pagamento em dados abertos. Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo), proporcional aos dias no cargo, sem 13º, férias ou auxílios. Por isso fica fora das comparações com quem tem a folha.")
+        (p.af ? "A folha de pagamento do Estado ainda não traz o mês de posse (a fonte publica com atraso). Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo), proporcional aos dias no cargo, sem 13º, férias ou auxílios. Quando a folha sair, o valor pago substitui este. Por isso fica fora das comparações com quem tem a folha." : "O Estado não publica a folha de pagamento em dados abertos. Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo), proporcional aos dias no cargo, sem 13º, férias ou auxílios. Por isso fica fora das comparações com quem tem a folha."))
         : h("p", { class: "aviso" }, `O Estado publica na folha de pagamento quanto cada servidor recebe, mês a mês, com o nome. Não publica os gastos por pessoa (residência oficial, carro, segurança${temViagensG(p) ? "" : ", viagens"}): aqui entra só o que vai para o bolso.${temViagensG(p) ? " As viagens estão na seção Viagens, mais abaixo." : ""}`),
-      leiG(p) ? h("p", { class: "nota" }, FOLHA_GOV[e.folha.s] || "") : h("p", { class: "nota" }, `Recebeu = o bruto do mês, já sem o abate-teto, antes do imposto de renda e da previdência. ${mf.nota || ""}`),
+      leiG(p) ? (p.af ? null : h("p", { class: "nota" }, FOLHA_GOV[e.folha.s] || "")) : h("p", { class: "nota" }, `Recebeu = o bruto do mês, já sem o abate-teto, antes do imposto de renda e da previdência. ${mf.nota || ""}`),
       leis.length ? h("ul", { class: "lista nota" }, leis.map((x) => h("li", null, `${maiuscula(nomeCargoG(x[0], p.fem))}: ${reaisC(x[2])} por mês desde ${fmtMes(x[1])}. ${x[4]}. `,
         h("a", { href: x[5], target: "_blank", rel: "noopener" }, "Ver\u00a0a\u00a0fonte\u00a0↗")))) : null,
       pos && !leiG(p) ? h("p", { class: "nota" }, "Cada estado publica a folha de um jeito: em alguns, o 13º e as férias não aparecem (veja a nota de cada um, na página do estado). Parte da diferença entre os estados pode vir daí.") : null,
       // os meses com os acertos da saída (o mês da saída ou os 2 antes dele), juntos por cargo
-      [...new Set((p.qs || []).map(([, c]) => c))].map((c) => {
-        const ms = p.qs.filter((x) => x[1] === c), um = ms.length === 1;
+      (p.qs || []).filter((x) => x[3] === "e").length ? h("p", { class: "nota" }, `No mês da posse, a folha traz só os dias no cargo: ${listaE(p.qs.filter((x) => x[3] === "e").map(([m, c, v]) => `${reais(v)} em ${fmtMes(m)} (${nomeCargoG(c, p.fem).toLowerCase()})`))}. Esse mês fica fora das médias e do mês a mês.`) : null,
+      [...new Set((p.qs || []).filter((x) => x[3] !== "e").map(([, c]) => c))].map((c) => {
+        const ms = p.qs.filter((x) => x[1] === c && x[3] !== "e"), um = ms.length === 1;
         return h("p", { class: "nota" }, `Na saída do cargo de ${nomeCargoG(c, p.fem)}, a folha traz os acertos (férias não tiradas, 13º proporcional e outros): ${listaE(ms.map(([m, , v]) => `${reais(v)} em ${fmtMes(m)}`))}, contando o salário ${um ? "do mês" : "desses meses"}. ${um ? "Esse mês fica" : "Esses meses ficam"} fora das médias e do mês a mês.`);
       }),
       (e.notas || []).map((n) => h("p", { class: "nota" }, n)),
@@ -3298,6 +3299,28 @@
   // O salário de governador e de vice é fixado por lei em cada estado; o arquivo traz, para cada um, o valor em vigor,
   // a história, quem ocupa o cargo e se a folha do Estado deu para conferir.
   const GOV = { e: [], porUF: {}, meta: null };
+  // Posse dos governadores e vices eleitos em 2026 (06/01/2027, EC 111/2021): a mesma regra do aplicarPosse do gerar.mjs, com a data do navegador
+  // (dia em Brasília). Até a posse, o estado mostra os de hoje e uma linha sobre o eleito (e.el); desde a posse, os do bloco "el". Sem "el", nada muda.
+  const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+  function aplicarPosse(es, hoje) {
+    for (const e of es) {
+      const el = e.el;
+      if (!el || hoje < el.de) continue;
+      const mesma = el.gov && e.gov && el.gov.id === e.gov.id;
+      Object.assign(e, { gov: el.gov, vice: el.vice, v: el.v, vv: el.vv, vs: el.vs, oc: el.oc });
+      if (!mesma) { delete e.ot; delete e.recebe; }
+      delete e.el;
+    }
+  }
+  // quem tem duas linhas seguidas no mesmo cargo (o reeleito) aparece com uma só
+  const juntarOc = (oc) => oc.reduce((r, q) => { const u = r[r.length - 1]; if (u && u.id && u.id === q.id && u.c === q.c && u.ate === q.de) r[r.length - 1] = { ...u, ate: q.ate }; else r.push(q); return r; }, []);
+  // a linha sobre o eleito, até a posse (a mesma de textoEleito, no gerar.mjs)
+  function textoEleito(e, curto) {
+    const el = e.el;
+    if (!el || !el.gov) return "";
+    const quem = (q) => `${q.n}${q.pt ? ` (${q.pt})` : ""}`, palavra = String(el.gov.obs || "").split(" ")[0] || (el.gov.fem ? "Eleita" : "Eleito");
+    return `${palavra} para 2027–2030: ${quem(el.gov)}, com posse em ${fmtData(el.de)}.${curto ? "" : el.vice ? ` Vice: ${quem(el.vice)}.` : ""}`;
+  }
   // governadores e vices como pessoas (dados/indice/governadores-pessoas.json, feito pelo publicacao/gerar.mjs): meta
   // com o primeiro e o último mês e os nomes das partes da folha
   const GOVP = { meta: null };
@@ -3350,6 +3373,8 @@
   const comLugar = (g, lugarTxt, nome) => (nome && g.includes(nome) ? g : `${g} ${lugarTxt}`.trim());
   // Assembleia cuja verba não foi lida (nenhum deputado com gasto na fonte): a mesma regra do gerar.mjs (ASSEMBLEIA_SEM_VERBA)
   const assembleiaSemVerba = (uf) => { const ps = S.D.p.filter((q) => q.k === "a" && q.uf === uf); return ps.length > 0 && !ps.some((q) => Object.values(q.per || {}).some((r) => r && r.c > 0)); };
+  // o período de quem já deixou o cargo ("de 2023 a 2027"), para o título e a descrição não dizerem no presente que a pessoa governa
+  const periodoG = (p) => { const a = String(p.cg[0][1]).slice(0, 4), b = String((p.cg[p.cg.length - 1][2] || "")).slice(0, 4); return !b ? `desde ${a}` : a === b ? `em ${a}` : `de ${a} a ${b}`; };
   function tituloPessoa(p) {
     const g = minuscula(p.g), de = p.cid ? deCid(p.cid) : "", nomeCid = p.cid ? (camaraDe(p.cid) || prefeituraDe(p.cid) || {}).n : "";
     let quem, fim = "quanto ganha e quanto custa";
@@ -3357,7 +3382,7 @@
     else if (p.k === "a") { quem = `${g}, ${p.uf}`; fim = assembleiaSemVerba(p.uf) ? "quanto recebe" : "salário e gastos do mandato"; }
     else if (p.k === "v") { quem = comLugar(g, de, nomeCid); fim = verbaNaoLida(p) ? "quanto recebe" : "salário e verba do gabinete"; }
     else if (p.k === "p") { quem = /^(vice-)?prefeit/i.test(p.g) ? comLugar(g, de, nomeCid) : `${minuscula(p.g.split(",")[0])}, Prefeitura ${de}`.replace(/, Prefeitura $/, ""); fim = "quanto recebe"; }
-    else if (p.k === "g") { quem = comLugar(g, deUF(p.uf), ESTADOS[p.uf]); fim = "quanto recebe"; }
+    else if (p.k === "g") { quem = comLugar(g, deUF(p.uf), ESTADOS[p.uf]); fim = "quanto recebe"; if (!p.x) { quem += `, ${periodoG(p)}`; fim = "quanto recebeu"; } } // quem saiu: o período, não o presente
     else if (p.k === "t") { quem = g; fim = "quanto recebe"; }
     else quem = g;
     return `${p.n} (${quem}): ${fim} | Contas do Poder`;
@@ -3406,7 +3431,7 @@
       const valores = r.map((e) => e[campo][0]), med = mediana(valores);
       const linha = (e, i) => h("a", { class: `rank${atual && e.uf === atual.uf ? " rank--eu" : ""}`, href: urlGov(e.uf), onclick: () => { S.origem = "ranking_governadores"; } },
         h("span", { class: "rank__pos" }, `${i + 1}º`),
-        h("span", { class: "rank__nome" }, ESTADOS[e.uf], " ", h("small", null, campo === "v" ? `${e.gov.n}${partidoTxt(e.gov)}${e.gov.ex ? ", em exercício" : ""}` : e.vice ? `${e.vice.n}${partidoTxt(e.vice)}` : "cargo vago hoje"), " ", seloConf(e[campo][2]),
+        h("span", { class: "rank__nome" }, ESTADOS[e.uf], " ", h("small", null, campo === "v" ? `${e.gov.n}${partidoTxt(e.gov)}${e.gov.ex ? ", em exercício" : ""}${e.el ? ` · ${textoEleito(e, true)}` : ""}` : e.vice ? `${e.vice.n}${partidoTxt(e.vice)}` : "cargo vago hoje"), " ", seloConf(e[campo][2]),
           e.recebe && campo === "v" ? h("small", { class: "rank__obs" }, ` · ${e.recebe.curto}${e.recebe.bruto ? ` (${reais(e.recebe.bruto)})` : ""}`) : null,
           e.m ? h("small", { class: "rank__mes" }, " · mês a mês") : null),
         h("span", { class: "rank__valor" }, reaisC(e[campo][0])),
@@ -3487,7 +3512,7 @@
       });
       const pessoas = [...new Set(pontos.map((p) => p.i))];
       const cor = (i) => (pessoas.indexOf(i) % 2 ? "d" : "e");
-      const normais = pontos.filter((p) => !p.xs.some((x) => x[10].includes("s")));
+      const normais = pontos.filter((p) => !p.xs.some((x) => x[10].includes("s") || x[10].includes("e")));
       const ult12 = normais.slice(-12);
       const ano = String(Math.floor(meses[meses.length - 1] / 100) - 1);
       const doAno = pontos.filter((p) => String(Math.floor(p.aaaamm / 100)) === ano);
@@ -3511,16 +3536,18 @@
             h("thead", null, h("tr", null, ["Mês", "Quem", "Recebeu", ...colunas.map((k) => (k === 9 ? "Abate-teto" : PARTES_GOV.find(([c]) => c === k)[1]))].map((c, i) => h("th", { class: i > 1 ? "num" : null }, c)))),
             h("tbody", null, ls.slice().reverse().map((x) => h("tr", null, h("td", null, fmtMes(x[0])),
               h("td", null, nomeOc(x[2]), x[10].includes("s") ? h("small", { class: "tabela-gov__obs" }, "acertos da saída") : null,
+                x[10].includes("e") ? h("small", { class: "tabela-gov__obs" }, "mês da posse, só com os dias no cargo") : null,
                 x[10].includes("a") ? h("small", { class: "tabela-gov__obs" }, "13º já sem o adiantamento pago antes") : null),
               h("td", { class: "num" }, h("strong", null, reaisC(x[3]))), ...colunas.map((k) => h("td", { class: "num" }, k === 9 ? (x[9] ? `− ${reaisC(x[9])}` : "—") : dinheiro(x[k]))))))))),
         h("ul", { class: "lista nota" },
           h("li", null, "Recebeu = o bruto do mês na folha do Estado, já sem o abate-teto, antes do imposto de renda e da previdência. Descontos pessoais não entram."),
           h("li", null, e.mf.nota),
           ls.some((x) => x[10].includes("s")) ? h("li", null, "Quem deixa o cargo recebe os acertos (férias não tiradas, às vezes de vários anos, e o 13º proporcional) no mês da saída ou nos meses logo antes dela. Esses meses ficam fora da média.") : null,
+          ls.some((x) => x[10].includes("e")) ? h("li", null, "No mês da posse, a folha traz só os dias em que a pessoa já estava no cargo. Esse mês fica fora da média.") : null,
           ls.some((x) => x[10].includes("a")) ? h("li", null, "Parte do 13º é paga adiantada no meio do ano, e a folha de dezembro traz o 13º inteiro e desconta o adiantamento. Aqui, dezembro já aparece sem o adiantamento, para o 13º não contar duas vezes.") : null,
           h("li", null, "Fonte: ", h("a", { href: e.mf.u, target: "_blank", rel: "noopener" }, `folha de pagamento ${deUF(e.uf)}`), `, mês a mês desde ${fmtMes(e.m[0][0])}. O robô confere a cada rodada de atualização.`)));
       graficoColunas(caixa, pontos, [{ k: "s", cls: "seg-ganha" }, { k: "x", cls: "seg-extra" }],
-        (p) => [...p.xs.map((x) => h("div", null, h("strong", null, nomeOc(x[2])), `: ${reaisC(x[3])}`, x[10].includes("s") ? " (saída, com os acertos)" : "")),
+        (p) => [...p.xs.map((x) => h("div", null, h("strong", null, nomeOc(x[2])), `: ${reaisC(x[3])}`, x[10].includes("s") ? " (saída, com os acertos)" : x[10].includes("e") ? " (mês da posse, só os dias no cargo)" : "")),
           ...PARTES_GOV.filter(([k]) => p.xs.some((x) => x[k])).map(([k, n]) => h("div", { class: "pequeno" }, `${n}: ${reaisC(p.xs.reduce((a, x) => a + (x[k] || 0), 0))}`)),
           p.xs.some((x) => x[9]) ? h("div", { class: "pequeno" }, `Abate-teto: − ${reaisC(p.xs.reduce((a, x) => a + (x[9] || 0), 0))}`) : null],
         pessoas.length > 1 ? (p) => cor(p.i) : null);
@@ -3590,6 +3617,8 @@
           estatistica("Em salários mínimos", `${num(e.v[0] / sm, 1)}`, `salários mínimos de ${reais(sm)}`),
           e.ot ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
         botaoCompartilhar(spec, "cartao"),
+        e.el && e.el.gov ? (() => { const el = e.el, mudou = el.v && e.v && el.v[0] !== e.v[0] && el.v[1] >= Number(el.de.slice(0, 4)) * 100 + Number(el.de.slice(5, 7));
+          return h("p", { class: "caixa-nota", id: "gov-eleito" }, h("strong", null, textoEleito(e, false)), mudou ? [` A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês, desde ${fmtMes(el.v[1])}${el.v[3] ? ` (${String(el.v[3]).replace(/\.$/, "")})` : ""}. `, el.v[4] ? h("a", { href: el.v[4], target: "_blank", rel: "noopener" }, "Lei\u00a0ou\u00a0fonte\u00a0↗") : null] : null); })() : null,
         e.ot ? blocoTJ(e) : null,
         e.recebe && !e.ot ? h("p", { class: "caixa-nota" }, h("strong", null, `${e.recebe.texto}${e.recebe.bruto ? `: ${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}` : ""}. `),
           e.recebe.bruto ? "Quem é servidor de carreira pode escolher entre o salário do cargo de origem e o subsídio do cargo político. O valor da folha já tem o desconto do teto." : "") : null,
@@ -3620,7 +3649,7 @@
         h("h2", { class: "h3" }, "Quem governou desde 2023"),
         rolagem("Quem governou desde 2023", h("table", { class: "tabela-gov" },
           h("thead", null, h("tr", null, ["Quem", "Cargo", "De", "Até"].map((c) => h("th", null, c)))),
-          h("tbody", null, e.oc.map((o) => h("tr", null,
+          h("tbody", null, juntarOc(e.oc).map((o) => h("tr", null,
             h("td", { style: "min-width:11rem" }, h("strong", null, linkPessoa(o, o.n)), o.pt ? ` (${o.pt})` : "", o.obs ? h("small", { class: "tabela-gov__obs" }, o.obs) : null),
             h("td", null, cargoTxt(o.c, o.fem)), h("td", null, fmtData(o.de)), h("td", null, o.ate ? fmtData(o.ate) : "hoje")))))),
         h("h2", { class: "h3" }, "O salário ao longo do tempo"),
@@ -5866,7 +5895,7 @@
         for (const [id, cam] of Object.entries(enderecos.p || {})) { END.porId.set(id, cam); END.porCaminho.set(cam, id); }
         END.antigos = enderecos.antigos || {};
       }
-      if (governadores) { GOV.meta = governadores.meta; GOV.e = governadores.e; GOV.e.forEach((e) => { GOV.porUF[e.uf] = e; }); }
+      if (governadores) { GOV.meta = governadores.meta; GOV.e = governadores.e; aplicarPosse(GOV.e, hojeBR()); GOV.e.forEach((e) => { GOV.porUF[e.uf] = e; }); }
       juntarMunicipal(D, prefeituras, "prefeituras");
       S.D = D;
       D.p.forEach((p) => S.porId.set(p.id, p));
