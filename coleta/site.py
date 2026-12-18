@@ -511,7 +511,10 @@ def _municipios():
     linhas = []
     for r in mu.itertuples():
         c = custo.loc[r.cod_ibge] if r.cod_ibge in custo.index else None
-        linhas.append([int(r.cod_ibge), r.nome, r.uf, int(r.populacao or 0), int(r.capital), int(n_ver.get(r.cod_ibge, 0)),
+        # vereadores: null quando o arquivo do TSE não traz os eleitos da cidade (em 12/2026, 23 cidades com a situação
+        # "#NULO" para todos os candidatos a vereador, como Ananindeua e Jataí): ausência não é zero
+        linhas.append([int(r.cod_ibge), r.nome, r.uf, int(r.populacao or 0), int(r.capital),
+                       int(n_ver[r.cod_ibge]) if r.cod_ibge in n_ver.index else None,
                        _r(c.custo) if c is not None else None, int(c.ano) if c is not None else None,
                        round(float(sal[r.cod_ibge]), 2) if r.cod_ibge in sal and pd.notna(sal[r.cod_ibge]) else None])
     saida = RAIZ / "site" / "dados" / "municipios.json"

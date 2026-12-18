@@ -70,7 +70,7 @@ def _cidades_com_custo():
 
 def _vereadores_no_site():
     arq = RAIZ / "site" / "dados" / "municipios.json"
-    return sum(m[5] for m in json.load(open(arq, encoding="utf-8"))["m"]) if arq.exists() else 0
+    return sum(m[5] or 0 for m in json.load(open(arq, encoding="utf-8"))["m"]) if arq.exists() else 0  # null: o TSE não traz
 
 
 def _fornecedores_pessoa_no_site():
