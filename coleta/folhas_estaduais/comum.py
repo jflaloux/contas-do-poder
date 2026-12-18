@@ -8,12 +8,11 @@ a pessoa recebe (o bruto e as partes dele) e o abate-teto, que é o corte feito 
 """
 import json
 import re
-from datetime import date
 
 import pandas as pd
 
 from ..config import DADOS
-from ..util import gravar_csv, log, normalizar_nome
+from ..util import gravar_csv, hoje_brasil, log, normalizar_nome
 from ..vereadores.comum import menos_meses, meses, ultimo_mes_fechado
 
 PASTA = DADOS / "governadores" / "folha"
@@ -63,7 +62,7 @@ def ocupantes(uf, hoje=None):
     Quem só toma posse depois de hoje (os eleitos, antes de 06/01/2027) ainda não está na folha e fica de fora. Quem
     segue no mesmo cargo (reeleito: uma linha até a posse e outra depois) vem numa linha só, para a folha do mês da posse
     não ser lida duas vezes."""
-    hoje = (hoje or date.today()).isoformat()
+    hoje = (hoje or hoje_brasil()).isoformat()  # o dia em Brasília, não o da máquina
     for e in json.loads(CURADO.read_text(encoding="utf-8")):
         if e["uf"] != uf:
             continue

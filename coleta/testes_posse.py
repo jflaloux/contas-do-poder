@@ -220,6 +220,84 @@ def _posse_outro_orgao(caso):
     caso("notas com prazo: antes e depois da troca", G._notas(e3, "2027-01-05") == ["sempre", "até"] and G._notas(e3, POSSE) == ["sempre", "depois"])
 
 
+def _posse_fuso(caso):
+    """O dia que decide a posse é o de Brasília, não o da máquina: o GitHub roda em UTC, e 06/01 01:00 (UTC) ainda é 05/01 no
+    Brasil (22:00). Sem dia dado, montar, a conferência, a folha estadual, o e.ot e o índice usam util.hoje_brasil()."""
+    from datetime import datetime, timezone
+    from . import governadores as G
+    from . import indice, util
+    from .folhas_estaduais import comum as FC
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    orig = util._agora
+    try:
+        util._agora = lambda: datetime(2027, 1, 6, 1, 0, tzinfo=timezone.utc)
+        caso("fuso: 06/01 01:00 UTC é 05/01 no Brasil", util.hoje_brasil() == date(2027, 1, 5))
+        caso("fuso: 06/01 01:00 UTC, a conferência é a da véspera", G._conferir(est) == [])
+        noite = {e["uf"]: e for e in G.montar(est)}
+        vespera = {e["uf"]: e for e in G.montar(est, date(2027, 1, 5))}
+        caso("fuso: 06/01 01:00 UTC, o site é o da véspera (com o bloco dos eleitos)",
+             all("el" in e for e in noite.values()) and json.dumps(noite, sort_keys=True) == json.dumps(vespera, sort_keys=True))
+        caso("fuso: 06/01 01:00 UTC, o governador de AL ainda não é o eleito", noite["AL"]["gov"]["id"] != noite["AL"]["el"]["gov"]["id"])
+        caso("fuso: 06/01 01:00 UTC, a folha estadual de AL ainda sem o eleito",
+             not any(o["de"] == POSSE for o in FC.ocupantes("AL")))
+        caso("fuso: 06/01 01:00 UTC, o e.ot do RJ sem data de saída", (noite["RJ"].get("ot") or {}).get("ate") is None)
+        util._agora = lambda: datetime(2027, 1, 6, 3, 30, tzinfo=timezone.utc)  # 00:30 de 06/01 no Brasil
+        caso("fuso: 06/01 03:30 UTC já é o dia da posse no Brasil", util.hoje_brasil() == DEPOIS)
+        madrugada = {e["uf"]: e for e in G.montar(est)}
+        caso("fuso: 06/01 03:30 UTC, o site é o do dia da posse (sem o bloco dos eleitos)",
+             not any("el" in e for e in madrugada.values()) and madrugada["AL"]["gov"]["id"] == noite["AL"]["el"]["gov"]["id"])
+        caso("fuso: 06/01 03:30 UTC, a folha estadual de AL já com o eleito", any(o["de"] == POSSE for o in FC.ocupantes("AL")))
+        e = {"subsidio": [{"cargo": "gov", "desde": "2023-01", "valor": 20000.0, "confianca": "tabela", "norma": "x", "fonte": "x"},
+                          {"cargo": "gov", "desde": "2027-01", "valor": 30000.0, "confianca": "lei", "norma": "Lei nº 1/2026", "fonte": "y"}]}
+        util._agora = lambda: datetime(2027, 1, 1, 1, 0, tzinfo=timezone.utc)  # 31/12/2026, 22:00 no Brasil
+        caso("fuso: índice em 01/01 01:00 UTC ainda com a lei de 2026", indice._lei(e)[0] == 0)
+        util._agora = lambda: datetime(2027, 1, 1, 3, 30, tzinfo=timezone.utc)
+        caso("fuso: índice em 01/01 03:30 UTC já com a lei de 2027", indice._lei(e)[0] == 1)
+    finally:
+        util._agora = orig
+    for arq in ("governadores.py", "governadores_tribunal.py", "indice.py", "folhas_estaduais/comum.py"):
+        texto = (Path(__file__).parent / arq).read_text(encoding="utf-8")
+        caso(f"fuso: {arq} sem date.today()", "date.today()" not in texto)
+
+
+def _periodos_2027(caso):
+    """2027 nos períodos: o ano sem o salário mínimo publicado não derruba o resumo da base (a conta em salários mínimos
+    sai vazia e o site mostra só reais), e os anos do site vão até o ano de hoje em Brasília."""
+    from datetime import datetime, timezone
+    import pandas as pd
+    from . import padronizar, site, util
+    lanc = [{"id_politico": "dep-1", "ano": a, "mes": m, "grupo": "ganha", "categoria": "salario", "valor": 46366.19, "descricao": ""}
+            for a, m in ((2026, 12), (2027, 1))]
+    equipe = pd.DataFrame({"id_politico": pd.Series(dtype=str), "ano": pd.Series(dtype="int64"),
+                           "mes": pd.Series(dtype="int64"), "pessoas": pd.Series(dtype="int64")})
+    sm = dict(padronizar.SALARIO_MINIMO)
+    try:
+        padronizar.SALARIO_MINIMO.pop(2027, None)
+        r = padronizar._resumo([{"id": "dep-1", "casa": "camara", "uf": "XX"}], lanc, equipe)["dep-1"]["por_ano"]
+    except Exception as e:  # noqa: BLE001
+        r = {"erro": str(e)}
+    finally:
+        padronizar.SALARIO_MINIMO.clear()
+        padronizar.SALARIO_MINIMO.update(sm)
+    caso("2027 sem o salário mínimo: o resumo da base sai", "2027" in r)
+    caso("2027 sem o salário mínimo: sem a conta em salários mínimos", (r.get("2027") or {}).get("salarios_minimos_ganha_por_mes", 0) is None)
+    caso("2026: a conta em salários mínimos continua (tolerância de 0,1)",
+         abs(((r.get("2026") or {}).get("salarios_minimos_ganha_por_mes") or 0) - 46366.19 / sm[2026]) < 0.1)
+    caso("todo salário mínimo tem o link do ato oficial", set(padronizar.SALARIO_MINIMO) == set(padronizar.SALARIO_MINIMO_FONTES))
+    orig = util._agora
+    try:
+        util._agora = lambda: datetime(2027, 1, 1, 1, 0, tzinfo=timezone.utc)  # 31/12/2026 no Brasil
+        antes = site.anos_do_site([2023, 2024, 2025, 2026])
+        util._agora = lambda: datetime(2027, 1, 1, 3, 30, tzinfo=timezone.utc)
+        depois = site.anos_do_site([2023, 2024, 2025, 2026])
+        com_jan = site.anos_do_site([2023, 2024, 2025, 2026, 2027])
+    finally:
+        util._agora = orig
+    caso("anos do site: em 31/12/2026 (Brasília), até 2026", antes == ["2023", "2024", "2025", "2026"])
+    caso("anos do site: em 01/01/2027 (Brasília), 2027 entra antes do primeiro mês do Congresso", depois == ["2023", "2024", "2025", "2026", "2027"])
+    caso("anos do site: sem ano repetido", com_jan == depois)
+
+
 def executar():
     falhas, total = [], 0
 
@@ -236,6 +314,8 @@ def executar():
     _posse_enderecos(caso)
     _posse_indice(caso)
     _posse_outro_orgao(caso)
+    _posse_fuso(caso)
+    _periodos_2027(caso)
     for f in falhas:
         print(f"FALHOU: {f}")
     print(f"Testes da troca de mandatos: {total - len(falhas)} de {total} certos")

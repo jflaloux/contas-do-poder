@@ -413,7 +413,9 @@ Lighthouse (desempenho no celular), à parte, com o servidor local rodando:
   `rateado=True` marca os valores que a fonte só informa por ano e que dividimos pelos meses (veja abaixo).
 - `equipe.csv` — quantas pessoas trabalharam no gabinete em cada mês.
 - `resumo.json` — totais prontos: por ano, na legislatura e média mensal, separados em "ganha" e "custa".
-- `metadados.json` — data da coleta, categorias, salário mínimo de cada ano, fontes e **pendências conhecidas**.
+- `metadados.json` — data da coleta, categorias, salário mínimo de cada ano, fontes e **pendências conhecidas**. O salário
+  mínimo vem de `padronizar.SALARIO_MINIMO`, com o link do ato oficial de cada ano em `SALARIO_MINIMO_FONTES`; ano sem o
+  decreto publicado fica de fora (a conta em salários mínimos desse ano sai vazia, e o site mostra só o valor em reais).
 - `conferencia.md` — resultado da última conferência com os sites oficiais.
 
 ### Como o dinheiro é dividido
@@ -926,7 +928,8 @@ linha dele em `ocupantes` (`ate`) e abra outra (com `folha_nome`, o nome como ap
 busca é pelo nome).
 
 **Troca já marcada (a posse de 06/01/2027, EC 111/2021)**: quem está no cargo é decidido pela data (`de` conta, `ate`
-não: no dia da troca, o cargo já é de quem entra). Os eleitos em 2026 já estão em `ocupantes`, com `de` 2027-01-06, e
+não: no dia da troca, o cargo já é de quem entra), e a data é a de Brasília (`util.hoje_brasil()`), não a da máquina: o
+GitHub Actions roda em UTC, e entre 0h e 3h de 06/01 (UTC) ainda é 05/01 no Brasil. Os eleitos em 2026 já estão em `ocupantes`, com `de` 2027-01-06, e
 quem sai, com `ate` 2027-01-06; quem segue no cargo (reeleito, ou eleito depois de assumir em 2026) tem uma linha até a
 posse e outra depois, com o mesmo id (a folha estadual lê as duas como uma só). Até a posse, `site/dados/governadores.json`
 traz quem está no cargo hoje em `gov`, `vice`, `v` e `oc` (com `ate` vazio para quem ainda não saiu) e os eleitos no bloco

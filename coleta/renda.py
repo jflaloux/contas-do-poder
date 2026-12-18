@@ -79,7 +79,8 @@ def _pessoas(url):
 
 
 def executar(forcar=False):
-    tris = _trimestres()[:4]
+    # só trimestres de anos com o salário mínimo conhecido (padronizar.SALARIO_MINIMO): sem ele, a régua não existe
+    tris = [t for t in _trimestres() if t[0] in SALARIO_MINIMO][:4]
     if len(tris) < 4:
         log("Renda (PNAD): não achei 4 trimestres publicados.")
         return

@@ -15,10 +15,9 @@ conferir" (None) num bloco fica sem índice geral; os blocos com nota aparecem.
 Saída: site/dados/indice_transparencia.json.
 """
 import json
-from datetime import date
 
 from .config import DADOS, RAIZ
-from .util import gravar_json, log
+from .util import gravar_json, hoje_brasil, log
 
 CURADO = DADOS / "indice" / "governadores.json"
 GOVERNADORES = DADOS / "governadores" / "governadores.json"
@@ -46,7 +45,7 @@ VALORES = {0, 0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8, 1}
 def _lei(e, hoje=None):
     """(nota, prova, link) do critério da lei, pelo valor de hoje do governador em dados/governadores/governadores.json
     (uma lei que só vale a partir de um mês que ainda não chegou, como a de 2027 em Pernambuco, fica de fora até lá)."""
-    mes = f"{(hoje or date.today()):%Y-%m}"
+    mes = f"{(hoje or hoje_brasil()):%Y-%m}"
     gov = sorted((s for s in e["subsidio"] if s["cargo"] == "gov" and s["desde"][:7] <= mes), key=lambda s: s["desde"])
     if not gov:
         return 0, "Sem o valor do subsídio", None

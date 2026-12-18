@@ -28,7 +28,17 @@ import pandas as pd
 from .config import BRUTOS, CACHE, INICIO_LEGISLATURA, LEGISLATURA, PROCESSADOS, REFERENCIA, ULTIMO_MES
 from .util import gravar_csv, gravar_json, ler_json, log, normalizar_nome
 
+# Salário mínimo de cada ano, pelo ato oficial (2023: o valor desde maio; de janeiro a abril foi R$ 1.302,00). Ano sem o
+# decreto publicado fica de fora: a conta em salários mínimos desse ano sai vazia (None) e o site mostra só o valor em reais.
+# O de 2027 sai em dezembro de 2026 (o de 2026 saiu no DOU de 24/12/2025): quando sair, o valor aqui e o link em
+# SALARIO_MINIMO_FONTES.
 SALARIO_MINIMO = {2023: 1320.00, 2024: 1412.00, 2025: 1518.00, 2026: 1621.00}
+SALARIO_MINIMO_FONTES = {
+    2023: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14663.htm",  # Lei nº 14.663/2023
+    2024: "https://www2.camara.leg.br/legin/fed/decret/2023/decreto-11864-27-dezembro-2023-795185-publicacaooriginal-170676-pe.html",
+    2025: "https://www2.camara.leg.br/legin/fed/decret/2024/decreto-12342-30-dezembro-2024-796842-publicacaooriginal-173987-pe.html",
+    2026: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm",  # Decreto nº 12.797/2025
+}
 
 CATEGORIAS = {
     # grupo "ganha"
@@ -559,7 +569,8 @@ def _resumo(politicos, lanc, equipe):
             "categorias": {k: round(v, 2) for k, v in d.groupby("categoria")["valor"].sum().items()},
         }
         if ano:
-            out["salarios_minimos_ganha_por_mes"] = round(g / mg / SALARIO_MINIMO[ano], 1) if mg else None
+            sm = SALARIO_MINIMO.get(ano)  # ano sem o decreto publicado (2027 até ele sair): sem a conta, e a rodada segue
+            out["salarios_minimos_ganha_por_mes"] = round(g / mg / sm, 1) if mg and sm else None
         return out
 
     for p in politicos:

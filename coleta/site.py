@@ -30,7 +30,7 @@ import pandas as pd
 
 from . import balanco, enderecos, padronizar
 from .config import BRUTOS, PROCESSADOS, RAIZ
-from .util import gravar_json, ler_json, log, normalizar_nome
+from .util import gravar_json, hoje_brasil, ler_json, log, normalizar_nome
 
 SAIDA = RAIZ / "site" / "dados" / "dados.json"
 FOTOS = RAIZ / "site" / "fotos"
@@ -262,6 +262,13 @@ def ajudas_de_custo(lanc):
     return saida
 
 
+def anos_do_site(anos):
+    """Os anos de meta.anos: os da Câmara, do Senado e do governo federal e, além deles, até o ano de hoje em Brasília. Os
+    outros grupos (governadores, Câmaras, Assembleias) podem chegar a um ano novo antes do primeiro mês dele no Congresso,
+    e o site só lista, no ranking de um grupo, os anos que estão aqui (app.js, anosGrupo)."""
+    return [str(a) for a in sorted(set(anos) | set(range(min(anos, default=2023), hoje_brasil().year + 1)))]
+
+
 def executar():
     politicos = padronizar.ministro_fora_se_no_congresso(ler_json(PROCESSADOS / "politicos.json"))
     meta = ler_json(PROCESSADOS / "metadados.json")
@@ -438,7 +445,7 @@ def executar():
         "meta": {
             "gerado_em": meta["gerado_em"],
             "atualizado": datetime.fromisoformat(meta["gerado_em"]).strftime("%d/%m/%Y"),
-            "anos": [str(a) for a in anos],
+            "anos": anos_do_site(anos),
             "ultimo_mes": int(lanc[lanc.mes.notna()].eval("ano*100+mes").max()),
             "ultimo_mes_executivo": max((p.get("ultimo_mes_publicado") or 0) for p in politicos),
             "salario_minimo": {str(k): v for k, v in meta["salario_minimo"].items()},

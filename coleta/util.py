@@ -4,7 +4,9 @@ import re
 import threading
 import time
 import unicodedata
+from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import requests
 
@@ -58,6 +60,20 @@ def dormir(segundos):
     if r is not None and segundos >= r:
         raise TempoEsgotado()
     time.sleep(segundos)
+
+
+FUSO_BRASIL = ZoneInfo("America/Sao_Paulo")
+
+
+def _agora():
+    """Agora, com fuso (UTC). À parte para os testes simularem outra hora."""
+    return datetime.now(timezone.utc)
+
+
+def hoje_brasil():
+    """O dia de hoje em Brasília. Quem decide posse ou "no cargo" usa este dia, e não o date.today() da máquina: o GitHub
+    Actions roda em UTC, e entre 0h e 3h de 06/01 (UTC) ainda é 05/01 no Brasil."""
+    return _agora().astimezone(FUSO_BRASIL).date()
 
 
 _local = threading.local()

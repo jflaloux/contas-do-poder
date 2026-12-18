@@ -33,7 +33,7 @@ import re
 from datetime import date, datetime
 
 from .config import DADOS, RAIZ
-from .util import TempoEsgotado, gravar_json, log, normalizar_nome
+from .util import TempoEsgotado, gravar_json, hoje_brasil, log, normalizar_nome
 
 ARQUIVO = DADOS / "governadores" / "governadores.json"
 SAIDA = RAIZ / "site" / "dados" / "governadores.json"
@@ -103,7 +103,7 @@ def _dias_a_conferir(ocupantes, hoje):
 def _conferir(estados, hoje=None):
     """Erros de preenchimento do arquivo à mão (a publicação para se houver algum). Um governador (ou governador em
     exercício) e no máximo um vice no cargo hoje e em cada troca já marcada no futuro."""
-    hoje = (hoje or date.today()).isoformat()
+    hoje = (hoje or hoje_brasil()).isoformat()
     erros = []
     if {e["uf"] for e in estados} != UFS:
         erros.append(f"estados faltando ou a mais: {sorted(UFS ^ {e['uf'] for e in estados})}")
@@ -318,7 +318,7 @@ def _serie(e, hoje=None):
     pago antes). Recebido = bruto menos o abate-teto. A saída só é marcada depois de passada (`hoje`) e quando a pessoa
     não segue no cargo."""
     import pandas as pd
-    hoje = (hoje or date.today()).isoformat()
+    hoje = (hoje or hoje_brasil()).isoformat()
     from .folhas_estaduais import comum as FC
     arq = FC.arquivo(e["uf"])
     if not arq.exists():
@@ -398,7 +398,7 @@ def _linha_valor(x):
 def montar(estados, hoje=None):
     """Os estados no formato do site (sem as fotos), com quem está no cargo no dia `hoje` e, se houver troca já marcada
     no futuro, o bloco "el" com o estado como fica no dia da posse."""
-    hoje = hoje or date.today()
+    hoje = hoje or hoje_brasil()  # o dia em Brasília (util.hoje_brasil), não o da máquina
     dia = hoje.isoformat()
     agora = hoje.year * 100 + hoje.month
     saida = []
@@ -473,7 +473,7 @@ def executar(baixar_fotos=True):
     erros = _conferir(estados)
     if erros:
         raise ValueError("dados/governadores/governadores.json com problemas:\n  " + "\n  ".join(erros))
-    hoje = date.today()
+    hoje = hoje_brasil()  # o GitHub roda em UTC: entre 0h e 3h de 06/01 (UTC) ainda é 05/01 no Brasil
     agora = hoje.year * 100 + hoje.month
     saida = montar(estados, hoje)
     _fotos([x for x in saida], baixar_fotos)

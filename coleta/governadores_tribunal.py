@@ -111,9 +111,9 @@ def coletar():
 def anexar(estado_site, curado_uf, hoje=None):
     """Põe e.ot no estado do site, se ele tem um caso e meses lidos. O e.ot é da pessoa do caso ("i" e "id") e do tempo em
     que ela governou ("de" e "ate"); depois da saída, a nota fica no passado."""
-    from datetime import date
     from .governadores import _slug
-    dia = (hoje or date.today()).isoformat()
+    from .util import hoje_brasil
+    dia = (hoje or hoje_brasil()).isoformat()
     uf = estado_site["uf"]
     caso = CASOS.get(uf)
     lidos = _ler(uf) if caso else {}
@@ -156,9 +156,9 @@ def so_anexar():
     muda mais do que se quer)."""
     dados = json.loads(SITE.read_text(encoding="utf-8"))
     curado = {e["uf"]: e for e in json.loads((DADOS / "governadores" / "governadores.json").read_text(encoding="utf-8"))}
-    from datetime import date
     from .governadores import _no_dia, _notas, _ordem, _recebe
-    dia = date.today().isoformat()
+    from .util import hoje_brasil
+    dia = hoje_brasil().isoformat()
     for e in dados["e"]:
         c = {**curado[e["uf"]], "ocupantes": sorted(curado[e["uf"]]["ocupantes"], key=_ordem)}
         anexar(e, c)
