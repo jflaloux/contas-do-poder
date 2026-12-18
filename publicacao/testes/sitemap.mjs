@@ -2,7 +2,7 @@
 // Regra do <lastmod> do mapa do site (publicacao/lastmod.mjs): página que não mudou mantém a data; página que mudou ganha a data
 // dos dados (nunca a de hoje); página nova fica sem data. Uso: node publicacao/testes/sitemap.mjs
 import assert from "node:assert/strict";
-import { atualizar } from "../lastmod.mjs";
+import { atualizar, resumo } from "../lastmod.mjs";
 
 const p1 = [["a", "<p>um</p>"], ["b", "<p>dois</p>"]];
 // 1ª rodada: nada é conhecido, sem data
@@ -20,4 +20,10 @@ assert.deepEqual(r.datas, { a: "2026-12-22" }, "página igual mantém a data; a 
 // 5ª rodada: b muda
 r = atualizar(r.manifesto, [["a", "<p>um novo</p>"], ["b", "<p>dois!</p>"], ["c", "x"]], "2027-01-10");
 assert.deepEqual(r.datas, { a: "2026-12-22", b: "2027-01-10" });
+// metas comuns a todas as páginas (a data da rodada, por exemplo) não entram no resumo
+const pg = (d) => `<head><meta name="dados-atualizados" content="${d}">\n<meta name="correcoes-paginas" content="x ${d}">\n<meta name="dados-leve" content="1"></head><body>texto</body>`;
+assert.equal(resumo(pg("2026-12-17")), resumo(pg("2026-12-24")), "só o gerado_em do situacao.json mudou: o resumo é o mesmo");
+assert.notEqual(resumo(pg("2026-12-17")), resumo(pg("2026-12-17").replace("texto", "outro")), "o corpo muda o resumo");
+r = atualizar(atualizar({}, [["z", pg("2026-12-17")]], "2026-12-17").manifesto, [["z", pg("2026-12-24")]], "2026-12-24");
+assert.deepEqual(r.datas, {}, "sem mudança de conteúdo, sem data nova");
 console.log("ok  sitemap: lastmod muda só com o conteúdo da página");
