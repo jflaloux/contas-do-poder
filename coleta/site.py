@@ -446,6 +446,9 @@ def executar():
             "gerado_em": meta["gerado_em"],
             "atualizado": datetime.fromisoformat(meta["gerado_em"]).strftime("%d/%m/%Y"),
             "anos": anos_do_site(anos),
+            # a legislatura dos dados de cada casa (d: Câmara, s: Senado): a da base anterior quando a parte veio de lá
+            "legislatura": {k: ((meta.get("base_anterior") or {}).get(casa) or {}).get("legislatura") or meta["legislatura"]
+                            for k, casa in (("d", "camara"), ("s", "senado"))},
             "ultimo_mes": int(lanc[lanc.mes.notna()].eval("ano*100+mes").max()),
             "ultimo_mes_executivo": max((p.get("ultimo_mes_publicado") or 0) for p in politicos),
             "salario_minimo": {str(k): v for k, v in meta["salario_minimo"].items()},

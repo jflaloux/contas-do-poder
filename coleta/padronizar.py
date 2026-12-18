@@ -657,7 +657,9 @@ def executar():
             log(f"  {casa}: a parte nova não pôde ser montada ({motivo}); fica a da base anterior")
             ant = (meta_ant.get("base_anterior") or {}).get(casa) or {}
             # a data dos dados: a da última base que montou esta parte (se a anterior já era cópia, a data dela continua)
-            base_anterior[casa] = {"motivo": motivo, "dados_de": ant.get("dados_de") or meta_ant.get("gerado_em")}
+            # e a legislatura deles (na troca, config.py pode já estar na nova): coleta/site.py e coleta/bens.py
+            base_anterior[casa] = {"motivo": motivo, "dados_de": ant.get("dados_de") or meta_ant.get("gerado_em"),
+                                   "legislatura": ant.get("legislatura") or meta_ant.get("legislatura")}
             p, L, eq = _base_anterior(casa)
             anteriores[casa] = (p, L)
             eq_anterior[casa] = eq

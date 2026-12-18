@@ -554,15 +554,30 @@ a do mandato que a pessoa exerce, nas eleições ordinárias: 2022 (deputados fe
 Senado), 2024 (prefeitos, vices e vereadores das capitais e das cidades do interior que o site mostra com os nomes: CE,
 PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas eleitas ou suplentes):
 - **Quando a de 2026 entra**: governadores e vices desde a posse de 06/01/2027, pelo dia de Brasília (o ano vem da linha
-  em `ocupantes`: a que começa na posse é da eleição de 2026); deputados federais e senadores pela legislatura de
-  `coleta/config.py` (`bens.ano_eleicao`: a 57ª foi eleita em 2022, a 58ª em 2026); deputados estaduais desde
-  01/02/2027 (`POSSE_ASSEMBLEIAS`). O reeleito mostra só a declaração do mandato que exerce (a de 2022 até a posse, a
-  de 2026 depois), nunca as duas.
+  em `ocupantes`: a que começa na posse é da eleição de 2026); deputados federais e senadores pela legislatura dos dados
+  de cada casa (`meta.legislatura` de `dados.json`, `{"d", "s"}`, gravada pela etapa `site` a partir do padronizar e,
+  quando a parte veio da base anterior, a legislatura dela; sem a chave, a de `coleta/config.py`), e não pela de
+  `config.py`, que muda antes de os dados novos chegarem (a etapa `bens` roda antes da `site`); `bens.ano_eleicao`: a
+  57ª foi eleita em 2022, a 58ª em 2026. Deputados estaduais: a legislatura que começou em 01/02/2027
+  (`POSSE_ASSEMBLEIAS`) só vale para o estado cujo último mês em `assembleias.json` já é fev/2027 ou depois; até lá, a
+  lista e os meses do site são os da legislatura anterior, e a declaração também (nunca só pela data: quem perdeu e é
+  suplente em 2026 ficaria com a declaração da candidatura derrotada). O reeleito mostra só a declaração do mandato que
+  exerce (a de 2022 até a posse, a de 2026 depois), nunca as duas.
+- **Quem vira governador ou vice deixa o outro cargo**: as outras páginas da pessoa (senador, deputado, vice-prefeita),
+  achadas pelo mesmo critério do `rel` de `governadores.json` (o mesmo nome no mesmo estado, sem CPF), têm a declaração
+  até a posse (`ate`, null em `el.p`) e, desde ela, ficam sem bloco; a declaração fica só na página do governo. Na posse
+  de 06/01/2027 são 13 páginas (4 senadores, 2 deputados federais, 6 deputados estaduais e a vice-prefeita de Fortaleza).
+- **Resultado em branco no TSE**: em 18/12/2026, o `consulta_cand_2026` traz todos os candidatos de PE a deputado
+  federal e estadual com a situação "#NULO" (arquivo de 18/12/2026, 11:35 GMT). Cargo sem nenhum resultado no estado
+  não liga ninguém (motivo em `resumo.json`), sem deduzir a situação; conferir de novo quando os deputados passarem a
+  2026 (fev/2027).
 - **A posse sem esperar a rodada**: na semana antes dela (`EL_DIAS`), `declaracoes.csv` ganha as linhas de quem entra
   (colunas `de` e `ate`: o reeleito tem a de 2022 até a posse e a de 2026 desde ela) e `bens.json` ganha o bloco
   `el` (`{"de", "p": {id: registro ou null}}`): a partir do dia, o site usa o registro de `el.p` (null tira o bloco de
   quem sai, ou do reeleito sem a de 2026 ligada). Antes dessa semana, nada de 2026 de quem ainda não está no cargo, nem no
-  Git. Na de 2026, o link da página do candidato no DivulgaCandContas fica vazio (o código da eleição de 2026 nesse
+  Git. Depois da troca, o bloco sai com `motivo=` (a gravação segura recusaria o arquivo sem ele); sem o bloco antes da
+  troca, a recusa continua. O teste (`_posse_bens` em `coleta/testes_posse.py`) grava as rodadas de 18/12, 05/01, 06/01,
+  12/01 e 01/02 em sequência, na mesma pasta. Na de 2026, o link da página do candidato no DivulgaCandContas fica vazio (o código da eleição de 2026 nesse
   sistema não é conhecido, e ele responde 403 a robôs); a fonte é a página do conjunto de dados de 2026 do TSE.
 
 - **Ligação com a pessoa**: o mesmo critério das fotos do TSE: o nome civil exatamente igual ao de um único candidato
