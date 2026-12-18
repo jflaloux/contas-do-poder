@@ -1,9 +1,18 @@
-"""Testes da troca de mandatos: o fim da legislatura (as etapas que param e as que seguem). Não coleta nada nem abre a
-internet.
+"""Testes da troca de mandatos: o fim da legislatura (as etapas que param e as que seguem) e a posse dos governadores
+(quem está no cargo pela data, o bloco "el" dos eleitos, as marcas da folha no mês da posse, a folha estadual sem quem
+ainda não tomou posse, os endereços e o critério da lei do índice). Não coleta nada nem abre a internet.
 
     python3 -m coleta.testes_posse
 """
+import copy
+import json
 import sys
+import tempfile
+from datetime import date
+from pathlib import Path
+
+POSSE = "2027-01-06"
+ANTES, DEPOIS = date(2026, 12, 18), date(2027, 1, 6)
 
 
 def _legislatura(caso):
@@ -38,6 +47,138 @@ def _legislatura(caso):
     caso("coletar.py não sai mais com código 5 no fim da legislatura", "sys.exit(5)" not in texto)
 
 
+def _posse_dados(caso):
+    """Conferência e montagem com o arquivo de verdade, em dias fixos (o resultado não muda com a data da rodada)."""
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    caso("arquivo dos governadores sem erros na véspera da posse", G._conferir(est, date(2027, 1, 5)) == [])
+    caso("arquivo dos governadores sem erros no dia da posse", G._conferir(est, DEPOIS) == [])
+    # um governador a mais (ou a menos) no dia da posse é erro, mesmo antes dela
+    if any(e["uf"] == "AL" for e in est):
+        e2 = copy.deepcopy(est)
+        al = next(e for e in e2 if e["uf"] == "AL")
+        novos = [o for o in al["ocupantes"] if o["cargo"] == "gov" and o["de"] == POSSE]
+        al["ocupantes"].append({**novos[0], "nome": "Outra Pessoa"} if novos else {})
+        caso("dois governadores no dia da posse: erro", any("2 governadores no cargo em 06/01/2027" in x for x in G._conferir(e2, ANTES)))
+        al["ocupantes"] = [o for o in al["ocupantes"] if not (o["cargo"] == "gov" and o["de"] == POSSE)]
+        caso("nenhum governador no dia da posse: erro", any("0 governadores no cargo em 06/01/2027" in x for x in G._conferir(e2, ANTES)))
+    hoje = G.montar(est, ANTES)
+    posse = {e["uf"]: e for e in G.montar(est, DEPOIS)}
+    caso("27 estados", len(hoje) == 27)
+    caso("antes da posse, todo estado tem o bloco dos eleitos", all(e.get("el", {}).get("de") == POSSE for e in hoje))
+    caso("antes da posse, ninguém de depois dela em oc", all(o["de"] <= ANTES.isoformat() for e in hoje for o in e["oc"]))
+    caso("antes da posse, quem sai ainda está no cargo (ate vazio)",
+         all(not o["ate"] or o["ate"] <= ANTES.isoformat() for e in hoje for o in e["oc"]))
+    caso("antes da posse, o governador de hoje não é de depois da posse", all(e["gov"]["de"] <= ANTES.isoformat() for e in hoje))
+    caso("oc é o começo de el.oc (as linhas da folha apontam para o mesmo índice)",
+         all([o["id"] for o in e["el"]["oc"][:len(e["oc"])]] == [o["id"] for o in e["oc"]] for e in hoje))
+    caso("no dia da posse, o governador é o do bloco dos eleitos",
+         all(posse[e["uf"]]["gov"]["id"] == e["el"]["gov"]["id"] for e in hoje))
+    caso("no dia da posse, o vice é o do bloco dos eleitos",
+         all((posse[e["uf"]]["vice"] or {}).get("id") == (e["el"]["vice"] or {}).get("id") for e in hoje))
+    caso("no dia da posse, sem bloco dos eleitos", not any("el" in e for e in posse.values()))
+    caso("no dia da posse, quem saiu tem ate = dia da posse",
+         all(any(o["ate"] == POSSE for o in e["oc"]) for e in posse.values()))
+    caso("o valor do bloco dos eleitos é o do mês da posse (PE: Lei 19.381/2026)",
+         next(e for e in hoje if e["uf"] == "PE")["el"]["v"][0] == 35000.0 and next(e for e in hoje if e["uf"] == "PE")["v"][0] == 22000.0)
+    caso("reeleito tem o mesmo id antes e depois da posse",
+         next(e for e in hoje if e["uf"] == "SP")["el"]["gov"]["id"] == next(e for e in hoje if e["uf"] == "SP")["gov"]["id"])
+
+
+def _posse_serie(caso):
+    """As marcas da folha no mês da posse, com uma folha de mentira: quem sai no dia 6 e quem entra ("s" e "e"), e o vice
+    reeleito (sem marca, mesmo com o 13º no salário de dezembro)."""
+    from . import governadores as G
+    from .folhas_estaduais import comum as FC
+    e = {"uf": "XX", "subsidio": [{"cargo": "gov", "desde": "2023-01", "valor": 30000.0, "confianca": "lei", "norma": "x", "fonte": "x"},
+                                  {"cargo": "vice", "desde": "2023-01", "valor": 20000.0, "confianca": "lei", "norma": "x", "fonte": "x"}],
+         "ocupantes": sorted([
+             {"nome": "Quem Sai", "cargo": "gov", "de": "2023-01-01", "ate": POSSE, "folha_nome": "QUEM SAI"},
+             {"nome": "Quem Entra", "cargo": "gov", "de": POSSE, "folha_nome": "QUEM ENTRA"},
+             {"nome": "Vice Reeleito", "cargo": "vice", "de": "2023-01-01", "ate": POSSE, "folha_nome": "VICE REELEITO"},
+             {"nome": "Vice Reeleito", "cargo": "vice", "de": POSSE, "folha_nome": "VICE REELEITO"}], key=G._ordem)}
+    linhas = [(202611, "gov", "QUEM SAI", 30000), (202612, "gov", "QUEM SAI", 30000), (202701, "gov", "QUEM SAI", 4838.71),
+              (202701, "gov", "QUEM ENTRA", 25161.29), (202702, "gov", "QUEM ENTRA", 30000),
+              (202611, "vice", "VICE REELEITO", 20000), (202612, "vice", "VICE REELEITO", 40000),
+              (202701, "vice", "VICE REELEITO", 20000), (202702, "vice", "VICE REELEITO", 20000)]
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "xx.csv"
+        arq.write_text("aaaamm,tp,nome,cargo,salario,decimo,ferias,beneficios,outros,redutor,bruto\n" + "".join(
+            f"{am},{tp},{n},X,{v},,,,0,0,{v}\n" for am, tp, n, v in linhas), encoding="utf-8")
+        orig = FC.arquivo
+        FC.arquivo = lambda uf: arq if uf == "XX" else orig(uf)
+        try:
+            depois = G._serie(e, date(2027, 2, 10))
+            antes = G._serie({**e}, date(2026, 12, 20))
+        finally:
+            FC.arquivo = orig
+    nomes = {i: o["nome"] for i, o in enumerate(e["ocupantes"])}
+    marca = lambda serie, am, nome: next((r[-1] for r in serie if r[0] == am and nomes.get(r[2]) == nome), None)
+    valor = lambda serie, am, nome: next((r[3] for r in serie if r[0] == am and nomes.get(r[2]) == nome), None)
+    caso("mês da posse: quem sai no dia 6 fica com a marca de saída", marca(depois, 202701, "Quem Sai") == "s")
+    caso("mês da posse: quem entra no dia 6 fica com a marca de entrada", marca(depois, 202701, "Quem Entra") == "e")
+    caso("mês da posse: o valor de quem entra é o da folha (tolerância de 1 centavo)",
+         abs((valor(depois, 202701, "Quem Entra") or 0) - 25161.29) < 0.01)
+    caso("o mês cheio depois da posse fica sem marca", marca(depois, 202702, "Quem Entra") == "")
+    caso("vice reeleito: dezembro com o 13º no salário não vira mês da saída", marca(depois, 202612, "Vice Reeleito") == "")
+    caso("vice reeleito: o mês da posse fica sem marca", marca(depois, 202701, "Vice Reeleito") == "")
+    caso("antes da posse, ninguém tem marca de saída", all("s" not in r[-1] for r in antes))
+
+
+def _posse_folha_estadual(caso):
+    """folhas_estaduais.comum.ocupantes: quem ainda não tomou posse fica de fora, e o reeleito vem numa linha só."""
+    from .folhas_estaduais import comum as FC
+    curado = [{"uf": "XX", "ocupantes": [
+        {"nome": "Quem Sai", "cargo": "gov", "de": "2023-01-01", "ate": POSSE, "folha_nome": "QUEM SAI"},
+        {"nome": "Quem Entra", "cargo": "gov", "de": POSSE, "folha_nome": "QUEM ENTRA"},
+        {"nome": "Vice Reeleito", "cargo": "vice", "de": "2023-01-01", "ate": POSSE, "folha_nome": "VICE REELEITO"},
+        {"nome": "Vice Reeleito", "cargo": "vice", "de": POSSE, "folha_nome": "VICE REELEITO"}]}]
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "g.json"
+        arq.write_text(json.dumps(curado), encoding="utf-8")
+        orig = FC.CURADO
+        FC.CURADO = arq
+        try:
+            antes = FC.ocupantes("XX", ANTES)
+            depois = FC.ocupantes("XX", date(2027, 2, 1))
+            nomes_jan = FC.nomes_folha("XX", 202701)
+        finally:
+            FC.CURADO = orig
+    caso("folha estadual: antes da posse, sem quem ainda não tomou posse", [o["nome"] for o in antes] == ["Quem Sai", "Vice Reeleito"])
+    caso("folha estadual: o reeleito vem numa linha só, sem fim", sum(o["nome"] == "Vice Reeleito" for o in depois) == 1
+         and next(o for o in depois if o["nome"] == "Vice Reeleito").get("ate") is None)
+    caso("folha estadual: depois da posse, quem sai e quem entra", {o["nome"] for o in depois} == {"Quem Sai", "Quem Entra", "Vice Reeleito"})
+    caso("folha estadual: a lista de nomes não muda o arquivo de verdade", isinstance(nomes_jan, dict))
+
+
+def _posse_enderecos(caso):
+    """enderecos._governadores: os eleitos do bloco "el" já ganham página (e endereço) antes da posse."""
+    from . import enderecos
+    dados = {"e": [{"uf": "XX", "oc": [{"id": "gov-xx-quem-sai", "n": "Quem Sai", "c": "gov", "de": "2023-01-01", "ate": None}],
+                    "el": {"de": POSSE, "oc": [{"id": "gov-xx-quem-sai", "n": "Quem Sai", "c": "gov", "de": "2023-01-01", "ate": POSSE},
+                                               {"id": "gov-xx-quem-entra", "n": "Quem Entra", "c": "gov", "de": POSSE, "ate": None, "fem": 1}]}}]}
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "governadores.json"
+        arq.write_text(json.dumps(dados), encoding="utf-8")
+        orig = enderecos.GOVERNADORES
+        enderecos.GOVERNADORES = arq
+        try:
+            p = enderecos._governadores()
+        finally:
+            enderecos.GOVERNADORES = orig
+    caso("endereços: quem sai e quem entra", set(p) == {"gov-xx-quem-sai", "gov-xx-quem-entra"})
+    caso("endereços: o cargo de quem entra", p.get("gov-xx-quem-entra", {}).get("g") == "Governadora")
+
+
+def _posse_indice(caso):
+    """indice._lei: a lei que só vale a partir de 2027 não conta antes de 2027."""
+    from . import indice
+    e = {"subsidio": [{"cargo": "gov", "desde": "2023-01", "valor": 20000.0, "confianca": "tabela", "norma": "Tabela oficial", "fonte": "x"},
+                      {"cargo": "gov", "desde": "2027-01", "valor": 30000.0, "confianca": "lei", "norma": "Lei nº 1/2026", "fonte": "y"}]}
+    caso("índice: antes de 2027, vale a tabela de hoje", indice._lei(e, ANTES)[0] == 0)
+    caso("índice: em 2027, vale a lei nova", indice._lei(e, DEPOIS)[0] == 1)
+
+
 def executar():
     falhas, total = [], 0
 
@@ -48,6 +189,11 @@ def executar():
             falhas.append(nome)
 
     _legislatura(caso)
+    _posse_dados(caso)
+    _posse_serie(caso)
+    _posse_folha_estadual(caso)
+    _posse_enderecos(caso)
+    _posse_indice(caso)
     for f in falhas:
         print(f"FALHOU: {f}")
     print(f"Testes da troca de mandatos: {total - len(falhas)} de {total} certos")

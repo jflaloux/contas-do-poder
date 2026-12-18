@@ -19,7 +19,13 @@ base é um arquivo mantido à mão, dados/governadores/governadores.json, com a 
 
 Para atualizar: quando sair uma lei nova, acrescente uma linha em "subsidio"; quando mudar o governador, feche a linha
 dele em "ocupantes" (ate) e abra outra. Este robô confere o arquivo, escolhe o valor em vigor e gera
-site/dados/governadores.json. As fotos vêm da candidatura de 2022 no TSE (dados abertos, licença Creative Commons
+site/dados/governadores.json.
+
+Quem está no cargo é decidido pela data: de "de" (inclusive) até "ate" (exclusive; no dia da troca o cargo já é de quem
+entra). Uma troca já marcada (a posse dos eleitos em 06/01/2027, EC 111/2021) entra antes do dia: quem sai fica com
+"ate" no futuro e quem entra, com "de" no futuro. Até a posse, o site recebe quem entra só no bloco "el" (a página do
+estado mostra o eleito numa linha); "oc", "gov", "vice" e "v" continuam como no dia em que o arquivo foi gerado. O bloco
+"el" traz também "oc", "gov", "vice" e "v" como ficam no dia da posse, para o site trocar pela data sem esperar a rodada. As fotos vêm da candidatura de 2022 no TSE (dados abertos, licença Creative Commons
 Atribuição) ou, sem ela, do Wikimedia Commons (licença livre), como as do governo federal.
 """
 import json
@@ -34,6 +40,7 @@ SAIDA = RAIZ / "site" / "dados" / "governadores.json"
 FOTOS = RAIZ / "site" / "fotos"
 CONFIANCAS = {"lei", "folha", "tabela", "calculado", "imprensa"}
 SITUACOES = {"aberta", "painel", "token", "bloqueada", "suspensa", "nao_testada", "captcha", "navegador"}
+DESDE_PARCIAL = 202701  # marca de mês parcial (entrada ou saída no meio do mês) a partir da posse de 06/01/2027
 UFS = {"AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE", "PI", "PR", "RJ", "RN",
        "RO", "RR", "RS", "SC", "SE", "SP", "TO"}
 
@@ -43,8 +50,29 @@ def _mes(aaaa_mm):
     return int(a) * 100 + int(m)
 
 
-def _conferir(estados):
-    """Erros de preenchimento do arquivo à mão (a publicação para se houver algum)."""
+def _ordem(o):
+    return o["de"], {"gov": 0, "exercicio": 0, "vice": 1}[o["cargo"]]
+
+
+def no_cargo(o, dia):
+    """No cargo no dia (AAAA-MM-DD): de "de" (inclusive) até "ate" (exclusive: no dia da troca, o cargo já é de quem
+    entra, como na posse em 06/01/2027)."""
+    return o["de"] <= dia and (not o.get("ate") or dia < o["ate"])
+
+
+def _no_dia(ocupantes, dia, cargos):
+    return [o for o in ocupantes if o["cargo"] in cargos and no_cargo(o, dia)]
+
+
+def _dias_a_conferir(ocupantes, hoje):
+    """Hoje e cada dia de troca já marcado no futuro (posse de quem ainda vai entrar)."""
+    return [hoje, *sorted({o["de"] for o in ocupantes if o["de"] > hoje})]
+
+
+def _conferir(estados, hoje=None):
+    """Erros de preenchimento do arquivo à mão (a publicação para se houver algum). Um governador (ou governador em
+    exercício) e no máximo um vice no cargo hoje e em cada troca já marcada no futuro."""
+    hoje = (hoje or date.today()).isoformat()
     erros = []
     if {e["uf"] for e in estados} != UFS:
         erros.append(f"estados faltando ou a mais: {sorted(UFS ^ {e['uf'] for e in estados})}")
@@ -59,12 +87,20 @@ def _conferir(estados):
                 erros.append(f"{uf}: data ou valor estranhos em {s}")
             if not str(s.get("fonte") or "").startswith("http"):
                 erros.append(f"{uf}: sem link da fonte em {s}")
-        chefes = [o for o in e["ocupantes"] if o["cargo"] in ("gov", "exercicio") and not o.get("ate")]
-        if len(chefes) != 1:
-            erros.append(f"{uf}: {len(chefes)} governadores no cargo hoje (deve ser 1)")
         for o in e["ocupantes"]:
             if o["cargo"] not in ("gov", "vice", "exercicio") or not re.match(r"^\d{4}-\d{2}-\d{2}$", o["de"]):
                 erros.append(f"{uf}: ocupante com cargo ou data inválidos: {o}")
+            elif o.get("ate") and (not re.match(r"^\d{4}-\d{2}-\d{2}$", o["ate"]) or o["ate"] < o["de"]):
+                erros.append(f"{uf}: ocupante com data de saída inválida: {o}")
+        if any(e2 for e2 in erros if e2.startswith(f"{uf}: ocupante")):
+            continue
+        for dia in _dias_a_conferir(e["ocupantes"], hoje):
+            quando = "hoje" if dia == hoje else f"em {dia[8:]}/{dia[5:7]}/{dia[:4]}"
+            chefes = _no_dia(e["ocupantes"], dia, ("gov", "exercicio"))
+            if len(chefes) != 1:
+                erros.append(f"{uf}: {len(chefes)} governadores no cargo {quando} (deve ser 1)")
+            if len(_no_dia(e["ocupantes"], dia, ("vice",))) > 1:
+                erros.append(f"{uf}: mais de um vice no cargo {quando}")
         if e["folha"]["situacao"] not in SITUACOES:
             erros.append(f"{uf}: situação da folha inválida")
     return erros
@@ -83,11 +119,23 @@ def _slug(nome):
     return re.sub(r"[^a-z0-9]+", "-", normalizar_nome(nome).lower()).strip("-")
 
 
+def _do_estado(e):
+    """Todas as pessoas do estado no formato do site, inclusive as do bloco "el" (quem toma posse na próxima troca)."""
+    el = e.get("el") or {}
+    return [o for o in (e["gov"], e["vice"], *e["oc"], el.get("gov"), el.get("vice"), *el.get("oc", [])) if o]
+
+
+def _tem_foto(o):
+    return any((FOTOS / f"{fid}.webp").exists() for fid in [o["id"], *o.get("rel", [])])
+
+
 def _fotos(estados, baixar):
     """Foto de cada pessoa que foi governador, vice ou governador em exercício desde 2023 (a candidatura de 2022 no TSE
-    ou o Wikimedia Commons, com licença livre). Sem foto própria, vale a da outra página da mesma pessoa no site (rel)."""
+    ou o Wikimedia Commons, com licença livre). Sem foto própria, vale a da outra página da mesma pessoa no site (rel).
+    Os eleitos em 2026 que ainda não têm nenhuma dessas (nem pela outra página) ficam com a foto da candidatura de 2026
+    no TSE (licença Creative Commons Atribuição; só a foto, nada mais do arquivo de 2026; decisão de 18/12/2026)."""
     from . import fotos as F
-    pessoas = [o for e in estados for o in (e["gov"], e["vice"], *e["oc"]) if o]
+    pessoas = [o for e in estados for o in _do_estado(e)]
     unicas = {}
     for o in pessoas:
         unicas.setdefault(o["id"], o)
@@ -97,7 +145,7 @@ def _fotos(estados, baixar):
         from . import fotos_tse
         novas = 0
         for e in estados:
-            daqui = {o["id"]: o for o in (e["gov"], e["vice"], *e["oc"]) if o}
+            daqui = {o["id"]: o for o in _do_estado(e)}
             faltam = [{"id": o["id"], "n": o["n"], "nc": o.get("nc")} for o in daqui.values() if not (FOTOS / f"{o['id']}.webp").exists()]
             if faltam:
                 try:
@@ -121,6 +169,20 @@ def _fotos(estados, baixar):
             log(f"  Fotos dos governadores: {ex}")
         finally:
             F.CARGO_OK = antigo
+        novas = 0
+        for e in estados:
+            el = e.get("el") or {}
+            faltam = {o["id"]: {"id": o["id"], "n": o["n"], "nc": o.get("nc")} for o in (el.get("gov"), el.get("vice"))
+                      if o and not _tem_foto(o)}
+            if faltam:
+                try:
+                    novas += fotos_tse.por_nome(2026, e["uf"], list(faltam.values()), ("3", "4"))
+                except TempoEsgotado:
+                    raise
+                except Exception as ex:  # noqa: BLE001 — foto é opcional
+                    log(f"  fotos do TSE de 2026 ({e['uf']}): {ex}")
+        if novas:
+            log(f"  {novas} fotos novas de eleitos em 2026 (candidatura de 2026 no TSE)")
     creditos = json.loads(F.CREDITOS.read_text(encoding="utf-8")).get("fotos", {}) if F.CREDITOS.exists() else {}
     for o in pessoas:
         # a própria foto ou, sem ela, a da outra página da mesma pessoa (deputado, prefeito...)
@@ -204,11 +266,21 @@ def _mais(am, n):
     return a * 100 + m
 
 
-def _serie(e):
+def _continua(e, o):
+    """A mesma pessoa segue no mesmo cargo depois de "ate" (reeleita, ou eleita depois de assumir no meio do mandato):
+    não é saída."""
+    return bool(o.get("ate")) and any(x is not o and x["nome"] == o["nome"] and x["cargo"] == o["cargo"] and x["de"] == o["ate"]
+                                      for x in e["ocupantes"])
+
+
+def _serie(e, hoje=None):
     """Linhas do site para o estado: [aaaamm, tp, índice do ocupante, recebido, salário, 13º, férias, auxílios, outros,
-    abate-teto, marca] (parte que a folha não separa = None; marca: "s" = mês da saída, com os acertos; "a" = o 13º
-    de dezembro já sem o adiantamento pago antes). Recebido = bruto menos o abate-teto."""
+    abate-teto, marca] (parte que a folha não separa = None; marca: "s" = mês da saída, com os acertos ou só com os dias
+    no cargo; "e" = mês da entrada no meio do mês, só com os dias no cargo; "a" = o 13º de dezembro já sem o adiantamento
+    pago antes). Recebido = bruto menos o abate-teto. A saída só é marcada depois de passada (`hoje`) e quando a pessoa
+    não segue no cargo."""
     import pandas as pd
+    hoje = (hoje or date.today()).isoformat()
     from .folhas_estaduais import comum as FC
     arq = FC.arquivo(e["uf"])
     if not arq.exists():
@@ -250,16 +322,109 @@ def _serie(e):
         for tp in {l["tp"] for l in ls}:
             do_cargo = sorted((l for l in ls if l["tp"] == tp), key=lambda l: l["am"])
             o = e["ocupantes"][do_cargo[-1]["i"]] if do_cargo[-1]["i"] is not None else None
-            if not o or not o.get("ate"):
+            if not o or not o.get("ate") or o["ate"] > hoje or _continua(e, o):
                 continue
             valores = sorted(l["bruto"] - l["redutor"] for l in do_cargo)
             normal = valores[len(valores) // 2]
             for l in do_cargo[-2:]:
                 if l["am"] >= _menos(_mes(o["ate"]), 2) and l["bruto"] - l["redutor"] - (l["decimo"] or 0) > 1.5 * normal:
                     l["marca"] += "s"
+    # mês da entrada e mês da saída no meio do mês, pagos pelos dias no cargo (a posse de 06/01/2027: quem sai recebe de 1º
+    # a 5 de janeiro e quem entra, de 6 a 31): fora das médias, como o mês da saída com os acertos. Só quando o pago no
+    # mês (sem 13º e férias) fica abaixo de 95% do subsídio da lei: quem recebe o mês inteiro não é marcado. Vale desde a
+    # posse de 2027 (DESDE_PARCIAL); os 6 meses assim em 2026 (AM, ES e MG, em março e abril) ficam como estavam.
+    for l in linhas:
+        o = e["ocupantes"][l["i"]] if l["i"] is not None else None
+        if not o or l["am"] < DESDE_PARCIAL:
+            continue
+        lei = _vigente(e["subsidio"], "vice" if l["tp"] == "vice" else "gov", l["am"])
+        pago = l["bruto"] - l["redutor"] - (l["decimo"] or 0) - (l["ferias"] or 0)
+        if not lei or pago >= 0.95 * lei["valor"]:
+            continue
+        entrou_agora = not any(x["nome"] == o["nome"] and x["cargo"] == o["cargo"] and x.get("ate") == o["de"] for x in e["ocupantes"])
+        if o["de"][8:] != "01" and l["am"] == _mes(o["de"]) and entrou_agora and "e" not in l["marca"]:
+            l["marca"] += "e"
+        if (o.get("ate") and o["ate"][8:] != "01" and o["ate"] <= hoje and l["am"] == _mes(o["ate"]) and not _continua(e, o)
+                and "s" not in l["marca"]):
+            l["marca"] += "s"
     r2 = lambda v: None if v is None else round(v, 2)
     return [[l["am"], l["tp"], l["i"], r2(l["bruto"] - l["redutor"]), *[r2(l[k]) for k in partes], r2(l["redutor"]), l["marca"]]
             for l in sorted(linhas, key=lambda l: (l["am"], l["tp"] != "gov", l["i"] if l["i"] is not None else 99))]
+
+
+def _linha_valor(x):
+    """[valor, desde (AAAAMM), confiança, norma, fonte] de uma linha de "subsidio" (ou None)."""
+    return [x["valor"], _mes(x["desde"]), x["confianca"], x["norma"], x["fonte"]] if x else None
+
+
+def montar(estados, hoje=None):
+    """Os estados no formato do site (sem as fotos), com quem está no cargo no dia `hoje` e, se houver troca já marcada
+    no futuro, o bloco "el" com o estado como fica no dia da posse."""
+    hoje = hoje or date.today()
+    dia = hoje.isoformat()
+    agora = hoje.year * 100 + hoje.month
+    saida = []
+    for e in sorted(estados, key=lambda x: x["uf"]):
+        uf = e["uf"]
+        # a mesma ordem no site ("oc", "el.oc") e nas linhas da folha ("m", que apontam para o ocupante pelo índice): quem
+        # entra depois fica no fim, e "oc" (até hoje) é o começo de "el.oc" (até a posse)
+        e = {**e, "ocupantes": sorted(e["ocupantes"], key=_ordem)}
+        pid = lambda o: f"gov-{uf.lower()}-{_slug(o['nome'])}"
+        pessoa = lambda o: {"id": pid(o), "n": o["nome"], "nc": o.get("civil"), "pt": o.get("partido"), "de": o["de"],
+                            "ex": 1 if o["cargo"] == "exercicio" else 0, **({"fem": 1} if o.get("fem") else {}),
+                            **({"obs": o["obs"]} if o.get("obs") else {}), **({"rel": r} if (r := _relacionados(uf, o)) else {})}
+        # uma linha por pessoa e cargo; "id" é da pessoa (o mesmo nas duas linhas de quem foi vice e depois governador),
+        # "rel" são as outras páginas dela no site; "ate" só depois de passado (antes, a pessoa ainda está no cargo)
+        linha_oc = lambda o, d: {"n": o["nome"], "pt": o.get("partido"), "c": o["cargo"], "de": o["de"],
+                                 "ate": o["ate"] if o.get("ate") and o["ate"] <= d else None, **({"fem": 1} if o.get("fem") else {}),
+                                 **({"obs": o["obs"]} if o.get("obs") else {}), "id": pid(o), **({"nc": o["civil"]} if o.get("civil") else {}),
+                                 **({"rel": r} if (r := _relacionados(uf, o)) else {})}
+        chefe = _no_dia(e["ocupantes"], dia, ("gov", "exercicio"))[0]
+        vice = next(iter(_no_dia(e["ocupantes"], dia, ("vice",))), None)
+        g, v = _vigente(e["subsidio"], "gov", agora), _vigente(e["subsidio"], "vice", agora)
+        s = _vigente(e["subsidio"], "sec", agora)
+        saida.append({
+            "uf": uf,
+            "gov": pessoa(chefe),
+            "vice": pessoa(vice) if vice else None,
+            # valor em vigor hoje: [valor, desde (AAAAMM), confiança, norma, fonte]
+            "v": _linha_valor(g),
+            "vv": _linha_valor(v),
+            "vs": _linha_valor(s),
+            # a história: [cargo, desde, valor, confiança, norma, fonte] (também o que já tem lei para depois de hoje)
+            "h": [[x["cargo"], _mes(x["desde"]), x["valor"], x["confianca"], x["norma"], x["fonte"]]
+                  for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
+            "oc": [linha_oc(o, dia) for o in e["ocupantes"] if o["de"] <= dia],
+            "folha": {"s": e["folha"]["situacao"], "u": e["folha"].get("url"), **({"c": e["folha"]["conferido"]} if e["folha"].get("conferido") else {})},
+            **({"recebe": e["recebe"]} if e.get("recebe") else {}),
+            "notas": e.get("notas") or [],
+        })
+        futuros = sorted({o["de"] for o in e["ocupantes"] if o["de"] > dia})
+        if futuros:
+            # a próxima troca já marcada (a posse dos eleitos): o estado como fica nesse dia
+            posse = futuros[0]
+            am = _mes(posse)
+            chefe2 = _no_dia(e["ocupantes"], posse, ("gov", "exercicio"))[0]
+            vice2 = next(iter(_no_dia(e["ocupantes"], posse, ("vice",))), None)
+            saida[-1]["el"] = {
+                "de": posse,
+                "gov": pessoa(chefe2),
+                "vice": pessoa(vice2) if vice2 else None,
+                "v": _linha_valor(_vigente(e["subsidio"], "gov", am)),
+                "vv": _linha_valor(_vigente(e["subsidio"], "vice", am)),
+                "vs": _linha_valor(_vigente(e["subsidio"], "sec", am)),
+                "oc": [linha_oc(o, posse) for o in e["ocupantes"] if o["de"] <= posse],
+            }
+        m = _serie(e, hoje)
+        if m:
+            from .folhas_estaduais import ESTADOS, NOTAS
+            saida[-1]["m"] = m
+            saida[-1]["mf"] = {"u": ESTADOS[uf].FONTE, "nota": NOTAS.get(uf, "")}
+        from . import viagens_governadores
+        viagens_governadores.anexar(saida[-1], e)  # e.vg e e.vgf, onde o estado publica as viagens por pessoa
+        from . import governadores_tribunal
+        governadores_tribunal.anexar(saida[-1], e)  # e.ot: governador em exercício pago pelo órgão de origem (RJ)
+    return saida
 
 
 def executar(baixar_fotos=True):
@@ -269,49 +434,7 @@ def executar(baixar_fotos=True):
         raise ValueError("dados/governadores/governadores.json com problemas:\n  " + "\n  ".join(erros))
     hoje = date.today()
     agora = hoje.year * 100 + hoje.month
-    saida = []
-    for e in sorted(estados, key=lambda x: x["uf"]):
-        uf = e["uf"]
-        # a mesma ordem no site ("oc") e nas linhas da folha ("m", que apontam para o ocupante pelo índice)
-        e = {**e, "ocupantes": sorted(e["ocupantes"], key=lambda o: (o["de"], {"gov": 0, "exercicio": 0, "vice": 1}[o["cargo"]]))}
-        chefe = next(o for o in e["ocupantes"] if o["cargo"] in ("gov", "exercicio") and not o.get("ate"))
-        vice = next((o for o in e["ocupantes"] if o["cargo"] == "vice" and not o.get("ate")), None)
-        pid = lambda o: f"gov-{uf.lower()}-{_slug(o['nome'])}"
-        pessoa = lambda o: {"id": pid(o), "n": o["nome"], "nc": o.get("civil"), "pt": o.get("partido"), "de": o["de"],
-                            "ex": 1 if o["cargo"] == "exercicio" else 0, **({"fem": 1} if o.get("fem") else {}),
-                            **({"obs": o["obs"]} if o.get("obs") else {}), **({"rel": r} if (r := _relacionados(uf, o)) else {})}
-        g, v = _vigente(e["subsidio"], "gov", agora), _vigente(e["subsidio"], "vice", agora)
-        s = _vigente(e["subsidio"], "sec", agora)
-        saida.append({
-            "uf": uf,
-            "gov": pessoa(chefe),
-            "vice": pessoa(vice) if vice else None,
-            # valor em vigor hoje: [valor, desde (AAAAMM), confiança, norma, fonte]
-            "v": [g["valor"], _mes(g["desde"]), g["confianca"], g["norma"], g["fonte"]],
-            "vv": [v["valor"], _mes(v["desde"]), v["confianca"], v["norma"], v["fonte"]] if v else None,
-            "vs": [s["valor"], _mes(s["desde"]), s["confianca"], s["norma"], s["fonte"]] if s else None,
-            # a história: [cargo, desde, valor, confiança, norma, fonte]
-            "h": [[x["cargo"], _mes(x["desde"]), x["valor"], x["confianca"], x["norma"], x["fonte"]]
-                  for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
-            # uma linha por pessoa e cargo; "id" é da pessoa (o mesmo nas duas linhas de quem foi vice e depois governador),
-            # "rel" são as outras páginas dela no site
-            "oc": [{"n": o["nome"], "pt": o.get("partido"), "c": o["cargo"], "de": o["de"], "ate": o.get("ate"), **({"fem": 1} if o.get("fem") else {}),
-                    **({"obs": o["obs"]} if o.get("obs") else {}), "id": pid(o), **({"nc": o["civil"]} if o.get("civil") else {}),
-                    **({"rel": r} if (r := _relacionados(uf, o)) else {})}
-                   for o in e["ocupantes"]],
-            "folha": {"s": e["folha"]["situacao"], "u": e["folha"].get("url"), **({"c": e["folha"]["conferido"]} if e["folha"].get("conferido") else {})},
-            **({"recebe": e["recebe"]} if e.get("recebe") else {}),
-            "notas": e.get("notas") or [],
-        })
-        m = _serie(e)
-        if m:
-            from .folhas_estaduais import ESTADOS, NOTAS
-            saida[-1]["m"] = m
-            saida[-1]["mf"] = {"u": ESTADOS[uf].FONTE, "nota": NOTAS.get(uf, "")}
-        from . import viagens_governadores
-        viagens_governadores.anexar(saida[-1], e)  # e.vg e e.vgf, onde o estado publica as viagens por pessoa
-        from . import governadores_tribunal
-        governadores_tribunal.anexar(saida[-1], e)  # e.ot: governador em exercício pago pelo órgão de origem (RJ)
+    saida = montar(estados, hoje)
     _fotos([x for x in saida], baixar_fotos)
     dados = {"meta": {"gerado_em": datetime.now().isoformat(timespec="seconds"), "mes": agora,
                       "fonte": "https://github.com/jflaloux/contas-do-poder/blob/main/dados/governadores/governadores.json"},
@@ -336,3 +459,34 @@ def coletar():
     except Exception as e:  # noqa: BLE001 — sem a folha do tribunal, o site fica com os meses já lidos
         log(f"Governadores: a folha do órgão de origem falhou ({e}); o site fica com os meses já lidos")
     executar(baixar_fotos=True)
+
+
+def teste_do_dia(dia, pasta):
+    """Para testar o site num dia escolhido (a véspera ou o dia da posse): grava em `pasta` (fora de site/dados) o
+    governadores.json como a rodada desse dia o geraria, sem baixar fotos, para o build de teste
+    (GERAR_DADOS=pasta GERAR_SAIDA=outra node publicacao/gerar.mjs). Não mexe em site/dados.
+
+        python3 -m coleta.governadores 2027-01-06 /tmp/dados-posse
+    """
+    from pathlib import Path
+    dia = date.fromisoformat(dia) if isinstance(dia, str) else dia
+    pasta = Path(pasta).resolve()
+    if pasta == SAIDA.parent.resolve():
+        raise ValueError("a pasta de teste não pode ser site/dados")
+    estados = json.loads(ARQUIVO.read_text(encoding="utf-8"))
+    erros = _conferir(estados, dia)
+    if erros:
+        raise ValueError("dados/governadores/governadores.json com problemas:\n  " + "\n  ".join(erros))
+    saida = montar(estados, dia)
+    _fotos(saida, False)
+    pasta.mkdir(parents=True, exist_ok=True)
+    dados = {"meta": {"gerado_em": datetime.now().isoformat(timespec="seconds"), "mes": dia.year * 100 + dia.month,
+                      "fonte": "https://github.com/jflaloux/contas-do-poder/blob/main/dados/governadores/governadores.json",
+                      "teste_do_dia": dia.isoformat()}, "e": saida}
+    (pasta / "governadores.json").write_text(json.dumps(dados, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    log(f"Teste: {pasta / 'governadores.json'} como no dia {dia:%d/%m/%Y}")
+
+
+if __name__ == "__main__":
+    import sys
+    teste_do_dia(sys.argv[1], sys.argv[2])

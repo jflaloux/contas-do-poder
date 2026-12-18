@@ -8,6 +8,7 @@ a pessoa recebe (o bruto e as partes dele) e o abate-teto, que é o corte feito 
 """
 import json
 import re
+from datetime import date
 
 import pandas as pd
 
@@ -57,11 +58,23 @@ def a_fazer(uf, ultimo, refazer=2):
     return [am for am in todos if am not in tem or am in recentes]
 
 
-def ocupantes(uf):
-    """Governadores, vices e governadores em exercício do estado desde INICIO: [{nome, civil, folha_nome, cargo, de, ate}]."""
+def ocupantes(uf, hoje=None):
+    """Governadores, vices e governadores em exercício do estado desde INICIO: [{nome, civil, folha_nome, cargo, de, ate}].
+    Quem só toma posse depois de hoje (os eleitos, antes de 06/01/2027) ainda não está na folha e fica de fora. Quem
+    segue no mesmo cargo (reeleito: uma linha até a posse e outra depois) vem numa linha só, para a folha do mês da posse
+    não ser lida duas vezes."""
+    hoje = (hoje or date.today()).isoformat()
     for e in json.loads(CURADO.read_text(encoding="utf-8")):
-        if e["uf"] == uf:
-            return [o for o in e["ocupantes"] if not o.get("ate") or int(o["ate"][:4]) * 100 + int(o["ate"][5:7]) >= INICIO]
+        if e["uf"] != uf:
+            continue
+        saida = []
+        for o in sorted((o for o in e["ocupantes"] if o["de"] <= hoje), key=lambda o: o["de"]):
+            antes = next((x for x in saida if x["nome"] == o["nome"] and x["cargo"] == o["cargo"] and x.get("ate") == o["de"]), None)
+            if antes:
+                antes["ate"] = o.get("ate")
+                continue
+            saida.append(dict(o))
+        return [o for o in saida if not o.get("ate") or int(o["ate"][:4]) * 100 + int(o["ate"][5:7]) >= INICIO]
     return []
 
 

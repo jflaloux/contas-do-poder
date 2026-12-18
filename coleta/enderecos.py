@@ -48,12 +48,14 @@ def _prioridade(p):
 
 def _governadores():
     """Uma página por pessoa que foi governador, vice ou governador em exercício desde 2023 (o id é da pessoa: quem foi
-    vice e depois governador tem uma página só). O cargo do endereço, se o nome repetir, é o último dela."""
+    vice e depois governador tem uma página só). O cargo do endereço, se o nome repetir, é o último dela. Quem toma
+    posse na próxima troca (bloco "el", os eleitos antes de 06/01/2027) já ganha o endereço, que não muda depois."""
     if not GOVERNADORES.exists():
         return {}
     pessoas = {}
     for e in json.loads(GOVERNADORES.read_text(encoding="utf-8"))["e"]:
-        for o in sorted(e.get("oc", []), key=lambda o: o["de"]):
+        ocs = {o["id"]: o for o in [*e.get("oc", []), *(e.get("el") or {}).get("oc", [])] if o.get("id")}
+        for o in sorted(ocs.values(), key=lambda o: o["de"]):
             if not o.get("id"):
                 continue
             f = o.get("fem")

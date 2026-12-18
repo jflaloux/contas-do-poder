@@ -1,8 +1,8 @@
 """Fotos das candidaturas no TSE: Portal de Dados Abertos do TSE, licença Creative Commons Atribuição.
 
 O TSE publica, por eleição e UF, um zip com as fotos "divulgáveis" das candidaturas (FUF<SQ_CANDIDATO>_div.jpg):
-https://dadosabertos.tse.jus.br/dataset/candidatos-2022 e .../candidatos-2024. O zip é grande (o de SP de 2024 tem
-2,3 GB), por isso é lido por pedaços (HTTP Range): o índice do zip e só as fotos que faltam no site.
+https://dadosabertos.tse.jus.br/dataset/candidatos-2022, .../candidatos-2024 e .../candidatos-2026. O zip é grande
+(o de SP de 2024 tem 2,3 GB), por isso é lido por pedaços (HTTP Range): o índice do zip e só as fotos que faltam no site.
 A foto só é usada quando o nome civil da pessoa é exatamente o de um único candidato do mesmo cargo e lugar.
 """
 import csv
@@ -16,7 +16,10 @@ from .util import TempoEsgotado, _sessao, log, normalizar_nome
 URL = "https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes{ano}/fotos/foto_cand{ano}_{uf}_div.zip"
 PAGINA = "https://dadosabertos.tse.jus.br/dataset/candidatos-{ano}"
 LICENCA = "http://www.opendefinition.org/licenses/cc-by"
-CONSULTA = {2022: CACHE / "assembleias" / "consulta_cand_2022.zip", 2024: CACHE / "municipios" / "consulta_cand_2024.zip"}
+# 2026: só a foto dos governadores e vices eleitos que não têm outra foto livre (coleta/governadores.py, decisão de
+# 18/12/2026); do arquivo de candidaturas de 2026 (que traz CPF) só se lê o nome e o SQ, e nada é guardado
+CONSULTA = {2022: CACHE / "assembleias" / "consulta_cand_2022.zip", 2024: CACHE / "municipios" / "consulta_cand_2024.zip",
+            2026: CACHE / "assembleias" / "consulta_cand_2026.zip"}
 
 
 class ZipRemoto(io.RawIOBase):

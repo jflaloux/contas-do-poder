@@ -920,6 +920,20 @@ sem ela, do Wikimedia Commons (licença livre, com crédito).
 linha dele em `ocupantes` (`ate`) e abra outra (com `folha_nome`, o nome como aparece na folha, nos estados em que a
 busca é pelo nome).
 
+**Troca já marcada (a posse de 06/01/2027, EC 111/2021)**: quem está no cargo é decidido pela data (`de` conta, `ate`
+não: no dia da troca, o cargo já é de quem entra). Os eleitos em 2026 já estão em `ocupantes`, com `de` 2027-01-06, e
+quem sai, com `ate` 2027-01-06; quem segue no cargo (reeleito, ou eleito depois de assumir em 2026) tem uma linha até a
+posse e outra depois, com o mesmo id (a folha estadual lê as duas como uma só). Até a posse, `site/dados/governadores.json`
+traz quem está no cargo hoje em `gov`, `vice`, `v` e `oc` (com `ate` vazio para quem ainda não saiu) e os eleitos no bloco
+`el`: `de`, `gov`, `vice`, `v`, `vv` e `vs` do mês da posse e `oc` como fica no dia da posse (`oc` é o começo de
+`el.oc`, e os índices de `m` valem para os dois). Os eleitos já têm endereço em `enderecos.json`. Foto: a da candidatura
+de 2022 no TSE ou a do Commons; só quem não tem nenhuma foto livre (nem pela outra página) fica com a da candidatura de
+2026 no TSE (decisão de 18/12/2026; só a foto). Na folha, o mês da posse vem marcado quando o pago fica abaixo de 95% do
+subsídio (`e` para quem entra no dia 6, `s` para quem sai) e fica fora das médias. Para testar o site num dia
+escolhido: `python3 -m coleta.governadores 2027-01-06 PASTA` grava em PASTA o arquivo como a rodada desse dia o geraria,
+para o build de teste (`GERAR_DADOS=PASTA GERAR_SAIDA=OUTRA node publicacao/gerar.mjs`). A lista dos eleitos, com a
+fonte, está em `dados/governadores/eleitos_2026.csv`, e o levantamento da troca, em `dados/referencia/posse-2027.md`.
+
 No site, a página do estado (`/governador/sp`, `secGovernador` no `site/app.js`) começa pelo governador: o salário, de
 onde vem o valor e a comparação com os outros 26 (a posição, a mediana e um gráfico em que cada ponto é um estado; tocar
 num ponto abre aquele estado). Depois vêm o vice e o secretário de Estado, num bloco próprio (o salário deles sai da
