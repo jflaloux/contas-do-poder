@@ -15,7 +15,8 @@ Fontes:
 - Quem está no cargo hoje e o partido de hoje: a página "Quem são" do site da Alerj (www.alerj.rj.gov.br/Deputados/QuemSao,
   sem robots.txt); o partido do DOCIGP está desatualizado (ainda tem DEM, PSL, PHS): para quem saiu, vale o da eleição de 2022.
 - Nome completo, gênero e eleito/suplente: TSE (eleição de 2022).
-Desde quando: os meses com orçamento no DOCIGP.
+Desde quando: os meses com orçamento no DOCIGP; para quem está em exercício hoje, também os meses depois do último publicado
+(prestação ainda em análise), com a verba desses meses fora da média ("va" de cada pessoa).
 
 Congelada de 17 a 18/12/2026 (onde.CONGELADAS), até o robô ler a página nova. Na troca (18/12/2026), os 1.256 meses lidos
 pelas duas formas foram comparados: 1.245 iguais, centavo a centavo; nos outros 11, a própria Alerj acrescentou ou corrigiu
@@ -51,7 +52,9 @@ CFG = {
     "verba_notas": ["Entram os lançamentos de débito publicados no DOCIGP (o saldo que passa de um mês para o outro, os créditos e a devolução do saldo não gasto não).",
                     "O DOCIGP publica o mês de cada gabinete depois da análise da prestação de contas: o site vai até o último mês em que pelo menos 80% dos gabinetes já foram publicados."],
     "pagina": "https://www.alerj.rj.gov.br/Deputados",
-    "notas": ["Quem está no cargo hoje: a lista de deputados em exercício do site da Alerj. Desde quando: os meses com orçamento no DOCIGP.",
+    "notas": ["Quem está no cargo hoje: a lista de deputados em exercício do site da Alerj. Desde quando: os meses com orçamento no DOCIGP. "
+              "Para quem está em exercício, os meses depois do último publicado no DOCIGP (a prestação ainda não saiu) contam como "
+              "meses no cargo, e a verba desses meses aparece como não publicada, fora da média.",
               "Partido: o do site da Alerj; para quem saiu, o da eleição de 2022 (TSE)."],
     "fontes": {"verba": PAGINA, "subsidio": "https://transparencia.alerj.rj.gov.br/section/report/62"},
 }
@@ -395,7 +398,7 @@ def montar(tipos):
     por_mes = pub.groupby("am").deputado.nunique()
     cheios = [int(m) for m, n in por_mes.items() if n >= 0.8 * CFG["vagas"]]
     ultimo_dado = max(cheios) if cheios else int(por_mes.index.max())
-    ver, mandatos = [], []
+    ver, mandatos, pendentes = [], [], {}
     for d in deps.itertuples():
         g = orc[orc.deputado == d.id]
         meses_g = sorted(set(g.am[g.am <= ultimo_dado]))
@@ -408,7 +411,21 @@ def montar(tipos):
                     "partido": d.partido if d.em_exercicio else (t.get("partido") or d.partido),
                     "genero": t.get("genero") or ("F" if feminino(d.nome_completo) else "M"), "eleito": t.get("eleito", ""), "pagina": CFG["pagina"]})
         if d.em_exercicio:
-            meses_g = sorted(set(meses_g) | {ultimo_dado})
+            # em exercício hoje (lista da Alerj): os meses depois do último publicado no DOCIGP são de prestação ainda não
+            # publicada (o DOCIGP publica cada gabinete depois da análise), não de afastamento. As listas de presença das
+            # sessões da Alerj mostram esses deputados em exercício (em dez/2026: Arthur Monteiro sem mês publicado desde
+            # fev/2026, Flavio Serafini e Renato Miranda desde mai, Dani Balbi e Jair Bittencourt desde jun, todos nas listas
+            # de mar a set). Contam como meses no cargo, e a verba deles fica de fora da média até sair (verba_pendente).
+            # Antes de 19/12/2026, só o último mês com dados entrava, e o tempo do meio saía do cargo.
+            falta, m = [], (max(meses_g) if meses_g else None)
+            while m is not None and m < ultimo_dado:
+                m = vc.mes_seguinte(m)
+                falta.append(m)
+            if not meses_g:
+                falta = [ultimo_dado]
+            if falta:
+                pendentes[int(d.id)] = falta
+            meses_g = sorted(set(meses_g) | set(falta) | {ultimo_dado})
         per = comum.periodos(meses_g, ultimo_dado, ultimo, folga=1)
         if not d.em_exercicio:
             fim = max(meses_g)
@@ -423,5 +440,6 @@ def montar(tipos):
     am = lan.orcamento.map(mes_do).astype(int)
     desp = pd.DataFrame({"ano": am // 100, "mes": am % 100, "codigo": lan.deputado.astype(int), "tipo": lan.centro_custo.map(_tipo),
                          "fornecedor": lan.fornecedor, "cnpj_cpf": lan.cnpj_cpf, "valor": lan.valor})
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=True)  # em exercício: os deputados da página da Alerj
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=True,  # em exercício: os deputados da página da Alerj
+               verba_pendente=pendentes)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp)

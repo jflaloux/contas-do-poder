@@ -3,6 +3,15 @@
   "c": [
     {
       "data": "2026-12-18",
+      "titulo": "Deputados estaduais do Rio de Janeiro: meses no cargo sem a prestação de contas publicada",
+      "texto": [
+        "Até 18 de dezembro de 2026, as páginas de cinco deputados estaduais do Rio de Janeiro não contavam como no cargo os meses em que a prestação de contas da verba do gabinete ainda não tinha sido publicada no DOCIGP, o sistema da Alerj. Esses meses eram: de fevereiro a julho de 2026 para Arthur Monteiro, de maio a julho para Flavio Serafini e Renato Miranda, e junho e julho para Dani Balbi e Jair Bittencourt. Nesses meses o salário não aparecia. Nos mesmos meses, as listas de presença das sessões da Alerj mostram os cinco em exercício. O erro foi nosso.",
+        "Agora, para quem está em exercício, os meses depois do último publicado no DOCIGP contam como meses no cargo, com o salário da lei. A verba desses meses fica fora da média por mês até a Alerj publicar a prestação. Os valores da verba já publicados não mudaram."
+      ],
+      "paginas": ["governador/rj", "est-33-97", "est-33-27", "est-33-118", "est-33-101", "est-33-33"]
+    },
+    {
+      "data": "2026-12-18",
       "titulo": "Goiás: junho de 2026 dado como não publicado na folha",
       "texto": [
         "Em 18 de dezembro de 2026, a página de Goiás dizia que o mês de junho de 2026 não tinha sido publicado na folha de pagamento do Estado, mas já mostrava esse mês. A frase, de 30 de setembro de 2026, ficou desatualizada quando Goiás republicou a folha num arquivo novo, que traz junho: os R$ 33.428,12 do governador nesse mês foram lidos nele. O erro foi nosso.",

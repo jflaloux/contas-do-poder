@@ -550,6 +550,10 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
     # meses em que a Câmara não publicou a verba (nem no arquivo do mês nem na folha): não contam na média da verba, e o
     # site diz "não publicada" em vez de R$ 0 (Cuiabá: fev e abr/2026)
     verba_sem = {int(x) for x in (cfg.get("verba_sem") or [])}
+    # verba_pendente ({código: [AAAAMM]}): meses no cargo de uma pessoa em que a verba dela ainda não foi publicada (a Alerj
+    # publica o mês de cada gabinete depois da análise da prestação): não contam na média da verba, e vão para o site no
+    # campo "va" da pessoa, para ele dizer "não publicada" em vez de R$ 0
+    verba_pendente = {int(k): {int(x) for x in v} for k, v in (cfg.get("verba_pendente") or {}).items()}
 
     def valor_subsidio(am):
         v = 0
@@ -613,7 +617,8 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             m = sum(1 for x in s if x[5] or abs(x[1]) >= 0.5)
             mg = sum(1 for x in s if abs(x[1]) >= 0.5)
             # verba_ate: último mês com a verba publicada (a verba sai depois da folha); os meses seguintes não contam
-            mc = sum(1 for x in s if (x[5] or abs(x[2]) >= 0.5) and x[0] <= verba_ate and x[0] not in verba_sem)
+            mc = sum(1 for x in s if (x[5] or abs(x[2]) >= 0.5) and x[0] <= verba_ate and x[0] not in verba_sem
+                     and x[0] not in verba_pendente.get(codigo, ()))
             com_eq = [x for x in s if x[3] >= 0.5]
             com_pes = [x for x in s if x[4] > 0]
             cats = {}
@@ -682,6 +687,7 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             "t": [[am, _r(gg_), _r(cc), _r(ee), pp, 0] for am, gg_, cc, ee, pp, _ in serie],
             "dt": dt,
             "vb": vb,
+            **({"va": sorted(m for m in verba_pendente[codigo] if m <= ate)} if verba_pendente.get(codigo) else {}),
             "eq": {"n": n_eq, "c": n_cargos} if n_eq and no_cargo else None,
             # pagamento único (categoria pagamento_unico: retroativo, conversão de férias...): o mês e o valor de cada um, no
             # mesmo formato do "aj" de dados.json (o site tira da média por mês), e a nota de cada um, com o link

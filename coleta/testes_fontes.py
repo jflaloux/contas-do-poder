@@ -93,6 +93,15 @@ def executar():
     caso("montar: o site mostra 'Pessoa física' e nunca o nome de quem não tem CNPJ",
          "Pessoa física" in nomes and "Posto Bom Ltda" in nomes and "Fulano de Tal" in nomes
          and not any(n in tipos.lista for n in ("Maria da Silva Souza", "Beltrano Souza")))
+    # 18/12/2026: mês no cargo com a verba ainda não publicada (Alerj): conta no salário, fica fora da média da verba e vai
+    # para o site em "va"
+    desp2 = pd.DataFrame([(2025, 1, 1, "Aluguel", "Posto Bom Ltda", "", 1000.0)],
+                         columns=["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"])
+    _, ps = vc.montar({"cod": 1, "n": "Teste", "uf": "XX", "casa": "Câmara", "inicio": 202501, "ultimo_mes": 202503,
+                       "subsidio": [[202501, 3100.0]], "verba_pendente": {1: [202502, 202503]}}, vc.Tipos(), ver, mand, despesas=desp2)
+    leg = ps[0]["per"]["leg"]
+    caso("montar: mês com a verba pendente conta no salário e fica fora da média da verba",
+         leg["m"] == 3 and leg["mc"] == 1 and abs(leg["g"] - 9300) < 1 and abs(leg["c"] - 1000) < 0.01 and ps[0]["va"] == [202502, 202503])
     # verba da Câmara do Recife congelada (27/10/2026): a fonte não é pulada (a folha continua) e o robô não chama a verba
     from unittest import mock
     from . import onde, situacao
