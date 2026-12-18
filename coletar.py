@@ -45,12 +45,15 @@ Uso:
                                        # pega (coleta/onde.py), e depois os arquivos do site que dependem delas
 
     No GitHub Actions (CONTAS_ONDE=exterior), "tudo" pula as fontes que só abrem do Brasil (coleta/onde.py).
+    Depois do fim da legislatura de coleta/config.py, camara, senado, executivo e atividade ficam paradas, com aviso (saem
+    com 0), até o config ter a nova legislatura; o resto da coleta segue.
 
     --tempo-max 160   para parar sozinho depois de 160 s (rode de novo para continuar)
     --max-alertas 8   (com "conferir") termina com erro se a conferência passar desse número;
                       é o que trava a publicação automática no GitHub Actions
 """
 import argparse
+import os
 import sys
 
 from coleta import (assembleias, atividade, bens, camara, conferir, enderecos, executivo, fotos, governadores, indice, municipios, onde, padronizar, prefeituras,
@@ -89,6 +92,23 @@ ETAPAS = {
 }
 # etapas de uma fonte só (federais): a tentativa e o resultado vão para dados/processados/coletas_<lugar>.json
 FEDERAIS = {"camara", "senado", "executivo", "atividade", "municipios", "renda"}
+# etapas que dependem da legislatura de coleta/config.py (a lista de deputados e senadores, os meses do mandato): quando
+# ela termina, ficam paradas, com aviso, até o config ter a nova legislatura; o resto da rodada (Judiciário, municípios,
+# Assembleias...) segue. Antes de 18/12/2026, o coletar.py saía com código 5 e a rodada do GitHub parava inteira.
+DA_LEGISLATURA = ("camara", "senado", "executivo", "atividade")
+
+
+def parada_pela_legislatura(etapa, encerrada=None):
+    """True (e o aviso no log e, no GitHub Actions, na execução) se a etapa depende da legislatura que já terminou."""
+    encerrada = LEGISLATURA_ENCERRADA if encerrada is None else encerrada
+    if not (encerrada and etapa in DA_LEGISLATURA):
+        return False
+    msg = (f"A legislatura {LEGISLATURA} terminou em {FIM_LEGISLATURA[1]:02d}/{FIM_LEGISLATURA[0]}: a etapa {etapa} fica "
+           "parada até coleta/config.py ter a nova legislatura (o resto da coleta segue).")
+    log(msg)
+    if os.environ.get("GITHUB_ACTIONS"):
+        print(f"::warning::{msg}", flush=True)
+    return True
 
 
 def montar():
@@ -120,10 +140,6 @@ def main():
     ap.add_argument("--tempo-max", type=int, default=0, help="segundos (0 = sem limite)")
     ap.add_argument("--max-alertas", type=int, default=None, help="com 'conferir': erro se passar deste número")
     args = ap.parse_args()
-    if LEGISLATURA_ENCERRADA and args.etapa in ("camara", "senado", "executivo", "tudo"):
-        log(f"A legislatura {LEGISLATURA} terminou em {FIM_LEGISLATURA[1]:02d}/{FIM_LEGISLATURA[0]}. "
-            "Atualize coleta/config.py para a nova legislatura antes de coletar de novo.")
-        sys.exit(5)
     definir_prazo(args.tempo_max)
     etapas = (["camara", "senado", "executivo", "atividade", "municipios", "vereadores", "prefeituras", "governadores", "assembleias", "tce", "judiciario", "indice", "renda", "padronizar",
                "fotos", "bens", "site", "situacao"]
@@ -133,6 +149,8 @@ def main():
             (rodada_brasil if args.etapa == "brasil" else montar)()
             return
         for etapa in etapas:
+            if parada_pela_legislatura(etapa):
+                continue
             if etapa in FEDERAIS:
                 if onde.pular("federal", etapa):
                     continue

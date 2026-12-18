@@ -93,6 +93,7 @@ jobs:
           python -m coleta.testes_fontes
           python -m coleta.testes_rodada
           python -m coleta.testes_padronizar
+          python -m coleta.testes_posse
 
       - name: Retomar - buscar o trabalho da rodada que não salvou (no cache privado do repositório)
         if: ${{ inputs.retomar }}
@@ -112,16 +113,20 @@ jobs:
           # arquivos do site são refeitos com os CSVs das duas rodadas (como no passo de salvar)
           if [ -s "$RUNNER_TEMP/trabalho/mantidos.txt" ]; then python coletar.py montar; fi
 
-      - name: Conferir que a legislatura não terminou
+      - name: Avisar se a legislatura terminou
         run: |
-          # coletar.py recusa Câmara, Senado e Executivo (código 5) depois do fim da legislatura; aqui isso para a rodada
-          # antes de coletar e de salvar, e não passa por um passo que só avisa
+          # depois do fim da legislatura de coleta/config.py, o coletar.py deixa paradas, com aviso, as etapas que dependem
+          # dela (Câmara, Senado, governo federal, presença e projetos) e roda o resto (Judiciário, municípios, Assembleias...).
+          # Até 18/12/2026, este passo parava a rodada inteira (código 5)
           python - <<'PYEOF'
-          import sys
+          import os
           from coleta.config import FIM_LEGISLATURA, LEGISLATURA, LEGISLATURA_ENCERRADA
           if LEGISLATURA_ENCERRADA:
-              print(f"A legislatura {LEGISLATURA} terminou em {FIM_LEGISLATURA[1]:02d}/{FIM_LEGISLATURA[0]}. Atualize coleta/config.py.")
-              sys.exit(5)
+              msg = (f"A legislatura {LEGISLATURA} terminou em {FIM_LEGISLATURA[1]:02d}/{FIM_LEGISLATURA[0]}: Câmara, Senado, "
+                     "governo federal e presença e projetos ficam parados até coleta/config.py ter a nova legislatura.")
+              print(f"::warning::{msg}")
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+                  f.write(f"**Aviso:** {msg}\n\n")
           PYEOF
 
       - name: Marcar o prazo da coleta

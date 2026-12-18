@@ -64,7 +64,8 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    que já pegou e a rodada segue (o resto é lido na próxima; os robôs retomam de onde pararam). Há também um prazo
    geral (`PRAZO_FIM`, 5h25 depois do início) que deixa 70 minutos para padronizar (30 no máximo), montar o site (15),
    a situação (5), conferir e salvar: a coleta propriamente dita tem até 4h15, e a etapa que não cabe mais é pulada. O
-   limite do job é de 5h55. Antes da coleta, um passo recusa a rodada se a legislatura terminou (código 5).
+   limite do job é de 5h55. Depois do fim da legislatura de `coleta/config.py`, a Câmara, o Senado, o governo federal
+   e a presença e os projetos ficam parados, com um aviso na execução, e o resto da rodada segue.
 2. Monta a base e o arquivo do site. Uma parte da base federal (Câmara, Senado ou governo federal) que não pode ser
    montada, porque a coleta dela falhou e falta um arquivo bruto ou por qualquer erro, fica como estava na base anterior
    (no Git), e o resto segue (`coleta/padronizar.py`; em 20/10/2026, sem isso, a Câmara derrubou a rodada inteira). Isso
@@ -138,8 +139,9 @@ de insistir. Um site cujo robots.txt não responde vale como "fechado" por 5 min
 única da época (`coletar.py tudo`, limite de 2h30) foi cancelada pelo limite sem salvar nada; foi por isso que a
 coleta passou a ser em etapas.
 
-A legislatura atual termina em janeiro de 2027. A partir de fevereiro de 2027 o robô para com um aviso
-até `coleta/config.py` ser atualizado para a nova legislatura.
+A legislatura atual termina em janeiro de 2027. A partir de fevereiro de 2027, as etapas que dependem dela (`camara`,
+`senado`, `executivo` e `atividade`) ficam paradas, com um aviso, até `coleta/config.py` ser atualizado para a nova
+legislatura; as outras seguem (até 18/12/2026, a rodada inteira parava).
 
 ### Duas rodadas: nos EUA e no Brasil
 
