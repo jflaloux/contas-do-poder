@@ -29,6 +29,26 @@ Cada número tem link para a fonte oficial.
 | 4. Lançamento | meados de nov/2026 | "Balanço 2023–2026: quanto custou cada deputado e senador" |
 | 5. Nova legislatura e expansão | a partir de 01/02/2027 | Troca para os eleitos; depois estaduais, vereadores das capitais, busca por CEP |
 
+## Fila atual (18/12/2026)
+
+Em ordem; o que mais ajuda quem visita o site: dados certos e atualizados, fontes que voltam a funcionar, páginas
+claras e encontradas na busca.
+
+1. [ ] **Fontes de volta.** Verba da Alerj (o portal foi refeito; ler o novo e conferir os valores na fonte antes de
+   publicar), folhas do governo de GO e do CNJ, testes do site que ficaram para trás dos dados (Cuiabá, STM e Vitória),
+   outros gastos do Senado em 2026 e deputados no cargo na Assembleia do AP. Folha e viagens do AM e viagens de SE
+   caíram só por um tempo e voltam na próxima rodada do Brasil. A Prefeitura de Curitiba fica parada (o portal bloqueia
+   robôs), com os dados até out/2026.
+2. [ ] **Posse de 2027.** Em 01/01/2027: os governadores e vices eleitos em 2026 (nomes, subsídio do mandato 2027–2030
+   pela lei de cada estado, página de cada governador mostrando quem está no cargo, sem mudar endereço publicado). Em
+   01/02/2027: nova legislatura no Congresso e nas Assembleias (`coleta/config.py` e o que mais quebrar).
+3. [ ] **Visitas e busca.** Leitura do Search Console depois das mudanças de 01/12 (no fim de dezembro), estudo de uma
+   página com os totais do Brasil (sugestão de um leitor) e as próximas melhorias das páginas, em ordem.
+
+Feito em dezembro: consulta nova da cota da Câmara (11/12); páginas de governador, pessoa e cidade com o conteúdo já no
+HTML e páginas `/cidades/<uf>` (01/12); fontes consertadas em 17/12 (Assembleia de SP com o arquivo novo, folhas do
+governo da BA, da PB e do RS, Prefeitura de Natal com o portal novo, viagens dos governadores da BA e do RS).
+
 ## Fase 1 — Dados ✔ (29/09/2026)
 
 - [x] Câmara: lista de deputados (API) — 648 que exerceram mandato, 513 em exercício
@@ -50,9 +70,8 @@ Cada número tem link para a fonte oficial.
 - [x] Câmara: contracheques lidos de fev/2023 a set/2026 (23.781; depois só os meses novos) — Claude
 - [x] Câmara: limites históricos da cota por estado, mês a mês (Atos da Mesa 270/2023 e 244/2026;
   `dados/referencia/limites_cota_camara_historico.csv`, 09/11/2026) — Agente de Dados
-- [ ] Balanço 2023–2026 (`/balanco`): dados e página prontos, com três revisões independentes e as correções (09 e
-  10/11/2026); falta a revisão final da página, o push e a divulgação em 24–26/11/2026 — Agentes de Dados, de Site e de
-  Divulgação; Jean-François
+- [x] Balanço 2023–2026 (`/balanco`): dados e página com três revisões independentes e as correções (09 e 10/11/2026);
+  publicado e divulgado em 28/11/2026 — Agentes de Dados, de Site e de Divulgação; Jean-François
 - [ ] Senado: validar a estimativa de custo dos assessores (ex.: pedir via LAI o custo por gabinete) — Você e Claude
 
 ## Fase 2 — Protótipo (em andamento)
@@ -93,7 +112,7 @@ Cada número tem link para a fonte oficial.
   Campo Grande, Florianópolis, Cuiabá e Vitória: pedidos às Câmaras nos rascunhos de 08/10/2026 (Cuiabá e Vitória: só o
   robots.txt; exceção pela LAI é decisão do Jean-François)
 - [x] Capitais e estados que bloqueiam o exterior: rodada semanal no Mac (`rotina/semana-brasil.sh`, launchd), com `coleta/onde.py` e o relatório `dados/processados/situacao.md` — Claude
-- [ ] Instalar a rodada no Mac: `bash rotina/instalar-mac.sh` e uma primeira vez com `bash rotina/semana-brasil.sh --agora` — Jean-François
+- [x] Instalar a rodada no Mac: `bash rotina/instalar-mac.sh` (roda uma vez por mês; a última, em 15/12/2026) — Jean-François
 - [x] Prefeituras, robô comum (`coleta/prefeituras/`): São Paulo, Recife, Fortaleza, Vitória e Porto Alegre, prefeito, vice e secretários mês a mês pela folha — Claude
 - [x] Prefeituras: Salvador, Curitiba, Natal, Campo Grande (desde jun/2025) e Rio (só prefeito e vice: a folha não diz o cargo) — Claude
 - [ ] Prefeituras, próximas: Macapá (portal de terceiro em Bubble). João Pessoa: o Incapsula está na frente, mas em
@@ -170,7 +189,7 @@ Cada número tem link para a fonte oficial.
 - [ ] Registrar contasdopoder.com.br — Você
 - [x] Código no GitHub (público): jflaloux/contas-do-poder — Você e Claude
 - [x] Atualização automática semanal (GitHub Actions), com trava se a conferência falhar — Claude
-- [ ] Primeira execução no GitHub: ver se os sites do governo aceitam os servidores do GitHub — Você (botão "Run workflow")
+- [x] Primeira execução no GitHub (desde out/2026 a rodada roda toda semana; o que só abre do Brasil fica para a rodada do Mac) — Você
 - [x] Cloudflare Pages conectado ao repositório (build `node publicacao/gerar.mjs`, pasta `publicar`) e domínio contasdopoder.com — Você
 - [x] Cópias fora do repositório: Zenodo (DOI de todas as versões 10.5281/zenodo.23109646) e Software Heritage (02/10/2026) — Você e Claude
 - [x] Espelho no Codeberg (03/10/2026): cada `git push` vai para o GitHub e para o Codeberg — Você
