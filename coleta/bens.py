@@ -7,10 +7,12 @@ candidato. A candidatura é a do mandato que a pessoa exerce: 2022 (deputados fe
 senadores eleitos em 2022, governadores e vices até a posse de 06/01/2027), 2018 (senadores eleitos em 2018), 2024
 (prefeitos, vices e vereadores das capitais e das cidades do interior que o site mostra pessoa por pessoa ou por cargo
 com os nomes) e 2026 (decisão do Jean-François de 18/12/2026: governadores e vices desde a posse de 06/01/2027, pelo dia
-de Brasília; deputados federais e senadores eleitos em 2026 com a legislatura 58, pelo coleta/config.py; deputados
-estaduais desde 01/02/2027). O reeleito mostra só a declaração do mandato que exerce: a de 2022 até a posse e a de 2026
-depois, nunca as duas. Só as eleições ordinárias (nada de eleição suplementar) e, de 2026 em diante, só candidaturas
-eleitas ou suplentes.
+de Brasília; deputados federais e senadores eleitos em 2026 quando os dados de cada casa já são da legislatura 58
+(meta.legislatura de site/dados/dados.json, e não coleta/config.py); deputados estaduais pela legislatura dos dados de
+cada Assembleia, com a troca de 01/02/2027 decidida pessoa a pessoa até os dados de fev/2027 chegarem: ver
+_ano_assembleia e _na_troca). O reeleito mostra só a declaração do mandato que exerce: a de 2022 até a posse e a de
+2026 depois, nunca as duas. Quem vira governador ou vice fica com a declaração só na página do governo. Só as eleições
+ordinárias (nada de eleição suplementar) e, de 2026 em diante, só candidaturas eleitas ou suplentes.
 
 Ligação com as pessoas do site: o mesmo critério das fotos do TSE (coleta/fotos_tse.py): o nome civil exatamente igual
 ao de um único candidato do mesmo cargo e lugar (UF; na eleição municipal, também a cidade) ou, sem ele, o nome de urna
@@ -56,6 +58,7 @@ DIVULGA = {2018: "2022802018", 2022: "2040602022", 2024: "2045202024"}
 # deputado de antes que perdeu em 2026 não pode ganhar a declaração da candidatura que perdeu (a de 2026 não é a do
 # mandato dele); no 2º turno, a linha do 1º diz "2º TURNO" e a do 2º, "ELEITO" ou "NÃO ELEITO"
 SITUACOES = {2026: {"ELEITO", "ELEITO POR QP", "ELEITO POR MÉDIA", "SUPLENTE"}}
+ELEITOS = {"ELEITO", "ELEITO POR QP", "ELEITO POR MÉDIA"}
 # o dia em que começa o mandato dos governadores e vices eleitos em cada ano (EC 111/2021: 06/01 desde 2027) e o das
 # Assembleias (1º de fevereiro)
 POSSE_GOVERNADORES = {2022: "2023-01-01", 2026: "2027-01-06"}
@@ -122,8 +125,9 @@ _sem_resultado = {}
 
 
 def _candidatos(ano, uf):
-    """{(ue normalizada, cargo): {"civil": {nome: [SQ]}, "urna": {nome: [SQ]}}} e {SQ: (SG_UE, NM_UE, CD_CARGO)}, das
-    eleições ordinárias. A coluna de CPF não é lida."""
+    """{(ue normalizada, cargo): {"civil": {nome: [SQ]}, "urna": {nome: [SQ]}}} e {SQ: (SG_UE, NM_UE, CD_CARGO,
+    {situações})}, das eleições ordinárias, com qualquer situação (o filtro é o de _casar). A coluna de CPF não é
+    lida."""
     if (ano, uf) in _cand:
         return _cand[(ano, uf)]
     idx, info = defaultdict(lambda: {"civil": defaultdict(list), "urna": defaultdict(list)}), {}
@@ -136,8 +140,6 @@ def _candidatos(ano, uf):
                 nulos.add(l["CD_CARGO"])
             else:
                 com_resultado.add(l["CD_CARGO"])
-            if l["DS_SIT_TOT_TURNO"] not in SITUACOES[ano]:
-                continue
         sq = l["SQ_CANDIDATO"]
         ue = normalizar_nome(l["NM_UE"]) if ano == 2024 else uf
         grupo = idx[(ue, l["CD_CARGO"])]
@@ -145,7 +147,9 @@ def _candidatos(ano, uf):
             lista = grupo[chave][normalizar_nome(l[campo])]
             if sq not in lista:
                 lista.append(sq)
-        info[sq] = (l["SG_UE"], l["NM_UE"], l["CD_CARGO"])
+        # as situações de todas as linhas do SQ (no 2º turno, a do 1º diz "2º TURNO" e a do 2º, o resultado)
+        sits = info[sq][3] if sq in info else set()
+        info[sq] = (l["SG_UE"], l["NM_UE"], l["CD_CARGO"], sits | {l["DS_SIT_TOT_TURNO"]})
     _cand[(ano, uf)] = (idx, info)
     _sem_resultado[(ano, uf)] = nulos - com_resultado
     return idx, info
@@ -162,10 +166,15 @@ ALIAS_CIVIL = {
 }
 
 
-def _casar(ano, uf, cargos, pessoa, cidade=None):
+_PADRAO = object()
+
+
+def _casar(ano, uf, cargos, pessoa, cidade=None, situacoes=_PADRAO):
     """(SQ, motivo): o SQ do único candidato com o nome civil (ou, sem ele, o nome de urna; por último, o nome que o site
-    usa contra os nomes civis do TSE) da pessoa, ou (None, por que não)."""
-    idx, _ = _candidatos(ano, uf)
+    usa contra os nomes civis do TSE) da pessoa, ou (None, por que não). Só as candidaturas com uma das `situacoes`
+    (padrão: SITUACOES do ano; None = qualquer uma)."""
+    idx, info = _candidatos(ano, uf)
+    situacoes = SITUACOES.get(ano) if situacoes is _PADRAO else situacoes
     ue = normalizar_nome(cidade) if cidade else uf
     grupos = [idx[(ue, c)] for c in cargos if (ue, c) in idx]
     if set(cargos) & _sem_resultado.get((ano, uf), set()):
@@ -175,7 +184,8 @@ def _casar(ano, uf, cargos, pessoa, cidade=None):
     for chave, nome in (("civil", pessoa.get("nc")), ("urna", pessoa.get("n")), ("civil", pessoa.get("n"))):
         if not nome:
             continue
-        sqs = sorted({sq for g in grupos for sq in g[chave].get(normalizar_nome(nome), [])})
+        sqs = sorted({sq for g in grupos for sq in g[chave].get(normalizar_nome(nome), [])
+                      if situacoes is None or info[sq][3] & situacoes})
         if len(sqs) == 1:
             return sqs[0], None
         if len(sqs) > 1:
@@ -270,14 +280,38 @@ def _outras_paginas(uf, o):
 
 def _ano_assembleia(meta_uf, hoje):
     """O ano da eleição dos deputados estaduais de um estado: o da legislatura mais recente que já começou
-    (POSSE_ASSEMBLEIAS) e da qual o site já tem dados (o último mês do estado em assembleias.json desde o mês da posse);
-    nunca só pela data. Depois de 01/02/2027, até os dados de fev/2027 chegarem, o site continua com a lista e os meses
-    da legislatura anterior: quem perdeu a eleição (e é suplente em 2026) não pode ficar com a declaração de 2026, nem o
-    reeleito com a de 2026 numa página que só mostra o mandato anterior."""
+    (POSSE_ASSEMBLEIAS), quando o site já tem dados dela (o último mês do estado em assembleias.json desde o mês da
+    posse). Na troca (a legislatura nova começou e os dados ainda não chegaram): ("troca", ano novo, ano anterior), e a
+    decisão é pessoa a pessoa (_na_troca), porque a lista de quem está no cargo pode já ser a nova (no RJ, a página da
+    Alerj é lida a cada rodada, e o eleito novo entra antes de ter dados) ou ainda a antiga (quem perdeu continua na
+    lista até a Assembleia publicar a de fevereiro). Nunca só pela data."""
     dia, um = hoje.isoformat(), int((meta_uf or {}).get("ultimo_mes") or 0)
-    primeiro = min(POSSE_ASSEMBLEIAS)
-    anos = [a for a, d in POSSE_ASSEMBLEIAS.items() if a == primeiro or (d <= dia and um >= int(d[:4] + d[5:7]))]
-    return max(anos)
+    anos = sorted(POSSE_ASSEMBLEIAS)
+    a = ([x for x in anos if POSSE_ASSEMBLEIAS[x] <= dia] or anos[:1])[-1]
+    d = POSSE_ASSEMBLEIAS[a]
+    if a == anos[0] or um >= int(d[:4] + d[5:7]):
+        return a
+    return ("troca", a, anos[anos.index(a) - 1])
+
+
+def _na_troca(uf, cargos, pessoa, novo, anterior):
+    """(ano, SQ, motivo) de um deputado estadual no cargo durante a troca de legislatura (_ano_assembleia):
+    - eleito em `novo` (titular): a declaração de `novo` (exerce o mandato novo, reeleito ou não);
+    - suplente em `novo`: nada até os dados da legislatura nova (pode ser quem perdeu e ainda está na lista antiga, ou o
+      suplente que já assumiu na nova, e a declaração de `anterior` seria a de outra candidatura);
+    - sem candidatura eleita ou suplente em `novo` (não concorreu, ou perdeu): está na lista antiga, com a declaração de
+      `anterior`. Homônimo ou cargo sem resultado no arquivo de `novo`: nada (sem deduzir)."""
+    sq, motivo = _casar(novo, uf, cargos, pessoa, situacoes=None)
+    if sq:
+        sits = _candidatos(novo, uf)[1][sq][3]
+        if sits & ELEITOS:
+            return novo, sq, None
+        if "SUPLENTE" in sits:
+            return None, None, f"suplente em {novo}, na troca de legislatura (até os dados da legislatura nova)"
+    elif not motivo.startswith("nenhum candidato"):
+        return None, None, f"{motivo}, na troca de legislatura"
+    sq, motivo = _casar(anterior, uf, cargos, pessoa)
+    return (anterior if sq else None), sq, motivo
 
 
 SEM_SENADO = "sem o mandato no Senado para saber o ano da eleição"
@@ -356,10 +390,11 @@ def coletar():
         return 0
 
 
-def _coletar(hoje=None, saida=None):
-    """`hoje` e `saida` (outra pasta para declaracoes.csv e resumo.json): para os testes simularem um dia."""
+def _coletar(hoje=None, saida=None, curado=None):
+    """`hoje`, `saida` (outra pasta para declaracoes.csv e resumo.json) e `curado` (os governadores): para os testes
+    simularem um dia."""
     saida = saida or SAIDA
-    pessoas, outras = _pessoas(hoje)
+    pessoas, outras = _pessoas(hoje, curado)
     contagem = defaultdict(Counter)
     linhas, casados = [], []
     # a chave e o começo: o reeleito tem duas linhas (o mandato de hoje e o que começa na posse)
@@ -380,7 +415,11 @@ def _coletar(hoje=None, saida=None):
             contagem[grupo]["até a posse como governador ou vice"] += 1
         sq, motivo, ano = None, SEM_SENADO, None
         for ano in anos:
-            sq, motivo = _casar(ano, uf, cargos, {**p, "nc": ALIAS_CIVIL.get(chave, p.get("nc"))}, cidade)
+            pessoa = {**p, "nc": ALIAS_CIVIL.get(chave, p.get("nc"))}
+            if isinstance(ano, tuple):  # deputado estadual na troca de legislatura
+                ano, sq, motivo = _na_troca(uf, cargos, pessoa, *ano[1:])
+            else:
+                sq, motivo = _casar(ano, uf, cargos, pessoa, cidade)
             if sq:
                 break
         if not sq:
@@ -396,7 +435,7 @@ def _coletar(hoje=None, saida=None):
             decl[(ano, sq)] = d
     for grupo, chave, uf, ano, sq, de, ate in casados:
         _, info = _candidatos(ano, uf)
-        ue, nm_ue, cargo = info[sq]
+        ue, nm_ue, cargo = info[sq][:3]
         d = decl.get((ano, sq)) or {"itens": 0, "total": 0.0, **{g: 0.0 for g in GRUPOS}}
         n = "com declaração" if d["itens"] else "candidatura sem bens no arquivo do TSE"
         contagem[grupo][n if not de else f"entra numa troca já marcada, {n}"] += 1

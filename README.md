@@ -558,11 +558,15 @@ PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas
   de cada casa (`meta.legislatura` de `dados.json`, `{"d", "s"}`, gravada pela etapa `site` a partir do padronizar e,
   quando a parte veio da base anterior, a legislatura dela; sem a chave, a de `coleta/config.py`), e não pela de
   `config.py`, que muda antes de os dados novos chegarem (a etapa `bens` roda antes da `site`); `bens.ano_eleicao`: a
-  57ª foi eleita em 2022, a 58ª em 2026. Deputados estaduais: a legislatura que começou em 01/02/2027
-  (`POSSE_ASSEMBLEIAS`) só vale para o estado cujo último mês em `assembleias.json` já é fev/2027 ou depois; até lá, a
-  lista e os meses do site são os da legislatura anterior, e a declaração também (nunca só pela data: quem perdeu e é
-  suplente em 2026 ficaria com a declaração da candidatura derrotada). O reeleito mostra só a declaração do mandato que
-  exerce (a de 2022 até a posse, a de 2026 depois), nunca as duas.
+  57ª foi eleita em 2022, a 58ª em 2026. Deputados estaduais: a de 2026 de todos só quando o último mês do estado em
+  `assembleias.json` já é fev/2027 ou depois (`_ano_assembleia`). Entre 01/02/2027 (`POSSE_ASSEMBLEIAS`) e esses dados,
+  a lista de quem está no cargo pode já ser a nova (no RJ, a página da Alerj é lida a cada rodada, e o eleito novo entra
+  antes de ter dados) ou ainda a antiga, e a decisão é pessoa a pessoa (`_na_troca`): eleito em 2026, a de 2026 (nunca a
+  de 2022, que pode ser de uma candidatura derrotada); suplente em 2026, nada até os dados novos (pode ser quem perdeu e
+  continua na lista antiga ou o suplente que já assumiu); nem eleito nem suplente em 2026, a de 2022 (está na lista
+  antiga). Nunca só pela data. A de 2022 não filtra a situação: no AP, quatro deputados em exercício aparecem como "NÃO
+  ELEITO" no arquivo de 2022 do TSE. O reeleito mostra só a declaração do mandato que exerce (a de 2022 até a posse, a de
+  2026 depois), nunca as duas.
 - **Quem vira governador ou vice deixa o outro cargo**: as outras páginas da pessoa (senador, deputado, vice-prefeita),
   achadas pelo mesmo critério do `rel` de `governadores.json` (o mesmo nome no mesmo estado, sem CPF), têm a declaração
   até a posse (`ate`, null em `el.p`) e, desde ela, ficam sem bloco; a declaração fica só na página do governo. Na posse

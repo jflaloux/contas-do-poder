@@ -432,8 +432,8 @@ def _posse_bens(caso):
     caso("bens no site: em 12/01, gravado e sem o bloco", "el" not in r["12/01"] and r["12/01"]["p"] == c["p"])
     caso("bens no site: em 01/02, gravado com os estaduais da legislatura nova",
          sorted(k for k in r["01/02"]["p"] if k.startswith("est-")) == sorted(f"est-{i}" for i in (*range(10), *range(20, 30))))
-    caso("bens: Assembleia sem os dados de fev/2027 continua com a de 2022 em 01/02 (nunca só pela data)",
-         ano(fev, "est-sp") == (2022,) and ano(fev, "est-rj") == (2026,) and ano(jan, "est-rj") == (2022,))
+    caso("bens: Assembleia sem os dados de fev/2027 em 01/02: a troca pessoa a pessoa (nunca só pela data)",
+         ano(fev, "est-sp") == (("troca", 2026, 2022),) and ano(fev, "est-rj") == (2026,) and ano(jan, "est-rj") == (2022,))
     caso("bens: deputados federais pela legislatura dos dados (dados.json), e não pela de config.py",
          ano(fev, "dep-1") == (2022,) and ano(fev58, "dep-1") == (2026,))
     outras13 = {"sen-5525", "sen-6337", "sen-6331", "sen-5422", "dep-220552", "dep-137070", "est-13-40001618658", "est-33-102",
@@ -449,6 +449,71 @@ def _posse_bens(caso):
     caso("bens: 2026, o eleito liga", ganhou[0] == "12")
     caso("bens: 2026, quem perdeu no 2º turno não liga", segundo[0] is None)
     caso("bens: declaracoes.csv sem CPF nem descrição do bem", not any(x in c.lower() for c in campos for x in ("cpf", "descri", "ds_")))
+
+
+def _posse_bens_troca(caso):
+    """Deputados estaduais na troca de legislatura (01/02/2027, antes de os dados de fev/2027 chegarem), com arquivos do
+    TSE de mentira: a lista de quem está no cargo pode já ser a nova (no RJ, a página da Alerj é lida a cada rodada, e o
+    eleito novo entra antes de ter dados) ou ainda a antiga. O eleito em 2026 fica com a de 2026, nunca com a de 2022 (que
+    pode ser de uma candidatura derrotada); o suplente de 2026 fica sem nada até os dados novos; quem não foi eleito nem
+    suplente em 2026 está na lista antiga e fica com a de 2022."""
+    import csv
+    import zipfile
+    from . import bens as B, util
+    cab = "CD_ELEICAO;SQ_CANDIDATO;NM_UE;SG_UE;CD_CARGO;NM_CANDIDATO;NM_URNA_CANDIDATO;DS_SIT_TOT_TURNO\n"
+    cand = {2026: [("6259", "26001", "NOVO DA SILVA", "ELEITO POR QP"), ("6259", "26002", "REELEITO DA SILVA", "ELEITO POR MÉDIA"),
+                   ("6259", "26003", "PERDEU DA SILVA", "SUPLENTE"), ("6259", "26004", "SAIU DA SILVA", "NÃO ELEITO")],
+            2022: [("546", "22001", "NOVO DA SILVA", "NÃO ELEITO"), ("546", "22002", "REELEITO DA SILVA", "ELEITO POR QP"),
+                   ("546", "22003", "PERDEU DA SILVA", "ELEITO POR QP"), ("546", "22004", "SAIU DA SILVA", "ELEITO POR MÉDIA"),
+                   ("546", "22005", "NAO CONCORREU DA SILVA", "SUPLENTE")]}
+    pessoas = [{"id": f"est-{n}", "uf": "RJ", "x": 1, "n": f"{n.upper()} DA SILVA"} for n in ("novo", "reeleito", "perdeu", "saiu")]
+    pessoas.append({"id": "est-nao", "uf": "RJ", "x": 1, "n": "NAO CONCORREU DA SILVA"})
+    chaves = [(a, "RJ") for a in (2022, 2026)]
+    guardado = {nome: {k: getattr(B, nome).pop(k) for k in chaves if k in getattr(B, nome)} for nome in ("_cand", "_bens", "_sem_resultado")}
+    orig, site_orig = B._arquivo, B.SITE
+    arquivo_eventos, eventos = util._arquivo_eventos, util._eventos
+    res = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        zips = {}
+        for ano, linhas in cand.items():
+            zips[("consulta_cand", ano)] = tmp / f"consulta_cand_{ano}.zip"
+            zips[("bem_candidato", ano)] = tmp / f"bem_candidato_{ano}.zip"
+            with zipfile.ZipFile(zips[("consulta_cand", ano)], "w") as z:
+                z.writestr(f"consulta_cand_{ano}_RJ.csv", (cab + "".join(f"{e};{sq};RIO DE JANEIRO;RJ;7;{n};{n};{s}\n"
+                                                                         for e, sq, n, s in linhas)).encode("latin1"))
+            with zipfile.ZipFile(zips[("bem_candidato", ano)], "w") as z:
+                z.writestr(f"bem_candidato_{ano}_RJ.csv", ("CD_ELEICAO;SQ_CANDIDATO;CD_TIPO_BEM_CANDIDATO;VR_BEM_CANDIDATO\n"
+                                                           + "".join(f"{e};{sq};1;1000,00\n" for e, sq, _, _ in linhas)).encode("latin1"))
+        B._arquivo = lambda tipo, ano: zips.get((tipo, ano)) or orig(tipo, ano)
+        B.SITE = tmp / "site"
+        B.SITE.mkdir()
+        util._arquivo_eventos = lambda lugar_: tmp / f"recusas_{lugar_}.json"
+        util._eventos = None
+        try:
+            (B.SITE / "dados.json").write_text(json.dumps({"meta": {"legislatura": {"d": 57, "s": 57}}, "p": []}), encoding="utf-8")
+            for nome, dia, um in (("antes", date(2027, 1, 31), 202612), ("troca", date(2027, 2, 1), 202612),
+                                  ("depois", date(2027, 3, 15), 202702)):
+                (B.SITE / "assembleias.json").write_text(json.dumps({"meta": {"estados": {"RJ": {"ultimo_mes": um}}}, "p": pessoas}),
+                                                         encoding="utf-8")
+                (tmp / nome).mkdir()
+                B._coletar(dia, tmp / nome, curado=[])
+                with open(tmp / nome / "declaracoes.csv", encoding="utf-8", newline="") as f:
+                    res[nome] = {l["chave"]: int(l["ano"]) for l in csv.DictReader(f)}
+        finally:
+            B._arquivo, B.SITE = orig, site_orig
+            util._arquivo_eventos, util._eventos = arquivo_eventos, eventos
+            for nome in ("_cand", "_bens", "_sem_resultado"):
+                for k in chaves:
+                    getattr(B, nome).pop(k, None)
+                getattr(B, nome).update(guardado[nome])
+    caso("bens, estaduais antes da troca: a de 2022 (a candidatura do mandato que exercem)",
+         res["antes"] == {"est-novo": 2022, "est-reeleito": 2022, "est-perdeu": 2022, "est-saiu": 2022, "est-nao": 2022})
+    caso("bens, estaduais na troca: o eleito em 2026 com a de 2026 (o novo nunca com a de 2022, derrotada), o suplente de "
+         "2026 sem nada, quem não foi eleito nem suplente em 2026 com a de 2022",
+         res["troca"] == {"est-novo": 2026, "est-reeleito": 2026, "est-saiu": 2022, "est-nao": 2022})
+    caso("bens, estaduais com os dados de fev/2027: só a de 2026, de eleitos e suplentes",
+         res["depois"] == {"est-novo": 2026, "est-reeleito": 2026, "est-perdeu": 2026})
 
 
 def _posse_fuso(caso):
@@ -547,6 +612,7 @@ def executar():
     _posse_outro_orgao(caso)
     _posse_notas(caso)
     _posse_bens(caso)
+    _posse_bens_troca(caso)
     _posse_fuso(caso)
     _periodos_2027(caso)
     for f in falhas:
