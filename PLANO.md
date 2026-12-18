@@ -39,12 +39,17 @@ claras e encontradas na busca.
    outros gastos do Senado em 2026 e deputados no cargo na Assembleia do AP. Folha e viagens do AM e viagens de SE
    caíram só por um tempo e voltam na próxima rodada do Brasil. A Prefeitura de Curitiba fica parada (o portal bloqueia
    robôs), com os dados até out/2026.
+   **No cargo nos meses passados** (achado de 18/12): pela contagem mês a mês (`vereadores.comum.ocupacao_minima`), 15
+   Assembleias e 9 capitais passam das cadeiras em meses passados (as maiores: CE 53/46, RS 61/55, PB 39/36, Fortaleza
+   48/43, Cuiabá 30/27), porque a folha e a verba pagam o licenciado e também o suplente. A checagem mês a mês só vale,
+   por ora, nos meses `va` do RJ (com peso 10 em tudo travaria a rodada). Próximo passo: alerta de peso 3 por lugar e
+   correção fonte a fonte, a começar pelas maiores, com a lista de afastamentos de cada casa.
 2. [ ] **Posse de 2027.** Em 06/01/2027 (EC 111/2021; o Presidente em 05/01): os governadores e vices eleitos em
    2026 (nomes, subsídio do mandato 2027–2030 pela lei de cada estado, página de cada governador mostrando quem está no
    cargo, sem mudar endereço publicado). Em 01/02/2027: nova legislatura no Congresso e nas Assembleias
    (`coleta/config.py` e o que mais quebrar). Levantamento em `dados/referencia/posse-2027.md`.
-3. [ ] **Visitas e busca.** Leitura do Search Console depois das mudanças de 01/12 (no fim de dezembro), estudo de uma
-   página com os totais do Brasil (sugestão de um leitor) e as próximas melhorias das páginas, em ordem.
+3. [ ] **Visitas e busca.** Leitura do Search Console depois das mudanças de 01/12 (no fim de dezembro), "O Brasil em números"
+   (/brasil e o bloco da inicial; pronto em 18/12, falta o push) e as próximas melhorias das páginas, em ordem.
 
 Feito em dezembro: consulta nova da cota da Câmara (11/12); páginas de governador, pessoa e cidade com o conteúdo já no
 HTML e páginas `/cidades/<uf>` (01/12); fontes consertadas em 17/12 (Assembleia de SP com o arquivo novo, folhas do
