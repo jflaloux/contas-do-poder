@@ -227,6 +227,9 @@ armadilhas que não estão escritas em outro lugar.
   permissão de "volumes removíveis" (sai com 126, "Operation not permitted" no `launchd.log`); o agendamento chama o `zsh`,
   que chama o `bash` (`rotina/instalar-mac.sh`). Um limpador do Mac apagou `~/Library/Logs/ContasDoPoder` em 21/10/2026:
   o launchd recria a pasta sozinho, mas os registros antigos se perdem.
+- Posse: desde 2027 (EC 111/2021), o Presidente toma posse em 05/01 e os governadores e vices em 06/01 (não mais em 01/01).
+  Em `dados/governadores/governadores.json`, quem sai tem `ate` e quem entra tem `de` nesse dia, e "no cargo" é pela data
+  (`governadores.no_cargo`: `de` conta, `ate` não); a troca já marcada vai para o site no bloco `el` (README, "Governadores").
 
 ## Regras internas (só no computador do projeto)
 
