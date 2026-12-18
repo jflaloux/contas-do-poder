@@ -19,7 +19,7 @@ NOTAS = {
     "CE": "O arquivo do Ceará dá o salário bruto e o abatimento do teto, sem separar 13º e férias. Até março de 2026, a vice Jade Romero recebeu como secretária da Proteção Social e como conselheira do Detran, e não como vice: entram todos os pagamentos com o nome dela.",
     "DF": "A folha do Distrito Federal separa o subsídio, os benefícios (auxílios) e as verbas eventuais (13º e férias, que ela não separa entre si). Em dezembro, tiramos a devolução do adiantamento do 13º, para ele não contar duas vezes.",
     "ES": "A folha do Espírito Santo traz cada rubrica (subsídio, 13º, férias, auxílios), uma linha por rubrica.",
-    "GO": "O arquivo de Goiás separa o provento do mês, o 13º, as férias e o corte do teto. O mês de junho de 2026 não foi publicado.",
+    "GO": "O arquivo de Goiás separa o provento do mês, o 13º, as férias e o corte do teto.",
     "MA": "O portal do Maranhão separa subsídio, férias e adiantamento do 13º. O governador e o vice (este, em 2025) também recebem R$ 8.850 por mês como conselheiros, que entram em \"outros\".",
     "MG": "A folha de Minas Gerais separa a remuneração, o 13º, as férias, os jetons de conselhos de empresas do Estado e o abate-teto. A Secretaria de Planejamento publica com alguns meses de atraso.",
     "MS": "A folha de Mato Grosso do Sul dá a remuneração fixa e a eventual, sem separar 13º e férias.",

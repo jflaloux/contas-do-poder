@@ -3,6 +3,17 @@
   "c": [
     {
       "data": "2026-12-18",
+      "titulo": "Goiás: junho de 2026 dado como não publicado na folha",
+      "texto": [
+        "Em 18 de dezembro de 2026, a página de Goiás dizia que o mês de junho de 2026 não tinha sido publicado na folha de pagamento do Estado, mas já mostrava esse mês. A frase, de 30 de setembro de 2026, ficou desatualizada quando Goiás republicou a folha num arquivo novo, que traz junho: os R$ 33.428,12 do governador nesse mês foram lidos nele. O erro foi nosso.",
+        "Os valores não mudam; a frase saiu da página."
+      ],
+      "paginas": [
+        "governador/go"
+      ]
+    },
+    {
+      "data": "2026-12-18",
       "titulo": "Deputados estaduais do Maranhão e do Piauí: quem estava no cargo",
       "texto": [
         "Até 18 de dezembro de 2026, as páginas do Maranhão e do Piauí mostravam mais deputados estaduais no cargo do que cadeiras: 44 para 42 no Maranhão e 32 para 30 no Piauí. O site contava como no cargo quem aparecia nos últimos meses publicados da verba (a cota parlamentar, no Maranhão) ou da verba e da folha de pagamento (no Piauí), e suplentes que já tinham deixado a cadeira continuavam contados. O erro foi nosso.",
