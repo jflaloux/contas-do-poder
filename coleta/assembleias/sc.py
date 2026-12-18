@@ -163,5 +163,6 @@ def montar(tipos):
             pagos = {c for c, sim in na_folha.items() if sim}
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, pagos=pagos)
     desp = g.assign(codigo=g.deputado.map(cods), tipo=g.descricao.where(g.descricao != "", g.verba.str.capitalize()), cnpj_cpf="")
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
+               lista_oficial=atual is not None)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]])

@@ -412,7 +412,7 @@ def montar(tipos):
         atual = comum.casar_em_exercicio(lista, ver, UF, sem_dados=sem)
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, folga=2)
     cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado, ultimo_verba),  # até o último mês com a verba de quase todos publicada
-               fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem))
+               fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem), lista_oficial=atual is not None)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos),
                      ganha=pd.DataFrame(ganha, columns=["ano", "mes", "codigo", "categoria", "valor"]), despesas=desp)
 

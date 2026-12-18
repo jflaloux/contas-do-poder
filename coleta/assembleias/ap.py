@@ -320,6 +320,7 @@ def montar(tipos):
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, folga=1)
     # na lista e ainda sem CEAP nem folha (em dez/2026, 4 suplentes que entraram no lugar de 4 titulares): contam para a
     # conferência e para a nota das cadeiras no site, mas não viram pessoa (não há mês nenhum para mostrar)
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem),
+               lista_oficial=atual is not None)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos),
                      ganha=pd.DataFrame(ganha, columns=["ano", "mes", "codigo", "categoria", "valor"]), despesas=desp)

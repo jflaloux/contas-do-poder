@@ -423,5 +423,5 @@ def montar(tipos):
     am = lan.orcamento.map(mes_do).astype(int)
     desp = pd.DataFrame({"ano": am // 100, "mes": am % 100, "codigo": lan.deputado.astype(int), "tipo": lan.centro_custo.map(_tipo),
                          "fornecedor": lan.fornecedor, "cnpj_cpf": lan.cnpj_cpf, "valor": lan.valor})
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=True)  # em exercício: os deputados da página da Alerj
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp)

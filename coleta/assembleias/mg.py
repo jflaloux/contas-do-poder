@@ -209,5 +209,5 @@ def montar(tipos):
     d = v[v.valor.abs() >= 0.005]
     desp = pd.DataFrame({"ano": d.ano, "mes": d.mes, "codigo": d.id.astype(int), "tipo": d.tipo.map(_tipo), "fornecedor": d.emitente,
                          "cnpj_cpf": d.cnpj_cpf, "valor": d.valor})
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=True)  # situação de cada deputado no webservice da ALMG
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp)

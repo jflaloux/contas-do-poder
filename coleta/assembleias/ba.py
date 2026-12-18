@@ -143,5 +143,5 @@ def montar(tipos):
         for i, f in per:
             mandatos.append({"codigo": codigo, "inicio": i, "fim": f})
     desp = v.assign(codigo=v.deputado.map(cods), tipo=v.categoria, fornecedor="", cnpj_cpf="")
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=len(ex) > 0)  # quem está no cargo hoje: a lista da ALBA
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]])

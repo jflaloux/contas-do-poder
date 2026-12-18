@@ -164,6 +164,6 @@ def montar(tipos):
             for i, f in comum.periodos(meses_v, ultimo_dado, ultimo, folga=1):
                 mandatos.append({"codigo": codigo, "inicio": i, "fim": f if f else f"{ultimo_dado // 100}-{ultimo_dado % 100:02d}-28"})
     desp = verba.assign(codigo=verba.deputado.map(cods)) if len(verba) else None
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=len(exerc) > 0)  # em exercício: dados abertos da Alepe
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos),
                      despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]] if desp is not None else None)

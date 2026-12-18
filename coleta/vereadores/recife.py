@@ -404,5 +404,6 @@ def montar(tipos):
         notas.append(f"A consulta da verba indenizatória no servidor da Câmara do Recife retorna erro desde 20/10/2026 e a coleta da verba "
                      f"está parada. A verba mostrada vai até {VERBA_ATE % 100:02d}/{VERBA_ATE // 100}; a de {', '.join(verba_fora)} não é "
                      "mostrada, para não comparar vereadores com e sem a verba.")
-    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, notas=notas, verba_fora=verba_fora, fora_hoje=fora_hoje)
+    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, notas=notas, verba_fora=verba_fora, fora_hoje=fora_hoje,
+               lista_oficial=dentro is not None)  # a presença nas reuniões
     return comum.montar(cfg, tipos, ver.drop(columns=["civil_tse"]), mandatos_df, ganha=ganha, despesas=despesas, equipe=equipe, cargos=cargos)

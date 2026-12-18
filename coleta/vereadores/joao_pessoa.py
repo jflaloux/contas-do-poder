@@ -344,5 +344,5 @@ def montar(tipos):
     notas = list(CFG["notas"])
     if ultimo_vb and ultimo_vb < min(ate, ultimo):
         notas.append(f"A verba indenizatória está publicada até {ultimo_vb % 100:02d}/{ultimo_vb // 100}; os meses seguintes ainda não têm verba.")
-    cfg = dict(CFG, ultimo_mes=min(ate, ultimo), subsidio_folha=True, verba_ate=ultimo_vb, notas=notas)
+    cfg = dict(CFG, ultimo_mes=min(ate, ultimo), subsidio_folha=True, verba_ate=ultimo_vb, notas=notas, lista_oficial=atual is not None)
     return comum.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=ganha, despesas=desp)

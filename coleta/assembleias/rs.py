@@ -300,5 +300,6 @@ def montar(tipos):
     d = cot[(cot.rubrica != "") & (cot.valor.abs() >= 0.005)]
     desp = pd.DataFrame({"ano": d.ano, "mes": d.mes, "codigo": d.codigo.map(cod_gab), "tipo": d.rubrica.map(_tipo), "fornecedor": "",
                          "cnpj_cpf": "", "valor": d.valor}).dropna(subset=["codigo"])
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
+               lista_oficial=atual is not None)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha, columns=["ano", "mes", "codigo", "categoria", "valor"]), despesas=desp)

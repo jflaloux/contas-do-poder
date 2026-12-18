@@ -211,8 +211,11 @@ armadilhas que não estão escritas em outro lugar.
   SAPL; Recife, a presença nas reuniões do e-processo (o "em_exercicio" de lá estava trocado); São Luís, a lista do site.
   A lista tira e também põe no cargo (`comum.voltou_sem_folha`), só vale com data recente e contagem perto das cadeiras,
   e todo nome dela precisa casar; sem lista que abra (Aracaju, 504), o site diz isso numa nota, sem forçar um número.
-  Desde 18/12/2026 a conferência reprova a rodada (10 alertas) se uma Assembleia ou Câmara de capital tem mais gente no
-  cargo do que cadeiras; a exceção é só a cidade com a nota, marcada com `nota_cadeiras=True` no `cfg` da montagem.
+  Desde 18/12/2026 a conferência confere "no cargo" ≤ cadeiras em cada Assembleia e Câmara de capital. Onde o "no cargo"
+  sai da lista oficial de exercício (`lista_oficial=True` no `cfg` da montagem), passar é erro nosso: 10 alertas, trava
+  a rodada. Sem a lista, é troca de titular e suplente na folha: 3 alertas, que sozinhos não travam (uma cidade não segura
+  a semana de dados). A cidade com a nota do site (`nota_cadeiras=True`, Aracaju) fica de fora. Robô novo que aplica uma
+  lista oficial: passar `lista_oficial` só quando a lista foi de fato usada.
 - Servidor sem o certificado intermediário (o erro aparece como "o robots.txt não abriu"): o host em
   `util.CADEIA_INCOMPLETA`, que completa a cadeia pelo AIA sem desligar a verificação (Recife e Manaus, 11/2026).
 - Câmara: depois de ~6.000 pedidos em ~40 min, www.camara.leg.br e dadosabertos param de responder por um tempo (do Mac em

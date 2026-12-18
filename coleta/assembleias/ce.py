@@ -209,6 +209,7 @@ def montar(tipos):
         atual = comum.casar_em_exercicio(lista, ver, UF, APELIDOS_VDP)
         pagos = set(folha[folha.ano * 100 + folha.mes == ultimo_dado].matricula.astype(int))
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, pagos=pagos)
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
+               lista_oficial=atual is not None)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha),
                      despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]] if desp is not None else None)

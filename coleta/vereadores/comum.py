@@ -709,6 +709,9 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
         # mais gente no cargo do que cadeiras, sem lista oficial que abra, e uma nota do site diz isso (Aracaju): a conferência
         # não reprova a rodada por isso
         **({"nota_cadeiras": True} if cfg.get("nota_cadeiras") else {}),
+        # o "no cargo" de hoje saiu da lista oficial de quem está em exercício (ou da situação de cada um na fonte): mais
+        # gente no cargo do que cadeiras é erro nosso e reprova a rodada; sem a lista, é troca na folha e vira só alerta
+        **({"lista_oficial": True} if cfg.get("lista_oficial") else {}),
     }
     return meta, pessoas
 

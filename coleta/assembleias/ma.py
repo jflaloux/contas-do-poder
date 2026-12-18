@@ -387,5 +387,6 @@ def montar(tipos):
     if lista:
         atual = comum.casar_em_exercicio(lista, ver, UF, sem_dados=sem)
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, folga=2)
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem),
+               lista_oficial=atual is not None)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp)

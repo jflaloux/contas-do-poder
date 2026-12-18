@@ -218,6 +218,7 @@ def montar(tipos):
     if atual:  # o titular sem afastamento publicado está no cargo também nos meses sem prestação de contas
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, fins, folga=24)
     desp = verba.rename(columns={"id": "codigo"}).assign(tipo=lambda d: d.grupo.map(_tipo)) if len(verba) else None
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
+               lista_oficial=atual is not None)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos),
                      despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]] if desp is not None else None)

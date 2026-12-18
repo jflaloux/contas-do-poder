@@ -196,5 +196,6 @@ def montar(tipos):
     if len(desp):
         desp["codigo"] = desp.codigo.astype(int)
         desp["tipo"] = desp.tipo.map(_tipo)
-    cfg = dict(CFG, ultimo_mes=min(ultimo, int((verba.ano * 100 + verba.mes).max())) if len(verba) else ultimo)
+    cfg = dict(CFG, ultimo_mes=min(ultimo, int((verba.ano * 100 + verba.mes).max())) if len(verba) else ultimo,
+               lista_oficial=True)  # situação EXE nos dados abertos da Alesp
     return vc.montar(cfg, tipos, ver, mandatos, despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]] if len(desp) else None)

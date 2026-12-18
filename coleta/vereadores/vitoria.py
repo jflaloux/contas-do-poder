@@ -279,7 +279,7 @@ def montar(tipos):
         if u:
             unicos.setdefault(int(r.codigo), []).append([int(r.ano) * 100 + int(r.mes), *u])
     ganha = pd.DataFrame(linhas, columns=["ano", "mes", "codigo", "categoria", "valor"])
-    cfg = dict(CFG, ultimo_mes=min(ate, ultimo), subsidio_folha=True, unicos=unicos)
+    cfg = dict(CFG, ultimo_mes=min(ate, ultimo), subsidio_folha=True, unicos=unicos, lista_oficial=atual is not None)
     return comum.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=ganha)
 
 

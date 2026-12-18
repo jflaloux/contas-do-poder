@@ -292,12 +292,12 @@ def montar(tipos):
     # quem está no cargo hoje: a página de vereadores da Câmara (a composição atual). A folha do último mês paga também quem
     # já saiu ou está licenciado (em nov/2026, 38 para 37 cadeiras). Só vale com a página lida há pouco, com todos os nomes
     # casados e com o número de nomes perto das cadeiras; quem está fora dela fica com os valores e sai do "no cargo"
-    fora_hoje = []
+    fora_hoje, lista_oficial = [], False
     lida = "lido_em" in site and len(site) and comum.lista_recente(site.lido_em.astype(str).max())
     casados = {p["codigo"] for p in pessoas.values() if p["site"] is not None}
     if lida and len(casados) == len(site) and 0.9 * CFG["vagas"] <= len(casados) <= CFG["vagas"]:
         abertos = {int(m["codigo"]) for m in linhas_m if not m["fim"]}
-        fora_hoje = sorted(abertos - casados)
+        fora_hoje, lista_oficial = sorted(abertos - casados), True
         if fora_hoje:
             log(f"  Goiânia: na folha do último mês e fora da página de vereadores da Câmara (fora do cargo hoje): "
                 f"{', '.join(p['civil'] for p in pessoas.values() if p['codigo'] in fora_hoje)}")
@@ -343,7 +343,8 @@ def montar(tipos):
         despesas = ce[ce.codigo.notna()].astype({"codigo": int})[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]]
     ultimo = min(ate, ultimo_folha or ate)
     ultimo_eq = f"{int(fc.mes.iloc[0]):02d}/{int(fc.ano.iloc[0])}" if len(fc) else ""
-    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, subsidio=_subsidio(fv), salario_nota=_salario_nota(fv), fora_hoje=fora_hoje)
+    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, subsidio=_subsidio(fv), salario_nota=_salario_nota(fv), fora_hoje=fora_hoje,
+               lista_oficial=lista_oficial)
     return comum.montar(cfg, tipos, ver, mandatos_df, ganha=ganha, despesas=despesas, equipe=equipe, cargos=cargos)
 
 

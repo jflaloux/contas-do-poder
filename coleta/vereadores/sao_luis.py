@@ -405,6 +405,7 @@ def montar(tipos):
 
     sub = _subsidio(fv)
     cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, subsidio=sub, salario_nota=_salario_nota(fv, sub),
+               lista_oficial=na_lista is not None,  # a lista de vereadores do site da Câmara
                notas=["A verba indenizatória de exercício parlamentar (VIEP) fica de fora: o site da Câmara só publica relatórios "
                       "de empenho do ano, sem o valor de cada mês por vereador.",
                       "Quem estava no cargo em cada mês vem da folha de pagamento: os vereadores pagos naquele mês (titulares e suplentes que assumiram)."])

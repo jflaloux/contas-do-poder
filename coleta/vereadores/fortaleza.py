@@ -309,5 +309,6 @@ def montar(tipos):
         if sem_d:
             log(f"  Fortaleza: SDP sem vereador identificado: {', '.join(sem_d)}")
         despesas = itens[itens.codigo.notna()].astype({"codigo": int})[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]]
-    cfg = dict(CFG, ultimo_mes=min(ate, ultimo_folha or ate), subsidio=subsidio, verba_mes=verba_mes)
+    cfg = dict(CFG, ultimo_mes=min(ate, ultimo_folha or ate), subsidio=subsidio, verba_mes=verba_mes,
+               lista_oficial=ativos is not None)  # os "ativos" do SAPL
     return comum.montar(cfg, tipos, ver.drop(columns=["_urna", "_civil"]), mandatos_df, despesas=despesas)

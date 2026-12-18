@@ -132,7 +132,8 @@ def _vereadores_capitais(notas=None):
             # a verba desse ano ficou de fora de propósito (o site da Câmara está com erro, e o site avisa), ou a cidade
             # tem gasto miúdo e irregular (Belo Horizonte) ou publicado com atraso de meses (combustível no Rio)
             com_gasto = None
-        saida.append((c["n"], c.get("vagas") or 0, sum(p["x"] for p in ps), com_gasto, retrasado, bool(c.get("nota_cadeiras"))))
+        saida.append((c["n"], c.get("vagas") or 0, sum(p["x"] for p in ps), com_gasto, retrasado, bool(c.get("nota_cadeiras")),
+                      bool(c.get("lista_oficial"))))
     return saida
 
 
@@ -165,7 +166,36 @@ def _assembleias():
         return []
     d = json.load(open(arq, encoding="utf-8"))
     return [(uf, m.get("vagas") or 0, sum(1 for p in d["p"] if p["uf"] == uf and p["x"]) + int(m.get("lista_sem_dados") or 0),
-             bool(m.get("nota_cadeiras"))) for uf, m in d["meta"]["estados"].items()]
+             bool(m.get("nota_cadeiras")), bool(m.get("lista_oficial"))) for uf, m in d["meta"]["estados"].items()]
+
+
+PESO_FALHA = 10        # checagem de sanidade que falha: trava a publicação automática (--max-alertas 8)
+PESO_TROCA_FOLHA = 3   # mais gente no cargo do que cadeiras onde não há lista oficial de exercício: alerta, não trava sozinho
+
+
+def checagem_cadeiras(lugar, vagas, no_cargo, lista_oficial, nota):
+    """Checagem "no cargo <= cadeiras" (lista de (nome, valor, mínimo, peso)). Com a lista oficial de quem está em exercício,
+    passar das cadeiras é erro nosso: falha (10 alertas, trava a rodada). Sem a lista, é a troca de titular e suplente na
+    folha do último mês: 3 alertas, que sozinhos não travam a rodada (uma cidade não segura a semana toda de dados). Com
+    a nota do site sobre isso (Aracaju), fica de fora."""
+    if nota:
+        return []
+    peso = PESO_FALHA if lista_oficial else PESO_TROCA_FOLHA
+    rotulo = "" if lista_oficial else " (sem lista oficial de exercício)"
+    return [(f"{lugar}: cadeiras menos os no cargo{rotulo} (não pode ser negativo)", vagas - no_cargo, 0, peso)]
+
+
+def contar_checagens(checagens):
+    """(alertas, linhas da tabela, lugares acima das cadeiras sem lista). Cada checagem: (nome, valor, mínimo[, peso])."""
+    alertas, linhas, trocas = 0, [], []
+    for nome, valor, minimo, *resto in checagens:
+        peso = resto[0] if resto else PESO_FALHA
+        ok = valor >= minimo
+        alertas += 0 if ok else peso
+        linhas.append(f"| {nome} | {valor} | {minimo} | {'OK' if ok else ('FALHOU' if peso >= PESO_FALHA else f'ALERTA ({peso})')} |")
+        if not ok and peso < PESO_FALHA:
+            trocas.append(f"{nome.split(':')[0]} ({-valor} acima das cadeiras)")
+    return alertas, linhas, trocas
 
 
 def _governadores():
@@ -388,19 +418,17 @@ def executar():
         (f"Governo federal: no cargo em {ult_e % 100:02d}/{ult_e // 100}", len(no_cargo_e), 30),
         ("Câmaras municipais com custo no arquivo do site", _cidades_com_custo(), 5000),
         ("Vereadores eleitos no arquivo do site", _vereadores_no_site(), 55000),
-        *[c for n, vagas, no_cargo, com_gasto, mes_g, nota in _vereadores_capitais(notas_capitais) for c in (
+        *[c for n, vagas, no_cargo, com_gasto, mes_g, nota, lista in _vereadores_capitais(notas_capitais) for c in (
             (f"Vereadores de {n} no cargo (camaras.json)", no_cargo, int(vagas * 0.85)),
-            # no cargo <= cadeiras (CLAUDE.md); a cidade sem lista oficial que abra, em que o site diz isso numa nota, não reprova
-            *([] if nota else [(f"Vereadores de {n}: cadeiras menos os no cargo (não pode ser negativo)", vagas - no_cargo, 0)]),
+            *checagem_cadeiras(f"Vereadores de {n}", vagas, no_cargo, lista, nota),  # no cargo <= cadeiras (CLAUDE.md)
             *([(f"Vereadores de {n} com gastos do gabinete no mês retrasado ({mes_g % 100:02d}/{mes_g // 100})", com_gasto,
                 int(vagas * 0.6))] if com_gasto is not None else []))],
         *[c for n, pr, se, maximo in _prefeituras() for c in (
             (f"Prefeitura {n}: prefeito na folha do último mês", pr, 1),
             (f"Prefeitura {n}: secretários na folha do último mês", se, int(maximo * 0.6)))],
-        *[c for uf, vagas, no_cargo, nota in _assembleias() for c in (
+        *[c for uf, vagas, no_cargo, nota, lista in _assembleias() for c in (
             (f"Assembleia {uf}: deputados estaduais no cargo", no_cargo, int(vagas * 0.9)),
-            # no cargo <= cadeiras (CLAUDE.md: usar a lista de quem está em exercício que a Assembleia publica)
-            *([] if nota else [(f"Assembleia {uf}: cadeiras menos os no cargo (não pode ser negativo)", vagas - no_cargo, 0)]))],
+            *checagem_cadeiras(f"Assembleia {uf}", vagas, no_cargo, lista, nota))],  # no cargo <= cadeiras (CLAUDE.md)
         ("Governadores no arquivo do site", _governadores()[0], 27),
         ("Governadores com o valor da lei, da folha ou da tabela oficial", _governadores()[1], 18),
         ("Estados com o mês a mês do governador pela folha", _governadores()[2], 20),
@@ -424,11 +452,12 @@ def executar():
             f"- Nomes de fornecedor pessoa física (CPF ou sem CNPJ) em camaras.json e assembleias.json: {len(pessoas)} (tem de ser 0)",
             *[f"- {n}" for n in pessoas[:20]], ""]
     rel += ["## 7. Sanidade (trava a publicação automática)", "", "| Checagem | Valor | Mínimo | |", "|---|---:|---:|---|"]
-    for nome, valor, minimo in checagens:
-        ok = valor >= minimo
-        problemas += 0 if ok else 10
-        rel.append(f"| {nome} | {valor} | {minimo} | {'OK' if ok else 'FALHOU'} |")
-    rel.append("")
+    alertas, linhas, trocas = contar_checagens(checagens)
+    problemas += alertas
+    rel += linhas + [""]
+    if trocas:
+        rel += [f"Mais gente no cargo do que cadeiras, sem lista oficial de exercício (troca de titular e suplente na folha? "
+                f"{PESO_TROCA_FOLHA} alertas cada, sem travar sozinho): {', '.join(trocas)}.", ""]
     if notas_capitais:
         rel += ["Mês com despesa de poucos gabinetes na própria fonte (a checagem dos gastos usa o mês anterior):", "",
                 *[f"- {n}" for n in notas_capitais], ""]

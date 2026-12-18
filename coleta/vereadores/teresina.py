@@ -412,5 +412,5 @@ def montar(tipos):
         if pago - soma >= 0.01:
             linhas.append({"ano": a, "mes": m, "codigo": cod, "tipo": "Sem detalhe publicado", "fornecedor": "", "cnpj_cpf": "", "valor": round(pago - soma, 2)})
     desp = pd.DataFrame(linhas, columns=["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"])
-    cfg = dict(CFG, ultimo_mes=min(ate, ultimo))
+    cfg = dict(CFG, ultimo_mes=min(ate, ultimo), lista_oficial=atual is not None)
     return comum.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp)

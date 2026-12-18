@@ -201,6 +201,19 @@ def executar():
     lanc = pd.concat([verba((2026, 6, 500), (2026, 7, 514), (2026, 8, 3)),
                       pd.DataFrame([{"id_politico": "sen-1", "ano": 2026, "mes": 10, "categoria": "assessores_gabinete", "valor": 1.0}]
                                    + [{"id_politico": "dep-1", "ano": 2026, "mes": 10, "categoria": "cota_parlamentar", "valor": 1.0}])])
+    # 18/12/2026: no cargo <= cadeiras. Com a lista oficial de exercício, passar é erro nosso e trava a rodada; sem ela, é
+    # a troca de titular e suplente na folha: 3 alertas, que sozinhos não travam (--max-alertas 8)
+    com_lista = conferir.checagem_cadeiras("Vereadores de Goiânia", 37, 38, True, False)
+    sem_lista = conferir.checagem_cadeiras("Vereadores de Maceió", 27, 28, False, False)
+    al, linhas, trocas = conferir.contar_checagens(com_lista + sem_lista + conferir.checagem_cadeiras("Vereadores de X", 27, 27, False, False))
+    caso("Conferência: acima das cadeiras com lista oficial falha (10), sem lista é alerta (3) com o nome do lugar",
+         al == 13 and "FALHOU" in linhas[0] and "ALERTA (3)" in linhas[1] and linhas[2].endswith("| OK |")
+         and trocas == ["Vereadores de Maceió (1 acima das cadeiras)"])
+    caso("Conferência: cidade sem lista acima das cadeiras não passa sozinha do limite da rodada (8)",
+         conferir.contar_checagens(sem_lista)[0] <= 8 and conferir.contar_checagens(com_lista)[0] > 8)
+    caso("Conferência: a cidade com a nota do site (Aracaju) fica de fora; checagem sem peso vale 10",
+         conferir.checagem_cadeiras("Vereadores de Aracaju", 24, 27, False, True) == []
+         and conferir.contar_checagens([("x", 1, 2)])[0] == 10)
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",
          conferir.ultimo_mes_da_verba(lanc, (2026, 11)) == ((2026, 7), 4))
     caso("Conferência: atraso de 6 meses ainda passa, de 7 não",

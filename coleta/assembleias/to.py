@@ -238,5 +238,5 @@ def montar(tipos):
     ajuste = v.get("ajuste", pd.Series([""] * len(v))).astype(str).isin(["1", "1.0"])
     desp = v.assign(codigo=v.deputado.map(cods), fornecedor=v.emitente,
                     tipo=[(AJUSTE if a else _categoria(e)) for a, e in zip(ajuste, v.emitente)])
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=bool(hoje))  # a lista de deputados da página
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]])

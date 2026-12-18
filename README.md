@@ -78,9 +78,11 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    Rodada à mão no Mac, onde os arquivos brutos do Senado e da Câmara só mudam quando alguém os baixa, a comparação dos
    outros gastos do Senado e a do auxílio-moradia ficam "não conferido" se o bruto tem mais de 8 dias.
    Cada Assembleia e cada Câmara das capitais tem um mínimo de pessoas no cargo e, desde 18/12/2026, também um máximo: no
-   cargo ≤ cadeiras (checagem "cadeiras menos os no cargo"); a que passa reprova a rodada como o mínimo (10 alertas).
-   Fica de fora só a cidade sem lista oficial de exercício que abra, em que o site diz isso numa nota (`nota_cadeiras` no
-   meta da cidade: Aracaju, desde 19/11/2026).
+   cargo ≤ cadeiras (checagem "cadeiras menos os no cargo", `conferir.checagem_cadeiras`). Onde o "no cargo" de hoje sai
+   da lista oficial de exercício (`lista_oficial` no meta), passar reprova a rodada como o mínimo (10 alertas). Sem a
+   lista, é a troca de titular e suplente na folha do último mês: 3 alertas, com o nome do lugar no fim da seção 7, que
+   sozinhos não travam. Fica de fora a cidade em que o site diz isso numa nota (`nota_cadeiras` no meta: Aracaju, sem
+   lista que abra, desde 19/11/2026).
 4. Se tudo estiver certo, salva os números novos neste repositório, e o Cloudflare Pages publica o site. Se o Git
    precisar trazer o que a rodada do Brasil enviou (rebase, e `coletar.py montar` quando há conflito), a conferência roda
    de novo sobre a árvore final antes do `git push`, que tenta até 3 vezes.

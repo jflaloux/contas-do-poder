@@ -197,5 +197,6 @@ def montar(tipos):
         atual = comum.casar_em_exercicio(lista, ver, UF)
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado)
     desp = v.assign(codigo=v.deputado.map(cods))
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual))
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
+               lista_oficial=atual is not None)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]])
