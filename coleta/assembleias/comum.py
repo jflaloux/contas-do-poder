@@ -147,13 +147,40 @@ def gravar_em_exercicio(pasta, nomes, vagas, fonte):
                   [[n, time.strftime("%Y-%m-%d"), fonte] for n in nomes], dicionarios=False)
 
 
-def ler_em_exercicio(pasta):
-    """[nomes] da lista oficial gravada, ou None (sem lista: o "no cargo" sai só da folha e da verba)."""
+def inicio_legislatura(hoje, municipal=False):
+    """Primeiro dia da legislatura em curso em `hoje` (date): Assembleias, 1º de fevereiro de 2023, 2027, 2031...;
+    Câmaras municipais, 1º de janeiro de 2025, 2029..."""
+    from datetime import date
+    base, mes = (2021, 1) if municipal else (2023, 2)
+    a = hoje.year - (hoje.year - base) % 4
+    if date(a, mes, 1) > hoje:
+        a -= 4
+    return date(a, mes, 1)
+
+
+def ler_em_exercicio(pasta, municipal=False):
+    """[nomes] da lista oficial gravada, ou None (sem lista: o "no cargo" sai só da folha e da verba, e a conferência
+    trata o lugar como sem lista oficial). Lista velha não decide: mais de vc.LISTA_VALE_DIAS dias (60) desde a leitura
+    (o robô sai sem gravar quando o portal não abre) ou lida antes do começo da legislatura em curso (a de antes de
+    01/02/2027 não vale para os deputados que tomam posse nesse dia)."""
+    from ..vereadores import comum as vc
     arq = pasta / EM_EXERCICIO
     if not arq.exists():
         return None
     with open(arq, encoding="utf-8") as f:
-        return [l["nome"] for l in csv.DictReader(f)] or None
+        linhas = list(csv.DictReader(f))
+    if not linhas:
+        return None
+    visto = max(str(l.get("visto_em") or "") for l in linhas)[:10]
+    if not vc.lista_recente(visto):
+        log(f"  {pasta.name}: a lista oficial de quem está em exercício é de {visto or 'data desconhecida'} (mais de "
+            f"{vc.LISTA_VALE_DIAS} dias): não decide quem está no cargo; vale a folha e a verba")
+        return None
+    if visto < inicio_legislatura(vc.HOJE, municipal).isoformat():
+        log(f"  {pasta.name}: a lista oficial de quem está em exercício ({visto}) é da legislatura anterior: não decide "
+            "quem está no cargo; vale a folha e a verba")
+        return None
+    return [l["nome"] for l in linhas]
 
 
 def casar_em_exercicio(nomes, ver, uf, apelidos=None, sem_dados=None):

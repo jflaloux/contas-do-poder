@@ -186,8 +186,48 @@ def executar():
     h = (card % ("a", "a", "Ana do G&aacute;s") + card % ("b", "b", "Dr.  Yglésio") + card % ("a", "a", "Ana do G&aacute;s")
          + "<h2>Deputados licenciados</h2>" + card % ("c", "c", "Edson Araújo"))
     caso("Alema: nomes da página de deputados, sem os licenciados e sem repetir", ma._em_exercicio(h) == ["Ana do Gás", "Dr. Yglésio"])
-    # 19/11/2026: a lista oficial também põe no cargo (titular que voltou, fora da folha do último mês), sem mudar valores
+    # 18/12/2026: lista oficial de exercício velha não decide (60 dias, ou lida antes da legislatura em curso)
+    from datetime import date
+    from .assembleias import comum as acomum
     from .vereadores import comum as vc
+    caso("Legislatura em curso: Assembleias desde 01/02 (2023, 2027), Câmaras desde 01/01 (2025, 2029)",
+         acomum.inicio_legislatura(date(2027, 1, 31)) == date(2023, 2, 1) and acomum.inicio_legislatura(date(2027, 2, 1)) == date(2027, 2, 1)
+         and acomum.inicio_legislatura(date(2026, 12, 18), municipal=True) == date(2025, 1, 1)
+         and acomum.inicio_legislatura(date(2029, 1, 1), municipal=True) == date(2029, 1, 1))
+    with tempfile.TemporaryDirectory() as tmp:
+        def lista(visto, hoje, municipal=False):
+            (Path(tmp) / acomum.EM_EXERCICIO).write_text(f"nome,visto_em,fonte\nFulano,{visto},x\n", encoding="utf-8")
+            with mock.patch.object(vc, "HOJE", hoje):
+                return acomum.ler_em_exercicio(Path(tmp), municipal=municipal)
+        caso("Lista de exercício: a recente vale; a de mais de 60 dias não",
+             lista("2026-12-18", date(2026, 12, 20)) == ["Fulano"] and lista("2026-10-01", date(2026, 12, 20)) is None)
+        caso("Lista de exercício: a lida antes da posse de 01/02/2027 não vale depois dela (nas Câmaras, a legislatura segue)",
+             lista("2027-01-20", date(2027, 2, 2)) is None and lista("2027-02-01", date(2027, 2, 2)) == ["Fulano"]
+             and lista("2027-01-20", date(2027, 2, 2), municipal=True) == ["Fulano"])
+    # 18/12/2026: paginação do SAPL com limite fixo e conferindo que a página avançou
+    from .vereadores import sapl
+    def paginas(respostas):
+        pedidos = []
+        def falso(base, caminho, params=None, pausa=2):
+            pedidos.append(params["page"])
+            return respostas(params["page"])
+        return falso, pedidos
+    def ok_ou_erro(f):
+        try:
+            return f()
+        except RuntimeError:
+            return "erro"
+    falso, ped = paginas(lambda n: {"results": [{"id": n}], "pagination": {"page": n, "next_page": n + 1 if n < 2 else None}})
+    with mock.patch.object(sapl, "_get", falso):
+        caso("SAPL: duas páginas lidas e juntadas", sapl._todas("b", "c", {}, 0) == [{"id": 1}, {"id": 2}] and ped == [1, 2])
+    falso, ped = paginas(lambda n: {"results": [{"id": 1}], "pagination": {"page": 1, "next_page": 2}})
+    with mock.patch.object(sapl, "_get", falso):
+        caso("SAPL: página que repete a anterior para com erro", ok_ou_erro(lambda: sapl._todas("b", "c", {}, 0)) == "erro" and ped == [1, 2])
+    falso, ped = paginas(lambda n: {"results": [{"id": n}], "pagination": {"next_page": n + 1}})
+    with mock.patch.object(sapl, "_get", falso):
+        caso("SAPL: consulta sem fim para no limite de páginas", ok_ou_erro(lambda: sapl._todas("b", "c", {}, 0, max_paginas=3)) == "erro"
+             and ped == [1, 2, 3])
+    # 19/11/2026: a lista oficial também põe no cargo (titular que voltou, fora da folha do último mês), sem mudar valores
     lm = [{"codigo": 1, "inicio": "2025-01-01", "fim": "2026-08-31"}, {"codigo": 2, "inicio": "2025-01-01", "fim": ""}]
     caso("Câmaras: quem está na lista e sem período aberto ganha um a partir do mês seguinte ao da folha",
          vc.voltou_sem_folha(lm, {1, 2}, 202610) == [1] and lm[-1] == {"codigo": 1, "inicio": "2026-11-01", "fim": ""})

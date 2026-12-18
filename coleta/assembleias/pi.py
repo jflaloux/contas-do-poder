@@ -296,8 +296,10 @@ def _em_exercicio():
     from ..vereadores import sapl
     hoje = date.today().isoformat()
     legs = sapl._get(SAPL, "parlamentares/legislatura/", {"o": "-numero", "page_size": 3}, pausa=5)["results"]
-    leg = next((x for x in legs if (x.get("data_inicio") or "") <= hoje <= (x.get("data_fim") or "9999")), None) \
-        or max(legs, key=lambda x: x["numero"])
+    leg = next((x for x in legs if (x.get("data_inicio") or "") <= hoje <= (x.get("data_fim") or "9999")), None)
+    if leg is None:  # entre o fim de uma legislatura e a posse da outra (jan/2027): sem lista; fica a gravada até valer
+        log("  Alepi: nenhuma legislatura em curso hoje no SAPL; a lista de quem está em exercício não é lida")
+        return []
     ps = sapl._todas(SAPL, f"parlamentares/legislatura/{leg['id']}/parlamentares", {}, pausa=5)
     return [" ".join(str(x.get("nome_parlamentar") or "").split()) for x in ps if x.get("ativo")]
 

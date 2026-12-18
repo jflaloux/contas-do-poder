@@ -875,6 +875,9 @@ salário, verba com fornecedores, mês a mês desde jan/2025. Saída: `site/dado
   A folha e a verba continuam dizendo desde quando e quanto. Fora da lista: o período fecha no último mês com dados (ou
   na data que a Assembleia publica, em GO); se a pessoa continua recebendo (o licenciado na folha do CE e de SC), o
   período segue e só o "no cargo" muda (`fora_hoje`). Na lista e sem dados nos últimos meses: continua no cargo.
+  Lista velha não decide (`comum.ler_em_exercicio`, desde 18/12/2026): com mais de 60 dias desde a leitura (o robô não
+  grava quando o portal não abre) ou lida antes do começo da legislatura em curso (01/02/2027 nas Assembleias; 01/01 nas
+  Câmaras que usam a mesma lista), vale a folha e a verba, e a conferência trata o lugar como sem lista oficial.
 - CPF solto em texto (nome de fornecedor MEI, histórico do pagamento) sai depois de cada coleta
   (`vereadores/comum.limpar_cpfs`, também para as capitais): com ou sem pontos, depois de hífen, barra ou parêntese, com
   sufixo ("/2026"), e separado por espaços ou tabulações (este, só com os dígitos verificadores certos). No número do

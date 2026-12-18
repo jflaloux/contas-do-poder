@@ -246,7 +246,7 @@ def montar(tipos):
         site_cod[c] = r
     ultimo = int((fol.ano * 100 + fol.mes).max())
     ate = comum.ultimo_mes_fechado()
-    nomes_lista = acomum.ler_em_exercicio(PASTA)
+    nomes_lista = acomum.ler_em_exercicio(PASTA, municipal=True)
     ativos = {normalizar_nome(n) for n in (nomes_lista or [])}
     atual = {c: (c in site_cod and normalizar_nome(site_cod[c].nome) in ativos) for c in info} if nomes_lista else None
 

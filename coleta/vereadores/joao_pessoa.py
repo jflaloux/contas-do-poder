@@ -317,7 +317,7 @@ def montar(tipos):
         site_cod[c] = r
         livres.discard(c)
     ate = comum.ultimo_mes_fechado()
-    nomes_lista = acomum.ler_em_exercicio(PASTA)
+    nomes_lista = acomum.ler_em_exercicio(PASTA, municipal=True)
     atual = {c: (c in site_cod) for c in info} if nomes_lista else None
 
     ver, mandatos, fotos = [], [], []

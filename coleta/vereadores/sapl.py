@@ -20,15 +20,30 @@ def _get(base, caminho, params=None, pausa=2):
     return r.json()
 
 
-def _todas(base, caminho, params, pausa):
+MAX_PAGINAS = 50  # 5.000 registros de 100 em 100: bem mais do que qualquer lista que lemos (parlamentares, mandatos)
+
+
+def _todas(base, caminho, params, pausa, max_paginas=MAX_PAGINAS):
+    """Todas as páginas de uma consulta da API. Laço com limite fixo de páginas e conferindo que a página avançou (o
+    número que a API devolve e os registros): uma resposta que repete a anterior ou não acaba para com erro, em vez de
+    repetir o pedido sem fim (CLAUDE.md, "Laço de paginação")."""
     params = dict(params or {}, page_size=100)
-    saida, pagina = [], 1
-    while True:
+    saida, anterior = [], None
+    for pagina in range(1, max_paginas + 1):
         d = _get(base, caminho, dict(params, page=pagina), pausa)
-        saida += d.get("results", [])
-        if not d.get("pagination", {}).get("next_page"):
+        res = d.get("results", [])
+        pag = d.get("pagination", {}) or {}
+        chave = [str(x.get("id", x)) if isinstance(x, dict) else str(x) for x in res]
+        if (pag.get("page") not in (None, pagina)) or (res and chave == anterior):
+            raise RuntimeError(f"SAPL {base}: a página {pagina} de {caminho} não avançou (a API devolveu de novo a anterior)")
+        anterior = chave
+        saida += res
+        prox = pag.get("next_page")
+        if not prox:
             return saida
-        pagina += 1
+        if isinstance(prox, int) and prox <= pagina:
+            raise RuntimeError(f"SAPL {base}: a página seguinte a {pagina} de {caminho} seria a {prox}")
+    raise RuntimeError(f"SAPL {base}: {caminho} passou de {max_paginas} páginas; parou")
 
 
 def legislatura_atual(base, pausa=2):
