@@ -3,6 +3,17 @@
   "c": [
     {
       "data": "2026-12-18",
+      "titulo": "Piauí: portal da folha de pagamento dado como fora do ar",
+      "texto": [
+        "Até 18 de dezembro de 2026, a página do Piauí dizia que o Portal da Transparência do Estado estava fora do ar pelo período eleitoral. A frase, de 30 de setembro de 2026, ficou desatualizada: o portal está no ar, e o mês a mês do governador e do vice que o site mostra, até novembro de 2026, foi lido nele. O erro foi nosso.",
+        "Os valores não mudam; a frase saiu da página."
+      ],
+      "paginas": [
+        "governador/pi"
+      ]
+    },
+    {
+      "data": "2026-12-18",
       "titulo": "Rio Grande do Norte: lei do salário do governador e do vice dada como não achada",
       "texto": [
         "Até 18 de dezembro de 2026, a página do Rio Grande do Norte dizia que a lei que fixa o salário do governador e do vice não tinha sido achada e que a lista de leis da Assembleia Legislativa não tinha nenhuma sobre isso depois de 2002. A lista tem: a Lei nº 9.932, de 15 de janeiro de 2015, fixa R$ 21.914,76 para o governador e R$ 17.531,80 para o vice, a partir de 1º de janeiro de 2015. São os mesmos valores que o site já mostrava, tirados da tabela oficial do Estado e da folha de pagamento. O erro foi nosso.",
