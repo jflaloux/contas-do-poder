@@ -3321,7 +3321,7 @@
     }
   }
   // quem tem duas linhas seguidas no mesmo cargo (o reeleito) aparece com uma só
-  const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...r[j], ate: q.ate }; else r.push(q); return r; }, []);
+  const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...q, de: r[j].de, obs: [...new Set([r[j].obs, q.obs].filter(Boolean))].join("; ") || undefined }; else r.push(q); return r; }, []);
   // a linha sobre o eleito, até a posse (a mesma de textoEleito, no gerar.mjs)
   function textoEleito(e, curto) {
     const el = e.el;
@@ -3621,7 +3621,7 @@
         // colegas de um parlamentar). O vice e os secretários vêm depois, num bloco próprio: o salário deles sai da mesma
         // lei, e a folha do Estado traz os dois, mas a página é do governador.
         h("div", { class: "estatisticas" },
-          estatistica(otVigente(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto, ${e.v[2] === "imprensa" ? `valor de ${fmtMes(e.v[1])}` : `desde ${fmtMes(e.v[1])}`}${e.ot ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}`),
+          estatistica(otVigente(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto, ${e.v[2] === "imprensa" ? `valor de ${fmtMes(e.v[1])}` : `desde ${fmtMes(e.v[1])}`}${otVigente(e) ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}`),
           estatistica("Em salários mínimos", `${num(e.v[0] / sm, 1)}`, `salários mínimos de ${reais(sm)}`),
           otVigente(e) ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
         botaoCompartilhar(spec, "cartao"),

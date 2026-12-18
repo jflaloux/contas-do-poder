@@ -206,7 +206,7 @@ const CATS_G = {
   folha_total: { grupo: "ganha", nome: "Pagamento do mês (a folha não separa salário, 13º e férias)" },
 };
 // quem tem duas linhas seguidas no mesmo cargo (o reeleito: até 06/01/2027 e desde 06/01/2027) aparece com uma só
-const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...r[j], ate: q.ate }; else r.push(q); return r; }, []);
+const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...q, de: r[j].de, obs: [...new Set([r[j].obs, q.obs].filter(Boolean))].join("; ") || undefined }; else r.push(q); return r; }, []);
 const juntarCg = (cs) => cs.reduce((r, c) => { const j = r.findIndex((u) => u[0] === c[0] && u[2] === c[1]); if (j >= 0) r[j] = [r[j][0], r[j][1], c[2]]; else r.push([...c]); return r; }, []);
 function pessoasGovernadores() {
   const fimGeral = mesAnt(Math.floor(((GOV.meta || {}).mes) || proxMes(ultimoMes))); // o último mês fechado

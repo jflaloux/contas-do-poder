@@ -57,6 +57,17 @@ for (const e of GOV.filter((x) => x.el)) {
   const esperadas = new Set(e.el.oc.map((o) => `${o.id}|${o.c}`)).size, linhasTab = (sec.match(/<tr><td><strong>/g) || []).length;
   assert.equal(linhasTab, esperadas, `${e.uf}: 'quem governou' devia ter ${esperadas} linhas (uma por pessoa e cargo) e tem ${linhasTab}`);
 }
+// a linha juntada leva o partido mais recente e a observação da linha nova ("Reeleito em 2026", "Eleita em 2026"), em todos os estados
+for (const e of GOV.filter((x) => x.el)) {
+  const sec = (/id="gov-quem">[\s\S]*?<\/section>/.exec(ler(depois, `governador/${e.uf.toLowerCase()}`)) || [""])[0], ultimas = new Map();
+  for (const o of e.el.oc) ultimas.set(`${o.id}|${o.c}`, o);
+  for (const o of ultimas.values()) {
+    if (o.pt) assert.ok(sec.includes(`<strong>${o.n}</strong> (${o.pt})`), `${e.uf}: ${o.n} devia aparecer com o partido ${o.pt} em 'quem governou'`);
+    if (o.obs && !o.ate) assert.ok(sec.includes(o.obs), `${e.uf}: ${o.n} devia ter a observação "${o.obs}"`);
+  }
+}
+// o RJ depois da posse: a frase do salário não fala do governador em exercício pago pelo tribunal
+assert.doesNotMatch(ler(depois, "governador/rj"), /não recebe esse valor/, "RJ: sem a frase do governador em exercício");
 // os dois caminhos: o robô no dia da posse (sem "el") dá o mesmo título e as mesmas páginas
 const py = path.join(RAIZ, ".venv", "bin", "python");
 if (fs.existsSync(py)) {

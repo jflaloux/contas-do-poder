@@ -340,6 +340,9 @@ const PAGINAS = [
   ...["/cidade/sao-paulo-sp", "/deputados-estaduais/sp", "/cidade/cuiaba-mt"].map((u, i) => ({ nome: `sem-salario-minimo-de-2027-${i}`, url: u, semSalarioMinimo: true,
     simular: (c) => { if (c !== "/dados/indice/dados.json" && c !== "/dados/dados.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")); d.meta.ultimo_mes = 202701; delete d.meta.salario_minimo["2027"]; return JSON.stringify(d); },
     semPagina: [/NaN|Infinity|undefined/, /\b0 salários mínimos/] })),
+  // RJ com a posse já passada (o app.js troca): nada do governador em exercício pago pelo tribunal na página do governador novo
+  { nome: "estado-rj-depois-da-posse", url: "/governador/rj", simular: (c) => { if (c !== "/dados/governadores.json") return null; const d = lerDados("governadores.json"); d.e.forEach((e) => { if (e.el) e.el.de = "2000-01-01"; }); return JSON.stringify(d); },
+    pagina: [/Quem governou desde 2023/], semPagina: [/não recebe esse valor/, /Recebe pelo Tribunal/] },
   { nome: "estado-al-depois-da-posse", url: "/governador/al", simular: (c) => { if (c !== "/dados/governadores.json") return null; const d = lerDados("governadores.json"); d.e.forEach((e) => { if (e.el) e.el.de = "2000-01-01"; }); return JSON.stringify(d); },
     pagina: [/Quem governou desde 2023/], semPagina: [/Eleito para 2027–2030/],
     depois: `(() => { const f = [], h1 = document.querySelector("h1"); if (!h1 || h1.textContent.trim() !== "JHC") f.push("o h1 não é o eleito: " + (h1 && h1.textContent)); if (!document.body.textContent.includes("Paulo Dantas") || !document.body.textContent.includes("06/01/2027")) f.push("quem saiu não está em 'quem governou', com a data"); return f; })()` },
