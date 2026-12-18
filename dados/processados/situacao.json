@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-17T20:49:38",
+ "gerado_em": "2026-12-18T01:20:07",
  "ultimo_mes_fechado": 202611,
  "fontes": [
   {
@@ -12,17 +12,6 @@
    "so_brasil": true,
    "falha_desde": "2026-12-15T14:41:12",
    "erro": "HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remuneracoes?nome=ROBERTO+MAIA+CIDADE+FILHO&ano=2026&page=0&size=100"
-  },
-  {
-   "fonte": "folhas/GO",
-   "situacao": "falhando",
-   "ultimo_mes": 202608,
-   "meses_atras": 3,
-   "ultimo_sucesso": "2026-11-17T20:39:15",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-11-24T22:06:23",
-   "erro": "KeyError: 'ANOMES'"
   },
   {
    "fonte": "judiciario/cnj",
@@ -80,6 +69,17 @@
    "erro": null
   },
   {
+   "fonte": "folhas/GO",
+   "situacao": "atrasada",
+   "ultimo_mes": 202608,
+   "meses_atras": 3,
+   "ultimo_sucesso": "2026-12-18T01:05:51",
+   "onde": "brasil",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": "KeyError: 'ANOMES'"
+  },
+  {
    "fonte": "assembleias/ma",
    "situacao": "atrasada (fonte)",
    "ultimo_mes": 202608,
@@ -89,6 +89,17 @@
    "so_brasil": true,
    "falha_desde": null,
    "erro": "a Alema publica a prestação de contas de cada deputado com meses de atraso; o site vai até o último mês com 80% dos deputados"
+  },
+  {
+   "fonte": "assembleias/rj",
+   "situacao": "atrasada (fonte)",
+   "ultimo_mes": 202607,
+   "meses_atras": 4,
+   "ultimo_sucesso": "2026-12-18T00:33:15",
+   "onde": "brasil",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": "ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "folhas/SP",
@@ -122,17 +133,6 @@
    "so_brasil": false,
    "falha_desde": "2026-11-03T19:31:32",
    "erro": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado (HTTP 403) às consultas do robô, e a coleta está parada"
-  },
-  {
-   "fonte": "assembleias/rj",
-   "situacao": "congelada",
-   "ultimo_mes": 202607,
-   "meses_atras": 4,
-   "ultimo_sucesso": "2026-11-24T22:18:13",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": "2026-12-02T10:04:00",
-   "erro": "em dezembro de 2026 a Alerj refez o portal da verba indenizatória (DOCIGP), e a consulta que o robô usava deixou de funcionar; a coleta da verba está parada até o robô ser refeito"
   },
   {
    "fonte": "folhas/PA",
@@ -522,8 +522,8 @@
   {
    "fonte": "folhas/BA",
    "situacao": "ok",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
    "ultimo_sucesso": "2026-12-17T20:42:25",
    "onde": "brasil",
    "so_brasil": false,
@@ -599,8 +599,8 @@
   {
    "fonte": "folhas/PB",
    "situacao": "ok",
-   "ultimo_mes": 202609,
-   "meses_atras": 2,
+   "ultimo_mes": 202610,
+   "meses_atras": 1,
    "ultimo_sucesso": "2026-12-17T20:17:43",
    "onde": "brasil",
    "so_brasil": true,
@@ -788,7 +788,7 @@
    "situacao": "ok",
    "ultimo_mes": 202609,
    "meses_atras": 2,
-   "ultimo_sucesso": "2026-12-17T20:28:57",
+   "ultimo_sucesso": "2026-12-18T01:07:47",
    "onde": "brasil",
    "so_brasil": true,
    "falha_desde": null,

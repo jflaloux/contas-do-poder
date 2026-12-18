@@ -143,6 +143,43 @@ def executar():
     caso("Natal: rubricas do contracheque (subsídio, jeton, 13º; desconto fora)",
          soma[0] == "salario,13salario" and abs(soma[1]["basica"] - 26000) < 0.01 and abs(soma[1]["jetons"] - 15600) < 0.01
          and abs(soma[1]["decimo"] - 26000) < 0.01 and abs(soma[1]["outros"]) < 0.01)
+    # 18/12/2026: Alerj, a tabela de lançamentos da página nova do DOCIGP (Livewire)
+    from .assembleias import rj
+    linha = ('wire:key="entries-table-row-%s" dusk="x"><td>30/06/2026</td><td>\n Locação de veículo<br />\n<span><small class="a">'
+             '\n %s -\n %s\n</small></span></td><td>\n %s\n<span><br /><small class="b">%s<b></b></small></span></td>'
+             '<td>1</td><td>%s</td><td></td></tr>')
+    h = (linha % (1, "VIII", "Divulgação de sua atividade parlamentar, respeitadas as veda...", "EMPRESA LTDA",
+                  "CNPJ: 09.382.775/0001-43", "R$ -12.000,00")
+         + linha % (2, "X", "Diárias para Parlamentar e seus assessores", "Fulano", "CPF: ***.***.***-**", "R$ -733,92"))
+    es = rj._entradas(h)
+    caso("Alerj: lançamentos da página nova (nome do centro inteiro, CNPJ só com algarismos, pessoa física como PF)",
+         len(es) == 2 and es[0]["centro_custo"] == rj.CENTROS["VIII"] and es[0]["cnpj_cpf"] == "09382775000143"
+         and abs(es[0]["valor"] + 12000) < 0.01 and es[1]["cnpj_cpf"] == "PF" and abs(es[1]["valor"] + 733.92) < 0.01
+         and es[0]["data"] == "30/06/2026" and es[0]["codigo_centro"] == "VIII")
+    caso("Alerj: valores em reais da página", abs(rj._reais("R$ 31.165,33") - 31165.33) < 0.001 and abs(rj._reais("R$ -93,00") + 93) < 0.001)
+    # 18/12/2026: Goiás republicou a folha com outros nomes de colunas, em minúsculas e com ponto decimal
+    from .folhas_estaduais import go
+    novo = go._linha({"NUMR_ANO_MES": "202611", "NOME_SERVIDOR": "fulano de tal", "NOME_CARGO": "vice-governador - dse-2",
+                      "VALR_PROVENTO": "40000.5", "VLR_PROVENTO_FERIAS_COM_DESCONTOS": "30000.5", "VALR_DECIMO_TERCEIRO": "10000.0",
+                      "VLR_FERIAS_MAIS_UM_TERCO_FERIAS": "0.0", "VALR_CORTE_TETO": "-12.5"})
+    velho = go._linha({"ANOMES": "202501", "NOMESERVIDOR": "FULANO", "NOMECARGO": "Governador - DSE-1", "VALORPROVENTO": "100,00",
+                       "VALORPROVENTOMES": "100,00", "VALORDECIMOTERCEIRO": "0", "VALORFERIAS": "0", "VALORCORTETETO": "0"})
+    caso("Goiás: folha nos dois formatos de colunas (até out/2026 e desde nov/2026)",
+         novo["aaaamm"] == 202611 and novo["tp"] == "vice" and novo["nome"] == "FULANO DE TAL" and novo["cargo"] == "Vice-Governador - DSE-2"
+         and abs(novo["bruto"] - 40000.5) < 0.01 and abs(novo["salario"] - 30000.5) < 0.01 and abs(novo["decimo"] - 10000) < 0.01
+         and abs(novo["redutor"] - 12.5) < 0.01 and velho["tp"] == "gov" and abs(velho["bruto"] - 100) < 0.01)
+    # 18/12/2026: Natal, o abate-teto do contracheque sai dos outros pagamentos
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "natal.csv"
+        pd.DataFrame([{"aaaamm": 202611, "folha": "salario", "tp": "se", "nome": "FULANO", "cargo": "SECRETARIA MUNIC DE FINANCAS",
+                       "lotacao": "SEFIN", "basica": 17360.34, "decimo": 0.0, "ferias": 0.0, "jetons": 9360.0, "outros": 24366.28,
+                       "abate_teto": 7359.57}]).to_csv(arq, index=False)
+        with mock.patch.object(natal, "LINHAS", arq), mock.patch.object(natal.comum, "montar", lambda cfg, df: df):
+            m = natal.montar()
+    caso("Natal: abate-teto descontado do bruto (51.086,62 - 7.359,57)",
+         len(m) == 1 and abs(float(m.bruta.iloc[0]) - 43727.05) < 0.01 and abs(float(m.salario.iloc[0]) - 17360.34) < 0.01)
     # 19/11/2026: a lista oficial também põe no cargo (titular que voltou, fora da folha do último mês), sem mudar valores
     from .vereadores import comum as vc
     lm = [{"codigo": 1, "inicio": "2025-01-01", "fim": "2026-08-31"}, {"codigo": 2, "inicio": "2025-01-01", "fim": ""}]

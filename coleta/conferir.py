@@ -30,6 +30,16 @@ POUCO_GASTO_NA_FONTE = {
 }
 
 
+def bruto_velho(arq, dias=8):
+    """Data (dd/mm/aaaa) do arquivo bruto se ele é mais velho que `dias` dias; None se é desta semana. Os brutos do Senado e
+    da Câmara (fora do Git) vêm da rodada do GitHub: no Mac, que não coleta essas fontes, o arquivo é o da última vez que
+    elas rodaram aqui, e comparar com o total oficial de hoje daria diferenças que não são erro (em 17/12/2026, 76 do
+    Senado em 2026 e o auxílio-moradia, com o bruto de 29/09/2026)."""
+    import time
+    idade = time.time() - arq.stat().st_mtime
+    return datetime.fromtimestamp(arq.stat().st_mtime).strftime("%d/%m/%Y") if idade > dias * 86400 else None
+
+
 def ultimo_mes_da_verba(lanc, ultimo_mes):
     """((ano, mês), atraso em meses) do último mês com verba de gabinete de deputados na base; ((None, None), 99) se não há."""
     f = lanc[(lanc.id_politico.str[:3] == "dep") & (lanc.categoria == "assessores_gabinete") & (lanc.valor > 0)]
@@ -147,12 +157,15 @@ def _prefeituras():
 
 
 def _assembleias():
-    """Por estado do site/dados/assembleias.json: (sigla, vagas, deputados no cargo)."""
+    """Por estado do site/dados/assembleias.json: (sigla, vagas, deputados no cargo). Os nomes da lista oficial de quem está
+    em exercício que ainda não têm dado nenhum (meta "lista_sem_dados": o suplente que acabou de assumir) contam como no
+    cargo: a Assembleia diz que estão, e só falta a fonte publicar o primeiro mês deles."""
     arq = RAIZ / "site" / "dados" / "assembleias.json"
     if not arq.exists():
         return []
     d = json.load(open(arq, encoding="utf-8"))
-    return [(uf, m.get("vagas") or 0, sum(1 for p in d["p"] if p["uf"] == uf and p["x"])) for uf, m in d["meta"]["estados"].items()]
+    return [(uf, m.get("vagas") or 0, sum(1 for p in d["p"] if p["uf"] == uf and p["x"]) + int(m.get("lista_sem_dados") or 0))
+            for uf, m in d["meta"]["estados"].items()]
 
 
 def _governadores():
@@ -255,8 +268,13 @@ def executar():
     # comparar, e a conferência segue
     ceaps_bruto = (pd.read_csv(BRUTOS / "senado_ceaps.csv") if (BRUTOS / "senado_ceaps.csv").exists()
                    else pd.DataFrame(columns=["id_senador", "ano", "valor"]))
+    velho = bruto_velho(BRUTOS / "senado_ceaps.csv") if (BRUTOS / "senado_ceaps.csv").exists() else None
     if ceaps_bruto.empty:
         rel += ["- Sem dados/brutos/senado_ceaps.csv nesta rodada (a coleta do Senado falhou): não conferido.", ""]
+        sens_cmp = []
+    elif velho:
+        rel += [f"- dados/brutos/senado_ceaps.csv desta máquina é de {velho} (a coleta do Senado roda na rodada do GitHub): "
+                "não conferido aqui.", ""]
         sens_cmp = []
     else:
         sens_cmp = sens
@@ -290,7 +308,12 @@ def executar():
 
     # 4. Auxílio-moradia da Câmara: total do ano vs resumo da página oficial
     log("Conferência: auxílio-moradia da Câmara")
-    if (BRUTOS / "camara_moradia.csv").exists():
+    velho = bruto_velho(BRUTOS / "camara_moradia.csv") if (BRUTOS / "camara_moradia.csv").exists() else None
+    if velho:
+        rel += ["## 4. Auxílio-moradia da Câmara no ano (todos os deputados)", "",
+                f"- dados/brutos/camara_moradia.csv desta máquina é de {velho} (a coleta da Câmara roda na rodada do GitHub): "
+                "não conferido aqui.", ""]
+    elif (BRUTOS / "camara_moradia.csv").exists():
         try:
             html = baixar(f"{SITE}/transparencia/gastos-parlamentares/").text
         except Exception as e:  # noqa: BLE001 - a Câmara fora do ar: não conferido (1 alerta), sem derrubar a conferência

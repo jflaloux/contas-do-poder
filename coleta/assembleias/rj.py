@@ -2,39 +2,42 @@
 
 Fontes:
 - DOCIGP (Descentralização Orçamentária de Custeio Individualizado para Gabinete Parlamentar), o portal de transparência
-  da verba indenizatória: https://docigp.alerj.rj.gov.br/transparencia. O robô lê o que a página usa (/api/v1/...): os
-  deputados da legislatura, o orçamento mensal de cada um (valor do mês) e os lançamentos publicados de cada mês (data,
-  centro de custo, fornecedor, CNPJ/CPF, documento, valor). O robots.txt do DOCIGP tem "Disallow: /", que é uma convenção
-  e não lei (verba de agente público, que a LAI manda publicar): lemos com 0,5 s entre os pedidos (util.PAUSAS, README).
+  da verba indenizatória: https://docigp.alerj.rj.gov.br/transparencia. Desde dez/2026 a página é feita de componentes
+  Livewire: cada clique (deputado, mês) é um POST em /livewire-.../update com o estado do componente ("snapshot", assinado
+  pelo servidor) e devolve o HTML da tabela seguinte. O robô faz os mesmos pedidos que a página faz ao clicar (classe
+  _Docigp): a lista de deputados, o orçamento mensal de cada um (valor do mês e quantos lançamentos) e os lançamentos de
+  cada mês (data, centro de custo, fornecedor, CNPJ, valor). O número do documento fiscal não aparece mais na tabela. Os
+  números dos deputados e dos orçamentos são os mesmos da API antiga (/api/v1, que responde 500 desde dez/2026). O
+  robots.txt do DOCIGP tem "Disallow: /", que é uma convenção e não lei (verba de agente público, que a LAI manda
+  publicar): lemos com 0,5 s entre os pedidos (util.PAUSAS, README). O servidor não manda o certificado intermediário
+  (util.CADEIA_INCOMPLETA).
 - Subsídio: Lei 11.074/2025 (R$ 34.774,64), pela tabela de remuneração da Alerj.
 - Quem está no cargo hoje e o partido de hoje: a página "Quem são" do site da Alerj (www.alerj.rj.gov.br/Deputados/QuemSao,
   sem robots.txt); o partido do DOCIGP está desatualizado (ainda tem DEM, PSL, PHS): para quem saiu, vale o da eleição de 2022.
 - Nome completo, gênero e eleito/suplente: TSE (eleição de 2022).
 Desde quando: os meses com orçamento no DOCIGP.
 
-Congelada desde 17/12/2026 (onde.CONGELADAS): em dez/2026 o DOCIGP foi refeito (a página de transparência passou a ser um
-componente Livewire, sem a API /api/v1 que o robô lia: /api/v1/congressmen responde 500) e trocou o certificado (o
-servidor não manda o intermediário: util.CADEIA_INCOMPLETA). Refazer o robô passa de 1 hora (plano de queda): o site fica
-com a verba até jul/2026. Para voltar: ler a página nova (eventos do componente "entries.index": selectCongressmanWithLegislature,
-selectCongressmanBudget, selectEntry) e tirar a fonte de onde.CONGELADAS.
+Congelada de 17 a 18/12/2026 (onde.CONGELADAS), até o robô ler a página nova. Na troca (18/12/2026), os 1.256 meses lidos
+pelas duas formas foram comparados: 1.245 iguais, centavo a centavo; nos outros 11, a própria Alerj acrescentou ou corrigiu
+lançamentos depois (conferido na página). Quem recebe como pessoa física (diárias) fica com a marca "PF", e não vazio.
 """
 import json
 import re
 import time
-from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
 from ..config import DADOS
 from ..prefeituras.comum import feminino
-from ..util import TempoEsgotado, _sessao, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
 UF = "RJ"
 COD = comum.CODIGOS_UF[UF]
 INICIO = 202502
-API = "https://docigp.alerj.rj.gov.br/api/v1"
+DOCIGP = "https://docigp.alerj.rj.gov.br"
+PAGINA = f"{DOCIGP}/transparencia"
 PASTA = DADOS / "assembleias" / "rj"
 QUEM_SAO = "https://www.alerj.rj.gov.br/Deputados/QuemSao"
 CFG = {
@@ -48,41 +51,10 @@ CFG = {
     "verba_notas": ["Entram os lançamentos de débito publicados no DOCIGP (o saldo que passa de um mês para o outro, os créditos e a devolução do saldo não gasto não).",
                     "O DOCIGP publica o mês de cada gabinete depois da análise da prestação de contas: o site vai até o último mês em que pelo menos 80% dos gabinetes já foram publicados."],
     "pagina": "https://www.alerj.rj.gov.br/Deputados",
-    "notas": ["Verba até julho de 2026: em dezembro de 2026 a Alerj refez o portal da verba indenizatória (DOCIGP), e a leitura "
-              "dos meses seguintes está parada até o robô ser refeito. O site mostra os últimos dados obtidos.",
-              "Quem está no cargo hoje: a lista de deputados em exercício do site da Alerj. Desde quando: os meses com orçamento no DOCIGP.",
+    "notas": ["Quem está no cargo hoje: a lista de deputados em exercício do site da Alerj. Desde quando: os meses com orçamento no DOCIGP.",
               "Partido: o do site da Alerj; para quem saiu, o da eleição de 2022 (TSE)."],
-    "fontes": {"verba": "https://docigp.alerj.rj.gov.br/transparencia", "subsidio": "https://transparencia.alerj.rj.gov.br/section/report/62"},
+    "fontes": {"verba": PAGINA, "subsidio": "https://transparencia.alerj.rj.gov.br/section/report/62"},
 }
-Q = lambda **kw: {"query": json.dumps({"filter": kw.get("filtro", {"text": None}), "pagination": {"per_page": 100, "current_page": kw.get("pagina", 1)}, "order": {}})}
-
-
-def _json(caminho, params=None):
-    verificar_prazo()
-    for tentativa in range(3):
-        try:
-            r = _sessao().get(f"{API}/{caminho}", params=params, timeout=120,
-                              headers={"Accept": "application/json", "X-Requested-With": "XMLHttpRequest"})
-            r.raise_for_status()
-            return r.json()
-        except TempoEsgotado:
-            raise
-        except Exception:
-            if tentativa == 2:
-                raise
-            time.sleep(15)
-
-
-def _todas(caminho, **kw):
-    saida, p = [], 1
-    while True:
-        j = _json(caminho, Q(pagina=p, **kw))
-        saida += j.get("rows", [])
-        if p >= j["links"]["pagination"]["last_page"]:
-            return saida
-        p += 1
-
-
 def _quem_sao():
     """{id do perfil no site da Alerj: {"partido", "nome"}} dos deputados em exercício hoje."""
     import html
@@ -98,6 +70,171 @@ def _quem_sao():
     return saida
 
 
+# Centros de custo do DOCIGP (Ato N/MD/641/2019), com o nome inteiro, como a API antiga dava: a página nova corta os
+# nomes longos ("Divulgação de sua atividade parlamentar, respeitadas as veda...").
+CENTROS = {
+    "I": "Passagens aéreas e terrestres",
+    "II": "Serviços e produtos postais previstos nos contratos celebrados pela Assembleia Legislativa, vedadas as aquisições de selos e remessas de cartões postais",
+    "III": "Manutenção do Gabinete Parlamentar e de Escritórios de Apoio à Atividade Parlamentar",
+    "III.a": "Locação de imóveis", "III.b": "Condomínio", "III.c": "IPTU e seguro contra incêndio",
+    "III.d": "Serviços de energia elétrica, água e esgoto",
+    "IV": "Custeio de despesas vinculadas ao Gabinete Parlamentar e aos Escritórios de Apoio à Atividade Parlamentar",
+    "IV.a": "Locação de móveis e equipamentos", "IV.b": "Material de expediente e suprimentos de informática",
+    "IV.c": "Acesso à internet", "IV.d": "Assinatura de TV a cabo ou similar",
+    "IV.e": "Locação ou aquisição de licença de uso de software", "IV.g": "Assinatura de publicações",
+    "IX": "Participação do Parlamentar em cursos, palestras, seminários, simpósios, congressos ou eventos congêneres, realizados por instituição especializada",
+    "VI.a": "Locação ou fretamento de veículos automotores",
+    "VI.b": "Serviços de táxi, STIP, transportes públicos, pedágio e estacionamento",
+    "VII": "Combustíveis e lubrificantes",
+    "VIII": "Divulgação de sua atividade parlamentar, respeitadas as vedações de leis eleitorais",
+    "VIII.a": "Serviços gráficos", "VIII.b": "Criação de conteúdo digital", "VIII.c": "Impulsionamento de mídias",
+    "VIII.d": "Assessoria de imprensa e comunicação", "VIII.e": "Monitoramento da atividade parlamentar em redes sociais",
+    "X": "Diárias para Parlamentar e seus assessores", "4": "Devolução de saldo",
+}
+
+
+class _Expirou(Exception):
+    """A sessão da página expirou (HTTP 419): abrir a página de novo."""
+
+
+def _texto(h):
+    """Texto de um pedaço de HTML (sem tags nem comentários, espaços juntados)."""
+    import html
+    return " ".join(html.unescape(re.sub(r"<!--.*?-->|<[^>]+>", " ", h, flags=re.S)).split())
+
+
+def _reais(t):
+    """'R$ -6.300,00' -> -6300.0"""
+    t = re.sub(r"[^\d,\-]", "", t or "")
+    return float(t.replace(",", ".")) if t not in ("", "-") else 0.0
+
+
+def _linhas(h, chave):
+    """[(número, [células da linha])] das linhas de uma tabela da página (wire:key="<chave>-<número>")."""
+    saida = []
+    for pedaco in re.split(rf'wire:key="{chave}-', h)[1:]:
+        num = pedaco.split('"', 1)[0]
+        corpo = pedaco[:pedaco.find("</tr>")]
+        if num.isdigit():
+            saida.append((int(num), re.findall(r"<td[^>]*>(.*?)</td>", corpo, flags=re.S)))
+    return saida
+
+
+class _Docigp:
+    """A página de transparência do DOCIGP, componente por componente (Livewire), com os pedidos que ela mesma faz ao
+    clicar num deputado e num mês. Cada componente vem com o estado assinado pelo servidor ("snapshot"), que volta em
+    cada pedido; a sessão (cookie e token da página) é a da _sessao() deste fio."""
+
+    def __init__(self):
+        self.abrir()
+
+    def abrir(self):
+        import html
+        verificar_prazo()
+        r = _sessao().get(PAGINA, timeout=60)
+        r.raise_for_status()
+        t = r.text
+        self.token = re.search(r'<meta name="csrf-token" content="([^"]+)"', t).group(1)
+        self.uri = html.unescape(re.search(r'data-update-uri="([^"]+)"', t).group(1))
+        self.inicial = {}
+        for m in re.finditer(r'wire:snapshot="([^"]*)"', t):
+            s = html.unescape(m.group(1))
+            self.inicial[json.loads(s)["memo"]["name"]] = s
+        if not {"entries.index", "entries.congressmen.table"} <= set(self.inicial):
+            raise RuntimeError("a página de transparência do DOCIGP mudou: não tem mais os componentes entries.index e "
+                               "entries.congressmen.table")
+        legs = re.search(r'wire:model\.live="legislatureId"[^>]*>(.*?)</select>', t, flags=re.S)
+        legs = [int(x) for x in re.findall(r'<option value="(\d+)"', legs.group(1))] if legs else []
+        self.leg = max(legs) if legs else json.loads(self.inicial["entries.congressmen.table"])["data"]["legislatureId"]
+
+    def chamar(self, snap, metodo=None, params=(), updates=None):
+        """Um pedido a um componente: devolve (novo snapshot, efeitos), com o HTML novo em efeitos["html"]."""
+        corpo = {"_token": self.token, "components": [{"snapshot": snap, "updates": updates or {},
+                                                       "calls": [{"method": metodo, "params": list(params), "metadata": {}}] if metodo else []}]}
+        for tentativa in range(3):
+            verificar_prazo()
+            try:
+                r = _sessao().post(self.uri, json=corpo, timeout=120, headers={"X-Livewire": "1", "Referer": PAGINA})
+                if r.status_code == 419:
+                    raise _Expirou()
+                r.raise_for_status()
+                c = r.json()["components"][0]
+                return c["snapshot"], c.get("effects") or {}
+            except (TempoEsgotado, _Expirou):
+                raise
+            except Exception:
+                if tentativa == 2:
+                    raise
+                dormir(15)
+
+    def filho(self, h, nome, n=None):
+        """O HTML de um componente que a página carrega depois (x-intersect: __lazyLoad), com até 250 linhas por página
+        (a página mostra 10; o pedido de 250 só é feito quando `n`, o número de linhas esperado, passa de 10)."""
+        import html
+        m = re.search(r'wire:snapshot="([^"]*)"[^>]*?wire:name="' + re.escape(nome) + r'"[^>]*?x-intersect="\$wire\.__lazyLoad\(&#039;([^&]+)&#039;\)"', h)
+        if not m:
+            raise RuntimeError(f"a página do DOCIGP não trouxe a tabela {nome}")
+        snap, ef = self.chamar(html.unescape(m.group(1)), "__lazyLoad", [m.group(2)])
+        if n is None or n > 10:
+            snap, ef = self.chamar(snap, updates={"pageSize": 250})
+        return ef.get("html", "")
+
+    def deputados(self):
+        """[{id, nome, nome_completo}] de todos os deputados da legislatura atual que aderiram ao DOCIGP."""
+        import html
+        _, ef = self.chamar(self.inicial["entries.congressmen.table"], updates={"pageSize": 250})
+        saida = []
+        for num, tds in _linhas(ef.get("html", ""), "congressman-table-row"):
+            bloco = tds[0] if tds else ""
+            nome = re.search(r"<div>\s*([^<]*?)\s*</div>", bloco)
+            completo = re.search(r"<small[^>]*>\(([^<]*)\)</small>", bloco)
+            nome = " ".join(html.unescape(nome.group(1) if nome else "").split())
+            saida.append({"id": num, "nome": nome, "nome_completo": " ".join(html.unescape(completo.group(1)).split()) if completo else nome})
+        return saida
+
+    def orcamentos(self, dep):
+        """(snapshot do componente principal com o deputado escolhido, [{orcamento, mes "AAAA-MM", valor_mes, n}])."""
+        snap, ef = self.chamar(self.inicial["entries.index"], "__dispatch",
+                               ["selectCongressmanWithLegislature", {"congressmanId": dep, "legislatureId": self.leg}])
+        h = self.filho(ef.get("html", ""), "entries.congressman-budgets.table")
+        saida = []
+        for num, tds in _linhas(h, "budget"):
+            c = [_texto(x) for x in tds]
+            m = re.fullmatch(r"(\d{4}) / (\d{2})", c[0]) if c else None
+            if m and len(c) >= 5:
+                # colunas: mês, valor de referência, %, valor do mês (o "solicitado", que é o que a API antiga dava), lançamentos
+                saida.append({"orcamento": num, "mes": f"{m.group(1)}-{m.group(2)}", "valor_mes": _reais(c[3]),
+                              "n": int(c[4]) if c[4].isdigit() else None})
+        return snap, saida
+
+    def lancamentos(self, snap, orc, n=None):
+        """Os lançamentos de um mês (orçamento) do deputado escolhido em `snap` (ver _entradas)."""
+        _, ef = self.chamar(snap, "__dispatch", ["selectCongressmanBudget", {"congressmanBudgetId": orc}])
+        saida = _entradas(self.filho(ef.get("html", ""), "entries.table", n))
+        if n is not None and len(saida) != n:
+            raise RuntimeError(f"orçamento {orc}: a tabela mostra {len(saida)} lançamentos, e o orçamento diz {n}")
+        return saida
+
+
+def _entradas(h):
+    """Linhas da tabela de lançamentos: [{lancamento, data, objeto, codigo_centro, centro_custo, fornecedor, cnpj_cpf, valor}]
+    (valor como a página mostra: gasto é negativo). A página mostra o CPF inteiro de quem recebe como pessoa física
+    (diárias do deputado e dos assessores): ele vira a marca "PF" aqui mesmo e não sai desta função."""
+    saida = []
+    for num, tds in _linhas(h, "entries-table-row"):
+        if len(tds) < 5:
+            continue
+        obj, _, centro = tds[1].partition("<br")
+        cod, _, nome_c = _texto(re.sub(r"^[^>]*>", "", centro, count=1)).partition(" - ")
+        if nome_c.endswith("...") and cod.strip() in CENTROS:  # a página corta os nomes longos
+            nome_c = CENTROS[cod.strip()]
+        forn, _, doc = tds[2].partition("<span")
+        saida.append({"lancamento": num, "data": _texto(tds[0]), "objeto": _texto(obj), "codigo_centro": cod.strip(),
+                      "centro_custo": nome_c.strip(), "fornecedor": _texto(forn),
+                      "cnpj_cpf": _so_cnpj(_texto(re.sub(r"^[^>]*>", "", doc, count=1))), "valor": _reais(_texto(tds[4]))})
+    return saida
+
+
 def _so_cnpj(doc):
     """Só o CNPJ (empresa) é guardado; o CPF de quem é pessoa física não, nem mascarado (regra do projeto): no lugar dele,
     a marca "PF" (vereadores.comum.mascarar), para o site mostrar "Pessoa física" e não o nome."""
@@ -105,106 +242,123 @@ def _so_cnpj(doc):
     return d if len(d) == 14 else (vc.PF if len(d) == 11 or "*" in (doc or "") else "")
 
 
-def coletar():
+def coletar(tudo=False):
+    """tudo: lê de novo os lançamentos de todos os meses (na troca da API pela página, em 18/12/2026, para a base ficar toda
+    com o que a página mostra hoje); sem isso, só os meses novos, os que mudaram de número de lançamentos e, uma vez por
+    semana, os dos últimos 75 dias."""
     PASTA.mkdir(parents=True, exist_ok=True)
-    env = _json("environment")
-    legs = sorted((env.get("tables") or {}).get("legislatures") or [], key=lambda x: -x["number"])
-    leg = legs[0]["id"] if legs else 2
-    filtro = {"text": None, "checkboxes": {"withMandate": False, "withoutMandate": False, "withPendency": False, "withoutPendency": False,
-                                            "unread": False, "joined": False, "notJoined": False}, "selects": {"legislatureId": "current"}}
-    # todos os deputados do DOCIGP (o filtro "na legislatura" deixa de fora quem assumiu há pouco)
-    deps = _todas("congressmen", filtro=filtro)
+    portal = _Docigp()
+    deps = portal.deputados()
+    if len(deps) < 65:
+        raise RuntimeError(f"a lista de deputados do DOCIGP veio com {len(deps)} nomes (eram 91 em dez/2026)")
+    arq_d = PASTA / "deputados.csv"
+    antigos = pd.read_csv(arq_d, dtype=str).fillna("") if arq_d.exists() else pd.DataFrame(columns=["id", "partido", "com_mandato", "id_alerj"])
+    ant = {int(r.id): r for r in antigos.itertuples()}
     # quem está no cargo hoje e o partido de hoje: a página "Quem são" do site da Alerj (os 70 em exercício). O id do
-    # perfil no site é o remote_id do DOCIGP.
+    # perfil no site é o remote_id da API antiga do DOCIGP, guardado em deputados.csv (id_alerj); para quem não tem, vale
+    # o nome (igual, ou todas as palavras do nome do site no nome completo).
     hoje = _quem_sao()
-    # o DOCIGP não tem o id do site para alguns: aí vale o nome (igual, ou todas as palavras do nome do site no nome completo)
-    sem_id = {i: h for i, h in hoje.items() if i not in {d.get("remote_id") for d in deps}}
+    remoto = {i: int(float(r.id_alerj)) for i, r in ant.items() if str(r.id_alerj).strip()}
+    sem_id = {i: h for i, h in hoje.items() if i not in set(remoto.values())}
+
     def _no_site(d):
-        if d.get("remote_id") in hoje:
-            return d["remote_id"]
-        nomes = {normalizar_nome(d.get("nickname") or ""), normalizar_nome(d["name"])}
+        if remoto.get(d["id"]) in hoje:
+            return remoto[d["id"]]
+        nomes = {normalizar_nome(d["nome"]), normalizar_nome(d["nome_completo"])}
         for i, h in sem_id.items():
             n = normalizar_nome(h["nome"])
-            if n in nomes or set(n.split()) <= set(normalizar_nome(d["name"]).split()):
+            if n in nomes or set(n.split()) <= set(normalizar_nome(d["nome_completo"]).split()):
                 return i
         return None
     linhas = []
     for d in deps:
         i = _no_site(d)
-        linhas.append({"id": d["id"], "nome": " ".join((d.get("nickname") or d["name"]).split()), "nome_completo": " ".join(d["name"].split()),
-                       "partido": (hoje.get(i) or {}).get("partido") or (d.get("party") or {}).get("code", ""),
-                       "com_mandato": int(bool(d.get("has_mandate"))), "id_alerj": i or "", "em_exercicio": int(i is not None)})
-    gravar_csv(pd.DataFrame(linhas).sort_values("nome"), PASTA / "deputados.csv")
+        a = ant.get(d["id"])
+        linhas.append({"id": d["id"], "nome": d["nome"], "nome_completo": d["nome_completo"],
+                       "partido": (hoje.get(i) or {}).get("partido") or (a.partido if a is not None else ""),
+                       "com_mandato": (a.com_mandato if a is not None and a.com_mandato != "" else 1),
+                       "id_alerj": i or remoto.get(d["id"], ""), "em_exercicio": int(i is not None)})
+    gravar_csv(pd.DataFrame(linhas).sort_values("nome"), arq_d)
     if sum(x["em_exercicio"] for x in linhas) < 65:
         log(f"Alerj: só {sum(x['em_exercicio'] for x in linhas)} deputados em exercício achados no DOCIGP (o site tem {len(hoje)}); confira")
-    # orçamentos (um por deputado e mês) e os lançamentos publicados de cada um
-    arq_o, arq_l = PASTA / "orcamentos.csv", PASTA / "lancamentos.csv"
-    orc_antigo = pd.read_csv(arq_o) if arq_o.exists() else pd.DataFrame(columns=["orcamento", "lido_em"])
-    lan = pd.read_csv(arq_l, dtype={"cnpj_cpf": str}) if arq_l.exists() else pd.DataFrame(columns=["orcamento"])
-    lido = {b: str(d) for b, d in zip(orc_antigo.orcamento, orc_antigo.lido_em) if isinstance(d, str) and d}
+    # orçamentos (um por deputado e mês) e os lançamentos de cada um
+    arq_o, arq_l, arq_q = PASTA / "orcamentos.csv", PASTA / "lancamentos.csv", PASTA / "orcamentos_lidos.csv"
+    orc_antigo = pd.read_csv(arq_o) if arq_o.exists() else pd.DataFrame(columns=["orcamento", "deputado", "mes", "lido_em"])
+    lan = pd.read_csv(arq_l, dtype={"cnpj_cpf": str, "documento": str}) if arq_l.exists() else pd.DataFrame(columns=["orcamento"])
+    lido = {int(b): str(d) for b, d in zip(orc_antigo.orcamento, orc_antigo.lido_em) if isinstance(d, str) and d}
+    n_lido = ({int(b): int(n) for b, n in zip(orc_antigo.orcamento, orc_antigo.lancamentos) if pd.notna(n) and str(n) != ""}
+              if "lancamentos" in orc_antigo.columns else {})
+    periodo = ({int(o.deputado): (o.inicio, o.fim) for o in orc_antigo.fillna("").itertuples()}
+               if "inicio" in orc_antigo.columns else {})
     semana = time.strftime("%Y-%m-%d", time.localtime(time.time() - 6 * 86400))
-    # orçamentos de cada deputado: de novo uma vez por semana (guardados a cada deputado, para a coleta em partes)
-    arq_q = PASTA / "orcamentos_lidos.csv"
-    lidos_dep = dict(pd.read_csv(arq_q).values) if arq_q.exists() else {}
-    orcs = orc_antigo.drop(columns=["lido_em"], errors="ignore").to_dict("records") if len(orc_antigo) else []
-    orcs = [o for o in orcs if str(o["mes"]).replace("-", "").isdigit() and int(str(o["mes"]).replace("-", "")) >= INICIO]
+    recente = time.strftime("%Y-%m", time.localtime(time.time() - 75 * 86400))
+    lidos_dep = {int(a): str(b) for a, b in pd.read_csv(arq_q).values} if arq_q.exists() else {}
+    orcs = [o for o in orc_antigo.drop(columns=["lido_em"], errors="ignore").to_dict("records")
+            if str(o["mes"]).replace("-", "").isdigit() and int(str(o["mes"]).replace("-", "")) >= INICIO]
+    pendentes = {int(o["orcamento"]) for o in orcs if int(o["orcamento"]) not in lido}
+    novos, feitos = [], set()
 
-    def orcamentos(d):
-        saida = []
-        for b in _todas(f"congressmen/{d['id']}/legislatures/{leg}/budgets"):
-            data = (b.get("budget") or {}).get("date", "")[:7]
-            if not data or int(data.replace("-", "")) < INICIO:
-                continue  # o site começa em INICIO; sem isto, orcamentos.csv ganhava os meses de 2023 e 2024 na primeira leitura e a
-                # gravação do mesmo arquivo logo depois (sem eles) era recusada por perda de cobertura (rodada de 20/10/2026)
-            cl = b.get("congressman_legislature") or {}
-            saida.append({"orcamento": b["id"], "deputado": d["id"], "mes": data, "valor_mes": float(b.get("value") or 0),
-                          "publicado": int(bool(b.get("published_at"))), "inicio": (cl.get("started_at") or "")[:10], "fim": (cl.get("ended_at") or "")[:10]})
-        return d["id"], saida
-    fila = [d for d in deps if str(lidos_dep.get(d["id"], "")) < semana]
+    def um_deputado(dep):
+        """Os orçamentos do deputado desde INICIO e os lançamentos dos meses que faltam ou mudaram."""
+        snap, bs = portal.orcamentos(dep)
+        bs = [b for b in bs if int(b["mes"].replace("-", "")) >= INICIO]
+        meses = []
+        for b in bs:
+            o = b["orcamento"]
+            if not tudo and o in lido and n_lido.get(o, b["n"]) == b["n"] and not (lido[o] < semana and b["mes"] >= recente):
+                continue
+            meses.append((o, dep, portal.lancamentos(snap, o, b["n"]) if b["n"] else []))
+        return bs, meses
     try:
-        with ThreadPoolExecutor(2) as ex:
-            for dep, r in ex.map(orcamentos, fila):
-                orcs = [o for o in orcs if int(o["deputado"]) != dep] + r
-                lidos_dep[dep] = time.strftime("%Y-%m-%d")
+        for d in deps:
+            dep = d["id"]
+            if str(lidos_dep.get(dep, "")) >= semana and not any(int(o["deputado"]) == dep and int(o["orcamento"]) in pendentes for o in orcs):
+                continue  # lido nesta semana (a coleta continua de onde parou)
+            try:
+                bs, meses = um_deputado(dep)
+            except _Expirou:  # a sessão da página expirou: abre de novo e refaz o deputado
+                portal.abrir()
+                bs, meses = um_deputado(dep)
+            ini, fim = periodo.get(dep, ("", ""))
+            orcs = [o for o in orcs if int(o["deputado"]) != dep] + [
+                {"orcamento": b["orcamento"], "deputado": dep, "mes": b["mes"], "valor_mes": b["valor_mes"], "publicado": 1,
+                 "inicio": ini, "fim": fim} for b in bs]
+            novos += meses
+            feitos |= {o for o, _, _ in meses}
+            lidos_dep[dep] = time.strftime("%Y-%m-%d")
     finally:
-        if not orcs or gravar_csv(pd.DataFrame(orcs).assign(lido_em=lambda x: x.orcamento.map(lambda b: lido.get(b, ""))).sort_values(["deputado", "mes"]), arq_o):
-            gravar_csv(pd.DataFrame(list(lidos_dep.items()), columns=["deputado", "lido_em"]), arq_q)
-    orc = pd.DataFrame(orcs)
-    orc = orc[orc.mes.str.replace("-", "").astype(int) >= INICIO]
-    pedir = [(int(o.deputado), int(o.orcamento)) for o in orc.itertuples()
-             if o.publicado and (o.orcamento not in lido or (lido[o.orcamento] < semana and o.mes >= time.strftime("%Y-%m", time.localtime(time.time() - 75 * 86400))))]
-
-    def lancamentos(item):
-        dep, b = item
-        saida = []
-        for e in _todas(f"congressmen/{dep}/legislatures/{leg}/budgets/{b}/entries"):
-            v = float(e.get("value") or 0)
-            if e.get("is_transport_or_credit") or v >= 0:
-                continue  # crédito do mês e saldo que passa: não é gasto
-            saida.append({"orcamento": b, "deputado": dep, "data": e.get("date", ""), "centro_custo": e.get("cost_center_name", ""),
-                          "codigo_centro": e.get("cost_center_code", ""), "objeto": " ".join((e.get("object") or "").split()),
-                          "fornecedor": " ".join((e.get("provider_name") or e.get("to") or "").split()),
-                          "cnpj_cpf": _so_cnpj(e.get("provider_cpf_cnpj") or ""), "documento": e.get("document_number", ""), "valor": round(-v, 2)})
-        return b, saida
-    res = []
-    try:
-        with ThreadPoolExecutor(2) as ex:
-            for r in ex.map(lancamentos, pedir):
-                res.append(r)
-    finally:
-        hoje = time.strftime("%Y-%m-%d")
-        if res:
-            feitos = {b for b, _ in res}
+        hoje_ = time.strftime("%Y-%m-%d")
+        if novos:
+            velhos = lan[lan.orcamento.isin(feitos)] if len(lan) else lan
             if len(lan):
                 lan = lan[~lan.orcamento.isin(feitos)]
-            novos = pd.DataFrame([x for _, s in res for x in s])
-            lan = pd.concat([lan, novos]) if len(novos) else lan
+            # o número do documento fiscal não aparece mais na página: fica o que a API antiga deu, se o lançamento é o mesmo
+            doc_antigo = {}
+            for v in (velhos.fillna("").itertuples() if len(velhos) else []):
+                doc_antigo.setdefault((int(v.orcamento), v.data, round(float(v.valor), 2), str(v.cnpj_cpf) or vc.PF), []).append(str(v.documento))
+            linhas_l = []
+            for o, dep, es in novos:
+                for e in es:
+                    if e["valor"] >= 0:
+                        continue  # crédito do mês: não é gasto
+                    cnpj = e["cnpj_cpf"]
+                    docs = doc_antigo.get((o, e["data"], round(-e["valor"], 2), cnpj)) or [""]
+                    linhas_l.append({"orcamento": o, "deputado": dep, "data": e["data"], "centro_custo": e["centro_custo"],
+                                     "codigo_centro": e["codigo_centro"], "objeto": e["objeto"], "fornecedor": e["fornecedor"],
+                                     "cnpj_cpf": cnpj, "documento": docs.pop(0), "valor": round(-e["valor"], 2)})
+            novos_df = pd.DataFrame(linhas_l)
+            lan = pd.concat([lan, novos_df]) if len(novos_df) else lan
             ordem = [c for c in ("deputado", "orcamento", "data") if c in lan.columns]
             if gravar_csv(lan.sort_values(ordem) if ordem else lan, arq_l):  # o vazio também passa pela comparação
-                for b in feitos:  # os orçamentos só contam como lidos se os lançamentos foram gravados
-                    lido[b] = hoje
-        gravar_csv(orc.assign(lido_em=orc.orcamento.map(lambda b: lido.get(b, ""))).sort_values(["deputado", "mes"]), arq_o)
-        log(f"  Alerj: {len(deps)} deputados, {len(orc)} orçamentos mensais; lançamentos de {len(res)} de {len(pedir)} pedidos agora")
+                for o, _, es in novos:  # os orçamentos só contam como lidos se os lançamentos foram gravados
+                    lido[o] = hoje_
+                    n_lido[o] = len(es)
+        if orcs:
+            orc = pd.DataFrame(orcs)
+            orc["lancamentos"] = [n_lido.get(int(b), "") if int(b) in lido else "" for b in orc.orcamento]
+            if gravar_csv(orc.assign(lido_em=orc.orcamento.map(lambda b: lido.get(int(b), ""))).sort_values(["deputado", "mes"]), arq_o):
+                gravar_csv(pd.DataFrame(sorted(lidos_dep.items()), columns=["deputado", "lido_em"]), arq_q)
+        log(f"  Alerj: {len(deps)} deputados, {len(orcs)} orçamentos mensais; lançamentos de {len(novos)} meses lidos agora")
 
 
 _TIPOS = [(r"COMBUST", "Combustível"), (r"VE[IÍ]CULO|FRETAMENTO", "Aluguel de carros"), (r"IMPULSION|M[IÍ]DIA", "Conteúdo para internet e redes sociais"),

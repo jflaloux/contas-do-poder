@@ -101,10 +101,9 @@
   "ultima_falha": "2026-12-15T13:52:20"
  },
  "assembleias/rj": {
-  "ultima_tentativa": "2026-12-17T20:42:33",
-  "falhas": 2,
-  "ultimo_sucesso": "2026-11-17T13:30:59",
-  "primeira_falha": "2026-12-15T13:38:36",
+  "ultima_tentativa": "2026-12-18T00:33:15",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-18T00:33:15",
   "ultimo_erro": "HTTPError: 500 Server Error: Internal Server Error for url: https://docigp.alerj.rj.gov.br/api/v1/congressmen?query=%7B%22filter%22%3A+%7B%22text%22%3A+null%2C+%22checkboxes%22%3A+%7B%22withMandate%22%3A+false%2C+%22withoutMandate%22%3A+false%2C+%22withPendency%22%3A+false%2C+%22withoutPendency%22%3",
   "ultima_falha": "2026-12-17T20:42:33"
  },
@@ -196,10 +195,9 @@
   "ultimo_sucesso": "2026-10-02T15:44:04"
  },
  "folhas/GO": {
-  "ultima_tentativa": "2026-12-15T14:42:48",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-10-02T15:45:08",
-  "primeira_falha": "2026-12-15T14:42:48",
+  "ultima_tentativa": "2026-12-18T01:05:51",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-18T01:05:51",
   "ultimo_erro": "KeyError: 'ANOMES'",
   "ultima_falha": "2026-12-15T14:42:48"
  },
@@ -335,9 +333,9 @@
   "ultimo_sucesso": "2026-10-02T15:26:55"
  },
  "prefeituras/natal": {
-  "ultima_tentativa": "2026-12-17T20:28:57",
+  "ultima_tentativa": "2026-12-18T01:07:47",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-17T20:28:57",
+  "ultimo_sucesso": "2026-12-18T01:07:47",
   "ultimo_erro": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
   "ultima_falha": "2026-12-17T20:25:28"
  },

@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-17T20:49:38-03:00",
+ "gerado_em": "2026-12-18T01:20:07-03:00",
  "semana": "2026-12-15",
  "anterior": "2026-12-08",
  "lugares": [
@@ -67,8 +67,8 @@
   },
   {
    "fonte": "folhas/GO",
-   "situacao": "falhando",
-   "desde": "2026-11-24T22:06:23",
+   "situacao": "atrasada",
+   "desde": null,
    "ultimo_mes": 202608,
    "erro": "KeyError: 'ANOMES'"
   },
@@ -90,10 +90,10 @@
   "prefeituras/natal"
  ],
  "totais": {
-  "falhando": 5,
-  "atrasada": 2,
-  "atrasada (fonte)": 3,
-  "congelada": 7,
+  "falhando": 4,
+  "atrasada": 3,
+  "atrasada (fonte)": 4,
+  "congelada": 6,
   "ok": 91
  },
  "historico": [
@@ -316,7 +316,7 @@
   },
   {
    "semana": "2026-12-15",
-   "atualizado_em": "2026-12-17T20:49:38-03:00",
+   "atualizado_em": "2026-12-18T01:20:07-03:00",
    "lugares": [
     "brasil"
    ],
@@ -325,7 +325,7 @@
     "assembleias/pa": "atrasada",
     "assembleias/pi": "atrasada",
     "folhas/AM": "falhando",
-    "folhas/GO": "falhando",
+    "folhas/GO": "atrasada",
     "judiciario/cnj": "falhando",
     "viagens/AM": "falhando",
     "viagens/SE": "falhando"

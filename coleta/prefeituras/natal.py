@@ -39,7 +39,7 @@ ARQ_ACOES = C / "acoes.json"
 ACOES = {"busca": "fetchServidoresAmplaBusca", "cargos": "fetchCargosByInstituicao", "historico": "fetchHistoricoRemuneracao"}
 PAUSA = 0.5
 MAX_PAGINAS = 20  # da busca de um cargo num mês (com 100 por página; um cargo de secretário tem 1 ou 2 pessoas)
-COLUNAS = ["aaaamm", "folha", "tp", "nome", "cargo", "lotacao", "basica", "decimo", "ferias", "jetons", "outros"]
+COLUNAS = ["aaaamm", "folha", "tp", "nome", "cargo", "lotacao", "basica", "decimo", "ferias", "jetons", "outros", "abate_teto"]
 # origem de cada rubrica no histórico -> o nome da folha que o Natal Transparente usava
 FOLHAS = {"gerfsal": "salario", "gerfs13": "13salario"}
 # os cargos de secretário vêm abreviados de vários jeitos ("SEC MUN SAUDE", "SECR MUNICIPAL DE EDUCACAO", "SECRET MUNIC OBRAS PUB INFRA")
@@ -60,15 +60,17 @@ SECRETARIAS = {
 }
 CFG = {
     "cod": COD, "n": "Natal", "uf": "RN", "de": "do Natal", "casa": "Prefeitura do Natal", "inicio": INICIO, "fonte": PAGINA, "pagina": PAGINA,
-    "salario_nota": ("Remuneração bruta da folha da Prefeitura: o subsídio (ou vencimento), o 13º, as férias e os jetons, antes do imposto "
-                     "e da previdência."),
+    "salario_nota": ("Remuneração bruta da folha da Prefeitura: o subsídio (ou vencimento), o 13º, as férias e os jetons, já descontado "
+                     "o abate-teto, antes do imposto e da previdência."),
     "notas": ["O Portal da Transparência do Natal publica o contracheque de cada servidor, mês a mês, com o nome, o cargo, a lotação e cada rubrica. "
               "Entram o prefeito, a vice e todas as pessoas com o cargo de secretário municipal (os secretários adjuntos e executivos "
               "não entram).",
               "O prefeito, a vice e os secretários recebem, além do subsídio, um \"jeton indenizatório\" todo mês (Lei 7.274/2021, "
               "R$ 15,6 mil para o prefeito e R$ 9,4 mil para os demais em 2026): aparece em \"outros pagamentos\".",
               "Secretário que está na lista do mês sem contracheque (remuneração zero) recebe por outro órgão. Por isso fica fora "
-              "das comparações."],
+              "das comparações.",
+              "O abate-teto (o corte do que passa do teto, que no Natal é o subsídio do prefeito) vem do próprio contracheque e é "
+              "descontado dos outros pagamentos. O jeton e as indenizações ficam fora do teto."],
     "credito_camara": "Câmara Municipal do Natal",
 }
 
@@ -261,9 +263,12 @@ def _mes(am, prefixos, memo, recente):
             return []
     linhas = []
     for mat, x in sorted(pessoas.items(), key=lambda kv: kv[1].get("nome") or ""):
-        folha, soma = _contracheque(_historico(mat, memo).get(am, []))
+        itens = _historico(mat, memo).get(am, [])
+        folha, soma = _contracheque(itens)
+        # o abate-teto do mês, como o contracheque mostra (não é desconto pessoal: é o corte do teto constitucional)
+        teto = round(sum(float(i.get("desconto_abate_teto") or 0) for i in itens), 2)
         linhas.append({"aaaamm": am, "folha": folha, "tp": _tp(x["cargo"]), "nome": (x.get("nome") or "").strip(),
-                       "cargo": x["cargo"].strip(), "lotacao": (x.get("lotacao") or "").strip(), **soma})
+                       "cargo": x["cargo"].strip(), "lotacao": (x.get("lotacao") or "").strip(), **soma, "abate_teto": teto})
     return linhas
 
 
@@ -272,13 +277,15 @@ def coletar():
     C.mkdir(parents=True, exist_ok=True)
     linhas = pd.read_csv(LINHAS) if LINHAS.exists() else pd.DataFrame(columns=COLUNAS)
     feitos = set(linhas.aaaamm.astype(int)) if len(linhas) else set()
+    # meses lidos antes de o robô guardar o abate-teto (18/12/2026): lidos de novo uma vez
+    sem_teto = set(linhas[linhas.abate_teto.isna()].aaaamm.astype(int)) if "abate_teto" in linhas.columns else set(feitos)
     ultimo = ultimo_mes_fechado()  # o mês corrente nunca tem folha (a busca dá erro 500)
     meses = [a * 100 + m for a in range(INICIO // 100, ultimo // 100 + 1) for m in range(1, 13) if INICIO <= a * 100 + m <= ultimo]
     prefixos, memo, publicados = None, {}, 0  # publicados: meses com o prefeito na folha achados até aqui (do mais recente)
     for am in reversed(meses):  # do mais recente para o mais antigo; os 2 últimos publicados são lidos de novo (a folha muda)
         cache = C / f"{am}.json"
         fresco = cache.exists() and time.time() - cache.stat().st_mtime < 3 * 86400
-        if am in feitos and (publicados >= 2 or fresco):
+        if am in feitos and am not in sem_teto and (publicados >= 2 or fresco):
             publicados += 1
             continue
         prefixos = prefixos or _prefixos()
@@ -290,7 +297,10 @@ def coletar():
             continue
         publicados += 1
         cache.write_text(json.dumps(novas, ensure_ascii=False), encoding="utf-8")
-        linhas = pd.concat([linhas[linhas.aaaamm.astype(int) != am], pd.DataFrame(novas, columns=COLUNAS)], ignore_index=True)
+        # quem saiu no meio do mês não aparece na busca daquele mês (e estava na leitura anterior): a linha anterior fica
+        antes = linhas[linhas.aaaamm.astype(int) == am]
+        ficam = antes[~antes.nome.isin({x["nome"] for x in novas})].assign(abate_teto=lambda d: d.get("abate_teto", 0.0)).fillna({"abate_teto": 0.0})
+        linhas = pd.concat([linhas[linhas.aaaamm.astype(int) != am], ficam, pd.DataFrame(novas, columns=COLUNAS)], ignore_index=True)
         gravar_csv(linhas.sort_values(["aaaamm", "tp", "nome", "folha"]), LINHAS)
         log(f"  Prefeitura do Natal: {am % 100:02d}/{am // 100} ({len(novas)} contracheques)")
 
@@ -308,12 +318,17 @@ def montar():
     if not LINHAS.exists():
         return None
     linhas = pd.read_csv(LINHAS).fillna("")
-    for c in ("basica", "decimo", "ferias", "jetons", "outros"):
+    if "abate_teto" not in linhas.columns:
+        linhas["abate_teto"] = 0
+    for c in ("basica", "decimo", "ferias", "jetons", "outros", "abate_teto"):
         linhas[c] = pd.to_numeric(linhas[c], errors="coerce").fillna(0)
     saida = []
     for (am, nome, tp), g in linhas.groupby(["aaaamm", "nome", "tp"]):
         salario, decimo = float(g.basica.sum()), float(g.decimo.sum())
         outros = float(g.ferias.sum() + g.jetons.sum() + g.outros.sum())
+        # o abate-teto sai dos outros pagamentos (o que passa do subsídio ou do vencimento) e, se passar deles, do salário
+        teto = float(g.abate_teto.sum())
+        outros, salario = max(0.0, outros - teto), salario - max(0.0, teto - outros)
         saida.append({"aaaamm": int(am), "tp": tp, "nome": nome, "pasta": _pasta(tp, g.lotacao.iloc[0]), "salario": salario, "decimo": decimo,
                       "outros": outros, "bruta": salario + decimo + outros, "cedido": 1 if tp == "se" and salario + decimo + outros == 0 else 0})
     return comum.montar(CFG, pd.DataFrame(saida, columns=comum.COLUNAS))

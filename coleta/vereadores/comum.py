@@ -704,6 +704,8 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
         **({"verba_sem": sorted(m for m in verba_sem if int(cfg["inicio"]) <= m <= min(ate, verba_ate))} if verba_sem else {}),
         # Câmara que não tem verba de gabinete nem cota (Vitória): o texto da Câmara, para o site não dizer "sem dados abertos"
         **({"sem_verba": cfg["sem_verba"]} if cfg.get("sem_verba") else {}),
+        # nomes da lista oficial de quem está em exercício hoje que ainda não têm dado nenhum (o suplente que acabou de assumir)
+        **({"lista_sem_dados": int(cfg["lista_sem_dados"])} if cfg.get("lista_sem_dados") else {}),
     }
     return meta, pessoas
 

@@ -156,10 +156,11 @@ def ler_em_exercicio(pasta):
         return [l["nome"] for l in csv.DictReader(f)] or None
 
 
-def casar_em_exercicio(nomes, ver, uf, apelidos=None):
+def casar_em_exercicio(nomes, ver, uf, apelidos=None, sem_dados=None):
     """{codigo: True/False} de cada pessoa de `ver` (dicts com codigo, nome, nome_civil) pela lista oficial `nomes`
     (o nome parlamentar, comparado com o nome, o nome civil e o nome de urna do TSE; `apelidos`: {nome da lista: nome
-    civil} para quem mudou de nome parlamentar)."""
+    civil} para quem mudou de nome parlamentar). `sem_dados`: lista que recebe os nomes da lista oficial sem dados nossos
+    (o suplente que assumiu e ainda não aparece na verba nem na folha publicadas)."""
     apelidos = {normalizar_nome(k): v for k, v in (apelidos or {}).items()}
     nomes = [re.sub(r"[´'`’]", "", apelidos.get(normalizar_nome(n), n)) for n in nomes]  # "Kaká D´Ávila" = "Kaká dÁvila"
     tse = tse_2022(uf)
@@ -177,6 +178,8 @@ def casar_em_exercicio(nomes, ver, uf, apelidos=None):
             sem.append(n)
     if sem:
         log(f"  {uf}: em exercício pela lista da Assembleia, sem dados nossos: {', '.join(sem)}")
+    if sem_dados is not None:
+        sem_dados.extend(sem)
     return {v["codigo"]: atual.get(v["codigo"], False) for v in ver}
 
 

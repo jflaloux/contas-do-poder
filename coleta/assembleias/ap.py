@@ -314,10 +314,12 @@ def montar(tipos):
     d = ceap[(ceap.elemento != "") & (ceap.valor.abs() >= 0.005)]
     desp = pd.DataFrame({"ano": d.ano, "mes": d.mes, "codigo": d.gabinete.map(cod_gab), "tipo": d.elemento.map(_tipo),
                          "fornecedor": d.fornecedor, "cnpj_cpf": d.cnpj_cpf, "valor": d.valor}).dropna(subset=["codigo"])
-    lista, atual = comum.ler_em_exercicio(PASTA), None  # quem está no cargo hoje; a CEAP e a folha dizem desde quando
+    lista, atual, sem = comum.ler_em_exercicio(PASTA), None, []  # quem está no cargo hoje; a CEAP e a folha dizem desde quando
     if lista:
-        atual = comum.casar_em_exercicio(lista, ver, UF)
+        atual = comum.casar_em_exercicio(lista, ver, UF, sem_dados=sem)
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, folga=1)
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual))
+    # na lista e ainda sem CEAP nem folha (em dez/2026, 4 suplentes que entraram no lugar de 4 titulares): contam para a
+    # conferência e para a nota das cadeiras no site, mas não viram pessoa (não há mês nenhum para mostrar)
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem))
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos),
                      ganha=pd.DataFrame(ganha, columns=["ano", "mes", "codigo", "categoria", "valor"]), despesas=desp)

@@ -24,6 +24,11 @@ ARGS = ["nome", "cargo", "RP", "VP", "FC", "AUX", "VE", "Grat", "bruto", "RTC", 
 def _post(arquivo, dados):
     verificar_prazo()
     r = _sessao().post(PAGINA + arquivo, data=dados, timeout=90)
+    if r.status_code == 503 and "manuten" in r.content.decode("utf-8", "replace").lower():
+        # de 12/12/2026 em diante (pelo menos até 18/12), /remuneracao/ responde a página "Serviço em manutenção": é a fonte
+        # parada, não mudança de formato; a rodada seguinte tenta de novo
+        raise RuntimeError(f"o sistema de remuneração do CNJ está em manutenção (HTTP 503, página \"Serviço em manutenção\") "
+                           f"em {PAGINA}{arquivo}")
     r.raise_for_status()
     dormir(PAUSA)
     return r.content.decode("utf-8", "replace")
