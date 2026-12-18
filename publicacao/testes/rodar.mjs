@@ -146,6 +146,11 @@ const SEM_JULGAMENTO_BENS = [/mais rico/i, /\brico\b/i, /patrimônio (cresceu|au
 const RES_FORT = (lerDados("situacao.json").reservas || {});
 const RES_FORT_CAMARA = !!(RES_FORT["vereadores/fortaleza"] || {}).ativa, RES_FORT_PREF = !!(RES_FORT["prefeituras/fortaleza"] || {}).ativa;
 // João Pessoa: a verba da Câmara sai depois da folha (meta.cidades["2507507"].verba_ate): o texto, os meses "ainda não publicados" e o CSV seguem o arquivo
+// Cuiabá: a verba (verba_ate) pode estar um mês atrás da folha (ultimo_mes); só então "ainda não publicados" é esperado no último mês
+const CUIABA_ATE_ANTES_DA_FOLHA = (() => { try { const c = lerDados("camaras.json").meta.cidades["5103403"]; return Number(c.verba_ate) > 0 && Number(c.verba_ate) < Number(c.ultimo_mes); } catch (e) { return false; } })();
+const STM_MES = (() => { const mes = (id) => { const f = (FONTES_SIT.find((x) => x.id === id) || {}).ultimo_mes; return f ? `${["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][(f % 100) - 1]}\\/${Math.floor(f / 100)}` : "sem-mes"; }; return { dj: mes("judiciario/stm"), of: mes("judiciario/stm_oficial") }; })();
+// Vitória: quem a lista oficial da Câmara põe em exercício (x = 1 em camaras.json); nunca mais que as 21 cadeiras
+const VITORIA_NO_CARGO = (() => { const n = lerDados("camaras.json").p.filter((q) => q.k === "v" && q.cid === 3205309 && q.x).length; if (n > 21) throw new Error("Vitória: mais vereadores no cargo que cadeiras"); return n; })();
 const JP_ATE = (() => { try { return Number(lerDados("camaras.json").meta.cidades["2507507"].verba_ate) || 0; } catch (e) { return 0; } })();
 const JP_MES = (m, n) => { let a = Math.floor(m / 100), mm = (m % 100) + n; while (mm > 12) { mm -= 12; a++; } return a * 100 + mm; };
 const JP_ROT = (m) => `${["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][(m % 100) - 1]}/${Math.floor(m / 100)}`;
@@ -305,8 +310,36 @@ const PAGINAS = [
   { nome: "governador-pa-congelada", url: primeiro("gov-pa-"), pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   { nome: "estado-pa-congelada", url: "/governador/pa", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   // posse de 06/01/2027 (EC 111/2021): até lá, a linha do eleito com o governador de hoje; a partir de lá, o eleito no lugar (a mesma regra do gerar.mjs, com a data do navegador)
-  { nome: "estado-al-posse-2027", url: "/governador/al", ...(new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10) < "2027-01-06" ? { pagina: [/Eleito para 2027–2030: JHC \(PSDB\), com posse em 06\/01\/2027/], ter: [["#gov-eleito", 1]] } : { semPagina: [/Eleito para 2027–2030/] }) },
+  { nome: "estado-al-posse-2027", url: "/governador/al", ...(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()) < "2027-01-06" ? { pagina: [/Eleito para 2027–2030: JHC \(PSDB\), com posse em 06\/01\/2027/], ter: [["#gov-eleito", 1]] } : { semPagina: [/Eleito para 2027–2030/] }) },
   // o app.js troca pela data do navegador: com a posse "já passada" no arquivo, o eleito vira o governador e quem saiu vai para o histórico, uma linha só para o reeleito
+  // a troca pelo relógio do próprio navegador (hoje em Brasília = relógio - 3 h): 05/01/2027 23:30 e 21:00 (já é 06/01 em UTC) ainda são a véspera; 06/01 00:30 é a posse
+  { nome: "posse-relogio-0501-2330", url: "/governador/al", relogio: "2027-01-05T23:30:00-03:00", pagina: [/Eleito para 2027–2030: JHC/], ter: [["#gov-eleito", 1]],
+    depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "Paulo Dantas" ? [] : ["o h1 devia ser Paulo Dantas: " + (h1 && h1.textContent)]; })()` },
+  { nome: "posse-relogio-0501-2100-utc-ja-06", url: "/governador/al", relogio: "2027-01-05T21:00:00-03:00", pagina: [/Eleito para 2027–2030: JHC/], ter: [["#gov-eleito", 1]],
+    depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "Paulo Dantas" && new Date().toISOString().slice(0, 10) === "2027-01-06" ? [] : ["relógio ou h1 errado: " + (h1 && h1.textContent) + " " + new Date().toISOString()]; })()` },
+  { nome: "posse-relogio-0601-0030", url: "/governador/al", relogio: "2027-01-06T00:30:00-03:00", semPagina: [/Eleito para 2027–2030/], pagina: [/Quem governou desde 2023/],
+    depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "JHC" ? [] : ["o h1 devia ser JHC: " + (h1 && h1.textContent)]; })()` },
+  // build de antes da posse e navegador depois dela: a página de quem saiu passa ao passado (fora do cargo, com a data de saída)
+  { nome: "posse-relogio-pessoa-que-saiu", url: ENDERECOS["gov-al-paulo-dantas"] ? `/${ENDERECOS["gov-al-paulo-dantas"]}` : null, relogio: "2027-01-06T00:30:00-03:00", pagina: [/Fora do cargo hoje/i],
+    sem: [/No cargo/] },
+  // ano sem salário mínimo conhecido (2027, antes de o dados pôr o valor em meta.salario_minimo): a página mostra o valor em reais e nunca "0 salários mínimos"; o mês da posse, único publicado, leva a nota
+  { nome: "governador-so-mes-da-posse-sem-salario-minimo", semSalarioMinimo: true, url: ENDERECOS["gov-al-paulo-dantas"] ? `/${ENDERECOS["gov-al-paulo-dantas"]}` : null,
+    simular: (c) => {
+      const id = "gov-al-paulo-dantas", reg = { m: 1, mg: 1, mc: 0, me: 0, g: 31000, c: 0, e: 0, pm: 0, mp: 0, pu: 0, ep: 0, cats: { salario: 31000 } };
+      if (c === "/dados/pessoa/" + id + ".json") return JSON.stringify({ t: [[202701, 31000, 0, 0, 0, 0]], dt: {} });
+      if (c !== "/dados/indice/governadores-pessoas.json" && c !== "/dados/governadores-pessoas.json") return null;
+      const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")), q = d.p.find((x) => x.id === id);
+      q.per = { "2027": reg, leg: reg }; q.gp = { "2027": "g", leg: "g" }; q.ini = 202701; q.um = 202701; q.qe = [[202701, "gov"]]; delete q.tr; delete q.qs;
+      return JSON.stringify(d); },
+    pagina: [/R\$ 31\.000/, /O único mês publicado até agora é o da posse/], semPagina: [/\b0 salários mínimos/, /NaN|undefined/] },
+  // o fuso: a data do dia é a de America/Sao_Paulo, qualquer que seja o fuso do navegador (o do teste é o do Mac; aqui o instante em UTC é o que importa)
+  { nome: "posse-relogio-0601-0100-utc", url: "/governador/al", relogio: "2027-01-06T01:00:00Z", pagina: [/Eleito para 2027–2030: JHC/], ter: [["#gov-eleito", 1]] },
+  { nome: "posse-relogio-0601-0330-utc", url: "/governador/al", relogio: "2027-01-06T03:30:00Z", semPagina: [/Eleito para 2027–2030/],
+    depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "JHC" ? [] : ["o h1 devia ser JHC: " + (h1 && h1.textContent)]; })()` },
+  // o 1º mês de 2027 chega (ultimo_mes = 202701) e o decreto do salário mínimo de 2027 ainda não saiu: nenhum "NaN" nem "0 salários mínimos", só o valor em reais
+  ...["/cidade/sao-paulo-sp", "/deputados-estaduais/sp", "/cidade/cuiaba-mt"].map((u, i) => ({ nome: `sem-salario-minimo-de-2027-${i}`, url: u, semSalarioMinimo: true,
+    simular: (c) => { if (c !== "/dados/indice/dados.json" && c !== "/dados/dados.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")); d.meta.ultimo_mes = 202701; delete d.meta.salario_minimo["2027"]; return JSON.stringify(d); },
+    semPagina: [/NaN|Infinity|undefined/, /\b0 salários mínimos/] })),
   { nome: "estado-al-depois-da-posse", url: "/governador/al", simular: (c) => { if (c !== "/dados/governadores.json") return null; const d = lerDados("governadores.json"); d.e.forEach((e) => { if (e.el) e.el.de = "2000-01-01"; }); return JSON.stringify(d); },
     pagina: [/Quem governou desde 2023/], semPagina: [/Eleito para 2027–2030/],
     depois: `(() => { const f = [], h1 = document.querySelector("h1"); if (!h1 || h1.textContent.trim() !== "JHC") f.push("o h1 não é o eleito: " + (h1 && h1.textContent)); if (!document.body.textContent.includes("Paulo Dantas") || !document.body.textContent.includes("06/01/2027")) f.push("quem saiu não está em 'quem governou', com a data"); return f; })()` },
@@ -370,7 +403,9 @@ const PAGINAS = [
       // a Câmara publicou a verba de fev e abr/2026 (rodada de 18/11/2026): nenhum mês fica em "não publicados" e as notas de falta somem
       for (const m of ["jan/2026", "fev/2026", "mar/2026", "abr/2026", "ago/2026", "set/2026"]) { const l = de(m); if (!l || !/^R\\$ [1-9]/.test(l[2])) f.push(m + " devia mostrar a verba em reais: " + JSON.stringify(l)); }
       const txt = document.querySelector("#mes-a-mes").textContent;
-      if (/não publicados/.test(txt) || /não publicou a verba de/.test(txt)) f.push("a página ainda diz que a verba não foi publicada");
+      // "ainda não publicados" só vale nos meses depois de verba_ate (a folha anda um mês à frente da verba: lido de camaras.json, não fixo aqui)
+      if (/(?<!ainda )não publicados/.test(txt) || /não publicou a verba de/.test(txt)) f.push("a página ainda diz que a verba não foi publicada");
+      if (/ainda não publicados/.test(txt) && !${CUIABA_ATE_ANTES_DA_FOLHA}) f.push("diz 'ainda não publicados' sem a verba estar atrás da folha");
       const guardados = []; URL.createObjectURL = (bl) => { guardados.push(bl); return "blob:teste"; };
       HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute("download")) this.dataset.baixou = "1"; };
       const bt = [...document.querySelectorAll("#baixar button")].find((x) => /Mês a mês/.test(x.textContent)); if (!bt) return f.concat(["sem o botão Mês a mês (CSV)"]);
@@ -494,7 +529,8 @@ const PAGINAS = [
   // a legenda das fontes congeladas não promete nova tentativa (a verba da Câmara do Recife está parada por decisão, e não tenta de novo)
   { nome: "atualizacao-congelada-sem-promessa", url: "/atualizacao", pagina: [/Congelada:\s*a fonte parou de publicar[\s\S]{0,200}?o motivo e o que vale para aquela fonte estão ao lado/, /Verba congelada: dados até 12\/2025[\s\S]{0,400}?a coleta da verba não tenta de novo/],
     semPagina: [/a coleta tenta de novo a cada três meses\.\s*Atrasada/, /é tentada de novo a cada três meses/] },
-  { nome: "atualizacao-stm-set-2026", url: "/atualizacao", pagina: [/Superior Tribunal Militar[\s\S]{0,200}?set\/2026/, /consulta oficial, meses que faltam no DadosJusBr\)[\s\S]{0,200}?out\/2026/] },
+  // o mês de cada linha do STM vem do situacao.json (DadosJusBr e consulta oficial), não fixo aqui
+  { nome: "atualizacao-stm-set-2026", url: "/atualizacao", pagina: [new RegExp(`Superior Tribunal Militar[\\s\\S]{0,200}?${STM_MES.dj}`), new RegExp(`consulta oficial, meses que faltam no DadosJusBr\\)[\\s\\S]{0,200}?${STM_MES.of}`)] },
   // reserva ligada (simulada): o tribunal no lugar da fonte própria, com o aviso; sem misturar valor por pessoa e por cargo
   { nome: "reserva-fortaleza-pessoa", url: "/cidade/fortaleza-ce", simular: simularReservas(["vereadores/fortaleza", "prefeituras/fortaleza"]),
     pagina: [/dados do tce-ce\./i, /pessoa por pessoa/i, /valor típico de um vereador/i], semPagina: [/total pago ao cargo/i, /em média, por vereador/i] },
@@ -525,7 +561,7 @@ const PAGINAS = [
   // ES, PE e RJ: o Tribunal de Contas só publica o total pago ao cargo (e quantas pessoas): sempre "em média", nunca o salário
   // de alguém, sem "passa do teto" nem "ganha mais que X%"
   // Vitória (08/10/2026): a Câmara vem de camaras.json (vereador por vereador; sem cota parlamentar desde 2023, com o texto da Câmara); o valor por cargo do TCE-ES só entra se a reserva estiver ativa
-  { nome: "cidade-es-vitoria", url: "/cidade/vitoria-es", ter: [["#cidade .pessoa-chip", 21]], texto: [/Os 20 vereadores no cargo, um a um/, /não instituiu cota parlamentar/i, /só o salário, a Câmara não tem verba de gabinete/i], sem: [/em média, por vereador/i, /total pago ao cargo/i] },
+  { nome: "cidade-es-vitoria", url: "/cidade/vitoria-es", ter: [["#cidade .pessoa-chip", VITORIA_NO_CARGO]], texto: [new RegExp(`Os ${VITORIA_NO_CARGO} vereadores no cargo, um a um`), /não instituiu cota parlamentar/i, /só o salário, a Câmara não tem verba de gabinete/i], sem: [/em média, por vereador/i, /total pago ao cargo/i] },
   { nome: "cidade-es-cariacica", url: "/cidade/cariacica-es", ter: [["#cidade .pessoa-chip--fixo", 15], ["#prefeitura .folha-linha", 2]], texto: [/23 pessoas na lista, sem o valor de cada uma/i, /não publica quanto recebe cada vereador/i], sem: [/em média, por vereador/i, /passa do teto/i, /ganha mais que/i] },
   { nome: "cidade-pe-abreu-e-lima", url: "/cidade/abreu-e-lima-pe", ter: [["#cidade .pessoa-chip--fixo", 10], ["#prefeitura .folha-linha", 2]], texto: [/em média, por vereador/i, /13 pessoas no cargo de vereador/i, /R\$ 26\.000/], sem: [/passa do teto/i, /ganha mais que/i] },
   { nome: "cidade-pe-aguas-belas", url: "/cidade/aguas-belas-pe", ter: [["#cidade .pessoa-chip--fixo", 10]], texto: [/presidente da Câmara/i, /13 pessoas/i], sem: [/passa do teto/i, /ganha mais que/i] },
@@ -994,6 +1030,10 @@ const PAGINAS = [
   { nome: "cargo-governadores", url: "/governadores", ter: [["#cargo tbody tr", 27]], pagina: [/Quanto ganha cada um dos 27 governadores/, /Mediana dos 27 estados/],
     depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")]; if (l.length !== 27) f.push("esperava 27 estados e achei " + l.length);
       if (l.some((r) => !/^\\/governador\\/[a-z]{2}$/.test(r.querySelector("a").getAttribute("href")))) f.push("linha sem link para o estado"); return f; })()` },
+  // Assembleia com nomes da lista oficial ainda sem folha nem verba (meta.estados.AP.lista_sem_dados, simulado: entra na rodada de 22/12): a nota não diz só "20 estão no cargo"
+  { nome: "assembleia-ap-lista-sem-dados", url: "/deputados-estaduais/ap",
+    simular: (c) => { if (c !== "/dados/indice/assembleias.json" && c !== "/dados/assembleias.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")); d.meta.estados.AP.lista_sem_dados = 4; return JSON.stringify(d); },
+    pagina: [/lista de parlamentares em exercício da Assembleia tem 24 nomes para 24 cadeiras\. 4 deles assumiram há pouco e ainda não aparecem nos dados publicados \(verba e folha\); por isso a lista abaixo tem 20/], semPagina: [/deputados estão no cargo/] },
   { nome: "cargo-estaduais-es", url: "/deputados-estaduais/es", pagina: [/Quanto ganham e quanto custam os \d+ deputados estaduais do Espírito Santo/],
     depois: `(() => { const f = [], t = document.title; if (!/^Salário de deputado estadual do Espírito Santo: quanto ganha e quanto custa cada um dos \\d+ \\| Contas do Poder$/.test(t)) f.push("título: " + t);
       if (!/Deputados estaduais do Espírito Santo/.test((document.querySelector(".trilha") || {}).textContent || "")) f.push("sem a trilha");
@@ -1159,6 +1199,8 @@ async function testar(nav, base, pg, perfil, axe, capturas) {
     await cmd("Emulation.setDeviceMetricsOverride", { width: pg.largura && !perfil.mobile ? pg.largura : perfil.largura, height: perfil.altura, deviceScaleFactor: perfil.escala, mobile: perfil.mobile });
     await cmd("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: perfil.tema }] });
     await cmd("Page.addScriptToEvaluateOnNewDocument", { source: INICIO });
+    // relógio do navegador (pg.relogio, uma data ISO com fuso): só o Date muda, como se fosse aquele instante (a troca da posse lê a data do navegador)
+    if (pg.relogio) await cmd("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const D = Date, desvio = ${new Date(pg.relogio).getTime()} - D.now(); class DataFalsa extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + desvio); } static now() { return D.now() + desvio; } } globalThis.Date = DataFalsa; })();` });
     if (pg.metas) { // a <meta> que o gerar.mjs poria se os arquivos existissem (entra assim que o <head> existe, antes do app)
       await cmd("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const metas = ${JSON.stringify(Object.entries(pg.metas))}; const poe = () => { if (!document.head) return false;
         for (const [n, c] of metas) { const m = document.createElement("meta"); m.name = n; m.content = c; document.head.append(m); } return true; };
@@ -1240,7 +1282,7 @@ async function testar(nav, base, pg, perfil, axe, capturas) {
     (pg.semContem || []).forEach((re) => { if (re.test(m.textoContracheque)) falhas.push(`o contracheque não podia ter ${re}`); });
     if (m.topo) {
       if (!m.topo.numeroOk) falhas.push("no topo escuro, o número e a divisão bolso/gastos têm de estar juntos (conta__resumo-numero)");
-      if (!m.topo.contextoOk) falhas.push('no topo escuro, o contexto tem de trazer "Equivale a N salários mínimos por mês" (conta__resumo-contexto)');
+      if (!m.topo.contextoOk && !pg.semSalarioMinimo) falhas.push('no topo escuro, o contexto tem de trazer "Equivale a N salários mínimos por mês" (conta__resumo-contexto)');
       if (!m.topo.origemSoDivisao) falhas.push("no topo escuro, a divisão bolso e gastos não pode levar o que é do contexto (salários mínimos, selo, posição, nota)");
       if (!m.topo.ordem) falhas.push("no topo escuro, a ordem tem de ser número, contexto e, por último, a nota");
       if (!m.topo.sinalOk) falhas.push("a nota do topo não está ligada ao número por um asterisco");

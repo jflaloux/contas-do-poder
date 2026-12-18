@@ -232,7 +232,7 @@
     return curto ? k : `em ${k}`;
   }
   // governador e vice: sem a pílula "desde jan/2025" quando ela repetiria o único ano (ou quando não há nenhum mês)
-  const periodos = (p) => { const anos = meta().anos.filter((a) => p.per[a] && p.per[a].m > 0); return p.k === "g" && anos.length <= 1 ? anos : [...anos, "leg"]; };
+  const periodos = (p) => { const anos = [...new Set([...meta().anos, ...Object.keys(p.per)])].filter((a) => /^\d{4}$/.test(a) && p.per[a] && p.per[a].m > 0).sort(); return p.k === "g" && anos.length <= 1 ? anos : [...anos, "leg"]; };
   // Resumo de um período. "Custo total" = o que vai para o bolso (ganha) + os gastos do mandato (custa).
   // A equipe do gabinete (dinheiro que vai para outras pessoas) fica separada.
   // Pagamento único: a ajuda de custo de deputados e senadores é paga de uma vez (na posse, por exemplo), e não todo mês: nos dados, 1 a 3
@@ -324,7 +324,9 @@
   }
   // em salários mínimos de cada ano (o salário mínimo muda todo ano)
   function emSalariosMinimos(p, k, campo) {
-    const anos = k === "leg" ? meta().anos : [k];
+    const anos = k === "leg" ? [...new Set([...meta().anos, ...Object.keys(p.per)])].filter((a) => /^\d{4}$/.test(a)).sort() : [k];
+    // ano sem salário mínimo conhecido (o de 2027 antes de sair): devolve null, e a página mostra só o valor em reais (nunca "0 salários mínimos")
+    if (anos.some((a) => p.per[a] && p.per[a].m > 0 && !meta().salario_minimo[a])) return null;
     const um = (chave, meses) => {
       let soma = 0, n = 0;
       for (const a of anos) { const r = p.per[a]; if (!r || !r[meses]) continue; soma += (r[chave] - (chave === "g" ? somaUnicos(p, a, r.cats) : 0)) / meta().salario_minimo[a]; n += r[meses]; }
@@ -1011,7 +1013,7 @@
     return [
       `*${p.n}* (${p.g}, ${partidoUF(p)}) ${nomePeriodo(k, false)}:`,
       `${leiG(p) ? "Salário do cargo" : soBolso(p) ? "Recebe" : "Custo total"}: *${reais(r.tm)} por mês*`,
-      `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})`,
+      emSalariosMinimos(p, k, "g") === null ? `• Vai para o bolso: ${reais(r.gm)} por mês` : `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})`,
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
       p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : verbaNaoLida(p) ? `• ${gastosNome(p)}: não publicados na fonte que lemos` : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
       leiG(p) ? (p.af ? "(o salário oficial do cargo, pelos dias no cargo: a folha dele ainda não foi publicada)" : "(o salário oficial do cargo, pelos dias no cargo: o Estado não publica a folha em dados abertos)") : null,
@@ -1249,7 +1251,7 @@
     const cid = legisl(p) ? cidadeDe(p) || {} : {};
     const semVerba = legisl(p) && (!cid.verba_nome || (cid.verba_fora || []).some((a) => k === "leg" || a === k));
     y = cartoesImagem(t, y + respiro(t), [
-      [C.ganha, "VAI PARA O BOLSO", reais(r.gm), `${sm(emSalariosMinimos(p, k, "g"))} salários mínimos`],
+      [C.ganha, "VAI PARA O BOLSO", reais(r.gm), emSalariosMinimos(p, k, "g") === null ? "" : `${sm(emSalariosMinimos(p, k, "g"))} salários mínimos`],
       [C.custa, gastosNome(p).toUpperCase(), (soBolso(p) && p.k !== "t") ? null : semVerba ? (cid.sem_verba ? { texto: "sem verba" } : null) : reais(r.cm),
         p.k === "p" ? "carro oficial, viagens, equipe" : p.k === "g" ? (temViagensG(p) ? "residência, carro" : "residência, carro, viagens") : p.k === "t" ? "à parte, fora do total" : semVerba ? (cid.sem_verba ? "a Câmara não tem verba de gabinete" : cid.verba_nome ? "publicação incompleta" : "não estão na fonte que lemos") : gastosDetalhe(p)]]);
     // onde mais gasta: os 3 maiores tipos de gasto, por mês (menos, se não couber: a equipe e o aviso vêm embaixo, e o
@@ -1718,6 +1720,7 @@
         h("a", { href: x[5], target: "_blank", rel: "noopener" }, "Ver\u00a0a\u00a0fonte\u00a0↗")))) : null,
       pos && !leiG(p) ? h("p", { class: "nota" }, "Cada estado publica a folha de um jeito: em alguns, o 13º e as férias não aparecem (veja a nota de cada um, na página do estado). Parte da diferença entre os estados pode vir daí.") : null,
       // os meses com os acertos da saída (o mês da saída ou os 2 antes dele), juntos por cargo
+      (p.qe || []).length ? h("p", { class: "nota" }, `O único mês publicado até agora é o da posse (${listaE(p.qe.map(([m]) => fmtMes(m)))}): a folha traz só os dias no cargo, por isso o valor é menor que o salário do mês inteiro.`) : null,
       (p.qs || []).filter((x) => x[3] === "e").length ? h("p", { class: "nota" }, `No mês da posse, a folha traz só os dias no cargo: ${listaE(p.qs.filter((x) => x[3] === "e").map(([m, c, v]) => `${reais(v)} em ${fmtMes(m)} (${nomeCargoG(c, p.fem).toLowerCase()})`))}. Esse mês fica fora das médias e do mês a mês.`) : null,
       [...new Set((p.qs || []).filter((x) => x[3] !== "e").map(([, c]) => c))].map((c) => {
         const ms = p.qs.filter((x) => x[1] === c && x[3] !== "e"), um = ms.length === 1;
@@ -1792,7 +1795,7 @@
     }
     if (!r) return h("div", { class: "conta__resumo" }, h("div", { class: "conta__resumo-principal" }, pil, h("p", { class: "discreto" }, p.k === "g" && !periodos(p).length
       ? `Nenhum pagamento na folha ${deUF(p.uf)} publicada até ${fmtMes(p.um)}.` : "Sem pagamentos registrados neste período.")));
-    const recebe = soBolso(p), smT = sm(emSalariosMinimos(p, k, "t"));
+    const recebe = soBolso(p), xsmT = emSalariosMinimos(p, k, "t"), smT = xsmT === null ? null : sm(xsmT);
     // a barra dividida (bolso e gastos) e, embaixo de cada pedaço, o valor dele (estilo.css: --parte)
     const parte = `${(r.tm > 0 ? (r.gm / r.tm) * 100 : 100).toFixed(1)}%`;
     // Cada coisa junto do que descreve (proposta B, escolhida em 03/10/2026). Em cima, o período. Depois, à esquerda no computador (a partir
@@ -1828,7 +1831,7 @@
       h("div", { class: "conta__resumo-contexto" },
         // com a posição, o grupo já está na frase dela ("... dos integrantes da Prefeitura de Fortaleza"): o rótulo e o selo ficam curtos
         pos ? h("p", { class: "rotulo conta__resumo-rotulo" }, "Comparado com os colegas") : null,
-        h("div", { class: "resumo-linha" }, h("p", { class: "resumo-sm" }, `Equivale a ${smT} salários mínimos por mês`),
+        h("div", { class: "resumo-linha" }, smT === null ? null : h("p", { class: "resumo-sm" }, `Equivale a ${smT} salários mínimos por mês`),
           seloComp(r.tm, C.tm, pos ? "vs. mediana" : `vs. mediana dos ${plural(C.g || grupo(p))}`)),
         pos ? faixaPosicao(p, k, pos) : null),
       nota);
@@ -1862,7 +1865,7 @@
       add(lado, h("div", { class: "estatisticas" },
         jj ? estatistica("Meses exercendo o mandato", String(mesesPorCargo(jj, k).par), nomePeriodo(k, false))
           : estatistica({ e: "Meses no cargo", j: "Meses nos dois cargos", p: "Meses no cargo", g: "Meses no cargo", t: "Meses com dados" }[p.k] || "Meses de mandato", String(r.m), nomePeriodo(k, false)),
-        estatistica("Vai para o bolso", sm(emSalariosMinimos(p, k, "g")), "salários mínimos por mês"),
+        emSalariosMinimos(p, k, "g") === null ? null : estatistica("Vai para o bolso", sm(emSalariosMinimos(p, k, "g")), "salários mínimos por mês"),
         estatisticaPop(emSalariosMinimos(p, k, "g"))));
       if (p.im) {
         const anos = k === "leg" ? Object.keys(p.im) : [k];
@@ -2567,7 +2570,8 @@
       `${oQue} é ${num(valor / c.sm, 1)} vezes o salário médio da cidade em ${(CID.meta || {}).salario_medio_ano || ""}`);
   }
   // salário mínimo do ano (para o "ganha mais que X% dos brasileiros que trabalham")
-  const smDoAno = (ano) => meta().salario_minimo[ano] || meta().salario_minimo[anoAtual()];
+  // sem o salário mínimo do ano (nem o do ano do último mês): null, e quem usa não mostra número nenhum (nem 0, nem NaN), só o valor em reais
+  const smDoAno = (ano) => meta().salario_minimo[ano] || meta().salario_minimo[anoAtual()] || null;
   function nomeFaixa(i) {
     const f = CID.meta.faixas_teto, ant = i ? f[i - 1][0] : 0, lim = f[i][0];
     return lim === null ? `mais de ${num(ant, 0)} habitantes` : i === 0 ? `até ${num(lim, 0)} habitantes` : `entre ${num(ant + 1, 0)} e ${num(lim, 0)} habitantes`;
@@ -2743,7 +2747,7 @@
         teto ? estatistica("Teto do salário do vereador", `até ${reais(teto)}`, "por mês hoje, pela Constituição") : null,
         estatSalarioMedio(c),
         med ? comparaSalarioMedio(c, med, "O valor típico do vereador") : null,
-        med ? estatisticaPop(med / smDoAno(anoAtual())) : null),
+        med && smDoAno(anoAtual()) ? estatisticaPop(med / smDoAno(anoAtual())) : null),
       notaTeto(c, faixaDe(c.pop)),
       acima.length ? h("p", { class: "nota" }, `Para ${acima.length === agora.length ? `os ${agora.length} vereadores` : `${acima.length} dos ${agora.length} vereadores`}${acima.some((q) => q.pr) && acima.length < agora.length ? ` (${acima.some((q) => !q.pr) ? "entre eles, o presidente da Câmara" : acima.length === 1 ? "o presidente da Câmara" : "presidentes da Câmara"})` : ""}, o valor bruto típico informado ao Tribunal passa do teto de ${reais(teto)}.`) : null,
       h("h2", { class: "h3" }, `Os ${agora.length} vereadores na folha${mesUc ? ` de ${mesUc}` : ""}`),
@@ -2996,7 +3000,7 @@
         // ao lado do salário: o salário médio da cidade, quanto acima ele fica e o "ganha mais que X%"
         estatSalarioMedio(c),
         sal ? comparaSalarioMedio(c, sal.v, sal.oQue) : null,
-        sal ? estatisticaPop(sal.v / smDoAno(sal.ano)) : null),
+        sal && smDoAno(sal.ano) ? estatisticaPop(sal.v / smDoAno(sal.ano)) : null),
       // numa linha à parte: o custo do mandato (salário + verba) e a equipe
       h("div", { class: "estatisticas" },
         C.n ? estatistica("Custo típico de um vereador", reais(C.tm), cam.sem_verba ? "por mês em 2025: só o salário, a Câmara não tem verba de gabinete (mediana)" : !cam.verba_nome ? "por mês em 2025: só o salário; os gastos do mandato não são publicados na fonte que lemos (mediana)" : "por mês em 2025: salário + verba do gabinete (mediana)") : null,
@@ -3301,19 +3305,23 @@
   const GOV = { e: [], porUF: {}, meta: null };
   // Posse dos governadores e vices eleitos em 2026 (06/01/2027, EC 111/2021): a mesma regra do aplicarPosse do gerar.mjs, com a data do navegador
   // (dia em Brasília). Até a posse, o estado mostra os de hoje e uma linha sobre o eleito (e.el); desde a posse, os do bloco "el". Sem "el", nada muda.
-  const hojeBR = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+  // o aviso de quem recebe pelo tribunal só vale para o governador do dia enquanto o exercício dura (e.ot.ate vazio)
+  const otVigente = (e) => (e.ot && !e.ot.ate ? e.ot : null);
+  const hojeBR = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); // o dia em Brasília, qualquer que seja o fuso do visitante
   function aplicarPosse(es, hoje) {
     for (const e of es) {
       const el = e.el;
       if (!el || hoje < el.de) continue;
-      const mesma = el.gov && e.gov && el.gov.id === e.gov.id;
       Object.assign(e, { gov: el.gov, vice: el.vice, v: el.v, vv: el.vv, vs: el.vs, oc: el.oc });
-      if (!mesma) { delete e.ot; delete e.recebe; }
+      if (el.notas) e.notas = el.notas;
+      if (el.recebe) e.recebe = el.recebe; else delete e.recebe;
+      if (e.ot && !e.ot.ate && e.ot.id !== (el.gov || {}).id) e.ot = { ...e.ot, ate: el.de };
+      e.posse = el.de;
       delete e.el;
     }
   }
   // quem tem duas linhas seguidas no mesmo cargo (o reeleito) aparece com uma só
-  const juntarOc = (oc) => oc.reduce((r, q) => { const u = r[r.length - 1]; if (u && u.id && u.id === q.id && u.c === q.c && u.ate === q.de) r[r.length - 1] = { ...u, ate: q.ate }; else r.push(q); return r; }, []);
+  const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...r[j], ate: q.ate }; else r.push(q); return r; }, []);
   // a linha sobre o eleito, até a posse (a mesma de textoEleito, no gerar.mjs)
   function textoEleito(e, curto) {
     const el = e.el;
@@ -3484,11 +3492,11 @@
       x[7] ? h("p", { class: "tj-mes__diarias" }, h("span", null, "Diárias, à parte"), h("span", { class: "num" }, reaisC(x[7]))) : null,
       x[9] ? h("p", { class: "tj-mes__fonte" }, h("a", { href: x[9], target: "_blank", rel: "noopener" }, "Dados do mês (zip)\u00a0↗")) : null)));
     return h("div", { class: `bloco-tj${dentro ? " bloco-tj--dentro" : ""}`, id: "recebe-tribunal" },
-      h("h2", { class: "h3" }, `Recebe pelo ${ot.orgao.replace(/ do Estado d[eo] .*$/, "")}, onde é ${ot.como}`),
-      h("p", { style: "margin:0" }, `${o.n} governa ${aUF(e.uf)} em exercício desde ${fmtData(o.de)}. Não recebe o subsídio de governador: continua recebendo pelo ${ot.orgao}, onde é ${ot.como}. `,
+      h("h2", { class: "h3" }, `${ot.ate ? "Recebia" : "Recebe"} pelo ${ot.orgao.replace(/ do Estado d[eo] .*$/, "")}, onde ${ot.ate ? "era" : "é"} ${ot.como}`),
+      h("p", { style: "margin:0" }, `${o.n} ${ot.ate ? "governou" : "governa"} ${aUF(e.uf)} em exercício ${ot.ate ? `de ${fmtData(o.de)} a ${fmtData(ot.ate)}` : `desde ${fmtData(o.de)}`}. ${ot.ate ? "Não recebia o subsídio de governador: recebia" : "Não recebe o subsídio de governador: continua recebendo"} pelo ${ot.orgao}, onde ${ot.ate ? "era" : "é"} ${ot.como}. `,
         `Em ${fmtMes(ult[0])}, ${reaisC(ult[1])} brutos (antes dos descontos), dos quais ${reaisC(ult[2])} de subsídio de ${ot.como}.`),
       tabela,
-      h("p", { class: "nota", style: "margin:0" }, "Valores brutos da folha do tribunal, antes dos descontos. Recebido = subsídio + vantagens (pessoais, eventuais e abono de permanência) + 13º + férias + indenizações; as diárias ficam à parte e não entram no recebido. As parcelas sem valor no mês não aparecem. São só os meses em que governa.",
+      h("p", { class: "nota", style: "margin:0" }, "Valores brutos da folha do tribunal, antes dos descontos. Recebido = subsídio + vantagens (pessoais, eventuais e abono de permanência) + 13º + férias + indenizações; as diárias ficam à parte e não entram no recebido. As parcelas sem valor no mês não aparecem. São só os meses em que governou ou governa.",
         ot.falta && ot.falta.length ? ` Sem a folha do tribunal na cópia do DadosJusBr: ${mesesTxt(ot.falta)}.` : ""),
       h("p", { class: "nota", style: "margin:0" }, `Fonte: ${ot.credito}. `, h("a", { href: ot.u, target: "_blank", rel: "noopener" }, "DadosJusBr\u00a0↗")));
   }
@@ -3613,14 +3621,14 @@
         // colegas de um parlamentar). O vice e os secretários vêm depois, num bloco próprio: o salário deles sai da mesma
         // lei, e a folha do Estado traz os dois, mas a página é do governador.
         h("div", { class: "estatisticas" },
-          estatistica(e.ot ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto, ${e.v[2] === "imprensa" ? `valor de ${fmtMes(e.v[1])}` : `desde ${fmtMes(e.v[1])}`}${e.ot ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}`),
+          estatistica(otVigente(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto, ${e.v[2] === "imprensa" ? `valor de ${fmtMes(e.v[1])}` : `desde ${fmtMes(e.v[1])}`}${e.ot ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}`),
           estatistica("Em salários mínimos", `${num(e.v[0] / sm, 1)}`, `salários mínimos de ${reais(sm)}`),
-          e.ot ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
+          otVigente(e) ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
         botaoCompartilhar(spec, "cartao"),
         e.el && e.el.gov ? (() => { const el = e.el, mudou = el.v && e.v && el.v[0] !== e.v[0] && el.v[1] >= Number(el.de.slice(0, 4)) * 100 + Number(el.de.slice(5, 7));
           return h("p", { class: "caixa-nota", id: "gov-eleito" }, h("strong", null, textoEleito(e, false)), mudou ? [` A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês, desde ${fmtMes(el.v[1])}${el.v[3] ? ` (${String(el.v[3]).replace(/\.$/, "")})` : ""}. `, el.v[4] ? h("a", { href: el.v[4], target: "_blank", rel: "noopener" }, "Lei\u00a0ou\u00a0fonte\u00a0↗") : null] : null); })() : null,
-        e.ot ? blocoTJ(e) : null,
-        e.recebe && !e.ot ? h("p", { class: "caixa-nota" }, h("strong", null, `${e.recebe.texto}${e.recebe.bruto ? `: ${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}` : ""}. `),
+        otVigente(e) ? blocoTJ(e) : null,
+        e.recebe && !otVigente(e) ? h("p", { class: "caixa-nota" }, h("strong", null, `${e.recebe.texto}${e.recebe.bruto ? `: ${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}` : ""}. `),
           e.recebe.bruto ? "Quem é servidor de carreira pode escolher entre o salário do cargo de origem e o subsídio do cargo político. O valor da folha já tem o desconto do teto." : "") : null,
         h("div", { class: "fonte-gov" },
           h("p", { style: "margin:0" }, h("strong", null, "De onde vem o valor: "), seloConf(e.v[2]), " ", CONF[e.v[2]][1]),
@@ -3854,6 +3862,9 @@
       if (f) return `A Assembleia tem ${v} cadeiras e ${n} deputados no cargo: há uma vaga aberta desde 26/09/2026. A lista de deputados fora do exercício da Alego registra o falecimento de ${f.n} nessa data, e o suplente ainda não tomou posse.`;
     }
     if (a.uf === "AL" && n > v) return `A folha da ALE-AL de ${fmtMes(a.ultimo_mes)} paga o subsídio a ${n} deputados para ${v} cadeiras; a Assembleia não publica quem está licenciado.`;
+    // nomes da lista oficial de quem está em exercício que ainda não têm folha nem verba publicadas (AP, 12/2026): não viram pessoa; só a conta, para o 20 não parecer o total
+    const s = Number(a.lista_sem_dados) || 0;
+    if (s > 0) return `A lista de parlamentares em exercício da Assembleia tem ${n + s} nomes para ${v} cadeiras. ${s} ${s === 1 ? "deles assumiu há pouco e ainda não aparece" : "deles assumiram há pouco e ainda não aparecem"} nos dados publicados (verba e folha); por isso a lista abaixo tem ${n}.`;
     return `A Assembleia tem ${v} cadeiras e, pelos dados da fonte, ${n} ${n === 1 ? "deputado está" : "deputados estão"} no cargo.`;
   }
   // pagina: a página /deputados-estaduais/<uf> (a seção inteira); sem ele, o bloco curto da página do governador, com o link para ela
@@ -3899,8 +3910,8 @@
         h("div", { class: "estatisticas" },
           sub && !a.subsidio_folha ? estatistica("Salário de cada deputado", reaisC(sub[1]), `por mês desde ${fmtMes(sub[0])}, fixado em lei${Math.abs(sub[1] - teto) < 1 ? ", o máximo que a Constituição permite" : ""}`)
             : C.n ? estatistica("Vai para o bolso de um deputado", reais(C.gm), `por mês em ${ano}, pela folha de pagamento da ${casaUF(uf)} (mediana)`) : null,
-          sal ? estatistica("Em salários mínimos", num(sal / smAno, 1), `salários mínimos de ${reais(smAno)}`) : null,
-          sal ? estatisticaPop(sal / smAno) : null),
+          sal && smAno ? estatistica("Em salários mínimos", num(sal / smAno, 1), `salários mínimos de ${reais(smAno)}`) : null,
+          sal && smAno ? estatisticaPop(sal / smAno) : null),
         C.n ? h("div", { class: "estatisticas" },
           estatistica("Custo típico de um deputado", reais(C.tm), `por mês em ${ano}: salário + verba do gabinete (mediana)`),
           C.cm ? estatistica("Verba do gabinete usada", reais(C.cm), `por mês em ${ano} (mediana)`) : null,
@@ -5847,6 +5858,15 @@
       GOVP.meta = govPessoas.meta;
       Object.assign(D.meta.categorias, govPessoas.meta.categorias || {});
       D.p.push(...govPessoas.p);
+      // build de antes da posse e navegador depois dela: quem saiu deixa de contar como "no cargo" e ganha a data de saída (a página de quem entra só existe no build seguinte)
+      for (const p of govPessoas.p) {
+        const e = GOV.porUF[p.uf];
+        if (!e || !e.posse || !p.x) continue;
+        if ((e.gov && e.gov.id === p.id) || (e.vice && e.vice.id === p.id)) continue;
+        p.x = 0;
+        const u = p.cg && p.cg[p.cg.length - 1];
+        if (u && !u[2]) u[2] = e.posse;
+      }
     }
     // Judiciário: a lista leve (ou, direto de site/, o arquivo inteiro, que já traz o mês a mês)
     if (judiciario && judiciario.p) {

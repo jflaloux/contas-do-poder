@@ -51,6 +51,12 @@ assert.doesNotMatch(descricao(saiu), /governa|é o governador/, "quem saiu: a de
 h = ler(depois, "governador/ac");
 const nomeAc = ac.el.gov.n, linhas = (h.match(new RegExp(`<strong>${nomeAc}</strong>`, "g")) || []).length;
 assert.equal(linhas, ac.oc.filter((o) => o.id === ac.el.gov.id).length, "reeleito: o mandato novo não vira outra linha (continua uma só por cargo)");
+// reeleito: uma linha por pessoa e cargo em 'quem governou' em todos os estados (a junção não depende de as linhas serem vizinhas)
+for (const e of GOV.filter((x) => x.el)) {
+  const sec = (/id="gov-quem">[\s\S]*?<\/section>/.exec(ler(depois, `governador/${e.uf.toLowerCase()}`)) || [""])[0];
+  const esperadas = new Set(e.el.oc.map((o) => `${o.id}|${o.c}`)).size, linhasTab = (sec.match(/<tr><td><strong>/g) || []).length;
+  assert.equal(linhasTab, esperadas, `${e.uf}: 'quem governou' devia ter ${esperadas} linhas (uma por pessoa e cargo) e tem ${linhasTab}`);
+}
 // os dois caminhos: o robô no dia da posse (sem "el") dá o mesmo título e as mesmas páginas
 const py = path.join(RAIZ, ".venv", "bin", "python");
 if (fs.existsSync(py)) {
@@ -62,6 +68,25 @@ if (fs.existsSync(py)) {
   assert.equal(titulo(ler(sem, "governador/al")), titulo(ler(depois, "governador/al")), "sem el: o mesmo título");
   assert.ok(fs.existsSync(path.join(sem, "jhc.html")), "sem el: a página do eleito existe");
   assert.equal(titulo(ler(sem, "paulo-dantas")), titulo(saiu), "sem el: o mesmo título de quem saiu");
+}
+// o primeiro mês publicado do governador novo é o da posse (marca "e", só os dias no cargo): aparece, com a nota, e não vira "nenhum pagamento";
+// sem salário mínimo de 2027 nos dados, nunca "0 salários mínimos"
+if (fs.existsSync(py)) {
+  const dd = path.join(tmp, "dados-posse");
+  const g = JSON.parse(fs.readFileSync(path.join(dd, "governadores.json"), "utf8")), ea = g.e.find((x) => x.uf === "AL");
+  const i = ea.oc.findIndex((o) => o.id === "gov-al-jhc" && o.c === "gov");
+  assert.ok(i >= 0, "JHC em e.oc no arquivo do dia da posse");
+  ea.m.push([202701, "gov", i, 31000, 31000, 0, 0, 0, 0, 0, "e"]);
+  fs.writeFileSync(path.join(dd, "governadores.json"), JSON.stringify(g));
+  const com = build("folha", "2027-01-06", dd);
+  h = ler(com, "jhc");
+  assert.doesNotMatch(h, /Não há pagamentos a JHC/, "só o mês da posse: não é 'nenhum pagamento'");
+  assert.match(h, /31\.0\d\d|R\$ 31\.000/, "só o mês da posse: o valor aparece");
+  assert.doesNotMatch(h, /\b0 salários mínimos/, "sem salário mínimo de 2027: nunca 0");
+  const pessoa = JSON.parse(fs.readFileSync(path.join(com, "dados", "pessoa", "gov-al-jhc.json"), "utf8"));
+  assert.deepEqual(pessoa.t.map((x) => x[0]), [202701], "o mês da posse está no arquivo da pessoa");
+  const ix = JSON.parse(fs.readFileSync(path.join(com, "dados", "indice", "governadores-pessoas.json"), "utf8")).p.find((q) => q.id === "gov-al-jhc");
+  assert.deepEqual(ix.qe, [[202701, "gov"]], "a marca do mês da posse segue para o app (qe)");
 }
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("ok  posse: a véspera tem a linha do eleito; a partir de 06/01 o governador troca no mesmo endereço");
