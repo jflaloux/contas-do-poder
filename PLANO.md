@@ -29,31 +29,31 @@ Cada número tem link para a fonte oficial.
 | 4. Lançamento | meados de nov/2026 | "Balanço 2023–2026: quanto custou cada deputado e senador" |
 | 5. Nova legislatura e expansão | a partir de 01/02/2027 | Troca para os eleitos; depois estaduais, vereadores das capitais, busca por CEP |
 
-## Fila atual (18/12/2026)
+## Fila atual (19/12/2026)
 
 Em ordem; o que mais ajuda quem visita o site: dados certos e atualizados, fontes que voltam a funcionar, páginas
 claras e encontradas na busca.
 
-1. [ ] **Fontes de volta.** Verba da Alerj (o portal foi refeito; ler o novo e conferir os valores na fonte antes de
-   publicar), folhas do governo de GO e do CNJ, testes do site que ficaram para trás dos dados (Cuiabá, STM e Vitória),
-   outros gastos do Senado em 2026 e deputados no cargo na Assembleia do AP. Folha e viagens do AM e viagens de SE
-   caíram só por um tempo e voltam na próxima rodada do Brasil. A Prefeitura de Curitiba fica parada (o portal bloqueia
-   robôs), com os dados até out/2026.
-   **No cargo nos meses passados** (achado de 18/12): pela contagem mês a mês (`vereadores.comum.ocupacao_minima`), 15
-   Assembleias e 9 capitais passam das cadeiras em meses passados (as maiores: CE 53/46, RS 61/55, PB 39/36, Fortaleza
-   48/43, Cuiabá 30/27), porque a folha e a verba pagam o licenciado e também o suplente. A checagem mês a mês só vale,
-   por ora, nos meses `va` do RJ (com peso 10 em tudo travaria a rodada). Próximo passo: alerta de peso 3 por lugar e
-   correção fonte a fonte, a começar pelas maiores, com a lista de afastamentos de cada casa.
-   Em 19/12: o pior mês de cada casa vai para a conferência (seção 7b); Fortaleza, Piauí e Recife pela fonte oficial,
-   Cuiabá pela verba, Goiás pelos afastamentos; RS (presenças em plenário) e CE (atas) em andamento; a PB fica sem fonte
-   nova. A trava da montagem segura só as checagens de 10 alertas: três cidades sem lista oficial (3 alertas cada) ou o
-   mínimo de 85% das cadeiras ainda podem travar a rodada.
+1. [ ] **Fontes de volta.** Folha do CNJ (a página responde 503 desde 12/12/2026; congelar com os meses lidos se
+   continuar assim depois da rodada de 22/12), outros gastos do Senado em 2026 e viagens de SE (voltam na próxima rodada
+   do Brasil). A Prefeitura de Curitiba fica parada (o portal bloqueia robôs), com os dados até out/2026.
+   Feito em 18–19/12: verba da Alerj pelo portal novo, conferida na fonte; testes do site em dia com os dados (Cuiabá,
+   STM e Vitória); folha do AM; STF em dia pela consulta oficial nos meses que faltam no DadosJusBr; no GitHub, os robôs
+   voltam a ler a fonte de novo (a data do arquivo era a do checkout: PA, PI, RN, MG, municípios e as viagens dos
+   ministros do governo federal ficavam paradas).
+   **No cargo nos meses passados** (achado de 18/12): a folha e a verba pagam o licenciado e também o suplente, e a
+   contagem mês a mês passava das cadeiras em 15 Assembleias e 9 capitais. Em 18–19/12: o pior mês de cada casa vai para
+   a conferência (seção 7b); Fortaleza, Piauí, Recife, Goiás, Rio Grande do Sul e Ceará pela fonte oficial (listas de
+   exercício, afastamentos, presenças em plenário, atas), Cuiabá pela verba; a PB fica sem fonte nova. A montagem segura
+   o lugar que falharia numa checagem de cadeiras (com ou sem lista oficial, acima das cadeiras ou abaixo do mínimo): fica
+   a parte anterior e o motivo vai para a situação, para um lugar não travar a semana inteira.
 2. [ ] **Posse de 2027.** Em 06/01/2027 (EC 111/2021; o Presidente em 05/01): os governadores e vices eleitos em
    2026 (nomes, subsídio do mandato 2027–2030 pela lei de cada estado, página de cada governador mostrando quem está no
    cargo, sem mudar endereço publicado). Em 01/02/2027: nova legislatura no Congresso e nas Assembleias
    (`coleta/config.py` e o que mais quebrar). Levantamento em `dados/referencia/posse-2027.md`.
-3. [ ] **Visitas e busca.** Leitura do Search Console depois das mudanças de 01/12 (no fim de dezembro), "O Brasil em números"
-   (/brasil e o bloco da inicial; pronto em 18/12, falta o push) e as próximas melhorias das páginas, em ordem.
+3. [ ] **Visitas e busca.** Leitura do Search Console depois das mudanças de 01/12 (no fim de dezembro). Feito: "O Brasil em
+   números" (/brasil e o bloco da inicial, no ar em 19/12). Prontos, ainda fora do ar: o motivo do dado atrasado na própria
+   página e o valor do vereador no topo da página das capitais. Em estudo: filtro nas listas longas.
 
 Feito em dezembro: consulta nova da cota da Câmara (11/12); páginas de governador, pessoa e cidade com o conteúdo já no
 HTML e páginas `/cidades/<uf>` (01/12); fontes consertadas em 17/12 (Assembleia de SP com o arquivo novo, folhas do
