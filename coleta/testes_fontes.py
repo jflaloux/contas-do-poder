@@ -573,6 +573,57 @@ def executar():
          lido_rs == [{"ano": 2026, "mes": 8, "codigo": 2163, "nome": "Professor Bonatto", **dict({k: 0 for k in alrs.SITUACOES},
                                                                                                   presenca=2, faltaJustificada=1)}]
          and outro_mes)
+    # Alece (19/12/2026): os atos de licença, posse, volta e saída das atas do plenário (ce.atos_da_ata) e os dias no cargo
+    from coleta.assembleias import ce as alece
+    from datetime import date as _d
+    ata_ce = ("ATA DA 50ª SESSÃO ORDINÁRIA. Às nove horas do dia cinco de agosto do ano de dois mil e vinte e cinco, compareceram "
+              "os Senhores Deputados. LEITURA DE ATOS DA PRESIDÊNCIA: 170/2025 - Concede ao Deputado David Durand, na forma do § 2.º do "
+              "art. 151 do Regimento Interno, licença para tratar de interesse particular pelo período de 120 (cento e vinte) dias, "
+              "com início no dia 5 de agosto do corrente ano. 171/2025 - Concede à Deputada Dra. Silvana, na forma do § 2.º do art. "
+              "151 do Regimento Interno, licença para investitura no cargo de Secretária de Estado, a partir do dia 1.º de agosto do "
+              "corrente ano. LEITURA DE CORRESPONDÊNCIAS: Memo S/N - Gabinete da Deputada Lia Gomes - Comunica a exoneração da "
+              "Deputada Lia Gomes do cargo de Secretária de Estado e seu retorno, a partir do dia 2 de agosto, ao exercício de suas "
+              "atividades parlamentares nesta Casa Legislativa. COMUNICADO DA PRESIDÊNCIA O Senhor Presidente comunicou que foi "
+              "concedida ao Deputado David Durand licença, a partir desta data. Desta forma, informou que retorna ao exercício "
+              "parlamentar o Deputado Manoel Duca, ficando dispensado de prestar o Termo de compromisso de posse. O Senhor "
+              "Presidente informou que o Deputado Léo Suricate manifestou-se, momentaneamente, impossibilitado de dar continuidade "
+              "ao exercício parlamentar. In continenti, convocou a suplente, a Senhora Zuleide Fernandes de Queiroz (nome "
+              "parlamentar - Deputada Professora Zuleide). Formalizada a leitura do Termo de Compromisso de Posse, o Senhor "
+              "Presidente declarou empossada a Deputada Professora Zuleide no exercício Parlamentar. Nada mais havendo a tratar.")
+    sessao_ce = alece.data_da_sessao(ata_ce)
+    atos_ce = alece.atos_da_ata(ata_ce, sessao_ce)
+    caso("Alece: na ata, a data da sessão por extenso, a licença (início e dias), a volta do secretário, a posse e a saída do suplente, "
+         "com o par de quem entra; nada além de nome e datas",
+         sessao_ce == _d(2025, 8, 5)
+         and {(a["ato"], a["nome"], a["inicio"], a["dias"], a["par"]) for a in atos_ce} == {
+             ("licenca", "David Durand", "2025-08-05", 120, ""), ("licenca", "Dra. Silvana", "2025-08-01", "", ""),
+             ("volta", "Lia Gomes", "2025-08-02", "", ""), ("licenca", "David Durand", "2025-08-05", "", ""),
+             ("entra", "Manoel Duca", "2025-08-05", "", "David Durand"), ("sai", "Léo Suricate", "2025-08-05", "", ""),
+             ("entra", "Professora Zuleide", "2025-08-05", "", "Léo Suricate")}
+         and alece.data_da_sessao("Às nove horas do dia 3 (três) de dezembro do ano de dois mil e vinte cinco, compareceram") == _d(2025, 12, 3))
+    atos_m = [{"ata": "1", "sessao": "2025-03-13", "ato": "licenca", "nome": "T1", "inicio": "2025-03-13", "dias": "120", "par": ""},
+              {"ata": "1", "sessao": "2025-03-13", "ato": "entra", "nome": "S1", "inicio": "2025-03-13", "dias": "", "par": "T1"},
+              {"ata": "2", "sessao": "2025-03-20", "ato": "licenca", "nome": "T1", "inicio": "", "dias": "120", "par": ""},
+              {"ata": "3", "sessao": "2025-07-01", "ato": "prorrogacao", "nome": "T1", "inicio": "", "dias": "30", "par": ""},
+              {"ata": "4", "sessao": "2026-04-01", "ato": "volta", "nome": "T2", "inicio": "2026-04-01", "dias": "", "par": ""},
+              {"ata": "5", "sessao": "2025-08-07", "ato": "sai", "nome": "S2", "inicio": "2025-08-07", "dias": "", "par": ""}]
+    av_m = []
+    tit_m, sup_m = alece.exercicio_pelas_atas(atos_m, av_m)
+    caso("Alece: o titular fica fora do início ao fim da licença, com a prorrogação (a licença citada de novo é a mesma); a volta sem "
+         "licença nas atas quer dizer fora desde antes delas; o suplente sai na véspera da volta do titular; quem só sai já estava",
+         tit_m["T1"] == [(alece.INICIO_ATAS, _d(2025, 3, 12)), (_d(2025, 8, 10), None)]
+         and tit_m["T2"] == [(_d(2026, 4, 1), None)] and len(av_m) == 1
+         and sup_m["S1"] == [(_d(2025, 3, 13), "entra"), (_d(2025, 8, 10), "sai")] and sup_m["S2"] == [(_d(2025, 8, 7), "sai")])
+    caso("Alece: o suplente fica nos meses da folha, com o dia da posse no primeiro e a véspera da saída no último",
+         alece.dias_dos_suplentes({202503, 202504, 202505, 202506, 202507, 202508}, sup_m["S1"]) == [(_d(2025, 3, 13), _d(2025, 8, 9))]
+         and alece.dias_dos_suplentes({202501, 202502, 202508}, sup_m["S2"]) == [(_d(2025, 1, 1), _d(2025, 2, 28)), (_d(2025, 8, 1), _d(2025, 8, 6))])
+    antes_m = [{"codigo": 1, "inicio": "2025-01-01", "fim": None}, {"codigo": 2, "inicio": "2025-01-01", "fim": None}]
+    av_l = []
+    fica = alece._licenciado_o_tempo_todo(antes_m, [], {1: [(_d(2023, 2, 1), _d(2023, 3, 1))]}, av_l)
+    caso("Alece: o titular pago pela folha e licenciado em todos os meses com dados não some (fica o último período no cargo, de "
+         "antes); sem nenhum dia no cargo nas atas, ficam os meses na folha",
+         fica == [{"codigo": 1, "inicio": "2023-02-01", "fim": "2023-03-01"}, {"codigo": 2, "inicio": "2025-01-01", "fim": None}]
+         and len(av_l) == 1)
     caso("Alerj: mês que passaria das cadeiras perde os meses sem verba no DOCIGP, nunca os com verba",
          linhas[2]["meses"] == {202606} and linhas[1]["meses"] == {202606, 202607} and linhas[3]["meses"] == {202607})
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",

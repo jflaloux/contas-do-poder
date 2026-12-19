@@ -1,0 +1,118 @@
+ata,sessao,ato,nome,inicio,dias,par
+5562,2023-03-02,licenca,Fernando Santana,,120,
+5562,2023-03-02,licenca,Oriel Filho,,,
+5652,2023-05-11,licenca,Marcos Sobreira,,120,
+5652,2023-05-11,entra,Guilherme Bismarck,2023-05-11,,Marcos Sobreira
+5673,2023-06-01,licenca,Lucílvio Girão,,120,
+5673,2023-06-01,entra,Simão Pedro,2023-06-01,,Lucílvio Girão
+5695,2023-06-29,licenca,Júlio César Filho,2023-06-29,120,
+5695,2023-06-29,continua,Guilherme Sampaio,2023-06-29,,Júlio César Filho
+5715,2023-08-03,licenca,João Jaime,,90,
+5722,2023-08-03,licenca,João Jaime,,90,
+5726,2023-08-10,licenca,João Jaime,2023-08-01,120,
+5727,2023-08-10,licenca,João Jaime,2023-08-01,120,
+5736,2023-08-10,licenca,João Jaime,,,
+5736,2023-08-10,entra,Moésio Loiola,2023-08-10,,João Jaime
+5735,2023-08-31,licenca,David Durand,2023-09-01,120,
+5770,2023-09-06,licenca,Jeová Mota,2023-09-08,120,
+5754,2023-09-28,licenca,Fernando Hugo,2023-09-29,120,
+5757,2023-09-28,licenca,Fernando Hugo,2023-09-29,120,
+5781,2023-09-28,licenca,Fernando Hugo,2023-09-29,120,
+5773,2023-10-17,licenca,Davi de Raimundão,,120,
+5778,2023-10-19,licenca,Davi de Raimundão,2023-10-16,120,
+5778,2023-10-19,entra,Audic Mota,2023-10-19,,Davi de Raimundão
+5789,2023-10-25,licenca,Alysson Aguiar,2023-10-27,120,
+5793,2023-10-31,licenca,Danniel Oliveira,,120,
+5899,2023-11-01,licenca,Danniel Oliveira,2023-11-01,120,
+5899,2023-11-01,entra,Felipe Aguiar,2023-11-01,,Danniel Oliveira
+5859,2023-11-28,licenca,Leonardo Pinheiro,2023-11-29,120,
+5860,2023-11-29,licenca,Leonardo Pinheiro,2023-09-29,120,
+5889,2023-12-12,licenca,Osmar Baquit,2024-01-06,120,
+5912,2024-02-08,prorrogacao,Fernando Hugo,2024-01-28,90,
+5916,2024-02-08,prorrogacao,Fernando Hugo,2024-01-28,90,
+5920,2024-02-22,licenca,Jô Farias,2024-02-26,120,
+5927,2024-03-06,licenca,Firmo Camurça,,120,
+5927,2024-03-06,entra,Dr. Aloísio,2024-03-06,,Firmo Camurça
+6005,2024-04-30,licenca,Lucílvio Girão,2024-04-29,120,
+6013,2024-05-09,licenca,Guilherme Landim,2024-05-09,120,
+6034,2024-05-29,licenca,Stuart Castro,2024-06-03,120,
+6037,2024-06-04,licenca,Stuart Castro,2024-06-03,120,
+6037,2024-06-04,entra,Tomaz Holanda,2024-06-04,,Stuart Castro
+6078,2024-07-09,licenca,Ap. Luiz Henrique,2024-07-08,120,
+6078,2024-07-09,entra,Evaldo Costa,2024-07-09,,Ap. Luiz Henrique
+6120,2024-08-03,licenca,Luana Régia,2024-09-03,120,
+6120,2024-08-03,entra,Martinha Brandão,2024-08-03,,Luana Régia
+6090,2024-08-06,sai,Nizo Costa,2024-08-06,,
+6090,2024-08-06,entra,Pedro Lobo,2024-08-06,,Nizo Costa
+6132,2024-10-08,licenca,Gabriella Aguiar,,120,
+6133,2024-10-08,licenca,Gabriella Aguiar,,120,
+6193,2025-02-04,licenca,Fernando Santana,2025-02-03,,
+6222,2025-03-13,licenca,Júlio César Filho,2025-03-13,120,
+6222,2025-03-13,entra,Acrísio Sena,2025-03-13,,Júlio César Filho
+6236,2025-03-13,licenca,Júlio César Filho,2025-03-13,120,
+6236,2025-03-13,entra,Acrísio Sena,2025-03-13,,Júlio César Filho
+6382,2025-05-03,licenca,Emília Pessoa,2025-06-02,120,
+6392,2025-06-04,licenca,Emília Pessoa,2025-06-02,120,
+6392,2025-06-04,entra,Gordim Araújo,2025-06-04,,Emília Pessoa
+6406,2025-06-12,licenca,Alysson Aguiar,2025-06-12,120,
+6406,2025-06-12,entra,Pedro Lobo,2025-06-12,,Alysson Aguiar
+6414,2025-06-24,licenca,Dra. Silvana,,120,
+6417,2025-06-24,licenca,Dra. Silvana,,120,
+6431,2025-06-26,licenca,Dra. Silvana,,120,
+6431,2025-06-26,entra,Pedro Matos,2025-06-26,,Dra. Silvana
+6442,2025-07-03,licenca,Emília Pessoa,2025-06-02,120,
+6442,2025-07-03,licenca,Simão Pedro,2025-07-03,120,
+6442,2025-07-03,entra,Keivia Dias,2025-07-03,,Simão Pedro
+6456,2025-08-05,licenca,David Durand,2025-08-05,120,
+6456,2025-08-05,licenca,Carmelo Neto,2025-08-01,120,
+6456,2025-08-05,entra,Manoel Duca,2025-08-05,,David Durand
+6456,2025-08-05,entra,David Vasconcelos,2025-08-05,,Carmelo Neto
+6468,2025-08-07,entra,Acrísio Sena,2025-08-07,,Nizo Costa
+6468,2025-08-07,sai,Nizo Costa,2025-08-07,,
+6469,2025-08-12,licenca,Renato Roseno,2025-08-08,120,
+6469,2025-08-12,entra,Léo Suricate,2025-08-12,,Renato Roseno
+6543,2025-10-21,licenca,Alcides Fernandes,2025-10-22,120,
+6545,2025-10-23,licenca,Alcides Fernandes,,,
+6545,2025-10-23,entra,Pedro Matos,2025-10-23,,Alcides Fernandes
+6551,2025-11-06,sai,Léo Suricate,2025-11-06,,
+6551,2025-11-06,entra,Professora Zuleide,2025-11-06,,Léo Suricate
+6727,2025-12-11,licenca,Stuart Castro,2025-12-09,120,
+6728,2025-12-11,licenca,Stuart Castro,2025-12-09,120,
+6728,2025-12-11,licenca,Stuart Castro,,120,
+6728,2025-12-11,entra,Tomaz Holanda,2025-12-11,,Stuart Castro
+6802,2026-03-17,licenca,Sargento Reginauro,2026-03-09,120,
+6805,2026-03-17,licenca,Sargento Reginauro,2026-03-09,120,
+6817,2026-03-24,licenca,Sargento Reginauro,,120,
+6817,2026-03-24,entra,Tony Brito,2026-03-24,,Sargento Reginauro
+6828,2026-04-01,volta,Osmar Baquit,2026-04-01,,
+6828,2026-04-01,volta,Lia Gomes,2026-04-01,,
+6828,2026-04-01,licenca,Osmar Baquit,2026-04-01,120,
+6829,2026-04-07,volta,Fernando Santana,2026-04-01,,
+6829,2026-04-07,volta,Zezinho Albuquerque,2026-04-01,,
+6829,2026-04-07,volta,Moisés Braz,2026-04-02,,
+6829,2026-04-07,licenca,Fernando Santana,2026-04-07,120,
+6829,2026-04-07,prorrogacao,Stuart Castro,,120,
+6838,2026-04-07,prorrogacao,Stuart Castro,,120,
+6831,2026-04-09,licenca,Sérgio Aguiar,2026-04-09,120,
+6832,2026-04-14,licenca,Juliana Lucena,2026-04-14,,
+6833,2026-04-15,licenca,Leonardo Pinheiro,2026-04-15,120,
+6833,2026-04-15,entra,Walter Cavalcante,2026-04-15,,Juliana Lucena
+6969,2026-07-07,prorrogacao,Sargento Reginauro,2026-07-07,30,
+7000,2026-08-04,licenca,Guilherme Landim,2026-08-03,120,
+7000,2026-08-04,volta,Osmar Baquit,2026-08-04,,
+7000,2026-08-04,licenca,Guilherme Landim,2026-08-04,,
+7000,2026-08-04,continua,Guilherme Bismarck,2026-08-04,,Guilherme Landim
+7000,2026-08-04,prorrogacao,Stuart Castro,,120,
+7001,2026-08-04,prorrogacao,Stuart Castro,,120,
+7003,2026-08-05,licenca,Missias Dias,2026-08-05,120,
+7003,2026-08-05,sai,Antônio Granja,2026-08-07,,
+7003,2026-08-05,volta,Fernando Santana,2026-08-05,,
+7003,2026-08-05,licenca,Missias Dias,2026-08-05,,
+7003,2026-08-05,continua,Walter Cavalcante,2026-08-05,,Missias Dias
+7013,2026-08-11,licenca,Sargento Reginauro,2026-08-11,120,
+7013,2026-08-11,sai,Antônio Granja,2026-08-07,,
+7013,2026-08-11,continua,Tin Gomes,2026-08-11,,Antônio Granja
+7063,2026-10-15,licenca,Osmar Baquit,2026-10-15,,
+7063,2026-10-15,entra,Tin Gomes,2026-10-15,,Osmar Baquit
+7091,2026-11-05,licenca,Zezinho Albuquerque,2026-11-04,,
+7091,2026-11-05,entra,Almir Bié,2026-11-05,,Zezinho Albuquerque
