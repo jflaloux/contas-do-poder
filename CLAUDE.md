@@ -156,6 +156,9 @@ armadilhas que não estão escritas em outro lugar.
 - Assembleias: o deputado licenciado (secretário de Estado, por exemplo) costuma continuar na folha com o subsídio (PR,
   PI, PA): estar na folha não é estar no cargo. Use um sinal de exercício (gabinete com comissionados no PR, notas da
   verba no PI, verba ou gabinete no PA).
+- ALRS (RS): a folha de um número funcional num mês pode ter mais de uma linha (o suplente exonerado e nomeado de novo no
+  mesmo mês): somar todas (`rs.linha_da_folha`), nunca ler só a primeira (até 12/2026, Dimas Costa aparecia com R$ 0 em
+  fev/2026). Vale para qualquer consulta que devolve uma lista por pessoa e mês.
 - ALRN (RN): a API do Portal da Transparência exige autenticação e não é usada (verba e folha ficam de fora). A lista
   de parlamentares (api-transparencialegislativa) é aberta, mas traz CPF e data de nascimento: ler só nome, vigência e
   partido.
