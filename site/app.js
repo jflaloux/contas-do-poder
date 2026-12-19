@@ -3967,7 +3967,7 @@
       h("div", { class: "grade-cartoes grade-cartoes--3" }, q.map((c) => h("article", { class: "cartao" },
         h("div", { class: "cartao__cabeca" }, h("h3", null, c.t)),
         estatistica(c.r, c.v, c.s)))),
-      h("p", { class: "nota" }, "Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte." + (/^\d{2}\/\d{2}\/\d{4}$/.test(atualizadoEm()) ? ` Números lidos das fontes em ${atualizadoEm()}.` : "")),
+      h("p", { class: "nota" }, "Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte." + (((document.querySelector('meta[name="dado-brasil-leitura"]') || {}).content) ? ` ${document.querySelector('meta[name="dado-brasil-leitura"]').content}` : "")),
       h("p", null, h("a", { class: "botao botao--leve", href: "/brasil", onclick: () => { S.origem = "inicio"; evento("abrir_brasil", { origem: "inicio" }); } }, "Ver todos os números do Brasil\u00a0→")));
   }
   const METRICAS = {

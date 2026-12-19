@@ -209,20 +209,25 @@ const BRASIL = (() => {
   ] : [];
   // título e descrição de /brasil: os números saem daqui (mesma fonte das frases da página), com espaço comum em vez de espaço sem quebra
   const sp = (t) => t.replace(/\u00a0/g, " ");
-  B.descricao = B.ok ? `Câmaras municipais: ${sp(longo(B.cidades.total))} em um ano; ${pt(B.cidades.vereadores)} vereadores eleitos em 2024. Deputados federais: ${sp(longo(B.d.t.s))} no mandato 2023–2026. Cada número com período e fonte.` : "";
+  B.descricao = B.ok ? `Câmaras de vereadores: ${sp(longo(B.cidades.total))} em um ano; ${pt(B.cidades.vereadores)} vereadores eleitos em 2024. Deputados federais: ${sp(longo(B.d.t.s))} em 2023–2026. Com período e fonte.` : "";
+  if (B.descricao.length > 155) console.warn(`AVISO: descrição de /brasil com ${B.descricao.length} caracteres`);
+  // a data da leitura: a de cada arquivo de onde saem os números (balanco.json: deputados e senadores; governadores.json), nunca a do situacao.json nem a do build.
+  // municipios.json (Siconfi, contas anuais) não tem data de leitura: a frase diz o ano das contas. dateModified = a mais nova das duas.
+  const dia = (m) => { const t = String((m && m.gerado_em) || "").slice(0, 10); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : ""; }, br = (t) => `${t.slice(8, 10)}/${t.slice(5, 7)}/${t.slice(0, 4)}`;
+  const dBal = dia(BAL && BAL.meta), dGov = dia(GOV.meta);
+  B.leitura = dBal && dGov ? { texto: `Deputados e senadores lidos das fontes em ${br(dBal)}; governadores, em ${br(dGov)}.`, modificado: dBal > dGov ? dBal : dGov } : { texto: "", modificado: null };
   return B;
 })();
 if (!BRASIL.ok) MODELO = MODELO.replace(' · <a href="/brasil">O Brasil em números</a>', ""); // sem a página, nenhum link para ela (arquivo que falta não derruba nada, e o link não vira 404)
-MODELO = MODELO.replace(/<\/head>/, `<meta name="dado-n-cidades" content="${String(VALORES_DADO["n-cidades"] || "")}">\n${BRASIL.quadros.length === 3 ? `<meta name="dado-brasil" content="${JSON.stringify(BRASIL.quadros).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n` : ""}</head>`);
+MODELO = MODELO.replace(/<\/head>/, `<meta name="dado-n-cidades" content="${String(VALORES_DADO["n-cidades"] || "")}">\n${BRASIL.leitura.texto ? `<meta name="dado-brasil-leitura" content="${BRASIL.leitura.texto.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n` : ""}${BRASIL.quadros.length === 3 ? `<meta name="dado-brasil" content="${JSON.stringify(BRASIL.quadros).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n` : ""}</head>`);
 // O bloco "No Brasil" da inicial já no HTML (o app.js desenha o mesmo bloco em secBrasil e troca este quando a página abre: mudando o texto lá, mude aqui):
 // sem ele, quem lê a inicial sem JavaScript (busca, assistentes) só vê "Carregando" e a página /brasil só tem o link do rodapé. DATA_ATUALIZADA é definida mais adiante.
 function brasilInicialHTML() {
   if (BRASIL.quadros.length !== 3) return "";
-  const dt = `${DATA_ATUALIZADA.slice(8, 10)}/${DATA_ATUALIZADA.slice(5, 7)}/${DATA_ATUALIZADA.slice(0, 4)}`;
   return `<section class="bloco" id="brasil" aria-labelledby="t-brasil"><p class="rotulo">O Brasil em números</p><h2 id="t-brasil">No Brasil</h2>`
     + `<div class="grade-cartoes grade-cartoes--3">${BRASIL.quadros.map((c) => `<article class="cartao"><div class="cartao__cabeca"><h3>${esc(c.t)}</h3></div>`
       + `<div class="estatistica"><span class="rotulo">${esc(c.r)}</span><span class="estatistica__valor">${esc(c.v)}</span><span class="estatistica__comp">${esc(c.s)}</span></div></article>`).join("")}</div>`
-    + `<p class="nota">Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte. Números lidos das fontes em ${dt}.</p>`
+    + `<p class="nota">Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte. ${BRASIL.leitura.texto ? ` ${BRASIL.leitura.texto}` : ""}</p>`
     + `<p><a class="botao botao--leve" href="/brasil">Ver todos os números do Brasil\u00a0→</a></p></section>`;
 }
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -1175,10 +1180,10 @@ if (BRASIL.ok) {
   const corpoPag = trilhaHTML(trilha) + `<section class="bloco" id="cargo"><p class="rotulo">Todos os cargos</p><h1 class="titulo-pagina">O Brasil em números</h1>`
     + `<ul class="lista nota"><li><strong>O que mostra:</strong> uma frase por cargo, com o número que os arquivos do site trazem, o período e a fonte. Cada cargo tem o link da lista, para ver a pessoa ou a cidade.</li>`
     + `<li><strong>Como ler:</strong> os cargos não se somam: cada um tem um período e um conceito (o gasto de um ano das Câmaras municipais não é o custo de quatro anos de mandato federal).</li></ul>`
-    + `${tabela}${fora}<p class="nota">Números lidos das fontes em ${esc(`${DATA_ATUALIZADA.slice(8, 10)}/${DATA_ATUALIZADA.slice(5, 7)}/${DATA_ATUALIZADA.slice(0, 4)}`)}. As fontes de cada dado estão em <a href="/fontes">Fontes dos dados</a>.</p></section>`;
+    + `${tabela}${fora}<p class="nota">${esc(BRASIL.leitura.texto)} As fontes de cada dado estão em <a href="/fontes">Fontes dos dados</a>.</p></section>`;
   paginas.push(["brasil", pagina("brasil", "Quanto custam Câmaras de vereadores, deputados e senadores no Brasil | Contas do Poder",
     BRASIL.descricao, corpoPag,
-    { carregando: false, leve: true, ld: [trilhaLD(trilha)], modificado: DATA_ATUALIZADA })]);
+    { carregando: false, leve: true, ld: [trilhaLD(trilha)], modificado: BRASIL.leitura.modificado })]);
 }
 {
   const lim = Object.entries((D.meta.limites_cota_camara) || {}).sort((a, b) => a[1] - b[1]);
