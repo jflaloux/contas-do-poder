@@ -110,6 +110,10 @@ ata,sessao,ato,nome,inicio,dias,par
 7003,2026-08-05,licenca,Missias Dias,2026-08-05,,
 7003,2026-08-05,continua,Walter Cavalcante,2026-08-05,,Missias Dias
 7013,2026-08-11,licenca,Sargento Reginauro,2026-08-11,120,
+7013,2026-08-11,volta,Sérgio Aguiar,2026-08-07,,
+7013,2026-08-11,volta,Sargento Reginauro,2026-08-07,,
+7013,2026-08-11,licenca,Sargento Reginauro,,,
+7013,2026-08-11,entra,Tony Brito,2026-08-11,,Sargento Reginauro
 7013,2026-08-11,sai,Antônio Granja,2026-08-07,,
 7013,2026-08-11,continua,Tin Gomes,2026-08-11,,Antônio Granja
 7063,2026-10-15,licenca,Osmar Baquit,2026-10-15,,

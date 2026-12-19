@@ -13,8 +13,10 @@ das sessões do plenário registram (https://www.al.ce.gov.br/atas, desde 19/12/
 Estado, licença de saúde) continua na folha, mas fica fora do cargo do início ao fim da licença; o suplente conta desde a
 posse até a véspera da volta do titular. Das atas, só os atos de licença, posse, volta e saída (nome parlamentar e datas)
 são guardados (atas_atos.csv), e cada ata é lida uma vez (atas_lidas.csv). Plano de queda: sem atas_atos.csv, ou com um
-nome das atas que não se acha na folha, ficam os meses na folha (como antes) e o aviso da seção 7b da conferência; a
-rodada não para. Quem está no cargo hoje sai da página de deputados da Alece (https://www.al.ce.gov.br/deputados), que
+nome das atas que não se acha na folha, o CE fica com a parte anterior em assembleias.json, e o motivo vai para a
+situação (meta "_recusar", vereadores.comum.trava_cadeiras); a rodada não para. Sem parte anterior, entram os meses na
+folha, como antes de 19/12/2026. O suplente sem o ato de posse nas atas começa no início da licença do titular que ninguém
+mais ocupou naquele mês (_inicios_sem_posse), como em Goiás. Quem está no cargo hoje sai da página de deputados da Alece (https://www.al.ce.gov.br/deputados), que
 marca os licenciados e lista os suplentes em exercício.
 """
 import csv
@@ -148,6 +150,8 @@ def _ata(numero):
 _EXTENSO = {"um": 1, "uma": 1, "primeiro": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7,
             "oito": 8, "nove": 9, "dez": 10, "onze": 11, "doze": 12, "treze": 13, "quatorze": 14, "catorze": 14, "quinze": 15,
             "dezesseis": 16, "dezessete": 17, "dezoito": 18, "dezenove": 19, "vinte": 20, "trinta": 30, "mil": 1000}
+_MESES_NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro",
+               "dezembro"]
 _MESES = ["janeiro", "fevereiro", "marco", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"]
 
 
@@ -244,7 +248,7 @@ def atos_da_ata(texto, sessao):
         if nome:
             achados.append({"ato": ato, "nome": nome, "inicio": inicio, "dias": dias, "pos": pos})
 
-    for m in re.finditer(r"[Cc]onced(?:e|er|eu|ida)\b|[Cc]oncess[aã]o da licen[cç]a|[Pp]rorroga a licen[cç]a|[Rr]equerimento d[oa] " + _DEP, texto):
+    for m in re.finditer(r"[Cc]onced(?:e|er|eu|ida|ido)\b|[Cc]oncess[aã]o da licen[cç]a|[Pp]rorroga a licen[cç]a|[Rr]equerimento d[oa] " + _DEP, texto):
         f = _frase(texto, m.start())
         if "licen" not in f or "Deputad" not in f:
             continue
@@ -274,9 +278,17 @@ def atos_da_ata(texto, sessao):
             add("volta", m.group(1), _data(q, sessao) if q else sessao, pos=m.start())
     for m in re.finditer(r"retorno (?:às|as) atividades parlamentares d[oa]\s+" + _DEP + _NOME, texto):
         add("volta", m.group(1), sessao, pos=m.start())
+    # "na última sexta, dia 7 de agosto, retornaram as atividades parlamentares os Deputados Sérgio Aguiar e Sargento Reginauro"
+    for m in re.finditer(r"retornaram\s+(?:[àa]s\s+)?atividades\s+parlamentares\s+(?:os|as)\s+Deputad[oa]s\s+", texto):
+        antes = texto[max(0, m.start() - 160):m.start()]
+        antes = antes[antes.rfind(". ") + 1:] if ". " in antes else antes
+        q = list(re.finditer(r"dia\s+" + _DATA, antes))
+        lista = re.match(r"((?:" + _NOME + r")(?:\s*,\s*" + _NOME + r")*(?:\s+e\s+" + _NOME + r")?)", texto[m.end():])
+        for i, nome in enumerate(re.split(r"\s*,\s*|\s+e\s+", lista.group(1)) if lista else []):
+            add("volta", nome, _data(q[-1], sessao) if q else sessao, pos=m.start() + i)
     for rx in (r"declarou[- ](?:o\s+)?(?:re)?empossad[oa]\s+(?:no\s+" + _EXERCICIO + r"\s+|na\s+atividade\s+[Pp]arlamentar\s+)?(?:(?:o|a)\s+)?(?:Senhor[a]?\s+)?" + _DEP + _NOME,
                r"(?:convocou|convocad[oa])\s+(?:e\s+reassumiu|para\s+reassumir)\s+o\s+" + _EXERCICIO + r"\s+(?:o|a)\s+" + _DEP + _NOME,
-               r"retorna\s+ao\s+" + _EXERCICIO + r"\s+(?:o|a)\s+" + _DEP + _NOME,
+               r"retorna(?:ndo)?\s+ao\s+" + _EXERCICIO + r"\s+(?:o|a)\s+" + _DEP + _NOME,
                r"fica\s+reempossad[oa]\s+no\s+" + _EXERCICIO + r"\s+(?:o|a)\s+" + _DEP + _NOME,
                r"comunicou\s+o\s+retorno\s+d[oa]\s+" + _DEP + _NOME + r",?\s+para\s+o\s+exerc[ií]cio"):
         for m in re.finditer(rx, texto):
@@ -437,11 +449,12 @@ def exercicio_pelas_atas(atos, avisos):
     return titulares, suplentes
 
 
-def dias_dos_suplentes(meses, eventos):
+def dias_dos_suplentes(meses, eventos, sem_posse=None):
     """Os dias em exercício de um suplente pelos meses da folha (`meses`: {AAAAMM}) e pelos atos das atas (`eventos`:
     [(dia, "entra" ou "sai")]): em cada sequência de meses seguidos na folha, o primeiro mês começa no dia da posse (o
     último ato do mês, se for de entrada) e o último acaba na véspera da saída (o último ato do mês, se for de saída). Os
-    meses do meio ficam inteiros: a folha diz que a pessoa continuou."""
+    meses do meio ficam inteiros: a folha diz que a pessoa continuou. Sem a posse nas atas, o primeiro mês começa no dia
+    de `sem_posse` ({AAAAMM: dia}: o início da licença do titular que ninguém mais ocupou, como em Goiás), ou no dia 1º."""
     from calendar import monthrange
     from datetime import timedelta
     blocos, ivs = [], []
@@ -457,6 +470,8 @@ def dias_dos_suplentes(meses, eventos):
         ev = no_mes(p)
         if ev and ev[-1][1] == "entra" and (len(b) > 1 or ev[-1][0] <= ate):
             de = ev[-1][0]
+        elif not any(e == "entra" for _, e in ev) and (sem_posse or {}).get(p):
+            de = sem_posse[p]
         ev = no_mes(u)
         if ev and ev[-1][1] == "sai" and ev[-1][0] > de:
             ate = ev[-1][0] - timedelta(days=1)
@@ -552,16 +567,18 @@ def _achador(nomes_folha):
 def _pelas_atas(folha, achar, tse):
     """{matrícula: [(de, até)]} pelos atos das atas (exercicio_pelas_atas), para comum.por_dia_oficial, e os avisos. Os
     titulares pelos dias das licenças; os suplentes pelos meses da folha, com o dia da posse e o da saída nas pontas
-    (dias_dos_suplentes). Sem o arquivo, ou com um nome que não se acha na folha e que tem ato desde 2025: {}."""
+    (dias_dos_suplentes). Sem o arquivo, ou com um nome que não se acha na folha e que tem ato desde 2025: ({}, [], motivo),
+    e a gravação fica com a parte anterior do CE em assembleias.json (vereadores.comum.trava_cadeiras)."""
     arq = PASTA / "atas_atos.csv"
     if not arq.exists():
-        return {}, []
+        return {}, [], "sem o arquivo dos atos das atas do plenário (atas_atos.csv)"
     avisos = []
     try:
-        tit, sup = exercicio_pelas_atas(pd.read_csv(arq, dtype=str).fillna("").to_dict("records"), avisos)
+        atos = pd.read_csv(arq, dtype=str).fillna("").to_dict("records")
+        tit, sup = exercicio_pelas_atas(atos, avisos)
     except Exception as e:  # noqa: BLE001
-        log(f"  Alece, atas: os atos não foram lidos ({type(e).__name__}: {e}); ficam os meses na folha")
-        return {}, []
+        log(f"  Alece, atas: os atos não foram lidos ({type(e).__name__}: {e})")
+        return {}, [], f"os atos das atas do plenário não foram lidos ({type(e).__name__})"
     meses = {int(m): set(g.ano * 100 + g.mes) for m, g in folha.groupby("matricula")}
     inicio, longe = date(INICIO // 100, INICIO % 100, 1), date(9999, 12, 31)
     exercicio, sem, sem_folha = {}, [], []
@@ -571,18 +588,46 @@ def _pelas_atas(folha, achar, tse):
             exercicio[int(v["mat"])] = [(a, b or longe) for a, b in ivs]
         elif not any(a <= inicio and b is None for a, b in ivs):  # licença desde 2025
             (sem_folha if comum.achar(nome, tse) else sem).append(nome)
+    sem_posse = _inicios_sem_posse(tit, sup, atos, meses, achar)
     for nome, ev in sup.items():
         v = achar(nome)
         if v and int(v["mat"]) not in exercicio:
-            exercicio[int(v["mat"])] = dias_dos_suplentes(meses.get(int(v["mat"]), ()), ev)
+            exercicio[int(v["mat"])] = dias_dos_suplentes(meses.get(int(v["mat"]), ()), ev, sem_posse.get(nome))
         elif not v and any(d > inicio for d, _ in ev):  # a saída em 01/01/2025 é de quem saiu em 2024
             (sem_folha if comum.achar(nome, tse) else sem).append(nome)
     if sem_folha:  # candidatos de 2022 que não estão na folha desde 2025 (a deputada que virou vice-prefeita, por exemplo)
         log(f"  Alece, atas: na ata, sem folha desde {INICIO % 100:02d}/{INICIO // 100}: {', '.join(sem_folha)}")
     if sem:
-        log(f"  Alece, atas: nomes das atas sem deputado na folha: {', '.join(sem)}; ficam os meses na folha")
-        return {}, []
-    return exercicio, avisos
+        return {}, [], f"nomes das atas do plenário sem deputado na folha: {', '.join(sem)}"
+    return exercicio, avisos, ""
+
+
+def _inicios_sem_posse(tit, sup, atos, meses, achar):
+    """{suplente: {AAAAMM: dia}}: o suplente que entra na folha num mês sem o ato de posse nas atas começa no início da
+    licença do titular que começou naquele mês e que nenhum outro suplente ocupou (Tin Gomes, em 02/2025, na licença de
+    Fernando Santana, de 03/02). Só quando é uma licença e um suplente no mês; senão, o dia 1º."""
+    from datetime import timedelta
+    pares = [(a["par"], date.fromisoformat(a["inicio"] or a["sessao"])) for a in atos if a["ato"] in ("entra", "continua") and a["par"]]
+    licencas = {}
+    for nome, ivs in tit.items():
+        for _, b in ivs:
+            if b is None:
+                continue
+            s = b + timedelta(days=1)
+            if s.day > 1 and not any(p == nome and abs((d - s).days) <= 30 for p, d in pares):
+                licencas.setdefault(s.year * 100 + s.month, []).append(s)
+    novos = {}
+    for nome, ev in sup.items():
+        v = achar(nome)
+        ms = sorted(meses.get(int(v["mat"]), ())) if v else []
+        for am in ms:
+            if am > INICIO and (am - 1 if am % 100 > 1 else am - 89) not in ms and not any(e == "entra" and d.year * 100 + d.month == am for d, e in ev):
+                novos.setdefault(am, []).append(nome)
+    saida = {}
+    for am, nomes in novos.items():
+        if len(nomes) == 1 and len(licencas.get(am, [])) == 1:
+            saida.setdefault(nomes[0], {})[am] = licencas[am][0]
+    return saida
 
 
 def _volta_depois_dos_dados(mandatos, exercicio, atual, ultimo_dado):
@@ -600,16 +645,27 @@ def _volta_depois_dos_dados(mandatos, exercicio, atual, ultimo_dado):
     return mandatos
 
 
-def _licenciado_o_tempo_todo(antes, mandatos, exercicio, avisos):
+# o motivo da licença de quem esteve licenciado em todos os meses com dados, pelo texto da ata (o robô guarda só nome e datas)
+MOTIVO_LICENCA = {"Oriel Filho": "para ser secretário de Estado"}  # ata 5562, de 02/03/2023: Secretaria da Pesca e Aquicultura
+
+
+def _licenciado_o_tempo_todo(antes, mandatos, exercicio, avisos, obs=None, nomes=None):
     """Quem a folha paga e, pelas atas, esteve licenciado em todos os meses com dados (Oriel Filho, secretário de Estado
     desde 02/03/2023) não pode sumir: fica com o último período no cargo antes dos dados (a página diz quando saiu), e o
-    salário da folha aparece em cada mês. Sem nenhum dia no cargo nas atas lidas, ficam os meses na folha (e um aviso)."""
+    salário da folha aparece em cada mês, com a observação em `obs` ({código: texto}; `nomes`: {código: nome parlamentar}).
+    Sem nenhum dia no cargo nas atas lidas, ficam os meses na folha (e um aviso)."""
+    from datetime import timedelta
     com = {p["codigo"] for p in mandatos}
     inicio = date(INICIO // 100, INICIO % 100, 1)
     for cod in sorted({p["codigo"] for p in antes} - com):
         ivs = [(a, b) for a, b in exercicio.get(cod, ()) if b < inicio]
         if ivs:
             mandatos.append({"codigo": cod, "inicio": ivs[-1][0].isoformat(), "fim": ivs[-1][1].isoformat()})
+            if obs is not None:
+                d = ivs[-1][1] + timedelta(days=1)
+                motivo = MOTIVO_LICENCA.get((nomes or {}).get(cod, ""), "")
+                obs[cod] = (f"Licenciado{' ' + motivo if motivo else ''} desde {_MESES_NOME[d.month - 1]} de {d.year}; "
+                            "a folha da Alece continua pagando.")
         else:
             mandatos += [p for p in antes if p["codigo"] == cod]
             avisos.append(f"{cod}: sem nenhum dia no cargo nas atas lidas; ficam os meses na folha")
@@ -658,20 +714,27 @@ def montar(tipos):
         pagos = set(folha[folha.ano * 100 + folha.mes == ultimo_dado].matricula.astype(int))
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, pagos=pagos)
     # os dias no cargo pelas atas do plenário (licenças, posses, voltas e saídas); sem atas_atos.csv, ou com um nome das atas
-    # que não se acha na folha, fica como antes: os meses na folha e o aviso da seção 7b da conferência, sem travar a rodada
-    exercicio, avisos = _pelas_atas(folha, achar, tse)
+    # que não se acha na folha, a montagem fica com os meses na folha e a gravação, com a parte anterior do CE (o motivo vai
+    # para a situação: meta "_recusar", vereadores.comum.trava_cadeiras); sem parte anterior, entra a montagem pela folha
+    exercicio, avisos, motivo = _pelas_atas(folha, achar, tse)
     if exercicio:
         # a VDP não é sinal de exercício: a Alece continua lançando a verba no nome do titular licenciado (secretário de
         # Estado, licença de saúde); ela fica com a pessoa, fora dos meses no cargo
         antes = mandatos
         mandatos = comum.por_dia_oficial(mandatos, exercicio, ultimo_dado, {}, avisos, "nas atas do plenário")
         mandatos = _volta_depois_dos_dados(mandatos, exercicio, atual, ultimo_dado)
-        mandatos = _licenciado_o_tempo_todo(antes, mandatos, exercicio, avisos)
+        obs = {}
+        mandatos = _licenciado_o_tempo_todo(antes, mandatos, exercicio, avisos, obs, {v["codigo"]: v["nome"] for v in ver})
     for a in avisos:
         log(f"  Alece, atas: {a}")
     cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
                lista_oficial=atual is not None)
     if exercicio:  # o licenciado continua na folha (secretário de Estado, licença de saúde): o salário fica, fora do cargo
-        cfg.update(manter_pagos=True, pago_em_licenca=True, notas=NOTAS_ATAS + CFG["notas"][1:], historico_oficial=True)
-    return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha),
-                     despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]] if desp is not None else None)
+        # os dias de cada licença e posse: a conferência conta dia a dia (oc_por_dia), nenhum dia acima das 46 cadeiras
+        cfg.update(manter_pagos=True, pago_em_licenca=True, notas=NOTAS_ATAS + CFG["notas"][1:], historico_oficial=True, oc_por_dia=True,
+                   obs=obs)
+    r = vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha),
+                  despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]] if desp is not None else None)
+    if motivo and r:  # pela folha, o licenciado voltaria ao cargo (53 para 46 cadeiras): fica a parte anterior do CE
+        r[0]["_recusar"] = "no cargo sem as atas do plenário: " + motivo
+    return r

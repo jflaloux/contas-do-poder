@@ -102,6 +102,16 @@ def executar():
     leg = ps[0]["per"]["leg"]
     caso("montar: mês com a verba pendente conta no salário e fica fora da média da verba",
          leg["m"] == 3 and leg["mc"] == 1 and abs(leg["g"] - 9300) < 1 and abs(leg["c"] - 1000) < 0.01 and ps[0]["va"] == [202502, 202503])
+    # 19/12/2026: o mês de 1 ou 2 dias (fora_da_media) fica no total e fora das médias; a observação da pessoa (obs)
+    ganha_fm = pd.DataFrame([(2025, m, 1, "salario", v) for m, v in ((1, 3100.0), (2, 3100.0), (3, 100.0))],
+                            columns=["ano", "mes", "codigo", "categoria", "valor"])
+    _, ps = vc.montar({"cod": 1, "n": "Teste", "uf": "XX", "casa": "Câmara", "inicio": 202501, "ultimo_mes": 202503,
+                       "fora_da_media": {1: [202503]}, "obs": {1: "Licenciado desde março de 2023."}}, vc.Tipos(), ver, mand,
+                      ganha=ganha_fm, despesas=desp2)
+    leg = ps[0]["per"]["leg"]
+    caso("montar: o mês de 1 ou 2 dias entra no total e sai das médias do salário e da verba; a observação vai para a pessoa",
+         abs(leg["g"] - 6300) < 0.01 and leg["mg"] == 2 and leg["mc"] == 2 and leg["m"] == 3
+         and ps[0].get("obs") == "Licenciado desde março de 2023.")
     # verba da Câmara do Recife congelada (27/10/2026): a fonte não é pulada (a folha continua) e o robô não chama a verba
     from unittest import mock
     from . import onde, situacao
@@ -494,6 +504,26 @@ def executar():
             saida_ok = vc.trava_cadeiras(ok_t, arq_t, "uf", ("meta", "estados"), 202502)
             caso("Trava das cadeiras: a troca no mesmo dia passa, o estado entra com o dado novo e a recusa vira aceite",
                  saida_ok["meta"]["estados"]["PI"]["v"] == 3 and _u.ler_recusas()[f"{_u._rel(arq_t)}#uf=PI"]["estado"] == "aceito")
+            # RS (19/12/2026): um nome novo nas Presenças em Plenário que não se acha -> a montagem marca "_recusar" e o RS
+            # fica com a parte anterior (e não volta aos meses da folha, que trariam o licenciado de volta ao cargo)
+            from .assembleias import rs as alrs_t
+            with _tf.TemporaryDirectory() as tmp_p:
+                linhas_p = [{"ano": am // 100, "mes": am % 100, "codigo": 1, "nome": "A", **{k: 0 for k in alrs_t.SITUACOES},
+                             "presenca": 2, "lido": "2025-09-15"} for am in range(202502, 202509)]
+                linhas_p.append(dict(linhas_p[-1], codigo=77, nome="Nome Novo"))
+                pd.DataFrame(linhas_p).to_csv(_P(tmp_p) / "presencas.csv", index=False)
+                motivo_p = []
+                with mock.patch.object(alrs_t, "PASTA", _P(tmp_p)), mock.patch.object(alrs_t, "_tse", lambda n, tse: {"A": {"sq": "100"}}.get(n, {})):
+                    sem_p = alrs_t.meses_pelas_presencas({}, pd.DataFrame([{"codigo": 1, "nome": "A"}]), 202509, {100}, motivo_p)
+            novo_r = ass([[["20250101", None]], [["20250101", None]]], 2, 3)
+            novo_r["meta"]["estados"]["PI"]["_recusar"] = "no cargo sem as Presenças em Plenário: " + "; ".join(motivo_p)
+            saida_r = vc.trava_cadeiras(novo_r, arq_t, "uf", ("meta", "estados"), 202502)
+            ev_r = _u.ler_recusas().get(f"{_u._rel(arq_t)}#uf=PI", {})
+            caso("Trava: a fonte de exercício com um nome novo que não se acha (presenças do RS) deixa o estado com a parte anterior, "
+                 "com o motivo na situação, e a marca não vai para o arquivo",
+                 sem_p is None and "Nome Novo" in motivo_p[0] and saida_r["meta"]["estados"]["PI"]["v"] == 1
+                 and ev_r.get("estado") == "recusado" and "Nome Novo" in ev_r.get("texto", "")
+                 and saida_r["meta"]["estados"]["GO"]["v"] == 3 and "_recusar" not in saida_r["meta"]["estados"]["PI"])
         finally:
             _u._arquivo_eventos, _u._eventos = guardados_t
     # Goiás (19/12/2026): os dias no cargo pela página "Deputados fora do exercício" da Alego (go.linha_do_tempo)
@@ -624,6 +654,35 @@ def executar():
          "antes); sem nenhum dia no cargo nas atas, ficam os meses na folha",
          fica == [{"codigo": 1, "inicio": "2023-02-01", "fim": "2023-03-01"}, {"codigo": 2, "inicio": "2025-01-01", "fim": None}]
          and len(av_l) == 1)
+    obs_l = {}
+    alece._licenciado_o_tempo_todo(antes_m, [], {1: [(_d(2023, 2, 1), _d(2023, 3, 1))]}, [], obs_l, {1: "Oriel Filho"})
+    caso("Alece: o licenciado o tempo todo ganha a observação, com o mês da licença",
+         obs_l == {1: "Licenciado para ser secretário de Estado desde março de 2023; a folha da Alece continua pagando."})
+    # o suplente sem o ato de posse começa no início da licença do titular que ninguém mais ocupou (Tin Gomes, 02/2025)
+    tit_s = {"Fernando Santana": [(alece.INICIO_ATAS, _d(2025, 2, 2))], "Outro": [(alece.INICIO_ATAS, _d(2025, 2, 9))]}
+    atos_s = [{"ato": "entra", "nome": "Fulano", "inicio": "2025-02-10", "sessao": "2025-02-10", "par": "Outro"}]
+    sup_s = {"Tin Gomes": [(_d(2026, 8, 11), "entra")], "Fulano": [(_d(2025, 2, 10), "entra")]}
+    mats_s = {"Tin Gomes": {"mat": 7}, "Fulano": {"mat": 8}}
+    ini_s = alece._inicios_sem_posse(tit_s, sup_s, atos_s, {7: {202501 + i for i in range(3)} - {202501}, 8: {202502}}, mats_s.get)
+    caso("Alece: o suplente sem a posse nas atas começa no início da licença que nenhum outro suplente ocupou",
+         ini_s == {"Tin Gomes": {202502: _d(2025, 2, 3)}}
+         and alece.dias_dos_suplentes({202502, 202503}, sup_s["Tin Gomes"], ini_s["Tin Gomes"]) == [(_d(2025, 2, 3), _d(2025, 3, 31))])
+    ata_r = ("COMUNICADO DA PRESIDÊNCIA O Senhor Presidente informou que na última sexta, dia 7 de agosto, retornaram as atividades "
+             "parlamentares os Deputados Sérgio Aguiar e Sargento Reginauro. Informou também que nesta data foi concedido licença para "
+             "tratar de interesse particular pelo prazo de 120 (cento e vinte) dias ao Deputado Sargento Reginauro, retornando ao "
+             "exercício parlamentar o Deputado Tony Brito. PRIMEIRO EXPEDIENTE")
+    atos_r = alece.atos_da_ata(ata_r, _d(2026, 8, 11))
+    caso("Alece: \"retornaram ... os Deputados X e Y\" (com o dia citado antes) e \"retornando ao exercício parlamentar o Deputado Z\"",
+         {(a["ato"], a["nome"], a["inicio"], a["par"]) for a in atos_r} >= {
+             ("volta", "Sérgio Aguiar", "2026-08-07", ""), ("volta", "Sargento Reginauro", "2026-08-07", ""),
+             ("entra", "Tony Brito", "2026-08-11", "Sargento Reginauro")})
+    # ALRS: o mês com mais de uma linha na folha soma todas (Dimas Costa, 02/2026)
+    l_rs = alrs.linha_da_folha([{"cargoFuncao": "EXONERADO", "remuneracaoTotalBruta": "R$ 2.483,72", "parcelasIndenizatorias": "R$ 0,00"},
+                                {"cargoFuncao": "Deputado Estadual", "remuneracaoTotalBruta": "R$ 29.804,67", "parcelasIndenizatorias": "R$ 0,00"}],
+                               202602, "3617050", "Dimas Costa")
+    caso("ALRS: a folha do mês soma todas as linhas do número funcional, com o cargo da que não é de exonerado",
+         abs(l_rs["bruta"] - 32288.39) < 0.01 and l_rs["cargo"] == "Deputado Estadual" and l_rs["mes"] == 2
+         and alrs.linha_da_folha([], 202602, "1", "X") is None)
     caso("Alerj: mês que passaria das cadeiras perde os meses sem verba no DOCIGP, nunca os com verba",
          linhas[2]["meses"] == {202606} and linhas[1]["meses"] == {202606, 202607} and linhas[3]["meses"] == {202607})
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",

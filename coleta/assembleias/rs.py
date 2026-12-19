@@ -11,9 +11,12 @@ Fontes (Portal da Transparência da ALRS, transparencia.al.rs.gov.br; só abre d
 Quem está no cargo (desde 19/12/2026): os meses nas Presenças em Plenário (/parlamentares/presencas-plenario: por deputado e
 mês, as sessões em cada situação; o licenciado não aparece), com o recesso pelo mês anterior (meses_pelas_presencas). A
 folha paga também o titular licenciado (secretário de Estado): o salário dela fica na página nos meses fora do cargo
-(manter_pagos, pago_em_licenca). Plano de queda: sem presencas.csv, ou com um nome que não se acha, ficam os meses na folha
-(ou, para quem a busca da folha não acha, os meses com gabinete na lista de cotas), como antes, e a seção 7b da conferência
-avisa. Quem está no cargo hoje: a lista de deputados do site da ALRS (https://ww4.al.rs.gov.br/deputados, que lê LISTA).
+(manter_pagos, pago_em_licenca). O mês em que a folha pagou só 1 ou 2 dias (o suplente de uma sessão) fica no total, fora
+da média por mês (fora_da_media). Plano de queda: sem presencas.csv, ou com um nome que não se acha, o RS fica com a parte
+anterior em assembleias.json, e o motivo vai para a situação (meta "_recusar", vereadores.comum.trava_cadeiras); sem parte
+anterior, entram os meses na folha (ou, para quem a busca da folha não acha, os meses com gabinete na lista de cotas). A
+folha de cada mês soma todas as linhas do número funcional (o suplente exonerado e nomeado de novo no mesmo mês). Quem
+está no cargo hoje: a lista de deputados do site da ALRS (https://ww4.al.rs.gov.br/deputados, que lê LISTA).
 """
 import html as H
 import re
@@ -39,8 +42,8 @@ CFG = {
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],
     "subsidio_folha": True,
-    "salario_nota": ("Valores da folha da ALRS (remuneração bruta, parcelas indenizatórias como vale-refeição e auxílio-saúde, terço de "
-                     "férias e 13º), sem descontos."),
+    "salario_nota": ("Valores da folha da ALRS (remuneração bruta; parcelas indenizatórias, como vale-refeição e auxílio-saúde e, para "
+                     "quem preside a Assembleia, uma parcela indenizatória de metade do subsídio; terço de férias e 13º), sem descontos."),
     "verba_nome": "Cota para o exercício da atividade parlamentar",
     "verba_regra": "Valor mensal por gabinete para despesas do mandato (Resoluções de Mesa 419/2001, 784/2007 e 1.352/2015); o saldo passa para o mês seguinte.",
     "verba_notas": ["A ALRS publica as despesas da cota por gabinete, mês e rubrica, sem fornecedor nem CNPJ.",
@@ -69,6 +72,30 @@ def _pedir(metodo, caminho, **kw):
             if tentativa == 2:
                 raise
             dormir(15)
+
+
+_CAMPOS_FOLHA = {"bruta": "remuneracaoTotalBruta", "indenizatorias": "parcelasIndenizatorias", "abono": "abonoPermanencia",
+                 "ferias": "tercoFerias", "decimo": "gratificacaoNatalina"}
+
+
+def linha_da_folha(servidores, am, i, n):
+    """As linhas de um número funcional no mês -> uma linha, com a soma de cada campo (descontos e líquido não são lidos).
+    O mês pode ter mais de uma linha: o suplente exonerado e nomeado de novo no mesmo mês (Dimas Costa em 02/2026: EXONERADO
+    R$ 2.483,72 e Deputado Estadual R$ 29.804,67); o cargo é o da linha que não é EXONERADO (até 19/12/2026, só a primeira
+    linha era lida)."""
+    ls = [s for s in servidores or [] if s]
+    if not ls:
+        return None
+    v = lambda s, k: num((s.get(k) or "0").replace("R$", "").replace("-", "").strip() or "0")
+    cargos = [s.get("cargoFuncao", "") for s in ls]
+    cargo = next((c for c in cargos if "EXONERAD" not in normalizar_nome(c)), cargos[0])
+    return {"ano": am // 100, "mes": am % 100, "id_funcional": i, "nome": n, "cargo": cargo,
+            **{campo: round(sum(v(s, k) for s in ls), 2) for campo, k in _CAMPOS_FOLHA.items()}}
+
+
+def folha_do_mes(am, n, i):
+    j = _pedir("POST", "/ajax-remuneracaoModal", data={"idFuncional": i, "ano": am // 100, "mes": am % 100, "situacao": "ativo"}).json()
+    return linha_da_folha(j.get("servidores") if isinstance(j, dict) else None, am, i, n)
 
 
 def _meses():
@@ -132,25 +159,30 @@ NOTAS_PLENARIO = [
     "licença em alguma sessão). O titular licenciado (para ser secretário de Estado, por exemplo) não aparece, e o suplente "
     "aparece enquanto ocupa a cadeira. Nos meses sem sessão (o recesso de janeiro), fica quem estava no mês anterior. A "
     "folha da ALRS continua pagando o titular licenciado: o salário pago fica na página, também nos meses fora do cargo. "
-    "Quem está no cargo hoje: a lista de deputados do site da ALRS."]
+    "O mês em que a folha pagou só 1 ou 2 dias (o suplente que ficou uma sessão) entra no total recebido, mas não na média "
+    "por mês. Quem está no cargo hoje: a lista de deputados do site da ALRS."]
 
 
-def meses_pelas_presencas(tse, gab, ultimo_dado, pessoas):
+def meses_pelas_presencas(tse, gab, ultimo_dado, pessoas, motivo=None):
     """{código da pessoa: {AAAAMM no cargo}} pelas Presenças em Plenário (presencas.csv), ou None sem o arquivo ou com
-    nome que não se acha (aí ficam os meses da folha, como antes de 19/12/2026, e a seção 7b da conferência avisa).
+    nome que não se acha (o motivo vai para a lista `motivo`; a montagem fica com os meses da folha, e a gravação, com a
+    parte anterior do RS em assembleias.json: vereadores.comum.trava_cadeiras).
     - mês com sessão: no cargo quem aparece na lista do mês, em qualquer situação (presença, licença, falta);
     - mês sem sessão (o recesso de janeiro, e os meses depois da última lista lida até o último mês da folha): quem estava
       no último mês com sessão antes dele; antes da primeira lista (jan/2025), quem estava na primeira.
     A pessoa se acha pelo número do gabinete (codProponente, o mesmo da lista de cotas) e, sem gabinete na lista de cotas,
     pelo nome no TSE; precisa ser uma das `pessoas` (os códigos de quem está na lista de cotas ou na folha)."""
+    motivo = [] if motivo is None else motivo
     arq = PASTA / "presencas.csv"
     if not arq.exists():
+        motivo.append("sem o arquivo das Presenças em Plenário (presencas.csv)")
         return None
     pre = pd.read_csv(arq)
     pre["am"] = pre.ano * 100 + pre.mes
     pre = pre[pre.am <= ultimo_dado]
     com_sessao = sorted(set(pre[pre.codigo >= 0].am))
     if len(com_sessao) < 6:
+        motivo.append(f"Presenças em Plenário com só {len(com_sessao)} meses com sessão")
         return None
     codigo = lambda n: comum.codigo_de(n, _tse(n, tse))
     por_gab = {int(c): codigo(n) for c, n in zip(gab.codigo, gab.nome)}
@@ -162,7 +194,8 @@ def meses_pelas_presencas(tse, gab, ultimo_dado, pessoas):
             continue
         presentes.setdefault(c, set()).add(int(r.am))
     if sem_par:
-        log(f"  ALRS: nas presenças em plenário e sem deputado identificado: {', '.join(sorted(sem_par))}; ficam os meses da folha")
+        motivo.append(f"nas Presenças em Plenário e sem deputado identificado: {', '.join(sorted(sem_par))}")
+        log(f"  ALRS: {motivo[-1]}; fica a parte anterior do RS")
         return None
     todos = []
     x = INICIO
@@ -311,9 +344,10 @@ def coletar():
                     achados = re.findall(r'data-idfuncional="(\d+)"', r.text)
                     for idf in achados[:5]:
                         j = _pedir("POST", "/ajax-remuneracaoModal", data={"idFuncional": idf, "ano": ult // 100, "mes": ult % 100, "situacao": "ativo"}).json()
-                        s_ = ((j.get("servidores") or [{}])[0] if isinstance(j, dict) else {}) or {}
-                        if "DEPUTAD" in normalizar_nome(s_.get("cargoFuncao", "")):
-                            escolhido, cargo = idf, s_.get("cargoFuncao", "")
+                        cargos = [s_.get("cargoFuncao", "") for s_ in ((j.get("servidores") or []) if isinstance(j, dict) else []) if s_]
+                        cargo = next((c for c in cargos if "DEPUTAD" in normalizar_nome(c)), "")
+                        if cargo:
+                            escolhido = idf
                             break
                     if escolhido:
                         break
@@ -327,20 +361,10 @@ def coletar():
             meses_de[n] = [m for m in meses if m <= meses[-2]]
         pedir = [(am, n, i) for n, i in quem for am in meses_de.get(n, []) if (am // 100, am % 100, i) not in feitos or (am >= meses[-2] and rev_f)]
 
-        def folha(item):
-            am, n, i = item
-            j = _pedir("POST", "/ajax-remuneracaoModal", data={"idFuncional": i, "ano": am // 100, "mes": am % 100, "situacao": "ativo"}).json()
-            s = (j.get("servidores") or [None])[0] if isinstance(j, dict) else None
-            if not s:
-                return None
-            v = lambda k: num((s.get(k) or "0").replace("R$", "").replace("-", "").strip() or "0")
-            return {"ano": am // 100, "mes": am % 100, "id_funcional": i, "nome": n, "cargo": s.get("cargoFuncao", ""),
-                    "bruta": v("remuneracaoTotalBruta"), "indenizatorias": v("parcelasIndenizatorias"), "abono": v("abonoPermanencia"),
-                    "ferias": v("tercoFerias"), "decimo": v("gratificacaoNatalina")}
         res = []
         try:
             with ThreadPoolExecutor(SIMULTANEOS) as ex:
-                for r in ex.map(folha, pedir):
+                for r in ex.map(lambda item: folha_do_mes(*item), pedir):
                     res.append(r)
         finally:
             novos = pd.DataFrame([r for r in res if r])
@@ -386,8 +410,9 @@ def montar(tipos):
     ver, mandatos, cod_nome, cod_gab = [], [], {}, {}
     nomes = [n for n in sorted(set(gab.nome) | set(fol_meses))
              if len(gab[gab.nome == n]) or [m for m in fol_meses.get(n, []) if m <= ultimo_dado]]
-    # None: sem as presenças, ficam os meses da folha
-    pelo_plenario = meses_pelas_presencas(tse, gab, ultimo_dado, {comum.codigo_de(n, _tse(n, tse)) for n in nomes})
+    # None: sem as presenças, os meses da folha, e a parte anterior do RS fica no arquivo (motivo -> meta "_recusar")
+    motivo = []
+    pelo_plenario = meses_pelas_presencas(tse, gab, ultimo_dado, {comum.codigo_de(n, _tse(n, tse)) for n in nomes}, motivo)
     for nome in sorted(set(gab.nome) | set(fol_meses)):  # também quem está na folha e nunca aparece na lista de cotas
         g = gab[gab.nome == nome]
         if not len(g) and not [m for m in fol_meses.get(nome, []) if m <= ultimo_dado]:
@@ -419,11 +444,14 @@ def montar(tipos):
     if lista:
         atual = comum.casar_em_exercicio(lista, ver, UF)
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, folga=1)
-    ganha = []
+    ganha, fora_da_media = [], {}
     for r in fol.itertuples():
         c = cod_nome.get(r.nome)
         if c is None:
             continue
+        am = r.ano * 100 + r.mes
+        if 0.5 <= r.bruta <= 2 * _subsidio(am) / 30 * 1.01:  # a folha pagou 1 ou 2 dias (o suplente de uma sessão só)
+            fora_da_media.setdefault(c, set()).add(am)
         for cat, v in (("salario", r.bruta), ("auxilios", r.indenizatorias), ("outros_rendimentos", r.abono + r.ferias), ("decimo_terceiro", r.decimo)):
             if abs(v) >= 0.005:
                 ganha.append({"ano": r.ano, "mes": r.mes, "codigo": c, "categoria": cat, "valor": round(v, 2)})
@@ -431,9 +459,20 @@ def montar(tipos):
     desp = pd.DataFrame({"ano": d.ano, "mes": d.mes, "codigo": d.codigo.map(cod_gab), "tipo": d.rubrica.map(_tipo), "fornecedor": "",
                          "cnpj_cpf": "", "valor": d.valor}).dropna(subset=["codigo"])
     cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
-               lista_oficial=atual is not None)
+               lista_oficial=atual is not None, fora_da_media=fora_da_media)
     if pelo_plenario is not None:  # o salário da folha fica também nos meses de licença (não some, nem vira R$ 0)
         # sem historico_oficial: a lista é do mês, sem o dia de cada sessão, e o mês em que o titular sai e volta (ou o
         # suplente fica uma sessão) soma os dois na conta do mês (56 em 10/2025, 02, 03, 08 e 09/2026): fica o aviso da 7b
         cfg.update(manter_pagos=True, pago_em_licenca=True, notas=NOTAS_PLENARIO + CFG["notas"][1:])
-    return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha, columns=["ano", "mes", "codigo", "categoria", "valor"]), despesas=desp)
+    r = vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha, columns=["ano", "mes", "codigo", "categoria", "valor"]), despesas=desp)
+    if motivo and r:  # sem as presenças, os meses da folha trazem de volta o licenciado no cargo: fica a parte anterior
+        r[0]["_recusar"] = "no cargo sem as Presenças em Plenário: " + "; ".join(motivo)
+    return r
+
+
+def _subsidio(am):
+    v = 0
+    for de, valor in CFG["subsidio"]:
+        if am >= de:
+            v = valor
+    return v

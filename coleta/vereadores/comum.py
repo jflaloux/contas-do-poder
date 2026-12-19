@@ -616,6 +616,9 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
     # publica o mês de cada gabinete depois da análise da prestação): não contam na média da verba, e vão para o site no
     # campo "va" da pessoa, para ele dizer "não publicada" em vez de R$ 0
     verba_pendente = {int(k): {int(x) for x in v} for k, v in (cfg.get("verba_pendente") or {}).items()}
+    # fora_da_media ({código: [AAAAMM]}): mês no cargo de 1 ou 2 dias (o suplente que ficou uma sessão, com a folha de um dia,
+    # na ALRS): o valor fica no total, mas o mês não conta nas médias por mês do salário e da verba (mg, mc)
+    fora_da_media = {str(k): {int(x) for x in v} for k, v in (cfg.get("fora_da_media") or {}).items()}
 
     def valor_subsidio(am):
         v = 0
@@ -675,15 +678,17 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
         if not serie:
             continue
 
+        fora_m = fora_da_media.get(str(codigo), ())
+
         def bloco(filtro):
             s = [x for x in serie if filtro(x[0])]
             if not s:
                 return None
             m = sum(1 for x in s if x[5] or abs(x[1]) >= 0.5)
-            mg = sum(1 for x in s if abs(x[1]) >= 0.5)
+            mg = sum(1 for x in s if abs(x[1]) >= 0.5 and x[0] not in fora_m)
             # verba_ate: último mês com a verba publicada (a verba sai depois da folha); os meses seguintes não contam
             mc = sum(1 for x in s if (x[5] or abs(x[2]) >= 0.5) and x[0] <= verba_ate and x[0] not in verba_sem
-                     and x[0] not in verba_pendente.get(codigo, ()))
+                     and x[0] not in verba_pendente.get(codigo, ()) and x[0] not in fora_m)
             com_eq = [x for x in s if x[3] >= 0.5]
             com_pes = [x for x in s if x[4] > 0]
             cats = {}
@@ -757,6 +762,8 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             # pagamento único (categoria pagamento_unico: retroativo, conversão de férias...): o mês e o valor de cada um, no
             # mesmo formato do "aj" de dados.json (o site tira da média por mês), e a nota de cada um, com o link
             **_unicos(cfg.get("unicos", {}).get(codigo)),
+            # observação da pessoa (cfg["obs"]: {código: texto}): o titular licenciado o tempo todo que a folha continua pagando
+            **({"obs": (cfg.get("obs") or {})[codigo]} if codigo in (cfg.get("obs") or {}) else {}),
         })
     pessoas.sort(key=lambda p: normalizar_nome(p["n"]))
     meta = {
@@ -877,13 +884,20 @@ def trava_cadeiras(dados, caminho, chave, partes, de):
     "estados")): o lugar cuja montagem nova passa das cadeiras onde a conferência trava (acima_das_cadeiras) volta do
     arquivo anterior, e a recusa vai para a situação com o motivo (util.recusar_parte); os outros lugares entram, e a rodada
     segue. Em 12/2026, Fortaleza (43), Alerj (70) e Piauí (30) ficavam no limite, e um dia a mais valia 10 alertas e
-    segurava a semana inteira. Sem o lugar no anterior, fica o novo (a conferência decide). Devolve os dados a gravar."""
+    segurava a semana inteira. Sem o lugar no anterior, fica o novo (a conferência decide). Devolve os dados a gravar.
+    O mesmo vale para o lugar cuja montagem marca "_recusar" na meta (o motivo): a fonte oficial de exercício faltou ou tem
+    um nome que não se acha, e os meses da folha trariam de volta o licenciado no cargo (RS, CE)."""
     from ..util import aceitar_partes, mesclar_por_parte, recusar_parte
     metas = dados.get("meta", {}).get(partes[1]) or {}
     por = {}
     for p in dados.get("p", []):
         por.setdefault(str(p.get(chave)), []).append(p)
-    ruins = {str(k): mot for k, m in metas.items() if (mot := acima_das_cadeiras(m, por.get(str(k), []), de))}
+    ruins = {}
+    for k, m in metas.items():
+        if m.get("_recusar"):
+            ruins[str(k)] = m.pop("_recusar")
+        elif mot := acima_das_cadeiras(m, por.get(str(k), []), de):
+            ruins[str(k)] = "mais no cargo que cadeiras na montagem nova: " + "; ".join(mot)
     try:
         anterior = json.loads(caminho.read_text(encoding="utf-8")) if ruins and caminho.exists() else {}
     except (OSError, ValueError):
@@ -892,10 +906,10 @@ def trava_cadeiras(dados, caminho, chave, partes, de):
     voltam = set()
     for k, mot in sorted(ruins.items()):
         if k in no_anterior:
-            recusar_parte(caminho, chave, k, "mais no cargo que cadeiras na montagem nova: " + "; ".join(mot))
+            recusar_parte(caminho, chave, k, mot)
             voltam.add(k)
         else:
-            log(f"  {caminho.name}, {chave}={k}: mais no cargo que cadeiras ({'; '.join(mot)}), sem parte anterior: fica a nova")
+            log(f"  {caminho.name}, {chave}={k}: {mot}, sem parte anterior: fica a nova")
     aceitar_partes(caminho, set(map(str, metas)) - set(ruins), chave)
     if not voltam:
         return dados
