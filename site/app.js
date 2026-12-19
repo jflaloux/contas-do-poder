@@ -3026,7 +3026,8 @@
         C.n && C.cm ? estatistica("Verba do gabinete usada", reais(C.cm), `por mês em 2025 (mediana)${vigenciasVerba(cam, 2025) ? `, de até ${textoVigenciasVerba(vigenciasVerba(cam, 2025), { ano: 2025 })}` : (cam.verba_mes || {})["2025"] ? `, de até ${reais(cam.verba_mes["2025"])}` : ""}`) : null,
         C.n && C.em ? estatistica("Equipe de um gabinete", reais(C.em), `por mês em 2025 (mediana), à parte: vai para os assessores`) : null),
       (cam.notas || []).map((n) => h("p", { class: "nota" }, n)),
-      h("h2", { class: "h3" }, `Os ${agora.length} vereadores no cargo, um a um`),
+      (bolsoCapital(c) || [])[2] && cam.salario_nota ? h("p", { class: "nota", id: "conta-bolso" }, cam.salario_nota) : null,
+      h("h2", { class: "h3", id: "vereadores-lista" }, `Os ${agora.length} vereadores no cargo, um a um`),
       h("p", { class: "discreto pequeno" }, `${Object.entries(partidos).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([pt, n]) => `${pt} ${n}`).join(" · ")} — ${mulheres} ${mulheres === 1 ? "mulher" : "mulheres"} de ${agora.length}. Toque num nome para ver o salário${cam.sem_verba || !cam.verba_nome ? "" : ", a verba do gabinete"} mês a mês${temEquipe ? " e a equipe" : ""}.`),
       h("div", { class: "lista-estado__grupo" }, agora.map(chip)),
       sairam.length ? h("details", { class: "problemas" }, h("summary", null, `Quem ocupou um gabinete e saiu (${sairam.length})`), h("div", { class: "lista-estado__grupo" }, sairam.map(chip))) : null,
@@ -3054,6 +3055,8 @@
   const tituloCidade = (c) => (camaraDe(c.cod) || vereadoresInterior(c)
     ? `Vereadores ${deCidade(c)} (${c.uf}): quanto ganha cada um e quanto custa a Câmara | Contas do Poder`
     : `Câmara ${deCidade(c)} (${c.uf}): quanto custa e o teto do salário do vereador | Contas do Poder`);
+  // quanto recebe um vereador, nas capitais com a folha da Câmara: [mediana, quantos, 1 se passa do teto e a nota da cidade explica]; vem do build (<meta name="dado-capitais-bolso">), o mesmo número do HTML
+  const bolsoCapital = (c) => { try { return (JSON.parse((document.querySelector('meta[name="dado-capitais-bolso"]') || {}).content || "{}"))[String(c.cod)] || null; } catch { return null; } };
   function secCidade(c) {
     const tem = temCusto(c) || c.suspeito;
     const detalhe = (usaTribunal("camara", c) ? null : vereadoresDaCidade(c)) || vereadoresInterior(c);
@@ -3090,6 +3093,8 @@
         null),
       h("div", { class: "cidade__corpo" },
         tem ? h("div", { class: "estatisticas" },
+          bolsoCapital(c) ? estatistica("Um vereador recebe", reais(bolsoCapital(c)[0]), h("span", null, `por mês em 2025, bruto (mediana dos ${bolsoCapital(c)[1]} com 3 meses ou mais no cargo; folha da Câmara). `,
+            bolsoCapital(c)[2] ? "A folha soma o subsídio e outros pagamentos previstos em lei: " : "", h("a", { href: bolsoCapital(c)[2] ? "#conta-bolso" : "#vereadores-lista", onclick: (e) => { e.preventDefault(); const a = document.getElementById(bolsoCapital(c)[2] ? "conta-bolso" : "vereadores-lista") || document.querySelector("#cidade .lista-estado__grupo"); if (a) a.scrollIntoView({ block: "center" }); } }, bolsoCapital(c)[2] ? "ver a conta" : "ver a lista"))) : null,
           estatistica("Custo da Câmara por mês", compacto(c.custo / 12), `${compacto(c.custo)} em ${c.ano}`),
           estatistica("Por habitante", reaisC(porHabMes(c)), `por mês (${reais(c.custo / c.pop)} por ano)`),
           c.nv ? estatistica("Custo da Câmara por vereador", compacto(c.custo / 12 / c.nv), `por mês: todo o gasto da Câmara dividido pelos ${c.nv} vereadores (não é o salário)`) : null) :

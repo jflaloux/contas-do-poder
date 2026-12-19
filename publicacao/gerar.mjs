@@ -794,6 +794,25 @@ function listaCargo(doCargo) {
   }).sort((a, b) => a.p.n.localeCompare(b.p.n, "pt-BR"));
   return { main, extra, total: todos.length };
 }
+// C-022: nas capitais com a folha da Câmara, quanto recebe um vereador = a mediana da coluna "Vai para o bolso" da lista da página (quem está no cargo, com 3 meses ou mais em ANO_LISTA).
+// O mesmo número vai no cartão do topo, no primeiro parágrafo e na descrição (o app lê <meta name="dado-capitais-bolso">, feita aqui, para não recalcular com outro critério).
+// Acima do teto da Constituição para a faixa da cidade, só com a explicação da própria nota da cidade (BOLSO_EXPLICADO): sem ela, a cidade fica sem o número no topo.
+// Cuiabá: a nota da cidade mostra a conta (o subsídio e duas parcelas com lei, na folha); Goiânia: a Câmara não nomeia a parcela que passa do subsídio, então fica sem o número.
+const BOLSO_EXPLICADO = new Set(["5103403"]);
+const BOLSO_CAPITAL = (() => {
+  const med = (xs) => { const a = xs.filter((x) => x != null).sort((x, y) => x - y), m = Math.floor(a.length / 2); return !a.length ? null : a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  const out = {}, FX = (MUN.meta || {}).faixas_teto || [], tetoDep = (MUN.meta || {}).teto_deputado_estadual;
+  for (const cod of Object.keys(CAM.meta.cidades || {})) {
+    const main = listaCargo(CAM.p.filter((q) => String(q.cid) === cod)).main, m = med(main.map((x) => x.c.gm));
+    if (!main.length || !(m > 0)) continue;
+    const row = (MUN.m || []).find((r) => String(r[0]) === cod), f = row ? FX.findIndex(([lim]) => lim === null || row[3] <= lim) : -1, teto = f >= 0 ? FX[f][1] * tetoDep : null;
+    const acima = teto !== null && Math.round(m) > teto;
+    if (acima && !BOLSO_EXPLICADO.has(cod)) continue;
+    out[cod] = { m: Math.round(m), n: main.length, expl: acima };
+  }
+  return out;
+})();
+MODELO = MODELO.replace(/<\/head>/, `<meta name="dado-capitais-bolso" content="${JSON.stringify(Object.fromEntries(Object.entries(BOLSO_CAPITAL).map(([k, v]) => [k, [v.m, v.n, v.expl ? 1 : 0]]))).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n</head>`);
 const ponto = (t) => (/[.!?]$/.test(String(t).trim()) ? String(t).trim() : `${String(t).trim()}.`);
 function tabelaCargo(rotulo, linhas, { sub = (p) => partidoUF(p), gastos = "Gastos do mandato" } = {}) {
   const semV = linhas.length > 0 && linhas.every((x) => naoVerba(x.p)); // verba não lida: sem coluna de verba e sem "custo" (ausência de dado não é zero)
@@ -1084,7 +1103,9 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const cgPref = dc && !(PRE.meta.cidades || {})[cod] && dc.m[String(cod)] && (dc.meta.papeis || []).includes("prefeito") && (dc.m[String(cod)].pf || dc.m[String(cod)].vp);
   const extras = [CAM.meta.cidades && CAM.meta.cidades[cod] ? "quanto recebe e quanto gasta cada vereador" : vi ? "quanto recebe cada vereador em cada mês" : cg && cg.c ? "quanto a Câmara paga ao cargo de vereador" : null,
     PRE.meta.cidades && PRE.meta.cidades[cod] ? "quanto recebem o prefeito, o vice e os secretários" : vi && vi.prefeitura ? "quanto recebem o prefeito e o vice" : cgPref ? "quanto a Prefeitura paga ao prefeito e ao vice" : null].filter(Boolean);
-  const texto = (custo > 0
+  const bolso = BOLSO_CAPITAL[String(cod)];
+  const fraseBolso = bolso ? `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto${bolso.expl ? "; a folha soma o subsídio e outros pagamentos previstos em lei, a conta está abaixo da lista" : ""}). ` : "";
+  const texto = fraseBolso + (custo > 0
     ? `Em ${ano}, a Câmara Municipal ${de} (${uf}) custou ${reais(custo)}: ${reais(custo / 12)} por mês${pop ? `, ${reais(custo / pop)} por habitante no ano` : ""}${nv ? `, com ${nv} vereadores` : ""}.`
     : `O gasto da Câmara Municipal ${de} (${uf}) não aparece nas contas entregues ao Tesouro Nacional.`)
     + (vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto, na folha que a Câmara manda ao ${vi.tribunal}).` : "")
@@ -1094,7 +1115,9 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const porPessoa = !!((CAM.meta.cidades || {})[cod] || vi);
   const titulo = porPessoa ? `Vereadores ${de} (${uf}): quanto ganha cada um e quanto custa a Câmara | Contas do Poder`
     : `Câmara ${de} (${uf}): quanto custa e o teto do salário do vereador | Contas do Poder`;
-  const descricao = custo > 0
+  const descBolso = bolso && custo > 0 ? [`Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto). A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`,
+    `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto). A Câmara custou ${reais(custo / 12)} por mês em ${ano}.`, `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto).`].find((t) => t.length <= 155) : null;
+  const descricao = descBolso ? descBolso : custo > 0
     ? `Custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.${vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto).` : ""} Contas entregues ao Tesouro Nacional, com a fonte.`
     : `${vi && vi.med ? `Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto). ` : ""}O gasto da Câmara ${de} (${uf}) não aparece nas contas do Tesouro Nacional.${vi && vi.med ? "" : " Veja o teto do salário do vereador, com a fonte."}`;
   // nas capitais, a lista dos vereadores em HTML (nome, partido, valor por mês, link), do maior para o menor custo por mês
@@ -1102,7 +1125,8 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const semVV = vers.length > 0 && vers.every((x) => naoVerba(x.p)); // verba não lida (Aracaju, São Luís, Rio Branco...): "quanto recebe", sem custo
   const cadeiras = camC && camC.vagas && LV.total !== camC.vagas ? ` A Câmara tem ${camC.vagas} cadeiras e, pelos dados da fonte, ${LV.total} ${LV.total === 1 ? "vereador está" : "vereadores estão"} no cargo.` : "";
   const listaVer = vers.length ? `<section class="bloco" id="vereadores-lista"><h2 class="h3">Os ${LV.total} vereadores no cargo: ${semVV ? "quanto recebe cada um" : "quanto custa cada um"} por mês, em ${ANO_LISTA}</h2>`
-    + `<p class="discreto">Mediana: ${esc(reais(medianaN(vers.map(valorLista))))} por mês, entre ${vers.length} ${vers.length === 1 ? "vereador" : "vereadores"} com pelo menos 3 meses no cargo em ${ANO_LISTA}.${esc(cadeiras)} Em ordem do maior para o menor valor, em média em ${ANO_LISTA}; só quem está no cargo hoje. Dados da ${esc(camC.casa || "Câmara Municipal")} até ${esc(mesAno(ultimoDe(vers[0].p)))}.</p>`
+    + `<p class="discreto">Mediana: ${esc(reais(medianaN(vers.map(valorLista))))} por mês, entre ${vers.length} ${vers.length === 1 ? "vereador" : "vereadores"} com pelo menos 3 meses no cargo em ${ANO_LISTA}.${esc(cadeiras)} Em ordem do maior para o menor valor, em média em ${ANO_LISTA}; só quem está no cargo hoje. Dados da ${esc(camC.casa || "Câmara Municipal")} até ${esc(mesAno(ultimoDe(vers[0].p)))}.${bolso && !semVV ? ` Na coluna "Vai para o bolso", a mediana é de ${esc(reais(bolso.m))} por mês.` : ""}</p>`
+    + (bolso && bolso.expl && camC.salario_nota ? `<p class="nota" id="conta-bolso">${esc(camC.salario_nota)}</p>` : "")
     + tabelaCargo(`Vereadores ${de}: valor por mês`, vers, { sub: (q) => q.pt || "sem partido", gastos: "Verba do gabinete" }) + tabelaExtra(`Vereadores ${de} sem ${ANO_LISTA} completo`, LV.extra, { sub: (q) => q.pt || "sem partido" }) + "</section>" : "";
   const dc2 = detalheCidadeHTML(cod, n, uf, pop, custo, nv, sm, ano, porPessoa, !!cg);
   const trilhaCid = ESTADOS[uf] ? [["Cidades", "/cidades"], [ESTADOS[uf], `/cidades/${uf.toLowerCase()}`], [n, null]] : [];

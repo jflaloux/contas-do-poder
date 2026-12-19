@@ -7,7 +7,7 @@ import crypto from "node:crypto";
 
 // Metas do <head> que são iguais em todas as páginas e mudam a cada rodada (a data de atualização, a lista de páginas corrigidas, as
 // fontes congeladas...): não são conteúdo da página, e entrando no resumo fariam as 8.976 páginas "mudarem" toda semana.
-const METAS_COMUNS = /<meta name="(?:dado-n-cidades|dado-brasil-leitura|dado-brasil|dados-atualizados|dados-bens|dados-interior|dados-interior-cargo|correcoes-paginas|fontes-congeladas|fontes-fora-de-dia|reservas-tce|endereco-do-site)"[^>]*>\n?/g;
+const METAS_COMUNS = /<meta name="(?:dado-n-cidades|dado-brasil-leitura|dado-capitais-bolso|dado-brasil|dados-atualizados|dados-bens|dados-interior|dados-interior-cargo|correcoes-paginas|fontes-congeladas|fontes-fora-de-dia|reservas-tce|endereco-do-site)"[^>]*>\n?/g;
 // O cabeçalho e o rodapé também são iguais em todas as páginas (um link novo no rodapé não é mudança de conteúdo de 8.976 páginas)
 const CABECALHO_E_RODAPE = /<header class="cabecalho"[\s\S]*?<\/header>|<footer class="rodape">[\s\S]*?<\/footer>/g;
 export const resumo = (html) => crypto.createHash("sha1").update(html.replace(METAS_COMUNS, "").replace(CABECALHO_E_RODAPE, "")).digest("hex").slice(0, 12);

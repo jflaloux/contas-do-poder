@@ -220,10 +220,29 @@ const TESTES_FORA = FORA_T.flatMap((f) => pessoaDeFora(f).filter(Boolean).map((u
     if (${f.id.startsWith("viagens/") ? "false" : "true"}) { const html = await (await fetch(location.pathname)).text(); if (!html.includes('href="/atualizacao#fonte-${f.id.replace("/", "-")}"')) f.push("a linha não está no HTML entregue"); }
     const r = await fetch("/atualizacao"); const h = await r.text(); if (!h.includes('id="fonte-${f.id.replace("/", "-")}"')) f.push("/atualizacao não tem a linha fonte-${f.id.replace("/", "-")}"); return f; })()` })));
 // e a fonte em dia não ganha nada: nem Assembleia de SP (lista nem pessoa)
+// C-022: nas capitais com a folha da Câmara, "Um vereador recebe R$ X por mês" é a mediana da coluna "Vai para o bolso" da lista; o mesmo número no cartão do topo, no primeiro parágrafo e na descrição.
+// Cidade acima do teto da faixa só leva o número com a explicação (Cuiabá, com a conta da nota da cidade); Goiânia e as cidades sem folha (Campinas) ficam sem ele.
+const bolsoCapitalT = (url, { expl = false } = {}) => ({ nome: `capital-bolso-${url.split("/").pop()}`, url, acao: true, depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)); await esp(2500); const f = [];
+  const html = await (await fetch(location.pathname)).text();
+  const tab = new DOMParser().parseFromString(html, "text/html").querySelector("#vereadores-lista table"); // a tabela está no HTML entregue (o app a troca pelos chips) if (!tab) return ["sem a tabela de vereadores"];
+  const ths = [...tab.querySelectorAll("thead th")].map((t) => t.textContent.trim()), i = ths.findIndex((t) => /Vai para o bolso/.test(t));
+  if (i < 0) return ["sem a coluna Vai para o bolso: " + ths.join("|")];
+  const vals = [...tab.querySelectorAll("tbody tr")].map((tr) => tr.cells[i] && tr.cells[i].textContent).filter((t) => /R\\$/.test(t || "")).map((t) => Number(t.replace(/[^0-9,]/g, "").replace(",", "."))).sort((a, b) => a - b);
+  const med = vals.length % 2 ? vals[(vals.length - 1) / 2] : (vals[vals.length / 2 - 1] + vals[vals.length / 2]) / 2, esperado = "R$ " + Math.round(med).toLocaleString("pt-BR");
+  const desc = (/<meta name="description" content="([^"]*)"/.exec(html) || [])[1] || "", par = (document.querySelector("#previa .conta__texto, .conta__texto") || {}).textContent || "", cartao = [...document.querySelectorAll("#cidade .estatistica")].find((e) => /Um vereador recebe/.test(e.textContent));
+  const norm = (t) => t.replace(/\\u00a0/g, " ");
+  if (!norm(desc).includes("recebe " + esperado + " por mês")) f.push("descrição sem " + esperado + " (a mediana da tabela): " + desc);
+  if (!norm(html.replace(/<[^>]+>/g, " ")).includes("recebe " + esperado + " por mês")) f.push("o HTML não traz " + esperado);
+  if (!cartao) f.push("sem o cartão Um vereador recebe no topo"); else if (!norm(cartao.textContent).includes(esperado)) f.push("o cartão não diz " + esperado + ": " + cartao.textContent.slice(0, 120));
+  if (desc.length > 155) f.push("descrição longa: " + desc.length);
+  if (${expl}) { if (!document.getElementById("conta-bolso")) f.push("passa do teto e não tem a conta (#conta-bolso)"); if (!/previstos em lei/.test(par + (cartao ? cartao.textContent : ""))) f.push("sem a frase de por que passa do teto"); }
+  return f; })()` });
+const semBolsoT = (url) => ({ nome: `capital-sem-bolso-${url.split("/").pop()}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const html = await (await fetch(location.pathname)).text(); return /Um vereador (d[eao]s?|recebe)[^<]{0,40}recebe/.test(html) || [...document.querySelectorAll("#cidade .estatistica")].some((e) => /Um vereador recebe/.test(e.textContent)) ? ["a página ganhou o número do vereador"] : []; })()` });
+const TESTES_CAPITAL = [bolsoCapitalT("/cidade/porto-alegre-rs"), bolsoCapitalT("/cidade/sao-luis-ma"), bolsoCapitalT("/cidade/cuiaba-mt", { expl: true }), semBolsoT("/cidade/goiania-go"), semBolsoT("/cidade/campinas-sp")];
 const TESTE_FORA_EM_DIA = { nome: "fora-de-dia-sp-nada", url: "/deputados-estaduais/sp", acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2000)); return document.querySelector('a[href^="/atualizacao#fonte-"]') ? ["a página da Assembleia de SP (em dia) ganhou a linha de dado fora de dia"] : []; })()` };
 
 const PAGINAS = [
-  ...TESTES_FORA, TESTE_FORA_EM_DIA,
+  ...TESTES_FORA, TESTE_FORA_EM_DIA, ...TESTES_CAPITAL,
   { nome: "inicio", url: "/", ter: [["#chips-info", 1]] },
   // o "Descobrir", passo 2 (SP) aberto: nada rola para o lado, a única rolagem é a do popup, os rótulos existem e "Ver todos" abre o grupo
   { nome: "descobrir-passo-2", url: "/", depois: `(async () => {
