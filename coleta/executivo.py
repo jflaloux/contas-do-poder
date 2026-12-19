@@ -36,6 +36,16 @@ _ultimo_download = [0.0]
 # GitHub, de 15 min, e no Portal, que pede verificação humana quando recebe pedidos demais): o resto fica para a próxima
 MAX_RELEITURAS = 2
 _releituras = [0]
+_falhas_releitura = []  # releituras que não abriram nesta coleta (ficou o gravado): vão para a situação, como aviso
+
+
+def _releitura_falhou(o_que, e):
+    """Numa releitura de mês ou ano já gravado, o erro de rede (depois das tentativas) não derruba a etapa: fica o que estava
+    gravado e o aviso vai para a situação da fonte (onde.avisar, sem marcar falha)."""
+    from . import onde
+    _falhas_releitura.append(f"{o_que} ({type(e).__name__})")
+    log(f"  Portal: releitura sem resposta ({o_que}, {type(e).__name__}); fica o que estava gravado")
+    onde.avisar("Releitura sem resposta no Portal da Transparência (fica o que estava gravado): " + ", ".join(_falhas_releitura))
 CARGOS = {"PRESIDENTE DA REPUBLICA": "presidente", "VICE-PRESIDENTE DA REPUBLICA": "vice",
           "MINISTRO DE ESTADO": "ministro"}
 # colunas da remuneração que usamos (nome do Portal, sem acentos, em maiúsculas -> nome curto)
@@ -126,6 +136,11 @@ def _mes(ano, mes):
     except PortalBloqueou:
         _avisar_bloqueio()
         return ler_json(arq) if arq.exists() else None
+    except (requests.RequestException, zipfile.BadZipFile) as e:
+        if not arq.exists():
+            raise
+        _releitura_falhou(f"mês {mes:02d}/{ano}", e)
+        return ler_json(arq)
     cab, linhas = _linhas(z, "_Cadastro.csv", lambda l: b"MINISTRO DE ESTADO" in l or b"PRESIDENTE DA REPUBLICA" in l)
     i = {c: k for k, c in enumerate(cab)}
     pessoas = {}
@@ -159,7 +174,12 @@ def _mes(ano, mes):
         pass
     except PortalBloqueou:
         _avisar_bloqueio()
-        return None  # sem os jetons o mês fica incompleto: tenta de novo na próxima vez
+        return ler_json(arq) if arq.exists() else None  # sem os jetons o mês fica incompleto: tenta de novo na próxima vez
+    except (requests.RequestException, zipfile.BadZipFile) as e:
+        if not arq.exists():
+            raise
+        _releitura_falhou(f"jetons de {mes:02d}/{ano}", e)
+        return ler_json(arq)
     dados = {"ano": ano, "mes": mes, "pessoas": pessoas}
     if not gravar_json(arq, dados, compacto=False, indent=1, pessoas=("pessoas",)):  # vai para o Git: recusado, fica o anterior
         return ler_json(arq)
@@ -173,18 +193,21 @@ def _viagens(ano, quem, do_ano=None):
     - o ano corrente (e o anterior até março), a cada 6 dias, e quando muda quem é buscado;
     - o ano anterior, depois de março, a cada 30 dias: de 29/09 a 19/12/2026, as viagens de 2025 ganharam 4 viagens e
       R$ 18.260,32 (7 das 565 linhas de pessoa e mês);
-    - ano fechado antes dele: não, a não ser que falte o arquivo ou alguém com mês no cargo naquele ano (do_ano: as chaves
-      "cpf|nome") não esteja entre os buscados quando ele foi lido. As de 2024 não mudaram de 29/09 a 19/12/2026."""
+    - o ano antes do anterior, até junho, também a cada 30 dias (a correção de 2025 veio de 9 a 12 meses depois do fim do
+      ano; assim, um ano fechado é relido por 18 meses depois do fim);
+    - ano fechado antes disso: não, a não ser que falte o arquivo ou alguém com mês no cargo naquele ano (do_ano: as chaves
+      "cpf|nome") não esteja entre os buscados quando ele foi lido. As de 2024 não mudaram de 29/09 a 19/12/2026.
+    Erro de rede numa releitura: fica o que estava gravado, com aviso na situação."""
     arq = C / f"viagens_{ano}.json"
     hoje = time.localtime()
     atual = ano >= hoje.tm_year - (1 if hoje.tm_mon <= 3 else 0)
-    anterior = ano == hoje.tm_year - 1
+    mensal = ano == hoje.tm_year - 1 or (ano == hoje.tm_year - 2 and hoje.tm_mon <= 6)
     chave_quem = sorted(f"{c}|{n}" for c, n in quem)
     if arq.exists():
         dados = ler_json(arq)
         if _bloqueado[0]:
             return dados["linhas"]
-        if atual or anterior:
+        if atual or mensal:
             if not dado_velho(arq, 6 if atual else 30) and dados.get("quem") == chave_quem:
                 return dados["linhas"]
         elif set(do_ano or ()) <= set(dados.get("quem") or ()):
@@ -198,6 +221,11 @@ def _viagens(ano, quem, do_ano=None):
     except PortalBloqueou:
         _avisar_bloqueio()
         return ler_json(arq)["linhas"] if arq.exists() else []
+    except (requests.RequestException, zipfile.BadZipFile) as e:
+        if not arq.exists():
+            raise
+        _releitura_falhou(f"viagens de {ano}", e)
+        return ler_json(arq)["linhas"]
     nomes = {n.encode("latin1", "ignore") for _, n in quem} | {n.encode() for _, n in quem}
     cab, linhas = _linhas(z, "_Viagem.csv", lambda l: any(n in l.upper() for n in nomes))
     del z

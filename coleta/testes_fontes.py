@@ -1092,59 +1092,93 @@ def executar():
                            "as duas execuções no arquivo": ["111.1", "222.1"], "fora do GitHub, anotados": 0})
     if gh.get("ontem, outra execução") is not True:
         print("   dado_velho:", gh)
-    # governo federal (executivo.py) no GitHub: as viagens do ano corrente e do anterior são lidas de novo; ano fechado antes
-    # disso, já gravado, não (a não ser que falte alguém com mês no cargo naquele ano); dos meses recentes da remuneração já
-    # gravados, só MAX_RELEITURAS por coleta (nada é baixado: o pedido ao Portal é trocado por um que só anota)
-    from coleta import executivo as ex_g
-    hoje_g = time.localtime()
-    ano_g = hoje_g.tm_year
+    # governo federal (executivo.py) no GitHub: quais anos de viagens são lidos de novo (em duas datas: 19/12/2026 e
+    # 15/01/2027); ano fechado já gravado, não (a não ser que falte alguém com mês no cargo nele); dos meses recentes da
+    # remuneração já gravados, só MAX_RELEITURAS por coleta; 404 ou erro de rede numa releitura deixa o gravado, com aviso na
+    # situação (nada é baixado: o pedido ao Portal é trocado por um que só anota)
+    from coleta import executivo as ex_g, onde as onde_g
+    import requests as requests_g
+
+    class TempoFixo:
+        def __init__(self, data):
+            self.agora = time.strptime(data, "%Y-%m-%d")
+
+        def localtime(self, *a):
+            return self.agora
+
+        def __getattr__(self, nome):
+            return getattr(time, nome)
     with tempfile.TemporaryDirectory() as tmp:
         antes_ex = (ex_g.C, ex_g._baixar_zip, ex_g._releituras[0], util_g._arquivo_gravados, dict(util_g._gravados),
-                    {v: os.environ.get(v) for v in variaveis})
-        pedidos_ex = []
+                    {v: os.environ.get(v) for v in variaveis}, ex_g.time, util_g._fonte_atual, list(ex_g._falhas_releitura))
+        pedidos_ex, erro_ex = [], [ex_g.NaoPublicado]
 
         def falso_zip(caminho, tentativas=3):
             pedidos_ex.append(caminho)
-            raise ex_g.NaoPublicado(caminho)
+            raise erro_ex[0](caminho)
         try:
             ex_g.C, ex_g._baixar_zip = Path(tmp), falso_zip
             util_g._arquivo_gravados = lambda: Path(tmp) / "gravados_em.json"
             util_g._gravados.clear()
             os.environ.update({"GITHUB_ACTIONS": "true", "GITHUB_RUN_ID": "333", "GITHUB_RUN_ATTEMPT": "1"})
             linha_g = {"id": "1", "ano": 0, "mes": 1, "viagens": 1, "diarias": 1.0, "passagens": 0.0, "outros": 0.0, "devolucao": 0.0}
-            for a in (ano_g - 3, ano_g - 2, ano_g - 1, ano_g):
+            for a in range(2021, 2028):
                 (Path(tmp) / f"viagens_{a}.json").write_text(json_g.dumps({"quem": ["X|FULANO"], "linhas": [dict(linha_g, ano=a)]}),
                                                              encoding="utf-8")
             quem_g = {("X", "FULANO"): "1"}
-            ex = {}
-            ex["fechado"] = ex_g._viagens(ano_g - 2, quem_g, {"X|FULANO"})
-            ex["fechado, falta alguém do ano"] = ex_g._viagens(ano_g - 3, quem_g, {"X|FULANO", "Y|BELTRANO"})
-            ex["anterior"] = ex_g._viagens(ano_g - 1, quem_g, {"X|FULANO"})
-            ex["corrente"] = ex_g._viagens(ano_g, quem_g, {"X|FULANO"})
-            viagens_pedidas = sorted(int(c.split("/")[1]) for c in pedidos_ex)
+            relidos_ex, linhas_ex = {}, []
+            for data in ("2026-12-19", "2027-01-15"):
+                ex_g.time = TempoFixo(data)
+                pedidos_ex.clear()
+                for a in range(2021, int(data[:4]) + 1):
+                    linhas_ex.append(len(ex_g._viagens(a, quem_g, {"X|FULANO"} | ({"Y|BELTRANO"} if a == 2021 else set()))))
+                relidos_ex[data] = sorted(int(c.split("/")[1]) for c in pedidos_ex)
+            ex_g.time = antes_ex[6]
+            # erro de rede numa releitura: fica o gravado, com aviso na situação; na primeira leitura, o erro sobe
+            erro_ex[0] = requests_g.ConnectionError
+            util_g._fonte_atual = "federal/executivo"
+            del ex_g._falhas_releitura[:]
+            rede = {"viagens": len(ex_g._viagens(time.localtime().tm_year, quem_g, {"X|FULANO"}))}
+            try:
+                ex_g._viagens(1999, quem_g, set())
+                rede["primeira leitura"] = "sem erro"
+            except requests_g.ConnectionError:
+                rede["primeira leitura"] = "erro"
+            aviso_ex = onde_g._avisos.pop("federal/executivo", "")
+            erro_ex[0] = ex_g.NaoPublicado
             pedidos_ex.clear()
             ex_g._releituras[0] = 0
+            hoje_g = time.localtime()
             recentes_g = []
             for k in range(3):  # 3 meses recentes já gravados, sem anotação: 2 são lidos de novo
-                t = ano_g * 12 + hoje_g.tm_mon - 1 - k
+                t = hoje_g.tm_year * 12 + hoje_g.tm_mon - 1 - k
                 recentes_g.append((t // 12, t % 12 + 1))
                 (Path(tmp) / f"{t // 12}{t % 12 + 1:02d}.json").write_text(json_g.dumps({"ano": t // 12, "mes": t % 12 + 1, "pessoas": {}}),
                                                                            encoding="utf-8")
             meses_lidos = [ex_g._mes(a, m) is not None for a, m in recentes_g]
             meses_pedidos = len(pedidos_ex)
+            erro_ex[0] = requests_g.ConnectionError
+            ex_g._releituras[0] = 0
+            rede["mês"] = ex_g._mes(*recentes_g[0]) is not None
         finally:
-            ex_g.C, ex_g._baixar_zip, ex_g._releituras[0], util_g._arquivo_gravados = antes_ex[:4]
+            (ex_g.C, ex_g._baixar_zip, ex_g._releituras[0], util_g._arquivo_gravados) = antes_ex[:4]
+            ex_g.time, util_g._fonte_atual = antes_ex[6], antes_ex[7]
+            ex_g._falhas_releitura[:] = antes_ex[8]
+            onde_g._avisos.pop("federal/executivo", None)
             util_g._gravados.clear()
             util_g._gravados.update(antes_ex[4])
             for v, valor in antes_ex[5].items():
                 os.environ.pop(v, None)
                 if valor is not None:
                     os.environ[v] = valor
-    caso("governo federal no GitHub: as viagens do ano corrente e do anterior são lidas de novo; ano fechado já gravado não "
-         "(só se falta alguém com mês no cargo nele); 404 na releitura deixa o que estava; dos meses recentes já gravados, "
-         f"{ex_g.MAX_RELEITURAS} por coleta",
-         viagens_pedidas == sorted([ano_g - 3, ano_g - 1, ano_g]) and all(len(v) == 1 for v in ex.values())
+    caso("governo federal no GitHub: viagens lidas de novo em 19/12/2026 (2021, que tem alguém a mais, 2025 e 2026) e em "
+         "15/01/2027 (2021, 2025 até junho, 2026 e 2027); 2022 a 2024 fechados ficam; 404 ou erro de rede na releitura deixa "
+         f"o gravado, com aviso na situação; dos meses recentes já gravados, {ex_g.MAX_RELEITURAS} por coleta",
+         relidos_ex == {"2026-12-19": [2021, 2025, 2026], "2027-01-15": [2021, 2025, 2026, 2027]} and set(linhas_ex) == {1}
+         and rede == {"viagens": 1, "primeira leitura": "erro", "mês": True} and "viagens de " in aviso_ex
          and meses_pedidos == ex_g.MAX_RELEITURAS == 2 and meses_lidos == [True, True, True])
+    if relidos_ex.get("2026-12-19") != [2021, 2025, 2026]:
+        print("   executivo:", relidos_ex, rede, aviso_ex)
     # STF pela consulta oficial (coleta/judiciario/stf.py): a lista (com aposentados e o líquido, que não é lido) e o
     # "Mais Informações", que vem como JavaScript com o HTML do modal; os descontos (H a M) não entram (valores inventados)
     from coleta.judiciario import dadosjusbr, stf as jstf
