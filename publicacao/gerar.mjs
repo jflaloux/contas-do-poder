@@ -1109,7 +1109,7 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const extras = [CAM.meta.cidades && CAM.meta.cidades[cod] ? "quanto recebe e quanto gasta cada vereador" : vi ? "quanto recebe cada vereador em cada mês" : cg && cg.c ? "quanto a Câmara paga ao cargo de vereador" : null,
     PRE.meta.cidades && PRE.meta.cidades[cod] ? "quanto recebem o prefeito, o vice e os secretários" : vi && vi.prefeitura ? "quanto recebem o prefeito e o vice" : cgPref ? "quanto a Prefeitura paga ao prefeito e ao vice" : null].filter(Boolean);
   const bolso = BOLSO_CAPITAL[String(cod)];
-  const fraseBolso = bolso && bolso.lei ? `Cada vereador ${de} recebe ${reaisC(bolso.m)} por mês (desde ${MESES[(bolso.lei % 100) - 1]}/${Math.floor(bolso.lei / 100)}). ` : bolso ? `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto${bolso.expl ? "; a folha soma o subsídio, outros pagamentos previstos em lei e o 13º, a conta está na nota sobre a folha, antes da lista" : ""}). ` : "";
+  const fraseBolso = bolso && bolso.lei ? `O subsídio de cada vereador ${de} é de ${reaisC(bolso.m)} por mês (desde ${MESES[(bolso.lei % 100) - 1]}/${Math.floor(bolso.lei / 100)}). ` : bolso ? `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto${bolso.expl ? "; a folha soma o subsídio, outros pagamentos previstos em lei e o 13º, a conta está na nota sobre a folha, antes da lista" : ""}). ` : "";
   const texto = fraseBolso + (custo > 0
     ? `Em ${ano}, a Câmara Municipal ${de} (${uf}) custou ${reais(custo)}: ${reais(custo / 12)} por mês${pop ? `, ${reais(custo / pop)} por habitante no ano` : ""}${nv ? `, com ${nv} vereadores` : ""}.`
     : `O gasto da Câmara Municipal ${de} (${uf}) não aparece nas contas entregues ao Tesouro Nacional.`)
@@ -1120,7 +1120,7 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const porPessoa = !!((CAM.meta.cidades || {})[cod] || vi);
   const titulo = porPessoa ? `Vereadores ${de} (${uf}): quanto ganha cada um e quanto custa a Câmara | Contas do Poder`
     : `Câmara ${de} (${uf}): quanto custa e o teto do salário do vereador | Contas do Poder`;
-  const dBolso = !bolso ? null : bolso.lei ? `Cada vereador ${de} recebe ${reaisC(bolso.m)} por mês (desde ${MESES[(bolso.lei % 100) - 1]}/${Math.floor(bolso.lei / 100)})` : `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto)`;
+  const dBolso = !bolso ? null : bolso.lei ? `O subsídio de cada vereador ${de} é de ${reaisC(bolso.m)} por mês (desde ${MESES[(bolso.lei % 100) - 1]}/${Math.floor(bolso.lei / 100)})` : `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto)`;
   const descBolso = bolso && custo > 0 ? [`${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`,
     `${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}.`, `${dBolso}.`].find((t) => t.length <= 155) : null;
   const descricao = descBolso ? descBolso : custo > 0
@@ -1131,7 +1131,7 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const semVV = vers.length > 0 && vers.every((x) => naoVerba(x.p)); // verba não lida (Aracaju, São Luís, Rio Branco...): "quanto recebe", sem custo
   const cadeiras = camC && camC.vagas && LV.total !== camC.vagas ? ` A Câmara tem ${camC.vagas} cadeiras e, pelos dados da fonte, ${LV.total} ${LV.total === 1 ? "vereador está" : "vereadores estão"} no cargo.` : "";
   const listaVer = vers.length ? `<section class="bloco" id="vereadores-lista"><h2 class="h3">Os ${LV.total} vereadores no cargo: ${semVV ? "quanto recebe cada um" : "quanto custa cada um"} por mês, em ${ANO_LISTA}</h2>`
-    + `<p class="discreto">Mediana: ${esc(reais(medianaN(vers.map(valorLista))))} por mês, entre ${vers.length} ${vers.length === 1 ? "vereador" : "vereadores"} com pelo menos 3 meses no cargo em ${ANO_LISTA}.${esc(cadeiras)} Em ordem do maior para o menor valor, em média em ${ANO_LISTA}; só quem está no cargo hoje. Dados da ${esc(camC.casa || "Câmara Municipal")} até ${esc(mesAno(ultimoDe(vers[0].p)))}.${bolso && !semVV ? ` Na coluna "Vai para o bolso", a mediana é de ${esc(reais(bolso.m))} por mês.` : ""}</p>`
+    + `<p class="discreto">Mediana: ${esc(reais(medianaN(vers.map(valorLista))))} por mês, entre ${vers.length} ${vers.length === 1 ? "vereador" : "vereadores"} com pelo menos 3 meses no cargo em ${ANO_LISTA}.${esc(cadeiras)} Em ordem do maior para o menor valor, em média em ${ANO_LISTA}; só quem está no cargo hoje. Dados da ${esc(camC.casa || "Câmara Municipal")} até ${esc(mesAno(ultimoDe(vers[0].p)))}.${bolso && !bolso.lei && !semVV ? ` Na coluna "Vai para o bolso", a mediana é de ${esc(reais(bolso.m))} por mês.` : ""}</p>`
     + (bolso && bolso.expl && camC.salario_nota ? `<p class="nota" id="conta-bolso">${esc(camC.salario_nota)}</p>` : "")
     + tabelaCargo(`Vereadores ${de}: valor por mês`, vers, { sub: (q) => q.pt || "sem partido", gastos: "Verba do gabinete" }) + tabelaExtra(`Vereadores ${de} sem ${ANO_LISTA} completo`, LV.extra, { sub: (q) => q.pt || "sem partido" }) + "</section>" : "";
   const dc2 = detalheCidadeHTML(cod, n, uf, pop, custo, nv, sm, ano, porPessoa, !!cg);

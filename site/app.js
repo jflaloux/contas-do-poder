@@ -1352,7 +1352,7 @@
     // (fora das capitais com vereador por vereador), só o teto, sem o salário médio ao lado
     const anoSm = (CID.meta || {}).salario_medio_ano, real = salarioReal(c);
     y = linhasImagem(t, y + respiro(t), real ? (c.sm > 0 ? "SALÁRIO DO VEREADOR E SALÁRIO MÉDIO DA CIDADE" : "SALÁRIO DE CADA VEREADOR") : "TETO DO SALÁRIO DE UM VEREADOR DAQUI", [
-      real ? (real.tribunal ? [`vereador, valor típico (folha enviada ao ${real.tribunal})`, reais(real.v)] : real.folha ? ["vereador, mediana de 2025 (folha da Câmara)", reais(real.v)] : [`vereador, desde ${fmtMes(real.desde)}`, reaisC(real.v)])
+      real ? (real.tribunal ? [`vereador, valor típico (folha enviada ao ${real.tribunal})`, reais(real.v)] : real.folha ? ["vereador, mediana de 2025 (folha da Câmara)", reais(real.v)] : [`subsídio de cada vereador, desde ${fmtMes(real.desde)}`, reaisC(real.v)])
         : ["no máximo, pela Constituição (o salário pode ser menor)", reais(tetoVereador(c.pop))],
       real && c.sm > 0 ? [`salário médio na cidade em ${anoSm} (IBGE)`, reais(c.sm)] : null].filter(Boolean), 40, C.ganha);
     rodapeImagem(t, "VEJA OS DETALHES E COMPARE COM OUTRAS CIDADES EM", urlCidade(c), `Dados abertos: ${listaE(["Tesouro Nacional (Siconfi)", "TSE", real ? real.tribunal || "Câmara Municipal" : null, real && c.sm > 0 ? "IBGE" : null].filter(Boolean))}`);
@@ -2652,7 +2652,7 @@
     return [
       `*Câmara Municipal ${deCidade(c)} (${c.uf})*`,
       temCusto(c) ? `Custa *${compacto(c.custo / 12)} por mês* (${reaisC(porHabMes(c))} por habitante, por mês)${c.nv ? `, com ${c.nv} vereadores` : ""}.` : (c.nv ? `${c.nv} vereadores.` : null),
-      real ? (real.tribunal ? `Um vereador recebe ${reais(real.v)} por mês (valor típico, bruto, na folha que a Câmara manda ao ${real.tribunal}).` : real.folha ? `Um vereador recebe ${reais(real.v)} por mês pela folha da Câmara (mediana de 2025).` : `Cada vereador recebe ${reaisC(real.v)} por mês (desde ${fmtMes(real.desde)}).`)
+      real ? (real.tribunal ? `Um vereador recebe ${reais(real.v)} por mês (valor típico, bruto, na folha que a Câmara manda ao ${real.tribunal}).` : real.folha ? `Um vereador recebe ${reais(real.v)} por mês pela folha da Câmara (mediana de 2025).` : `O subsídio de cada vereador é de ${reaisC(real.v)} por mês (desde ${fmtMes(real.desde)}).`)
         : `Um vereador daqui pode ganhar até ${reais(tetoVereador(c.pop))} por mês: é o teto da Constituição, e o salário fixado pela Câmara pode ser menor.`,
       cargoVm ? `Em média, a Câmara paga ${reais(cargoVm.vm)} por ${cargoVm.gente} por mês (o total pago ao cargo dividido pelas pessoas no cargo, pelo que informa ao ${cargoVm.meta.tribunal}).` : null,
       real && c.sm > 0 ? `O salário médio na cidade era de ${reais(c.sm)} por mês em ${(CID.meta || {}).salario_medio_ano} (IBGE).` : null,
@@ -3092,10 +3092,10 @@
           h("div", { class: "conta__sub" }, h("span", null, `${num(c.pop, 0)} habitantes${c.nv ? ` · ${c.nv} vereadores` : ""}${c.cap ? " · capital" : ""}`))),
         null),
       // a mesma frase do primeiro parágrafo do HTML entregue (gerar.mjs, fraseBolso): o app apaga o HTML inicial e a escreve de novo, com o mesmo número
-      bolsoCapital(c) ? h("p", { class: "conta__texto" }, bolsoCapital(c)[3] ? `Cada vereador ${deCid(c.cod)} recebe ${reaisC(bolsoCapital(c)[0])} por mês (desde ${fmtMes(bolsoCapital(c)[3])}).` : `Um vereador ${deCid(c.cod)} recebe ${reais(bolsoCapital(c)[0])} por mês (mediana de 2025, bruto${bolsoCapital(c)[2] ? "; a folha soma o subsídio, outros pagamentos previstos em lei e o 13º, a conta está na nota sobre a folha, antes da lista" : ""}).`) : null,
+      bolsoCapital(c) ? h("p", { class: "conta__texto" }, bolsoCapital(c)[3] ? `O subsídio de cada vereador ${deCid(c.cod)} é de ${reaisC(bolsoCapital(c)[0])} por mês (desde ${fmtMes(bolsoCapital(c)[3])}).` : `Um vereador ${deCid(c.cod)} recebe ${reais(bolsoCapital(c)[0])} por mês (mediana de 2025, bruto${bolsoCapital(c)[2] ? "; a folha soma o subsídio, outros pagamentos previstos em lei e o 13º, a conta está na nota sobre a folha, antes da lista" : ""}).`) : null,
       h("div", { class: "cidade__corpo" },
         tem ? h("div", { class: "estatisticas" },
-          bolsoCapital(c) && bolsoCapital(c)[3] ? estatistica("Um vereador recebe", reaisC(bolsoCapital(c)[0]), h("span", null, `por mês, desde ${fmtMes(bolsoCapital(c)[3])} (o subsídio fixado em lei; o mesmo valor do compartilhar)`)) : bolsoCapital(c) ? estatistica("Um vereador recebe", reais(bolsoCapital(c)[0]), h("span", null, `por mês em 2025, bruto (mediana dos ${bolsoCapital(c)[1]} com 3 meses ou mais no cargo; folha da Câmara). `,
+          bolsoCapital(c) && bolsoCapital(c)[3] ? estatistica("Subsídio do vereador", reaisC(bolsoCapital(c)[0]), h("span", null, `por mês, desde ${fmtMes(bolsoCapital(c)[3])}, fixado para o cargo (não inclui outros pagamentos)`)) : bolsoCapital(c) ? estatistica("Um vereador recebe", reais(bolsoCapital(c)[0]), h("span", null, `por mês em 2025, bruto (mediana dos ${bolsoCapital(c)[1]} com 3 meses ou mais no cargo; folha da Câmara). `,
             bolsoCapital(c)[2] ? "A folha soma o subsídio, outros pagamentos previstos em lei e o 13º: " : "", h("a", { href: bolsoCapital(c)[2] ? "#conta-bolso" : "#vereadores-lista", onclick: (e) => { e.preventDefault(); const a = document.getElementById(bolsoCapital(c)[2] ? "conta-bolso" : "vereadores-lista") || document.querySelector("#cidade .lista-estado__grupo"); if (a) a.scrollIntoView({ block: "center" }); } }, bolsoCapital(c)[2] ? "ver a conta" : "ver a lista"))) : null,
           estatistica("Custo da Câmara por mês", compacto(c.custo / 12), `${compacto(c.custo)} em ${c.ano}`),
           estatistica("Por habitante", reaisC(porHabMes(c)), `por mês (${reais(c.custo / c.pop)} por ano)`),
