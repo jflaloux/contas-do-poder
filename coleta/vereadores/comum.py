@@ -841,6 +841,67 @@ def remapear_tipos(item, anterior, novo):
     return item
 
 
+def acima_das_cadeiras(meta, pessoas, de):
+    """O que a conferência (coleta/conferir.py) trava com 10 alertas, na montagem de um lugar (meta e pessoas de
+    camaras.json ou assembleias.json): [motivos]. Com a lista oficial de exercício (meta lista_oficial), mais no cargo hoje
+    que cadeiras, ou nos meses que a lista preencheu (va); com a fonte oficial de exercício nos meses passados (meta
+    historico_oficial), algum mês (ou dia, com oc_por_dia) acima das cadeiras desde `de` (AAAAMM). Com a nota do site sobre
+    isso (nota_cadeiras), nada."""
+    vagas = int(meta.get("vagas") or 0)
+    if not vagas or meta.get("nota_cadeiras"):
+        return []
+    motivos = []
+    if meta.get("lista_oficial"):
+        x = sum(1 for p in pessoas if p.get("x")) + int(meta.get("lista_sem_dados") or 0)
+        if x > vagas:
+            motivos.append(f"{x} no cargo hoje para {vagas} cadeiras")
+        va = sorted({int(m) for p in pessoas for m in (p.get("va") or [])})
+        if va:
+            oc = ocupacao_minima({p["id"]: p.get("oc") or [] for p in pessoas}, va[0], va[-1])
+            n, m = max((oc[m], m) for m in va)
+            if n > vagas:
+                motivos.append(f"{n} no cargo em {m % 100:02d}/{m // 100} (mês preenchido pela lista de exercício) para {vagas} cadeiras")
+    if meta.get("historico_oficial") and meta.get("ultimo_mes"):
+        conta = ocupacao_por_dia if meta.get("oc_por_dia") else ocupacao_minima
+        oc = conta({p["id"]: p.get("oc") or [] for p in pessoas}, max(int(meta.get("inicio") or de), de), int(meta["ultimo_mes"]))
+        acima = sorted(m for m, n in oc.items() if n > vagas)
+        if acima:
+            n, m = max((oc[m], m) for m in acima)
+            motivos.append(f"{n} no cargo{' num dia' if meta.get('oc_por_dia') else ''} de {m % 100:02d}/{m // 100} para {vagas} "
+                           f"cadeiras ({len(acima)} {'mês' if len(acima) == 1 else 'meses'} acima)")
+    return motivos
+
+
+def trava_cadeiras(dados, caminho, chave, partes, de):
+    """Antes de gravar camaras.json (chave "cid", partes ("meta", "cidades")) ou assembleias.json ("uf", ("meta",
+    "estados")): o lugar cuja montagem nova passa das cadeiras onde a conferência trava (acima_das_cadeiras) volta do
+    arquivo anterior, e a recusa vai para a situação com o motivo (util.recusar_parte); os outros lugares entram, e a rodada
+    segue. Em 12/2026, Fortaleza (43), Alerj (70) e Piauí (30) ficavam no limite, e um dia a mais valia 10 alertas e
+    segurava a semana inteira. Sem o lugar no anterior, fica o novo (a conferência decide). Devolve os dados a gravar."""
+    from ..util import aceitar_partes, mesclar_por_parte, recusar_parte
+    metas = dados.get("meta", {}).get(partes[1]) or {}
+    por = {}
+    for p in dados.get("p", []):
+        por.setdefault(str(p.get(chave)), []).append(p)
+    ruins = {str(k): mot for k, m in metas.items() if (mot := acima_das_cadeiras(m, por.get(str(k), []), de))}
+    try:
+        anterior = json.loads(caminho.read_text(encoding="utf-8")) if ruins and caminho.exists() else {}
+    except (OSError, ValueError):
+        anterior = {}
+    no_anterior = set(map(str, (anterior.get("meta", {}).get(partes[1]) or {})))
+    voltam = set()
+    for k, mot in sorted(ruins.items()):
+        if k in no_anterior:
+            recusar_parte(caminho, chave, k, "mais no cargo que cadeiras na montagem nova: " + "; ".join(mot))
+            voltam.add(k)
+        else:
+            log(f"  {caminho.name}, {chave}={k}: mais no cargo que cadeiras ({'; '.join(mot)}), sem parte anterior: fica a nova")
+    aceitar_partes(caminho, set(map(str, metas)) - set(ruins), chave)
+    if not voltam:
+        return dados
+    return mesclar_por_parte(anterior, dados, voltam, chave=chave, partes=partes, ajustar=remapear_tipos)
+
+
 def escrever(resultados, tipos, baixar_fotos=True):
     """resultados: [(meta, pessoas), ...] -> site/dados/camaras.json."""
     _fotos_tse(resultados, baixar_fotos)
@@ -855,6 +916,8 @@ def escrever(resultados, tipos, baixar_fotos=True):
         },
         "p": todas,
     }
+    # cidade com mais no cargo que cadeiras onde a conferência trava: fica a parte anterior dela (trava_cadeiras)
+    dados = trava_cadeiras(dados, SAIDA, "cid", ("meta", "cidades"), 202501)
     # cidade que sumiu ou perdeu muita gente: fica a parte anterior dela, e as outras cidades entram (util.gravar_json_por_parte)
     if gravar_json_por_parte(SAIDA, dados, ajustar=remapear_tipos):
         log(f"Site: {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e3:.0f} KB, {len(resultados)} cidades, {len(todas)} vereadores)")

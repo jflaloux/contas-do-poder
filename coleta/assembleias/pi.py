@@ -57,9 +57,10 @@ CFG = {
                     "O site vai até o último mês em que a verba de pelo menos 80% dos deputados já está publicada."],
     "pagina": "https://www.al.pi.leg.br/",
     "notas": ["Quem está no cargo: os meses com notas da verba indenizatória e, depois do último mês com a verba publicada, "
-              "os meses na folha da Alepi como parlamentar. Até mar/2026 a folha traz cerca de 39 parlamentares para 30 vagas: "
-              "os licenciados (secretários de Estado) continuam nela. Quem está no cargo hoje: os parlamentares ativos da "
-              "legislatura no SAPL da Alepi (a mesma lista da página inicial do site).",
+              "os meses na folha da Alepi como parlamentar. Dentro dos meses com notas da verba, os dias no cargo seguem os "
+              "afastamentos e os retornos que a Alepi registra em cada mandato no seu sistema legislativo (SAPL). Até mar/2026 a "
+              "folha traz cerca de 39 parlamentares para 30 vagas: os licenciados (secretários de Estado) continuam nela. Quem "
+              "está no cargo hoje: os parlamentares ativos da legislatura no SAPL da Alepi (a mesma lista da página inicial do site).",
               "Partido: o da candidatura de 2026 no TSE. Quem não é candidato em 2026 aparece sem partido."],
     "fontes": {"verba": VERBA, "folha": FOLHA},
 }

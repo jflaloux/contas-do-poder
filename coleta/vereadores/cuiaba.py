@@ -85,8 +85,10 @@ CFG = {
                     "jan/2026), a verba da presidente aparece em dobro; nos arquivos mensais de 2026, só uma vez."],
     "equipe_nota": None,
     "credito_foto": "Câmara Municipal de Cuiabá", "pagina": LISTA,
-    "notas": ["Quem estava no cargo em cada mês: quem aparece na folha da Câmara no mês com a folha mensal ou com a verba "
-              "indenizatória. Quem a folha marca como afastado continua recebendo o subsídio, mas não conta como no cargo.",
+    "notas": ["Quem estava no cargo em cada mês: nos meses com a verba indenizatória publicada, quem recebeu a verba (a Lei "
+              "6.910/2023 a paga a cada vereador em efetivo exercício; a folha mensal continua pagando o titular licenciado); "
+              "nos outros meses, quem aparece na folha da Câmara com a folha mensal. Quem a folha marca como afastado continua "
+              "recebendo o subsídio, mas não conta como no cargo.",
               "A Câmara não publica a equipe de cada gabinete."],
     "fontes": {"folha": FOLHA_PAGINA, "verba": VERBA_PAGINA, "verba_lei": LEI_VERBA, "lista": LISTA, "subsidio": LEI_SUBSIDIO,
                "gratificacao": LEI_GRATIFICACAO, "auxilio_saude": LEI_AUXILIO_SAUDE,

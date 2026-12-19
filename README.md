@@ -92,9 +92,12 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    mesmo mês; em 19/12/2026, 23 lugares passavam das cadeiras em algum mês, e com 3 alertas cada a rodada não salvaria).
    Onde os meses passados saem da fonte oficial de exercício (`historico_oficial` no meta: a Alerj, Fortaleza e o Piauí),
    passar em qualquer mês reprova a rodada (`conferir.checagem_historico`, 10 alertas). Onde a fonte dá o dia de cada
-   afastamento e retorno (`oc_por_dia` no meta: o Piauí e o Recife), a conta é dia a dia (`vereadores.comum.ocupacao_por_dia`,
+   afastamento e retorno (`oc_por_dia` no meta: o Piauí, o Recife e Fortaleza), a conta é dia a dia (`vereadores.comum.ocupacao_por_dia`,
    o maior número de pessoas no cargo num mesmo dia; no dia da troca, quem sai e quem entra contam como um só), porque a
-   conta do mês inteiro soma o titular que voltou por dois dias e o suplente que saiu nesses dias.
+   conta do mês inteiro soma o titular que voltou por dois dias e o suplente que saiu nesses dias. Antes da conferência,
+   a montagem já trava o lugar que passaria das cadeiras onde a conferência dá 10 alertas (`vereadores.comum.trava_cadeiras`,
+   em `camaras.json` e `assembleias.json`): esse lugar fica com a parte anterior, a recusa vai para a situação com o motivo
+   (`<arquivo>#cid=<código>` ou `#uf=<sigla>`), e os outros entram; a rodada segue. A conferência continua como última barreira.
 4. Se tudo estiver certo, salva os números novos neste repositório, e o Cloudflare Pages publica o site. Se o Git
    precisar trazer o que a rodada do Brasil enviou (rebase, e `coletar.py montar` quando há conflito), a conferência roda
    de novo sobre a árvore final antes do `git push`, que tenta até 3 vezes.
@@ -800,7 +803,13 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   no dia da posse e volta quando o suplente sai (a véspera da posse seguinte do suplente, o fim dele na folha ou a data de
   fim do mandato dele no SAPL, o que vier antes); o suplente entra no dia da posse (`fortaleza.exercicio_pelo_sapl`).
   Nenhum mês sem folha entra no cargo. O salário continua o subsídio pelos dias na folha, também nos meses de licença
-  (`pago_em_licenca` no meta, para o site não dizer que o salário conta só os dias no cargo).
+  (`pago_em_licenca` no meta, para o site não dizer que o salário conta só os dias no cargo). Onde o SAPL não registra a
+  troca (a posse de Cônsul do Povo em 05/02/2026 não tem observação, e Estrela Barros, sem nenhuma despesa do SDP em fev e
+  mar/2026, continuava na folha), vale o SDP, que sai um por cadeira (43 nomes por mês): nos meses com o SDP publicado
+  (pelo menos 90% das cadeiras), quem teria o mês inteiro no cargo e não tem nenhuma despesa do SDP sai do cargo nesse mês
+  (`fortaleza.sem_sdp`; nada entra no cargo pelo SDP). Com isso, a conta é dia a dia (`oc_por_dia`), e nenhum dia passa
+  das 43 cadeiras. Em abr/2026, Michel Lins tem SDP e fica fora do cargo: a licença dele para tratamento de saúde não tem
+  fim no SAPL e vai até a posse seguinte de Nilo Dantas (07/05/2026).
 - Fotos: as da Câmara Municipal; quem está no cargo sem foto da Câmara recebe a foto da candidatura de 2024 no TSE
   (`coleta/fotos_tse.py`: Portal de Dados Abertos do TSE, licença Creative Commons Atribuição), quando o nome civil (ou,
   sem ele, o nome de urna) é exatamente o de um único candidato a vereador da cidade. O crédito fica em `site/fotos/creditos.json`.
@@ -817,7 +826,8 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   dia seguinte à última reunião dele ao dia anterior à volta. A consulta traz só as 50 reuniões mais recentes de cada um
   (o parâmetro de página não funciona), e a coleta junta as de cada semana: em 19/12/2026, a lista dos titulares vai de
   19/05/2026 em diante, e em fev/2026 (o suplente George Bastos, 2 dias) a conta ainda dá 40 para 39 cadeiras (seção 7b,
-  sem alerta; sem `historico_oficial`). O salário continua o que a folha pagou em cada mês.
+  sem alerta; sem `historico_oficial`). O salário continua o que a folha pagou em cada mês. Consulta que volta sem nenhuma
+  reunião, sem erro, de quem tinha reuniões: fica a leitura anterior dessa pessoa (lista vazia não é licença).
 - Goiânia: a folha mensal paga um terço a mais que o subsídio, sem nome para essa parcela; mostramos o subsídio
   como salário e o terço como "outros pagamentos". Quem está no cargo hoje: a página de vereadores da Câmara (lida a cada
   coleta, com a data; vale por 60 dias, com todos os nomes casados com a folha e entre 90% e 100% das cadeiras); quem

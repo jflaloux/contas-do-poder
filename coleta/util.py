@@ -966,6 +966,25 @@ def gravar_json_por_parte(caminho, dados, *, lista="p", chave="cid", partes=("me
     return ok
 
 
+def recusar_parte(caminho, chave, valor, texto):
+    """Recusa de uma parte (uma cidade de camaras.json, um estado de assembleias.json) por outro motivo que não a perda de
+    cobertura (vereadores.comum.trava_cadeiras: mais gente no cargo que cadeiras): o log, as recusas desta execução e a
+    situação, com a chave "<arquivo>#<chave>=<valor>" e o grupo "p/<chave>=<valor>" (a fonte daquela parte fica marcada,
+    situacao._fontes_da_recusa). Quem chama decide o que fica no arquivo (a parte anterior)."""
+    from datetime import datetime
+    rel = f"{_rel(Path(caminho))}#{chave}={valor}"
+    log(f"  RECUSADO: {rel}: {texto}. Fica a parte anterior; as outras entram.")
+    perdas = [(f"p/{chave}={valor}", 0, 0, texto)]
+    _recusas.append({"arquivo": rel, "fonte": None, "perdas": perdas, "texto": texto})
+    _anotar(rel, {"estado": "recusado", "quando": datetime.now().isoformat(timespec="seconds"), "fonte": None,
+                  "texto": texto, "perdas": [list(x) for x in perdas]})
+
+
+def aceitar_partes(caminho, valores, chave):
+    """As partes `valores` de `caminho` que tinham sido recusadas e agora passaram: o aceite vai para a situação."""
+    _aceitar_partes(_rel(Path(caminho)), {str(v) for v in valores}, chave)
+
+
 def _aceitar_partes(rel, valores, chave):
     """Partes que tinham sido recusadas e agora entraram: o aceite vai para a situação."""
     from datetime import datetime

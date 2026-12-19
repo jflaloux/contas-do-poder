@@ -385,6 +385,81 @@ def executar():
          "o mês pago antes do primeiro mandato fica (aviso)",
          por(1) == [("2025-01-01", "2026-05-12"), ("2026-09-22", "")] and por(2) == [("2026-06-01", "2026-09-21")]
          and por(3) == [("2025-01-01", "")] and mudou == 2 and len(av) == 3)
+    # Recife (revisão de 19/12/2026): consulta sem reunião nenhuma, sem erro, de quem tinha reuniões: fica a leitura anterior
+    import tempfile as _tf
+    from pathlib import Path as _P
+    with _tf.TemporaryDirectory() as tmp_r:
+        tmp_r = _P(tmp_r)
+        pd.DataFrame([{"parlamentar": 1, "ultima_reuniao": "2026-12-01", "completa": False},
+                      {"parlamentar": 2, "ultima_reuniao": "2026-12-01", "completa": False}]).to_csv(tmp_r / "presenca.csv", index=False)
+        pd.DataFrame([{"parlamentar": 1, "inicio": "2025-01-01", "fim": "2028-12-31", "natureza": "Titular"},
+                      {"parlamentar": 2, "inicio": "2025-01-01", "fim": "2028-12-31", "natureza": "Titular"}]).to_csv(tmp_r / "exercicio.csv", index=False)
+        pd.DataFrame([{"parlamentar": 1, "data": "2026-12-01"}, {"parlamentar": 2, "data": "2026-12-01"}]).to_csv(tmp_r / "sessoes.csv", index=False)
+
+        class _Resp:
+            def __init__(self, d):
+                self.d = d
+
+            def json(self):
+                return self.d
+
+        def _get(url, **k):
+            if url.endswith("/1"):  # o titular 1: a consulta volta vazia, sem erro
+                return _Resp({"frequencia": {"items": [], "total": 0}, "mandatos": []})
+            return _Resp({"frequencia": {"items": [{"data_sessao": "2026-12-08"}], "total": 1},
+                          "mandatos": [{"start": "2025-01-01", "end": "2028-12-31", "natureza": "Titular"}]})
+        sess = mock.Mock()
+        sess.get.side_effect = _get
+        with mock.patch.object(cmrec, "PASTA", tmp_r), mock.patch.object(cmrec, "_sessao", return_value=sess), \
+                mock.patch.object(cmrec.time, "sleep"):
+            cmrec.presenca(pd.DataFrame({"parlamentar": [1, 2]}))
+        pr = pd.read_csv(tmp_r / "presenca.csv").set_index("parlamentar")
+        ex_r = pd.read_csv(tmp_r / "exercicio.csv")
+        se_r = pd.read_csv(tmp_r / "sessoes.csv", dtype={"data": str})
+        caso("Recife: consulta sem reunião nenhuma de quem tinha reuniões fica com a leitura anterior (última reunião, mandatos e reuniões)",
+             pr.loc[1, "ultima_reuniao"] == "2026-12-01" and pr.loc[2, "ultima_reuniao"] == "2026-12-08"
+             and (ex_r.parlamentar == 1).sum() == 1 and set(se_r[se_r.parlamentar == 1].data) == {"2026-12-01"}
+             and set(se_r[se_r.parlamentar == 2].data) == {"2026-12-08", "2026-12-01"})
+    # Fortaleza (revisão de 19/12/2026): o mês inteiro sem SDP sai do cargo (a posse sem observação no SAPL); nada entra
+    from datetime import date as _d
+    from .vereadores import fortaleza as cmfor
+    per = {1: [(_d(2025, 1, 3), None)], 2: [(_d(2026, 2, 1), _d(2026, 4, 30))], 3: [(_d(2026, 2, 5), None)]}
+    novos_f, tir = cmfor.sem_sdp(per, {1: {202601, 202604}, 2: {202602, 202603}, 3: {202603, 202604}}, {202601, 202602, 202603, 202604})
+    caso("Fortaleza: o mês inteiro sem SDP (publicado) sai do cargo; o mês da posse e o mês sem SDP publicado ficam; nada entra",
+         novos_f[1] == [(_d(2025, 1, 3), _d(2026, 1, 31)), (_d(2026, 4, 1), None)] and novos_f[2] == [(_d(2026, 2, 1), _d(2026, 3, 31))]
+         and novos_f[3] == [(_d(2026, 2, 5), None)] and tir == {1: [202602, 202603], 2: [202604]})
+    # trava das cadeiras (revisão de 19/12/2026): o lugar que passaria das cadeiras na montagem nova fica com a parte anterior
+    import json as _j
+    from . import util as _u
+    with _tf.TemporaryDirectory() as tmp_t:
+        tmp_t = _P(tmp_t)
+        guardados_t = _u._arquivo_eventos, _u._eventos
+        _u._arquivo_eventos, _u._eventos = (lambda lugar_: tmp_t / f"recusas_{lugar_}.json"), None
+        try:
+            def ass(oc_pi, x_go, valor):
+                return {"meta": {"tipos": ["A"], "estados": {
+                    "PI": {"vagas": 2, "inicio": 202501, "ultimo_mes": 202603, "historico_oficial": True, "oc_por_dia": True, "v": valor},
+                    "GO": {"vagas": 2, "inicio": 202501, "ultimo_mes": 202603, "lista_oficial": True, "v": valor}}},
+                    "p": [{"id": f"est-22-{i}", "uf": "PI", "x": 1, "oc": o, "v": valor} for i, o in enumerate(oc_pi)]
+                         + [{"id": f"est-52-{i}", "uf": "GO", "x": int(i < x_go), "oc": [["20250101", None]], "v": valor} for i in range(3)]}
+            arq_t = tmp_t / "assembleias.json"
+            arq_t.write_text(_j.dumps(ass([[["20250101", None]], [["20250101", None]]], 2, 1)), encoding="utf-8")
+            # PI: um terceiro no cargo de 10 a 12/03/2026 (3 num dia, 2 cadeiras); GO: 3 no cargo hoje pela lista, 2 cadeiras
+            novo_t = ass([[["20250101", None]], [["20250101", None]], [["20260310", "20260312"]]], 3, 2)
+            saida_t = vc.trava_cadeiras(novo_t, arq_t, "uf", ("meta", "estados"), 202502)
+            ev_t = _u.ler_recusas()
+            caso("Trava das cadeiras: o estado acima das cadeiras (num dia, pela fonte oficial; ou hoje, pela lista) fica com a parte anterior",
+                 saida_t["meta"]["estados"]["PI"]["v"] == 1 and sum(1 for x in saida_t["p"] if x["uf"] == "PI") == 2
+                 and saida_t["meta"]["estados"]["GO"]["v"] == 1 and sum(x["x"] for x in saida_t["p"] if x["uf"] == "GO") == 2
+                 and ev_t.get(f"{_u._rel(arq_t)}#uf=PI", {}).get("estado") == "recusado"
+                 and ev_t.get(f"{_u._rel(arq_t)}#uf=GO", {}).get("estado") == "recusado")
+            # no mesmo dia o suplente que sai e o titular que volta contam como um só: passa, e a recusa vira aceite
+            ok_t = ass([[["20250101", None]], [["20250101", "20260310"]], [["20260310", None]]], 2, 3)
+            saida_ok = vc.trava_cadeiras(ok_t, arq_t, "uf", ("meta", "estados"), 202502)
+            caso("Trava das cadeiras: a troca no mesmo dia passa, o estado entra com o dado novo e a recusa vira aceite",
+                 saida_ok["meta"]["estados"]["PI"]["v"] == 3 and _u.ler_recusas()[f"{_u._rel(arq_t)}#uf=PI"]["estado"] == "aceito")
+        finally:
+            _u._arquivo_eventos, _u._eventos = guardados_t
     caso("Alerj: mês que passaria das cadeiras perde os meses sem verba no DOCIGP, nunca os com verba",
          linhas[2]["meses"] == {202606} and linhas[1]["meses"] == {202606, 202607} and linhas[3]["meses"] == {202607})
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",

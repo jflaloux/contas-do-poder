@@ -37,6 +37,10 @@ CFG = {
     "verba_regra": "Pago a fornecedores com nota fiscal, dentro do limite do mês. Inclui vale-alimentação, vale-refeição e combustível.",
     "salario_nota": "Subsídio pela folha de pagamento da Câmara (o valor de cada mês); o 13º e as férias não entram.",
     "credito_foto": "Câmara Municipal de Fortaleza", "pagina": "https://www.cmfor.ce.gov.br/vereadores/",
+    "notas": ["Quem estava no cargo: os meses na folha de pagamento da Câmara, com as posses e as licenças que a Câmara "
+              "registra no seu sistema legislativo (SAPL): o titular licenciado sai do cargo no dia da posse do suplente. O SDP "
+              "sai um por cadeira: nos meses com o SDP publicado, quem não tem nenhuma despesa do SDP no mês inteiro não conta "
+              "como no cargo nesse mês."],
     "fontes": {"mandatos": f"{BASE_SAPL}/api/parlamentares/mandato/", "sdp": "https://transparencia.cmfor.ce.gov.br/", "folha": "https://transparencia.cmfor.ce.gov.br/"},
 }
 
@@ -319,6 +323,29 @@ def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia):
     return {c: _juntar(p) for c, p in novos.items()}, usadas
 
 
+def sem_sdp(periodos, meses_sdp, publicados):
+    """Tira do cargo o mês inteiro sem nenhuma despesa do SDP, nos meses em que o SDP está publicado (`publicados`:
+    {AAAAMM}, os meses com pelo menos 90% das cadeiras no SDP). O SDP sai um por cadeira (43 nomes por mês, 45 quando
+    há troca no meio do mês), e até jan/2026 todo vereador no cargo pela folha e pelo SAPL tinha despesa em todos os meses.
+    Em fev e mar/2026, Estrela Barros, sem nenhuma despesa, continuava na folha, e Cônsul do Povo, que tomou posse em
+    05/02/2026 sem observação no SAPL, tinha o SDP: os dois contavam no cargo, 44 para 43 cadeiras. Só sai o mês que a pessoa
+    teria no cargo do primeiro ao último dia (o mês da posse ou da saída fica como está) e nada entra no cargo pelo SDP: o
+    salário continua o da folha. `periodos`: {código: [(inicio, fim ou None)]} (datas); `meses_sdp`: {código: {AAAAMM}}.
+    Devolve ({código: períodos}, {código: [AAAAMM tirados]})."""
+    from datetime import date
+    novos, tirados = {}, {}
+    for c, ps in periodos.items():
+        ps = list(ps)
+        for am in sorted(publicados):
+            a, m = divmod(am, 100)
+            p1, pn = date(a, m, 1), date(a, m, monthrange(a, m)[1])
+            if am not in meses_sdp.get(c, ()) and any(i <= p1 and (f is None or f >= pn) for i, f in ps):
+                ps = _menos(ps, p1, pn)
+                tirados.setdefault(c, []).append(am)
+        novos[c] = _juntar(ps)
+    return novos, tirados
+
+
 def coletar():
     leg = sapl.legislatura_atual(BASE_SAPL, pausa=60)
     mand = sapl.mandatos(BASE_SAPL, leg["id"], pausa=60, observacao=True)  # as posses e licenças (exercicio_pelo_sapl)
@@ -428,6 +455,19 @@ def montar(tipos):
         if r.valor and r.valor != anterior:
             subsidio.append([int(r.ano) * 100 + int(r.mes), float(r.valor)])
             anterior = r.valor
+    # o SDP de cada vereador (nome do SDP -> parlamentar pelo nome de urna)
+    despesas, meses_sdp, publicados = None, {}, set()
+    if itens is not None and len(itens):
+        pelo_sdp = {n: por_urna.get(comum.chave_nome(n)) or comum.achar_parecido(n, list(zip(ver.nome, ver.codigo))) for n in set(itens.nome)}
+        itens = itens.assign(codigo=itens.nome.map(pelo_sdp), tipo=itens.item.map(comum.tipo_curto))
+        sem_d = sorted(set(itens[itens.codigo.isna()].nome))
+        if sem_d:
+            log(f"  Fortaleza: SDP sem vereador identificado: {', '.join(sem_d)}")
+        despesas = itens[itens.codigo.notna()].astype({"codigo": int})[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]]
+        com_valor = despesas[despesas.valor.abs() >= 0.5]
+        meses_sdp = {int(c): set(g.ano * 100 + g.mes) for c, g in com_valor.groupby("codigo")}
+        por_mes = itens.assign(am=itens.ano * 100 + itens.mes).groupby("am").nome.nunique()
+        publicados = {int(am) for am, n in por_mes.items() if n >= 0.9 * CFG["vagas"]}
     # no cargo pelas posses e licenças do SAPL: a folha paga o titular licenciado e o suplente no mesmo mês. O salário de
     # cada mês continua o da folha (o subsídio pelos dias na folha): só o no cargo muda
     ganha, historico = None, False
@@ -442,22 +482,21 @@ def montar(tipos):
         novos, usadas = exercicio_pelo_sapl(pela_folha, eventos, fim_sapl, date.fromisoformat(comum.hoje_iso()),
                                             date(a_, m_, monthrange(a_, m_)[1]))
         ganha = _salario_pela_folha(pela_folha, subsidio, min(ate, ultimo_folha))
+        # o mês inteiro sem SDP (que sai um por cadeira) não conta no cargo (sem_sdp): a posse sem observação no SAPL
+        novos, tirados = sem_sdp(novos, meses_sdp, publicados)
+        if tirados:
+            nomes_v = dict(zip(ver.codigo, ver.nome))
+            log("  Fortaleza: meses inteiros sem SDP fora do cargo: " + "; ".join(
+                f"{nomes_v.get(c)} ({', '.join(f'{m % 100:02d}/{m // 100}' for m in ms)})" for c, ms in sorted(tirados.items())))
         linhas_m = [{"codigo": c, "inicio": i.isoformat(), "fim": f.isoformat() if f else ""} for c, ps in novos.items() for i, f in ps]
         historico = usadas > 0
         log(f"  Fortaleza: no cargo pelas posses do SAPL ({usadas} de {len(eventos)} posses usadas)")
     mandatos_df = pd.DataFrame(linhas_m, columns=["codigo", "inicio", "fim"])
-    despesas = None
     verba_mes = {}
-    if itens is not None and len(itens):
-        pelo_sdp = {n: por_urna.get(comum.chave_nome(n)) or comum.achar_parecido(n, list(zip(ver.nome, ver.codigo))) for n in set(itens.nome)}
-        itens = itens.assign(codigo=itens.nome.map(pelo_sdp), tipo=itens.item.map(comum.tipo_curto))
-        sem_d = sorted(set(itens[itens.codigo.isna()].nome))
-        if sem_d:
-            log(f"  Fortaleza: SDP sem vereador identificado: {', '.join(sem_d)}")
-        despesas = itens[itens.codigo.notna()].astype({"codigo": int})[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]]
     cfg = dict(CFG, ultimo_mes=min(ate, ultimo_folha or ate), subsidio=subsidio, verba_mes=verba_mes,
                lista_oficial=ativos is not None,  # os "ativos" do SAPL
-               historico_oficial=historico, manter_pagos=ganha is not None, pago_em_licenca=ganha is not None,
+               historico_oficial=historico, oc_por_dia=historico, manter_pagos=ganha is not None, pago_em_licenca=ganha is not None,
+               notas=list(CFG["notas"]) if historico else [],
                subsidio_folha=False)  # o salário continua o subsídio pelos dias na folha  # os meses passados pelas posses do SAPL
     return comum.montar(cfg, tipos, ver.drop(columns=["_urna", "_civil"]), mandatos_df, ganha=ganha, despesas=despesas)
 
