@@ -108,52 +108,69 @@ def _fornecedores_pessoa_no_site():
     return sorted(achados)
 
 
-def _vereadores_capitais(notas=None):
-    """Por cidade do site/dados/camaras.json: (código, meta, vereadores, com gastos do gabinete no mês retrasado, mês
-    conferido AAAAMM). O motivo de cada mês pulado (POUCO_GASTO_NA_FONTE) vai para a lista `notas`."""
+def _vereadores_capitais():
+    """Por cidade do site/dados/camaras.json: (código, meta, vereadores)."""
     arq = RAIZ / "site" / "dados" / "camaras.json"
     if not arq.exists():
         return []
     d = json.load(open(arq, encoding="utf-8"))
-    saida = []
-    for cod, c in d["meta"]["cidades"].items():
-        ult = c["ultimo_mes"]
-        retrasado = ult - 1 if ult % 100 > 1 else ult - 89
-        if c.get("verba_ate"):  # a verba sai depois da folha (João Pessoa): confere o último mês com a verba publicada
-            retrasado = min(retrasado, int(c["verba_ate"]))
-        while retrasado in set(c.get("verba_sem") or []) or (cod, retrasado) in POUCO_GASTO_NA_FONTE:
-            # mês sem a verba publicada (Cuiabá) ou com despesa de poucos gabinetes na própria fonte: o anterior
-            if (cod, retrasado) in POUCO_GASTO_NA_FONTE and notas is not None:
-                notas.append(POUCO_GASTO_NA_FONTE[(cod, retrasado)])
-            retrasado = retrasado - 1 if retrasado % 100 > 1 else retrasado - 89
-        ps = [p for p in d["p"] if str(p.get("cid")) == cod]
-        com_gasto = sum(1 for p in ps for t in p["t"] if t[0] == retrasado and t[2] > 0)
-        if str(retrasado // 100) in (c.get("verba_fora") or []) or c.get("conferir_gastos") is False:
-            # a verba desse ano ficou de fora de propósito (o site da Câmara está com erro, e o site avisa), ou a cidade
-            # tem gasto miúdo e irregular (Belo Horizonte) ou publicado com atraso de meses (combustível no Rio)
-            com_gasto = None
-        saida.append((cod, c, ps, com_gasto, retrasado))
-    return saida
+    return [(cod, c, [p for p in d["p"] if str(p.get("cid")) == cod]) for cod, c in d["meta"]["cidades"].items()]
+
+
+def checagem_gastos_capital(cod, c, pessoas, notas=None):
+    """Câmara de capital: vereadores com gastos do gabinete no mês retrasado (o último mês da folha menos um, ou o último da
+    verba onde ela sai depois), pelo menos 60% das cadeiras (falha). O motivo de cada mês pulado (POUCO_GASTO_NA_FONTE) vai
+    para a lista `notas`. Sem a checagem (lista vazia) onde a verba daquele ano ficou de fora de propósito ou a cidade não
+    confere os gastos (conferir_gastos)."""
+    ult = c["ultimo_mes"]
+    retrasado = ult - 1 if ult % 100 > 1 else ult - 89
+    if c.get("verba_ate"):  # a verba sai depois da folha (João Pessoa): confere o último mês com a verba publicada
+        retrasado = min(retrasado, int(c["verba_ate"]))
+    while retrasado in set(c.get("verba_sem") or []) or (str(cod), retrasado) in POUCO_GASTO_NA_FONTE:
+        # mês sem a verba publicada (Cuiabá) ou com despesa de poucos gabinetes na própria fonte: o anterior
+        if (str(cod), retrasado) in POUCO_GASTO_NA_FONTE and notas is not None:
+            notas.append(POUCO_GASTO_NA_FONTE[(str(cod), retrasado)])
+        retrasado = retrasado - 1 if retrasado % 100 > 1 else retrasado - 89
+    if str(retrasado // 100) in (c.get("verba_fora") or []) or c.get("conferir_gastos") is False:
+        # a verba desse ano ficou de fora de propósito (o site da Câmara está com erro, e o site avisa), ou a cidade
+        # tem gasto miúdo e irregular (Belo Horizonte) ou publicado com atraso de meses (combustível no Rio)
+        return []
+    com_gasto = sum(1 for p in pessoas for t in p["t"] if t[0] == retrasado and t[2] > 0)
+    return [(f"Vereadores de {c['n']} com gastos do gabinete no mês retrasado ({retrasado % 100:02d}/{retrasado // 100})",
+             com_gasto, int((c.get("vagas") or 0) * 0.6))]
 
 
 def _prefeituras():
-    """Por cidade do site/dados/prefeituras.json: ("do Recife", prefeito no último mês, secretários no último mês, máximo de
-    secretários num mês desde 2025)."""
+    """Por cidade do site/dados/prefeituras.json: (código, meta, pessoas)."""
     arq = RAIZ / "site" / "dados" / "prefeituras.json"
     if not arq.exists():
         return []
     d = json.load(open(arq, encoding="utf-8"))
-    saida = []
-    for cod, c in d["meta"]["cidades"].items():
-        ps = [p for p in d["p"] if str(p["cid"]) == cod]
-        por_mes = {}
-        for p in ps:
-            if p["tp"] == "se":
-                for t in p["t"]:
-                    por_mes[t[0]] = por_mes.get(t[0], 0) + 1
-        saida.append((c.get("de") or f"de {c['n']}", sum(1 for p in ps if p["x"] and p["tp"] == "pr"), sum(1 for p in ps if p["x"] and p["tp"] == "se"),
-                      max(por_mes.values()) if por_mes else 0))
-    return saida
+    return [(cod, c, [p for p in d["p"] if str(p["cid"]) == cod]) for cod, c in d["meta"]["cidades"].items()]
+
+
+def checagens_prefeitura(c, pessoas, notas=None):
+    """Prefeitura de capital: o prefeito na folha do último mês, e os secretários na folha do último mês, pelo menos 60% da
+    mediana de secretários por mês desde o começo do mandato (falha). A mediana, e não o maior mês: no primeiro mês do
+    mandato a folha paga os secretários que saem e os que entram (Natal, jan/2025: 27, contra 17 a 19 nos outros meses), e o
+    maior mês deixava a checagem a um secretário de falhar. Onde a fonte não diz o cargo e os secretários ficam de fora (meta
+    sem_secretarios, com o motivo: o Rio), só a do prefeito; o motivo vai para a lista `notas`."""
+    de = c.get("de") or f"de {c['n']}"
+    pr = sum(1 for p in pessoas if p["x"] and p["tp"] == "pr")
+    checagens = [(f"Prefeitura {de}: prefeito na folha do último mês", pr, 1)]
+    if c.get("sem_secretarios"):
+        if notas is not None:
+            notas.append(f"Prefeitura {de}: sem a checagem dos secretários ({c['sem_secretarios']})")
+        return checagens
+    por_mes = {}
+    for p in pessoas:
+        if p["tp"] == "se":
+            for t in p["t"]:
+                por_mes[t[0]] = por_mes.get(t[0], 0) + 1
+    mediana = sorted(por_mes.values())[len(por_mes) // 2] if por_mes else 0
+    se = sum(1 for p in pessoas if p["x"] and p["tp"] == "se")
+    return checagens + [(f"Prefeitura {de}: secretários na folha do último mês (60% da mediana por mês, {mediana})", se,
+                         int(mediana * 0.6))]
 
 
 def _assembleias():
@@ -287,10 +304,22 @@ def checagens_cadeiras_do_lugar(campo, chave, meta, pessoas):
             *(checagem_historico(h) if h else [])]  # no cargo <= cadeiras em todos os meses (fonte oficial)
 
 
+def checagens_do_lugar(tipo, chave, meta, pessoas, notas=None):
+    """Todas as checagens da seção 7 que são de um lugar só: tipo "uf" (Assembleia), "cid" (Câmara de capital: as cadeiras e
+    os gastos do gabinete) ou "prefeitura". A trava da montagem (vereadores.comum.trava_cadeiras) usa estas mesmas: o lugar
+    que não passaria fica com a parte anterior, e um lugar só não segura a semana inteira de dados. Checagem nova de um lugar
+    só: aqui, nunca só na lista de executar (a trava e a conferência deixariam de ver o mesmo)."""
+    if tipo == "prefeitura":
+        return checagens_prefeitura(meta, pessoas, notas)
+    return [*checagens_cadeiras_do_lugar(tipo, chave, meta, pessoas),
+            *(checagem_gastos_capital(chave, meta, pessoas, notas) if tipo == "cid" else [])]
+
+
 def partes_recusadas():
-    """As partes de um arquivo do site (cidade de camaras.json, estado de assembleias.json) que ficaram com o dado anterior e
-    ainda não voltaram (a trava das cadeiras, vereadores.comum.trava_cadeiras, ou a perda de cobertura): ["<arquivo>#<chave>
-    (desde AAAA-MM-DD): motivo"]. Vão para o relatório, sem alerta: o que está publicado é a parte que já tinha passado."""
+    """As partes de um arquivo do site (cidade de camaras.json ou prefeituras.json, estado de assembleias.json) que ficaram
+    com o dado anterior e ainda não voltaram (a trava da montagem, vereadores.comum.trava_cadeiras, ou a perda de cobertura):
+    ["<arquivo>#<chave> (desde AAAA-MM-DD): motivo"]. Vão para o relatório, sem alerta: o que está publicado é a parte que já
+    tinha passado."""
     from .util import ler_recusas
     return [f"{arquivo} (desde {ev.get('quando', '')[:10]}): {ev.get('texto', '')}"
             for arquivo, ev in sorted(ler_recusas().items()) if "#" in arquivo and ev.get("estado") == "recusado"]
@@ -524,20 +553,16 @@ def executar():
     ult_e = max((p.get("ultimo_mes_publicado") or 0) for p in exe) if exe else 0
     no_cargo_e = [p["id"] for p in exe if ult_e in p.get("meses_no_cargo", [])]
     notas_capitais = []  # meses pulados na checagem dos gastos das capitais (POUCO_GASTO_NA_FONTE), com o motivo
+    notas_prefeituras = []  # prefeituras sem a checagem dos secretários (meta sem_secretarios), com o motivo
     historico = historico_cadeiras()  # no cargo mês a mês (seções 7 e 7b)
     com_salario_e = lanc[(lanc.casa == "exe") & (lanc.grupo == "ganha") & (lanc.ano * 100 + lanc.mes == ult_e)].id_politico.nunique()
     checagens = [
         (f"Governo federal: no cargo em {ult_e % 100:02d}/{ult_e // 100}", len(no_cargo_e), 30),
         ("Câmaras municipais com custo no arquivo do site", _cidades_com_custo(), 5000),
         ("Vereadores eleitos no arquivo do site", _vereadores_no_site(), 55000),
-        *[c for cod, cm, ps, com_gasto, mes_g in _vereadores_capitais(notas_capitais) for c in (
-            *checagens_cadeiras_do_lugar("cid", cod, cm, ps),
-            *([(f"Vereadores de {cm['n']} com gastos do gabinete no mês retrasado ({mes_g % 100:02d}/{mes_g // 100})", com_gasto,
-                int((cm.get("vagas") or 0) * 0.6))] if com_gasto is not None else []))],
-        *[c for n, pr, se, maximo in _prefeituras() for c in (
-            (f"Prefeitura {n}: prefeito na folha do último mês", pr, 1),
-            (f"Prefeitura {n}: secretários na folha do último mês", se, int(maximo * 0.6)))],
-        *[c for uf, m, ps in _assembleias() for c in checagens_cadeiras_do_lugar("uf", uf, m, ps)],
+        *[c for cod, cm, ps in _vereadores_capitais() for c in checagens_do_lugar("cid", cod, cm, ps, notas_capitais)],
+        *[c for cod, cm, ps in _prefeituras() for c in checagens_do_lugar("prefeitura", cod, cm, ps, notas_prefeituras)],
+        *[c for uf, m, ps in _assembleias() for c in checagens_do_lugar("uf", uf, m, ps)],
         ("Governadores no arquivo do site", _governadores()[0], 27),
         ("Governadores com o valor da lei, da folha ou da tabela oficial", _governadores()[1], 18),
         ("Estados com o mês a mês do governador pela folha", _governadores()[2], 20),
@@ -570,6 +595,8 @@ def executar():
     if presas := partes_recusadas():
         rel += ["Lugares que ficaram com a parte anterior na montagem (sem alerta: o publicado é a parte que já tinha passado; "
                 "o motivo também está na situação):", "", *[f"- {t}" for t in presas], ""]
+    if notas_prefeituras:
+        rel += ["Prefeituras com regra própria:", "", *[f"- {n}" for n in notas_prefeituras], ""]
     if notas_capitais:
         rel += ["Mês com despesa de poucos gabinetes na própria fonte (a checagem dos gastos usa o mês anterior):", "",
                 *[f"- {n}" for n in notas_capitais], ""]

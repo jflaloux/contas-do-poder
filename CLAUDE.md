@@ -240,11 +240,11 @@ armadilhas que não estão escritas em outro lugar.
   (RJ), a conta dia a dia soma as trocas e passa das cadeiras. Antes de pôr `oc_por_dia`, contar dia a dia: em Fortaleza, a
   posse sem observação no SAPL (Cônsul do Povo, 02/2026) dava 44 para 43 até o SDP (cada cadeira tem o SDP do mês; no mês da
   troca, em dois nomes) entrar como sinal (`fortaleza.sem_sdp`); e tirar o suplente sem devolver o titular deixa cadeira vazia (39 em
-  abr/2026): contar também os dias abaixo das cadeiras. A montagem já trava o lugar que não passaria numa checagem das
-  cadeiras da conferência, de qualquer peso, e no mínimo no cargo (`vereadores.comum.trava_cadeiras`, com as mesmas contas,
-  `conferir.checagens_cadeiras_do_lugar`: fica a parte anterior e a recusa vai para a situação), para um lugar não segurar a
-  semana inteira. Checagem nova sobre as cadeiras: pôr em `checagens_cadeiras_do_lugar`, nunca só na lista da conferência
-  (a trava e a conferência deixam de ver o mesmo).
+  abr/2026): contar também os dias abaixo das cadeiras. A montagem já trava o lugar que não passaria numa checagem da
+  conferência que é só dele, de qualquer peso (cadeiras, mínimo no cargo, gastos do gabinete das capitais, prefeito e
+  secretários das prefeituras; `vereadores.comum.trava_cadeiras`, com as mesmas contas, `conferir.checagens_do_lugar`: fica
+  a parte anterior e a recusa vai para a situação), para um lugar não segurar a semana inteira. Checagem nova de um lugar
+  só: pôr em `checagens_do_lugar`, nunca só na lista da conferência (a trava e a conferência deixam de ver o mesmo).
 - Servidor sem o certificado intermediário (o erro aparece como "o robots.txt não abriu"): o host em
   `util.CADEIA_INCOMPLETA`, que completa a cadeia pelo AIA sem desligar a verificação (Recife e Manaus, 11/2026).
 - Câmara: depois de ~6.000 pedidos em ~40 min, www.camara.leg.br e dadosabertos param de responder por um tempo (do Mac em

@@ -539,8 +539,9 @@ def executar():
                     if cid in sem_anterior:
                         continue
                     metas[cid] = {"n": f"C{cid}", "vagas": vagas, "ultimo_mes": 202611, "v": valor}
-                    ps += [{"id": f"ver-{cid}-{i}", "cid": cid, "x": 1, "oc": [["20250101", None]], "v": valor} for i in range(x)]
-                    ps += [{"id": f"ver-{cid}-f{i}", "cid": cid, "x": 0, "oc": [["20250101", "20251231"]], "v": valor}
+                    ps += [{"id": f"ver-{cid}-{i}", "cid": cid, "x": 1, "oc": [["20250101", None]], "v": valor,
+                            "t": [[202610, 1000, 500, 0, 0, 0]]} for i in range(x)]
+                    ps += [{"id": f"ver-{cid}-f{i}", "cid": cid, "x": 0, "oc": [["20250101", "20251231"]], "v": valor, "t": []}
                            for i in range(vagas - x)]
                 return {"meta": {"tipos": ["A"], "cidades": metas}, "p": ps}
             arq_c = tmp_t / "camaras.json"
@@ -549,10 +550,10 @@ def executar():
             depois_c = {"1": (10, 11), "2": (10, 11), "3": (10, 11), "4": (20, 16), "5": (10, 10), "6": (10, 11)}
             novo_c = cam(depois_c, 2)
             alertas_novo = conferir.contar_checagens([c for cid, m in novo_c["meta"]["cidades"].items() for c in
-                                                      conferir.checagens_cadeiras_do_lugar("cid", cid, m, [x for x in novo_c["p"] if x["cid"] == cid])])[0]
+                                                      conferir.checagens_do_lugar("cid", cid, m, [x for x in novo_c["p"] if x["cid"] == cid])])[0]
             saida_c = vc.trava_cadeiras(novo_c, arq_c, "cid", ("meta", "cidades"))
             alertas_c = conferir.contar_checagens([c for cid, m in saida_c["meta"]["cidades"].items() for c in
-                                                   conferir.checagens_cadeiras_do_lugar("cid", cid, m, [x for x in saida_c["p"] if x["cid"] == cid])])
+                                                   conferir.checagens_do_lugar("cid", cid, m, [x for x in saida_c["p"] if x["cid"] == cid])])
             ev_c = _u.ler_recusas()
             rec_c = {cid for cid in depois_c if ev_c.get(f"{_u._rel(arq_c)}#cid={cid}", {}).get("estado") == "recusado"}
             caso("Trava das cadeiras: três capitais sem lista com um a mais (3 alertas cada) e uma abaixo de 85% das cadeiras (10) "
@@ -576,6 +577,73 @@ def executar():
                  and _u.ler_recusas()[f"{_u._rel(arq_m)}#uf=GO"]["estado"] == "recusado"
                  and vc.fora_dos_limites("uf", "GO", baixo["meta"]["estados"]["GO"], [x for x in baixo["p"] if x["uf"] == "GO"])
                  == ["Assembleia GO: deputados estaduais no cargo: 0 (mínimo 1)"])
+            # 19/12/2026: as outras checagens de um lugar só também ficam na trava. Capital com poucos gabinetes com gastos no
+            # mês retrasado (a verba veio pela metade): fica a parte anterior
+            meio = cam({"7": (10, 10)}, 2)
+            for x in meio["p"][:5]:
+                x["t"] = []
+            arq_g = tmp_t / "camaras-gastos.json"
+            arq_g.write_text(_j.dumps(cam({"7": (10, 10)}, 1)), encoding="utf-8")
+            saida_g = vc.trava_cadeiras(meio, arq_g, "cid", ("meta", "cidades"))
+            caso("Trava: a capital com gastos do gabinete no mês retrasado de menos de 60% das cadeiras fica com a parte anterior",
+                 saida_g["meta"]["cidades"]["7"]["v"] == 1
+                 and "com gastos do gabinete no mês retrasado (10/2026): 5 (mínimo 6)" in _u.ler_recusas()[f"{_u._rel(arq_g)}#cid=7"]["texto"])
+
+            # Prefeituras do Rio (sem o cargo na folha: só o prefeito e o vice) e do Natal (27 secretários em jan/2025, a troca
+            # de equipe no começo do mandato; 17 a 19 depois)
+            def pref(cid, secret_ult, com_prefeito=True, valor=1, sem_sec=None):
+                meses = list(range(202501, 202513)) + list(range(202601, 202610))
+                ult = meses[-1]
+                ps = [{"id": f"pre-{cid}-p", "cid": cid, "tp": "pr", "x": int(com_prefeito), "v": valor,
+                       "t": [[m, 30000, 0, 0, 0, 0] for m in (meses if com_prefeito else meses[:-1])]}]
+                if not sem_sec:
+                    por_mes = {m: (27 if m == 202501 else 18) for m in meses}
+                    por_mes[ult] = secret_ult
+                    for i in range(max(por_mes.values())):
+                        ms = [m for m in meses if i < por_mes[m]]
+                        ps.append({"id": f"pre-{cid}-s{i}", "cid": cid, "tp": "se", "x": int(ult in ms), "v": valor,
+                                   "t": [[m, 20000, 0, 0, 0, 0] for m in ms]})
+                meta = {"n": f"P{cid}", "de": f"de P{cid}", "ultimo_mes": ult, "v": valor,
+                        **({"sem_secretarios": sem_sec} if sem_sec else {})}
+                return {"meta": {"tipos": [], "cidades": {cid: meta}}, "p": ps}
+
+            def juntar(*ds):
+                return {"meta": {"tipos": [], "cidades": {k: v for d in ds for k, v in d["meta"]["cidades"].items()}},
+                        "p": [x for d in ds for x in d["p"]]}
+            regra_rio = "o CSV da folha não traz o cargo"
+            arq_p = tmp_t / "prefeituras.json"
+            arq_p.write_text(_j.dumps(juntar(pref("33", 0, sem_sec=regra_rio), pref("24", 17))), encoding="utf-8")
+            notas_p = []
+            ch_rio = conferir.checagens_do_lugar("prefeitura", "33", pref("33", 0, sem_sec=regra_rio)["meta"]["cidades"]["33"],
+                                                 pref("33", 0, sem_sec=regra_rio)["p"], notas_p)
+            ch_nat = conferir.checagens_do_lugar("prefeitura", "24", pref("24", 15)["meta"]["cidades"]["24"], pref("24", 15)["p"])
+            # Natal com 15 secretários no último mês (duas pastas vagas): passa pela mediana (18 -> mínimo 10); pelo maior mês
+            # (27, jan/2025) o mínimo seria 16 e falharia. O Rio com o prefeito na folha: passa, sem checagem de secretários.
+            ok_p = vc.trava_cadeiras(juntar(pref("33", 0, sem_sec=regra_rio, valor=2), pref("24", 15, valor=2)), arq_p, "cid",
+                                     ("meta", "cidades"), tipo="prefeitura")
+            caso("Prefeituras: o Rio (sem o cargo na folha) só tem a checagem do prefeito, com o motivo nas notas; o Natal com 15 "
+                 "secretários passa (60% da mediana de 18, e não do maior mês, 27, o da troca de equipe em jan/2025); os dois entram",
+                 [c[0] for c in ch_rio] == ["Prefeitura de P33: prefeito na folha do último mês"] and regra_rio in notas_p[0]
+                 and conferir.contar_checagens(ch_rio)[0] == 0 and conferir.contar_checagens(ch_nat)[0] == 0
+                 and [c[1:3] for c in ch_nat] == [(1, 1), (15, 10)]
+                 and ok_p["meta"]["cidades"]["33"]["v"] == 2 and ok_p["meta"]["cidades"]["24"]["v"] == 2)
+            # o Rio sem o prefeito na folha do último mês (o nome não se achou) e o Natal com 9 secretários (metade da folha):
+            # os dois ficam com a parte anterior, com a recusa na situação; uma capital nova sem parte anterior fica com o dado
+            # novo e com o alerta da conferência (10)
+            arq_p.write_text(_j.dumps(juntar(pref("33", 0, sem_sec=regra_rio), pref("24", 17))), encoding="utf-8")
+            ruim_p = juntar(pref("33", 0, com_prefeito=False, sem_sec=regra_rio, valor=3), pref("24", 9, valor=3),
+                            pref("99", 9, valor=3))
+            saida_p = vc.trava_cadeiras(ruim_p, arq_p, "cid", ("meta", "cidades"), tipo="prefeitura")
+            ev_p = _u.ler_recusas()
+            al_p = conferir.contar_checagens([c for k, m in saida_p["meta"]["cidades"].items() for c in conferir.checagens_do_lugar(
+                "prefeitura", k, m, [x for x in saida_p["p"] if x["cid"] == k])])[0]
+            caso("Trava das prefeituras: o Rio sem o prefeito na folha e o Natal com 9 secretários ficam com a parte anterior, com a "
+                 "recusa na situação; a cidade nova sem parte anterior fica com o dado novo e o alerta (10)",
+                 saida_p["meta"]["cidades"]["33"]["v"] == 1 and saida_p["meta"]["cidades"]["24"]["v"] == 1
+                 and saida_p["meta"]["cidades"]["99"]["v"] == 3 and al_p == 10
+                 and "prefeito na folha do último mês: 0 (mínimo 1)" in ev_p[f"{_u._rel(arq_p)}#cid=33"]["texto"]
+                 and "secretários na folha do último mês (60% da mediana por mês, 18): 9 (mínimo 10)" in ev_p[f"{_u._rel(arq_p)}#cid=24"]["texto"]
+                 and f"{_u._rel(arq_p)}#cid=99" not in ev_p)
         finally:
             _u._arquivo_eventos, _u._eventos = guardados_t
     # Goiás (19/12/2026): os dias no cargo pela página "Deputados fora do exercício" da Alego (go.linha_do_tempo)

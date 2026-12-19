@@ -95,13 +95,19 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    afastamento e retorno (`oc_por_dia` no meta: o Piauí, o Recife, Fortaleza, Goiás e o Ceará), a conta é dia a dia (`vereadores.comum.ocupacao_por_dia`,
    o maior número de pessoas no cargo num mesmo dia; no dia da troca, quem sai e quem entra contam como um só), porque a
    conta do mês inteiro soma o titular que voltou por dois dias e o suplente que saiu nesses dias. Antes da conferência,
-   a montagem já trava o lugar que não passaria numa dessas checagens (`vereadores.comum.trava_cadeiras`, em `camaras.json`
-   e `assembleias.json`): as mesmas contas da conferência (`conferir.checagens_cadeiras_do_lugar`), com ou sem a lista
-   oficial, hoje e mês a mês, e também o mínimo no cargo (85% das cadeiras nas capitais, 90% nas Assembleias). Esse lugar
+   a montagem já trava o lugar que não passaria numa checagem da conferência que é só dele (`vereadores.comum.trava_cadeiras`,
+   em `camaras.json`, `assembleias.json` e `prefeituras.json`): as mesmas contas da conferência (`conferir.checagens_do_lugar`):
+   as cadeiras, com ou sem a lista oficial, hoje e mês a mês; o mínimo no cargo (85% das cadeiras nas capitais, 90% nas
+   Assembleias); nas capitais, os gabinetes com gastos no mês retrasado (60% das cadeiras); nas prefeituras, o prefeito na
+   folha do último mês e os secretários (60% da mediana de secretários por mês desde o começo do mandato; a mediana, e não o
+   maior mês, porque no primeiro mês a folha paga a equipe que sai e a que entra: Natal tinha 27 em jan/2025 e 17 a 19
+   depois). A Prefeitura do Rio não tem a checagem dos secretários (`sem_secretarios` em `prefeituras/rio.py`, com o
+   motivo): o CSV da folha não traz o cargo, e só entram o prefeito e o vice. Esse lugar
    fica com a parte anterior, a recusa vai para a situação com o motivo (`<arquivo>#cid=<código>` ou `#uf=<sigla>`) e para
    o relatório da conferência (sem alerta, porque o publicado é a parte que já tinha passado), e os outros entram; a rodada
-   segue. Antes de 19/12/2026, a trava cobria só as checagens de 10 alertas: três lugares sem lista com a troca na folha
-   (3 alertas cada), ou um só numa semana com outros alertas, passavam do limite de 8. O mesmo vale para o lugar cuja
+   segue. Antes de 19/12/2026, a trava cobria só as checagens de 10 alertas das cadeiras: três lugares sem lista com a troca
+   na folha (3 alertas cada), ou um só numa semana com outros alertas, passavam do limite de 8, e um lugar só abaixo de um
+   mínimo (no cargo, gastos, prefeito, secretários) reprovava a semana inteira. O mesmo vale para o lugar cuja
    montagem marca `_recusar` na meta, com o motivo: a fonte oficial de exercício faltou ou tem um nome que não se acha, e
    os meses da folha trariam o licenciado de volta ao cargo (RS e CE). A conferência continua como última barreira (o
    lugar novo, sem parte anterior, fica com o dado novo e passa por ela).

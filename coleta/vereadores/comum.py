@@ -860,24 +860,26 @@ def remapear_tipos(item, anterior, novo):
     return item
 
 
-def fora_dos_limites(campo, chave, meta, pessoas):
-    """As checagens da conferência sobre as cadeiras (conferir.checagens_cadeiras_do_lugar) em que a montagem nova de um
-    lugar (meta e pessoas de camaras.json, campo "cid", ou de assembleias.json, "uf") não passaria: [motivos]. São as
-    mesmas da conferência, com o mesmo peso (10 alertas com a lista ou a fonte oficial de exercício e no mínimo no cargo; 3
-    na troca de titular e suplente na folha, sem lista): qualquer uma, aqui, deixa o lugar com a parte anterior."""
-    from ..conferir import checagens_cadeiras_do_lugar
+def fora_dos_limites(tipo, chave, meta, pessoas):
+    """As checagens da conferência que são de um lugar só (conferir.checagens_do_lugar: tipo "uf", Assembleia; "cid",
+    Câmara de capital; "prefeitura") em que a montagem nova do lugar não passaria: [motivos]. São as mesmas da conferência,
+    com o mesmo peso (10 alertas; 3 na troca de titular e suplente na folha, sem lista): qualquer uma, aqui, deixa o lugar
+    com a parte anterior."""
+    from ..conferir import checagens_do_lugar
     return [f"{nome.replace(' (não pode ser negativo)', '')}: {valor} (mínimo {minimo})"
-            for nome, valor, minimo, *_ in checagens_cadeiras_do_lugar(campo, chave, meta, pessoas) if valor < minimo]
+            for nome, valor, minimo, *_ in checagens_do_lugar(tipo, chave, meta, pessoas) if valor < minimo]
 
 
-def trava_cadeiras(dados, caminho, chave, partes):
-    """Antes de gravar camaras.json (chave "cid", partes ("meta", "cidades")) ou assembleias.json ("uf", ("meta",
-    "estados")): o lugar cuja montagem nova não passaria numa checagem das cadeiras da conferência (fora_dos_limites: mais no
-    cargo que cadeiras, hoje ou num mês, com ou sem a lista oficial de exercício, ou menos no cargo hoje que o mínimo) volta
-    do arquivo anterior, e a recusa vai para a situação com o motivo (util.recusar_parte); os outros lugares entram, e a
-    rodada segue. Em 12/2026, Fortaleza (43), Alerj (70) e Piauí (30) ficavam no limite, e um dia a mais valia 10 alertas e
-    segurava a semana inteira; e três lugares sem lista com a troca na folha (3 alertas cada), ou um só numa semana com
-    outros alertas, passavam do limite da rodada do GitHub (8). Sem o lugar no anterior, fica o novo (a conferência decide).
+def trava_cadeiras(dados, caminho, chave, partes, tipo=None):
+    """Antes de gravar camaras.json (chave "cid", partes ("meta", "cidades")), assembleias.json ("uf", ("meta", "estados"))
+    ou prefeituras.json ("cid", ("meta", "cidades"), tipo "prefeitura"; sem tipo, vale a chave): o lugar cuja montagem nova
+    não passaria numa checagem da conferência que é só dele (fora_dos_limites: mais no cargo que cadeiras, hoje ou num mês,
+    com ou sem a lista oficial de exercício; menos no cargo hoje que o mínimo; nas capitais, poucos gabinetes com gastos no
+    mês retrasado; nas prefeituras, sem o prefeito ou com poucos secretários na folha do último mês) volta do arquivo
+    anterior, e a recusa vai para a situação com o motivo (util.recusar_parte); os outros lugares entram, e a rodada segue.
+    Em 12/2026, Fortaleza (43), Alerj (70) e Piauí (30) ficavam no limite, e um dia a mais valia 10 alertas e segurava a
+    semana inteira; e três lugares sem lista com a troca na folha (3 alertas cada), ou um só numa semana com outros
+    alertas, passavam do limite da rodada do GitHub (8). Sem o lugar no anterior, fica o novo (a conferência decide).
     Devolve os dados a gravar. O mesmo vale para o lugar cuja montagem marca "_recusar" na meta (o motivo): a fonte oficial
     de exercício faltou ou tem um nome que não se acha, e os meses da folha trariam de volta o licenciado no cargo (RS, CE)."""
     from ..util import aceitar_partes, mesclar_por_parte, recusar_parte
@@ -889,8 +891,8 @@ def trava_cadeiras(dados, caminho, chave, partes):
     for k, m in metas.items():
         if m.get("_recusar"):
             ruins[str(k)] = m.pop("_recusar")
-        elif mot := fora_dos_limites(chave, k, m, por.get(str(k), [])):
-            ruins[str(k)] = "a montagem nova não passaria na conferência das cadeiras: " + "; ".join(mot)
+        elif mot := fora_dos_limites(tipo or chave, k, m, por.get(str(k), [])):
+            ruins[str(k)] = "a montagem nova não passaria na conferência: " + "; ".join(mot)
     try:
         anterior = json.loads(caminho.read_text(encoding="utf-8")) if ruins and caminho.exists() else {}
     except (OSError, ValueError):
@@ -923,8 +925,8 @@ def escrever(resultados, tipos, baixar_fotos=True):
         },
         "p": todas,
     }
-    # cidade que não passaria na conferência das cadeiras (mais no cargo que cadeiras, menos que o mínimo): fica a parte
-    # anterior dela (trava_cadeiras)
+    # cidade que não passaria numa checagem da conferência que é só dela (cadeiras, mínimo no cargo, gastos do gabinete):
+    # fica a parte anterior dela (trava_cadeiras)
     dados = trava_cadeiras(dados, SAIDA, "cid", ("meta", "cidades"))
     # cidade que sumiu ou perdeu muita gente: fica a parte anterior dela, e as outras cidades entram (util.gravar_json_por_parte)
     if gravar_json_por_parte(SAIDA, dados, ajustar=remapear_tipos):

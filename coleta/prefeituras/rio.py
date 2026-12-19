@@ -43,6 +43,9 @@ CFG = {
               "fevereiro de 2026 (o acerto da saída veio em abril). No site, Cavaliere aparece como vice até fevereiro e como "
               "prefeito a partir de março."],
     "credito_camara": "Câmara Municipal do Rio de Janeiro",
+    # regra própria na conferência (conferir.checagens_prefeitura): sem secretários, não há o que contar; fica só a checagem do
+    # prefeito na folha do último mês
+    "sem_secretarios": "o CSV da folha não traz o cargo: só entram o prefeito e o vice, achados pelo nome dos eleitos em 2024",
 }
 
 

@@ -325,7 +325,9 @@ def montar(cfg, linhas):
     pessoas.sort(key=lambda p: (_ORDEM[p["tp"]], normalizar_nome(p["n"])))
     meta = {"n": cfg["n"], "uf": cfg["uf"], "de": cfg["de"], "casa": cfg["casa"], "inicio": cfg["inicio"], "ultimo_mes": ultimo, "anos": anos,
             "fonte": cfg["fonte"], "salario_nota": cfg.get("salario_nota"), "notas": cfg.get("notas") or [],
-            "credito_camara": cfg.get("credito_camara") or f"Câmara Municipal {cfg['de']}", "pagina_camara": cfg.get("pagina_camara")}
+            "credito_camara": cfg.get("credito_camara") or f"Câmara Municipal {cfg['de']}", "pagina_camara": cfg.get("pagina_camara"),
+            # a fonte não diz o cargo e os secretários ficam de fora (o motivo): a conferência não confere os secretários
+            **({"sem_secretarios": cfg["sem_secretarios"]} if cfg.get("sem_secretarios") else {})}
     return meta, pessoas
 
 
@@ -396,6 +398,10 @@ def escrever(resultados, baixar_fotos=True):
             log(f"  {novas} fotos novas das prefeituras (candidatura de 2024 no TSE)")
     _por_fotos(todas, metas)
     dados = {"meta": {"gerado_em": datetime.now().isoformat(timespec="seconds"), "tipos": [], "categorias": {}, "cidades": metas}, "p": todas}
+    # cidade que não passaria numa checagem da conferência que é só dela (sem o prefeito ou com poucos secretários na folha
+    # do último mês): fica a parte anterior dela, e a recusa vai para a situação (vereadores.comum.trava_cadeiras)
+    from ..vereadores.comum import trava_cadeiras
+    dados = trava_cadeiras(dados, SAIDA, "cid", ("meta", "cidades"), tipo="prefeitura")
     # cidade que sumiu ou perdeu muita gente: fica a parte anterior dela, e as outras cidades entram (util.gravar_json_por_parte)
     gravar_json_por_parte(SAIDA, dados)
     for meta, ps in resultados:
