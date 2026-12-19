@@ -565,7 +565,7 @@ def executar():
                  and alertas_c[0] == 3 and alertas_c[2] == ["Vereadores de C6 (1 acima das cadeiras)"]
                  and "C4 no cargo (camaras.json): 16 (mínimo 17)" in ev_c[f"{_u._rel(arq_c)}#cid=4"]["texto"]
                  and "sem lista oficial de exercício): -1 (mínimo 0)" in ev_c[f"{_u._rel(arq_c)}#cid=1"]["texto"]
-                 and {t.split(" (desde")[0] for t in conferir.partes_recusadas()} >= {f"{_u._rel(arq_c)}#cid={c}" for c in "1234"})
+                 and {a for a, _ in conferir.partes_recusadas()} >= {f"{_u._rel(arq_c)}#cid={c}" for c in "1234"})
             # Assembleia abaixo de 90% das cadeiras pela lista (a lista veio pela metade): fica a parte anterior
             arq_m = tmp_t / "assembleias-min.json"
             arq_m.write_text(_j.dumps(ass([[["20250101", None]], [["20250101", None]]], 2, 1)), encoding="utf-8")
@@ -644,6 +644,44 @@ def executar():
                  and "prefeito na folha do último mês: 0 (mínimo 1)" in ev_p[f"{_u._rel(arq_p)}#cid=33"]["texto"]
                  and "secretários na folha do último mês (60% da mediana por mês, 18): 9 (mínimo 10)" in ev_p[f"{_u._rel(arq_p)}#cid=24"]["texto"]
                  and f"{_u._rel(arq_p)}#cid=99" not in ev_p)
+            # 19/12/2026 (revisão): a recusa repetida guarda o dia em que começou ("desde"); a situação e a conferência mostram
+            # esse dia, e não o da última rodada; depois do aceite, a recusa seguinte começa de novo
+            from . import situacao as _sit
+            rel_d = f"{_u._rel(tmp_t / 'camaras-desde.json')}#cid=8"
+            ev_base = {"estado": "recusado", "fonte": None, "tipo": "trava", "texto": "teste", "perdas": [["p/cid=8", 0, 0, "teste"]]}
+            _u._anotar(rel_d, {**ev_base, "quando": "2026-11-20T10:00:00"})
+            _u._anotar(rel_d, {**ev_base, "quando": "2026-12-19T10:00:00"})
+            ev_d1 = dict(_u.ler_recusas()[rel_d])
+            _, sem_fonte_d = _sit.recusas_ativas()
+            _u._anotar(rel_d, {"estado": "aceito", "quando": "2026-12-20T10:00:00", "fonte": None})
+            _u._anotar(rel_d, {**ev_base, "quando": "2026-12-27T10:00:00"})
+            ev_d2 = _u.ler_recusas()[rel_d]
+            caso("Recusa repetida: fica o dia em que começou (situação e conferência), a data da última vai em quando; depois do "
+                 "aceite, a nova recusa começa no dia dela; o rótulo da situação diz que é a trava da montagem",
+                 ev_d1["desde"] == "2026-11-20T10:00:00" and ev_d1["quando"] == "2026-12-19T10:00:00"
+                 and ev_d2["desde"] == "2026-12-27T10:00:00"
+                 and any(t.startswith("Segurado pela trava da montagem") and "(desde 2026-11-20)" in t for t in sem_fonte_d)
+                 and _u.tipo_da_recusa({"perdas": [["p/cid=8", 0, 0, "x"]]}) == "trava"
+                 and _u.tipo_da_recusa({"perdas": [["cid=8", 40, 0, "x"]]}) == "cobertura")
+            # lugares segurados: 3 ou mais nas rodadas dos últimos 7 dias trava a rodada (10); um segurado há mais de 14 dias é
+            # aviso (1 alerta por todos, não trava sozinho)
+            from datetime import datetime as _dt
+            agora_s = _dt(2026, 12, 22, 12)
+            def seg(n_recentes, n_velhos=0, n_antigos_quietos=0):
+                partes = [(f"a#cid={i}", {"estado": "recusado", "quando": "2026-12-22T09:00:00", "desde": "2026-12-22T09:00:00"})
+                          for i in range(n_recentes)]
+                partes += [(f"a#cid=v{i}", {"estado": "recusado", "quando": "2026-12-22T09:00:00", "desde": "2026-12-01T09:00:00"})
+                           for i in range(n_velhos)]
+                partes += [(f"a#cid=q{i}", {"estado": "recusado", "quando": "2026-12-08T09:00:00"}) for i in range(n_antigos_quietos)]
+                return conferir.contar_checagens(conferir.checagens_segurados(partes, agora_s))[0]
+            caso("Lugares segurados: 2 nesta semana não alertam; 3 travam a rodada (10), também os que continuam segurados; 1 há "
+                 "mais de 14 dias é aviso (1), e 2 também (1 por todos); um segurado há 14 dias sem rodada que o segure de novo nesta "
+                 "semana não conta como desta semana",
+                 seg(2) == 0 and seg(3) == 10 and seg(0, 1) == 1 and seg(0, 2) == 1 and seg(0, 9) == 10 + 1 and seg(2, 1) == 10 + 1
+                 and seg(1, 0, 1) == 1 and conferir.checagens_segurados([], agora_s)
+                 and conferir.contar_checagens(conferir.checagens_segurados([], agora_s))[0] == 0
+                 and conferir.contar_checagens(conferir.checagens_segurados(partes=[("a#cid=v", {"estado": "recusado",
+                     "quando": "2026-12-22T09:00:00", "desde": "2026-12-01T09:00:00"})], agora=agora_s))[2] == [])
         finally:
             _u._arquivo_eventos, _u._eventos = guardados_t
     # Goiás (19/12/2026): os dias no cargo pela página "Deputados fora do exercício" da Alego (go.linha_do_tempo)

@@ -861,6 +861,21 @@ def ler_recusas():
     return juntos
 
 
+def desde_da_recusa(ev):
+    """O dia (ISO) em que começou a recusa em curso de um arquivo ou parte: "desde" (desde 19/12/2026); nos eventos de antes,
+    "quando", que é o da última recusa."""
+    return ev.get("desde") or ev.get("quando") or ""
+
+
+def tipo_da_recusa(ev):
+    """"trava" (a parte segurada pela trava da montagem, recusar_parte) ou "cobertura" (a gravação que perdia cobertura). Os
+    eventos de antes de 19/12/2026 não têm o tipo: o da trava tem a perda "p/<chave>=<valor>" com 0 antes e 0 depois."""
+    if ev.get("tipo"):
+        return ev["tipo"]
+    perdas = ev.get("perdas") or []
+    return "trava" if perdas and all(str(x[0]).startswith("p/") and not x[1] and not x[2] for x in perdas) else "cobertura"
+
+
 def _anotar(rel, evento):
     """Guarda a recusa (ou o aceite de um arquivo que tinha sido recusado) em dados/processados/recusas_<lugar>.json."""
     global _eventos
@@ -871,10 +886,16 @@ def _anotar(rel, evento):
             _eventos = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
         except ValueError:
             _eventos = {}
+    ultimo = ler_recusas().get(rel)
     if evento["estado"] == "aceito":
-        ultimo = ler_recusas().get(rel)
         if not ultimo or ultimo["estado"] != "recusado":
             return
+    else:
+        # recusado de novo: fica o dia em que a recusa começou ("desde"); "quando" é o desta vez (o mais recente vale entre
+        # os dois lugares). Até 19/12/2026, cada rodada punha a data do dia, e um lugar recusado havia semanas parecia
+        # recusado desde a última rodada.
+        evento = {**evento, "desde": (desde_da_recusa(ultimo) if ultimo and ultimo.get("estado") == "recusado" else None)
+                  or evento["quando"]}
     _eventos[rel] = evento
     arq.parent.mkdir(parents=True, exist_ok=True)
     arq.write_text(json.dumps(dict(sorted(_eventos.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -1070,16 +1091,17 @@ def gravar_json_por_parte(caminho, dados, *, lista="p", chave="cid", partes=("me
 
 
 def recusar_parte(caminho, chave, valor, texto):
-    """Recusa de uma parte (uma cidade de camaras.json, um estado de assembleias.json) por outro motivo que não a perda de
-    cobertura (vereadores.comum.trava_cadeiras: mais gente no cargo que cadeiras): o log, as recusas desta execução e a
-    situação, com a chave "<arquivo>#<chave>=<valor>" e o grupo "p/<chave>=<valor>" (a fonte daquela parte fica marcada,
-    situacao._fontes_da_recusa). Quem chama decide o que fica no arquivo (a parte anterior)."""
+    """Recusa de uma parte (uma cidade de camaras.json ou prefeituras.json, um estado de assembleias.json) por outro motivo
+    que não a perda de cobertura (a trava da montagem, vereadores.comum.trava_cadeiras; o evento leva "tipo": "trava"): o
+    log, as recusas desta execução e a situação, com a chave "<arquivo>#<chave>=<valor>" e o grupo "p/<chave>=<valor>" (a
+    fonte daquela parte fica marcada, situacao._fontes_da_recusa). Quem chama decide o que fica no arquivo (a parte
+    anterior)."""
     from datetime import datetime
     rel = f"{_rel(Path(caminho))}#{chave}={valor}"
     log(f"  RECUSADO: {rel}: {texto}. Fica a parte anterior; as outras entram.")
     perdas = [(f"p/{chave}={valor}", 0, 0, texto)]
     _recusas.append({"arquivo": rel, "fonte": None, "perdas": perdas, "texto": texto})
-    _anotar(rel, {"estado": "recusado", "quando": datetime.now().isoformat(timespec="seconds"), "fonte": None,
+    _anotar(rel, {"estado": "recusado", "quando": datetime.now().isoformat(timespec="seconds"), "fonte": None, "tipo": "trava",
                   "texto": texto, "perdas": [list(x) for x in perdas]})
 
 

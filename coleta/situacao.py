@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 from . import onde
 from .config import PROCESSADOS, RAIZ
-from .util import ler_recusas, log
+from .util import desde_da_recusa, ler_recusas, log, tipo_da_recusa
 
 SITE = RAIZ / "site" / "dados"
 # atrasos que a própria fonte explica (não são falha do robô): aparecem como "atrasada (fonte)"
@@ -169,19 +169,25 @@ def _fontes_da_recusa(arquivo, ev):
     return []
 
 
+ROTULO_RECUSA = {"cobertura": "Recusado por perda de cobertura (fica o dado anterior)",
+                 "trava": "Segurado pela trava da montagem (não passaria na conferência; fica a parte anterior)"}
+
+
 def recusas_ativas():
-    """{fonte: [texto]} e [textos sem fonte] das gravações recusadas por perda de cobertura que ainda não foram
-    resolvidas (o último evento do arquivo, nos dois lugares, é a recusa)."""
+    """{fonte: [(texto, desde, tipo)]} e [textos sem fonte] das gravações recusadas (por perda de cobertura ou pela trava
+    da montagem, util.tipo_da_recusa) que ainda não foram resolvidas (o último evento do arquivo, nos dois lugares, é a
+    recusa). "desde" é o dia em que a recusa começou (util.desde_da_recusa), e não o da última rodada que recusou."""
     por_fonte, sem_fonte = {}, []
     for arquivo, ev in sorted(ler_recusas().items()):
         if ev.get("estado") != "recusado":
             continue
-        texto = f"{arquivo}: {ev.get('texto', '')} (em {ev.get('quando', '')[:10]})"
+        desde = desde_da_recusa(ev)
+        texto = f"{arquivo}: {ev.get('texto', '')} (desde {desde[:10]})"
         fontes = _fontes_da_recusa(arquivo, ev)
         for f in fontes:
-            por_fonte.setdefault(f, []).append((texto, ev.get("quando")))
+            por_fonte.setdefault(f, []).append((texto, desde, tipo_da_recusa(ev)))
         if not fontes:
-            sem_fonte.append(texto)
+            sem_fonte.append(f"{ROTULO_RECUSA[tipo_da_recusa(ev)]}: {texto}")
     return por_fonte, sem_fonte
 
 
@@ -231,11 +237,12 @@ def executar():
             dt = ba.get("dados_de") or ""
             erro = (f"a base desta rodada ficou com os dados de {_dia(dt)} ({ba.get('motivo', '')[:150]})"
                     + (f". {erro}" if erro else ""))
-        if recusada and not (erro or "").startswith("Recusado"):
-            erro = "Recusado por perda de cobertura (fica o dado anterior): " + "; ".join(t for t, _ in recusas[ch]) + \
-                   (f". {erro}" if erro else "")
+        if recusada and not (erro or "").startswith(("Recusado", "Segurado")):  # o da coleta (onde) já diz a recusa
+            # um rótulo para cada tipo de recusa: a perda de cobertura e a parte segurada pela trava da montagem
+            erro = ". ".join(f"{ROTULO_RECUSA[tp]}: " + "; ".join(x for x, _, t_ in recusas[ch] if t_ == tp)
+                             for tp in ROTULO_RECUSA if any(t_ == tp for _, _, t_ in recusas[ch])) + (f". {erro}" if erro else "")
         falhas = [c.get("primeira_falha") or c.get("ultima_falha") for c in tent.values() if c.get("falhas", 0) > 0]
-        falhas += [q for _, q in recusas.get(ch, [])]
+        falhas += [q for _, q, _ in recusas.get(ch, [])]
         linhas.append({"fonte": ch, "situacao": situacao, "ultimo_mes": um, "meses_atras": atraso,
                        "ultimo_sucesso": ultimo_ok[0] if ultimo_ok else None, "onde": ultimo_ok[1] if ultimo_ok else None,
                        "so_brasil": onde._so_brasil(ch), "falha_desde": min([f for f in falhas if f], default=None) if falhando else None,
@@ -253,7 +260,7 @@ def executar():
           f"{sum(l['situacao'] == 'atrasada' for l in linhas)} atrasadas, {sum(l['situacao'] == 'falhando' for l in linhas)} falhando, "
           f"{sum(l['situacao'] == 'congelada' for l in linhas)} congeladas.", "",
           *_md_rodada(resumo), *_md_reservas(linhas),
-          *([f"Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo anterior): {'; '.join(recusas_sem_fonte)}", ""]
+          *([f"Gravações recusadas sem fonte conhecida: {'; '.join(recusas_sem_fonte)}", ""]
             if recusas_sem_fonte else []),
           "| Fonte | Situação | Último mês no site | Última coleta certa | Onde | Último erro ou motivo |", "|---|---|---|---|---|---|"]
     planos = _planos()

@@ -11,7 +11,7 @@ import pandas as pd
 import json
 
 from .config import BRUTOS, CACHE, PROCESSADOS, RAIZ, ULTIMO_MES
-from .util import baixar, ler_json, log, numero_br
+from .util import baixar, desde_da_recusa, ler_json, log, numero_br
 
 SITE = "https://www.camara.leg.br"
 AMOSTRA = 20
@@ -318,11 +318,33 @@ def checagens_do_lugar(tipo, chave, meta, pessoas, notas=None):
 def partes_recusadas():
     """As partes de um arquivo do site (cidade de camaras.json ou prefeituras.json, estado de assembleias.json) que ficaram
     com o dado anterior e ainda não voltaram (a trava da montagem, vereadores.comum.trava_cadeiras, ou a perda de cobertura):
-    ["<arquivo>#<chave> (desde AAAA-MM-DD): motivo"]. Vão para o relatório, sem alerta: o que está publicado é a parte que já
-    tinha passado."""
+    [(chave "<arquivo>#<chave>", evento)], com o dia em que a recusa começou em util.desde_da_recusa(evento)."""
     from .util import ler_recusas
-    return [f"{arquivo} (desde {ev.get('quando', '')[:10]}): {ev.get('texto', '')}"
-            for arquivo, ev in sorted(ler_recusas().items()) if "#" in arquivo and ev.get("estado") == "recusado"]
+    return [(arquivo, ev) for arquivo, ev in sorted(ler_recusas().items()) if "#" in arquivo and ev.get("estado") == "recusado"]
+
+
+SEGURADOS_NA_SEMANA = 2     # lugares segurados nas rodadas dos últimos 7 dias: 3 ou mais é defeito geral (falha, 10 alertas)
+DIAS_SEGURADO = 14          # lugar segurado há mais que isso: aviso (1 alerta, por todos), não trava sozinho
+PESO_SEGURADO_ANTIGO = 1
+
+
+def checagens_segurados(partes=None, agora=None):
+    """A trava da montagem segura um lugar só sem alerta (o publicado é a parte que já tinha passado). Duas checagens sobre
+    o conjunto: (1) 3 ou mais lugares segurados nas rodadas dos últimos 7 dias (a última recusa, "quando") é defeito que
+    atinge muitos lugares de uma vez (a troca de legislatura, um erro da montagem): falha, 10 alertas, trava a rodada; (2) um
+    lugar segurado há mais de 14 dias (o começo da recusa, util.desde_da_recusa) está parado e alguém precisa olhar: 1
+    alerta por todos, que sozinho não trava. partes: as de partes_recusadas()."""
+    from datetime import datetime, timedelta
+    partes = partes_recusadas() if partes is None else partes
+    agora = agora or datetime.now()
+    semana = (agora - timedelta(days=7)).isoformat(timespec="seconds")
+    antigo = (agora - timedelta(days=DIAS_SEGURADO)).isoformat(timespec="seconds")
+    recentes = [a for a, ev in partes if ev.get("quando", "") >= semana]
+    velhos = [a for a, ev in partes if desde_da_recusa(ev) < antigo]
+    return [(f"Lugares segurados pela montagem nas rodadas dos últimos 7 dias: {SEGURADOS_NA_SEMANA} menos os segurados "
+             f"({len(recentes)}; 3 ou mais é defeito geral; não pode ser negativo)", SEGURADOS_NA_SEMANA - len(recentes), 0),
+            (f"Lugares segurados há mais de {DIAS_SEGURADO} dias ({len(velhos)}; aviso, não trava sozinho; tem de ser 0)",
+             -len(velhos), 0, PESO_SEGURADO_ANTIGO)]
 
 
 def contar_checagens(checagens):
@@ -333,7 +355,7 @@ def contar_checagens(checagens):
         ok = valor >= minimo
         alertas += 0 if ok else peso
         linhas.append(f"| {nome} | {valor} | {minimo} | {'OK' if ok else ('FALHOU' if peso >= PESO_FALHA else f'ALERTA ({peso})')} |")
-        if not ok and peso < PESO_FALHA:
+        if not ok and peso < PESO_FALHA and "cadeiras menos" in nome:
             trocas.append(f"{nome.split(':')[0]} ({-valor} acima das cadeiras)")
     return alertas, linhas, trocas
 
@@ -555,6 +577,7 @@ def executar():
     notas_capitais = []  # meses pulados na checagem dos gastos das capitais (POUCO_GASTO_NA_FONTE), com o motivo
     notas_prefeituras = []  # prefeituras sem a checagem dos secretários (meta sem_secretarios), com o motivo
     historico = historico_cadeiras()  # no cargo mês a mês (seções 7 e 7b)
+    presas = partes_recusadas()  # lugares que ficaram com a parte anterior (trava da montagem ou perda de cobertura)
     com_salario_e = lanc[(lanc.casa == "exe") & (lanc.grupo == "ganha") & (lanc.ano * 100 + lanc.mes == ult_e)].id_politico.nunique()
     checagens = [
         (f"Governo federal: no cargo em {ult_e % 100:02d}/{ult_e // 100}", len(no_cargo_e), 30),
@@ -563,6 +586,7 @@ def executar():
         *[c for cod, cm, ps in _vereadores_capitais() for c in checagens_do_lugar("cid", cod, cm, ps, notas_capitais)],
         *[c for cod, cm, ps in _prefeituras() for c in checagens_do_lugar("prefeitura", cod, cm, ps, notas_prefeituras)],
         *[c for uf, m, ps in _assembleias() for c in checagens_do_lugar("uf", uf, m, ps)],
+        *checagens_segurados(presas),  # lugares segurados pela trava da montagem: muitos de uma vez, ou há muito tempo
         ("Governadores no arquivo do site", _governadores()[0], 27),
         ("Governadores com o valor da lei, da folha ou da tabela oficial", _governadores()[1], 18),
         ("Estados com o mês a mês do governador pela folha", _governadores()[2], 20),
@@ -592,9 +616,10 @@ def executar():
     if trocas:
         rel += [f"Mais gente no cargo do que cadeiras, sem lista oficial de exercício (troca de titular e suplente na folha? "
                 f"{PESO_TROCA_FOLHA} alertas cada, sem travar sozinho): {', '.join(trocas)}.", ""]
-    if presas := partes_recusadas():
-        rel += ["Lugares que ficaram com a parte anterior na montagem (sem alerta: o publicado é a parte que já tinha passado; "
-                "o motivo também está na situação):", "", *[f"- {t}" for t in presas], ""]
+    if presas:
+        rel += ["Lugares que ficaram com a parte anterior na montagem (o publicado é a parte que já tinha passado; o motivo "
+                "também está na situação; as duas últimas checagens da tabela contam os lugares segurados):", "",
+                *[f"- {a} (desde {desde_da_recusa(ev)[:10]}): {ev.get('texto', '')}" for a, ev in presas], ""]
     if notas_prefeituras:
         rel += ["Prefeituras com regra própria:", "", *[f"- {n}" for n in notas_prefeituras], ""]
     if notas_capitais:

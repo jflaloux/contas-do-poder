@@ -110,7 +110,11 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    mínimo (no cargo, gastos, prefeito, secretários) reprovava a semana inteira. O mesmo vale para o lugar cuja
    montagem marca `_recusar` na meta, com o motivo: a fonte oficial de exercício faltou ou tem um nome que não se acha, e
    os meses da folha trariam o licenciado de volta ao cargo (RS e CE). A conferência continua como última barreira (o
-   lugar novo, sem parte anterior, fica com o dado novo e passa por ela).
+   lugar novo, sem parte anterior, fica com o dado novo e passa por ela). Na situação, a parte segurada aparece como
+   "Segurado pela trava da montagem" (e não "perda de cobertura"). Duas checagens contam os lugares segurados
+   (`conferir.checagens_segurados`): 3 ou mais segurados nas rodadas dos últimos 7 dias é defeito que atinge muitos
+   lugares de uma vez (a troca de legislatura, um erro da montagem) e trava a rodada (10 alertas, também enquanto
+   continuarem segurados); um lugar segurado há mais de 14 dias vale 1 alerta, por todos, que sozinho não trava.
 4. Se tudo estiver certo, salva os números novos neste repositório, e o Cloudflare Pages publica o site. Se o Git
    precisar trazer o que a rodada do Brasil enviou (rebase, e `coletar.py montar` quando há conflito), a conferência roda
    de novo sobre a árvore final antes do `git push`, que tenta até 3 vezes.
@@ -225,7 +229,10 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   metade, com pelo menos 10 a menos). O novo que não se lê (JSON inválido, gzip quebrado) é recusado mesmo sem anterior
   ou com o anterior também quebrado. Dados e o arquivo de controle que diz o que já foi lido ("meses lidos", "resumo")
   vão juntos por `gravar_varios`: todos ou nenhum, com o controle por último. A recusa não para a rodada: vai para o log, para `dados/processados/recusas_<lugar>.json` e para a situação
-  ("falhando", com "recusado por perda de cobertura, N para M"), e a fonte em coleta é marcada como falha. Arquivo que
+  ("falhando", com "recusado por perda de cobertura, N para M"), e a fonte em coleta é marcada como falha. A recusa
+  repetida guarda o dia em que começou (`desde` no evento, `util.desde_da_recusa`; `quando` é o da última): a situação, o
+  site ("a coleta falhou desde") e a conferência mostram esse dia, e não o da última rodada (antes de 19/12/2026, um
+  lugar recusado havia semanas parecia recusado desde a última rodada). Arquivo que
   guarda só o último mês (um mês antes, outro depois) é comparado sem o mês. Redução legítima passa só com
   `motivo="..."` escrito no código de quem grava (hoje, só a amostra de contracheques do Rio). Onde há um arquivo de
   controle ao lado, ele só é gravado depois que o dado foi aceito (o resultado vazio também passa pela comparação), para
