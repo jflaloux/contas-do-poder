@@ -45,7 +45,8 @@ CFG = {
     "salario_nota": ("Valores da folha da ALRS (remuneração bruta e, para quem preside a Assembleia, uma parcela indenizatória de "
                      "metade do subsídio), sem descontos. A folha da ALRS mostra o 13º e o terço de férias zerados para todos os "
                      "deputados, também em dezembro: os valores aqui não têm 13º. A parcela de quem preside aparece na folha de "
-                     "Adolfo Brito (janeiro de 2025) e de Pepe Vargas (fevereiro de 2025 a janeiro de 2026). Sérgio Peres, que "
+                     "Adolfo Brito (janeiro e começo de fevereiro de 2025) e de Pepe Vargas (fevereiro de 2025 ao começo de "
+                     "fevereiro de 2026). Sérgio Peres, que "
                      "preside a Assembleia em 2026, e Zé Nunes não aparecem na consulta da folha pelo nome: para eles, o salário "
                      "aqui é o subsídio da lei, sem a parcela de quem preside."),
     "verba_nome": "Cota para o exercício da atividade parlamentar",
