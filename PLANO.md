@@ -44,6 +44,10 @@ claras e encontradas na busca.
    48/43, Cuiabá 30/27), porque a folha e a verba pagam o licenciado e também o suplente. A checagem mês a mês só vale,
    por ora, nos meses `va` do RJ (com peso 10 em tudo travaria a rodada). Próximo passo: alerta de peso 3 por lugar e
    correção fonte a fonte, a começar pelas maiores, com a lista de afastamentos de cada casa.
+   Em 19/12: o pior mês de cada casa vai para a conferência (seção 7b); Fortaleza, Piauí e Recife pela fonte oficial,
+   Cuiabá pela verba, Goiás pelos afastamentos; RS (presenças em plenário) e CE (atas) em andamento; a PB fica sem fonte
+   nova. A trava da montagem segura só as checagens de 10 alertas: três cidades sem lista oficial (3 alertas cada) ou o
+   mínimo de 85% das cadeiras ainda podem travar a rodada.
 2. [ ] **Posse de 2027.** Em 06/01/2027 (EC 111/2021; o Presidente em 05/01): os governadores e vices eleitos em
    2026 (nomes, subsídio do mandato 2027–2030 pela lei de cada estado, página de cada governador mostrando quem está no
    cargo, sem mudar endereço publicado). Em 01/02/2027: nova legislatura no Congresso e nas Assembleias
