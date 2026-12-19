@@ -993,6 +993,29 @@ def executar():
     antigo = camara.RX_MES.findall("Janeiro/2025 R$ 8.780,39")
     caso("Câmara: total mensal da cota na consulta nova e na antiga",
          novo == [("Janeiro", "2025", "8.780,39"), ("Fevereiro", "2025", "-6.103,62")] and antigo == [("Janeiro", "2025", "8.780,39")])
+    # arquivo de dados do Git: no GitHub Actions, a data é a do checkout, e o arquivo conta sempre como velho
+    import os
+    import tempfile
+    import time
+    from pathlib import Path
+    from coleta.util import dado_velho
+    with tempfile.TemporaryDirectory() as tmp:
+        novo_arq = Path(tmp) / "a.csv"
+        novo_arq.write_text("x\n", encoding="utf-8")
+        antes_env = os.environ.pop("GITHUB_ACTIONS", None)
+        try:
+            fora = (dado_velho(novo_arq), dado_velho(Path(tmp) / "nao.csv"))
+            os.utime(novo_arq, (time.time() - 2 * 86400, time.time() - 2 * 86400))
+            fora += (dado_velho(novo_arq), dado_velho(novo_arq, dias=3))
+            os.utime(novo_arq, None)
+            os.environ["GITHUB_ACTIONS"] = "true"
+            no_github = dado_velho(novo_arq)
+        finally:
+            os.environ.pop("GITHUB_ACTIONS", None)
+            if antes_env is not None:
+                os.environ["GITHUB_ACTIONS"] = antes_env
+    caso("dado_velho: no Mac, pela data do arquivo (recém-gravado não, 2 dias sim, ausente sim); no GitHub, sempre velho",
+         fora == (False, True, True, False) and no_github is True)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 

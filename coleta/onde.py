@@ -75,19 +75,18 @@ CONGELADAS = {
     # congelamento só da verba: a folha e a lista de vereadores continuam sendo coletadas (a fonte não é pulada) e a verba não
     # é mais pedida, nunca (decisão do Jean-François, 27/10/2026): a consulta da verba no servidor da Câmara dá HTTP 500
     "vereadores/recife": {"desde": "2026-10-27", "ate": 202512, "so_a_verba": True,
-                          "motivo": "a consulta da verba indenizatória no servidor da Câmara do Recife retorna erro HTTP 500 desde "
-                                    "20/10/2026; a coleta da verba está parada por decisão de 27/10/2026 (a folha continua) e o site "
-                                    "mostra a verba de 2025"},
+                          "motivo": "desde 20/10/2026 a consulta da verba indenizatória da Câmara do Recife responde com erro para "
+                                    "parte dos vereadores; a coleta da verba está parada desde 27/10/2026 (a folha continua)"},
     # coleta parada porque o órgão bloqueou o robô ("bloqueio": True, e o site em util.SITES_PARADOS): nenhuma rodada tenta de
     # novo, nem a cada 90 dias (resposta 403 ao robô identificado é bloqueio, regra do CLAUDE.md); volta só à mão, se o órgão
     # liberar. 403 de fora desde 03/11/2026 e do Mac em 17/11 e 15/12/2026, na lista da folha (/api/remuneracao)
     "assembleias/pr": {"desde": "2026-12-16", "ate": 202609, "bloqueio": True,
                        "motivo": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com "
-                                 "acesso negado (HTTP 403) às consultas do robô, e a coleta está parada"},
+                                 "acesso negado às consultas do robô"},
     # 403 de fora em 12/12/2026; do Mac, em 15 e 17/12/2026, o desafio anti-robô do firewall SafeLine (HTTP 468)
     "prefeituras/curitiba": {"desde": "2026-12-17", "ate": 202610, "bloqueio": True,
                              "motivo": "desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô "
-                                       "com uma verificação anti-robô (de fora, acesso negado, HTTP 403), e a coleta está parada"},
+                                       "com acesso negado ou com uma verificação anti-robô"},
 }
 REVER_CONGELADA_DIAS = 90
 

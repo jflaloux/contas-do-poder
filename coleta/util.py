@@ -457,6 +457,18 @@ def cache_valido(caminho: Path, max_idade_dias=None):
     return (time.time() - caminho.stat().st_mtime) < max_idade_dias * 86400
 
 
+def dado_velho(caminho: Path, dias=1):
+    """O arquivo de dados (em dados/, no Git) não existe ou foi gravado há mais de `dias` dias: hora de ler a fonte de novo.
+    No GitHub Actions, todo arquivo do Git tem a data do checkout e parece recém-gravado em toda rodada: lá ele conta sempre
+    como velho. Pela data do arquivo, a verba da Alepa (PA) ficou parada em 01/10/2026 e os meses incompletos da verba da
+    Alepi (PI) não foram relidos desde 18/11/2026 (o site foi até ago/2026 nos dois). Para arquivo do cache (dados/cache,
+    fora do Git, que o workflow recupera com a data original), `cache_valido` continua valendo."""
+    import os
+    if not caminho.exists() or os.environ.get("GITHUB_ACTIONS"):
+        return True
+    return time.time() - caminho.stat().st_mtime > dias * 86400
+
+
 def salvar_json(caminho: Path, dados):
     """Cache e arquivos de controle (troca de uma vez, sem comparar). Arquivo de dados: gravar_json."""
     caminho.parent.mkdir(parents=True, exist_ok=True)

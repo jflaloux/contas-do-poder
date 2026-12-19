@@ -1,4 +1,4 @@
-# Situação das fontes (19/12/2026 10:16, rodada: brasil)
+# Situação das fontes (19/12/2026 15:17, rodada: brasil)
 
 Último mês fechado: 11/2026. 108 fontes: 94 ok, 4 com o atraso da própria fonte, 2 atrasadas, 2 falhando, 6 congeladas.
 
@@ -19,14 +19,14 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | assembleias/pi | atrasada | 08/2026 | 2026-12-12 | exterior |  |
 | assembleias/ma (só do Brasil) | atrasada (fonte) | 08/2026 | 2026-12-15 | brasil | a Alema publica a prestação de contas de cada deputado com meses de atraso; o site vai até o último mês com 80% dos depu |
 | assembleias/rj | atrasada (fonte) | 08/2026 | 2026-12-18 | brasil | ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado) |
-| folhas/SP | atrasada (fonte) | 04/2026 | 2026-12-12 | exterior | o Estado publica a série histórica com alguns meses de atraso |
-| judiciario/stf | atrasada (fonte) | 08/2026 | 2026-12-12 | exterior | o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte |
-| assembleias/pr | congelada | 09/2026 | 2026-10-27 | exterior | desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado (HTTP 40 |
+| folhas/SP | atrasada (fonte) | 04/2026 | 2026-12-12 | exterior | o Estado publica a série histórica da remuneração com meses de atraso |
+| judiciario/stf | atrasada (fonte) | 08/2026 | 2026-12-12 | exterior | os dados do STF vêm da cópia que o DadosJusBr faz da folha publicada pelo STF, e o DadosJusBr publica os meses com atras |
+| assembleias/pr | congelada | 09/2026 | 2026-10-27 | exterior | desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado às consu |
 | folhas/PA (só do Brasil) | congelada | 03/2026 | 2026-10-02 | brasil | desde abr/2026 a consulta pública da folha do Estado não mostra quem tem mandato eletivo |
 | folhas/RJ (só do Brasil) | congelada | 03/2026 | 2026-10-02 | brasil | desde mar/2026 o governador em exercício é o presidente do Tribunal de Justiça, pago pelo Tribunal, e o cargo de vice es |
 | prefeituras/campo_grande | congelada | 02/2026 | 2026-10-02 | brasil | a consulta da Prefeitura não traz a folha depois de fev/2026 |
-| prefeituras/curitiba | congelada | 10/2026 | 2026-12-02 | exterior | desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô com uma verificação anti-robô |
-| vereadores/recife (só do Brasil) | congelada | 11/2026 | 2026-12-15 | brasil | a consulta da verba indenizatória no servidor da Câmara do Recife retorna erro HTTP 500 desde 20/10/2026; a coleta da ve |
+| prefeituras/curitiba | congelada | 10/2026 | 2026-12-02 | exterior | desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô com acesso negado ou com uma  |
+| vereadores/recife (só do Brasil) | congelada | 11/2026 | 2026-12-15 | brasil | desde 20/10/2026 a consulta da verba indenizatória da Câmara do Recife responde com erro para parte dos vereadores; a co |
 | assembleias/ac | ok | 11/2026 | 2026-12-12 | exterior |  |
 | assembleias/al (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | assembleias/am (só do Brasil) | ok | 10/2026 | 2026-12-15 | brasil |  |

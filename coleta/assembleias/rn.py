@@ -21,7 +21,7 @@ import pandas as pd
 
 from ..config import DADOS
 from ..prefeituras.comum import feminino
-from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -73,7 +73,7 @@ def _data(t):
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
     arq = PASTA / "deputados.csv"
-    if arq.exists() and time.time() - arq.stat().st_mtime < 86400:
+    if not dado_velho(arq):  # no GitHub, a lista é lida em toda rodada (a data do arquivo é a do checkout)
         return
     try:
         dados = _pedir(LISTA).json()["dados"]

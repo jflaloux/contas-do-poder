@@ -26,7 +26,7 @@ SITE = RAIZ / "site" / "dados"
 # atrasos que a própria fonte explica (não são falha do robô): aparecem como "atrasada (fonte)"
 ATRASOS_CONHECIDOS = {
     "folhas/MG": "a Secretaria de Planejamento publica a folha com alguns meses de atraso",
-    "folhas/SP": "o Estado publica a série histórica com alguns meses de atraso",
+    "folhas/SP": "o Estado publica a série histórica da remuneração com meses de atraso",
     "assembleias/rj": "a Alerj publica o mês de cada gabinete depois de analisar a prestação de contas",
     "assembleias/ma": "a Alema publica a prestação de contas de cada deputado com meses de atraso; o site vai até o último mês com 80% dos deputados",
     "folhas/AC": "o Portal da Transparência do Acre não tem a folha de ago/2026 em diante (a busca de qualquer nome volta vazia; "
@@ -35,9 +35,16 @@ ATRASOS_CONHECIDOS = {
                              "10/11/2026); a reserva do TCE-CE cobre os meses seguintes",
     "judiciario/stm_oficial": "a consulta oficial do STM só completa os meses que o DadosJusBr não tem (jan, mar e abr/2026 e, até o "
                               "DadosJusBr publicar, o mês mais recente): o último mês dela não é o do STM (ver judiciario/stm)",
-    "judiciario/stf": "o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte",
-    "judiciario/stm": "o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte",
-    "judiciario/tse": "o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte",
+    # STF, STM e TSE: o site lê a cópia que o DadosJusBr faz da folha de cada tribunal. O DadosJusBr coleta uma vez por mês
+    # (por volta do dia 16), mas não todo órgão todo mês: em 19/12/2026, o STF ia só até ago/2026 no DadosJusBr (a API dá
+    # 204 para set/2026), e a consulta do próprio STF (egesp-portal.stf.jus.br/transparencia/rendimento_folha) já mostrava
+    # nov/2026. Para ficar em dia: ler a consulta do STF, como a do STM (judiciario/stm_oficial). O texto vai para o site.
+    "judiciario/stf": "os dados do STF vêm da cópia que o DadosJusBr faz da folha publicada pelo STF, e o DadosJusBr publica os "
+                      "meses com atraso",
+    "judiciario/stm": "os dados do STM vêm da cópia que o DadosJusBr faz da folha publicada pelo STM, e o DadosJusBr publica os "
+                      "meses com atraso",
+    "judiciario/tse": "os dados do TSE vêm da cópia que o DadosJusBr faz da folha publicada pelo TSE, e o DadosJusBr publica os "
+                      "meses com atraso",
 }
 SAIDA_MD = PROCESSADOS / "situacao.md"
 SAIDA_JSON = PROCESSADOS / "situacao.json"

@@ -26,7 +26,7 @@ import pandas as pd
 
 from ..config import DADOS
 from ..prefeituras.comum import feminino, num
-from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -131,7 +131,7 @@ def _coletar_verba(meses):
     arq = PASTA / "verba_notas.csv"
     vb = pd.read_csv(arq, dtype={"matricula": str, "documento": str}) if arq.exists() else pd.DataFrame(columns=["ano", "mes"])
     feitos = set(zip(vb.ano, vb.mes)) if len(vb) else set()
-    rev = not arq.exists() or time.time() - arq.stat().st_mtime > 86400
+    rev = dado_velho(arq)  # no GitHub, sempre (a data do arquivo é a do checkout)
     pedir = [am for am in meses if (am // 100, am % 100) not in feitos or (am >= meses[-2] and rev)]
     if rev:
         pedir += incompletos(vb, meses)
@@ -251,7 +251,7 @@ def _coletar_folha(meses, alvos_nomes):
     arq, arq_b = PASTA / "folha_deputados.csv", PASTA / "folha_buscas.csv"
     fol = pd.read_csv(arq, dtype={"matricula": str}) if arq.exists() else pd.DataFrame(columns=["ano", "mes", "folha", "busca", "matricula", "nome", "rubrica", "valor"])
     bus = pd.read_csv(arq_b) if arq_b.exists() else pd.DataFrame(columns=["ano", "mes", "folha", "busca", "achados"])
-    rev = not arq_b.exists() or time.time() - arq_b.stat().st_mtime > 86400
+    rev = dado_velho(arq_b)
     f = _Folha()
     feitos = set(zip(bus.ano, bus.mes, bus.folha, bus.busca))
     alvos = [(a, m, tipo, v) for (a, m, tipo), v in sorted(f.meses.items()) if a * 100 + m in meses]

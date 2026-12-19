@@ -30,7 +30,7 @@ import pandas as pd
 
 from ..config import DADOS
 from ..prefeituras.comum import feminino, num
-from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -197,7 +197,7 @@ def coletar():
         log(f"  Alepa: o portal não abriu ({type(e).__name__}); fica o que já estava gravado")
         return
     meses = _meses()
-    velho = lambda arq: not arq.exists() or time.time() - arq.stat().st_mtime > 86400
+    velho = dado_velho  # no GitHub, sempre (a data do arquivo é a do checkout)
     arq_v, arq_e, arq_d = PASTA / "verba_liquidacoes.csv", PASTA / "equipe_gabinetes.csv", PASTA / "deputados.csv"
     arq_f, arq_b = PASTA / "folha_deputados.csv", PASTA / "folha_buscas.csv"
     # 1. verba indenizatória (um pedido traz tudo)

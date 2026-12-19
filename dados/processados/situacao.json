@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-19T10:16:40",
+ "gerado_em": "2026-12-19T15:17:19",
  "ultimo_mes_fechado": 202611,
  "fontes": [
   {
@@ -77,7 +77,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": "o Estado publica a série histórica com alguns meses de atraso"
+   "erro": "o Estado publica a série histórica da remuneração com meses de atraso"
   },
   {
    "fonte": "judiciario/stf",
@@ -88,7 +88,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": "o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte"
+   "erro": "os dados do STF vêm da cópia que o DadosJusBr faz da folha publicada pelo STF, e o DadosJusBr publica os meses com atraso"
   },
   {
    "fonte": "assembleias/pr",
@@ -99,7 +99,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": "2026-11-03T19:31:32",
-   "erro": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado (HTTP 403) às consultas do robô, e a coleta está parada"
+   "erro": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado às consultas do robô"
   },
   {
    "fonte": "folhas/PA",
@@ -143,7 +143,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": "2026-12-12T20:46:25",
-   "erro": "desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô com uma verificação anti-robô (de fora, acesso negado, HTTP 403), e a coleta está parada"
+   "erro": "desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô com acesso negado ou com uma verificação anti-robô"
   },
   {
    "fonte": "vereadores/recife",
@@ -154,7 +154,7 @@
    "onde": "brasil",
    "so_brasil": true,
    "falha_desde": null,
-   "erro": "a consulta da verba indenizatória no servidor da Câmara do Recife retorna erro HTTP 500 desde 20/10/2026; a coleta da verba está parada por decisão de 27/10/2026 (a folha continua) e o site mostra a verba de 2025"
+   "erro": "desde 20/10/2026 a consulta da verba indenizatória da Câmara do Recife responde com erro para parte dos vereadores; a coleta da verba está parada desde 27/10/2026 (a folha continua)"
   },
   {
    "fonte": "assembleias/ac",

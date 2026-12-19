@@ -204,6 +204,10 @@ armadilhas que não estão escritas em outro lugar.
 - Arquivo de dados (em `dados/` ou `site/dados/`) só se grava com `gravar_csv`, `gravar_json` ou `gravar_linhas`
   (`coleta/util.py`), que ficam com o anterior e marcam a falha quando o novo vem vazio ou perde muita cobertura (README,
   "Gravação segura"; redução legítima só com `motivo=` no código de quem grava).
+- "Ler de novo?" pela data de um arquivo do Git (`dados/`): no GitHub Actions, todo arquivo tem a data do checkout e parece
+  recém-gravado. Use `util.dado_velho(arq, dias)`, que lá conta sempre como velho, nunca `st_mtime` direto (até 12/2026, a
+  verba da Alepa ficou parada em 01/10/2026 e a da Alepi não foi relida desde 18/11/2026; o site foi até ago/2026 nos dois).
+  Para o cache (`dados/cache`, fora do Git, recuperado com a data original), `cache_valido` continua valendo.
 - "No cargo" nas Assembleias: estar na folha ou nas notas da verba no último mês não basta (licenciados continuam
   recebendo; suplentes saem quando o titular volta; quem ainda não lançou a verba some). Use a lista de quem está em
   exercício que a própria Assembleia publica (e a de afastamentos, com as datas, em GO). Nome da lista ainda sem dado nenhum
