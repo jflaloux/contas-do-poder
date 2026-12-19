@@ -95,14 +95,16 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    afastamento e retorno (`oc_por_dia` no meta: o Piauí, o Recife, Fortaleza, Goiás e o Ceará), a conta é dia a dia (`vereadores.comum.ocupacao_por_dia`,
    o maior número de pessoas no cargo num mesmo dia; no dia da troca, quem sai e quem entra contam como um só), porque a
    conta do mês inteiro soma o titular que voltou por dois dias e o suplente que saiu nesses dias. Antes da conferência,
-   a montagem já trava o lugar que passaria das cadeiras onde a conferência dá 10 alertas (`vereadores.comum.trava_cadeiras`,
-   em `camaras.json` e `assembleias.json`): esse lugar fica com a parte anterior, a recusa vai para a situação com o motivo
-   (`<arquivo>#cid=<código>` ou `#uf=<sigla>`), e os outros entram; a rodada segue. O mesmo vale para o lugar cuja montagem
-   marca `_recusar` na meta, com o motivo: a fonte oficial de exercício faltou ou tem um nome que não se acha, e os meses da
-   folha trariam o licenciado de volta ao cargo (RS e CE). A conferência continua como última barreira.
-   Pendente: a trava cobre só as checagens de 10 alertas. Três cidades sem lista oficial que passem das cadeiras (3 alertas
-   cada) somam 9 e passam do limite de 8, e o mínimo de 85% das cadeiras no cargo também fica fora da trava (o risco já
-   existia antes dela).
+   a montagem já trava o lugar que não passaria numa dessas checagens (`vereadores.comum.trava_cadeiras`, em `camaras.json`
+   e `assembleias.json`): as mesmas contas da conferência (`conferir.checagens_cadeiras_do_lugar`), com ou sem a lista
+   oficial, hoje e mês a mês, e também o mínimo no cargo (85% das cadeiras nas capitais, 90% nas Assembleias). Esse lugar
+   fica com a parte anterior, a recusa vai para a situação com o motivo (`<arquivo>#cid=<código>` ou `#uf=<sigla>`) e para
+   o relatório da conferência (sem alerta, porque o publicado é a parte que já tinha passado), e os outros entram; a rodada
+   segue. Antes de 19/12/2026, a trava cobria só as checagens de 10 alertas: três lugares sem lista com a troca na folha
+   (3 alertas cada), ou um só numa semana com outros alertas, passavam do limite de 8. O mesmo vale para o lugar cuja
+   montagem marca `_recusar` na meta, com o motivo: a fonte oficial de exercício faltou ou tem um nome que não se acha, e
+   os meses da folha trariam o licenciado de volta ao cargo (RS e CE). A conferência continua como última barreira (o
+   lugar novo, sem parte anterior, fica com o dado novo e passa por ela).
 4. Se tudo estiver certo, salva os números novos neste repositório, e o Cloudflare Pages publica o site. Se o Git
    precisar trazer o que a rodada do Brasil enviou (rebase, e `coletar.py montar` quando há conflito), a conferência roda
    de novo sobre a árvore final antes do `git push`, que tenta até 3 vezes.

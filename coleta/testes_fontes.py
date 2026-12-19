@@ -492,13 +492,13 @@ def executar():
                 return {"meta": {"tipos": ["A"], "estados": {
                     "PI": {"vagas": 2, "inicio": 202501, "ultimo_mes": 202603, "historico_oficial": True, "oc_por_dia": True, "v": valor},
                     "GO": {"vagas": 2, "inicio": 202501, "ultimo_mes": 202603, "lista_oficial": True, "v": valor}}},
-                    "p": [{"id": f"est-22-{i}", "uf": "PI", "x": 1, "oc": o, "v": valor} for i, o in enumerate(oc_pi)]
+                    "p": [{"id": f"est-22-{i}", "uf": "PI", "x": int(o[-1][1] is None), "oc": o, "v": valor} for i, o in enumerate(oc_pi)]
                          + [{"id": f"est-52-{i}", "uf": "GO", "x": int(i < x_go), "oc": [["20250101", None]], "v": valor} for i in range(3)]}
             arq_t = tmp_t / "assembleias.json"
             arq_t.write_text(_j.dumps(ass([[["20250101", None]], [["20250101", None]]], 2, 1)), encoding="utf-8")
             # PI: um terceiro no cargo de 10 a 12/03/2026 (3 num dia, 2 cadeiras); GO: 3 no cargo hoje pela lista, 2 cadeiras
             novo_t = ass([[["20250101", None]], [["20250101", None]], [["20260310", "20260312"]]], 3, 2)
-            saida_t = vc.trava_cadeiras(novo_t, arq_t, "uf", ("meta", "estados"), 202502)
+            saida_t = vc.trava_cadeiras(novo_t, arq_t, "uf", ("meta", "estados"))
             ev_t = _u.ler_recusas()
             caso("Trava das cadeiras: o estado acima das cadeiras (num dia, pela fonte oficial; ou hoje, pela lista) fica com a parte anterior",
                  saida_t["meta"]["estados"]["PI"]["v"] == 1 and sum(1 for x in saida_t["p"] if x["uf"] == "PI") == 2
@@ -507,7 +507,7 @@ def executar():
                  and ev_t.get(f"{_u._rel(arq_t)}#uf=GO", {}).get("estado") == "recusado")
             # no mesmo dia o suplente que sai e o titular que volta contam como um só: passa, e a recusa vira aceite
             ok_t = ass([[["20250101", None]], [["20250101", "20260310"]], [["20260310", None]]], 2, 3)
-            saida_ok = vc.trava_cadeiras(ok_t, arq_t, "uf", ("meta", "estados"), 202502)
+            saida_ok = vc.trava_cadeiras(ok_t, arq_t, "uf", ("meta", "estados"))
             caso("Trava das cadeiras: a troca no mesmo dia passa, o estado entra com o dado novo e a recusa vira aceite",
                  saida_ok["meta"]["estados"]["PI"]["v"] == 3 and _u.ler_recusas()[f"{_u._rel(arq_t)}#uf=PI"]["estado"] == "aceito")
             # RS (19/12/2026): um nome novo nas Presenças em Plenário que não se acha -> a montagem marca "_recusar" e o RS
@@ -523,13 +523,59 @@ def executar():
                     sem_p = alrs_t.meses_pelas_presencas({}, pd.DataFrame([{"codigo": 1, "nome": "A"}]), 202509, {100}, motivo_p)
             novo_r = ass([[["20250101", None]], [["20250101", None]]], 2, 3)
             novo_r["meta"]["estados"]["PI"]["_recusar"] = "no cargo sem as Presenças em Plenário: " + "; ".join(motivo_p)
-            saida_r = vc.trava_cadeiras(novo_r, arq_t, "uf", ("meta", "estados"), 202502)
+            saida_r = vc.trava_cadeiras(novo_r, arq_t, "uf", ("meta", "estados"))
             ev_r = _u.ler_recusas().get(f"{_u._rel(arq_t)}#uf=PI", {})
             caso("Trava: a fonte de exercício com um nome novo que não se acha (presenças do RS) deixa o estado com a parte anterior, "
                  "com o motivo na situação, e a marca não vai para o arquivo",
                  sem_p is None and "Nome Novo" in motivo_p[0] and saida_r["meta"]["estados"]["PI"]["v"] == 1
                  and ev_r.get("estado") == "recusado" and "Nome Novo" in ev_r.get("texto", "")
                  and saida_r["meta"]["estados"]["GO"]["v"] == 3 and "_recusar" not in saida_r["meta"]["estados"]["PI"])
+            # 19/12/2026: três capitais sem lista oficial, cada uma com um a mais no cargo (a troca na folha, 3 alertas cada:
+            # 9, acima do limite de 8 da rodada do GitHub), e uma abaixo do mínimo de 85% das cadeiras (10 alertas): as
+            # quatro ficam com a parte anterior, a recusa de cada uma vai para a situação, e as outras entram
+            def cam(x_por_cidade, valor, sem_anterior=()):
+                metas, ps = {}, []
+                for cid, (vagas, x) in x_por_cidade.items():
+                    if cid in sem_anterior:
+                        continue
+                    metas[cid] = {"n": f"C{cid}", "vagas": vagas, "ultimo_mes": 202611, "v": valor}
+                    ps += [{"id": f"ver-{cid}-{i}", "cid": cid, "x": 1, "oc": [["20250101", None]], "v": valor} for i in range(x)]
+                    ps += [{"id": f"ver-{cid}-f{i}", "cid": cid, "x": 0, "oc": [["20250101", "20251231"]], "v": valor}
+                           for i in range(vagas - x)]
+                return {"meta": {"tipos": ["A"], "cidades": metas}, "p": ps}
+            arq_c = tmp_t / "camaras.json"
+            antes_c = {"1": (10, 10), "2": (10, 10), "3": (10, 10), "4": (20, 20), "5": (10, 10)}
+            arq_c.write_text(_j.dumps(cam(antes_c, 1)), encoding="utf-8")
+            depois_c = {"1": (10, 11), "2": (10, 11), "3": (10, 11), "4": (20, 16), "5": (10, 10), "6": (10, 11)}
+            novo_c = cam(depois_c, 2)
+            alertas_novo = conferir.contar_checagens([c for cid, m in novo_c["meta"]["cidades"].items() for c in
+                                                      conferir.checagens_cadeiras_do_lugar("cid", cid, m, [x for x in novo_c["p"] if x["cid"] == cid])])[0]
+            saida_c = vc.trava_cadeiras(novo_c, arq_c, "cid", ("meta", "cidades"))
+            alertas_c = conferir.contar_checagens([c for cid, m in saida_c["meta"]["cidades"].items() for c in
+                                                   conferir.checagens_cadeiras_do_lugar("cid", cid, m, [x for x in saida_c["p"] if x["cid"] == cid])])
+            ev_c = _u.ler_recusas()
+            rec_c = {cid for cid in depois_c if ev_c.get(f"{_u._rel(arq_c)}#cid={cid}", {}).get("estado") == "recusado"}
+            caso("Trava das cadeiras: três capitais sem lista com um a mais (3 alertas cada) e uma abaixo de 85% das cadeiras (10) "
+                 "ficam com a parte anterior, com a recusa na situação; a que passa entra; a nova, sem parte anterior, fica para a "
+                 "conferência (3 alertas, abaixo do limite de 8)",
+                 alertas_novo == 3 * 4 + 10 and rec_c == {"1", "2", "3", "4"}
+                 and all(saida_c["meta"]["cidades"][c]["v"] == 1 for c in "1234") and saida_c["meta"]["cidades"]["5"]["v"] == 2
+                 and sum(x["x"] for x in saida_c["p"] if x["cid"] == "4") == 20
+                 and alertas_c[0] == 3 and alertas_c[2] == ["Vereadores de C6 (1 acima das cadeiras)"]
+                 and "C4 no cargo (camaras.json): 16 (mínimo 17)" in ev_c[f"{_u._rel(arq_c)}#cid=4"]["texto"]
+                 and "sem lista oficial de exercício): -1 (mínimo 0)" in ev_c[f"{_u._rel(arq_c)}#cid=1"]["texto"]
+                 and {t.split(" (desde")[0] for t in conferir.partes_recusadas()} >= {f"{_u._rel(arq_c)}#cid={c}" for c in "1234"})
+            # Assembleia abaixo de 90% das cadeiras pela lista (a lista veio pela metade): fica a parte anterior
+            arq_m = tmp_t / "assembleias-min.json"
+            arq_m.write_text(_j.dumps(ass([[["20250101", None]], [["20250101", None]]], 2, 1)), encoding="utf-8")
+            baixo = ass([[["20250101", None]], [["20250101", None]]], 0, 4)
+            saida_m = vc.trava_cadeiras(baixo, arq_m, "uf", ("meta", "estados"))
+            caso("Trava das cadeiras: a Assembleia com menos no cargo hoje que o mínimo (90% das cadeiras) fica com a parte anterior",
+                 saida_m["meta"]["estados"]["GO"]["v"] == 1 and sum(x["x"] for x in saida_m["p"] if x["uf"] == "GO") == 2
+                 and saida_m["meta"]["estados"]["PI"]["v"] == 4
+                 and _u.ler_recusas()[f"{_u._rel(arq_m)}#uf=GO"]["estado"] == "recusado"
+                 and vc.fora_dos_limites("uf", "GO", baixo["meta"]["estados"]["GO"], [x for x in baixo["p"] if x["uf"] == "GO"])
+                 == ["Assembleia GO: deputados estaduais no cargo: 0 (mínimo 1)"])
         finally:
             _u._arquivo_eventos, _u._eventos = guardados_t
     # Goiás (19/12/2026): os dias no cargo pela página "Deputados fora do exercício" da Alego (go.linha_do_tempo)

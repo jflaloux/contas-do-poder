@@ -109,7 +109,7 @@ def _fornecedores_pessoa_no_site():
 
 
 def _vereadores_capitais(notas=None):
-    """Por cidade do site/dados/camaras.json: (nome, cadeiras, no cargo, com gastos do gabinete no mês retrasado, mês
+    """Por cidade do site/dados/camaras.json: (código, meta, vereadores, com gastos do gabinete no mês retrasado, mês
     conferido AAAAMM). O motivo de cada mês pulado (POUCO_GASTO_NA_FONTE) vai para a lista `notas`."""
     arq = RAIZ / "site" / "dados" / "camaras.json"
     if not arq.exists():
@@ -126,14 +126,13 @@ def _vereadores_capitais(notas=None):
             if (cod, retrasado) in POUCO_GASTO_NA_FONTE and notas is not None:
                 notas.append(POUCO_GASTO_NA_FONTE[(cod, retrasado)])
             retrasado = retrasado - 1 if retrasado % 100 > 1 else retrasado - 89
-        ps =[p for p in d["p"] if str(p.get("cid")) == cod]
+        ps = [p for p in d["p"] if str(p.get("cid")) == cod]
         com_gasto = sum(1 for p in ps for t in p["t"] if t[0] == retrasado and t[2] > 0)
         if str(retrasado // 100) in (c.get("verba_fora") or []) or c.get("conferir_gastos") is False:
             # a verba desse ano ficou de fora de propósito (o site da Câmara está com erro, e o site avisa), ou a cidade
             # tem gasto miúdo e irregular (Belo Horizonte) ou publicado com atraso de meses (combustível no Rio)
             com_gasto = None
-        saida.append((c["n"], c.get("vagas") or 0, sum(p["x"] for p in ps), com_gasto, retrasado, bool(c.get("nota_cadeiras")),
-                      bool(c.get("lista_oficial")), pior_mes_preenchido(ps)))
+        saida.append((cod, c, ps, com_gasto, retrasado))
     return saida
 
 
@@ -158,16 +157,29 @@ def _prefeituras():
 
 
 def _assembleias():
-    """Por estado do site/dados/assembleias.json: (sigla, vagas, deputados no cargo). Os nomes da lista oficial de quem está
-    em exercício que ainda não têm dado nenhum (meta "lista_sem_dados": o suplente que acabou de assumir) contam como no
-    cargo: a Assembleia diz que estão, e só falta a fonte publicar o primeiro mês deles."""
+    """Por estado do site/dados/assembleias.json: (sigla, meta, deputados)."""
     arq = RAIZ / "site" / "dados" / "assembleias.json"
     if not arq.exists():
         return []
     d = json.load(open(arq, encoding="utf-8"))
-    return [(uf, m.get("vagas") or 0, sum(1 for p in d["p"] if p["uf"] == uf and p["x"]) + int(m.get("lista_sem_dados") or 0),
-             bool(m.get("nota_cadeiras")), bool(m.get("lista_oficial")), pior_mes_preenchido([p for p in d["p"] if p["uf"] == uf]))
-            for uf, m in d["meta"]["estados"].items()]
+    return [(uf, m, [p for p in d["p"] if p["uf"] == uf]) for uf, m in d["meta"]["estados"].items()]
+
+
+# Assembleias (campo "uf" das pessoas) e Câmaras das capitais ("cid"): arquivo do site, parte do meta, primeiro mês do
+# histórico no cargo e o mínimo no cargo hoje, como fração das cadeiras. A conferência e a trava da montagem
+# (vereadores.comum.trava_cadeiras) fazem as mesmas contas (checagens_cadeiras_do_lugar).
+LUGARES = {"uf": ("assembleias.json", "estados", 202502, 0.9), "cid": ("camaras.json", "cidades", 202501, 0.85)}
+
+
+def rotulo_lugar(campo, chave, meta):
+    return f"Assembleia {chave}" if campo == "uf" else f"Vereadores de {meta.get('n', chave)}"
+
+
+def no_cargo_hoje(meta, pessoas):
+    """No cargo hoje: quem tem "x", mais os nomes da lista oficial de quem está em exercício que ainda não têm dado nenhum
+    (meta "lista_sem_dados": o suplente que acabou de assumir): o lugar diz que estão, e só falta a fonte publicar o
+    primeiro mês deles."""
+    return sum(1 for p in pessoas if p.get("x")) + int(meta.get("lista_sem_dados") or 0)
 
 
 def pior_mes_preenchido(pessoas):
@@ -198,14 +210,27 @@ def checagem_cadeiras(lugar, vagas, no_cargo, lista_oficial, nota):
     return [(f"{lugar}: cadeiras menos os no cargo{rotulo} (não pode ser negativo)", vagas - no_cargo, 0, peso)]
 
 
-def historico_cadeiras():
-    """No cargo mês a mês em todos os meses do site, por Assembleia e Câmara de capital (vereadores.comum.ocupacao_minima
-    sobre os períodos "oc", ou ocupacao_por_dia onde a meta tem oc_por_dia): [{"lugar", "vagas", "pior": (no cargo, AAAAMM), "acima": meses acima das cadeiras,
-    "oficial": os meses passados saem da fonte oficial de exercício (meta historico_oficial), "nota": nota_cadeiras}]."""
+def historico_do_lugar(campo, chave, meta, pessoas):
+    """No cargo mês a mês de uma Assembleia ou Câmara de capital (vereadores.comum.ocupacao_minima sobre os períodos "oc",
+    ou ocupacao_por_dia onde a meta tem oc_por_dia): {"lugar", "vagas", "pior": (no cargo, AAAAMM), "acima": meses acima
+    das cadeiras, "oficial": os meses passados saem da fonte oficial de exercício (meta historico_oficial), "nota":
+    nota_cadeiras}, ou None sem pessoas ou sem o último mês."""
     from .vereadores.comum import ocupacao_minima, ocupacao_por_dia
+    if not pessoas or not meta.get("ultimo_mes"):
+        return None
+    conta = ocupacao_por_dia if meta.get("oc_por_dia") else ocupacao_minima  # dia a dia onde a fonte dá o dia de cada troca
+    oc = conta({p["id"]: p.get("oc") or [] for p in pessoas}, max(int(meta.get("inicio") or LUGARES[campo][2]),
+                                                                   LUGARES[campo][2]), int(meta["ultimo_mes"]))
+    vagas = meta.get("vagas") or 0
+    return {"lugar": rotulo_lugar(campo, chave, meta), "vagas": vagas, "pior": max((n, mes) for mes, n in oc.items()),
+            "acima": sum(1 for n in oc.values() if n > vagas), "oficial": bool(meta.get("historico_oficial")),
+            "nota": bool(meta.get("nota_cadeiras"))}
+
+
+def historico_cadeiras():
+    """historico_do_lugar de cada Assembleia e Câmara de capital nos arquivos do site."""
     saida = []
-    for arq, chave, campo, rotulo, de in (("assembleias.json", "estados", "uf", "Assembleia {}", 202502),
-                                          ("camaras.json", "cidades", "cid", "Vereadores de {}", 202501)):
+    for campo, (arq, parte, _, _) in LUGARES.items():
         caminho = RAIZ / "site" / "dados" / arq
         if not caminho.exists():
             continue
@@ -213,16 +238,9 @@ def historico_cadeiras():
         por_lugar = {}
         for p in d["p"]:
             por_lugar.setdefault(str(p.get(campo)), []).append(p)
-        for k, m in d["meta"][chave].items():
-            ps = por_lugar.get(str(k), [])
-            if not ps or not m.get("ultimo_mes"):
-                continue
-            conta = ocupacao_por_dia if m.get("oc_por_dia") else ocupacao_minima  # dia a dia onde a fonte dá o dia de cada troca
-            oc = conta({p["id"]: p.get("oc") or [] for p in ps}, max(int(m.get("inicio") or de), de), int(m["ultimo_mes"]))
-            vagas = m.get("vagas") or 0
-            saida.append({"lugar": rotulo.format(k if chave == "estados" else m.get("n", k)), "vagas": vagas,
-                          "pior": max((n, mes) for mes, n in oc.items()), "acima": sum(1 for n in oc.values() if n > vagas),
-                          "oficial": bool(m.get("historico_oficial")), "nota": bool(m.get("nota_cadeiras"))})
+        for k, m in d["meta"][parte].items():
+            if h := historico_do_lugar(campo, k, m, por_lugar.get(str(k), [])):
+                saida.append(h)
     return saida
 
 
@@ -248,6 +266,34 @@ def checagem_cadeiras_mes(lugar, vagas, pior, lista_oficial, nota):
     peso = PESO_FALHA if lista_oficial else PESO_TROCA_FOLHA
     return [(f"{lugar}: cadeiras menos os no cargo em {m % 100:02d}/{m // 100}, o pior mês preenchido pela lista de exercício "
              "(não pode ser negativo)", vagas - n, 0, peso)]
+
+
+def checagens_cadeiras_do_lugar(campo, chave, meta, pessoas):
+    """As checagens da seção 7 sobre as cadeiras de uma Assembleia (campo "uf") ou Câmara de capital ("cid"): o mínimo no
+    cargo hoje (falha), no cargo <= cadeiras hoje e nos meses que a lista de exercício preencheu (falha com a lista oficial,
+    alerta de troca sem ela) e, onde os meses passados saem da fonte oficial de exercício, em todos os meses (falha). A trava
+    da montagem (vereadores.comum.trava_cadeiras) usa estas mesmas: o lugar que não passaria em alguma delas fica com a
+    parte anterior, e a rodada segue (em 12/2026, três lugares sem lista com a troca na folha, 3 alertas cada, ou um lugar
+    abaixo do mínimo, 10, passavam do limite da rodada do GitHub)."""
+    vagas = meta.get("vagas") or 0
+    rotulo = rotulo_lugar(campo, chave, meta)
+    nota, lista = bool(meta.get("nota_cadeiras")), bool(meta.get("lista_oficial"))
+    n = no_cargo_hoje(meta, pessoas)
+    h = historico_do_lugar(campo, chave, meta, pessoas)
+    nome_minimo = f"{rotulo}: deputados estaduais no cargo" if campo == "uf" else f"{rotulo} no cargo (camaras.json)"
+    return [(nome_minimo, n, int(vagas * LUGARES[campo][3])),
+            *checagem_cadeiras(rotulo, vagas, n, lista, nota),  # no cargo <= cadeiras (CLAUDE.md)
+            *checagem_cadeiras_mes(rotulo, vagas, pior_mes_preenchido(pessoas), lista, nota),
+            *(checagem_historico(h) if h else [])]  # no cargo <= cadeiras em todos os meses (fonte oficial)
+
+
+def partes_recusadas():
+    """As partes de um arquivo do site (cidade de camaras.json, estado de assembleias.json) que ficaram com o dado anterior e
+    ainda não voltaram (a trava das cadeiras, vereadores.comum.trava_cadeiras, ou a perda de cobertura): ["<arquivo>#<chave>
+    (desde AAAA-MM-DD): motivo"]. Vão para o relatório, sem alerta: o que está publicado é a parte que já tinha passado."""
+    from .util import ler_recusas
+    return [f"{arquivo} (desde {ev.get('quando', '')[:10]}): {ev.get('texto', '')}"
+            for arquivo, ev in sorted(ler_recusas().items()) if "#" in arquivo and ev.get("estado") == "recusado"]
 
 
 def contar_checagens(checagens):
@@ -484,20 +530,14 @@ def executar():
         (f"Governo federal: no cargo em {ult_e % 100:02d}/{ult_e // 100}", len(no_cargo_e), 30),
         ("Câmaras municipais com custo no arquivo do site", _cidades_com_custo(), 5000),
         ("Vereadores eleitos no arquivo do site", _vereadores_no_site(), 55000),
-        *[c for n, vagas, no_cargo, com_gasto, mes_g, nota, lista, pior in _vereadores_capitais(notas_capitais) for c in (
-            (f"Vereadores de {n} no cargo (camaras.json)", no_cargo, int(vagas * 0.85)),
-            *checagem_cadeiras(f"Vereadores de {n}", vagas, no_cargo, lista, nota),  # no cargo <= cadeiras (CLAUDE.md)
-            *checagem_cadeiras_mes(f"Vereadores de {n}", vagas, pior, lista, nota),
-            *([(f"Vereadores de {n} com gastos do gabinete no mês retrasado ({mes_g % 100:02d}/{mes_g // 100})", com_gasto,
-                int(vagas * 0.6))] if com_gasto is not None else []))],
+        *[c for cod, cm, ps, com_gasto, mes_g in _vereadores_capitais(notas_capitais) for c in (
+            *checagens_cadeiras_do_lugar("cid", cod, cm, ps),
+            *([(f"Vereadores de {cm['n']} com gastos do gabinete no mês retrasado ({mes_g % 100:02d}/{mes_g // 100})", com_gasto,
+                int((cm.get("vagas") or 0) * 0.6))] if com_gasto is not None else []))],
         *[c for n, pr, se, maximo in _prefeituras() for c in (
             (f"Prefeitura {n}: prefeito na folha do último mês", pr, 1),
             (f"Prefeitura {n}: secretários na folha do último mês", se, int(maximo * 0.6)))],
-        *[c for h in historico for c in checagem_historico(h)],  # no cargo <= cadeiras em todos os meses (fonte oficial)
-        *[c for uf, vagas, no_cargo, nota, lista, pior in _assembleias() for c in (
-            (f"Assembleia {uf}: deputados estaduais no cargo", no_cargo, int(vagas * 0.9)),
-            *checagem_cadeiras(f"Assembleia {uf}", vagas, no_cargo, lista, nota),  # no cargo <= cadeiras (CLAUDE.md)
-            *checagem_cadeiras_mes(f"Assembleia {uf}", vagas, pior, lista, nota))],
+        *[c for uf, m, ps in _assembleias() for c in checagens_cadeiras_do_lugar("uf", uf, m, ps)],
         ("Governadores no arquivo do site", _governadores()[0], 27),
         ("Governadores com o valor da lei, da folha ou da tabela oficial", _governadores()[1], 18),
         ("Estados com o mês a mês do governador pela folha", _governadores()[2], 20),
@@ -527,6 +567,9 @@ def executar():
     if trocas:
         rel += [f"Mais gente no cargo do que cadeiras, sem lista oficial de exercício (troca de titular e suplente na folha? "
                 f"{PESO_TROCA_FOLHA} alertas cada, sem travar sozinho): {', '.join(trocas)}.", ""]
+    if presas := partes_recusadas():
+        rel += ["Lugares que ficaram com a parte anterior na montagem (sem alerta: o publicado é a parte que já tinha passado; "
+                "o motivo também está na situação):", "", *[f"- {t}" for t in presas], ""]
     if notas_capitais:
         rel += ["Mês com despesa de poucos gabinetes na própria fonte (a checagem dos gastos usa o mês anterior):", "",
                 *[f"- {n}" for n in notas_capitais], ""]

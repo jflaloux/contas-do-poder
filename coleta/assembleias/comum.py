@@ -316,9 +316,10 @@ def escrever(resultados, tipos, baixar_fotos=True):
                       "categorias": {"verba_gabinete": {"grupo": "custa", "nome": "Verba do gabinete"}},
                       "estados": {meta["uf"]: meta for meta, ps in resultados if ps}},
              "p": todas}
-    # estado com mais no cargo que cadeiras onde a conferência trava: fica a parte anterior dele (vereadores.comum.trava_cadeiras)
+    # estado que não passaria na conferência das cadeiras (mais no cargo que cadeiras, menos que o mínimo): fica a parte
+    # anterior dele (vereadores.comum.trava_cadeiras)
     from ..vereadores.comum import trava_cadeiras
-    dados = trava_cadeiras(dados, SAIDA, "uf", ("meta", "estados"), 202502)
+    dados = trava_cadeiras(dados, SAIDA, "uf", ("meta", "estados"))
     if gravar_json(SAIDA, dados, grupo="uf"):  # estado que sumiu ou perdeu muita gente: fica o arquivo anterior
         log(f"Site: {SAIDA.relative_to(RAIZ)} ({SAIDA.stat().st_size / 1e3:.0f} KB, {len(resultados)} estados, {len(todas)} deputados)")
     return dados
