@@ -276,6 +276,9 @@ const PAGINAS = [
   // Fortaleza: a folha da Câmara paga o titular licenciado (camaras.json, meta pago_em_licenca): a nota do salário não pode dizer que conta só os dias no cargo
   { nome: "fortaleza-salario-em-meses-de-licenca", url: ENDERECOS["ver-2304400-242"] ? `/${ENDERECOS["ver-2304400-242"]}` : null,
     pagina: [/O salário é o subsídio de cada mês em que a folha da Câmara pagou, também nos meses de licença\./], semPagina: [/O salário conta só os dias no cargo/] },
+  // observação por pessoa (obs, dos dados): Oriel Filho (CE) está licenciado e a folha continua pagando; a página diz isso, no HTML entregue e na página pronta
+  { nome: "deputado-estadual-obs-oriel-filho", url: ENDERECOS["est-23-33551"] ? `/${ENDERECOS["est-23-33551"]}` : null, pagina: [/Licenciado para ser secretário de Estado desde março de 2023; a folha da Alece continua pagando\./],
+    depois: `(async () => { const html = await (await fetch(location.pathname)).text(); return /Licenciado para ser secretário de Estado desde março de 2023; a folha da Alece continua pagando\\./.test(html) ? [] : ["a observação não está no HTML entregue"]; })()` },
   // C-020: título e descrição de /brasil com as palavras que a pessoa digita e os números do build (mesmos arquivos de dados), no HTML entregue, no og: e no JSON-LD
   { nome: "brasil-titulo-e-descricao", url: "/brasil", depois: `(async () => { const f = [], html = await (await fetch("/brasil")).text(), pega = (re) => { const m = re.exec(html); return m ? m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"') : ""; };
       const titulo = pega(/<title>([^<]*)<\\/title>/), desc = pega(/<meta name="description" content="([^"]*)"/), ogT = pega(/<meta property="og:title" content="([^"]*)"/), ogD = pega(/<meta property="og:description" content="([^"]*)"/);

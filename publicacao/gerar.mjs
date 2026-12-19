@@ -637,6 +637,7 @@ function detalhePessoaHTML(p, k, r) {
     const grupoTxt = p.k === "v" ? `vereadores ${deCidade(p.cid, (cidades[p.cid] || {}).n || "")}` : `${depUF(p.uf)} ${deUF(p.uf)}`;
     const igual = !casa.subsidio_folha && ult ? `O salário é o mesmo para todos os ${grupoTxt}: ${brl(ult[1])} por mês desde ${mesNum(ult[0])}${sub.length > 1 ? ` (${brl(prim[1])} em ${mesNum(prim[0])})` : ""}. ` : "";
     if (igual || casa.salario_nota) { const t = `${igual}${casa.salario_nota || ""}`; (/não (aparece|aparecem|entra|entram|abre|é publicad|são publicad)/i.test(t) ? avisos : notas).push(["", t]); }
+    if (p.obs) notas.push(String(p.obs)); // a observação da pessoa que vem nos dados (ex.: licenciado, a folha continua pagando), como vem
     for (const n of casa.notas || []) notas.push(n);
     notas.push(`Dados da ${casa.casa} até ${mesNum(casa.ultimo_mes)}.`);
   }
