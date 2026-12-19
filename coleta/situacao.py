@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 from . import onde
 from .config import PROCESSADOS, RAIZ
-from .util import desde_da_recusa, ler_recusas, log, tipo_da_recusa
+from .util import desde_da_recusa, ler_recusas, log, parte_no_arquivo, tipo_da_recusa
 
 SITE = RAIZ / "site" / "dados"
 # atrasos que a própria fonte explica (não são falha do robô): aparecem como "atrasada (fonte)"
@@ -177,9 +177,9 @@ def recusas_ativas():
     """{fonte: [(texto, desde, tipo)]} e [textos sem fonte] das gravações recusadas (por perda de cobertura ou pela trava
     da montagem, util.tipo_da_recusa) que ainda não foram resolvidas (o último evento do arquivo, nos dois lugares, é a
     recusa). "desde" é o dia em que a recusa começou (util.desde_da_recusa), e não o da última rodada que recusou."""
-    por_fonte, sem_fonte = {}, []
+    por_fonte, sem_fonte, lidos = {}, [], {}
     for arquivo, ev in sorted(ler_recusas().items()):
-        if ev.get("estado") != "recusado":
+        if ev.get("estado") != "recusado" or not parte_no_arquivo(arquivo, lidos):  # o lugar que saiu da base não fica recusado
             continue
         desde = desde_da_recusa(ev)
         texto = f"{arquivo}: {ev.get('texto', '')} (desde {desde[:10]})"

@@ -4,7 +4,7 @@ import re
 import threading
 import time
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -589,6 +589,9 @@ GRUPOS_JSON = ("cid", "org", "uf", "k")  # nos JSON do site, a lista "p" se divi
 _fonte_atual = None  # a fonte em coleta (onde.registrar põe e tira), para a falha ir para a fonte certa
 _recusas = []  # recusas desta execução: [{"arquivo", "fonte", "perdas"}]
 _eventos = None  # dados/processados/recusas_<lugar>.json, lido uma vez
+_seguradas = {}  # {arquivo: {valores}}: partes seguradas nesta execução pela trava da montagem (recusar_parte), que a
+# gravação do arquivo por partes (gravar_json_por_parte) não pode dar como aceitas, porque a parte anterior delas voltou
+# para os dados (até 19/12/2026, o aceite vinha logo depois da recusa, nas Câmaras e nas Prefeituras)
 
 
 class _Ilegivel(Exception):
@@ -856,9 +859,49 @@ def ler_recusas():
         except ValueError:
             d = {}
         for k, ev in d.items():
-            if k not in juntos or ev.get("quando", "") > juntos[k].get("quando", ""):
+            if k not in juntos or instante(ev.get("quando"), lugar) > instante(juntos[k].get("quando"), juntos[k]["lugar"]):
                 juntos[k] = {**ev, "lugar": lugar}
     return juntos
+
+
+FUSO_BRASIL = timezone(timedelta(hours=-3))  # Brasília, sem horário de verão desde 2019
+
+
+def _agora_iso():
+    """Agora, com o fuso (o Mac grava na hora de Brasília e o GitHub em UTC; sem o fuso, eventos com menos de 3 h entre si
+    podiam ficar fora de ordem)."""
+    return datetime.now().astimezone().isoformat(timespec="seconds")
+
+
+def instante(iso, lugar=None):
+    """O instante (em UTC) de uma data ISO de evento de recusa. Sem o fuso (eventos de antes de 19/12/2026): a hora de
+    Brasília no Mac ("brasil", e quando o lugar não é dado) e UTC no GitHub ("exterior"). Vazio ou ilegível: o começo dos
+    tempos."""
+    try:
+        d = datetime.fromisoformat(str(iso or ""))
+    except ValueError:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=timezone.utc if lugar == "exterior" else FUSO_BRASIL)
+    return d.astimezone(timezone.utc)
+
+
+def parte_no_arquivo(chave_evento, _lidos=None):
+    """A parte de uma recusa ("<arquivo>#<chave>=<valor>") ainda existe no arquivo (alguém da lista "p" com aquela chave)?
+    Lugar que saiu da base (cidade tirada da lista) não pode ficar recusado para sempre. Sem "#", ou sem o arquivo, True."""
+    from .config import RAIZ
+    if "#" not in chave_evento:
+        return True
+    arquivo, parte = chave_evento.split("#", 1)
+    chave, _, valor = parte.partition("=")
+    lidos = {} if _lidos is None else _lidos
+    if arquivo not in lidos:
+        try:
+            d = json.loads((RAIZ / arquivo).read_text(encoding="utf-8"))
+            lidos[arquivo] = {str(x.get(chave)) for x in d.get("p", [])}
+        except (OSError, ValueError):
+            lidos[arquivo] = None
+    return lidos[arquivo] is None or valor in lidos[arquivo]
 
 
 def desde_da_recusa(ev):
@@ -920,22 +963,20 @@ def _preparar(caminho, escrever, motivo, tipo, opcoes):
 
 
 def _recusar(p, junto=""):
-    from datetime import datetime
     texto = _texto_perdas(p["perdas"]) + junto
     log(f"  RECUSADO por perda de cobertura: {p['rel']}: {texto}. Fica o arquivo anterior.")
     _recusas.append({"arquivo": p["rel"], "fonte": _fonte_atual, "perdas": p["perdas"], "texto": texto})
-    _anotar(p["rel"], {"estado": "recusado", "quando": datetime.now().isoformat(timespec="seconds"),
+    _anotar(p["rel"], {"estado": "recusado", "quando": _agora_iso(),
                        "fonte": _fonte_atual, "texto": texto,
                        "perdas": [[str(g), a, d, u] for g, a, d, u in p["perdas"][:20]]})
 
 
 def _trocar(p):
-    from datetime import datetime
     if p["perdas"]:
         log(f"  {p['rel']}: redução aceita ({p['motivo']}): {_texto_perdas(p['perdas'])}")
     p["tmp"].replace(p["caminho"])
     _anotar_gravado(p["caminho"])
-    _anotar(p["rel"], {"estado": "aceito", "quando": datetime.now().isoformat(timespec="seconds"), "fonte": _fonte_atual})
+    _anotar(p["rel"], {"estado": "aceito", "quando": _agora_iso(), "fonte": _fonte_atual})
 
 
 def gravar_com(caminho, escrever, *, motivo=None, tipo=None, **opcoes):
@@ -1053,16 +1094,17 @@ def gravar_json_por_parte(caminho, dados, *, lista="p", chave="cid", partes=("me
     metade fez recusar o prefeituras.json inteiro e segurou os meses novos do Recife. A recusa de cada parte vai para a
     situação com a chave "<arquivo>#<chave>=<valor>" (só a fonte daquela parte fica marcada). Perda fora das partes
     (o arquivo todo, outro grupo): recusa o arquivo, como gravar_json. Devolve True se gravou (inteiro ou mesclado)."""
-    from datetime import datetime
     caminho = Path(caminho)
     texto = json.dumps(dados, ensure_ascii=False, separators=(",", ":")) if compacto else json.dumps(dados, ensure_ascii=False)
     prefixo = f"{lista}/{chave}="
     p = None
     try:
         p = _preparar(caminho, lambda tmp: Path(tmp).write_text(texto, encoding="utf-8"), motivo, "json", {})
+        # a parte segurada pela trava da montagem nesta execução (a anterior dela voltou para os dados) não é aceita aqui
+        seguradas = _seguradas.get(p["rel"], set())
         if not p["perdas"] or motivo:
             _trocar(p)
-            _aceitar_partes(p["rel"], {str(x.get(chave)) for x in dados.get(lista, [])}, chave)
+            _aceitar_partes(p["rel"], {str(x.get(chave)) for x in dados.get(lista, [])} - seguradas, chave)
             return True
         por_parte = {}
         for perda in p["perdas"]:
@@ -1082,11 +1124,11 @@ def gravar_json_por_parte(caminho, dados, *, lista="p", chave="cid", partes=("me
         texto_p = _texto_perdas(perdas)
         log(f"  RECUSADO por perda de cobertura: {rel}: {texto_p}. Fica a parte anterior; as outras entram.")
         _recusas.append({"arquivo": rel, "fonte": _fonte_atual, "perdas": perdas, "texto": texto_p})
-        _anotar(rel, {"estado": "recusado", "quando": datetime.now().isoformat(timespec="seconds"), "fonte": _fonte_atual,
+        _anotar(rel, {"estado": "recusado", "quando": _agora_iso(), "fonte": _fonte_atual,
                       "texto": texto_p, "perdas": [[str(g), a, d, u] for g, a, d, u in perdas[:20]]})
     ok = gravar_json(caminho, mesclado, compacto=compacto)
     if ok:
-        _aceitar_partes(p["rel"], {str(x.get(chave)) for x in dados.get(lista, [])} - set(por_parte), chave)
+        _aceitar_partes(p["rel"], {str(x.get(chave)) for x in dados.get(lista, [])} - set(por_parte) - seguradas, chave)
     return ok
 
 
@@ -1096,26 +1138,28 @@ def recusar_parte(caminho, chave, valor, texto):
     log, as recusas desta execução e a situação, com a chave "<arquivo>#<chave>=<valor>" e o grupo "p/<chave>=<valor>" (a
     fonte daquela parte fica marcada, situacao._fontes_da_recusa). Quem chama decide o que fica no arquivo (a parte
     anterior)."""
-    from datetime import datetime
     rel = f"{_rel(Path(caminho))}#{chave}={valor}"
+    _seguradas.setdefault(_rel(Path(caminho)), set()).add(str(valor))
     log(f"  RECUSADO: {rel}: {texto}. Fica a parte anterior; as outras entram.")
     perdas = [(f"p/{chave}={valor}", 0, 0, texto)]
     _recusas.append({"arquivo": rel, "fonte": None, "perdas": perdas, "texto": texto})
-    _anotar(rel, {"estado": "recusado", "quando": datetime.now().isoformat(timespec="seconds"), "fonte": None, "tipo": "trava",
+    _anotar(rel, {"estado": "recusado", "quando": _agora_iso(), "fonte": None, "tipo": "trava",
                   "texto": texto, "perdas": [list(x) for x in perdas]})
 
 
 def aceitar_partes(caminho, valores, chave):
-    """As partes `valores` de `caminho` que tinham sido recusadas e agora passaram: o aceite vai para a situação."""
-    _aceitar_partes(_rel(Path(caminho)), {str(v) for v in valores}, chave)
+    """As partes `valores` de `caminho` que tinham sido recusadas e agora passaram: o aceite vai para a situação (e elas
+    deixam de estar seguradas nesta execução, se uma montagem anterior do mesmo processo as segurou)."""
+    rel = _rel(Path(caminho))
+    _seguradas[rel] = _seguradas.get(rel, set()) - {str(v) for v in valores}
+    _aceitar_partes(rel, {str(v) for v in valores}, chave)
 
 
 def _aceitar_partes(rel, valores, chave):
     """Partes que tinham sido recusadas e agora entraram: o aceite vai para a situação."""
-    from datetime import datetime
     for arquivo, ev in ler_recusas().items():
         if arquivo.startswith(f"{rel}#{chave}=") and ev.get("estado") == "recusado" and arquivo.split("=", 1)[1] in valores:
-            _anotar(arquivo, {"estado": "aceito", "quando": datetime.now().isoformat(timespec="seconds"), "fonte": _fonte_atual})
+            _anotar(arquivo, {"estado": "aceito", "quando": _agora_iso(), "fonte": _fonte_atual})
 
 
 def recusas_desde(marca, fonte=None):

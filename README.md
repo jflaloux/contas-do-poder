@@ -232,7 +232,11 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   ("falhando", com "recusado por perda de cobertura, N para M"), e a fonte em coleta é marcada como falha. A recusa
   repetida guarda o dia em que começou (`desde` no evento, `util.desde_da_recusa`; `quando` é o da última): a situação, o
   site ("a coleta falhou desde") e a conferência mostram esse dia, e não o da última rodada (antes de 19/12/2026, um
-  lugar recusado havia semanas parecia recusado desde a última rodada). Arquivo que
+  lugar recusado havia semanas parecia recusado desde a última rodada). Os eventos levam o fuso (o Mac grava a hora de
+  Brasília e o GitHub, UTC; a ordem entre os dois lugares é pelo instante em UTC, `util.instante`), e a recusa de um lugar
+  que não está mais no arquivo (saiu da base) fica de fora da situação e da conferência (`util.parte_no_arquivo`). A
+  gravação por partes (`gravar_json_por_parte`) não dá como aceita a parte que a trava da montagem segurou na mesma
+  execução (até 19/12/2026, nas Câmaras e nas Prefeituras, o aceite vinha logo depois da recusa). Arquivo que
   guarda só o último mês (um mês antes, outro depois) é comparado sem o mês. Redução legítima passa só com
   `motivo="..."` escrito no código de quem grava (hoje, só a amostra de contracheques do Rio). Onde há um arquivo de
   controle ao lado, ele só é gravado depois que o dado foi aceito (o resultado vazio também passa pela comparação), para

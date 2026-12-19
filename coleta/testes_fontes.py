@@ -682,6 +682,55 @@ def executar():
                  and conferir.contar_checagens(conferir.checagens_segurados([], agora_s))[0] == 0
                  and conferir.contar_checagens(conferir.checagens_segurados(partes=[("a#cid=v", {"estado": "recusado",
                      "quando": "2026-12-22T09:00:00", "desde": "2026-12-01T09:00:00"})], agora=agora_s))[2] == [])
+            # 19/12/2026 (revisão): nas Câmaras e nas Prefeituras, a trava e depois a gravação por partes (como em escrever): a
+            # gravação não pode dar como aceita a parte que a trava segurou (a anterior dela voltou para os dados)
+            pasta_g = tmp_t / "gravacao"
+            pasta_g.mkdir()
+            arq_cg, arq_pg = pasta_g / "camaras.json", pasta_g / "prefeituras.json"
+            _u.gravar_json(arq_cg, cam({"1": (10, 10), "2": (10, 10)}, 1))
+            _u.gravar_json(arq_pg, juntar(pref("33", 0, sem_sec=regra_rio), pref("24", 17)))
+            seg_c = vc.trava_cadeiras(cam({"1": (10, 11), "2": (10, 10)}, 2), arq_cg, "cid", ("meta", "cidades"))
+            seg_p = vc.trava_cadeiras(juntar(pref("33", 0, sem_sec=regra_rio, valor=2), pref("24", 9, valor=2)), arq_pg, "cid",
+                                      ("meta", "cidades"), tipo="prefeitura")
+            ok_cg = _u.gravar_json_por_parte(arq_cg, seg_c)
+            ok_pg = _u.gravar_json_por_parte(arq_pg, seg_p)
+            ev_g = _u.ler_recusas()
+            k_c, k_p = f"{_u._rel(arq_cg)}#cid=1", f"{_u._rel(arq_pg)}#cid=24"
+            presas_g = [(a, e) for a, e in conferir.partes_recusadas() if a in (k_c, k_p)]
+            caso("Trava e gravação juntas (camaras.json e prefeituras.json): a parte segurada continua recusada depois da "
+                 "gravação, a outra entra, e a checagem dos lugares segurados conta as duas",
+                 ok_cg and ok_pg and ev_g[k_c]["estado"] == "recusado" and ev_g[k_p]["estado"] == "recusado"
+                 and _j.loads(arq_cg.read_text())["meta"]["cidades"]["1"]["v"] == 1
+                 and _j.loads(arq_cg.read_text())["meta"]["cidades"]["2"]["v"] == 2
+                 and _j.loads(arq_pg.read_text())["meta"]["cidades"]["24"]["v"] == 1
+                 and _j.loads(arq_pg.read_text())["meta"]["cidades"]["33"]["v"] == 2
+                 and len(presas_g) == 2 and conferir.checagens_segurados(presas_g)[0][1] == 0)
+            # na rodada seguinte, a cidade passa: a trava aceita e a gravação também
+            vc.trava_cadeiras(cam({"1": (10, 10), "2": (10, 10)}, 3), arq_cg, "cid", ("meta", "cidades"))
+            _u.gravar_json_por_parte(arq_cg, cam({"1": (10, 10), "2": (10, 10)}, 3))
+            caso("Trava e gravação: na rodada seguinte, a cidade que passa é aceita",
+                 _u.ler_recusas()[k_c]["estado"] == "aceito" and _j.loads(arq_cg.read_text())["meta"]["cidades"]["1"]["v"] == 3)
+            # o Mac grava a hora de Brasília e o GitHub, UTC: sem o fuso, a recusa do Mac às 22h (01h UTC) parecia mais velha
+            # que o aceite do GitHub às 00h30 UTC do dia seguinte
+            k_f = "site/dados/camaras.json#cid=fuso"
+            _u._eventos = None
+            (tmp_t / "recusas_brasil.json").write_text(_j.dumps({k_f: {"estado": "recusado", "quando": "2026-12-19T22:00:00"}}))
+            (tmp_t / "recusas_exterior.json").write_text(_j.dumps({k_f: {"estado": "aceito", "quando": "2026-12-20T00:30:00"}}))
+            fuso_1 = _u.ler_recusas()[k_f]["estado"]
+            (tmp_t / "recusas_exterior.json").write_text(_j.dumps({k_f: {"estado": "aceito", "quando": "2026-12-20T01:30:00"}}))
+            fuso_2 = _u.ler_recusas()[k_f]["estado"]
+            caso("Recusas: a ordem dos eventos dos dois lugares é pelo instante em UTC (Mac na hora de Brasília, GitHub em UTC; "
+                 "os novos com o fuso)",
+                 fuso_1 == "recusado" and fuso_2 == "aceito" and _dt.fromisoformat(_u._agora_iso()).tzinfo is not None
+                 and _u.instante("2026-12-19T22:00:00-03:00") == _u.instante("2026-12-20T01:00:00", "exterior"))
+            # a recusa de um lugar que saiu da base (não está mais no arquivo) não fica para sempre
+            _u._eventos = None
+            (tmp_t / "recusas_exterior.json").write_text(_j.dumps({}))
+            (tmp_t / "recusas_brasil.json").write_text(_j.dumps({f"{_u._rel(arq_cg)}#cid=999": {"estado": "recusado",
+                                                                  "quando": "2026-11-01T10:00:00"}}))
+            caso("Recusas: o lugar que não está mais no arquivo fica de fora da conferência e da situação",
+                 conferir.partes_recusadas() == [] and _sit.recusas_ativas() == ({}, [])
+                 and conferir.contar_checagens(conferir.checagens_segurados())[0] == 0)
         finally:
             _u._arquivo_eventos, _u._eventos = guardados_t
     # Goiás (19/12/2026): os dias no cargo pela página "Deputados fora do exercício" da Alego (go.linha_do_tempo)

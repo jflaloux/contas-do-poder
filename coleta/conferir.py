@@ -318,9 +318,12 @@ def checagens_do_lugar(tipo, chave, meta, pessoas, notas=None):
 def partes_recusadas():
     """As partes de um arquivo do site (cidade de camaras.json ou prefeituras.json, estado de assembleias.json) que ficaram
     com o dado anterior e ainda não voltaram (a trava da montagem, vereadores.comum.trava_cadeiras, ou a perda de cobertura):
-    [(chave "<arquivo>#<chave>", evento)], com o dia em que a recusa começou em util.desde_da_recusa(evento)."""
-    from .util import ler_recusas
-    return [(arquivo, ev) for arquivo, ev in sorted(ler_recusas().items()) if "#" in arquivo and ev.get("estado") == "recusado"]
+    [(chave "<arquivo>#<chave>", evento)], com o dia em que a recusa começou em util.desde_da_recusa(evento). A parte que
+    não está mais no arquivo (o lugar saiu da base) fica de fora (util.parte_no_arquivo)."""
+    from .util import ler_recusas, parte_no_arquivo
+    lidos = {}
+    return [(arquivo, ev) for arquivo, ev in sorted(ler_recusas().items())
+            if "#" in arquivo and ev.get("estado") == "recusado" and parte_no_arquivo(arquivo, lidos)]
 
 
 SEGURADOS_NA_SEMANA = 2     # lugares segurados nas rodadas dos últimos 7 dias: 3 ou mais é defeito geral (falha, 10 alertas)
@@ -334,13 +337,14 @@ def checagens_segurados(partes=None, agora=None):
     atinge muitos lugares de uma vez (a troca de legislatura, um erro da montagem): falha, 10 alertas, trava a rodada; (2) um
     lugar segurado há mais de 14 dias (o começo da recusa, util.desde_da_recusa) está parado e alguém precisa olhar: 1
     alerta por todos, que sozinho não trava. partes: as de partes_recusadas()."""
-    from datetime import datetime, timedelta
+    from datetime import datetime, timedelta, timezone
+    from .util import instante
     partes = partes_recusadas() if partes is None else partes
-    agora = agora or datetime.now()
-    semana = (agora - timedelta(days=7)).isoformat(timespec="seconds")
-    antigo = (agora - timedelta(days=DIAS_SEGURADO)).isoformat(timespec="seconds")
-    recentes = [a for a, ev in partes if ev.get("quando", "") >= semana]
-    velhos = [a for a, ev in partes if desde_da_recusa(ev) < antigo]
+    # em UTC: o Mac grava a hora de Brasília e o GitHub, UTC (util.instante); "agora" sem fuso é a hora de Brasília
+    agora = instante(agora.isoformat()) if agora else datetime.now(timezone.utc)
+    semana, antigo = agora - timedelta(days=7), agora - timedelta(days=DIAS_SEGURADO)
+    recentes = [a for a, ev in partes if instante(ev.get("quando"), ev.get("lugar")) >= semana]
+    velhos = [a for a, ev in partes if instante(desde_da_recusa(ev), ev.get("lugar")) < antigo]
     return [(f"Lugares segurados pela montagem nas rodadas dos últimos 7 dias: {SEGURADOS_NA_SEMANA} menos os segurados "
              f"({len(recentes)}; 3 ou mais é defeito geral; não pode ser negativo)", SEGURADOS_NA_SEMANA - len(recentes), 0),
             (f"Lugares segurados há mais de {DIAS_SEGURADO} dias ({len(velhos)}; aviso, não trava sozinho; tem de ser 0)",
