@@ -200,9 +200,9 @@ def checagem_cadeiras(lugar, vagas, no_cargo, lista_oficial, nota):
 
 def historico_cadeiras():
     """No cargo mês a mês em todos os meses do site, por Assembleia e Câmara de capital (vereadores.comum.ocupacao_minima
-    sobre os períodos "oc"): [{"lugar", "vagas", "pior": (no cargo, AAAAMM), "acima": meses acima das cadeiras,
+    sobre os períodos "oc", ou ocupacao_por_dia onde a meta tem oc_por_dia): [{"lugar", "vagas", "pior": (no cargo, AAAAMM), "acima": meses acima das cadeiras,
     "oficial": os meses passados saem da fonte oficial de exercício (meta historico_oficial), "nota": nota_cadeiras}]."""
-    from .vereadores.comum import ocupacao_minima
+    from .vereadores.comum import ocupacao_minima, ocupacao_por_dia
     saida = []
     for arq, chave, campo, rotulo, de in (("assembleias.json", "estados", "uf", "Assembleia {}", 202502),
                                           ("camaras.json", "cidades", "cid", "Vereadores de {}", 202501)):
@@ -217,7 +217,8 @@ def historico_cadeiras():
             ps = por_lugar.get(str(k), [])
             if not ps or not m.get("ultimo_mes"):
                 continue
-            oc = ocupacao_minima({p["id"]: p.get("oc") or [] for p in ps}, max(int(m.get("inicio") or de), de), int(m["ultimo_mes"]))
+            conta = ocupacao_por_dia if m.get("oc_por_dia") else ocupacao_minima  # dia a dia onde a fonte dá o dia de cada troca
+            oc = conta({p["id"]: p.get("oc") or [] for p in ps}, max(int(m.get("inicio") or de), de), int(m["ultimo_mes"]))
             vagas = m.get("vagas") or 0
             saida.append({"lugar": rotulo.format(k if chave == "estados" else m.get("n", k)), "vagas": vagas,
                           "pior": max((n, mes) for mes, n in oc.items()), "acima": sum(1 for n in oc.values() if n > vagas),
@@ -532,7 +533,8 @@ def executar():
     acima = sorted((h for h in historico if h["pior"][0] > h["vagas"]), key=lambda h: (h["vagas"] - h["pior"][0], h["lugar"]))
     rel += ["## 7b. No cargo mês a mês, nos meses passados", "",
             "Pior mês de cada Assembleia e Câmara de capital, pela conta que desconta as trocas do mês "
-            "(vereadores.comum.ocupacao_minima). Onde os meses passados ainda saem da folha ou da verba, que pagam o licenciado "
+            "(vereadores.comum.ocupacao_minima) ou, onde a fonte dá o dia de cada afastamento e retorno (PI, Recife), dia a dia "
+            "(ocupacao_por_dia). Onde os meses passados ainda saem da folha ou da verba, que pagam o licenciado "
             "e o suplente no mesmo mês, fica só aqui, sem alerta; onde saem da fonte oficial de exercício, a checagem está na "
             "seção 7 e passar reprova a rodada.", "",
             f"- Lugares com algum mês acima das cadeiras: {len(acima)} (de {len(historico)})", ""]

@@ -150,6 +150,33 @@ def ocupacao_minima(periodos, de, ate):
     return saida
 
 
+def ocupacao_por_dia(periodos, de, ate):
+    """Como ocupacao_minima, mas dia a dia, para quem tem os dias exatos de cada período (a data de cada afastamento e
+    retorno na fonte oficial, meta "oc_por_dia"): {AAAAMM: o maior número de pessoas no cargo num mesmo dia do mês}. No
+    dia da troca, quem sai e quem entra contam como um só (a fonte às vezes registra a saída do suplente no dia seguinte
+    ao da volta do titular)."""
+    from datetime import timedelta
+    longe = date(9999, 12, 31)
+    ps = [[(_dia(i), _dia(f) if f else longe) for i, f in lista] for lista in periodos.values()]
+    saida, m = {}, int(de)
+    while m <= int(ate):
+        a, mm = divmod(m, 100)
+        d, pn, maior = date(a, mm, 1), date(a, mm, monthrange(a, mm)[1]), 0
+        while d <= pn:
+            no_dia = entram = saem = 0
+            for iv in ps:
+                hoje = [(i, f) for i, f in iv if i <= d <= f]
+                if hoje:
+                    no_dia += 1
+                    entram += any(i == d for i, _ in hoje) and not any(i <= d - timedelta(days=1) <= f for i, f in iv)
+                    saem += any(f == d for _, f in hoje) and not any(i <= d + timedelta(days=1) <= f for i, f in iv)
+            maior = max(maior, no_dia - min(entram, saem))
+            d += timedelta(days=1)
+        saida[m] = maior
+        m = mes_seguinte(m)
+    return saida
+
+
 # ---------------------------------------------------------------- textos
 _MINUSCULAS = {"da", "de", "do", "das", "dos", "e"}
 _SIGLAS = {"ltda": "Ltda", "me": "ME", "epp": "EPP", "s/a": "S/A", "sa": "S/A", "s.a.": "S.A.", "eireli": "Eireli", "mei": "MEI"}
@@ -759,6 +786,9 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
         # os meses passados no cargo também saem da fonte oficial de exercício (afastamentos, posses, presença), e não só da
         # folha ou da verba: mais gente no cargo do que cadeiras em qualquer mês reprova a rodada (conferir.checagem_historico)
         **({"historico_oficial": True} if cfg.get("historico_oficial") else {}),
+        # os períodos têm o dia exato de cada afastamento e retorno: a conferência conta dia a dia (ocupacao_por_dia), e não
+        # pelo mês inteiro, que soma o titular que voltou por dois dias e o suplente que saiu nesses dias
+        **({"oc_por_dia": True} if cfg.get("oc_por_dia") else {}),
         # o salário é o da folha também nos meses fora do cargo (o titular licenciado que a folha continua pagando, em
         # Fortaleza): o site não pode dizer que o salário conta só os dias no cargo
         **({"pago_em_licenca": True} if cfg.get("pago_em_licenca") else {}),

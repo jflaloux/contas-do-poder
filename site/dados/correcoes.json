@@ -3,6 +3,25 @@
   "c": [
     {
       "data": "2026-12-19",
+      "titulo": "Deputados estaduais do Piauí: datas no cargo de quem se licenciou ou assumiu como suplente",
+      "texto": [
+        "Até 19 de dezembro de 2026, as datas no cargo dos deputados estaduais do Piauí saíam dos meses com notas da verba indenizatória, sempre do primeiro ao último dia do mês. Assim, os titulares que voltaram à Assembleia por dois dias, em 2 e 3 de dezembro de 2025, apareciam no cargo o mês inteiro, junto com os suplentes que tinham saído nesses dois dias: de dezembro de 2025 a março de 2026, a conta dava até 32 deputados no cargo para 30 cadeiras. Dogim Felix aparecia no cargo, sem salário nem verba, em dezembro de 2025 e janeiro de 2026, quando estava fora da Assembleia.",
+        "Agora, os dias no cargo seguem os afastamentos e os retornos que a Alepi registra em cada mandato no seu sistema legislativo (SAPL), dentro dos meses que a verba já mostrava. Mudaram as datas de 20 deputados, e em nenhum dia há mais de 30 deputados no cargo. Os valores pagos não mudaram."
+      ],
+      "paginas": ["governador/pi", "est-22-180001604053", "est-22-180001604055", "est-22-180001605754", "est-22-180001604052", "est-22-180001605762", "est-22-180001605674", "est-22-180001604044", "est-22-180001605697", "est-22-180001605682", "est-22-180001605669", "est-22-180001605684", "est-22-180001605692", "est-22-180001605695", "est-22-180001605675", "est-22-180001612882", "est-22-180001605757", "est-22-180001605759", "est-22-180001605760", "est-22-180001605677", "est-22-180001605767"]
+    },
+    {
+      "data": "2026-12-19",
+      "titulo": "Vereadores do Recife: titulares licenciados e suplentes que já tinham saído contados no cargo",
+      "texto": [
+        "Até 19 de dezembro de 2026, os vereadores do Recife contavam como no cargo todo mês em que apareciam na folha de pagamento da Câmara, do primeiro ao último dia do mês. A folha continua pagando o titular licenciado, e paga ao suplente, no mês seguinte ao da saída, um último valor: de junho a outubro de 2026, a conta dava até 41 vereadores no cargo para 39 cadeiras.",
+        "Agora, os dias no cargo seguem o que a Câmara publica no seu sistema (e-processo): as datas de cada mandato de suplente e, para os titulares, a lista de presença das reuniões, em que aparece quem está em exercício, presente ou não. Mudaram as datas de 10 vereadores: Alcides Teixeira Neto, Alef Collins, Flávia de Nadegi, Marco Aurélio Filho e Eduardo Mota saem do cargo nos meses de licença; Douglas Brito Ativista e Ronaldo Lopes, no dia em que terminou o mandato de suplente. Os valores pagos não mudaram: o salário continua o que a folha pagou em cada mês.",
+        "A lista de presença dos titulares só está conferida desde maio de 2026, porque a consulta traz as 50 reuniões mais recentes de cada vereador; as novas são guardadas toda semana. Em fevereiro de 2026, quando o suplente George Bastos ficou dois dias no cargo, a conta ainda dá 40 vereadores."
+      ],
+      "paginas": ["cidade/2611606", "ver-2611606-168", "ver-2611606-427", "ver-2611606-437", "ver-2611606-428", "ver-2611606-430", "ver-2611606-436", "ver-2611606-130", "ver-2611606-408", "ver-2611606-42", "ver-2611606-422"]
+    },
+    {
+      "data": "2026-12-19",
       "titulo": "Vereadores de Fortaleza: titulares licenciados contados no cargo",
       "texto": [
         "Até 19 de dezembro de 2026, as páginas dos vereadores de Fortaleza contavam como no cargo todo mês em que a pessoa aparecia na folha de pagamento da Câmara. A folha continua pagando o titular licenciado (para ser secretário municipal ou estadual, por interesse particular ou para tratamento de saúde) enquanto o suplente ocupa a cadeira: em janeiro e fevereiro de 2025 apareciam 48 vereadores no cargo para 43 cadeiras, e 44 em outros 5 meses. O erro foi nosso.",

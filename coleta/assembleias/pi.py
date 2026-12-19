@@ -20,6 +20,7 @@ import html as H
 import re
 import threading
 import time
+from calendar import monthrange
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
@@ -290,18 +291,146 @@ def _coletar_folha(meses, alvos_nomes):
         log(f"  Alepi: folha, {len(buscas)} de {len(pedir)} buscas feitas agora ({len(novas)} linhas)")
 
 
-def _em_exercicio():
+def _legislaturas():
+    """As 3 legislaturas mais recentes no SAPL da Alepi (id, número, data_inicio, data_fim)."""
+    from ..vereadores import sapl
+    return sapl._get(SAPL, "parlamentares/legislatura/", {"o": "-numero", "page_size": 3}, pausa=5)["results"]
+
+
+def _em_exercicio(legs):
     """Nomes dos parlamentares "ativos" da legislatura em curso (a de hoje pelas datas) no SAPL da Alepi."""
     from datetime import date
     from ..vereadores import sapl
     hoje = date.today().isoformat()
-    legs = sapl._get(SAPL, "parlamentares/legislatura/", {"o": "-numero", "page_size": 3}, pausa=5)["results"]
     leg = next((x for x in legs if (x.get("data_inicio") or "") <= hoje <= (x.get("data_fim") or "9999")), None)
     if leg is None:  # entre o fim de uma legislatura e a posse da outra (jan/2027): sem lista; fica a gravada até valer
         log("  Alepi: nenhuma legislatura em curso hoje no SAPL; a lista de quem está em exercício não é lida")
         return []
     ps = sapl._todas(SAPL, f"parlamentares/legislatura/{leg['id']}/parlamentares", {}, pausa=5)
     return [" ".join(str(x.get("nome_parlamentar") or "").split()) for x in ps if x.get("ativo")]
+
+
+def _mandatos_sapl(legs):
+    """Os mandatos das legislaturas que cobrem os meses do site, com a observação (o registro de cada afastamento e retorno,
+    com a data) -> mandatos_sapl.csv. Só o nome parlamentar, as datas e a observação são guardados."""
+    from ..vereadores import sapl
+    inicio = f"{INICIO // 100}-{INICIO % 100:02d}-01"
+    partes = [sapl.mandatos(SAPL, x["id"], pausa=5, observacao=True).assign(legislatura=x["id"])
+              for x in legs if (x.get("data_fim") or "9999") >= inicio]
+    if partes:
+        df = pd.concat(partes)
+        gravar_csv(df[["legislatura", "nome", "titular", "inicio", "fim", "observacao"]].sort_values(["legislatura", "nome", "inicio"]),
+                   PASTA / "mandatos_sapl.csv")
+
+
+# A observação de cada mandato no SAPL é escrita à mão, uma linha por afastamento ou retorno ("Afastamento - 04/12/25 (SEFIR)",
+# "02/12/25 - Saída (dep. suplente) para retorno do dep. X", "13/02/26 - Retorno como suplente após saída do dep. Y"). Duas
+# linhas têm a data trocada, e a data certa está na linha do outro mandato da mesma troca: (nome, linha) -> data certa.
+_SAPL_CORRIGIR = {
+    # vem depois de "Retorno - 13/12/24"; Dr. Marcus Vinícius Kalume: "18/12/24 - retorno para a ALEPI (substitui o dep. Nerinho)"
+    ("NERINHO", "Afastamento - 18/12/2023 (Sec. de Estado da Defesa Civil)"): "2024-12-18",
+    # vem depois de "02/12/25 -Saída"; Firmino Paulo: "Afastamento - 04/12/25 (SEFIR)"
+    ("OLIVEIRA NETO", "16/12/24 - Retorno (dep. suplente) devido ao afastamento do dep. Firmino Paulo"): "2025-12-04",
+}
+_SAPL_DATA = re.compile(r"(\d{1,2})\s*[°ºo]?\s*[/.-]\s*(\d{1,2})\s*[/.-]\s*(\d{2,4})")
+_SAPL_SAI = re.compile(r"AFAST|SAIDA|\bSAI\b|RENUNCIA|LICENCA")
+_SAPL_ENTRA = re.compile(r"RETORNO|ASSUME|POSSE")
+
+
+def _eventos_sapl(nome, obs, avisos):
+    """[(data, +1 volta ou assume / -1 sai)] das linhas da observação com data, na ordem do texto. Numa linha com as duas
+    palavras vale a primeira ("Saída para retorno do dep. X" é saída; "Retorno após saída do dep. Y" é volta); "suspensão da
+    licença" é volta; "não tomou posse" não muda nada; "Afastamento - 09/02/2023 - 24/01/2024" é saída e volta."""
+    from datetime import date
+    data = lambda m: date(int(m.group(3)) + (2000 if int(m.group(3)) < 100 else 0), int(m.group(2)), int(m.group(1)))
+    saida = []
+    for linha in (obs or "").split(" | "):
+        linha = " ".join(linha.split())
+        u = normalizar_nome(linha)
+        datas = list(_SAPL_DATA.finditer(linha))
+        if not datas or "NAO TOMOU POSSE" in u:
+            continue
+        certa = _SAPL_CORRIGIR.get((normalizar_nome(nome), linha))
+        try:
+            d = date.fromisoformat(certa) if certa else data(datas[0])
+        except ValueError:
+            avisos.append(f"{nome}: data que não existe em \"{linha}\"")
+            continue
+        sai, entra = _SAPL_SAI.search(u), _SAPL_ENTRA.search(u)
+        if "SUSPENSAO DA LICENCA" in u:
+            sai, entra = None, True
+        if sai and len(datas) == 2 and u.startswith("AFAST"):
+            saida += [(d, -1), (data(datas[1]), +1)]
+        elif sai or entra:
+            saida.append((d, -1 if sai and (not entra or entra is not True and sai.start() < entra.start()) else +1))
+        if len(saida) >= 2 and saida[-1][0] < saida[-2][0]:
+            avisos.append(f"{nome}: data fora de ordem em \"{linha}\"")
+    return saida
+
+
+def exercicio_sapl(inicio, fim, nome, obs, avisos):
+    """Os períodos em exercício de um mandato [(de, até)] (datas): do início do mandato, menos cada afastamento (do dia da
+    saída até a véspera da volta), até o fim do mandato."""
+    from datetime import date, timedelta
+    fim = date.fromisoformat(fim) if fim else date(9999, 12, 31)
+    dentro, de, res = True, date.fromisoformat(inicio), []
+    for d, s in sorted(_eventos_sapl(nome, obs, avisos), key=lambda x: x[0]):
+        if s < 0 and dentro:
+            if d > de:
+                res.append((de, min(d - timedelta(days=1), fim)))
+            dentro = False
+        elif s > 0 and not dentro:
+            de, dentro = d, True
+    if dentro and de <= fim:
+        res.append((de, fim))
+    return res
+
+
+def por_dia_sapl(mandatos, exercicio, ultimo_dado, com_verba, avisos):
+    """Os períodos de cada pessoa (dicts codigo/inicio/fim, pelos meses da verba e da folha) com os dias exatos do SAPL
+    (`exercicio`: {codigo: [(de, até)]}) em cada mês desses períodos até `ultimo_dado`. Mês sem nenhum dia em exercício no
+    SAPL sai, menos o mês com verba (`com_verba`: {codigo: {AAAAMM}}), que fica inteiro (e um aviso). Nenhum mês é
+    acrescentado: o dia em exercício no SAPL fora dos meses da verba (o titular que voltou por 1 ou 2 dias sem usar a verba,
+    por exemplo) não entra, para não contar como mês no cargo, na média da verba, um mês de 1 dia. O dinheiro não muda: a folha
+    e a verba de cada mês seguem com a pessoa. Quem não está no SAPL fica como estava."""
+    from datetime import date, timedelta
+    fim_de = lambda am: date(am // 100, am % 100, monthrange(am // 100, am % 100)[1])
+    limite = fim_de(ultimo_dado)
+    saida, por = [], {}
+    for m in mandatos:
+        por.setdefault(m["codigo"], []).append(m)
+    for codigo, ms in por.items():
+        ivs = exercicio.get(codigo)
+        if not ivs:
+            saida += ms
+            continue
+        aberto = any(not m["fim"] for m in ms)
+        antes = set()  # os dias dos períodos pela verba e pela folha
+        for m in ms:
+            d, f = date.fromisoformat(m["inicio"]), min(date.fromisoformat(m["fim"]) if m["fim"] else limite, limite)
+            while d <= f:
+                antes.add(d)
+                d += timedelta(days=1)
+        meses = {d.year * 100 + d.month for d in antes}
+        dias = set()
+        for am in sorted(meses):
+            todos = [date(am // 100, am % 100, x) for x in range(1, fim_de(am).day + 1)]
+            no_sapl = {d for d in todos if any(a <= d <= b for a, b in ivs)}
+            if no_sapl:
+                dias |= no_sapl
+            elif am in com_verba.get(codigo, ()) and any(d in antes for d in todos):
+                dias |= {d for d in todos if d in antes}
+                avisos.append(f"{codigo}: {am % 100:02d}/{am // 100} com verba e sem dia em exercício no SAPL; fica o mês")
+        juntos = []
+        for d in sorted(dias):
+            if juntos and juntos[-1][1] + timedelta(days=1) == d:
+                juntos[-1][1] = d
+            else:
+                juntos.append([d, d])
+        for i, (a, b) in enumerate(juntos):
+            ultimo = i == len(juntos) - 1
+            saida.append({"codigo": codigo, "inicio": a.isoformat(), "fim": "" if ultimo and aberto and b >= limite else b.isoformat()})
+    return saida
 
 
 def coletar():
@@ -312,11 +441,13 @@ def coletar():
         log(f"  Alepi: o portal não abriu ({type(e).__name__}); fica o que já estava gravado")
         return
     try:
-        comum.gravar_em_exercicio(PASTA, _em_exercicio(), CFG["vagas"], f"{SAPL}/parlamentar/")
+        legs = _legislaturas()
+        comum.gravar_em_exercicio(PASTA, _em_exercicio(legs), CFG["vagas"], f"{SAPL}/parlamentar/")
+        _mandatos_sapl(legs)
     except TempoEsgotado:
         raise
     except Exception as e:  # noqa: BLE001 — sem a lista, fica a que já estava gravada
-        log(f"  Alepi: a lista de parlamentares do SAPL não abriu ({type(e).__name__}); fica a já gravada")
+        log(f"  Alepi: a lista de parlamentares ou os mandatos do SAPL não abriram ({type(e).__name__}); fica o já gravado")
     meses = _meses()
     _coletar_verba(meses)
     vb = pd.read_csv(PASTA / "verba_notas.csv", dtype=str) if (PASTA / "verba_notas.csv").exists() else pd.DataFrame(columns=["parlamentar"])
@@ -409,12 +540,31 @@ def montar(tipos):
     vb["codigo"] = [cod_mat.get(mat_de.get(p) or f"N:{normalizar_nome(p)}") for p in vb.parlamentar]
     d = vb[vb.valor.abs() >= 0.005]
     desp = pd.DataFrame({"ano": d.ano, "mes": d.mes, "codigo": d.codigo, "tipo": d.subcota.map(_tipo), "fornecedor": "", "cnpj_cpf": "", "valor": d.valor}).dropna(subset=["codigo"])
+    # os dias exatos no cargo: os afastamentos e retornos de cada mandato no SAPL (nos meses que a verba e a folha já mostram)
+    ate, historico, por_dia = min(ultimo, ultimo_dado, ultimo_verba), False, False
+    if (PASTA / "mandatos_sapl.csv").exists():
+        ms, avisos, exercicio = pd.read_csv(PASTA / "mandatos_sapl.csv", dtype=str).fillna(""), [], {}
+        cod = comum.codigos_por_nome(sorted(set(ms.nome)), ver, UF)
+        for r in ms.itertuples():
+            ivs = [(a, b) for a, b in exercicio_sapl(r.inicio, r.fim, r.nome, r.observacao, avisos) if b.year * 100 + b.month >= INICIO]
+            if ivs and cod.get(r.nome) is None:  # quem saiu antes de 2025 (renúncia em 31/12/2024) não precisa estar nos dados
+                avisos.append(f"{r.nome}: em exercício no SAPL desde 2025, sem dados nossos")
+            elif ivs:
+                exercicio.setdefault(cod[r.nome], []).extend(ivs)
+        com_verba = {c: {m for m in x["meses_verba"] if m <= ultimo_verba} for c, x in por_cod.items()}
+        mandatos = por_dia_sapl(mandatos, exercicio, ultimo_dado, com_verba, avisos)
+        por_dia = bool(exercicio)
+        # só com o SAPL lido sem nenhum problema a conferência trata os meses passados como fonte oficial (10 alertas)
+        historico = not avisos
+        for a in avisos:
+            log(f"  Alepi: {a}")
     lista, atual, sem = comum.ler_em_exercicio(PASTA), None, []  # quem está no cargo hoje; a verba e a folha dizem desde quando
     if lista:
         atual = comum.casar_em_exercicio(lista, ver, UF, sem_dados=sem)
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, folga=2)
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado, ultimo_verba),  # até o último mês com a verba de quase todos publicada
-               fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem), lista_oficial=atual is not None)
+    cfg = dict(CFG, ultimo_mes=ate,  # até o último mês com a verba de quase todos publicada
+               fora_hoje=comum.fora_hoje(atual), lista_sem_dados=len(sem), lista_oficial=atual is not None,
+               historico_oficial=historico, oc_por_dia=por_dia)
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos),
                      ganha=pd.DataFrame(ganha, columns=["ano", "mes", "codigo", "categoria", "valor"]), despesas=desp)
 

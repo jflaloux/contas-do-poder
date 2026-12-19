@@ -328,6 +328,63 @@ def executar():
          usadas == 3 and novos[1] == [(dia(2025, 1, 1), dia(2025, 1, 2))] and novos[2] == [(dia(2025, 1, 3), None)]
          and novos[3] == [(dia(2025, 1, 1), dia(2026, 3, 31))] and novos[5] == [(dia(2025, 1, 1), dia(2026, 8, 6))]
          and novos[4] == [(dia(2026, 3, 1), None)])
+    # 19/12/2026: contagem dia a dia onde a fonte dá o dia de cada troca (meta oc_por_dia); no dia da troca, quem sai e quem
+    # entra contam como um só
+    from .vereadores import comum as vcm
+    caso("Ocupação dia a dia: o titular que volta por 2 dias e o suplente que sai nesses dias não passam de 1 cadeira",
+         vcm.ocupacao_por_dia({"t": [("20250101", "20250131"), ("20251202", "20251203")], "s": [("20250201", "20251201"), ("20251204", "")]},
+                              202512, 202512) == {202512: 1}
+         and vcm.ocupacao_minima({"t": [("20250101", "20250131"), ("20251202", "20251203")], "s": [("20250201", "20251201"), ("20251204", "")]},
+                                 202512, 202512) == {202512: 2})
+    caso("Ocupação dia a dia: a saída registrada no dia seguinte ao da volta conta um só; dois dias juntos contam os dois",
+         vcm.ocupacao_por_dia({"t": [("20250602", "")], "s": [("20250101", "20250602")]}, 202506, 202506) == {202506: 1}
+         and vcm.ocupacao_por_dia({"t": [("20250602", "")], "s": [("20250101", "20250603")]}, 202506, 202506) == {202506: 2})
+    # Alepi (PI): afastamentos e retornos pela observação de cada mandato no SAPL
+    from .assembleias import pi as alepi
+    av = []
+    obs = ("Sec. de Justiça | Afastamento - 03/02/2023 | Retorno - 02/12/25 (assinatura de emendas) | Afastamento - 04/12/25  (Sec. de Justiça)"
+           " | Retorno - 01/04/26")
+    sup = ("13/12/24 - Saída (dep. suplente) para retorno da deputada X. | 16/12/24 - Retorno (dep. suplente) devido ao afastamento do dep. Y."
+           " | 02/12/25 -Saída (dep. suplente) para retorno de Y. | 04/12/25 Retorno como suplente após saída do dep. Y."
+           " | 01/04/26 - Afastamento para retorno do dep. Y. | 13/07/26 - Convocado como dep. suplente, mas não tomou posse.")
+    caso("Alepi: \"Afastamento\" e \"Saída para retorno de X\" tiram do cargo; \"Retorno\" e \"Retorno após saída de Y\" põem; quem não tomou posse fica fora",
+         alepi.exercicio_sapl("2023-02-02", "2026-12-31", "Y", obs, av) == [(dia(2023, 2, 2), dia(2023, 2, 2)), (dia(2025, 12, 2), dia(2025, 12, 3)),
+                                                                           (dia(2026, 4, 1), dia(2026, 12, 31))]
+         and alepi.exercicio_sapl("2023-03-06", "2026-12-31", "Z", sup, av) == [(dia(2023, 3, 6), dia(2024, 12, 12)), (dia(2024, 12, 16), dia(2025, 12, 1)),
+                                                                              (dia(2025, 12, 4), dia(2026, 3, 31))]
+         and av == [])
+    alepi.exercicio_sapl("2023-02-02", "2026-12-31", "W", "Retorno - 13/12/24 | Afastamento - 18/12/2023", av)
+    caso("Alepi: data fora de ordem no texto vira aviso (e a conferência não trata os meses como fonte oficial)",
+         len(av) == 1 and "fora de ordem" in av[0])
+    av = []
+    mand = [{"codigo": 1, "inicio": "2025-01-01", "fim": "2026-03-31"}, {"codigo": 2, "inicio": "2025-12-01", "fim": "2025-12-31"},
+            {"codigo": 3, "inicio": "2025-11-01", "fim": "2026-01-31"}, {"codigo": 4, "inicio": "2025-01-01", "fim": ""},
+            {"codigo": 5, "inicio": "2026-04-01", "fim": ""}]
+    ex = {1: [(dia(2025, 1, 1), dia(2025, 12, 1)), (dia(2025, 12, 4), dia(2026, 3, 31))], 2: [(dia(2025, 12, 2), dia(2025, 12, 3))],
+          3: [(dia(2025, 11, 1), dia(2025, 11, 26))], 4: [(dia(2025, 1, 1), dia(2025, 6, 30))],
+          5: [(dia(2025, 12, 2), dia(2025, 12, 3)), (dia(2026, 4, 1), dia(2026, 12, 31))]}
+    novos = alepi.por_dia_sapl(mand, ex, 202608, {4: {202607}}, av)
+    por = lambda c: [(m["inicio"], m["fim"]) for m in novos if m["codigo"] == c]
+    caso("Alepi: os dias do SAPL nos meses que a verba já dava; mês sem verba nem dia no SAPL sai; mês com verba e sem dia fica (aviso); "
+         "nenhum mês é acrescentado",
+         por(1) == [("2025-01-01", "2025-12-01"), ("2025-12-04", "2026-03-31")] and por(2) == [("2025-12-02", "2025-12-03")]
+         and por(3) == [("2025-11-01", "2025-11-26")] and por(4) == [("2025-01-01", "2025-06-30"), ("2026-07-01", "2026-07-31")]
+         and por(5) == [("2026-04-01", "")] and len(av) == 1)
+    # Recife: os dias no cargo pelos mandatos de suplente e pela lista de presença das reuniões (e-processo)
+    from .vereadores import recife as cmrec
+    linhas_m = [{"codigo": 1, "inicio": "2025-01-01", "fim": ""}, {"codigo": 2, "inicio": "2026-06-01", "fim": "2026-10-31"},
+                {"codigo": 3, "inicio": "2025-01-01", "fim": ""}]
+    exer = pd.DataFrame([{"parlamentar": "1", "inicio": "2025-01-01", "fim": "2028-12-31", "natureza": "Titular"},
+                         {"parlamentar": "2", "inicio": "2026-05-23", "fim": "2026-09-21", "natureza": "Suplente"},
+                         {"parlamentar": "3", "inicio": "2025-04-14", "fim": "2028-04-03", "natureza": "Suplente"}])
+    ses = pd.DataFrame([{"parlamentar": p, "data": d} for d in ("2026-05-12", "2026-05-19", "2026-06-02", "2026-09-22") for p in (1, 3)
+                        if not (p == 1 and d in ("2026-05-19", "2026-06-02"))] + [{"parlamentar": 2, "data": "2026-06-02"}])
+    novos, mudou, av = cmrec.exercicio_oficial(linhas_m, 202611, exer, ses, {})
+    por = lambda c: [(m["inicio"], m["fim"]) for m in novos if m["codigo"] == c]
+    caso("Recife: o titular fora da lista das reuniões sai do cargo; o suplente fica nas datas do mandato e o mês do pagamento da saída sai; "
+         "o mês pago antes do primeiro mandato fica (aviso)",
+         por(1) == [("2025-01-01", "2026-05-12"), ("2026-09-22", "")] and por(2) == [("2026-06-01", "2026-09-21")]
+         and por(3) == [("2025-01-01", "")] and mudou == 2 and len(av) == 3)
     caso("Alerj: mês que passaria das cadeiras perde os meses sem verba no DOCIGP, nunca os com verba",
          linhas[2]["meses"] == {202606} and linhas[1]["meses"] == {202606, 202607} and linhas[3]["meses"] == {202607})
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",

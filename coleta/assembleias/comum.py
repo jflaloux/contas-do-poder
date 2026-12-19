@@ -183,24 +183,32 @@ def ler_em_exercicio(pasta, municipal=False):
     return [l["nome"] for l in linhas]
 
 
-def casar_em_exercicio(nomes, ver, uf, apelidos=None, sem_dados=None):
-    """{codigo: True/False} de cada pessoa de `ver` (dicts com codigo, nome, nome_civil) pela lista oficial `nomes`
-    (o nome parlamentar, comparado com o nome, o nome civil e o nome de urna do TSE; `apelidos`: {nome da lista: nome
-    civil} para quem mudou de nome parlamentar). `sem_dados`: lista que recebe os nomes da lista oficial sem dados nossos
-    (o suplente que assumiu e ainda não aparece na verba nem na folha publicadas)."""
+def codigos_por_nome(nomes, ver, uf, apelidos=None):
+    """{nome da lista oficial: código da pessoa em `ver` (dicts com codigo, nome, nome_civil) ou None}, pelo nome parlamentar
+    comparado com o nome, o nome civil e o nome de urna do TSE (`apelidos`: {nome da lista: nome civil})."""
     apelidos = {normalizar_nome(k): v for k, v in (apelidos or {}).items()}
-    nomes = [re.sub(r"[´'`’]", "", apelidos.get(normalizar_nome(n), n)) for n in nomes]  # "Kaká D´Ávila" = "Kaká dÁvila"
     tse = tse_2022(uf)
     alvos = {}
     for v in ver:
         t = achar(v["nome"], tse) or {}
         for n in {v["nome"], v.get("nome_civil") or "", t.get("urna", ""), t.get("nome", "")} - {""}:
             alvos.setdefault(normalizar_nome(re.sub(r"[´'`’]", "", n)), {"nome": v.get("nome_civil") or v["nome"], "urna": v["nome"], "eleito": "eleito", "mat": v["codigo"]})
-    atual, sem = {}, []
+    saida = {}
     for n in nomes:
-        a = achar(n, alvos)
-        if a:
-            atual[a["mat"]] = True
+        a = achar(re.sub(r"[´'`’]", "", apelidos.get(normalizar_nome(n), n)), alvos)  # "Kaká D´Ávila" = "Kaká dÁvila"
+        saida[n] = a["mat"] if a else None
+    return saida
+
+
+def casar_em_exercicio(nomes, ver, uf, apelidos=None, sem_dados=None):
+    """{codigo: True/False} de cada pessoa de `ver` (dicts com codigo, nome, nome_civil) pela lista oficial `nomes`
+    (o nome parlamentar, comparado com o nome, o nome civil e o nome de urna do TSE; `apelidos`: {nome da lista: nome
+    civil} para quem mudou de nome parlamentar). `sem_dados`: lista que recebe os nomes da lista oficial sem dados nossos
+    (o suplente que assumiu e ainda não aparece na verba nem na folha publicadas)."""
+    atual, sem = {}, []
+    for n, codigo in codigos_por_nome(nomes, ver, uf, apelidos).items():
+        if codigo is not None:
+            atual[codigo] = True
         else:
             sem.append(n)
     if sem:

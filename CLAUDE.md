@@ -222,9 +222,12 @@ armadilhas que não estão escritas em outro lugar.
   Esses meses (`va`) passam pela checagem mês a mês (`conferir.checagem_cadeiras_mes`), com o mesmo peso. Desde 19/12/2026,
   todos os meses de cada lugar vão para a seção 7b da conferência (sem alerta enquanto vêm da folha ou da verba). Lugar
   cujos meses passados passam a sair da fonte oficial de exercício (posses e licenças, listas de presença): pôr
-  `historico_oficial=True` no `cfg` (Alerj e Fortaleza), e passar das cadeiras em qualquer mês vale 10 alertas. Mês que sai
+  `historico_oficial=True` no `cfg` (Alerj, Fortaleza e Piauí), e passar das cadeiras em qualquer mês vale 10 alertas. Mês que sai
   do "no cargo" não pode virar R$ 0 nem sumir do que a pessoa recebeu (em Fortaleza, `ganha` pelos dias na folha e
-  `manter_pagos`, para o licenciado desde o começo não sumir da lista).
+  `manter_pagos`, para o licenciado desde o começo não sumir da lista). Não acrescentar mês só porque a fonte oficial dá
+  1 ou 2 dias nele: o mês conta inteiro na média da verba (`mc`). `oc_por_dia=True` (conta dia a dia) só onde todos os
+  períodos têm o dia exato da fonte (Piauí, Recife): com períodos de mês inteiro ou que acabam no fim da folha (RJ,
+  Fortaleza), a conta dia a dia soma as trocas e passa das cadeiras (Fortaleza daria 44 para 43).
 - Servidor sem o certificado intermediário (o erro aparece como "o robots.txt não abriu"): o host em
   `util.CADEIA_INCOMPLETA`, que completa a cadeia pelo AIA sem desligar a verificação (Recife e Manaus, 11/2026).
 - Câmara: depois de ~6.000 pedidos em ~40 min, www.camara.leg.br e dadosabertos param de responder por um tempo (do Mac em

@@ -219,24 +219,42 @@ def verba():
 
 
 def presenca(mand):
-    """A última reunião de cada vereador da legislatura na lista de presença do e-processo (campo "frequencia" de
-    @@vereadores/<id>): quem está em exercício aparece nas reuniões, quem está licenciado não. Só a data é guardada.
+    """A lista de presença das reuniões de cada vereador da legislatura no e-processo (campo "frequencia" de
+    @@vereadores/<id>, as 50 reuniões mais recentes): quem está em exercício está na lista de cada reunião (presente, com
+    falta ou com a ausência justificada), quem está licenciado não. Guarda a data de cada reunião da lista (sessoes.csv, que
+    junta as leituras de cada semana, porque a consulta só dá as 50 mais recentes), a última de cada um (presenca.csv) e as
+    datas de cada mandato da legislatura (exercicio.csv: o suplente tem um mandato por vez que assumiu). Só datas.
     O campo "em_exercicio" do mesmo endereço não é usado: em 19/11/2026 marcava fora vereadores presentes em 17/11/2026
     e dentro um titular sem reunião desde abril."""
-    linhas = []
+    linhas, sessoes, exercicio = [], [], []
     for pid in sorted(set(mand.parlamentar.astype(int))):
         verificar_prazo()
         try:
-            d = _sessao().get(f"{EPROC}/@@vereadores/{pid}", timeout=90, headers={"Accept": "application/json"}).json()
+            d = _sessao().get(f"{EPROC}/@@vereadores/{pid}", params={"page_size": 50}, timeout=90, headers={"Accept": "application/json"}).json()
         except TempoEsgotado:
             raise
         except Exception as e:  # noqa: BLE001 — sem a lista de presença, a montagem segue pela folha
             log(f"  Recife: presença de {pid} não lida ({e}); fica a gravada")
             return
-        datas = [f.get("data_sessao") for f in (d.get("frequencia") or {}).get("items") or [] if f.get("data_sessao")]
-        linhas.append({"parlamentar": pid, "ultima_reuniao": max(datas) if datas else ""})
+        fr = d.get("frequencia") or {}
+        datas = [f.get("data_sessao") for f in fr.get("items") or [] if f.get("data_sessao")]
+        # completa: a consulta trouxe todas as reuniões da lista dessa pessoa (senão, só as 50 mais recentes)
+        linhas.append({"parlamentar": pid, "ultima_reuniao": max(datas) if datas else "",
+                       "completa": len(fr.get("items") or []) >= int(fr.get("total") or 0)})
+        sessoes += [{"parlamentar": pid, "data": x} for x in sorted(set(datas)) if x >= f"{INICIO // 100}-{INICIO % 100:02d}-01"]
+        exercicio += [{"parlamentar": pid, "inicio": m.get("start") or "", "fim": m.get("end") or "", "natureza": m.get("natureza") or ""}
+                      for m in d.get("mandatos") or [] if (m.get("end") or "9999") >= f"{INICIO // 100}-{INICIO % 100:02d}-01"]
         time.sleep(1.5)
-    gravar_csv(pd.DataFrame(linhas, columns=["parlamentar", "ultima_reuniao"]), PASTA / "presenca.csv")
+    gravar_csv(pd.DataFrame(linhas, columns=["parlamentar", "ultima_reuniao", "completa"]), PASTA / "presenca.csv")
+    arq = PASTA / "sessoes.csv"
+    antes = pd.read_csv(arq, dtype={"data": str}) if arq.exists() else pd.DataFrame(columns=["parlamentar", "data"])
+    novas = pd.DataFrame(sessoes, columns=["parlamentar", "data"])
+    # de cada vereador, as reuniões de antes da mais antiga lida agora ficam como estavam; dali em diante vale a lista de agora
+    corte = antes.parlamentar.map(novas.groupby("parlamentar").data.min()).fillna("9999")
+    junto = pd.concat([antes[antes.data < corte], novas]).drop_duplicates()
+    gravar_csv(junto.sort_values(["data", "parlamentar"]), arq)
+    gravar_csv(pd.DataFrame(exercicio, columns=["parlamentar", "inicio", "fim", "natureza"]).sort_values(["parlamentar", "inicio"]),
+               PASTA / "exercicio.csv")
 
 
 def _em_exercicio():
@@ -295,6 +313,78 @@ def _categorias(valor, funcao, mes):
     return [("salario", base), ("outros_rendimentos", valor - base)]
 
 
+def exercicio_oficial(linhas_m, fim_dados, exercicio, sessoes, completa):
+    """Os períodos pela folha (dicts codigo/inicio/fim, fim "" = no cargo) com os dias em exercício que a Câmara publica:
+    - o suplente, pelas datas de cada mandato (exercicio.csv: um mandato por vez que assumiu). O mês da folha sem nenhum
+      dia de mandato antes do primeiro mandato fica inteiro (a folha só paga o suplente em exercício: o mandato que falta no
+      e-processo, como o do Chico Kiko de jan a abr/2025) e vai para os avisos; depois do fim de um mandato, é o pagamento
+      da saída (a folha de out/2026 do Douglas Brito, que saiu em 21/09/2026), e o mês sai do período no cargo;
+    - o titular (todos os mandatos "Titular", da legislatura inteira), pela lista de presença das reuniões (sessoes.csv):
+      entre duas reuniões dele, se houve reunião sem ele na lista, estava fora do exercício (licenciado) do dia seguinte à
+      última reunião dele ao dia anterior à reunião em que voltou. Só onde as reuniões dele estão lidas (desde a mais antiga
+      guardada; `completa`: todas).
+    Nenhum mês sem folha é acrescentado e o dinheiro não muda: a folha de cada mês segue com a pessoa.
+    Devolve (linhas, quantas pessoas mudaram, avisos)."""
+    from calendar import monthrange
+    from datetime import date, timedelta
+    dia = date.fromisoformat
+    fim_de = lambda am: date(am // 100, am % 100, monthrange(am // 100, am % 100)[1])
+    limite = fim_de(fim_dados)
+    todas = sorted(set(sessoes.data))
+    oficial, titular, fora, avisos = {}, {}, {}, []
+    for r in exercicio.itertuples():
+        if r.inicio:
+            oficial.setdefault(int(r.parlamentar), []).append((dia(r.inicio), dia(r.fim) if r.fim else date(9999, 12, 31)))
+            titular[int(r.parlamentar)] = titular.get(int(r.parlamentar), True) and r.natureza == "Titular"
+    for pid, g in sessoes.groupby("parlamentar"):
+        if not titular.get(int(pid)):
+            continue
+        minhas = sorted(set(g.data))
+        janela = todas if completa.get(int(pid)) else [x for x in todas if x >= minhas[0]]
+        for a, b in zip(minhas, minhas[1:] + [None]):
+            if any(a < x and (b is None or x < b) for x in janela):
+                fora.setdefault(int(pid), []).append((dia(a) + timedelta(days=1), dia(b) - timedelta(days=1) if b else date(9999, 12, 31)))
+    saida, por, mudou = [], {}, 0
+    for m in linhas_m:
+        por.setdefault(int(m["codigo"]), []).append(m)
+    for codigo, ms in por.items():
+        if codigo not in oficial:
+            saida += ms
+            continue
+        aberto, antes = any(not m["fim"] for m in ms), set()
+        for m in ms:
+            d, f = dia(m["inicio"]), min(dia(m["fim"]) if m["fim"] else limite, limite)
+            while d <= f:
+                antes.add(d)
+                d += timedelta(days=1)
+        dias, primeiro, sem_mandato = set(), min(a for a, _ in oficial[codigo]), False
+        for am in sorted({d.year * 100 + d.month for d in antes}):
+            no_mes = {d for d in antes if d.year * 100 + d.month == am}
+            if titular[codigo]:
+                dias |= {d for d in no_mes if not any(a <= d <= b for a, b in fora.get(codigo, []))}
+                continue
+            pelo_mandato = {d for d in no_mes if any(a <= d <= b for a, b in oficial[codigo])}
+            if not pelo_mandato and max(no_mes) < primeiro:  # antes do primeiro mandato
+                avisos.append(f"{codigo}: {am % 100:02d}/{am // 100} pago pela folha, antes do primeiro mandato de suplente no "
+                              "e-processo; fica o mês")
+                pelo_mandato, sem_mandato = no_mes, True
+            elif sem_mandato:  # e no mês em que o primeiro mandato começa, os dias de antes também ficam (no cargo sem parar)
+                pelo_mandato |= {d for d in no_mes if d < primeiro}
+            # depois do fim de um mandato, o mês sem dia de mandato é o pagamento da saída (Douglas Brito, out/2026): sai
+            dias |= pelo_mandato
+        mudou += dias != antes
+        juntos = []
+        for d in sorted(dias):
+            if juntos and juntos[-1][1] + timedelta(days=1) == d:
+                juntos[-1][1] = d
+            else:
+                juntos.append([d, d])
+        for i, (a, b) in enumerate(juntos):
+            ultimo = i == len(juntos) - 1
+            saida.append({"codigo": codigo, "inicio": a.isoformat(), "fim": "" if ultimo and aberto and b >= limite else b.isoformat()})
+    return saida, mudou, avisos
+
+
 def montar(tipos):
     if not (PASTA / "mandatos.csv").exists():
         return None
@@ -351,6 +441,17 @@ def montar(tipos):
             fora_hoje.append(int(r.codigo))
         for de, fim in periodos:
             linhas_m.append({"codigo": r.codigo, "inicio": de, "fim": fim})
+    # os dias em exercício que a Câmara publica (os mandatos de cada suplente e a lista de presença das reuniões)
+    oficial = 0
+    if (PASTA / "exercicio.csv").exists() and (PASTA / "sessoes.csv").exists():
+        ex = pd.read_csv(PASTA / "exercicio.csv", dtype=str).fillna("")
+        se = pd.read_csv(PASTA / "sessoes.csv", dtype={"data": str})
+        pr = pd.read_csv(PASTA / "presenca.csv").fillna("") if (PASTA / "presenca.csv").exists() else pd.DataFrame(columns=["parlamentar"])
+        completa = {int(r.parlamentar): str(getattr(r, "completa", "")) == "True" for r in pr.itertuples()}
+        linhas_m, oficial, avisos = exercicio_oficial(linhas_m, ultimo_folha or ate, ex, se, completa)
+        log(f"  Recife: {oficial} vereadores com os dias no cargo pelos mandatos e pela lista de presença")
+        for a in avisos:
+            log(f"  Recife: {a}")
     if dentro is not None and (ultimo_folha or ate):
         voltaram = comum.voltou_sem_folha(linhas_m, dentro & set(int(c) for c in ver.codigo), ultimo_folha or ate)
         if voltaram:
@@ -404,6 +505,8 @@ def montar(tipos):
         notas.append(f"A consulta da verba indenizatória no servidor da Câmara do Recife retorna erro desde 20/10/2026 e a coleta da verba "
                      f"está parada. A verba mostrada vai até {VERBA_ATE % 100:02d}/{VERBA_ATE // 100}; a de {', '.join(verba_fora)} não é "
                      "mostrada, para não comparar vereadores com e sem a verba.")
+    # manter_pagos: o suplente que ficou só uns dias no cargo (George Bastos, 2 dias em fev/2026) continua no site com o que a
+    # folha pagou; oc_por_dia: a conferência conta dia a dia (os mandatos e as reuniões dão o dia de cada troca)
     cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=ultimo_eq, notas=notas, verba_fora=verba_fora, fora_hoje=fora_hoje,
-               lista_oficial=dentro is not None)  # a presença nas reuniões
+               lista_oficial=dentro is not None, manter_pagos=bool(oficial), oc_por_dia=bool(oficial))  # a presença nas reuniões
     return comum.montar(cfg, tipos, ver.drop(columns=["civil_tse"]), mandatos_df, ganha=ganha, despesas=despesas, equipe=equipe, cargos=cargos)
