@@ -3014,8 +3014,8 @@
     const mulheres = agora.filter((q) => q.g === "Vereadora").length;
     return [
       h("div", { class: "estatisticas" },
-        sub && !cam.subsidio_folha ? estatistica("Salário de cada vereador", reaisC(sub[1]), `por mês desde ${fmtMes(sub[0])}${noTeto ? ", o máximo que a Constituição permite" : ""}`)
-          : C.n ? estatistica("Vai para o bolso de um vereador", reais(C.gm), "por mês em 2025, pela folha de pagamento da Câmara (mediana)") : null,
+        sub && !cam.subsidio_folha ? (bolsoCapital(c) && bolsoCapital(c)[3] ? null /* o cartão do topo já traz o subsídio, a data e o teto */ : estatistica("Salário de cada vereador", reaisC(sub[1]), `por mês desde ${fmtMes(sub[0])}${noTeto ? ", o máximo que a Constituição permite" : ""}`))
+          : C.n && !(bolsoCapital(c) && Math.round(C.gm) === bolsoCapital(c)[0]) ? estatistica("Vai para o bolso de um vereador", reais(C.gm), "por mês em 2025, pela folha de pagamento da Câmara (mediana)") : null,
         // ao lado do salário: o salário médio da cidade, quanto acima ele fica e o "ganha mais que X%"
         estatSalarioMedio(c),
         sal ? comparaSalarioMedio(c, sal.v, sal.oQue) : null,
@@ -3095,7 +3095,7 @@
       bolsoCapital(c) ? h("p", { class: "conta__texto" }, bolsoCapital(c)[3] ? `O subsídio de cada vereador ${deCid(c.cod)} é de ${reaisC(bolsoCapital(c)[0])} por mês (desde ${fmtMes(bolsoCapital(c)[3])}).` : `Um vereador ${deCid(c.cod)} recebe ${reais(bolsoCapital(c)[0])} por mês (mediana de 2025, bruto${bolsoCapital(c)[2] ? "; a folha soma o subsídio, outros pagamentos previstos em lei e o 13º, a conta está na nota sobre a folha, antes da lista" : ""}).`) : null,
       h("div", { class: "cidade__corpo" },
         tem ? h("div", { class: "estatisticas" },
-          bolsoCapital(c) && bolsoCapital(c)[3] ? estatistica("Subsídio do vereador", reaisC(bolsoCapital(c)[0]), h("span", null, `por mês, desde ${fmtMes(bolsoCapital(c)[3])}, fixado para o cargo (não inclui outros pagamentos)`)) : bolsoCapital(c) ? estatistica("Um vereador recebe", reais(bolsoCapital(c)[0]), h("span", null, `por mês em 2025, bruto (mediana dos ${bolsoCapital(c)[1]} com 3 meses ou mais no cargo; folha da Câmara). `,
+          bolsoCapital(c) && bolsoCapital(c)[3] ? estatistica("Subsídio do vereador", reaisC(bolsoCapital(c)[0]), h("span", null, `por mês, desde ${fmtMes(bolsoCapital(c)[3])}, fixado para o cargo${c.pop && Math.abs(bolsoCapital(c)[0] - tetoVereador(c.pop)) < 1 ? ", o máximo que a Constituição permite" : ""} (não inclui outros pagamentos)`)) : bolsoCapital(c) ? estatistica("Um vereador recebe", reais(bolsoCapital(c)[0]), h("span", null, `por mês em 2025, bruto (mediana dos ${bolsoCapital(c)[1]} com 3 meses ou mais no cargo; folha da Câmara). `,
             bolsoCapital(c)[2] ? "A folha soma o subsídio, outros pagamentos previstos em lei e o 13º: " : "", h("a", { href: bolsoCapital(c)[2] ? "#conta-bolso" : "#vereadores-lista", onclick: (e) => { e.preventDefault(); const a = document.getElementById(bolsoCapital(c)[2] ? "conta-bolso" : "vereadores-lista") || document.querySelector("#cidade .lista-estado__grupo"); if (a) a.scrollIntoView({ block: "center" }); } }, bolsoCapital(c)[2] ? "ver a conta" : "ver a lista"))) : null,
           estatistica("Custo da Câmara por mês", compacto(c.custo / 12), `${compacto(c.custo)} em ${c.ano}`),
           estatistica("Por habitante", reaisC(porHabMes(c)), `por mês (${reais(c.custo / c.pop)} por ano)`),
