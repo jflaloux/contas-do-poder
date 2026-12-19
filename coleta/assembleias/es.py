@@ -18,7 +18,7 @@ import pandas as pd
 
 from ..config import DADOS
 from ..prefeituras.comum import feminino, num
-from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -109,7 +109,7 @@ def coletar():
     ativos_ids = {g for g, _ in ativos}
     if True:
         vistos = set(zip(anos.gabinete, anos.ano))
-        recente = time.time() - arq_anos.stat().st_mtime < 7 * 86400 if arq_anos.exists() else False
+        recente = not dado_velho(arq_anos, 7)
         faltam = [(g, a) for g, _ in todos for a in sorted({m // 100 for m in meses})
                   if (g, a) not in vistos or (a == meses[-1] // 100 and not recente)]
         def ano_de(item):

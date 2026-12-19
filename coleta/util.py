@@ -459,10 +459,13 @@ def cache_valido(caminho: Path, max_idade_dias=None):
 
 def dado_velho(caminho: Path, dias=1):
     """O arquivo de dados (em dados/, no Git) não existe ou foi gravado há mais de `dias` dias: hora de ler a fonte de novo.
-    No GitHub Actions, todo arquivo do Git tem a data do checkout e parece recém-gravado em toda rodada: lá só não conta como
-    velho o que esta mesma execução do workflow (GITHUB_RUN_ID e a tentativa) já gravou, num passo anterior ou neste, e que
-    continua igual (md5); `dias` não vale lá. Uma janela de tempo faria a rodada semanal pular a fonte que uma coleta manual
-    leu na véspera, e a leitura seguinte ficaria quase 8 dias depois (revisão de 12/2026). Pela data do arquivo, a verba da
+    No GitHub Actions, todo arquivo do Git tem a data do checkout e parece recém-gravado em toda rodada: lá vale a anotação da
+    gravação (`_anotar_gravado`, com o md5 do que foi gravado; arquivo do checkout diferente do gravado conta como velho).
+    Com `dias` de até uma semana (JANELA_GITHUB_DIAS), só não conta como velho o que esta mesma execução do workflow
+    (GITHUB_RUN_ID e a tentativa) já gravou: uma janela de tempo faria a rodada semanal pular a fonte que uma coleta manual
+    leu na véspera, e a leitura seguinte ficaria quase 8 dias depois (revisão de 12/2026). Com mais de uma semana (fonte que
+    se relê por mês, como os arquivos grandes do Portal da Transparência), vale também a gravação de outra execução, dentro
+    de `dias`: sem isso, a rodada semanal baixaria tudo de novo toda semana. Pela data do arquivo, a verba da
     Alepa (PA) ficou parada em 01/10/2026 e os meses incompletos da verba da Alepi (PI) não foram relidos desde 18/11/2026
     (o site foi até ago/2026 nos dois). Para arquivo do cache (dados/cache, fora do Git, que o workflow recupera com a data
     original), `cache_valido` continua valendo."""
@@ -476,14 +479,21 @@ def dado_velho(caminho: Path, dias=1):
         return False
     g = _ler_gravados().get(rel) or {}
     try:
-        return not (_execucao() and g["execucao"] == _execucao() and g["md5"] == _md5(caminho))
-    except (KeyError, TypeError, OSError):
+        if g["md5"] != _md5(caminho):
+            return True
+        if _execucao() and g.get("execucao") == _execucao():
+            return False
+        return not (dias > JANELA_GITHUB_DIAS and time.time() - float(g["quando"]) <= dias * 86400)
+    except (KeyError, TypeError, ValueError, OSError):
         return True
 
 
+JANELA_GITHUB_DIAS = 7  # dado_velho no GitHub: janelas até aqui valem só dentro da mesma execução (a rodada é semanal)
+
+
 # No GitHub Actions: os arquivos de dados gravados neste processo ({caminho relativo: hora}). No fim do processo vão, com a
-# execução do workflow e a impressão do conteúdo, para dados/cache/gravados_em.json, que os passos seguintes da mesma
-# execução leem (dado_velho). Anotação de outra execução não vale e é descartada.
+# execução do workflow e a impressão do conteúdo, para dados/cache/gravados_em.json, que os passos seguintes leem e que o
+# workflow guarda para as próximas rodadas (dado_velho). Anotação com mais de 90 dias sai.
 _gravados = {}
 
 
@@ -532,8 +542,8 @@ def _anotar_gravado(caminho):
 
 
 def _salvar_gravados():
-    """No fim do processo: junta as gravações deste processo às dos passos anteriores da mesma execução, com o md5 do
-    conteúdo final. Se o processo for morto antes, nada é anotado, e o arquivo conta como velho (lê de novo)."""
+    """No fim do processo: junta as gravações deste processo às anteriores, com o md5 do conteúdo final. Se o processo for
+    morto antes, nada é anotado, e o arquivo conta como velho (lê de novo)."""
     execucao = _execucao()
     if not _gravados or not execucao:
         return
@@ -542,7 +552,8 @@ def _salvar_gravados():
         novos = {rel: {"execucao": execucao, "quando": quando, "md5": _md5(RAIZ / rel)}
                  for rel, quando in _gravados.items() if (RAIZ / rel).exists()}
         if novos:
-            antes = {k: v for k, v in _ler_gravados().items() if isinstance(v, dict) and v.get("execucao") == execucao}
+            antes = {k: v for k, v in _ler_gravados().items()
+                     if isinstance(v, dict) and time.time() - float(v.get("quando") or 0) < 90 * 86400}
             salvar_json(_arquivo_gravados(), dict(sorted({**antes, **novos}.items())))
     except Exception:  # noqa: BLE001
         pass

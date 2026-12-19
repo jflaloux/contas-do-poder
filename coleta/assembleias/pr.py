@@ -32,7 +32,7 @@ import pandas as pd
 
 from ..config import DADOS
 from ..prefeituras.comum import feminino, num
-from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -215,7 +215,7 @@ def coletar():
         log(f"  Alep: o portal não abriu ({type(e).__name__}); fica o que já estava gravado")
         return
     meses = _meses()
-    velho = lambda arq: not arq.exists() or time.time() - arq.stat().st_mtime > 86400
+    velho = dado_velho  # no GitHub, toda rodada (a data do arquivo é a do checkout)
     arqs = {"folha": PASTA / "folha_deputados.csv", "equipe": PASTA / "equipe_gabinetes.csv", "verba": PASTA / "ressarcimento_pagamentos.csv"}
     funcs = {"folha": _folha_mes, "equipe": _equipe_mes, "verba": _verba_mes}
     for nome in ("folha", "verba", "equipe"):

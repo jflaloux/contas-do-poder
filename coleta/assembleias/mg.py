@@ -20,7 +20,7 @@ import pandas as pd
 
 from ..config import CACHE, DADOS
 from ..prefeituras.comum import feminino
-from ..util import TempoEsgotado, _sessao, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -88,7 +88,7 @@ def coletar():
             ids[int(d["id"])] = sit
     arq_d = PASTA / "deputados.csv"
     antigos = pd.read_csv(arq_d).fillna("") if arq_d.exists() else pd.DataFrame(columns=["id"])
-    velho = not arq_d.exists() or time.time() - arq_d.stat().st_mtime > 6 * 86400
+    velho = dado_velho(arq_d, 6)  # no GitHub, toda rodada (a data do arquivo é a do checkout)
     linhas = [] if velho else antigos.to_dict("records")
     conhecidos = {int(x["id"]) for x in linhas}
     for i in ids:

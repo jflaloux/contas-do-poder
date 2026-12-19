@@ -20,7 +20,7 @@ import pandas as pd
 
 from ..config import DADOS
 from ..prefeituras.comum import feminino, num
-from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -139,7 +139,7 @@ def coletar():
         log(f"  Alap: a lista de parlamentares não abriu ({type(e).__name__}); fica a já gravada")
     meses = _meses()
     arq_g, arq_v, arq_f = PASTA / "gabinetes.csv", PASTA / "ceap_notas.csv", PASTA / "folha_deputados.csv"
-    velho = lambda arq: not arq.exists() or time.time() - arq.stat().st_mtime > 86400
+    velho = dado_velho
     rev = velho(arq_v)
     gab = pd.read_csv(arq_g) if arq_g.exists() else pd.DataFrame(columns=["ano", "mes", "gabinete", "nome", "partido"])
     ceap = pd.read_csv(arq_v, dtype={"cnpj_cpf": str}) if arq_v.exists() else pd.DataFrame(columns=["ano", "mes", "gabinete"])

@@ -27,7 +27,7 @@ import pandas as pd
 
 from ..config import CACHE, DADOS
 from ..prefeituras.comum import feminino
-from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -137,7 +137,7 @@ def coletar():
     feitos = {(int(a), int(m), str(x), int(t)) for a, m, x, t in zip(fol.ano, fol.mes, fol.matricula, fol.tipo_folha)}
     lidos = {(str(x), int(a)) for x, a in zip(fol.matricula, fol.ano)}
     # o que já foi lido só é pedido de novo no ano corrente, e no máximo uma vez por dia
-    rev = not arq_f.exists() or time.time() - arq_f.stat().st_mtime > 86400
+    rev = dado_velho(arq_f)
     pedidos = [(r.matricula, r.nome, int(r.ano)) for r in deps.itertuples()
                if (r.matricula, int(r.ano)) not in lidos or (rev and int(r.ano) >= hoje.tm_year)]
 

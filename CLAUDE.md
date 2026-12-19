@@ -206,10 +206,11 @@ armadilhas que não estão escritas em outro lugar.
   "Gravação segura"; redução legítima só com `motivo=` no código de quem grava).
 - "Ler de novo?" pela data de um arquivo do Git (`dados/`): no GitHub Actions, todo arquivo tem a data do checkout e parece
   recém-gravado. Use `util.dado_velho(arq, dias)`, nunca `st_mtime` direto (até 12/2026, a verba da Alepa ficou parada em
-  01/10/2026 e a da Alepi não foi relida desde 18/11/2026; o site foi até ago/2026 nos dois). Lá só não conta como velho o
-  que a mesma execução do workflow (`GITHUB_RUN_ID` e a tentativa) já gravou e continua igual (a anotação de `gravar_*` em
-  `dados/cache/gravados_em.json`, com o md5), sem janela de tempo: uma coleta manual na véspera não pode fazer a rodada
-  semanal pular a fonte.
+  01/10/2026 e a da Alepi não foi relida desde 18/11/2026; o site foi até ago/2026 nos dois). Lá vale a anotação de
+  `gravar_*` em `dados/cache/gravados_em.json`, com o md5: com `dias` de até 7, só o que a mesma execução do workflow
+  (`GITHUB_RUN_ID` e a tentativa) já gravou (uma coleta manual na véspera não pode fazer a rodada semanal pular a fonte); com
+  mais de 7 (fonte mensal), também a gravação de outra execução dentro da janela. `cache_valido` é só para `dados/cache`: num
+  arquivo do Git, ele deixou as viagens dos ministros paradas no GitHub desde 29/09/2026 (até 12/2026).
   Para o cache (`dados/cache`, fora do Git, recuperado com a data original), `cache_valido` continua valendo.
 - "No cargo" nas Assembleias: estar na folha ou nas notas da verba no último mês não basta (licenciados continuam
   recebendo; suplentes saem quando o titular volta; quem ainda não lançou a verba some). Use a lista de quem está em

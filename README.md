@@ -1387,7 +1387,9 @@ sinal negativo que aqui se acertava pelos totais). Em nov/2026, a consulta põe 
 em Vantagens Pessoais. Cada folha do mês só vale inteira: a lista diz quantos registros tem ("Exibindo 1 - 20 de 26
 registros"), e o robô confere as colunas, cada linha, cada página (que começa logo depois da anterior) e o total; linha que
 ele não reconhece, página repetida ou que para antes do fim, e situação funcional que não seja MINISTRO (entra) nem
-APOSENTADO MINISTRO (fica de fora), inclusive vazia, param o mês. Se a consulta falhar, o mês não entra, ficam os
+APOSENTADO MINISTRO (fica de fora), inclusive vazia, param o mês, como o mês sem a folha normal ou com menos de 8 ministros
+em exercício nela. A cada coleta, os tipos de folha dos meses lidos pela consulta são pedidos de novo (um pedido por mês), e o
+mês que ganhou uma folha (a complementar publicada depois) é lido de novo; os tipos lidos ficam no cache do Mac. Se a consulta falhar, o mês não entra, ficam os
 meses do DadosJusBr e o erro vai para a situação.
 No site, o link de cada mês (`fonte_mes`) aponta para a consulta oficial nesses meses; o `gerar.mjs` põe em `meta.orgaos.STM.meses_oficiais`
 os meses cujo link não é do DadosJusBr, e a lista do órgão, a imagem de compartilhar e o texto da página dizem “via DadosJusBr e

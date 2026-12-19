@@ -1016,8 +1016,9 @@ def executar():
                 os.environ["GITHUB_ACTIONS"] = antes_env
     caso("dado_velho: no Mac, pela data do arquivo (recém-gravado não, 2 dias sim, ausente sim); no GitHub, sem a data da "
          "gravação, velho", fora == (False, True, True, False) and no_github is True)
-    # no GitHub, só não relê o que esta mesma execução do workflow (id e tentativa) já gravou e continua igual; sem janela de
-    # tempo: o arquivo gravado ontem (ou há uma hora) por outra execução, como uma coleta manual, é relido
+    # no GitHub, com janela de até uma semana, só não relê o que esta mesma execução do workflow (id e tentativa) já gravou e
+    # continua igual: o arquivo gravado ontem (ou há uma hora) por outra execução, como uma coleta manual, é relido; com
+    # janela de mais de uma semana (fonte mensal), vale a gravação de outra execução dentro da janela
     import json as json_g
     import coleta.util as util_g
     variaveis = ("GITHUB_ACTIONS", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")
@@ -1051,9 +1052,23 @@ def executar():
                 v["quando"] += 86400 - 3600
             arq_anot.write_text(json_g.dumps(anot), encoding="utf-8")
             gh["há 1 h, outra execução"] = dado_velho(arq_g)
-            util_g._anotar_gravado(arq_g)  # a execução 222 grava: a anotação da 111 sai
+            gh["há 1 h, outra execução, janela de 7 dias"] = dado_velho(arq_g, 7)
+            gh["há 1 h, outra execução, janela de 30 dias"] = dado_velho(arq_g, 30)
+            for v in anot.values():
+                v["quando"] -= 31 * 86400
+            arq_anot.write_text(json_g.dumps(anot), encoding="utf-8")
+            gh["há 31 dias, janela de 30 dias"] = dado_velho(arq_g, 30)
+            arq_g.write_text("y\n", encoding="utf-8")
+            for v in anot.values():
+                v["quando"] += 31 * 86400
+            arq_anot.write_text(json_g.dumps(anot), encoding="utf-8")
+            gh["janela de 30 dias, outro conteúdo"] = dado_velho(arq_g, 30)
+            arq_g.write_text("x\n", encoding="utf-8")
+            outro_g = Path(tmp) / "c.csv"
+            outro_g.write_text("z\n", encoding="utf-8")
+            util_g._anotar_gravado(outro_g)  # a execução 222 grava outro arquivo: a anotação da 111 fica
             util_g._salvar_gravados()
-            gh["só a execução atual no arquivo"] = [v["execucao"] for v in json_g.loads(arq_anot.read_text(encoding="utf-8")).values()]
+            gh["as duas execuções no arquivo"] = sorted(v["execucao"] for v in json_g.loads(arq_anot.read_text(encoding="utf-8")).values())
             util_g._gravados.clear()
             for v in variaveis:
                 os.environ.pop(v)
@@ -1067,11 +1082,14 @@ def executar():
                 os.environ.pop(v, None)
                 if valor is not None:
                     os.environ[v] = valor
-    caso("dado_velho no GitHub: só não relê o que a mesma execução (id e tentativa) já gravou e continua igual; gravado ontem "
-         "ou há 1 h por outra execução, numa nova tentativa ou com outro conteúdo, relê; fora do GitHub, nada é anotado",
-         gh == {"sem anotação": True, "neste processo": False, "passo seguinte": False, "conteúdo diferente": True,
-                "nova tentativa": True, "ontem, outra execução": True, "há 1 h, outra execução": True,
-                "só a execução atual no arquivo": ["222.1"], "fora do GitHub, anotados": 0})
+    caso("dado_velho no GitHub: com janela de até 7 dias, só não relê o que a mesma execução (id e tentativa) já gravou e "
+         "continua igual (gravado ontem ou há 1 h por outra execução, numa nova tentativa ou com outro conteúdo, relê); com "
+         "janela de 30 dias, vale a gravação de outra execução dentro da janela e com o mesmo conteúdo; fora do GitHub, nada é "
+         "anotado", gh == {"sem anotação": True, "neste processo": False, "passo seguinte": False, "conteúdo diferente": True,
+                           "nova tentativa": True, "ontem, outra execução": True, "há 1 h, outra execução": True,
+                           "há 1 h, outra execução, janela de 7 dias": True, "há 1 h, outra execução, janela de 30 dias": False,
+                           "há 31 dias, janela de 30 dias": True, "janela de 30 dias, outro conteúdo": True,
+                           "as duas execuções no arquivo": ["111.1", "222.1"], "fora do GitHub, anotados": 0})
     if gh.get("ontem, outra execução") is not True:
         print("   dado_velho:", gh)
     # STF pela consulta oficial (coleta/judiciario/stf.py): a lista (com aposentados e o líquido, que não é lido) e o
@@ -1130,9 +1148,13 @@ def executar():
     # a folha inteira, conferida pela contagem da própria consulta: numa simulação da revisão de 12/2026, a folha normal certa
     # seguida de uma complementar com leiaute novo dava só a normal, e o mês entrava (com menos dinheiro e os mesmos ministros)
     import json as json_mod
-    normal = lista_stf([(11, "FULANO DE TAL", "MINISTRO", "62.594,36"), (12, "BELTRANO", "APOSENTADO MINISTRO", "60.000,00")], total=2)
+    # a folha normal com 8 ministros em exercício (MIN_MINISTROS) e um aposentado; o primeiro é o FULANO do detalhe acima
+    oito = [(11 + k, "FULANO DE TAL" if k == 0 else f"MINISTRO {k}", "MINISTRO", "62.594,36") for k in range(8)]
+    normal = lista_stf(oito + [(30, "BELTRANO", "APOSENTADO MINISTRO", "60.000,00")], total=9)
     vinte = [(100 + k, f"PESSOA {k}", "APOSENTADO MINISTRO", "1,00") for k in range(20)]
-    complementares = {
+    tipos_dois = [[{"id": 0, "id_aux": 0, "nme_folha": "FOLHA NORMAL (0)"}, {"id": 1, "id_aux": 7, "nme_folha": "FOLHA COMPLEMENTAR (7)"}]]
+    complementar_certa = {1: lista_stf([(21, "FULANO DE TAL", "MINISTRO", "62.594,36")], total=1)}
+    casos_stf = {
         "leiaute novo (botão sem show_detalhes)": {1: lista_stf([(21, "FULANO DE TAL", "MINISTRO", "9.000,00")], total=1,
                                                                 botao="<button data-id=\"{}\">Ver</button>")},
         "leiaute novo (linhas fora da tabela)": {1: cab_stf.format("Novembro/2026") + "</tbody></table><div class='lista'>"
@@ -1149,22 +1171,27 @@ def executar():
         # simulação da segunda revisão: a complementar com a situação vazia ou "ATIVO" sumia como se fosse de aposentado
         "situação vazia": {1: lista_stf([(21, "FULANO DE TAL", "", "10,00")], total=1)},
         "situação ATIVO": {1: lista_stf([(21, "FULANO DE TAL", "ATIVO", "10,00")], total=1)},
+        # terceira revisão: a folha normal vazia por erro deixava o mês só com a complementar
+        "normal vazia": (complementar_certa, lista_stf([]), tipos_dois),
+        "normal com 7 ministros": (complementar_certa, lista_stf(oito[:7], total=7), tipos_dois),
+        "sem a folha normal": (complementar_certa, normal, [[{"id": 1, "id_aux": 7, "nme_folha": "FOLHA COMPLEMENTAR (7)"}]]),
         "certa, vazia": {1: lista_stf([])},
         "certa, só aposentado": {1: lista_stf([(22, "BELTRANO", "APOSENTADO MINISTRO", "10,00")], total=1)},
-        "certa, com o ministro de novo": {1: lista_stf([(21, "FULANO DE TAL", "MINISTRO", "62.594,36")], total=1)},
+        "certa, com o ministro de novo": complementar_certa,
     }
     get_antes = jstf._get
     resultado_stf = {}
     try:
-        for caso_stf, paginas in complementares.items():
-            def falso_get(caminho, params=None, ajax=False, paginas=paginas):
+        for caso_stf, montagem in casos_stf.items():
+            paginas, pg_normal, tipos_json = montagem if isinstance(montagem, tuple) else (montagem, normal, tipos_dois)
+
+            def falso_get(caminho, params=None, ajax=False, paginas=paginas, pg_normal=pg_normal, tipos_json=tipos_json):
                 if caminho == "tipos_folhas_referencia":
-                    return json_mod.dumps([[{"id": 0, "id_aux": 0, "nme_folha": "FOLHA NORMAL (0)"},
-                                            {"id": 1, "id_aux": 7, "nme_folha": "FOLHA COMPLEMENTAR (7)"}]])
+                    return json_mod.dumps(tipos_json)
                 if caminho == "show_detalhes":
                     return js
                 if params["q[id_aux_eq]"] == 0:
-                    return normal if params["page"] == 1 else lista_stf([])
+                    return pg_normal if params["page"] == 1 else lista_stf([])
                 return paginas.get(params["page"], lista_stf([]))
             jstf._get = falso_get
             try:
@@ -1181,40 +1208,57 @@ def executar():
             resultado_stf["tipos novos"] = "erro"
     finally:
         jstf._get = get_antes
-    certos = {"certa, vazia": 70147.03, "certa, só aposentado": 70147.03, "certa, com o ministro de novo": 140294.06}
+    certos = {"certa, vazia": 8 * 70147.03, "certa, só aposentado": 8 * 70147.03, "certa, com o ministro de novo": 9 * 70147.03}
     caso("STF (consulta oficial): cada folha do mês só vale inteira (pela contagem \"Exibindo A - B de N registros\" da consulta); "
-         "leiaute novo, página repetida ou que para antes do fim e situação funcional fora da lista (vazia, ATIVO) param o mês, "
-         "e a folha vazia, só de aposentado ou certa passa",
-         all(resultado_stf[k] == "erro" for k in complementares if k not in certos) and resultado_stf["tipos novos"] == "erro"
+         "leiaute novo, página repetida ou que para antes do fim, situação funcional fora da lista (vazia, ATIVO), mês sem a "
+         "folha normal ou com menos de 8 ministros nela (vazia por erro) param o mês; a complementar vazia, só de aposentado ou "
+         "certa passa", all(resultado_stf[k] == "erro" for k in casos_stf if k not in certos)
+         and resultado_stf["tipos novos"] == "erro"
          and all(isinstance(resultado_stf[k], float) and abs(resultado_stf[k] - v) < 0.01 for k, v in certos.items()))
-    if not all(resultado_stf[k] == "erro" for k in complementares if k not in certos):
+    if not all(resultado_stf[k] == "erro" for k in casos_stf if k not in certos):
         print("   STF:", resultado_stf)
-    # na falha de um mês, os anteriores ficam gravados e ele não entra (ficam os meses do DadosJusBr)
-    mes_antes, gravar_antes, fontes_antes = jstf.mes, jstf.comum.gravar, jstf.comum.ler_fontes
-    disp_antes, ultimo_antes = jstf.dadosjusbr.disponiveis, jstf.ultimo_mes_fechado
-    gravado = {}
+    # na coleta: o mês que ganhou um tipo de folha desde a leitura (a complementar publicada depois) é lido de novo, o que não
+    # mudou não; na falha de um mês, os anteriores ficam gravados e ele não entra (ficam os meses do DadosJusBr)
+    import tempfile
+    from datetime import datetime as datetime_stf
+    antes_stf = (jstf.mes, jstf.tipos, jstf.comum.gravar, jstf.comum.ler_fontes, jstf.dadosjusbr.disponiveis,
+                 jstf.ultimo_mes_fechado, jstf.FOLHAS_LIDAS)
+    gravado, pedidos_tipos, lidos_mes = {}, [], []
 
-    def falso_mes(am):
+    def falso_tipos(am):
+        pedidos_tipos.append(am)
+        return [(0, "FOLHA NORMAL (0)")] + ([(7, "FOLHA COMPLEMENTAR (7)")] if am == 202608 else [])
+
+    def falso_mes(am, folhas=None):
+        lidos_mes.append(am)
         if am == 202610:
             raise RuntimeError("folha incompleta")
         return [{"ano_mes": am, "nome": "FULANO DE TAL", "total_bruto": "1"}]
-    try:
-        jstf.mes = falso_mes
-        jstf.comum.ler_fontes = lambda sigla: []
-        jstf.dadosjusbr.disponiveis = lambda sigla: [m for m in jstf.comum.meses(jstf.comum.INICIO, 202611) if m < 202609]
-        jstf.ultimo_mes_fechado = lambda: 202611
-        jstf.comum.gravar = lambda sigla, linhas, lidos: gravado.update(linhas=linhas, lidos=lidos) or len(linhas)
+    agora_stf = datetime_stf.now().strftime("%Y-%m-%dT%H:%M")
+    with tempfile.TemporaryDirectory() as tmp:
         try:
-            jstf.coletar()
-            coletar_falhou = False
-        except RuntimeError:
-            coletar_falhou = True
-    finally:
-        jstf.mes, jstf.comum.gravar, jstf.comum.ler_fontes = mes_antes, gravar_antes, fontes_antes
-        jstf.dadosjusbr.disponiveis, jstf.ultimo_mes_fechado = disp_antes, ultimo_antes
-    caso("STF (consulta oficial): o mês com a folha incompleta não entra; o que veio antes dele fica gravado e o erro vai para a "
-         "situação", coletar_falhou and [x["ano_mes"] for x in gravado.get("lidos", [])] == [202609]
-         and [x["ano_mes"] for x in gravado.get("linhas", [])] == [202609])
+            jstf.FOLHAS_LIDAS = Path(tmp) / "folhas.json"
+            jstf.FOLHAS_LIDAS.write_text(json_mod.dumps({"202607": ["0"], "202608": ["0"]}), encoding="utf-8")
+            jstf.mes, jstf.tipos = falso_mes, falso_tipos
+            jstf.comum.ler_fontes = lambda sigla: [{"ano_mes": m, "pessoas": 10, "url": jstf.CONSULTA, "lido_em": agora_stf}
+                                                   for m in (202607, 202608)]
+            jstf.dadosjusbr.disponiveis = lambda sigla: [m for m in jstf.comum.meses(jstf.comum.INICIO, 202611) if m < 202607]
+            jstf.ultimo_mes_fechado = lambda: 202611
+            jstf.comum.gravar = lambda sigla, linhas, lidos: gravado.update(linhas=linhas, lidos=lidos) or len(linhas)
+            try:
+                jstf.coletar()
+                coletar_falhou = False
+            except RuntimeError:
+                coletar_falhou = True
+            registro_stf = json_mod.loads(jstf.FOLHAS_LIDAS.read_text(encoding="utf-8"))
+        finally:
+            (jstf.mes, jstf.tipos, jstf.comum.gravar, jstf.comum.ler_fontes, jstf.dadosjusbr.disponiveis,
+             jstf.ultimo_mes_fechado, jstf.FOLHAS_LIDAS) = antes_stf
+    caso("STF (consulta oficial): o mês lido que ganhou a folha complementar é lido de novo (o que não mudou, não); o mês com "
+         "a folha incompleta não entra; o que veio antes dele fica gravado e o erro vai para a situação",
+         coletar_falhou and lidos_mes == [202608, 202609, 202610] and 202607 in pedidos_tipos
+         and [x["ano_mes"] for x in gravado.get("lidos", [])] == [202608, 202609]
+         and registro_stf == {"202607": ["0"], "202608": ["0", "7"], "202609": ["0"]})
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 

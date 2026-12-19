@@ -29,7 +29,8 @@ import json
 import re
 from datetime import datetime, timedelta
 
-from ..util import _sessao, dormir, log, verificar_prazo
+from ..config import CACHE
+from ..util import _sessao, dormir, log, salvar_json, verificar_prazo
 from ..vereadores.comum import ultimo_mes_fechado
 from . import comum, dadosjusbr
 
@@ -39,6 +40,13 @@ CONSULTA = f"{BASE}/rendimento_folha"
 CARGO_MINISTRO = "55"  # cargo efetivo MINISTRO na lista da consulta
 PAUSA = 2
 MAX_PAGINAS = 5  # 20 por página; em ago/2026, 26 linhas com aposentados
+# a folha normal do mês tem de trazer pelo menos estes ministros em exercício (são 11 cadeiras; 10 ou 11 na folha de out/2025
+# a nov/2026): a folha normal vazia por erro deixaria o mês só com a complementar
+MIN_MINISTROS = 8
+# as folhas de cada mês lido aqui ({AAAAMM: [id_aux]}): a cada coleta, os tipos de folha desses meses são pedidos de novo, e o
+# mês que ganhou uma folha (a complementar publicada depois) é lido de novo. Fica no cache (a fonte só roda no Mac); sem ele,
+# os meses são lidos de novo.
+FOLHAS_LIDAS = CACHE / "judiciario" / "stf_folhas_consulta.json"
 NOTA = "consulta do STF (Rendimentos da Folha, detalhe de cada ministro), no mês que o DadosJusBr não tem"
 MESES = {"JANEIRO": 1, "FEVEREIRO": 2, "MARCO": 3, "ABRIL": 4, "MAIO": 5, "JUNHO": 6, "JULHO": 7, "AGOSTO": 8,
          "SETEMBRO": 9, "OUTUBRO": 10, "NOVEMBRO": 11, "DEZEMBRO": 12}
@@ -177,16 +185,21 @@ def ler_detalhe(js):
     return d
 
 
-def mes(am):
+def mes(am, folhas=None):
     """As linhas do mês (um ministro por linha, somando as folhas do mês), pela consulta do STF. [] se o mês não tem folha.
+    folhas: os tipos de folha do mês (sem ele, pedidos à consulta).
     Cada folha do mês tem de vir inteira: todos os registros que a própria consulta conta, página por página, cada uma
-    começando logo depois da anterior. Página repetida, fora de ordem, com total diferente ou que para antes do fim: a coleta
-    para (RuntimeError), o mês não entra e ficam os meses do DadosJusBr (em 12/2026, numa simulação da revisão, a folha
-    complementar com leiaute novo sumia sem erro e o mês entrava só com a folha normal)."""
-    folhas = tipos(am)
+    começando logo depois da anterior. Página repetida, fora de ordem, com total diferente ou que para antes do fim, mês sem
+    a folha normal ou com menos de MIN_MINISTROS ministros nela: a coleta para (RuntimeError), o mês não entra e ficam os
+    meses do DadosJusBr (em 12/2026, numa simulação da revisão, a folha complementar com leiaute novo sumia sem erro e o mês
+    entrava só com a folha normal)."""
+    folhas = tipos(am) if folhas is None else folhas
     if not folhas:
         return []
-    por = {}
+    normais = [i for i, nome in folhas if "NORMAL" in comum.normalizar_nome(nome)]
+    if len(normais) != 1:
+        raise RuntimeError(f"STF {am}: {len(normais)} folhas normais entre os tipos de folha ({[n for _, n in folhas]})")
+    por, na_normal = {}, 0
     for id_aux, nome_folha in folhas:
         vistos, total = set(), None
         for pagina in range(1, MAX_PAGINAS + 1):
@@ -212,6 +225,7 @@ def mes(am):
                                        f"robô não conhece (só {', '.join(SITUACOES)})")
                 if not SITUACOES[situacao]:
                     continue  # aposentados
+                na_normal += id_aux == normais[0]
                 d = ler_detalhe(_get("show_detalhes", {"id": x["id"]}, ajax=True))
                 if _mes_do_texto(d.get("Mês/Ano")) != am:
                     raise RuntimeError(f"STF: o detalhe de {x['nome']} para {am} veio com o mês {d.get('Mês/Ano')}")
@@ -227,12 +241,22 @@ def mes(am):
                 break
         if len(vistos) != total:
             raise RuntimeError(f"STF {am}, {nome_folha}: {len(vistos)} registros lidos de {total} (mais de {MAX_PAGINAS} páginas?)")
+    if na_normal < MIN_MINISTROS:
+        raise RuntimeError(f"STF {am}: a folha normal veio com {na_normal} ministros em exercício (mínimo {MIN_MINISTROS})")
     return dadosjusbr.linhas_stf(am, list(por.values()), CONSULTA, NOTA, grupo="Consulta do STF")
 
 
+def _folhas_lidas():
+    try:
+        return json.loads(FOLHAS_LIDAS.read_text(encoding="utf-8")) if FOLHAS_LIDAS.exists() else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def coletar():
-    """Os meses de INICIO até o último mês fechado que o DadosJusBr não tem e que a consulta ainda não deu (e, dos lidos
-    aqui, os 2 últimos de novo, se a leitura tem mais de 3 dias)."""
+    """Os meses de INICIO até o último mês fechado que o DadosJusBr não tem e que a consulta ainda não deu; dos lidos aqui,
+    os 2 últimos de novo, se a leitura tem mais de 3 dias, e qualquer um que ganhou um tipo de folha desde a leitura (a
+    complementar publicada depois: um pedido por mês, só os tipos de folha)."""
     fontes = comum.ler_fontes(SIGLA)
     lidos = {int(x["ano_mes"]): x for x in fontes if int(x.get("pessoas") or 0) > 0}
     try:
@@ -245,16 +269,31 @@ def coletar():
     limite = (datetime.now() - timedelta(days=comum.DIAS_RELER)).strftime("%Y-%m-%dT%H:%M")
     refazer = {m for m in nossos[-2:] if (lidos[m].get("lido_em") or "") < limite}
     fazer = [m for m in comum.meses(comum.INICIO, ate) if m not in disp and (m not in lidos or m in refazer)]
+    registro = _folhas_lidas()
+    tipos_do_mes = {}
+    for m in nossos:
+        if m in disp or m in fazer:
+            continue
+        tipos_do_mes[m] = tipos(m)
+        if sorted(str(i) for i, _ in tipos_do_mes[m]) != registro.get(str(m)):
+            log(f"  STF {m}: os tipos de folha mudaram desde a leitura ({registro.get(str(m))} -> "
+                f"{[n for _, n in tipos_do_mes[m]]}); o mês é lido de novo")
+            fazer.append(m)
+    fazer = sorted(set(fazer))
     linhas, lidos_agora = [], []
     try:
         for am in fazer:
-            ls = mes(am)
+            folhas = tipos_do_mes.get(am) or tipos(am)
+            ls = mes(am, folhas)
             if not ls:
                 continue
             linhas += ls
             lidos_agora.append({"ano_mes": am, "pessoas": len(ls), "url": CONSULTA})
+            registro[str(am)] = sorted(str(i) for i, _ in folhas)
     finally:
         n = comum.gravar(SIGLA, linhas, lidos_agora)
+        if n:
+            salvar_json(FOLHAS_LIDAS, dict(sorted(registro.items())))
         if lidos_agora:
             log(f"  STF pela consulta oficial: {len(lidos_agora)} meses ({', '.join(str(x['ano_mes']) for x in lidos_agora)}), {n} linhas")
     return n

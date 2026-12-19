@@ -28,7 +28,7 @@ import pandas as pd
 import requests
 
 from .config import CACHE, DADOS, HOJE
-from .util import TempoEsgotado, _sessao, baixar, cache_valido, gravar_csv, ler_json, log, normalizar_nome, salvar_json, verificar_prazo
+from .util import TempoEsgotado, _sessao, baixar, cache_valido, dado_velho, gravar_csv, ler_json, log, normalizar_nome, salvar_json, verificar_prazo
 
 SICONFI = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt"
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip"
@@ -46,7 +46,7 @@ def ano_contas():
 # ---------------------------------------------------------------- municípios
 def municipios():
     arq = PASTA / "municipios.csv"
-    if cache_valido(arq, 30):
+    if not dado_velho(arq, 30):  # arquivo do Git: no GitHub, a data é a do checkout (util.dado_velho)
         return pd.read_csv(arq, dtype={"cod_ibge": int})
     log("Municípios: lista do Siconfi")
     itens = baixar(f"{SICONFI}/entes", timeout=120).json()["items"]
@@ -135,7 +135,7 @@ def custos(muni):
 def vereadores(muni):
     arq = PASTA / "vereadores.csv"
     zipado = C / "consulta_cand_2024.zip"
-    if cache_valido(arq, 30):
+    if not dado_velho(arq, 30):
         return pd.read_csv(arq, dtype={"cod_ibge": int})
     if not cache_valido(zipado, 30):
         log("Vereadores: arquivo de candidatos do TSE (~60 MB)")
@@ -190,7 +190,7 @@ def salario_medio():
     """Salário médio mensal dos trabalhadores formais de cada cidade (IBGE, Cadastro Central de Empresas, tabela 9509 do
     SIDRA): em reais e em salários mínimos, do ano mais recente. Uma consulta só, para os 5.570 municípios do IBGE (com Brasília e Fernando de Noronha); de novo a cada
     30 dias (o IBGE publica um ano novo por vez)."""
-    if SALARIO_MEDIO.exists() and time.time() - SALARIO_MEDIO.stat().st_mtime < 30 * 86400:
+    if not dado_velho(SALARIO_MEDIO, 30):
         return
     linhas = {}
     for x in _sessao().get(SIDRA_SALARIO, timeout=180).json()[1:]:

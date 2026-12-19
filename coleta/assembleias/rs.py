@@ -27,7 +27,7 @@ import pandas as pd
 
 from ..config import DADOS
 from ..prefeituras.comum import feminino, num
-from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _sessao, dado_velho, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
 from ..vereadores import comum as vc
 from . import comum
 
@@ -285,7 +285,7 @@ def coletar():
     ids = pd.read_csv(arq_id, dtype={"id_funcional": str}).fillna("") if arq_id.exists() else pd.DataFrame(columns=["nome", "nome_busca", "id_funcional", "cargo"])
     ids["id_funcional"] = ids.id_funcional.astype(str).str.replace(r"\.0$", "", regex=True)
     # os dois últimos meses são pedidos de novo, mas só uma vez por dia (a coleta em partes não repete o que acabou de pedir)
-    velho = lambda arq: not arq.exists() or time.time() - arq.stat().st_mtime > 86400
+    velho = dado_velho
     rev_g, rev_v, rev_f = velho(arq_g), velho(arq_v), velho(arq_f)
     if True:
         # 1. gabinetes de cada mês

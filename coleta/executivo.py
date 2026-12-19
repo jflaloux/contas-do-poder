@@ -26,7 +26,7 @@ import pandas as pd
 import requests
 
 from .config import ANOS, BRUTOS, DADOS, meses_da_legislatura
-from .util import _sessao, cache_valido, gravar_json, ler_json, log, normalizar_nome, numero_br, salvar_json, verificar_prazo
+from .util import _sessao, dado_velho, gravar_json, ler_json, log, normalizar_nome, numero_br, salvar_json, verificar_prazo
 
 BASE = "https://portaldatransparencia.gov.br/download-de-dados"
 C = DADOS / "portal_transparencia"
@@ -108,7 +108,8 @@ def _mes(ano, mes):
     aaaamm = f"{ano}{mes:02d}"
     arq = C / f"{aaaamm}.json"
     recente = (ano * 12 + mes) >= (time.localtime().tm_year * 12 + time.localtime().tm_mon - 4)
-    if cache_valido(arq, 30 if recente else None) or (_bloqueado[0] and arq.exists()):
+    # arquivo do Git: no GitHub, a data é a do checkout (util.dado_velho); os meses antigos não são lidos de novo
+    if arq.exists() and (not recente or not dado_velho(arq, 30) or _bloqueado[0]):
         return ler_json(arq)
     if _bloqueado[0]:
         return None
@@ -165,7 +166,7 @@ def _viagens(ano, quem):
     arq = C / f"viagens_{ano}.json"
     atual = ano >= time.localtime().tm_year - (1 if time.localtime().tm_mon <= 3 else 0)
     chave_quem = sorted(f"{c}|{n}" for c, n in quem)
-    if cache_valido(arq, 6 if atual else 45) or (_bloqueado[0] and arq.exists()):
+    if arq.exists() and (not dado_velho(arq, 6 if atual else 45) or _bloqueado[0]):  # até 12/2026, parado no GitHub desde 29/09/2026
         dados = ler_json(arq)
         if dados.get("quem") == chave_quem or _bloqueado[0]:
             return dados["linhas"]
