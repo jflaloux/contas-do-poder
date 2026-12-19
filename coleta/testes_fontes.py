@@ -538,6 +538,41 @@ def executar():
     caso("Goiás: o mês inteiro de licença sai do período (nunca fica com R$ 0), e os dias do mês de volta ficam",
          [(m["inicio"], m["fim"]) for m in novos_go if m["codigo"] == 1]
          == [("2025-01-01", "2026-04-01"), ("2026-08-03", "2026-08-20"), ("2026-10-07", "")])
+    # ALRS (19/12/2026): no cargo pelas Presenças em Plenário (rs.meses_pelas_presencas e a leitura da página)
+    from .assembleias import rs as alrs
+    with _tf.TemporaryDirectory() as tmp_rs:
+        tmp_rs = _P(tmp_rs)
+        sit = {k: 0 for k in alrs.SITUACOES}
+        linhas_rs = [{"ano": 2025, "mes": 1, "codigo": -1, "nome": "", **sit, "lido": "2025-02-15"}]
+        for am in range(202502, 202508):
+            for cod_rs, nome_rs, de, ate in ((1, "A", 202502, 202507), (2, "B", 202502, 202504), (9, "Carlos C", 202505, 202507)):
+                if de <= am <= ate:
+                    linhas_rs.append({"ano": am // 100, "mes": am % 100, "codigo": cod_rs, "nome": nome_rs, **dict(sit, presenca=3), "lido": "2025-09-15"})
+        pd.DataFrame(linhas_rs).to_csv(tmp_rs / "presencas.csv", index=False)
+        gab_rs = pd.DataFrame([{"codigo": 1, "nome": "A"}, {"codigo": 2, "nome": "B"}])
+        sq_rs = {"A": {"sq": "100"}, "B": {"sq": "200"}, "Carlos C": {"sq": "300"}}
+        with mock.patch.object(alrs, "PASTA", tmp_rs), mock.patch.object(alrs, "_tse", lambda n, tse: sq_rs.get(n, {})):
+            mp_rs = alrs.meses_pelas_presencas({}, gab_rs, 202509, {100, 200, 300})
+            pd.DataFrame(linhas_rs + [dict(linhas_rs[-1], codigo=77, nome="Zé")]).to_csv(tmp_rs / "presencas.csv", index=False)
+            sem_rs = alrs.meses_pelas_presencas({}, gab_rs, 202509, {100, 200, 300})
+        caso("ALRS: no cargo nos meses em que aparece nas presenças (pelo gabinete ou, sem ele, pelo nome no TSE); o mês sem sessão "
+             "fica como o anterior (jan/2025, como o primeiro); nome que não se acha: ficam os meses da folha",
+             mp_rs == {100: set(range(202501, 202510)), 200: set(range(202501, 202505)), 300: set(range(202505, 202510))}
+             and sem_rs is None)
+    html_rs = ("<div>presencas-plenario</div><article data-item='" + __import__("html").escape(__import__("json").dumps(
+        {"ano": 2026, "mes": "agosto", "mesNumerico": 8, "presenca": 2, "faltaJustificada": 1, "codProponente": "2163",
+         "nomeProponente": "Professor  Bonatto"})) + "'>")
+    with mock.patch.object(alrs, "_pedir", return_value=mock.Mock(text=html_rs)):
+        lido_rs = alrs._presencas_do_mes(202608)
+        try:
+            alrs._presencas_do_mes(202609)
+            outro_mes = False
+        except ValueError:
+            outro_mes = True
+    caso("ALRS: a página das presenças dá o deputado, o número do gabinete e as sessões em cada situação; página de outro mês é erro",
+         lido_rs == [{"ano": 2026, "mes": 8, "codigo": 2163, "nome": "Professor Bonatto", **dict({k: 0 for k in alrs.SITUACOES},
+                                                                                                  presenca=2, faltaJustificada=1)}]
+         and outro_mes)
     caso("Alerj: mês que passaria das cadeiras perde os meses sem verba no DOCIGP, nunca os com verba",
          linhas[2]["meses"] == {202606} and linhas[1]["meses"] == {202606, 202607} and linhas[3]["meses"] == {202607})
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",

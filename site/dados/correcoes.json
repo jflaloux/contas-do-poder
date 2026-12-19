@@ -3,6 +3,16 @@
   "c": [
     {
       "data": "2026-12-19",
+      "titulo": "Deputados estaduais do Rio Grande do Sul: licenciados contados no cargo e pagamentos que ficavam de fora",
+      "texto": [
+        "Até 19 de dezembro de 2026, as páginas dos deputados estaduais do Rio Grande do Sul contavam como no cargo todo mês em que a pessoa aparecia na folha de pagamento da Assembleia. A folha continua pagando o titular licenciado para ser secretário de Estado enquanto o suplente ocupa a cadeira: a conta chegava a 61 deputados no cargo para 55 cadeiras, em 10 meses de 2025 e 2026. Além disso, só entravam as linhas da folha com o cargo de deputado: ficavam de fora os meses em que Adolfo Brito e Pepe Vargas aparecem como Presidente da Assembleia e o pagamento do mês da saída de suplentes, que aparece como exonerado. O erro foi nosso.",
+        "Agora, quem estava no cargo em cada mês segue as Presenças em Plenário que a Assembleia publica: conta quem aparece na lista das sessões do mês, presente, com falta ou de licença; o titular licenciado não aparece. Nos meses sem sessão (o recesso de janeiro), fica quem estava no mês anterior. Saíram 91 meses no cargo de 7 deputados (Beto Fantinel, Costella, Edivilson Brum, Eduardo Loureiro, Ernani Polo, Gaúcho da Geral e Santini) e entraram 20 meses de 9, entre eles os de Pepe Vargas de fevereiro de 2025 a janeiro de 2026. Em 5 meses (outubro de 2025 e fevereiro, março, agosto e setembro de 2026), a conta do mês ainda dá 56: a lista é de cada mês, sem o dia de cada sessão, e o titular que sai e volta no mesmo mês, ou o suplente que fica uma sessão só, aparece no mês junto com quem ocupava a cadeira.",
+        "O salário de cada mês continua o da folha, também nos meses de licença. Passaram a contar os pagamentos que ficavam de fora: o total de Pepe Vargas em 2025 passou de R$ 33.006 para R$ 605.504, e o de Adolfo Brito, de R$ 381.417 para R$ 430.926."
+      ],
+      "paginas": ["governador/rs", "est-43-210001596147", "est-43-210001610611", "est-43-210001620208", "est-43-210001621308", "est-43-210001621312", "est-43-210001621320", "est-43-210001647147", "est-43-210001647164", "est-43-210001647171", "est-43-210001647971", "est-43-210001647977", "est-43-210001647993", "est-43-210001648002", "est-43-210001648003", "est-43-210001648006", "est-43-210001696191", "est-43-210001696192"]
+    },
+    {
+      "data": "2026-12-19",
       "titulo": "Deputados estaduais de Goiás: dias no cargo nas licenças, e dois deputados de volta à Assembleia contados fora do cargo",
       "texto": [
         "Até 19 de dezembro de 2026, os deputados estaduais de Goiás contavam como no cargo todo mês com prestação de contas da verba indenizatória, do primeiro ao último dia do mês, e o titular sem prestação num mês continuava no cargo se não tivesse afastamento em aberto. Assim, titulares licenciados e os suplentes que ocupavam as cadeiras deles apareciam no cargo ao mesmo tempo: de setembro a novembro de 2025 e de maio a julho de 2026, havia 42 deputados no cargo em cada dia, para 41 cadeiras, e de 1º a 20 de agosto de 2026, 43. E Coronel Adailton e Julio Pina apareciam fora do cargo desde 21 de agosto de 2026, porque a licença que começou nesse dia não tem data de retorno na lista da Alego, mas voltaram em 7 de outubro de 2026, dia em que os suplentes Eliel Junior e Givago Valadares saíram. O erro foi nosso.",
