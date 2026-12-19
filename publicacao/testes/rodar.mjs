@@ -197,7 +197,33 @@ const BAL_NEG = BAL ? BAL.p.find((b) => ["c", "o", "e"].some((c) => b[c].m < 0 &
 const BAL_LIC = BAL ? BAL.p.find((b) => b.r.lic > 0) : null;
 const BAL_CURTO = BAL ? BAL.p.find((b) => b.mc < 1 && b.mc > 0) : null;
 const BAL_PESSOA = BAL ? BAL.p.find((b) => b.k === "d" && b.u > 0 && b.u <= b.r.t && b.c.p !== undefined && b.mc >= 3 && !b.rel && ENDERECOS[b.id]) : null;
+// C-021: cada fonte fora de dia em situacao.json (atrasada, atraso da fonte, falhou, congelada) tem, na página afetada, a linha "Dados até <mês>: <motivo> Ver Atualização dos dados" com o link
+// para a linha dela em /atualizacao (o texto vem do arquivo: o teste lê o mesmo situacao.json); a página em dia não ganha nada. Folhas e prefeituras congeladas já tinham a linha própria (outros testes).
+const FORA_T = lerDados("situacao.json").fontes.filter((f) => f.situacao !== "em_dia" && f.ultimo_mes && /^(assembleias|judiciario|viagens|vereadores)\//.test(f.id));
+const MES_T = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], mesT = (m) => `${MES_T[(m % 100) - 1]}/${Math.floor(m / 100)}`;
+const pessoaDeFora = (f) => {
+  const [g, k] = f.id.split("/");
+  const acha = (lista, fn) => { const q = lista.find((x) => fn(x) && ENDERECOS[x.id] && fs.existsSync(path.join(PUBLICAR, `${ENDERECOS[x.id]}.html`))); return q ? `/${ENDERECOS[q.id]}` : null; };
+  if (g === "assembleias") return [`/deputados-estaduais/${k}`, acha(lerDados("assembleias.json").p, (x) => String(x.uf).toLowerCase() === k && x.x)];
+  if (g === "judiciario") return [acha(lerDados("judiciario.json").p, (x) => String(x.org).toLowerCase() === k)];
+  if (g === "viagens") { const e = lerDados("governadores.json").e.find((x) => x.uf === k); return [e && ENDERECOS[e.gov.id] ? `/${ENDERECOS[e.gov.id]}` : null]; }
+  if (g === "vereadores") return [acha(lerDados("camaras.json").p, (x) => x.k === "v" && x.x && slugTxtT((lerDados("camaras.json").meta.cidades[x.cid] || {}).n || "") === k.replace(/_/g, "-"))];
+  return [];
+};
+const slugTxtT = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const TESTES_FORA = FORA_T.flatMap((f) => pessoaDeFora(f).filter(Boolean).map((url, i) => ({ nome: `fora-de-dia-${f.id.replace("/", "-")}-${i}`, url, acao: true,
+  depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)); await esp(2500); const f = [], a = document.querySelector('a[href="/atualizacao#fonte-${f.id.replace("/", "-")}"]');
+    if (!a) return ["sem a linha com o link para /atualizacao#fonte-${f.id.replace("/", "-")}"]; const t = a.closest("p, li").textContent.replace(/\\u00a0/g, " ");
+    if (!t.includes("Dados até ${mesT(f.ultimo_mes)}")) f.push("a linha não diz Dados até ${mesT(f.ultimo_mes)}: " + t);
+    if (!/Ver Atualização dos dados/.test(t)) f.push("sem o texto do link: " + t);
+    const motivo = ${JSON.stringify(f.texto)}.replace(/^[^:]*: /, "").slice(0, 40).toLowerCase(); if (!${JSON.stringify(["assembleias/pr", "vereadores/recife", "folhas/SP"].includes(f.id))} && !t.toLowerCase().includes(motivo)) f.push("a linha não traz o motivo do situacao.json: " + t);
+    if (${f.id.startsWith("viagens/") ? "false" : "true"}) { const html = await (await fetch(location.pathname)).text(); if (!html.includes('href="/atualizacao#fonte-${f.id.replace("/", "-")}"')) f.push("a linha não está no HTML entregue"); }
+    const r = await fetch("/atualizacao"); const h = await r.text(); if (!h.includes('id="fonte-${f.id.replace("/", "-")}"')) f.push("/atualizacao não tem a linha fonte-${f.id.replace("/", "-")}"); return f; })()` })));
+// e a fonte em dia não ganha nada: nem Assembleia de SP (lista nem pessoa)
+const TESTE_FORA_EM_DIA = { nome: "fora-de-dia-sp-nada", url: "/deputados-estaduais/sp", acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2000)); return document.querySelector('a[href^="/atualizacao#fonte-"]') ? ["a página da Assembleia de SP (em dia) ganhou a linha de dado fora de dia"] : []; })()` };
+
 const PAGINAS = [
+  ...TESTES_FORA, TESTE_FORA_EM_DIA,
   { nome: "inicio", url: "/", ter: [["#chips-info", 1]] },
   // o "Descobrir", passo 2 (SP) aberto: nada rola para o lado, a única rolagem é a do popup, os rótulos existem e "Ver todos" abre o grupo
   { nome: "descobrir-passo-2", url: "/", depois: `(async () => {

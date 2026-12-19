@@ -1909,6 +1909,7 @@
           igual || c.salario_nota ? h("p", { class: avisoOuNota(c.salario_nota) }, `${igual}${c.salario_nota || ""}`) : null,
           (c.notas || []).map((n) => h("p", { class: "nota" }, n)),
           h("p", { class: "nota" }, `Dados da ${c.casa} até ${fmtMes(c.ultimo_mes)}.`),
+          linhaForaDeDia(p.k === "a" ? `assembleias/${String(p.uf).toLowerCase()}` : `vereadores/${slugFonte(c)}`),
           fontesCasa(c).length ? h("p", { class: "nota" }, "Fontes: ", fontesCasa(c).map(([t, u], i) => [i ? ", " : "", h("a", { href: u, target: "_blank", rel: "noopener" }, `${t}\u00a0↗`)]), ".") : null);
       }
       if (p.fc) add(lado, notaCredito(p.fc));
@@ -2107,7 +2108,8 @@
     const notas = [
       h("p", { class: "nota" }, "Cada Estado publica as viagens de um jeito (o que entra está na nota da fonte, abaixo): por isso elas não são comparadas entre estados."),
       h("p", { class: "nota" }, /avião oficial/i.test(f.nota || "") ? "Viagens em avião oficial aparecem sem o custo do voo, que o Estado não publica. O traço (—) é valor não publicado." : "O traço (—) é valor não publicado."),
-      h("p", { class: "nota" }, `${f.nota || ""} `, h("a", { href: f.u, target: "_blank", rel: "noopener" }, "Fonte\u00a0oficial\u00a0↗"))];
+      h("p", { class: "nota" }, `${f.nota || ""} `, h("a", { href: f.u, target: "_blank", rel: "noopener" }, "Fonte\u00a0oficial\u00a0↗")),
+      linhaForaDeDia(`viagens/${p.uf}`)].filter(Boolean);
     if (!linhas.length) {
       return h("section", { class: "bloco", id: "viagens", "aria-labelledby": "t-viagens" }, ...topo,
         h("p", null, `A fonte não mostra viagem de ${p.n} no período de ${periodo}.`), ...notas);
@@ -2813,8 +2815,19 @@
   // cargo em interior-cargo/<uf>.json), com um aviso. O arquivo de situação só é lido nas cidades de <meta name="reservas-tce">
   // (códigos IBGE que têm uma reserva); hoje nenhuma está ligada. Sem misturar, na mesma conta, valor por pessoa e valor por cargo.
   const congeladas = () => Object.fromEntries(((document.querySelector('meta[name="fontes-congeladas"]') || {}).content || "").split(/\s+/).filter(Boolean).map((x) => x.split(":")));
+  // as fontes fora de dia (<meta name="fontes-fora-de-dia">, do situacao.json): {id: {m: último mês, s: situação, t: motivo}}. A linha "Dados até X: <motivo> Ver Atualização
+  // dos dados" é o texto da própria fonte, sem texto novo; onde a nota dos dados já diz o motivo (deputados do PR, verba do Recife, folha de SP), só o link. Em dia: nada.
+  const foraDeDia = () => { try { return JSON.parse((document.querySelector('meta[name="fontes-fora-de-dia"]') || {}).content || "{}"); } catch { return {}; } };
+  const SO_LINK_FORA = new Set(["assembleias/pr", "vereadores/recife", "folhas/SP"]);
+  const idFonteDe = (id) => `fonte-${String(id).replace(/[^A-Za-z0-9]+/g, "-")}`;
+  const linhaForaDeDia = (id, classe = "nota") => {
+    const f = foraDeDia()[id];
+    if (!f) return null;
+    return h("p", { class: classe }, `Dados até ${fmtMes(f.m)}${SO_LINK_FORA.has(id) ? "." : `: ${f.t}`} `, h("a", { href: `/atualizacao#${idFonteDe(id)}`, onclick: () => { S.origem = "fonte_fora_de_dia"; } }, "Ver Atualização dos dados"), ".");
+  };
   const linhaCongelada = (id, rotulo = "Folha") => {
     const m = congeladas()[id];
+    if (!m) return linhaForaDeDia(id);
     return m ? h("p", { class: "nota" }, `${rotulo} até ${fmtMes(Number(m))}: a fonte parou de publicar. O site mostra o último dado publicado (`, h("a", { href: "/atualizacao" }, "ver Atualização dos dados"), ").") : null;
   };
   const slugFonte = (c) => slugTxt(c.n).replace(/-/g, "_"); // "Campo Grande" → "campo_grande" (o id da fonte em situacao.json)
@@ -3750,6 +3763,7 @@
       (o.notas || []).map((n) => h("p", { class: "nota" }, n)),
       viaDJB(o.via) ? h("p", { class: "nota" }, "Fonte: ", h("a", { href: "https://dadosjusbr.org", target: "_blank", rel: "noopener" }, "DadosJusBr (dadosjusbr.org) ↗"), ", que copia a folha oficial; licença CC BY 4.0.") : null,
       h("p", { class: "nota" }, `Dados ${p.org === "PGR" ? "do MPF" : `do ${p.org}`} até ${fmtMes(o.ultimo_mes)}. `, h("a", { href: `/judiciario#jud-${p.org.toLowerCase()}`, onclick: () => { S.origem = "pessoa_judiciario"; } }, `Ver todos ${p.org === "PGR" ? "da PGR" : p.org === "CNJ" ? "do CNJ" : `do ${p.org}`} →`)),
+      linhaForaDeDia(`judiciario/${String(p.org || "").toLowerCase()}`),
     ];
   }
   // o contracheque de cada mês do período: as partes como a fonte separa (null = a fonte não separa), o nome de cada
@@ -3911,6 +3925,7 @@
       h("p", { class: "rotulo" }, `${casaUF(uf).replace(/^Assembleia$/, "Assembleia Legislativa")}`),
       h("h1", { id: "t-assembleia", class: "titulo-assembleia" }, `Quanto ganham e quanto custam os ${agora.length} ${depUF(uf)} ${deUF(uf)}`),
       h("p", { class: "discreto" }, `Pelos dados que a própria ${casaUF(uf)} publica: o salário, a verba do gabinete mês a mês${todos.some((q) => q.eq) || a.equipe_custo ? " e a equipe" : ""} de cada deputado. ${ateTxt}.`),
+      linhaForaDeDia(`assembleias/${uf.toLowerCase()}`),
       notaCadeiras(a, agora, todos) ? h("p", { class: "nota" }, notaCadeiras(a, agora, todos)) : null,
       h("article", { class: "cartao assembleia" },
         h("div", { class: "estatisticas" },

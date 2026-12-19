@@ -434,11 +434,27 @@ function numerosHTML() {
 // têm uma reserva pelo Tribunal de Contas (o app só lê a situação nelas)
 const SITUACAO0 = ler("situacao.json", { fontes: [], reservas: {} });
 const FONTES_CONGELADAS = (SITUACAO0.fontes || []).filter((f) => f.situacao === "congelada" && f.ultimo_mes).map((f) => `${f.id}:${f.ultimo_mes}`).join(" ");
+// as fontes fora de dia (situacao.json: atrasada, atraso da fonte, falhou, congelada): "id" -> {m: último mês, s: situação, t: o motivo, a frase da própria fonte sem o rótulo da situação}.
+// O app lê o mesmo, de <meta name="fontes-fora-de-dia">; a linha "Dados até X: <motivo> Ver Atualização dos dados" sai desse texto, sem texto novo do site. Fonte que volta ao dia some da lista.
+const FORA_DE_DIA = Object.fromEntries((SITUACAO0.fontes || []).filter((f) => f.situacao && f.situacao !== "em_dia" && f.ultimo_mes).map((f) => {
+  const r = `${(SITUACAO0.situacoes || {})[f.situacao] || ""}: `, t = f.texto || "", m = t.startsWith(r) ? t.slice(r.length) : t;
+  return [f.id, { m: f.ultimo_mes, s: f.situacao, t: m.charAt(0).toUpperCase() + m.slice(1) }];
+}));
+// onde a nota dos dados já diz o motivo (deputados do PR, verba do Recife, folha de SP), a linha leva só o link
+const SO_LINK_FORA = new Set(["assembleias/pr", "vereadores/recife", "folhas/SP"]);
+const idFonteAtual = (id) => `fonte-${String(id).replace(/[^A-Za-z0-9]+/g, "-")}`;
+function foraDeDiaHTML(id, comMotivo = true) {
+  const f = FORA_DE_DIA[id];
+  if (!f) return "";
+  const mes = `${MESES[(f.m % 100) - 1]}/${Math.floor(f.m / 100)}`;
+  return `Dados até ${esc(mes)}${comMotivo && !SO_LINK_FORA.has(id) ? `: ${esc(f.t)}` : "."} <a href="/atualizacao#${idFonteAtual(id)}">Ver Atualização dos dados</a>.`;
+}
+const foraDeDiaP = (id) => (FORA_DE_DIA[id] ? `<p class="nota">${foraDeDiaHTML(id)}</p>` : "");
 const CIDS_RESERVA = [...new Set(Object.values(SITUACAO0.reservas || {}).map((r) => String(r.cid)))].join(" ");
 // as páginas que têm correção registrada (site/dados/correcoes.json, campo `paginas`: id de político, "governador/uf" ou "cidade/<código IBGE>"): o app só baixa o
 // correcoes.json, para mostrar o aviso no fim da página, nas páginas que estão nesta lista
 const REFS_CORRIGIDAS = [...new Set((((ler("correcoes.json", null) || {}).c) || []).flatMap((c) => c.paginas || []))].filter((r) => /^[A-Za-z0-9/_-]+$/.test(r));
-MODELO = MODELO.replace(/<\/head>/, `<meta name="correcoes-paginas" content="${esc(REFS_CORRIGIDAS.join(" "))}">\n<meta name="fontes-congeladas" content="${esc(FONTES_CONGELADAS)}">\n<meta name="reservas-tce" content="${esc(CIDS_RESERVA)}">\n${DADOS_BENS ? `<meta name="dados-bens" content="${esc(DADOS_BENS)}">\n` : ""}<meta name="dados-interior" content="${UFS_INT.join(" ")}">\n<meta name="dados-interior-cargo" content="${UFS_CARGO.join(" ")}">\n<meta name="dados-atualizados" content="${DATA_ATUALIZADA}">\n</head>`);
+MODELO = MODELO.replace(/<\/head>/, `<meta name="correcoes-paginas" content="${esc(REFS_CORRIGIDAS.join(" "))}">\n<meta name="fontes-congeladas" content="${esc(FONTES_CONGELADAS)}">\n<meta name="fontes-fora-de-dia" content="${esc(JSON.stringify(FORA_DE_DIA))}">\n<meta name="reservas-tce" content="${esc(CIDS_RESERVA)}">\n${DADOS_BENS ? `<meta name="dados-bens" content="${esc(DADOS_BENS)}">\n` : ""}<meta name="dados-interior" content="${UFS_INT.join(" ")}">\n<meta name="dados-interior-cargo" content="${UFS_CARGO.join(" ")}">\n<meta name="dados-atualizados" content="${DATA_ATUALIZADA}">\n</head>`);
 {
   const vazio = '<div class="numeros" id="chips-info"></div>';
   if (!MODELO.includes(vazio)) throw new Error("index.html mudou: não achei o #chips-info vazio");
@@ -641,10 +657,12 @@ function detalhePessoaHTML(p, k, r) {
     if (p.obs) notas.push(String(p.obs)); // a observação da pessoa que vem nos dados (ex.: licenciado, a folha continua pagando), como vem
     for (const n of casa.notas || []) notas.push(n);
     notas.push(`Dados da ${casa.casa} até ${mesNum(casa.ultimo_mes)}.`);
+    const idFora = p.k === "a" ? `assembleias/${String(p.uf).toLowerCase()}` : `vereadores/${slugTxt(casa.n || "").replace(/-/g, "_")}`;
+    if (FORA_DE_DIA[idFora]) notas.push({ html: foraDeDiaHTML(idFora) });
   }
   if (p.q) notas.push(p.k === "p" ? `No mês da saída, recebeu mais ${reais(p.q[1])} de acertos (férias, 13º proporcional e outros). Esse valor não entra nas médias.` : `Depois de deixar o cargo, recebeu mais ${reais(p.q[1])} em ${p.q[0]} ${p.q[0] === 1 ? "mês" : "meses"} (acertos da saída e quarentena). Esse valor não entra nas médias.`);
   if (rateados(r, rateio)) notas.push(`≈ ${rateados(r, rateio)} Dividimos o total do ano pelos meses com salário: é uma aproximação.`);
-  const nota = (n) => `<p class="nota">${esc(typeof n === "string" ? n : n[1])}</p>`;
+  const nota = (n) => (n && n.html ? `<p class="nota">${n.html}</p>` : `<p class="nota">${esc(typeof n === "string" ? n : n[1])}</p>`);
   const aviso = ([forte, t]) => `<p class="aviso${forte ? " aviso--forte" : ""}">${forte ? `<strong>${esc(forte)}</strong>` : ""}${esc(t)}</p>`;
   const fontes = Object.entries((casa && casa.fontes) || {}).filter(([, u]) => /^https?:/.test(u || "")).map(([c, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(NOMES_FONTE_P[c] || c.replace(/_/g, " "))}&nbsp;↗</a>`);
   if (notas.length || avisos.length || fontes.length) partes.push(`<section class="bloco" id="notas-previa">${avisos.map((a) => aviso(a)).join("")}${notas.map(nota).join("")}${fontes.length && p.k !== "p" ? `<p class="nota">Fontes: ${fontes.join(", ")}.</p>` : ""}</section>`);
@@ -691,6 +709,7 @@ function previaPessoa(p, k, r, texto) {
     + resumo
     + `<p class="conta__texto">${esc(texto)}</p>`
     + (r ? `<p class="conta__texto">Dados até ${esc(MESES[(ultimoDe(p) % 100) - 1])}/${Math.floor(ultimoDe(p) / 100)}.${oficial ? ` Fonte oficial: <a href="${esc(oficial[1])}" target="_blank" rel="noopener">${esc(oficial[0])}</a>.` : ""}</p>` : "")
+    + (r && p.k === "t" ? foraDeDiaP(`judiciario/${String(p.org || "").toLowerCase()}`) : "")
     + '<p class="carregando" role="status">Carregando os números oficiais…</p></article>'
     + detalhePessoaHTML(p, k, r);
 }
@@ -1251,7 +1270,7 @@ if (BRASIL.ok) {
     paginaCargo({ caminho: `deputados-estaduais/${uf.toLowerCase()}`, rotulo: a.casa, h1: `${semV ? "Quanto ganha" : "Quanto ganha e quanto custa"} cada um dos ${nUF} ${nomeDep} ${de}`,
       titulo: `Salário de ${uf === "DF" ? "deputado distrital" : "deputado estadual"} ${de}: ${semV ? "quanto ganha" : "quanto ganha e quanto custa"} cada um dos ${nUF} | Contas do Poder`,
       descricao: semV ? `Mediana de ${reais(m)} por mês em ${ANO_LISTA}: o que vai para o bolso de cada um dos ${nUF} ${nomeDep} ${de}, com a fonte oficial.` : `Mediana de ${reais(m)} por mês em ${ANO_LISTA}. Salário e verba do gabinete de cada um dos ${nUF} ${nomeDep} ${de}, com a fonte oficial.`,
-      intro, resumo: `Mediana de ${ANO_LISTA}: ${reais(m)} por mês${semV ? ", o que vai para o bolso" : " de custo"}, entre ${ls.length} dos ${nUF} ${nomeDep} no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LC)} Dados da ${a.casa} até ${mesAno(a.ultimo_mes)}.`,
+      intro: [...intro, ...(FORA_DE_DIA[`assembleias/${uf.toLowerCase()}`] ? [foraDeDiaHTML(`assembleias/${uf.toLowerCase()}`)] : [])], resumo: `Mediana de ${ANO_LISTA}: ${reais(m)} por mês${semV ? ", o que vai para o bolso" : " de custo"}, entre ${ls.length} dos ${nUF} ${nomeDep} no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LC)} Dados da ${a.casa} até ${mesAno(a.ultimo_mes)}.`,
       tabela: tabelaCargo(`${maiuscula(nomeDep)} ${de}: custo por mês`, ls, { sub: (p) => p.pt || "partido não informado", gastos: a.verba_nome || "Verba do gabinete" }) + tabelaExtra(`${maiuscula(nomeDep)} ${de} sem ${ANO_LISTA} completo`, LC.extra, { sub: (p) => p.pt || "partido não informado" }), nota: esc(semV ? NOTA_BOLSO : NOTA_CUSTO), trilha: [[`${maiuscula(nomeDep)} ${de}`, null]] });
   }
 }
