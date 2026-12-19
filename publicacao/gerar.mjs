@@ -437,8 +437,10 @@ const FONTES_CONGELADAS = (SITUACAO0.fontes || []).filter((f) => f.situacao === 
 // as fontes fora de dia (situacao.json: atrasada, atraso da fonte, falhou, congelada): "id" -> {m: último mês, s: situação, t: o motivo, a frase da própria fonte sem o rótulo da situação}.
 // O app lê o mesmo, de <meta name="fontes-fora-de-dia">; a linha "Dados até X: <motivo> Ver Atualização dos dados" sai desse texto, sem texto novo do site. Fonte que volta ao dia some da lista.
 const FORA_DE_DIA = Object.fromEntries((SITUACAO0.fontes || []).filter((f) => f.situacao && f.situacao !== "em_dia" && f.ultimo_mes).map((f) => {
-  const r = `${(SITUACAO0.situacoes || {})[f.situacao] || ""}: `, t = f.texto || "", m = t.startsWith(r) ? t.slice(r.length) : t;
-  return [f.id, { m: f.ultimo_mes, s: f.situacao, t: m.charAt(0).toUpperCase() + m.slice(1) }];
+  // t = o que vem depois de "Dados até <mês>" na linha, com o separador: a frase da fonte que repete "dados até MM/AAAA" perde essa parte (o mês já está na linha),
+  // "Os dados vão até MM/AAAA, 3 meses antes..." continua com vírgula, e o resto entra como nova frase (um só dois-pontos por frase)
+  const t = (f.texto || "").trim(), dado = /^(?:[^:.]{1,30}: )?dados até \d\d\/\d{4}\.\s*/i, vai = /^Os dados vão até \d\d\/\d{4}, /;
+  return [f.id, { m: f.ultimo_mes, s: f.situacao, t: dado.test(t) ? `. ${t.replace(dado, "")}` : vai.test(t) ? `, ${t.replace(vai, "")}` : `. ${t}` }];
 }));
 // onde a nota dos dados já diz o motivo (deputados do PR, verba do Recife, folha de SP), a linha leva só o link
 const SO_LINK_FORA = new Set(["assembleias/pr", "vereadores/recife", "folhas/SP"]);
@@ -447,7 +449,7 @@ function foraDeDiaHTML(id, comMotivo = true) {
   const f = FORA_DE_DIA[id];
   if (!f) return "";
   const mes = `${MESES[(f.m % 100) - 1]}/${Math.floor(f.m / 100)}`;
-  return `Dados até ${esc(mes)}${comMotivo && !SO_LINK_FORA.has(id) ? `: ${esc(f.t)}` : "."} <a href="/atualizacao#${idFonteAtual(id)}">Ver Atualização dos dados</a>.`;
+  return `Dados até ${esc(mes)}${comMotivo && !SO_LINK_FORA.has(id) ? esc(f.t) : "."} <a href="/atualizacao#${idFonteAtual(id)}">Ver Atualização dos dados</a>.`;
 }
 const foraDeDiaP = (id) => (FORA_DE_DIA[id] ? `<p class="nota">${foraDeDiaHTML(id)}</p>` : "");
 const CIDS_RESERVA = [...new Set(Object.values(SITUACAO0.reservas || {}).map((r) => String(r.cid)))].join(" ");
@@ -803,16 +805,19 @@ const BOLSO_CAPITAL = (() => {
   const med = (xs) => { const a = xs.filter((x) => x != null).sort((x, y) => x - y), m = Math.floor(a.length / 2); return !a.length ? null : a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
   const out = {}, FX = (MUN.meta || {}).faixas_teto || [], tetoDep = (MUN.meta || {}).teto_deputado_estadual;
   for (const cod of Object.keys(CAM.meta.cidades || {})) {
+    // onde o salário é o subsídio da lei (subsidio_folha falso), o mesmo valor e a mesma frase de salarioReal() no app: "Cada vereador recebe R$ X por mês (desde mês/ano)"
+    const cc = CAM.meta.cidades[cod], sub = (cc.subsidio || [])[(cc.subsidio || []).length - 1];
+    if (sub && !cc.subsidio_folha) { out[cod] = { m: sub[1], n: 0, expl: false, lei: sub[0] }; continue; }
     const main = listaCargo(CAM.p.filter((q) => String(q.cid) === cod)).main, m = med(main.map((x) => x.c.gm));
     if (!main.length || !(m > 0)) continue;
     const row = (MUN.m || []).find((r) => String(r[0]) === cod), f = row ? FX.findIndex(([lim]) => lim === null || row[3] <= lim) : -1, teto = f >= 0 ? FX[f][1] * tetoDep : null;
-    const acima = teto !== null && Math.round(m) > teto;
+    const acima = teto !== null && m > teto + 1; // R$ 1 de folga: quem recebe exatamente o teto (Boa Vista, R$ 0,04 de arredondamento) não passa dele
     if (acima && !BOLSO_EXPLICADO.has(cod)) continue;
     out[cod] = { m: Math.round(m), n: main.length, expl: acima };
   }
   return out;
 })();
-MODELO = MODELO.replace(/<\/head>/, `<meta name="dado-capitais-bolso" content="${JSON.stringify(Object.fromEntries(Object.entries(BOLSO_CAPITAL).map(([k, v]) => [k, [v.m, v.n, v.expl ? 1 : 0]]))).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n</head>`);
+MODELO = MODELO.replace(/<\/head>/, `<meta name="dado-capitais-bolso" content="${JSON.stringify(Object.fromEntries(Object.entries(BOLSO_CAPITAL).map(([k, v]) => [k, [v.m, v.n, v.expl ? 1 : 0, v.lei || 0]]))).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n</head>`);
 const ponto = (t) => (/[.!?]$/.test(String(t).trim()) ? String(t).trim() : `${String(t).trim()}.`);
 function tabelaCargo(rotulo, linhas, { sub = (p) => partidoUF(p), gastos = "Gastos do mandato" } = {}) {
   const semV = linhas.length > 0 && linhas.every((x) => naoVerba(x.p)); // verba não lida: sem coluna de verba e sem "custo" (ausência de dado não é zero)
@@ -1104,7 +1109,7 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const extras = [CAM.meta.cidades && CAM.meta.cidades[cod] ? "quanto recebe e quanto gasta cada vereador" : vi ? "quanto recebe cada vereador em cada mês" : cg && cg.c ? "quanto a Câmara paga ao cargo de vereador" : null,
     PRE.meta.cidades && PRE.meta.cidades[cod] ? "quanto recebem o prefeito, o vice e os secretários" : vi && vi.prefeitura ? "quanto recebem o prefeito e o vice" : cgPref ? "quanto a Prefeitura paga ao prefeito e ao vice" : null].filter(Boolean);
   const bolso = BOLSO_CAPITAL[String(cod)];
-  const fraseBolso = bolso ? `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto${bolso.expl ? "; a folha soma o subsídio e outros pagamentos previstos em lei, a conta está na nota sobre a folha, antes da lista" : ""}). ` : "";
+  const fraseBolso = bolso && bolso.lei ? `Cada vereador ${de} recebe ${reaisC(bolso.m)} por mês (desde ${MESES[(bolso.lei % 100) - 1]}/${Math.floor(bolso.lei / 100)}). ` : bolso ? `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto${bolso.expl ? "; a folha soma o subsídio, outros pagamentos previstos em lei e o 13º, a conta está na nota sobre a folha, antes da lista" : ""}). ` : "";
   const texto = fraseBolso + (custo > 0
     ? `Em ${ano}, a Câmara Municipal ${de} (${uf}) custou ${reais(custo)}: ${reais(custo / 12)} por mês${pop ? `, ${reais(custo / pop)} por habitante no ano` : ""}${nv ? `, com ${nv} vereadores` : ""}.`
     : `O gasto da Câmara Municipal ${de} (${uf}) não aparece nas contas entregues ao Tesouro Nacional.`)
@@ -1115,8 +1120,9 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const porPessoa = !!((CAM.meta.cidades || {})[cod] || vi);
   const titulo = porPessoa ? `Vereadores ${de} (${uf}): quanto ganha cada um e quanto custa a Câmara | Contas do Poder`
     : `Câmara ${de} (${uf}): quanto custa e o teto do salário do vereador | Contas do Poder`;
-  const descBolso = bolso && custo > 0 ? [`Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto). A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`,
-    `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto). A Câmara custou ${reais(custo / 12)} por mês em ${ano}.`, `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto).`].find((t) => t.length <= 155) : null;
+  const dBolso = !bolso ? null : bolso.lei ? `Cada vereador ${de} recebe ${reaisC(bolso.m)} por mês (desde ${MESES[(bolso.lei % 100) - 1]}/${Math.floor(bolso.lei / 100)})` : `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto)`;
+  const descBolso = bolso && custo > 0 ? [`${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`,
+    `${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}.`, `${dBolso}.`].find((t) => t.length <= 155) : null;
   const descricao = descBolso ? descBolso : custo > 0
     ? `Custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.${vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto).` : ""} Contas entregues ao Tesouro Nacional, com a fonte.`
     : `${vi && vi.med ? `Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto). ` : ""}O gasto da Câmara ${de} (${uf}) não aparece nas contas do Tesouro Nacional.${vi && vi.med ? "" : " Veja o teto do salário do vereador, com a fonte."}`;

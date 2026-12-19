@@ -2823,7 +2823,7 @@
   const linhaForaDeDia = (id, classe = "nota") => {
     const f = foraDeDia()[id];
     if (!f) return null;
-    return h("p", { class: classe }, `Dados até ${fmtMes(f.m)}${SO_LINK_FORA.has(id) ? "." : `: ${f.t}`} `, h("a", { href: `/atualizacao#${idFonteDe(id)}`, onclick: () => { S.origem = "fonte_fora_de_dia"; } }, "Ver Atualização dos dados"), ".");
+    return h("p", { class: classe }, `Dados até ${fmtMes(f.m)}${SO_LINK_FORA.has(id) ? "." : f.t} `, h("a", { href: `/atualizacao#${idFonteDe(id)}`, onclick: () => { S.origem = "fonte_fora_de_dia"; } }, "Ver Atualização dos dados"), ".");
   };
   const linhaCongelada = (id, rotulo = "Folha") => {
     const m = congeladas()[id];
@@ -3092,11 +3092,11 @@
           h("div", { class: "conta__sub" }, h("span", null, `${num(c.pop, 0)} habitantes${c.nv ? ` · ${c.nv} vereadores` : ""}${c.cap ? " · capital" : ""}`))),
         null),
       // a mesma frase do primeiro parágrafo do HTML entregue (gerar.mjs, fraseBolso): o app apaga o HTML inicial e a escreve de novo, com o mesmo número
-      bolsoCapital(c) ? h("p", { class: "conta__texto" }, `Um vereador ${deCid(c.cod)} recebe ${reais(bolsoCapital(c)[0])} por mês (mediana de 2025, bruto${bolsoCapital(c)[2] ? "; a folha soma o subsídio e outros pagamentos previstos em lei, a conta está na nota sobre a folha, antes da lista" : ""}).`) : null,
+      bolsoCapital(c) ? h("p", { class: "conta__texto" }, bolsoCapital(c)[3] ? `Cada vereador ${deCid(c.cod)} recebe ${reaisC(bolsoCapital(c)[0])} por mês (desde ${fmtMes(bolsoCapital(c)[3])}).` : `Um vereador ${deCid(c.cod)} recebe ${reais(bolsoCapital(c)[0])} por mês (mediana de 2025, bruto${bolsoCapital(c)[2] ? "; a folha soma o subsídio, outros pagamentos previstos em lei e o 13º, a conta está na nota sobre a folha, antes da lista" : ""}).`) : null,
       h("div", { class: "cidade__corpo" },
         tem ? h("div", { class: "estatisticas" },
-          bolsoCapital(c) ? estatistica("Um vereador recebe", reais(bolsoCapital(c)[0]), h("span", null, `por mês em 2025, bruto (mediana dos ${bolsoCapital(c)[1]} com 3 meses ou mais no cargo; folha da Câmara). `,
-            bolsoCapital(c)[2] ? "A folha soma o subsídio e outros pagamentos previstos em lei: " : "", h("a", { href: bolsoCapital(c)[2] ? "#conta-bolso" : "#vereadores-lista", onclick: (e) => { e.preventDefault(); const a = document.getElementById(bolsoCapital(c)[2] ? "conta-bolso" : "vereadores-lista") || document.querySelector("#cidade .lista-estado__grupo"); if (a) a.scrollIntoView({ block: "center" }); } }, bolsoCapital(c)[2] ? "ver a conta" : "ver a lista"))) : null,
+          bolsoCapital(c) && bolsoCapital(c)[3] ? estatistica("Um vereador recebe", reaisC(bolsoCapital(c)[0]), h("span", null, `por mês, desde ${fmtMes(bolsoCapital(c)[3])} (o subsídio fixado em lei; o mesmo valor do compartilhar)`)) : bolsoCapital(c) ? estatistica("Um vereador recebe", reais(bolsoCapital(c)[0]), h("span", null, `por mês em 2025, bruto (mediana dos ${bolsoCapital(c)[1]} com 3 meses ou mais no cargo; folha da Câmara). `,
+            bolsoCapital(c)[2] ? "A folha soma o subsídio, outros pagamentos previstos em lei e o 13º: " : "", h("a", { href: bolsoCapital(c)[2] ? "#conta-bolso" : "#vereadores-lista", onclick: (e) => { e.preventDefault(); const a = document.getElementById(bolsoCapital(c)[2] ? "conta-bolso" : "vereadores-lista") || document.querySelector("#cidade .lista-estado__grupo"); if (a) a.scrollIntoView({ block: "center" }); } }, bolsoCapital(c)[2] ? "ver a conta" : "ver a lista"))) : null,
           estatistica("Custo da Câmara por mês", compacto(c.custo / 12), `${compacto(c.custo)} em ${c.ano}`),
           estatistica("Por habitante", reaisC(porHabMes(c)), `por mês (${reais(c.custo / c.pop)} por ano)`),
           c.nv ? estatistica("Custo da Câmara por vereador", compacto(c.custo / 12 / c.nv), `por mês: todo o gasto da Câmara dividido pelos ${c.nv} vereadores (não é o salário)`) : null) :
