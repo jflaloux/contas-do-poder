@@ -186,9 +186,12 @@ const BRASIL = (() => {
       const parte = ([fim, ks]) => `${lista(ks)} até ${mesAno(Number(fim))}${ks.includes("c") ? notasCota : ""}`;
       const longo = (g.length === 1 && !notasCota ? `de ${ini} a ${mesAno(Number(g[0][0]))}` : `de ${ini}: ${g.map(parte).join("; ")}`);
       const faltas = Object.entries(lac).flatMap(([k, ms]) => ms.map((m) => `${NOMES[k]} de ${mesAno(m)}`));
+      // a mesma coisa em lista curta (uma linha por parte), para a página /brasil: o que entra em cada soma, sem nada a menos
+      const maius = (t) => t[0].toUpperCase() + t.slice(1);
+      const itens = [...g.map(([fim, ks]) => `${maius(lista(ks))}: até ${mesAno(Number(fim))}${ks.includes("c") ? notasCota : ""}`), ...(faltas.length ? [`Sem ${faltas.join(" e sem ")}`] : [])];
       const fim = fimTotal || Math.max(...g.map(([f]) => Number(f)));
       const antes = g.map(([f, ks]) => [Number(f), ks.filter((k) => k !== "c")]).filter(([f, ks]) => f < fim && ks.length);
-      return { longo: longo + (faltas.length ? `; sem ${faltas.join(" e sem ")}` : ""), curto: `${ini} a ${mesAno(fim)}${antes.length ? ` (${antes.map(([f, ks]) => `${ks.map((k) => ({ r: "recebido", o: "outros gastos", e: "equipe" }[k])).join(" e ")} até ${mesAno(f)}`).join("; ")})` : ""}` };
+      return { itens, longo: longo + (faltas.length ? `; sem ${faltas.join(" e sem ")}` : ""), curto: `${ini} a ${mesAno(fim)}${antes.length ? ` (${antes.map(([f, ks]) => `${ks.map((k) => ({ r: "recebido", o: "outros gastos", e: "equipe" }[k])).join(" e ")} até ${mesAno(f)}`).join("; ")})` : ""}` };
     };
     B.periodoD = periodoDe("d"); B.periodoS = periodoDe("s");
     B.periodo = i ? mesAno(i) : "";
@@ -201,13 +204,27 @@ const BRASIL = (() => {
   B.ok = B.cidades.comValor > 0 && !!B.d && !!B.s && B.gov.n > 0;
   B.quadros = B.ok ? [
     { t: "Câmaras municipais", r: "Gasto por ano", v: curto(B.cidades.total), s: `${pt(B.cidades.comValor)} das ${pt(B.cidades.n)} cidades, contas de ${Object.keys(anos).sort().join(" e ")}` },
-    { t: "Deputados federais", r: "No mandato, com a equipe", v: curto(B.d.t.s), s: `${B.periodoD.curto}, ${pt(B.d.n)} deputados que passaram pelo cargo` },
-    { t: "Senadores", r: "Desde fev/2023, sem a equipe", v: curto(B.s.t.ss), s: `${B.periodoS.curto}, ${pt(B.s.n)} senadores; a equipe, estimada à parte` },
+    { t: "Deputados federais", r: "No mandato, com a equipe", v: curto(B.d.t.s), s: `${B.periodo ? `de ${B.periodo} até o último mês publicado de cada parte` : "até o último mês publicado de cada parte"}, ${pt(B.d.n)} deputados que passaram pelo cargo` },
+    { t: "Senadores", r: "Desde fev/2023, sem a equipe", v: curto(B.s.t.ss), s: `${B.periodo ? `de ${B.periodo} até o último mês publicado de cada parte` : "até o último mês publicado de cada parte"}, ${pt(B.s.n)} senadores; a equipe, estimada à parte` },
   ] : [];
+  // título e descrição de /brasil: os números saem daqui (mesma fonte das frases da página), com espaço comum em vez de espaço sem quebra
+  const sp = (t) => t.replace(/\u00a0/g, " ");
+  B.descricao = B.ok ? `Câmaras municipais: ${sp(longo(B.cidades.total))} em um ano; ${pt(B.cidades.vereadores)} vereadores eleitos em 2024. Deputados federais: ${sp(longo(B.d.t.s))} no mandato 2023–2026. Cada número com período e fonte.` : "";
   return B;
 })();
 if (!BRASIL.ok) MODELO = MODELO.replace(' · <a href="/brasil">O Brasil em números</a>', ""); // sem a página, nenhum link para ela (arquivo que falta não derruba nada, e o link não vira 404)
 MODELO = MODELO.replace(/<\/head>/, `<meta name="dado-n-cidades" content="${String(VALORES_DADO["n-cidades"] || "")}">\n${BRASIL.quadros.length === 3 ? `<meta name="dado-brasil" content="${JSON.stringify(BRASIL.quadros).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n` : ""}</head>`);
+// O bloco "No Brasil" da inicial já no HTML (o app.js desenha o mesmo bloco em secBrasil e troca este quando a página abre: mudando o texto lá, mude aqui):
+// sem ele, quem lê a inicial sem JavaScript (busca, assistentes) só vê "Carregando" e a página /brasil só tem o link do rodapé. DATA_ATUALIZADA é definida mais adiante.
+function brasilInicialHTML() {
+  if (BRASIL.quadros.length !== 3) return "";
+  const dt = `${DATA_ATUALIZADA.slice(8, 10)}/${DATA_ATUALIZADA.slice(5, 7)}/${DATA_ATUALIZADA.slice(0, 4)}`;
+  return `<section class="bloco" id="brasil" aria-labelledby="t-brasil"><p class="rotulo">O Brasil em números</p><h2 id="t-brasil">No Brasil</h2>`
+    + `<div class="grade-cartoes grade-cartoes--3">${BRASIL.quadros.map((c) => `<article class="cartao"><div class="cartao__cabeca"><h3>${esc(c.t)}</h3></div>`
+      + `<div class="estatistica"><span class="rotulo">${esc(c.r)}</span><span class="estatistica__valor">${esc(c.v)}</span><span class="estatistica__comp">${esc(c.s)}</span></div></article>`).join("")}</div>`
+    + `<p class="nota">Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte. Números lidos das fontes em ${dt}.</p>`
+    + `<p><a class="botao botao--leve" href="/brasil">Ver todos os números do Brasil\u00a0→</a></p></section>`;
+}
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const slugTxt = (t) => semAcento(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -422,6 +439,11 @@ MODELO = MODELO.replace(/<\/head>/, `<meta name="correcoes-paginas" content="${e
   if (!MODELO.includes(vazio)) throw new Error("index.html mudou: não achei o #chips-info vazio");
   MODELO = MODELO.replace(vazio, `<div class="numeros" id="chips-info">${numerosHTML()}</div>`);
 }
+{
+  const espera = '<main id="app" tabindex="-1">\n    <p class="carregando">Carregando os números oficiais…</p>\n  </main>';
+  if (!MODELO.includes(espera)) throw new Error("index.html mudou: não achei o <main> da inicial com o Carregando");
+  MODELO = MODELO.replace(espera, `<main id="app" tabindex="-1">\n    ${brasilInicialHTML()}\n    <p class="carregando">Carregando os números oficiais…</p>\n  </main>`);
+}
 
 // ------------------------------------------------------------------ a página pronta
 // troca, no index.html, o título, a descrição, o endereço oficial e as prévias, e põe um resumo em texto no lugar do
@@ -431,9 +453,9 @@ MODELO = MODELO.replace(/<\/head>/, `<meta name="correcoes-paginas" content="${e
 // ela trata). Nenhum valor em reais, nenhuma nota nem classificação: o número está na página, com a fonte.
 const jsonLd = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
 const SITE_LD = { "@type": "WebSite", name: "Contas do Poder", url: `${DOMINIO}/`, inLanguage: "pt-BR" };
-function pagina(caminho, titulo, descricao, corpo, { extras = [], carregando = true, about = null, ld = [], leve = false } = {}) {
+function pagina(caminho, titulo, descricao, corpo, { extras = [], carregando = true, about = null, ld = [], leve = false, modificado = null } = {}) {
   const url = `${DOMINIO}/${caminho}`;
-  const dadosEstruturados = [{ "@context": "https://schema.org", "@type": "WebPage", name: titulo.replace(/ \| Contas do Poder$/, ""), description: descricao, url, inLanguage: "pt-BR", isPartOf: SITE_LD, ...(about ? { about } : {}) },
+  const dadosEstruturados = [{ "@context": "https://schema.org", "@type": "WebPage", name: titulo.replace(/ \| Contas do Poder$/, ""), description: descricao, url, inLanguage: "pt-BR", isPartOf: SITE_LD, ...(about ? { about } : {}), ...(modificado ? { dateModified: modificado } : {}) },
     ...ld].map(jsonLd).join("\n");
   const trocas = [
     [/<body>/, '<body class="interna">'],
@@ -606,7 +628,7 @@ function detalhePessoaHTML(p, k, r) {
     const sub = casa.subsidio || [], ult = sub[sub.length - 1], prim = sub[0];
     const oc = (p.oc || []).length && !((p.oc || []).length === 1 && p.oc[0][0] <= `${casa.inicio}01` && !p.oc[0][1])
       ? p.oc.map(([a, b]) => { const d = (x) => `${x.slice(6, 8)}/${x.slice(4, 6)}/${x.slice(0, 4)}`; return b ? (a === b ? `em ${d(a)}` : `de ${d(a)} a ${d(b)}`) : `desde ${d(a)}`; }).join("; ") : null;
-    if (oc) notas.push(`${p.sup ? "Suplente. " : ""}No cargo ${oc}${p.gab ? ` (gabinete ${p.gab})` : ""}. ${casa.subsidio_folha ? "O salário é o que a folha pagou em cada mês." : "O salário conta só os dias no cargo."}`);
+    if (oc) notas.push(`${p.sup ? "Suplente. " : ""}No cargo ${oc}${p.gab ? ` (gabinete ${p.gab})` : ""}. ${casa.subsidio_folha ? "O salário é o que a folha pagou em cada mês." : casa.pago_em_licenca ? "O salário é o subsídio de cada mês em que a folha da Câmara pagou, também nos meses de licença." : "O salário conta só os dias no cargo."}`);
     const grupoTxt = p.k === "v" ? `vereadores ${deCidade(p.cid, (cidades[p.cid] || {}).n || "")}` : `${depUF(p.uf)} ${deUF(p.uf)}`;
     const igual = !casa.subsidio_folha && ult ? `O salário é o mesmo para todos os ${grupoTxt}: ${brl(ult[1])} por mês desde ${mesNum(ult[0])}${sub.length > 1 ? ` (${brl(prim[1])} em ${mesNum(prim[0])})` : ""}. ` : "";
     if (igual || casa.salario_nota) { const t = `${igual}${casa.salario_nota || ""}`; (/não (aparece|aparecem|entra|entram|abre|é publicad|são publicad)/i.test(t) ? avisos : notas).push(["", t]); }
@@ -1072,7 +1094,7 @@ const NOTA_CUSTO = "Custo por mês: o que vai para o bolso (salário, 13º e aux
 function paginaCargo({ caminho, titulo, descricao, rotulo, h1, intro, resumo, tabela, nota, trilha, extras = [] }) {
   if (descricao.length > 155) console.warn(`AVISO: descrição de ${caminho} com ${descricao.length} caracteres`);
   const corpo = trilhaHTML(trilha) + `<section class="bloco" id="cargo"><p class="rotulo">${esc(rotulo)}</p><h1 class="titulo-pagina">${esc(h1)}</h1>`
-    + `<ul class="lista nota">${intro.map((l) => `<li>${l}</li>`).join("")}</ul><p class="destaque">${esc(resumo)}</p>${tabela}<p class="nota">${nota}</p></section>`;
+    + `<ul class="lista nota">${[...intro, ...(BRASIL.ok && ["deputados-federais", "senadores", "governadores"].includes(caminho) ? [`<strong>No país:</strong> os números de cada cargo em <a href="/brasil">O Brasil em números</a>.`] : [])].map((l) => `<li>${l}</li>`).join("")}</ul><p class="destaque">${esc(resumo)}</p>${tabela}<p class="nota">${nota}</p></section>`;
   paginas.push([caminho, pagina(caminho, titulo, descricao, corpo, { carregando: false, leve: true, ld: [trilhaLD(trilha)], extras })]);
 }
 const NOME_RESERVADO = ["deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais", "cidades", "brasil"];
@@ -1122,40 +1144,41 @@ if (UFS_CIDADES.length) {
 // ------------------------------------------------------------------ /brasil: o Brasil em números (uma frase por cargo, com o período, a fonte e o link da lista)
 if (BRASIL.ok) {
   const { longo, curto, pt } = BRASIL, rc = (v) => (Number.isInteger(v) ? reais(v) : reaisC(v)), C = BRASIL.cidades, d = BRASIL.d, sn = BRASIL.s, g = BRASIL.gov;
-  const anosTxt = Object.keys(C.anos).sort().reverse().map((a) => `${pt(C.anos[a])} com o ano de ${a}`).join(" e ");
+  // "contas de 2025 em 5.413 cidades e de 2024 em 41": de que ano é o "um ano" da frase
+  const anosTxt = `contas de ${Object.keys(C.anos).sort().reverse().map((a, i) => `${a} em ${pt(C.anos[a])}${i ? "" : C.anos[a] === 1 ? " cidade" : " cidades"}`).join(" e de ")}`;
   const anosLista = Object.keys(C.anos).sort().join(" e ");
   const linhas = [
     ["Câmaras municipais",
-      `As Câmaras Municipais de ${pt(C.comValor)} das ${pt(C.n)} cidades gastaram ${longo(C.total)} no ano (${rc(C.total)}), ou ${longo(C.total / 12)} por mês: ${reaisC(C.total / C.pop)} por habitante no ano. É o gasto da Câmara inteira (vereadores, servidores, prédio, contratos), e não o salário dos vereadores. Das cidades com valor, ${anosTxt}. ${pt(C.semValor)} cidades não têm valor nas contas entregues ao Tesouro Nacional: aparecem como "não consta", e isso não é R$ 0.`,
+      `As Câmaras Municipais de ${pt(C.comValor)} das ${pt(C.n)} cidades gastaram ${longo(C.total)} em um ano (${anosTxt}), ou ${longo(C.total / 12)} por mês. O valor exato é ${rc(C.total)}, ou ${reaisC(C.total / C.pop)} por habitante no ano. É o gasto da Câmara inteira (vereadores, servidores, prédio, contratos), e não o salário dos vereadores. ${pt(C.semValor)} cidades não têm valor nas contas entregues ao Tesouro Nacional: aparecem como "não consta", e isso não é R$ 0.`,
       `Contas de ${anosLista}: o ano mais recente que o Tesouro tem para cada cidade`, fonteLink("Tesouro Nacional (Siconfi), função Legislativa, despesas liquidadas", SICONFI_URL), `<a href="/cidades">Cidades por estado</a>`],
     ["Vereadores",
       `São ${pt(C.vereadores)} vereadores eleitos em 2024, em ${pt(C.comVereadores)} das ${pt(C.n)} cidades. Nas outras ${pt(C.n - C.comVereadores)}, o arquivo do TSE que o site lê não traz o número de vereadores: aparecem como "não consta", e isso não é zero vereadores.`,
       "Eleitos em 2024", fonteLink("TSE, resultado das eleições de 2024", "https://dadosabertos.tse.jus.br/dataset/candidatos-2024"), `<a href="/cidades">Cidades por estado</a>`],
     ["Deputados federais",
       `Os ${pt(d.n)} deputados que passaram pelo cargo no mandato 2023–2026 custaram ${longo(d.t.s)} (${rc(d.t.s)}): ${longo(d.r.s)} que receberam, ${longo(d.c.s)} de cota parlamentar, ${longo(d.o.s)} de outros gastos e ${longo(d.e.s)} de equipe do gabinete, dado publicado pela Câmara; as quatro partes somam o total. A mediana por deputado é de ${rc(d.t.md)} por mês.`,
-      `Mandato 2023–2026, ${BRASIL.periodoD.longo}`, fonteLink("Câmara dos Deputados, dados abertos", ((BAL.meta.fontes || [])[0] || {}).url || "https://dadosabertos.camara.leg.br/swagger/api.html"), `<a href="/balanco">Balanço do mandato</a> · <a href="/deputados-federais">Deputados federais</a>`],
+      [`Mandato 2023–2026, de ${BRASIL.periodo}`, ...(BRASIL.periodoD.itens || [])], fonteLink("Câmara dos Deputados, dados abertos", ((BAL.meta.fontes || [])[0] || {}).url || "https://dadosabertos.camara.leg.br/swagger/api.html"), `<a href="/balanco">Balanço do mandato</a> · <a href="/deputados-federais">Deputados federais</a>`],
     ["Senadores",
       `Os ${pt(sn.n)} senadores que passaram pelo cargo desde fev/2023 custaram ${longo(sn.t.ss)} sem a equipe (${rc(sn.t.ss)}): ${longo(sn.r.s)} que receberam, ${longo(sn.c.s)} de cota parlamentar e ${longo(sn.o.s)} de outros gastos. A equipe do gabinete, ${longo(sn.e.s)}, é uma estimativa feita a partir da folha de pagamento e fica à parte: não entra no total.`,
-      `Desde fev/2023 (os senadores eleitos em 2022 têm mandato até 2031); ${BRASIL.periodoS.longo.replace(/^de [a-z]{3}\/\d{4}: /, "")}`, fonteLink("Senado Federal, transparência e dados abertos", ((BAL.meta.fontes || []).find((f) => /Portal da Transparência/.test(f.nome)) || {}).url || "https://www6g.senado.leg.br/transparencia/sen/"), `<a href="/balanco?casa=s">Balanço do mandato</a> · <a href="/senadores">Senadores</a>`],
+      [`Desde ${BRASIL.periodo} (os senadores eleitos em 2022 têm mandato até 2031)`, ...(BRASIL.periodoS.itens || [])], fonteLink("Senado Federal, transparência e dados abertos", ((BAL.meta.fontes || []).find((f) => /Portal da Transparência/.test(f.nome)) || {}).url || "https://www6g.senado.leg.br/transparencia/sen/"), `<a href="/balanco?casa=s">Balanço do mandato</a> · <a href="/senadores">Senadores</a>`],
     ["Governadores",
       `São ${pt(g.n)} governadores. O salário do cargo vai de ${rc(g.min)} a ${rc(g.max)} por mês, com mediana de ${rc(g.mediana)}; a soma dos ${pt(g.n)} é de ${rc(g.soma)} por mês.`,
       "Valor mensal em vigor em cada estado, bruto", `<a href="/governadores">Lei ou folha de pagamento de cada estado</a>`, `<a href="/governadores">Governadores</a>`],
     ["Deputados estaduais e distritais",
       `São ${pt(BRASIL.assembleias)} Assembleias Legislativas${BRASIL.cldf ? " e a Câmara Legislativa do Distrito Federal" : ""}. A Constituição limita o salário do deputado estadual a ${rc(BRASIL.tetoDepEstadual)} por mês. O site não soma o gasto das Assembleias: cada uma publica uma parte dos dados.`,
-      "Limite em vigor; dados de cada Assembleia, no período que ela publica", `<a href="/governadores">A página de cada estado</a> leva à Assembleia`, `<a href="/governadores">Escolha o estado</a>`],
+      "Limite em vigor; dados de cada Assembleia, no período que ela publica", `A Assembleia de cada estado, no site dela`, `<a href="/governadores">Escolha o estado</a>: a página do governador leva à Assembleia · <a href="/indice">O que cada Assembleia publica</a>`],
   ];
   // um cartão por cargo (a tabela de cinco colunas não cabe no celular): o cargo, a frase e, embaixo, o período, a fonte e a lista
   const tabela = `<div class="grade-cartoes">${linhas.map(([cargo, frase, periodo, fonte, lista]) => `<article class="cartao brasil-linha"><h2 class="h3">${esc(cargo)}</h2><p>${esc(frase)}</p>`
-    + `<p class="nota"><strong>Período:</strong> ${esc(periodo)}<br><strong>Fonte:</strong> ${fonte}<br><strong>Ver a lista:</strong> ${lista}</p></article>`).join("")}</div>`;
+    + `<div class="nota">${Array.isArray(periodo) ? `<strong>Período:</strong><ul class="lista">${periodo.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<strong>Período:</strong> ${esc(periodo)}<br>`}<strong>Fonte:</strong> ${fonte}<br><strong>Ver a lista:</strong> ${lista}</div></article>`).join("")}</div>`;
   const fora = `<h2 class="h3" id="fora">O que não está aqui</h2><ul class="lista nota"><li>O orçamento inteiro da Câmara dos Deputados e do Senado (servidores, prédio, aposentados): o site só tem o custo dos mandatos.</li><li>O custo das Assembleias Legislativas.</li><li>O Executivo e o Judiciário como um todo.</li><li>Qualquer total do Legislativo que some linhas de períodos e conceitos diferentes, como um ano de Câmaras municipais com quatro anos de mandato federal.</li></ul>`;
   const trilha = [["O Brasil em números", null]];
   const corpoPag = trilhaHTML(trilha) + `<section class="bloco" id="cargo"><p class="rotulo">Todos os cargos</p><h1 class="titulo-pagina">O Brasil em números</h1>`
     + `<ul class="lista nota"><li><strong>O que mostra:</strong> uma frase por cargo, com o número que os arquivos do site trazem, o período e a fonte. Cada cargo tem o link da lista, para ver a pessoa ou a cidade.</li>`
     + `<li><strong>Como ler:</strong> os cargos não se somam: cada um tem um período e um conceito (o gasto de um ano das Câmaras municipais não é o custo de quatro anos de mandato federal).</li></ul>`
-    + `${tabela}${fora}<p class="nota">Os números são refeitos a cada atualização semanal. As fontes de cada dado estão em <a href="/fontes">Fontes dos dados</a>.</p></section>`;
-  paginas.push(["brasil", pagina("brasil", "O Brasil em números: Câmaras municipais, deputados, senadores e governadores | Contas do Poder",
-    `Câmaras municipais, vereadores, deputados federais, senadores, governadores e deputados estaduais: o número de cada cargo, com o período e a fonte.`, corpoPag,
-    { carregando: false, leve: true, ld: [trilhaLD(trilha)] })]);
+    + `${tabela}${fora}<p class="nota">Números lidos das fontes em ${esc(`${DATA_ATUALIZADA.slice(8, 10)}/${DATA_ATUALIZADA.slice(5, 7)}/${DATA_ATUALIZADA.slice(0, 4)}`)}. As fontes de cada dado estão em <a href="/fontes">Fontes dos dados</a>.</p></section>`;
+  paginas.push(["brasil", pagina("brasil", "Quanto custam Câmaras de vereadores, deputados e senadores no Brasil | Contas do Poder",
+    BRASIL.descricao, corpoPag,
+    { carregando: false, leve: true, ld: [trilhaLD(trilha)], modificado: DATA_ATUALIZADA })]);
 }
 {
   const lim = Object.entries((D.meta.limites_cota_camara) || {}).sort((a, b) => a[1] - b[1]);
@@ -1509,6 +1532,7 @@ if (BAL && (BAL.p || []).length) {
     + `<details class="balanco-ressalvas balanco-pontos"><summary>Ler as ${pontos.length} ressalvas</summary><ul class="lista">${pontos.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details></div>`
     + `<div class="balanco-casa"><h2 class="h3">Resumo de cada casa</h2><ul class="lista">${casa("d", "Câmara dos Deputados", "deputados")}${casa("s", "Senado Federal", "senadores")}</ul></div>`
     + `<p class="nota">${esc(lide)}</p>`
+    + (BRASIL.ok ? '<p class="nota">No país: os números de cada cargo em <a href="/brasil">O Brasil em números</a>.</p>' : "")
     + '<details class="balanco-ressalvas balanco-como"><summary>As fontes</summary><ul class="lista">' + (BAL.meta.fontes || []).map((x) => `<li><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.nome)}&nbsp;↗</a></li>`).join("") + "</ul></details>"
     + '<p class="nota">Os dados, uma linha por pessoa: <a href="/dados/balanco.csv" download>balanco.csv</a> e <a href="/dados/balanco.json" download>balanco.json</a>. Os arquivos de dados e as cópias públicas estão em <a href="/dados-abertos">dados abertos</a>.</p></section>';
   const titulo = "Balanço 2023–2026: o que cada deputado federal e senador recebeu e usou | Contas do Poder";

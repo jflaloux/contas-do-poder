@@ -1902,7 +1902,7 @@
         const igual = !c.subsidio_folha && ultimo
           ? `O salário é o mesmo para todos os ${plural(grupo(p))}: ${reaisC(ultimo[1])} por mês desde ${fmtMes(ultimo[0])}${sub.length > 1 ? ` (${reaisC(primeiro[1])} em ${fmtMes(primeiro[0])})` : ""}. ` : "";
         add(lado,
-          oc ? h("p", { class: "nota" }, `${p.sup ? "Suplente. " : ""}No cargo ${oc}${p.gab ? ` (gabinete ${p.gab})` : ""}. ${c.subsidio_folha ? "O salário é o que a folha pagou em cada mês." : "O salário conta só os dias no cargo."}`) : null,
+          oc ? h("p", { class: "nota" }, `${p.sup ? "Suplente. " : ""}No cargo ${oc}${p.gab ? ` (gabinete ${p.gab})` : ""}. ${c.subsidio_folha ? "O salário é o que a folha pagou em cada mês." : c.pago_em_licenca ? "O salário é o subsídio de cada mês em que a folha da Câmara pagou, também nos meses de licença." : "O salário conta só os dias no cargo."}`) : null,
           // rosa (aviso) só quando falta parte do que a pessoa recebe; o resto é explicação (caixa neutra)
           igual || c.salario_nota ? h("p", { class: avisoOuNota(c.salario_nota) }, `${igual}${c.salario_nota || ""}`) : null,
           (c.notas || []).map((n) => h("p", { class: "nota" }, n)),
@@ -3967,7 +3967,7 @@
       h("div", { class: "grade-cartoes grade-cartoes--3" }, q.map((c) => h("article", { class: "cartao" },
         h("div", { class: "cartao__cabeca" }, h("h3", null, c.t)),
         estatistica(c.r, c.v, c.s)))),
-      h("p", { class: "nota" }, "Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte."),
+      h("p", { class: "nota" }, "Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte." + (/^\d{2}\/\d{2}\/\d{4}$/.test(atualizadoEm()) ? ` Números lidos das fontes em ${atualizadoEm()}.` : "")),
       h("p", null, h("a", { class: "botao botao--leve", href: "/brasil", onclick: () => { S.origem = "inicio"; evento("abrir_brasil", { origem: "inicio" }); } }, "Ver todos os números do Brasil\u00a0→")));
   }
   const METRICAS = {
