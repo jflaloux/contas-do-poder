@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-19T15:17:19",
+ "gerado_em": "2026-12-19T15:30:57",
  "ultimo_mes_fechado": 202611,
  "fontes": [
   {
@@ -78,17 +78,6 @@
    "so_brasil": false,
    "falha_desde": null,
    "erro": "o Estado publica a série histórica da remuneração com meses de atraso"
-  },
-  {
-   "fonte": "judiciario/stf",
-   "situacao": "atrasada (fonte)",
-   "ultimo_mes": 202608,
-   "meses_atras": 3,
-   "ultimo_sucesso": "2026-12-12T20:24:27",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": "os dados do STF vêm da cópia que o DadosJusBr faz da folha publicada pelo STF, e o DadosJusBr publica os meses com atraso"
   },
   {
    "fonte": "assembleias/pr",
@@ -703,6 +692,28 @@
    "ultimo_sucesso": "2026-12-12T20:24:24",
    "onde": "exterior",
    "so_brasil": false,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
+   "fonte": "judiciario/stf",
+   "situacao": "ok",
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-12-12T20:24:27",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
+   "fonte": "judiciario/stf_oficial",
+   "situacao": "ok",
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-12-19T15:27:25",
+   "onde": "brasil",
+   "so_brasil": true,
    "falha_desde": null,
    "erro": null
   },

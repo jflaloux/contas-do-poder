@@ -1,6 +1,6 @@
-# Situação das fontes (19/12/2026 15:17, rodada: brasil)
+# Situação das fontes (19/12/2026 15:30, rodada: brasil)
 
-Último mês fechado: 11/2026. 108 fontes: 94 ok, 4 com o atraso da própria fonte, 2 atrasadas, 2 falhando, 6 congeladas.
+Último mês fechado: 11/2026. 109 fontes: 96 ok, 3 com o atraso da própria fonte, 2 atrasadas, 2 falhando, 6 congeladas.
 
 Desde a rodada anterior (semana de 08/12/2026):
 
@@ -20,7 +20,6 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | assembleias/ma (só do Brasil) | atrasada (fonte) | 08/2026 | 2026-12-15 | brasil | a Alema publica a prestação de contas de cada deputado com meses de atraso; o site vai até o último mês com 80% dos depu |
 | assembleias/rj | atrasada (fonte) | 08/2026 | 2026-12-18 | brasil | ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado) |
 | folhas/SP | atrasada (fonte) | 04/2026 | 2026-12-12 | exterior | o Estado publica a série histórica da remuneração com meses de atraso |
-| judiciario/stf | atrasada (fonte) | 08/2026 | 2026-12-12 | exterior | os dados do STF vêm da cópia que o DadosJusBr faz da folha publicada pelo STF, e o DadosJusBr publica os meses com atras |
 | assembleias/pr | congelada | 09/2026 | 2026-10-27 | exterior | desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado às consu |
 | folhas/PA (só do Brasil) | congelada | 03/2026 | 2026-10-02 | brasil | desde abr/2026 a consulta pública da folha do Estado não mostra quem tem mandato eletivo |
 | folhas/RJ (só do Brasil) | congelada | 03/2026 | 2026-10-02 | brasil | desde mar/2026 o governador em exercício é o presidente do Tribunal de Justiça, pago pelo Tribunal, e o cargo de vice es |
@@ -77,6 +76,8 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | folhas/SC | ok | 11/2026 | 2026-12-12 | exterior | HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores |
 | folhas/SE (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | judiciario/pgr | ok | 10/2026 | 2026-12-12 | exterior |  |
+| judiciario/stf | ok | 11/2026 | 2026-12-12 | exterior |  |
+| judiciario/stf_oficial (só do Brasil) | ok | 11/2026 | 2026-12-19 | brasil |  |
 | judiciario/stj | ok | 11/2026 | 2026-12-15 | brasil | HTTPError: 403 Client Error: Forbidden for url: https://transparencia.web.stj.jus.br/api/transparencia/consultarmesrefer |
 | judiciario/stm | ok | 09/2026 | 2026-12-12 | exterior |  |
 | judiciario/stm_oficial (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |

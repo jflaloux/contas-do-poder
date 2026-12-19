@@ -44,12 +44,16 @@ NOTAS_GERAIS = [
 ]
 NOTAS = {
     "STF": ["Fonte: a cópia do arquivo oficial do STF (consulta egesp-portal.stf.jus.br) guardada pelo DadosJusBr (licença CC BY "
-            "4.0). O robô do Contas do Poder ainda não lê a consulta do STF.",
+            "4.0). Os meses que o DadosJusBr não tem vêm da própria consulta do STF (o detalhe de cada ministro, com as mesmas "
+            "colunas do arquivo).",
             "Em dez/2025 o arquivo do STF repete cada coluna e cada linha (valores iguais): vale uma de cada. O pacote padronizado do "
             "DadosJusBr daquele mês ficou com as colunas trocadas; por isso os valores aqui saem da cópia do arquivo oficial.",
             "Em jul/2026, para dois ministros, a coluna Férias traz um valor que os totais do próprio arquivo subtraem; aqui ele "
             "entra com sinal negativo (o DadosJusBr soma).",
-            "A partir de jul/2026, o arquivo traz valores em vantagens pessoais para 9 dos 10 ministros (de 5% a 35% do subsídio)."],
+            "A partir de jul/2026, o arquivo traz valores em vantagens pessoais para 9 dos 10 ministros (de 5% a 35% do subsídio); "
+            "em set e out/2026, a consulta do STF, para os 10 (de 15% a 35%).",
+            "Em nov/2026, a consulta do STF põe na coluna Indenizações, para os 10 ministros, o mesmo valor que em out/2026 vinha "
+            "em vantagens pessoais."],
     "STJ": ["Fonte: a API da página de transparência do STJ (Detalhamento da folha de pagamento).",
             "Desde mai/2026 a página dá o nome de cada parcela (por exemplo PVTAC e GECJAO, classificadas como indenizatórias). "
             "Antes, só o total de cada grupo: o abono de permanência fica nas vantagens pessoais, e as férias e o 13º, nas eventuais."],
@@ -76,6 +80,9 @@ NOTAS = {
             "cargo de carreira (subprocurador-geral da República) e a lotação PGR.",
             "O total do arquivo não inclui as verbas indenizatórias nem as outras remunerações temporárias; aqui o total soma tudo."],
 }
+# órgão que vem do DadosJusBr e tem os meses que faltam lidos na consulta oficial: (trecho do endereço, nome da consulta)
+OFICIAL = {"STM": ("stm.jus.br", "consulta oficial do STM (Remuneração de Servidores, aba Ministros Ativos)"),
+           "STF": ("stf.jus.br", "consulta do STF (Rendimentos da Folha, detalhe de cada ministro)")}
 VIA = {"STF": "DadosJusBr", "STM": "DadosJusBr", "TSE": "DadosJusBr", "STJ": "oficial", "TST": "oficial", "CNJ": "oficial", "PGR": "oficial"}
 FONTE = {"STF": "https://egesp-portal.stf.jus.br/transparencia/rendimento_folha", "STJ": "https://transparencia.web.stj.jus.br/",
          "TST": "https://transparencia-remuneracao.tst.jus.br/", "STM": "https://www2.stm.jus.br/rem_web/index.php/ctrl_remuneracao",
@@ -234,17 +241,17 @@ def montar():
         reserva = sorted(int(f["ano_mes"]) for f in fontes if VIA[org] == "oficial" and "dadosjusbr" in (f.get("url") or "")
                          and int(f["pessoas"] or 0))
         via = "oficial e DadosJusBr" if reserva else VIA[org]
-        if org == "STM" and any("stm.jus.br" in (f.get("url") or "") and int(f["pessoas"] or 0) for f in fontes):
-            via = "DadosJusBr e consulta oficial"  # os meses que o DadosJusBr não tem vêm da consulta oficial (stm.py)
+        if org in OFICIAL and any(OFICIAL[org][0] in (f.get("url") or "") and int(f["pessoas"] or 0) for f in fontes):
+            via = "DadosJusBr e consulta oficial"  # os meses que o DadosJusBr não tem vêm da consulta oficial (stm.py, stf.py)
         notas_org = NOTAS.get(org, []) + ([
             f"Meses que vieram do DadosJusBr (licença CC BY 4.0), porque a fonte oficial não abriu para o robô: "
             f"{', '.join(f'{m % 100:02d}/{m // 100}' for m in reserva)}. Voltam a vir da fonte oficial quando ela abrir."] if reserva else [])
-        # STM: os meses que o DadosJusBr não tem e que vieram da consulta oficial do STM (coleta/judiciario/stm.py)
-        oficiais = sorted(int(f["ano_mes"]) for f in fontes if "stm.jus.br" in (f.get("url") or "") and int(f["pessoas"] or 0))
+        # STM e STF: os meses que o DadosJusBr não tem e que vieram da consulta oficial (coleta/judiciario/stm.py e stf.py)
+        oficiais = sorted(int(f["ano_mes"]) for f in fontes if org in OFICIAL and OFICIAL[org][0] in (f.get("url") or "")
+                          and int(f["pessoas"] or 0))
         if oficiais:
-            notas_org.append(f"{', '.join(f'{m % 100:02d}/{m // 100}' for m in oficiais)}: pela consulta oficial do STM (Remuneração "
-                             f"de Servidores, aba Ministros Ativos), porque o DadosJusBr não tem esses meses; valores antes do "
-                             f"abate-teto, como nos outros meses.")
+            notas_org.append(f"{', '.join(f'{m % 100:02d}/{m // 100}' for m in oficiais)}: pela {OFICIAL[org][1]}, porque o "
+                             f"DadosJusBr não tem esses meses; valores antes do abate-teto, como nos outros meses.")
         metas[org] = {
             "n": oc.get("nome", org), "sigla": org, "vagas": oc.get("vagas"), "no_cargo": no_cargo, "inicio": comum.INICIO,
             "ultimo_mes": ultimo, "anos": [str(a) for a in sorted({am // 100 for am in janela})], "via": via,

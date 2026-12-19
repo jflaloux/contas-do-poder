@@ -298,6 +298,11 @@
   "ultimo_erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php",
   "ultima_falha": "2026-12-15T14:55:07"
  },
+ "judiciario/stf_oficial": {
+  "ultima_tentativa": "2026-12-19T15:27:25",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-19T15:27:25"
+ },
  "judiciario/stj": {
   "ultima_tentativa": "2026-12-15T14:54:56",
   "falhas": 0,

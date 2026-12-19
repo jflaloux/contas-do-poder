@@ -1016,6 +1016,52 @@ def executar():
                 os.environ["GITHUB_ACTIONS"] = antes_env
     caso("dado_velho: no Mac, pela data do arquivo (recém-gravado não, 2 dias sim, ausente sim); no GitHub, sempre velho",
          fora == (False, True, True, False) and no_github is True)
+    # STF pela consulta oficial (coleta/judiciario/stf.py): a lista (com aposentados e o líquido, que não é lido) e o
+    # "Mais Informações", que vem como JavaScript com o HTML do modal; os descontos (H a M) não entram (valores inventados)
+    from coleta.judiciario import dadosjusbr, stf as jstf
+    lista = ("<h5>Remuneração</h5><table><thead><tr><th>Referência: Novembro/2026</th></tr></thead><tbody>"
+             "<tr><td>1</td><td>FULANO DE TAL</td><td>MINISTRO</td><td></td><td></td><td>GABINETE MINISTRO FULANO</td><td>MINISTRO</td>"
+             "<td>R$ 62.594,36</td><td>R$ 40.000,00</td><td><a data-remote=\"true\" href=\"/transparencia/show_detalhes?id=11\">Mais</a></td></tr>"
+             "<tr><td>2</td><td>BELTRANO</td><td>MINISTRO</td><td></td><td></td><td></td><td>APOSENTADO MINISTRO</td>"
+             "<td>R$ 60.000,00</td><td>R$ 50.000,00</td><td><a href=\"/transparencia/show_detalhes?id=12\">Mais</a></td></tr>"
+             "</tbody></table><div>Exibindo 1 - 2 de 2 registros</div>")
+    ref_l, total_l, linhas_l = jstf.ler_lista(lista)
+    letras = {"A": ("Vencimentos / Subsídios", "46.366,19"), "B": ("Vantagens Pessoais", "0,00"),
+              "C": ("Vantagens de natureza periódica/eventual ou relativas às lotações dos servidores", "0,00"),
+              "D": ("Exercício de cargo em comissão/função comissionada", "0,00"),
+              "E": ("Rendimento Bruto antes do teto constitucional", "46.366,19"), "F": ("Total bruto após teto constitucional", "46.366,19"),
+              "G": ("Abono de Permanência", "7.552,67"), "H": ("Contribuição previdenciária", "-5.000,00"), "I": ("Imposto de Renda", "-9.000,00"),
+              "J": ("Total de descontos compulsórios", "14.000,00"), "K": ("Abate teto", "0,00"), "L": ("Descontos diversos", "123,45"),
+              "M": ("Total de descontos", "14.123,45"), "N": ("Férias", "0,00"), "O": ("Gratificação natalina e antecipação", "0,00"),
+              "P": ("Auxílios e benefícios", "0,00"), "Q": ("Indenizações", "16.228,17"),
+              "R": ("Exercícios Anteriores e licença prêmio convertida em pecúnia", "0,00"), "S": ("Auxílio Moradia", "0,00")}
+    secoes = [("A", "B", "C", "D", "E", "F", "G"), ("H", "I", "J", "K", "L", "M"), ("N", "O", "P", "Q", "R", "S")]
+    modal = ("<table><tr><td>Mês/Ano</td><td>Novembro/2026</td><td>Nome</td><td>FULANO DE TAL</td><td>Data de Admissão:</td>"
+             "<td>01/01/2020</td></tr><tr><td>Lotação</td><td>GABINETE MINISTRO FULANO</td><td>Cargo Efetivo</td><td>MINISTRO</td></tr></table>"
+             + "".join("<table><tr>" + "".join(f"<th>({l}) {letras[l][0]}</th>" for l in s) + "</tr><tr>"
+                       + "".join(f"<td>R$ {letras[l][1]}</td>" for l in s) + "</tr></table>" for s in secoes)
+             + "<p>Legenda:</p><p>(A) Vencimentos / Subsídios: texto</p>")
+    js = '$("#modal_content_full").html("' + modal.replace('"', '\\"').replace("/", "\\/") + '");'
+    det = jstf.ler_detalhe(js)
+    det_ok = (det["Nome"] == "FULANO DE TAL" and det["Mês/Ano"] == "Novembro/2026" and abs(det["Indenizações"] - 16228.17) < 0.005
+              and abs(det["Abono de Permanência"] - 7552.67) < 0.005 and "Imposto de Renda" not in det
+              and "Descontos diversos" not in det and "Contribuição previdenciária" not in det and "Data de Admissão" not in det)
+    linhas_stf = dadosjusbr.linhas_stf(202611, [dict(det, **{"Situação Funcional": "MINISTRO", jstf.SOMADA: linhas_l[0]["somada"]})],
+                                       jstf.CONSULTA, jstf.NOTA, grupo="Consulta do STF")
+    caso("STF (consulta oficial): lista com a referência, o total e só id, nome, situação e bruto (sem o líquido); detalhe por "
+         "letra, sem os descontos; mesma conta da cópia do DadosJusBr (total = subsídio + abono + indenizações)",
+         ref_l == 202611 and total_l == 2 and [x["id"] for x in linhas_l] == ["11", "12"] and "liquid" not in str(linhas_l[0]).lower()
+         and abs(linhas_l[0]["somada"] - 62594.36) < 0.005 and det_ok and len(linhas_stf) == 1
+         and abs(float(linhas_stf[0]["total_bruto"]) - 70147.03) < 0.005 and "nota" in linhas_stf[0]
+         and linhas_stf[0]["itens"] == "Consulta do STF: Indenizações = 16228.17" and "conferir" not in linhas_stf[0]["nota"])
+    modal_mudou = modal.replace("(Q) Indenizações", "(Q) Outra coisa")
+    try:
+        jstf.ler_detalhe('$("#m").html("' + modal_mudou.replace('"', '\\"') + '");')
+        mudou_falha = False
+    except RuntimeError:
+        mudou_falha = True
+    caso("STF (consulta oficial): coluna com outro nome no detalhe para a coleta (leiaute novo), em vez de ler valor trocado",
+         mudou_falha)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 

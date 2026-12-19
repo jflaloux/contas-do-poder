@@ -162,10 +162,18 @@ def ler_stf(conteudo_backup):
 def mes_stf(am):
     """STF: os valores saem da cópia do arquivo oficial (backups/) e o pacote padronizado só serve de referência: em
     dez/2025 o pacote do DadosJusBr tem as colunas trocadas (o arquivo daquele mês repete cada coluna)."""
-    cfg = ORGAOS["STF"]
     url = backup("STF", am)
+    nota = (f"via DadosJusBr (CC BY 4.0): cópia do arquivo oficial do {ORGAOS['STF']['fonte']}, guardada pelo DadosJusBr; "
+            f"pacote padronizado: {pacote('STF', am)}")
+    return linhas_stf(am, ler_stf(_get(url).content), url, nota)
+
+
+def linhas_stf(am, ds, url, nota_base, grupo="Arquivo do STF"):
+    """As linhas do STF a partir das linhas do arquivo oficial ({coluna: texto ou número}, com os nomes das colunas do
+    arquivo): a cópia que o DadosJusBr guarda (mes_stf) ou o detalhe de cada ministro na consulta do STF (stf.py)."""
+    cfg = ORGAOS["STF"]
     linhas = []
-    for d in ler_stf(_get(url).content):
+    for d in ds:
         if not cfg["funcao"](d.get("Situação Funcional") or d.get("Cargo Efetivo") or ""):
             continue
         partes, itens = {x: 0.0 for x in comum.PARTES}, []
@@ -173,9 +181,8 @@ def mes_stf(am):
             v = comum.numero(d.get(col))
             partes[parte] = round(partes[parte] + v, 2)
             if v and (parte == "indenizacoes" or col.startswith("Exercícios")):
-                itens.append(("Arquivo do STF", col, v))
-        nota = (f"via DadosJusBr (CC BY 4.0): cópia do arquivo oficial do {cfg['fonte']}, guardada pelo DadosJusBr; "
-                f"pacote padronizado: {pacote('STF', am)}")
+                itens.append((grupo, col, v))
+        nota = nota_base
         outras_arquivo = round(comum.numero(d.get("Remuneração Bruta após o teto constitucional somada com outras verbas"))
                                - comum.numero(d.get("Total bruto após teto constitucional")), 2)
         outras_partes = round(sum(comum.numero(d.get(c)) for c in OUTRAS_VERBAS_STF), 2)
@@ -184,7 +191,8 @@ def mes_stf(am):
             if fer and abs(outras_arquivo - (outras_partes - 2 * fer)) <= 0.05:
                 partes["ferias"] = -fer
                 nota += (f"; a coluna Férias do arquivo traz {fer:.2f}, e os totais do próprio arquivo subtraem esse valor "
-                         "(o sinal foi trocado aqui, e o pacote do DadosJusBr soma)")
+                         + ("(o sinal foi trocado aqui, e o pacote do DadosJusBr soma)" if "DadosJusBr" in nota_base
+                            else "(o sinal foi trocado aqui)"))
             else:
                 nota += "; os totais do arquivo não batem com a soma das partes (a conferir)"
                 log(f"  STF {am} {d.get('Nome')}: totais do arquivo ({outras_arquivo:.2f}) ≠ partes ({outras_partes:.2f})")

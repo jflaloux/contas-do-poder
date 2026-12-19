@@ -180,8 +180,8 @@ armadilhas que não estão escritas em outro lugar.
   s para ~20 s); chamadas em paralelo se derrubam. Rode os robôs em partes curtas (`definir_prazo(70)` com `timeout 85`),
   um por vez. Depois que a ligação volta, a permissão de apagar arquivos na pasta precisa ser pedida de novo.
 - Judiciário: STF, STM e TSE vêm do DadosJusBr (CC BY 4.0, sempre com o crédito). A consulta do STF
-  (egesp-portal, robots.txt Disallow: /) e a do STM (www2.stm.jus.br/rem_web) podem ser lidas pela regra do robots.txt
-  de 08/10/2026 (ainda não feito); o 403 do TSE não se contorna. Do STF, os valores saem da cópia do arquivo oficial (backups/), não do pacote: dez/2025 tem colunas e linhas
+  (egesp-portal, robots.txt Disallow: /) e a do STM (www2.stm.jus.br/rem_web) são lidas pela regra do robots.txt
+  de 08/10/2026, só nos meses que faltam no DadosJusBr (`judiciario/stf.py` e `stm.py`, no Mac); o 403 do TSE não se contorna. Do STF, os valores saem da cópia do arquivo oficial (backups/), não do pacote: dez/2025 tem colunas e linhas
   repetidas, e o sinal das férias de jul/2026 se acerta pelos totais do próprio arquivo.
 - Judiciário: a "remuneração do órgão de origem" (TSE, CNJ) nunca entra, para não somar duas vezes. Quem aparece na folha
   e não está em dados/judiciario/composicao.json vira aviso no log (os nomes "fora" já conferidos ficam no arquivo).

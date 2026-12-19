@@ -1,6 +1,6 @@
 """Roda uma fonte do Judiciário só, com tempo máximo.
 
-Uso: python3 -m coleta.judiciario stj [segundos]   (padrão: 150 s; fontes: stj, tst, cnj, pgr, stf, stm, tse)
+Uso: python3 -m coleta.judiciario stj [segundos]   (padrão: 150 s; fontes: stj, tst, cnj, pgr, stf, stm, tse, stm_oficial, stf_oficial)
      python3 -m coleta.judiciario site [sem-fotos]  (só escreve site/dados/judiciario.json com o que já está gravado)
 
 Útil onde cada comando tem tempo limitado: o robô grava o que já pegou e, se o tempo acabar, continua de onde parou

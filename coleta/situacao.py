@@ -35,12 +35,13 @@ ATRASOS_CONHECIDOS = {
                              "10/11/2026); a reserva do TCE-CE cobre os meses seguintes",
     "judiciario/stm_oficial": "a consulta oficial do STM só completa os meses que o DadosJusBr não tem (jan, mar e abr/2026 e, até o "
                               "DadosJusBr publicar, o mês mais recente): o último mês dela não é o do STM (ver judiciario/stm)",
-    # STF, STM e TSE: o site lê a cópia que o DadosJusBr faz da folha de cada tribunal. O DadosJusBr coleta uma vez por mês
-    # (por volta do dia 16), mas não todo órgão todo mês: em 19/12/2026, o STF ia só até ago/2026 no DadosJusBr (a API dá
-    # 204 para set/2026), e a consulta do próprio STF (egesp-portal.stf.jus.br/transparencia/rendimento_folha) já mostrava
-    # nov/2026. Para ficar em dia: ler a consulta do STF, como a do STM (judiciario/stm_oficial). O texto vai para o site.
-    "judiciario/stf": "os dados do STF vêm da cópia que o DadosJusBr faz da folha publicada pelo STF, e o DadosJusBr publica os "
-                      "meses com atraso",
+    # set a nov/2026 em 19/12/2026 (o último mês do STF no site fica em judiciario/stf)
+    "judiciario/stf_oficial": "a consulta oficial do STF só completa os meses que o DadosJusBr não tem: o último mês dela não é "
+                              "o último mês do STF no site",
+    # STM e TSE: o site lê a cópia que o DadosJusBr faz da folha de cada tribunal. O DadosJusBr coleta uma vez por mês (por
+    # volta do dia 16), mas não todo órgão todo mês. O STF saiu daqui em 19/12/2026: os meses que o DadosJusBr não tem vêm
+    # da consulta do próprio STF (judiciario/stf_oficial), e o STF atrasado passa a ser falha nossa ou atraso do STF, sem
+    # texto fixo. O texto vai para o site.
     "judiciario/stm": "os dados do STM vêm da cópia que o DadosJusBr faz da folha publicada pelo STM, e o DadosJusBr publica os "
                       "meses com atraso",
     "judiciario/tse": "os dados do TSE vêm da cópia que o DadosJusBr faz da folha publicada pelo TSE, e o DadosJusBr publica os "
@@ -110,6 +111,11 @@ def _ultimos_meses():
             um["judiciario/stm"] = max(dj)
         if of:
             um["judiciario/stm_oficial"] = max(of)
+    # STF: o último mês do site (o maior das duas fontes) fica em judiciario/stf; a consulta oficial, só o dela
+    from .judiciario import comum as jcomum
+    of = [int(x["ano_mes"]) for x in jcomum.ler_fontes("STF") if int(x.get("pessoas") or 0) and "stf.jus.br" in (x.get("url") or "")]
+    if of:
+        um["judiciario/stf_oficial"] = max(of)
     for pasta in ("interior", "interior-cargo"):  # valor de cada pessoa (PB, CE) e valor por cargo (ES, PE, RJ)
         for arq in sorted((SITE / pasta).glob("*.json")) if (SITE / pasta).exists() else []:
             meta = _ler(f"{pasta}/{arq.name}").get("meta", {})
@@ -376,6 +382,9 @@ def _nomes_e_links():
         if sigla == "STM":  # os meses que o DadosJusBr não tem, pela consulta oficial (coleta/judiciario/stm.py)
             saida["judiciario/stm_oficial"] = ("Superior Tribunal Militar (consulta oficial, meses que faltam no DadosJusBr)", None,
                                                "https://www2.stm.jus.br/rem_web/index.php/ctrl_remuneracao")
+        if sigla == "STF":  # o mesmo pela consulta do STF (coleta/judiciario/stf.py)
+            saida["judiciario/stf_oficial"] = ("Supremo Tribunal Federal (consulta oficial, meses que faltam no DadosJusBr)", None,
+                                               "https://egesp-portal.stf.jus.br/transparencia/rendimento_folha")
     for pasta in ("interior", "interior-cargo"):
         for arq in sorted((SITE / pasta).glob("*.json")) if (SITE / pasta).exists() else []:
             meta = _ler(f"{pasta}/{arq.name}").get("meta", {})

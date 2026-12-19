@@ -1364,7 +1364,7 @@ interrompe a função) ou, onde a folha não mostra, como no STJ (a lotação é
 | TST | arquivo mensal (CSV) | jan/2025 | jan/2026 não publicado |
 | CNJ | página da folha | jan/2025 | só quem o CNJ paga; nov/2025 vazio na página |
 | PGR | planilhas do MPF (ODS) | jan/2025 | o total soma as verbas indenizatórias, que o arquivo deixa de fora |
-| STF | DadosJusBr, cópia do arquivo oficial | jan/2025 | o robô ainda não lê a consulta do STF |
+| STF | DadosJusBr, cópia do arquivo oficial; os meses que ele não tem, pela consulta do STF | jan/2025 | a consulta roda no Mac (`coleta/judiciario/stf.py`, não conferida de fora) |
 | STM | DadosJusBr (Painel do CNJ); os meses que ele não tem, pela consulta oficial do STM | jan/2025 | a consulta oficial só abre do Brasil (`coleta/judiciario/stm.py`, rodada mensal) |
 | TSE | DadosJusBr (Painel do CNJ) | fev/2025 | o site do TSE responde 403 a robôs |
 
@@ -1375,6 +1375,16 @@ Cada linha é uma folha (normal, suplementar) e o detalhamento da página dá os
 (abono de permanência à parte), indenizações, vantagens eventuais (férias e 13º à parte); o "teto constitucional" (abate-teto)
 fica de fora. Em ago/2026, os totais dos 15 ministros pela consulta são iguais aos do DadosJusBr. A soma dos itens às vezes
 não fecha com o total da própria página por centavos ou poucos reais: vale a soma (o log avisa).
+STF pela consulta oficial (`coleta/judiciario/stf.py`, fonte `judiciario/stf_oficial`, no Mac, desde 19/12/2026): os meses que
+o DadosJusBr não tem (set, out e nov/2026, em 19/12/2026) vêm da consulta "Rendimentos da Folha" do STF
+(egesp-portal.stf.jus.br/transparencia/rendimento_folha), com os mesmos pedidos que a página faz: os tipos de folha do mês, a
+lista com o cargo efetivo de ministro (só a situação funcional MINISTRO; os aposentados ficam de fora) e o "Mais Informações"
+de cada ministro, que a página abre por AJAX (o pedido vai com `X-Requested-With`, como o da página; sem ele, a consulta
+responde 422). O detalhe tem as colunas (A) a (S) do arquivo que o DadosJusBr guarda, e os valores passam pela mesma conta
+(`dadosjusbr.linhas_stf`); os descontos (H a M) não são guardados. Em ago e jul/2026, os 10 ministros pela consulta têm os
+mesmos valores da cópia do DadosJusBr (R$ 585.626,73 e R$ 574.035,18 no mês; em jul/2026 a consulta já traz as férias com o
+sinal negativo que aqui se acertava pelos totais). Em nov/2026, a consulta põe em Indenizações o valor que em out/2026 vinha
+em Vantagens Pessoais. Se a consulta falhar, ficam os meses do DadosJusBr e o erro vai para a situação.
 No site, o link de cada mês (`fonte_mes`) aponta para a consulta oficial nesses meses; o `gerar.mjs` põe em `meta.orgaos.STM.meses_oficiais`
 os meses cujo link não é do DadosJusBr, e a lista do órgão, a imagem de compartilhar e o texto da página dizem “via DadosJusBr e
 consulta oficial”; o link do mês diz “a consulta oficial do tribunal; escolha o mês” (a consulta não tem um arquivo por mês).

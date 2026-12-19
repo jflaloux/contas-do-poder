@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-19T15:17:19-03:00",
+ "gerado_em": "2026-12-19T15:30:57-03:00",
  "semana": "2026-12-15",
  "anterior": "2026-12-08",
  "lugares": [
@@ -78,9 +78,9 @@
  "totais": {
   "falhando": 2,
   "atrasada": 2,
-  "atrasada (fonte)": 4,
+  "atrasada (fonte)": 3,
   "congelada": 6,
-  "ok": 94
+  "ok": 96
  },
  "historico": [
   {
@@ -302,11 +302,11 @@
   },
   {
    "semana": "2026-12-15",
-   "atualizado_em": "2026-12-19T15:17:19-03:00",
+   "atualizado_em": "2026-12-19T15:30:57-03:00",
    "lugares": [
     "brasil"
    ],
-   "fontes": 108,
+   "fontes": 109,
    "problemas": {
     "assembleias/pa": "atrasada",
     "assembleias/pi": "atrasada",
