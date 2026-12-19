@@ -32,6 +32,10 @@ BASE = "https://portaldatransparencia.gov.br/download-de-dados"
 C = DADOS / "portal_transparencia"
 INTERVALO = 30  # segundos entre downloads do Portal (com menos que isso ele pede verificação humana)
 _ultimo_download = [0.0]
+# meses recentes já gravados que uma coleta lê de novo (cada mês do SIAPE tem ~90 MB; os 4 de uma vez pesariam na etapa do
+# GitHub, de 15 min, e no Portal, que pede verificação humana quando recebe pedidos demais): o resto fica para a próxima
+MAX_RELEITURAS = 2
+_releituras = [0]
 CARGOS = {"PRESIDENTE DA REPUBLICA": "presidente", "VICE-PRESIDENTE DA REPUBLICA": "vice",
           "MINISTRO DE ESTADO": "ministro"}
 # colunas da remuneração que usamos (nome do Portal, sem acentos, em maiúsculas -> nome curto)
@@ -109,14 +113,16 @@ def _mes(ano, mes):
     arq = C / f"{aaaamm}.json"
     recente = (ano * 12 + mes) >= (time.localtime().tm_year * 12 + time.localtime().tm_mon - 4)
     # arquivo do Git: no GitHub, a data é a do checkout (util.dado_velho); os meses antigos não são lidos de novo
-    if arq.exists() and (not recente or not dado_velho(arq, 30) or _bloqueado[0]):
+    if arq.exists() and (not recente or _bloqueado[0] or not dado_velho(arq, 30) or _releituras[0] >= MAX_RELEITURAS):
         return ler_json(arq)
+    if arq.exists():
+        _releituras[0] += 1
     if _bloqueado[0]:
         return None
     try:
         z = _baixar_zip(f"servidores/{aaaamm}_Servidores_SIAPE")
-    except NaoPublicado:
-        return None
+    except NaoPublicado:  # 403/404: na releitura de um mês já gravado, fica o que estava
+        return ler_json(arq) if arq.exists() else None
     except PortalBloqueou:
         _avisar_bloqueio()
         return ler_json(arq) if arq.exists() else None
@@ -161,21 +167,34 @@ def _mes(ano, mes):
 
 
 # ---------------------------------------------------------------- viagens
-def _viagens(ano, quem):
-    """Viagens do ano feitas pelas pessoas em `quem` ({(cpf, nome_normalizado): id}). Soma por pessoa e mês de início."""
+def _viagens(ano, quem, do_ano=None):
+    """Viagens do ano feitas pelas pessoas em `quem` ({(cpf, nome_normalizado): id}). Soma por pessoa e mês de início.
+    Arquivo anual de ~150 MB. Lido de novo (util.dado_velho; até 12/2026, parado no GitHub desde 29/09/2026):
+    - o ano corrente (e o anterior até março), a cada 6 dias, e quando muda quem é buscado;
+    - o ano anterior, depois de março, a cada 30 dias: de 29/09 a 19/12/2026, as viagens de 2025 ganharam 4 viagens e
+      R$ 18.260,32 (7 das 565 linhas de pessoa e mês);
+    - ano fechado antes dele: não, a não ser que falte o arquivo ou alguém com mês no cargo naquele ano (do_ano: as chaves
+      "cpf|nome") não esteja entre os buscados quando ele foi lido. As de 2024 não mudaram de 29/09 a 19/12/2026."""
     arq = C / f"viagens_{ano}.json"
-    atual = ano >= time.localtime().tm_year - (1 if time.localtime().tm_mon <= 3 else 0)
+    hoje = time.localtime()
+    atual = ano >= hoje.tm_year - (1 if hoje.tm_mon <= 3 else 0)
+    anterior = ano == hoje.tm_year - 1
     chave_quem = sorted(f"{c}|{n}" for c, n in quem)
-    if arq.exists() and (not dado_velho(arq, 6 if atual else 45) or _bloqueado[0]):  # até 12/2026, parado no GitHub desde 29/09/2026
+    if arq.exists():
         dados = ler_json(arq)
-        if dados.get("quem") == chave_quem or _bloqueado[0]:
+        if _bloqueado[0]:
+            return dados["linhas"]
+        if atual or anterior:
+            if not dado_velho(arq, 6 if atual else 30) and dados.get("quem") == chave_quem:
+                return dados["linhas"]
+        elif set(do_ano or ()) <= set(dados.get("quem") or ()):
             return dados["linhas"]
     try:
         if _bloqueado[0]:
             raise PortalBloqueou(ano)
         z = _baixar_zip(f"viagens/{ano}")
-    except NaoPublicado:
-        return []
+    except NaoPublicado:  # na releitura de um ano já gravado, fica o que estava
+        return ler_json(arq)["linhas"] if arq.exists() else []
     except PortalBloqueou:
         _avisar_bloqueio()
         return ler_json(arq)["linhas"] if arq.exists() else []
@@ -233,7 +252,8 @@ def coletar():
     quem = {(p["cpf"], normalizar_nome(p["nome"])): id_ for id_, p in pessoas.items()}
     via = []
     for ano in ANOS:
-        via += _viagens(ano, quem)
+        do_ano = {f"{p['cpf']}|{normalizar_nome(p['nome'])}" for p in pessoas.values() if any(m // 100 == ano for m in p["meses"])}
+        via += _viagens(ano, quem, do_ano)
     for p in pessoas.values():
         p["em_exercicio"] = ultimo in p["meses"]
         p["ultimo_mes_publicado"] = ultimo

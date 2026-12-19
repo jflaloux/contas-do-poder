@@ -1092,6 +1092,59 @@ def executar():
                            "as duas execuções no arquivo": ["111.1", "222.1"], "fora do GitHub, anotados": 0})
     if gh.get("ontem, outra execução") is not True:
         print("   dado_velho:", gh)
+    # governo federal (executivo.py) no GitHub: as viagens do ano corrente e do anterior são lidas de novo; ano fechado antes
+    # disso, já gravado, não (a não ser que falte alguém com mês no cargo naquele ano); dos meses recentes da remuneração já
+    # gravados, só MAX_RELEITURAS por coleta (nada é baixado: o pedido ao Portal é trocado por um que só anota)
+    from coleta import executivo as ex_g
+    hoje_g = time.localtime()
+    ano_g = hoje_g.tm_year
+    with tempfile.TemporaryDirectory() as tmp:
+        antes_ex = (ex_g.C, ex_g._baixar_zip, ex_g._releituras[0], util_g._arquivo_gravados, dict(util_g._gravados),
+                    {v: os.environ.get(v) for v in variaveis})
+        pedidos_ex = []
+
+        def falso_zip(caminho, tentativas=3):
+            pedidos_ex.append(caminho)
+            raise ex_g.NaoPublicado(caminho)
+        try:
+            ex_g.C, ex_g._baixar_zip = Path(tmp), falso_zip
+            util_g._arquivo_gravados = lambda: Path(tmp) / "gravados_em.json"
+            util_g._gravados.clear()
+            os.environ.update({"GITHUB_ACTIONS": "true", "GITHUB_RUN_ID": "333", "GITHUB_RUN_ATTEMPT": "1"})
+            linha_g = {"id": "1", "ano": 0, "mes": 1, "viagens": 1, "diarias": 1.0, "passagens": 0.0, "outros": 0.0, "devolucao": 0.0}
+            for a in (ano_g - 3, ano_g - 2, ano_g - 1, ano_g):
+                (Path(tmp) / f"viagens_{a}.json").write_text(json_g.dumps({"quem": ["X|FULANO"], "linhas": [dict(linha_g, ano=a)]}),
+                                                             encoding="utf-8")
+            quem_g = {("X", "FULANO"): "1"}
+            ex = {}
+            ex["fechado"] = ex_g._viagens(ano_g - 2, quem_g, {"X|FULANO"})
+            ex["fechado, falta alguém do ano"] = ex_g._viagens(ano_g - 3, quem_g, {"X|FULANO", "Y|BELTRANO"})
+            ex["anterior"] = ex_g._viagens(ano_g - 1, quem_g, {"X|FULANO"})
+            ex["corrente"] = ex_g._viagens(ano_g, quem_g, {"X|FULANO"})
+            viagens_pedidas = sorted(int(c.split("/")[1]) for c in pedidos_ex)
+            pedidos_ex.clear()
+            ex_g._releituras[0] = 0
+            recentes_g = []
+            for k in range(3):  # 3 meses recentes já gravados, sem anotação: 2 são lidos de novo
+                t = ano_g * 12 + hoje_g.tm_mon - 1 - k
+                recentes_g.append((t // 12, t % 12 + 1))
+                (Path(tmp) / f"{t // 12}{t % 12 + 1:02d}.json").write_text(json_g.dumps({"ano": t // 12, "mes": t % 12 + 1, "pessoas": {}}),
+                                                                           encoding="utf-8")
+            meses_lidos = [ex_g._mes(a, m) is not None for a, m in recentes_g]
+            meses_pedidos = len(pedidos_ex)
+        finally:
+            ex_g.C, ex_g._baixar_zip, ex_g._releituras[0], util_g._arquivo_gravados = antes_ex[:4]
+            util_g._gravados.clear()
+            util_g._gravados.update(antes_ex[4])
+            for v, valor in antes_ex[5].items():
+                os.environ.pop(v, None)
+                if valor is not None:
+                    os.environ[v] = valor
+    caso("governo federal no GitHub: as viagens do ano corrente e do anterior são lidas de novo; ano fechado já gravado não "
+         "(só se falta alguém com mês no cargo nele); 404 na releitura deixa o que estava; dos meses recentes já gravados, "
+         f"{ex_g.MAX_RELEITURAS} por coleta",
+         viagens_pedidas == sorted([ano_g - 3, ano_g - 1, ano_g]) and all(len(v) == 1 for v in ex.values())
+         and meses_pedidos == ex_g.MAX_RELEITURAS == 2 and meses_lidos == [True, True, True])
     # STF pela consulta oficial (coleta/judiciario/stf.py): a lista (com aposentados e o líquido, que não é lido) e o
     # "Mais Informações", que vem como JavaScript com o HTML do modal; os descontos (H a M) não entram (valores inventados)
     from coleta.judiciario import dadosjusbr, stf as jstf

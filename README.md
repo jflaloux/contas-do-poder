@@ -511,6 +511,10 @@ Robô `coleta/executivo.py`, com os arquivos de download do Portal da Transparê
   Esses meses não contam como meses no cargo; o valor fica registrado à parte (`quarentena` em `politicos.json`).
 - **Educação com o Portal**: no máximo um download a cada 30 s. Se o Portal pedir verificação humana, o robô
   para de baixar (não tenta contornar) e usa o que já tem; continua na semana seguinte.
+- **O que é lido de novo**: os 4 meses mais recentes do cadastro e da remuneração, a cada 30 dias (no máximo 2 por coleta;
+  ~90 MB cada); as viagens (~150 MB por ano) do ano corrente e do anterior até março, a cada 6 dias, e do ano anterior
+  depois de março, a cada 30 dias (de 29/09 a 19/12/2026, as de 2025 ganharam 4 viagens e R$ 18.260,32); ano fechado antes
+  disso não é lido de novo (as de 2024 não mudaram no mesmo período). Erro 403 ou 404 numa releitura deixa o que estava.
 - O Portal publica os salários com uns 2 meses de atraso. O arquivo de dezembro de 2024 veio sem os salários.
 
 ### Quem tem dois cargos
