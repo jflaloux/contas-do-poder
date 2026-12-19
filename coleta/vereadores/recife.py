@@ -228,8 +228,11 @@ def presenca(mand):
     e dentro um titular sem reunião desde abril.
     Consulta que volta sem nenhuma reunião, sem erro, de quem tinha reuniões na leitura anterior: fica a leitura anterior
     dessa pessoa (a última reunião e os mandatos), porque a lista traz as 50 reuniões mais recentes de cada um, e lista
-    vazia não quer dizer licença (o titular sairia do cargo desde a última reunião guardada)."""
+    vazia não quer dizer licença (o titular sairia do cargo desde a última reunião guardada). presenca.csv guarda até que
+    dia a lista de cada um foi lida (`lido_ate`: o dia da leitura, ou o da leitura anterior que ficou): as reuniões de
+    depois desse dia não dizem nada sobre essa pessoa (exercicio_oficial e _em_exercicio)."""
     linhas, sessoes, exercicio = [], [], []
+    hoje = time.strftime("%Y-%m-%d")
     ler = lambda nome, **k: pd.read_csv(PASTA / nome, **k).fillna("") if (PASTA / nome).exists() else pd.DataFrame()
     pres_antes, ex_antes, mantidos = ler("presenca.csv"), ler("exercicio.csv", dtype=str), []
     for pid in sorted(set(mand.parlamentar.astype(int))):
@@ -246,7 +249,9 @@ def presenca(mand):
         antes_pid = pres_antes[pres_antes.parlamentar.astype(int) == pid] if len(pres_antes) else pres_antes
         if not datas and len(antes_pid) and str(antes_pid.ultima_reuniao.iloc[0]).strip():
             mantidos.append(pid)  # sem reunião nenhuma agora, com reuniões antes: fica a leitura anterior (sessoes.csv já fica)
-            linhas.append(antes_pid.iloc[0][["parlamentar", "ultima_reuniao", "completa"]].to_dict())
+            velha = antes_pid.iloc[0]  # lida até o dia da leitura anterior (no arquivo antigo, sem esse dia, a última reunião)
+            linhas.append({"parlamentar": pid, "ultima_reuniao": velha.ultima_reuniao, "completa": velha.get("completa", ""),
+                           "lido_ate": str(velha.get("lido_ate", "") or "").strip() or str(velha.ultima_reuniao).strip()})
             if len(ex_antes):
                 exercicio += [dict(r, parlamentar=pid) for r in ex_antes[ex_antes.parlamentar.astype(int) == pid][
                     ["parlamentar", "inicio", "fim", "natureza"]].to_dict("records")]
@@ -254,7 +259,7 @@ def presenca(mand):
             continue
         # completa: a consulta trouxe todas as reuniões da lista dessa pessoa (senão, só as 50 mais recentes)
         linhas.append({"parlamentar": pid, "ultima_reuniao": max(datas) if datas else "",
-                       "completa": len(fr.get("items") or []) >= int(fr.get("total") or 0)})
+                       "completa": len(fr.get("items") or []) >= int(fr.get("total") or 0), "lido_ate": hoje})
         sessoes += [{"parlamentar": pid, "data": x} for x in sorted(set(datas)) if x >= f"{INICIO // 100}-{INICIO % 100:02d}-01"]
         exercicio += [{"parlamentar": pid, "inicio": m.get("start") or "", "fim": m.get("end") or "", "natureza": m.get("natureza") or ""}
                       for m in d.get("mandatos") or [] if (m.get("end") or "9999") >= f"{INICIO // 100}-{INICIO % 100:02d}-01"]
@@ -262,7 +267,7 @@ def presenca(mand):
     if mantidos:
         log(f"  Recife: consulta sem reunião nenhuma de {len(mantidos)} vereador(es) que tinham reuniões ({', '.join(map(str, mantidos))}); "
             "fica a leitura anterior deles")
-    gravar_csv(pd.DataFrame(linhas, columns=["parlamentar", "ultima_reuniao", "completa"]), PASTA / "presenca.csv")
+    gravar_csv(pd.DataFrame(linhas, columns=["parlamentar", "ultima_reuniao", "completa", "lido_ate"]), PASTA / "presenca.csv")
     arq = PASTA / "sessoes.csv"
     antes = pd.read_csv(arq, dtype={"data": str}) if arq.exists() else pd.DataFrame(columns=["parlamentar", "data"])
     novas = pd.DataFrame(sessoes, columns=["parlamentar", "data"])
@@ -277,7 +282,8 @@ def presenca(mand):
 def _em_exercicio():
     """(quem esteve nas reuniões das 2 semanas até a última publicada, quem está no arquivo e não esteve), ou None sem o
     arquivo, com a última reunião de mais de 60 dias (a coleta parou) ou com uma contagem fora do esperado. Quem não está
-    no arquivo (suplente que entrou depois da leitura) não sai do cargo por isso."""
+    no arquivo (suplente que entrou depois da leitura) não sai do cargo por isso, nem quem tem a lista lida só até antes
+    dessas 2 semanas (`lido_ate`: a consulta de agora voltou vazia e ficou a leitura anterior)."""
     arq = PASTA / "presenca.csv"
     if not arq.exists():
         return None
@@ -292,7 +298,9 @@ def _em_exercicio():
     if not 0.8 * CFG["vagas"] <= len(dentro) <= 1.2 * CFG["vagas"]:
         log(f"  Recife: {len(dentro)} vereadores nas últimas reuniões; vale a folha")
         return None
-    return dentro, set(int(x) for x in df.parlamentar) - dentro
+    lido = {int(r.parlamentar): str(getattr(r, "lido_ate", "") or "") for r in df.itertuples()}
+    sem_saber = {p for p, d in lido.items() if d and d < corte and p not in dentro}
+    return dentro, set(int(x) for x in df.parlamentar) - dentro - sem_saber
 
 
 def coletar():
@@ -330,7 +338,7 @@ def _categorias(valor, funcao, mes):
     return [("salario", base), ("outros_rendimentos", valor - base)]
 
 
-def exercicio_oficial(linhas_m, fim_dados, exercicio, sessoes, completa):
+def exercicio_oficial(linhas_m, fim_dados, exercicio, sessoes, completa, lido_ate=None):
     """Os períodos pela folha (dicts codigo/inicio/fim, fim "" = no cargo) com os dias em exercício que a Câmara publica:
     - o suplente, pelas datas de cada mandato (exercicio.csv: um mandato por vez que assumiu). O mês da folha sem nenhum
       dia de mandato antes do primeiro mandato fica inteiro (a folha só paga o suplente em exercício: o mandato que falta no
@@ -339,7 +347,8 @@ def exercicio_oficial(linhas_m, fim_dados, exercicio, sessoes, completa):
     - o titular (todos os mandatos "Titular", da legislatura inteira), pela lista de presença das reuniões (sessoes.csv):
       entre duas reuniões dele, se houve reunião sem ele na lista, estava fora do exercício (licenciado) do dia seguinte à
       última reunião dele ao dia anterior à reunião em que voltou. Só onde as reuniões dele estão lidas (desde a mais antiga
-      guardada; `completa`: todas).
+      guardada; `completa`: todas) e até o dia em que a lista dele foi lida (`lido_ate`): depois da última reunião
+      guardada, só contam as reuniões até esse dia (a consulta que voltou vazia não tira o titular do cargo).
     Nenhum mês sem folha é acrescentado e o dinheiro não muda: a folha de cada mês segue com a pessoa.
     Devolve (linhas, quantas pessoas mudaram, avisos)."""
     from calendar import monthrange
@@ -358,6 +367,8 @@ def exercicio_oficial(linhas_m, fim_dados, exercicio, sessoes, completa):
             continue
         minhas = sorted(set(g.data))
         janela = todas if completa.get(int(pid)) else [x for x in todas if x >= minhas[0]]
+        ate_lido = (lido_ate or {}).get(int(pid)) or "9999"
+        janela = [x for x in janela if x <= ate_lido]
         for a, b in zip(minhas, minhas[1:] + [None]):
             if any(a < x and (b is None or x < b) for x in janela):
                 fora.setdefault(int(pid), []).append((dia(a) + timedelta(days=1), dia(b) - timedelta(days=1) if b else date(9999, 12, 31)))
@@ -465,7 +476,8 @@ def montar(tipos):
         se = pd.read_csv(PASTA / "sessoes.csv", dtype={"data": str})
         pr = pd.read_csv(PASTA / "presenca.csv").fillna("") if (PASTA / "presenca.csv").exists() else pd.DataFrame(columns=["parlamentar"])
         completa = {int(r.parlamentar): str(getattr(r, "completa", "")) == "True" for r in pr.itertuples()}
-        linhas_m, oficial, avisos = exercicio_oficial(linhas_m, ultimo_folha or ate, ex, se, completa)
+        lido = {int(r.parlamentar): str(getattr(r, "lido_ate", "") or "") for r in pr.itertuples()}
+        linhas_m, oficial, avisos = exercicio_oficial(linhas_m, ultimo_folha or ate, ex, se, completa, lido)
         log(f"  Recife: {oficial} vereadores com os dias no cargo pelos mandatos e pela lista de presença")
         for a in avisos:
             log(f"  Recife: {a}")

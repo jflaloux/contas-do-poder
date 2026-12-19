@@ -38,9 +38,11 @@ CFG = {
     "salario_nota": "Subsídio pela folha de pagamento da Câmara (o valor de cada mês); o 13º e as férias não entram.",
     "credito_foto": "Câmara Municipal de Fortaleza", "pagina": "https://www.cmfor.ce.gov.br/vereadores/",
     "notas": ["Quem estava no cargo: os meses na folha de pagamento da Câmara, com as posses e as licenças que a Câmara "
-              "registra no seu sistema legislativo (SAPL): o titular licenciado sai do cargo no dia da posse do suplente. O SDP "
-              "sai um por cadeira: nos meses com o SDP publicado, quem não tem nenhuma despesa do SDP no mês inteiro não conta "
-              "como no cargo nesse mês."],
+              "registra no seu sistema legislativo (SAPL): o titular licenciado sai do cargo no dia da posse do suplente. Onde "
+              "o SAPL não registra a troca ou a volta do titular, vale o Serviço de Desempenho Parlamentar (SDP): nos arquivos "
+              "do SDP há um nome por cadeira em cada mês, e nos meses em que as 43 cadeiras têm despesa do SDP, quem não tem "
+              "nenhuma despesa no mês inteiro não conta como no cargo nesse mês; o titular da cadeira desse suplente que tem "
+              "despesa do SDP no mês volta ao cargo no primeiro dia do mês."],
     "fontes": {"mandatos": f"{BASE_SAPL}/api/parlamentares/mandato/", "sdp": "https://transparencia.cmfor.ce.gov.br/", "folha": "https://transparencia.cmfor.ce.gov.br/"},
 }
 
@@ -323,16 +325,23 @@ def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia):
     return {c: _juntar(p) for c, p in novos.items()}, usadas
 
 
-def sem_sdp(periodos, meses_sdp, publicados):
-    """Tira do cargo o mês inteiro sem nenhuma despesa do SDP, nos meses em que o SDP está publicado (`publicados`:
-    {AAAAMM}, os meses com pelo menos 90% das cadeiras no SDP). O SDP sai um por cadeira (43 nomes por mês, 45 quando
-    há troca no meio do mês), e até jan/2026 todo vereador no cargo pela folha e pelo SAPL tinha despesa em todos os meses.
-    Em fev e mar/2026, Estrela Barros, sem nenhuma despesa, continuava na folha, e Cônsul do Povo, que tomou posse em
-    05/02/2026 sem observação no SAPL, tinha o SDP: os dois contavam no cargo, 44 para 43 cadeiras. Só sai o mês que a pessoa
-    teria no cargo do primeiro ao último dia (o mês da posse ou da saída fica como está) e nada entra no cargo pelo SDP: o
-    salário continua o da folha. `periodos`: {código: [(inicio, fim ou None)]} (datas); `meses_sdp`: {código: {AAAAMM}}.
-    Devolve ({código: períodos}, {código: [AAAAMM tirados]})."""
-    from datetime import date
+def sem_sdp(periodos, meses_sdp, publicados, eventos=(), pela_folha=None):
+    """Tira do cargo o mês inteiro sem nenhuma despesa do SDP, nos meses em que o SDP está publicado para todas as
+    cadeiras (`publicados`: {AAAAMM}, os meses com pelo menos 43 nomes com despesa). Nos arquivos do SDP há um nome por
+    cadeira em cada mês (43 nomes; 45 quando há troca no meio do mês), e até jan/2026 todo vereador no cargo pela folha e
+    pelo SAPL tinha despesa em todos os meses: num mês em que as 43 cadeiras têm despesa no nome de outras pessoas, quem
+    não tem nenhuma não ocupava cadeira. Em fev e mar/2026, Estrela Barros, sem nenhuma despesa, continuava na folha, e
+    Cônsul do Povo, que tomou posse em 05/02/2026 sem observação no SAPL, tinha o SDP: os dois contavam no cargo, 44 para 43
+    cadeiras. Só sai o mês que a pessoa teria no cargo do primeiro ao último dia (o mês da posse ou da saída fica como
+    está) e nada entra no cargo pelo SDP: o salário continua o da folha.
+    O titular que volta: quando o suplente perde o mês e o titular da cadeira dele (a posse do suplente no SAPL, `eventos`,
+    licença) tem SDP nesse mês, o titular voltou sem a volta registrada no SAPL (em abr/2026, Kátia Rodrigues, Erich
+    Douglas, Soldado Noelio e Michel Lins): o afastamento dele termina no fim do mês anterior, e ele volta ao cargo pelos
+    dias da folha (`pela_folha`) desde o 1º dia do mês até a véspera da posse seguinte de um suplente no lugar dele ou da
+    volta do suplente ao cargo (Lael Sena, sem SDP em jul/2026 e no cargo de 1º a 6/08/2026: Julierme Sena volta em julho).
+    `periodos`: {código: [(inicio, fim ou None)]} (datas); `meses_sdp`: {código: {AAAAMM}}.
+    Devolve ({código: períodos}, {código: [AAAAMM tirados]}, {código: [AAAAMM em que voltou]})."""
+    from datetime import date, timedelta
     novos, tirados = {}, {}
     for c, ps in periodos.items():
         ps = list(ps)
@@ -342,8 +351,29 @@ def sem_sdp(periodos, meses_sdp, publicados):
             if am not in meses_sdp.get(c, ()) and any(i <= p1 and (f is None or f >= pn) for i, f in ps):
                 ps = _menos(ps, p1, pn)
                 tirados.setdefault(c, []).append(am)
-        novos[c] = _juntar(ps)
-    return novos, tirados
+        novos[c] = ps
+    voltou = {}
+    for s, ams in tirados.items():
+        for am in ams:
+            a, m = divmod(am, 100)
+            p1, pn = date(a, m, 1), date(a, m, monthrange(a, m)[1])
+            # as cadeiras em que o suplente estaria no mês: a da última posse dele antes do mês e as das posses no mês
+            posses = [e for e in eventos if e["s"] == s and e["de"] <= pn]
+            posses = [e for k, e in enumerate(posses) if e["de"] >= p1 or k + 1 == len(posses) or posses[k + 1]["de"] > p1]
+            for e in posses:
+                t = e["t"] if e["tipo"] == "licenca" else None
+                if t is None or am not in meses_sdp.get(t, ()) or any(i <= p1 and (f is None or f >= pn) for i, f in novos.get(t, [])):
+                    continue
+                # até a véspera da posse seguinte de um suplente no lugar dele ou da volta do suplente ao cargo
+                seguinte = min([x["de"] for x in eventos if x["t"] == t and x["de"] > p1]
+                               + [i for i, f in novos.get(s, []) if i > pn], default=None)
+                ate = seguinte - timedelta(days=1) if seguinte else None
+                folha_t = [(max(i, p1), f if ate is None or (f is not None and f <= ate) else ate)
+                           for i, f in (pela_folha or {}).get(t, []) if (f is None or f >= p1) and (ate is None or i <= ate)]
+                if folha_t:
+                    novos[t] = list(novos.get(t, [])) + folha_t
+                    voltou.setdefault(t, []).append(am)
+    return {c: _juntar(ps) for c, ps in novos.items()}, tirados, voltou
 
 
 def coletar():
@@ -466,8 +496,8 @@ def montar(tipos):
         despesas = itens[itens.codigo.notna()].astype({"codigo": int})[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]]
         com_valor = despesas[despesas.valor.abs() >= 0.5]
         meses_sdp = {int(c): set(g.ano * 100 + g.mes) for c, g in com_valor.groupby("codigo")}
-        por_mes = itens.assign(am=itens.ano * 100 + itens.mes).groupby("am").nome.nunique()
-        publicados = {int(am) for am, n in por_mes.items() if n >= 0.9 * CFG["vagas"]}
+        com_despesa = com_valor.assign(am=com_valor.ano * 100 + com_valor.mes).groupby("am").codigo.nunique()
+        publicados = {int(am) for am, n in com_despesa.items() if n >= CFG["vagas"]}  # despesa para todas as cadeiras
     # no cargo pelas posses e licenças do SAPL: a folha paga o titular licenciado e o suplente no mesmo mês. O salário de
     # cada mês continua o da folha (o subsídio pelos dias na folha): só o no cargo muda
     ganha, historico = None, False
@@ -482,12 +512,14 @@ def montar(tipos):
         novos, usadas = exercicio_pelo_sapl(pela_folha, eventos, fim_sapl, date.fromisoformat(comum.hoje_iso()),
                                             date(a_, m_, monthrange(a_, m_)[1]))
         ganha = _salario_pela_folha(pela_folha, subsidio, min(ate, ultimo_folha))
-        # o mês inteiro sem SDP (que sai um por cadeira) não conta no cargo (sem_sdp): a posse sem observação no SAPL
-        novos, tirados = sem_sdp(novos, meses_sdp, publicados)
-        if tirados:
-            nomes_v = dict(zip(ver.codigo, ver.nome))
-            log("  Fortaleza: meses inteiros sem SDP fora do cargo: " + "; ".join(
-                f"{nomes_v.get(c)} ({', '.join(f'{m % 100:02d}/{m // 100}' for m in ms)})" for c, ms in sorted(tirados.items())))
+        # o mês inteiro sem SDP não conta no cargo, e o titular com SDP volta (sem_sdp): a posse sem observação e a volta
+        # do titular que o SAPL não registra
+        novos, tirados, voltou = sem_sdp(novos, meses_sdp, publicados, eventos, pela_folha)
+        nomes_v = dict(zip(ver.codigo, ver.nome))
+        for txt, dic in (("meses inteiros sem SDP fora do cargo", tirados), ("titular de volta pelo SDP, desde o mês", voltou)):
+            if dic:
+                log(f"  Fortaleza: {txt}: " + "; ".join(
+                    f"{nomes_v.get(c)} ({', '.join(f'{m % 100:02d}/{m // 100}' for m in ms)})" for c, ms in sorted(dic.items())))
         linhas_m = [{"codigo": c, "inicio": i.isoformat(), "fim": f.isoformat() if f else ""} for c, ps in novos.items() for i, f in ps]
         historico = usadas > 0
         log(f"  Fortaleza: no cargo pelas posses do SAPL ({usadas} de {len(eventos)} posses usadas)")

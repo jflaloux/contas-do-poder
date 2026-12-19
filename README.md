@@ -98,6 +98,9 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    a montagem já trava o lugar que passaria das cadeiras onde a conferência dá 10 alertas (`vereadores.comum.trava_cadeiras`,
    em `camaras.json` e `assembleias.json`): esse lugar fica com a parte anterior, a recusa vai para a situação com o motivo
    (`<arquivo>#cid=<código>` ou `#uf=<sigla>`), e os outros entram; a rodada segue. A conferência continua como última barreira.
+   Pendente: a trava cobre só as checagens de 10 alertas. Três cidades sem lista oficial que passem das cadeiras (3 alertas
+   cada) somam 9 e passam do limite de 8, e o mínimo de 85% das cadeiras no cargo também fica fora da trava (o risco já
+   existia antes dela).
 4. Se tudo estiver certo, salva os números novos neste repositório, e o Cloudflare Pages publica o site. Se o Git
    precisar trazer o que a rodada do Brasil enviou (rebase, e `coletar.py montar` quando há conflito), a conferência roda
    de novo sobre a árvore final antes do `git push`, que tenta até 3 vezes.
@@ -804,12 +807,16 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   fim do mandato dele no SAPL, o que vier antes); o suplente entra no dia da posse (`fortaleza.exercicio_pelo_sapl`).
   Nenhum mês sem folha entra no cargo. O salário continua o subsídio pelos dias na folha, também nos meses de licença
   (`pago_em_licenca` no meta, para o site não dizer que o salário conta só os dias no cargo). Onde o SAPL não registra a
-  troca (a posse de Cônsul do Povo em 05/02/2026 não tem observação, e Estrela Barros, sem nenhuma despesa do SDP em fev e
-  mar/2026, continuava na folha), vale o SDP, que sai um por cadeira (43 nomes por mês): nos meses com o SDP publicado
-  (pelo menos 90% das cadeiras), quem teria o mês inteiro no cargo e não tem nenhuma despesa do SDP sai do cargo nesse mês
-  (`fortaleza.sem_sdp`; nada entra no cargo pelo SDP). Com isso, a conta é dia a dia (`oc_por_dia`), e nenhum dia passa
-  das 43 cadeiras. Em abr/2026, Michel Lins tem SDP e fica fora do cargo: a licença dele para tratamento de saúde não tem
-  fim no SAPL e vai até a posse seguinte de Nilo Dantas (07/05/2026).
+  troca ou a volta do titular (a posse de Cônsul do Povo em 05/02/2026 não tem observação, e Estrela Barros, sem nenhuma
+  despesa do SDP em fev e mar/2026, continuava na folha), vale o SDP: nos arquivos do SDP há um nome por cadeira em cada
+  mês (43; 45 quando há troca no meio do mês; não achamos norma que diga isso), e nos meses em que as 43 cadeiras têm
+  despesa, quem teria o mês inteiro no cargo e não tem nenhuma despesa sai do cargo nesse mês (`fortaleza.sem_sdp`). O
+  titular da cadeira desse suplente (pela posse no SAPL) que tem despesa do SDP no mês volta ao cargo no dia 1º, pelos
+  dias da folha, até a véspera da volta do suplente ou da posse seguinte no lugar dele: Emanuel Acrízio (mar/2026), Kátia
+  Rodrigues, Erich Douglas, Soldado Noelio e Michel Lins (abr/2026), Julierme Sena (jul/2026), Apollo Vicz, Gabriel Aguiar
+  e Mari Lacerda (out/2026). Fora isso, nada entra no cargo pelo SDP. A conta é dia a dia (`oc_por_dia`): nenhum dia passa
+  das 43 cadeiras, e 174 dias de jan/2025 a nov/2026 ficam abaixo (de 40 a 42 no cargo; meses inteiros com 41 ou 42 em mar,
+  mai, jun e jul/2026), por trocas que nem o SAPL nem o SDP mostram.
 - Fotos: as da Câmara Municipal; quem está no cargo sem foto da Câmara recebe a foto da candidatura de 2024 no TSE
   (`coleta/fotos_tse.py`: Portal de Dados Abertos do TSE, licença Creative Commons Atribuição), quando o nome civil (ou,
   sem ele, o nome de urna) é exatamente o de um único candidato a vereador da cidade. O crédito fica em `site/fotos/creditos.json`.

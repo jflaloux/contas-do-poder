@@ -416,18 +416,54 @@ def executar():
         pr = pd.read_csv(tmp_r / "presenca.csv").set_index("parlamentar")
         ex_r = pd.read_csv(tmp_r / "exercicio.csv")
         se_r = pd.read_csv(tmp_r / "sessoes.csv", dtype={"data": str})
-        caso("Recife: consulta sem reunião nenhuma de quem tinha reuniões fica com a leitura anterior (última reunião, mandatos e reuniões)",
+        caso("Recife: consulta sem reunião nenhuma de quem tinha reuniões fica com a leitura anterior (última reunião, mandatos e reuniões, "
+             "lida até a última reunião guardada quando o arquivo antigo não diz o dia da leitura)",
              pr.loc[1, "ultima_reuniao"] == "2026-12-01" and pr.loc[2, "ultima_reuniao"] == "2026-12-08"
+             and pr.loc[1, "lido_ate"] == "2026-12-01" and pr.loc[2, "lido_ate"] == __import__("time").strftime("%Y-%m-%d")
              and (ex_r.parlamentar == 1).sum() == 1 and set(se_r[se_r.parlamentar == 1].data) == {"2026-12-01"}
              and set(se_r[se_r.parlamentar == 2].data) == {"2026-12-08", "2026-12-01"})
+        # e o titular que ficou com a leitura anterior não sai do cargo pelas reuniões de depois dela (2ª revisão, 19/12/2026):
+        # o titular 111, com reuniões até 17/11 lidas em 19/11, e os outros com reuniões até 15/12
+        datas_r = ("2026-11-10", "2026-11-17", "2026-11-24", "2026-12-01", "2026-12-08", "2026-12-15")
+        ses_r = pd.DataFrame([{"parlamentar": p_, "data": d_} for p_ in range(100, 135) for d_ in datas_r if p_ != 111 or d_ <= "2026-11-17"])
+        exer_r = pd.DataFrame([{"parlamentar": str(p_), "inicio": "2025-01-01", "fim": "2028-12-31", "natureza": "Titular"} for p_ in range(100, 135)])
+        lin_r = [{"codigo": p_, "inicio": "2025-01-01", "fim": ""} for p_ in range(100, 135)]
+        sem_dia, _, _ = cmrec.exercicio_oficial(lin_r, 202612, exer_r, ses_r, {})
+        com_dia, _, _ = cmrec.exercicio_oficial(lin_r, 202612, exer_r, ses_r, {}, {111: "2026-11-19"})
+        pd.DataFrame([{"parlamentar": p_, "ultima_reuniao": "2026-11-17" if p_ == 111 else "2026-12-15", "completa": False,
+                       "lido_ate": "2026-11-19" if p_ == 111 else "2026-12-16"} for p_ in range(100, 135)]).to_csv(tmp_r / "presenca.csv", index=False)
+        with mock.patch.object(cmrec, "PASTA", tmp_r), mock.patch.object(cmrec.comum, "lista_recente", return_value=True):
+            dentro_r, fora_r = cmrec._em_exercicio()
+        caso("Recife: o titular lido só até 19/11 não sai do cargo pelas reuniões de depois (nem nos meses passados nem hoje); sem o dia "
+             "da leitura, sairia em 17/11",
+             [(m["inicio"], m["fim"]) for m in com_dia if m["codigo"] == 111] == [("2025-01-01", "")]
+             and [(m["inicio"], m["fim"]) for m in sem_dia if m["codigo"] == 111] == [("2025-01-01", "2026-11-17")]
+             and 111 not in dentro_r and 111 not in fora_r and len(dentro_r) == 34)
     # Fortaleza (revisão de 19/12/2026): o mês inteiro sem SDP sai do cargo (a posse sem observação no SAPL); nada entra
     from datetime import date as _d
     from .vereadores import fortaleza as cmfor
     per = {1: [(_d(2025, 1, 3), None)], 2: [(_d(2026, 2, 1), _d(2026, 4, 30))], 3: [(_d(2026, 2, 5), None)]}
-    novos_f, tir = cmfor.sem_sdp(per, {1: {202601, 202604}, 2: {202602, 202603}, 3: {202603, 202604}}, {202601, 202602, 202603, 202604})
+    novos_f, tir, _ = cmfor.sem_sdp(per, {1: {202601, 202604}, 2: {202602, 202603}, 3: {202603, 202604}}, {202601, 202602, 202603, 202604})
     caso("Fortaleza: o mês inteiro sem SDP (publicado) sai do cargo; o mês da posse e o mês sem SDP publicado ficam; nada entra",
          novos_f[1] == [(_d(2025, 1, 3), _d(2026, 1, 31)), (_d(2026, 4, 1), None)] and novos_f[2] == [(_d(2026, 2, 1), _d(2026, 3, 31))]
          and novos_f[3] == [(_d(2026, 2, 5), None)] and tir == {1: [202602, 202603], 2: [202604]})
+    # Fortaleza (2ª revisão, 19/12/2026): o titular da cadeira do suplente que perde o mês volta, se tem o SDP do mês
+    meses_f = {10: {202601, 202607, 202608}, 20: {202603, 202604, 202605, 202606, 202608}, 11: set(),
+               21: {202603, 202604, 202606}, 12: set(range(202603, 202609)), 22: {202602, *range(202604, 202609)}}
+    per_f = {10: [(_d(2025, 1, 1), _d(2026, 3, 4)), (_d(2026, 8, 7), None)], 20: [(_d(2026, 3, 5), _d(2026, 8, 6))],
+             11: [(_d(2025, 1, 1), _d(2026, 2, 28))], 21: [(_d(2026, 3, 1), None)],
+             12: [(_d(2026, 3, 18), None)], 22: [(_d(2025, 6, 27), None)]}
+    folha_f = {10: [(_d(2025, 1, 1), None)], 11: [(_d(2025, 1, 1), None)], 12: [(_d(2026, 3, 1), None)]}
+    ev_f = [{"s": 20, "de": _d(2026, 3, 5), "t": 10, "tipo": "licenca"}, {"s": 21, "de": _d(2026, 3, 1), "t": 11, "tipo": "licenca"},
+            {"s": 22, "de": _d(2025, 6, 27), "t": 12, "tipo": "licenca"}, {"s": 22, "de": _d(2026, 3, 18), "t": 13, "tipo": "licenca"}]
+    nf, tf, vf = cmfor.sem_sdp(per_f, meses_f, {202603, 202604, 202605, 202606, 202607, 202608}, ev_f, folha_f)
+    caso("Fortaleza: o titular com o SDP do mês que o suplente perdeu volta do dia 1º até a volta do suplente (Julierme Sena e Lael "
+         "Sena, jul/2026); sem o SDP do titular, ele não volta; o suplente em duas cadeiras no mês devolve a da posse anterior "
+         "(Emanuel Acrízio, mar/2026)",
+         nf[10] == [(_d(2025, 1, 1), _d(2026, 3, 4)), (_d(2026, 7, 1), _d(2026, 7, 31)), (_d(2026, 8, 7), None)]
+         and nf[20] == [(_d(2026, 3, 5), _d(2026, 6, 30)), (_d(2026, 8, 1), _d(2026, 8, 6))]
+         and nf[11] == [(_d(2025, 1, 1), _d(2026, 2, 28))] and tf[21] == [202605, 202607, 202608]
+         and nf[12] == [(_d(2026, 3, 1), None)] and tf[22] == [202603] and vf == {10: [202607], 12: [202603]})
     # trava das cadeiras (revisão de 19/12/2026): o lugar que passaria das cadeiras na montagem nova fica com a parte anterior
     import json as _j
     from . import util as _u
