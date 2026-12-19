@@ -1,18 +1,7 @@
 {
- "gerado_em": "2026-12-18T01:20:07",
+ "gerado_em": "2026-12-19T10:16:40",
  "ultimo_mes_fechado": 202611,
  "fontes": [
-  {
-   "fonte": "folhas/AM",
-   "situacao": "falhando",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-11-17T13:50:48",
-   "onde": "brasil",
-   "so_brasil": true,
-   "falha_desde": "2026-12-15T14:41:12",
-   "erro": "HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remuneracoes?nome=ROBERTO+MAIA+CIDADE+FILHO&ano=2026&page=0&size=100"
-  },
   {
    "fonte": "judiciario/cnj",
    "situacao": "falhando",
@@ -23,17 +12,6 @@
    "so_brasil": false,
    "falha_desde": "2026-12-12T20:24:23",
    "erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php"
-  },
-  {
-   "fonte": "viagens/AM",
-   "situacao": "falhando",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-11-17T13:52:52",
-   "onde": "brasil",
-   "so_brasil": true,
-   "falha_desde": "2026-12-15T14:46:23",
-   "erro": "HTTPError: 500 Server Error: Internal Server Error for url: https://www.transparencia.am.gov.br/servicos/scdp/diarias/75/2026/9"
   },
   {
    "fonte": "viagens/SE",
@@ -69,17 +47,6 @@
    "erro": null
   },
   {
-   "fonte": "folhas/GO",
-   "situacao": "atrasada",
-   "ultimo_mes": 202608,
-   "meses_atras": 3,
-   "ultimo_sucesso": "2026-12-18T01:05:51",
-   "onde": "brasil",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": "KeyError: 'ANOMES'"
-  },
-  {
    "fonte": "assembleias/ma",
    "situacao": "atrasada (fonte)",
    "ultimo_mes": 202608,
@@ -93,8 +60,8 @@
   {
    "fonte": "assembleias/rj",
    "situacao": "atrasada (fonte)",
-   "ultimo_mes": 202607,
-   "meses_atras": 4,
+   "ultimo_mes": 202608,
+   "meses_atras": 3,
    "ultimo_sucesso": "2026-12-18T00:33:15",
    "onde": "brasil",
    "so_brasil": false,
@@ -520,6 +487,17 @@
    "erro": null
   },
   {
+   "fonte": "folhas/AM",
+   "situacao": "ok",
+   "ultimo_mes": 202610,
+   "meses_atras": 1,
+   "ultimo_sucesso": "2026-12-19T10:08:03",
+   "onde": "brasil",
+   "so_brasil": true,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
    "fonte": "folhas/BA",
    "situacao": "ok",
    "ultimo_mes": 202611,
@@ -562,6 +540,17 @@
    "so_brasil": false,
    "falha_desde": null,
    "erro": null
+  },
+  {
+   "fonte": "folhas/GO",
+   "situacao": "ok",
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-12-18T01:05:51",
+   "onde": "brasil",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": "KeyError: 'ANOMES'"
   },
   {
    "fonte": "folhas/MA",
@@ -1108,6 +1097,17 @@
    "ultimo_mes": 202611,
    "meses_atras": 0,
    "ultimo_sucesso": "2026-12-15T13:29:51",
+   "onde": "brasil",
+   "so_brasil": true,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
+   "fonte": "viagens/AM",
+   "situacao": "ok",
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-12-19T10:08:24",
    "onde": "brasil",
    "so_brasil": true,
    "falha_desde": null,

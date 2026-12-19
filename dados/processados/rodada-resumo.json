@@ -1,25 +1,11 @@
 {
- "gerado_em": "2026-12-18T01:20:07-03:00",
+ "gerado_em": "2026-12-19T10:16:40-03:00",
  "semana": "2026-12-15",
  "anterior": "2026-12-08",
  "lugares": [
   "brasil"
  ],
  "quebrou": [
-  {
-   "fonte": "folhas/AM",
-   "situacao": "falhando",
-   "desde": "2026-12-15T14:41:12",
-   "ultimo_mes": 202610,
-   "erro": "HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remuneracoes?nome=ROBERTO+MAIA+CIDADE+FILHO&ano=2026&page=0&size=100"
-  },
-  {
-   "fonte": "viagens/AM",
-   "situacao": "falhando",
-   "desde": "2026-12-15T14:46:23",
-   "ultimo_mes": 202610,
-   "erro": "HTTPError: 500 Server Error: Internal Server Error for url: https://www.transparencia.am.gov.br/servicos/scdp/diarias/75/2026/9"
-  },
   {
    "fonte": "viagens/SE",
    "situacao": "falhando",
@@ -45,6 +31,11 @@
    "situacao": "ok"
   },
   {
+   "fonte": "folhas/GO",
+   "antes": "atrasada",
+   "situacao": "ok"
+  },
+  {
    "fonte": "judiciario/stj",
    "antes": "falhando",
    "situacao": "ok"
@@ -66,13 +57,6 @@
    "erro": null
   },
   {
-   "fonte": "folhas/GO",
-   "situacao": "atrasada",
-   "desde": null,
-   "ultimo_mes": 202608,
-   "erro": "KeyError: 'ANOMES'"
-  },
-  {
    "fonte": "judiciario/cnj",
    "situacao": "falhando",
    "desde": "2026-12-12T20:24:23",
@@ -83,18 +67,20 @@
  "quebrou_e_voltou": [
   "assembleias/rj",
   "assembleias/sp",
+  "folhas/AM",
   "folhas/BA",
   "folhas/PB",
   "folhas/RS",
   "prefeituras/curitiba",
-  "prefeituras/natal"
+  "prefeituras/natal",
+  "viagens/AM"
  ],
  "totais": {
-  "falhando": 4,
-  "atrasada": 3,
+  "falhando": 2,
+  "atrasada": 2,
   "atrasada (fonte)": 4,
   "congelada": 6,
-  "ok": 91
+  "ok": 94
  },
  "historico": [
   {
@@ -316,7 +302,7 @@
   },
   {
    "semana": "2026-12-15",
-   "atualizado_em": "2026-12-18T01:20:07-03:00",
+   "atualizado_em": "2026-12-19T10:16:40-03:00",
    "lugares": [
     "brasil"
    ],
@@ -324,10 +310,7 @@
    "problemas": {
     "assembleias/pa": "atrasada",
     "assembleias/pi": "atrasada",
-    "folhas/AM": "falhando",
-    "folhas/GO": "atrasada",
     "judiciario/cnj": "falhando",
-    "viagens/AM": "falhando",
     "viagens/SE": "falhando"
    },
    "teve_problema": [

@@ -1,27 +1,24 @@
-# Situação das fontes (18/12/2026 01:20, rodada: brasil)
+# Situação das fontes (19/12/2026 10:16, rodada: brasil)
 
-Último mês fechado: 11/2026. 108 fontes: 91 ok, 4 com o atraso da própria fonte, 3 atrasadas, 4 falhando, 6 congeladas.
+Último mês fechado: 11/2026. 108 fontes: 94 ok, 4 com o atraso da própria fonte, 2 atrasadas, 2 falhando, 6 congeladas.
 
 Desde a rodada anterior (semana de 08/12/2026):
 
-- Quebrou: folhas/AM (falhando desde 15/12/2026), viagens/AM (falhando desde 15/12/2026), viagens/SE (falhando desde 15/12/2026).
-- Voltou: assembleias/am (agora: ok), assembleias/pr (agora: congelada), folhas/AL (agora: ok), judiciario/stj (agora: ok).
-- Continua com problema: assembleias/pa (atrasada), assembleias/pi (atrasada), folhas/GO (atrasada), judiciario/cnj (falhando desde 12/12/2026).
-- Quebrou e voltou nesta semana: assembleias/rj, assembleias/sp, folhas/BA, folhas/PB, folhas/RS, prefeituras/curitiba, prefeituras/natal.
+- Quebrou: viagens/SE (falhando desde 15/12/2026).
+- Voltou: assembleias/am (agora: ok), assembleias/pr (agora: congelada), folhas/AL (agora: ok), folhas/GO (agora: ok), judiciario/stj (agora: ok).
+- Continua com problema: assembleias/pa (atrasada), assembleias/pi (atrasada), judiciario/cnj (falhando desde 12/12/2026).
+- Quebrou e voltou nesta semana: assembleias/rj, assembleias/sp, folhas/AM, folhas/BA, folhas/PB, folhas/RS, prefeituras/curitiba, prefeituras/natal, viagens/AM.
 
 Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo anterior): site/dados/bens-interior/ce.json: m/2304269: 15 para 10 itens (em 2026-12-12)
 
 | Fonte | Situação | Último mês no site | Última coleta certa | Onde | Último erro ou motivo |
 |---|---|---|---|---|---|
-| folhas/AM (só do Brasil) | falhando | 10/2026 | 2026-11-17 | brasil | HTTPError: 502 Server Error: Bad Gateway for url: https://www.transparencia.am.gov.br/wp-json/transparencia/v1/remunerac |
 | judiciario/cnj | falhando | 10/2026 | 2026-12-02 | exterior | HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php Plano de queda: sem reserva (o DadosJusBr não bate com a página do CNJ); conferir se só mudou o formato dos números; passou de 1 hora, congelar com os meses já lidos |
-| viagens/AM (só do Brasil) | falhando | 10/2026 | 2026-11-17 | brasil | HTTPError: 500 Server Error: Internal Server Error for url: https://www.transparencia.am.gov.br/servicos/scdp/diarias/75 |
 | viagens/SE (só do Brasil) | falhando | 10/2026 | 2026-11-17 | brasil | ReadTimeout: HTTPSConnectionPool(host='api.transparencia.se.gov.br', port=443): Read timed out. (read timeout=120) |
 | assembleias/pa | atrasada | 08/2026 | 2026-12-12 | exterior |  Plano de queda: congelar só a parte que quebrou (painel da verba, equipe ou folha); se for a folha, usar o subsídio da lei |
 | assembleias/pi | atrasada | 08/2026 | 2026-12-12 | exterior |  |
-| folhas/GO | atrasada | 08/2026 | 2026-12-18 | brasil | KeyError: 'ANOMES' |
 | assembleias/ma (só do Brasil) | atrasada (fonte) | 08/2026 | 2026-12-15 | brasil | a Alema publica a prestação de contas de cada deputado com meses de atraso; o site vai até o último mês com 80% dos depu |
-| assembleias/rj | atrasada (fonte) | 07/2026 | 2026-12-18 | brasil | ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado) |
+| assembleias/rj | atrasada (fonte) | 08/2026 | 2026-12-18 | brasil | ConnectionError: o robots.txt de docigp.alerj.rj.gov.br não abriu (site fora do ar ou bloqueado) |
 | folhas/SP | atrasada (fonte) | 04/2026 | 2026-12-12 | exterior | o Estado publica a série histórica com alguns meses de atraso |
 | judiciario/stf | atrasada (fonte) | 08/2026 | 2026-12-12 | exterior | o DadosJusBr coleta cada mês por volta do dia 16 do mês seguinte |
 | assembleias/pr | congelada | 09/2026 | 2026-10-27 | exterior | desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com acesso negado (HTTP 40 |
@@ -60,10 +57,12 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | federal/senado | ok | 12/2026 | 2026-12-12 | exterior |  |
 | folhas/AC | ok | 11/2026 | 2026-12-12 | exterior |  |
 | folhas/AL (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
+| folhas/AM (só do Brasil) | ok | 10/2026 | 2026-12-19 | brasil |  |
 | folhas/BA | ok | 11/2026 | 2026-12-17 | brasil | ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado) |
 | folhas/CE (só do Brasil) | ok | 09/2026 | 2026-12-15 | brasil |  |
 | folhas/DF | ok | 10/2026 | 2026-12-12 | exterior |  |
 | folhas/ES | ok | 10/2026 | 2026-12-12 | exterior |  |
+| folhas/GO | ok | 11/2026 | 2026-12-18 | brasil | KeyError: 'ANOMES' |
 | folhas/MA (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | folhas/MG | ok | 10/2026 | 2026-12-12 | exterior |  |
 | folhas/MS | ok | 11/2026 | 2026-12-12 | exterior |  |
@@ -114,6 +113,7 @@ Gravações recusadas por perda de cobertura sem fonte conhecida (fica o arquivo
 | vereadores/sp | ok | 11/2026 | 2026-12-12 | exterior |  |
 | vereadores/teresina | ok | 10/2026 | 2026-12-12 | exterior |  |
 | vereadores/vitoria (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
+| viagens/AM (só do Brasil) | ok | 11/2026 | 2026-12-19 | brasil |  |
 | viagens/BA | ok | 11/2026 | 2026-12-17 | brasil | ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado) |
 | viagens/DF | ok | 11/2026 | 2026-12-12 | exterior |  |
 | viagens/ES | ok | 11/2026 | 2026-12-12 | exterior |  |
