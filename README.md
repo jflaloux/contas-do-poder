@@ -1384,7 +1384,10 @@ responde 422). O detalhe tem as colunas (A) a (S) do arquivo que o DadosJusBr gu
 (`dadosjusbr.linhas_stf`); os descontos (H a M) não são guardados. Em ago e jul/2026, os 10 ministros pela consulta têm os
 mesmos valores da cópia do DadosJusBr (R$ 585.626,73 e R$ 574.035,18 no mês; em jul/2026 a consulta já traz as férias com o
 sinal negativo que aqui se acertava pelos totais). Em nov/2026, a consulta põe em Indenizações o valor que em out/2026 vinha
-em Vantagens Pessoais. Se a consulta falhar, ficam os meses do DadosJusBr e o erro vai para a situação.
+em Vantagens Pessoais. Cada folha do mês só vale inteira: a lista diz quantos registros tem ("Exibindo 1 - 20 de 26
+registros"), e o robô confere as colunas, cada linha, cada página (que começa logo depois da anterior) e o total; linha que
+ele não reconhece, página repetida ou que para antes do fim param o mês. Se a consulta falhar, o mês não entra, ficam os
+meses do DadosJusBr e o erro vai para a situação.
 No site, o link de cada mês (`fonte_mes`) aponta para a consulta oficial nesses meses; o `gerar.mjs` põe em `meta.orgaos.STM.meses_oficiais`
 os meses cujo link não é do DadosJusBr, e a lista do órgão, a imagem de compartilhar e o texto da página dizem “via DadosJusBr e
 consulta oficial”; o link do mês diz “a consulta oficial do tribunal; escolha o mês” (a consulta não tem um arquivo por mês).

@@ -17,8 +17,9 @@ mostrava nov/2026. Conferido em 19/12/2026: em ago/2026, os 10 ministros pela co
 DadosJusBr. Os meses lidos aqui ficam em fontes.csv com o endereço da consulta; se o DadosJusBr publicar o mês depois, ele
 fica com o que foi lido aqui (a não ser os 2 últimos meses do DadosJusBr, que ele relê).
 
-Plano de queda: se a consulta falhar (fora do ar, 403, CAPTCHA, leiaute novo), ficam os meses do DadosJusBr, e o erro vai
-para a situação da fonte (judiciario/stf_oficial). Não insistir em 403 nem em CAPTCHA.
+Plano de queda: se a consulta falhar (fora do ar, 403, CAPTCHA, leiaute novo, folha que não vem inteira), o mês não entra,
+ficam os meses do DadosJusBr, e o erro vai para a situação da fonte (judiciario/stf_oficial). Não insistir em 403 nem em
+CAPTCHA.
 
 Uso: python3 -m coleta.judiciario stf_oficial 60
 """
@@ -49,6 +50,9 @@ COLUNAS = {"A": "Vencimentos / Subsídios", "B": "Vantagens Pessoais",
            "O": "Gratificação natalina e antecipação", "P": "Auxílios e benefícios", "Q": "Indenizações",
            "R": "Exercícios Anteriores e licença prêmio convertida em pecúnia", "S": "Auxílio Moradia"}
 SOMADA = "Remuneração Bruta após o teto constitucional somada com outras verbas"  # vem da lista, não do detalhe
+# as colunas da lista até a que o robô lê (depois vêm o líquido, que não é lido, e as ações)
+CABECALHO_LISTA = ["Matrícula", "Nome", "Cargo Efetivo", "Cargo Comissionado", "Nome da Função", "Nome da Unidade",
+                   "Situação Funcional", SOMADA]
 
 
 def _texto(x):
@@ -79,31 +83,58 @@ def _get(caminho, params=None, ajax=False):
 
 
 def tipos(am):
-    """[(id_aux, nome)] das folhas do mês ([] se o mês ainda não tem folha)."""
+    """[(id_aux, nome)] das folhas do mês ([] se o mês ainda não tem folha). Item que não é um tipo de folha para a coleta
+    (leiaute novo): sem isso, o mês passaria por "sem folha"."""
     d = json.loads(_get("tipos_folhas_referencia", {"ano": am // 100, "mes": am % 100}, ajax="json") or "[]")
     saida = []
-    for grupo in d:
+    for grupo in (d if isinstance(d, list) else [d]):
         for x in (grupo if isinstance(grupo, list) else [grupo]):
-            if isinstance(x, dict) and "id_aux" in x:
-                saida.append((x["id_aux"], str(x.get("nme_folha") or "")))
+            if not isinstance(x, dict) or "id_aux" not in x:
+                raise RuntimeError(f"STF: os tipos de folha de {am} vieram num formato novo ({str(x)[:80]})")
+            saida.append((x["id_aux"], str(x.get("nme_folha") or "")))
     return saida
 
 
 def ler_lista(html):
-    """(mês de referência, total de registros, [{id, nome, situacao, somada}]) de uma página da lista. O líquido não é lido."""
-    ref = re.search(r"Referência:\s*([^<]+)", html)
-    total = re.search(r"Exibindo\s+\d+\s*-\s*\d+\s+de\s+(\d+)\s+registros", html)
+    """Uma página da lista: {ref (AAAAMM), total (de registros da folha), primeiro (número do primeiro registro da página),
+    linhas: [{id, nome, situacao, somada}]}. O líquido não é lido.
+    Para a coleta (RuntimeError) quando a página não é a lista que o robô conhece: sem a tabela, com outras colunas, com
+    uma linha que o robô não reconhece, com "Mais Informações" fora das linhas, ou com a contagem ("Exibindo 1 - 20 de 26
+    registros") que não bate com as linhas da página. Uma linha que o robô deixasse de ler sumiria do mês sem aviso (os
+    ministros continuam os mesmos, só o valor diminui). Sem nenhuma linha, a consulta não mostra a contagem: total 0."""
     i = html.find("<tbody")
-    corpo = html[i: html.find("</tbody>", i)] if i >= 0 else ""
+    if i < 0:
+        raise RuntimeError("a lista do STF veio sem a tabela (o leiaute mudou?)")
+    j = html.rfind("<thead", 0, i)
+    cab = [c for c in (_texto(x) for x in re.findall(r"<th[^>]*>(.*?)</th>", html[j:i] if j >= 0 else "", re.S))
+           if not c.startswith("Referência")]
+    if [comum.normalizar_nome(c) for c in cab[:len(CABECALHO_LISTA)]] != [comum.normalizar_nome(c) for c in CABECALHO_LISTA]:
+        raise RuntimeError(f"a lista do STF mudou de colunas: {cab[:len(CABECALHO_LISTA)]}")
+    corpo = html[i: html.find("</tbody>", i)]
+    trs = re.findall(r"<tr.*?</tr>", corpo, re.S)
+    if not trs and re.sub(r"<tbody[^>]*>|\s", "", corpo):
+        raise RuntimeError("a lista do STF tem conteúdo fora das linhas da tabela (o leiaute mudou?)")
     linhas = []
-    for tr in re.findall(r"<tr.*?</tr>", corpo, re.S):
+    for tr in trs:
         ident = re.search(r"show_detalhes\?id=(\d+)", tr)
         tds = [_texto(x) for x in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
-        if not ident or len(tds) < 8:
-            continue
+        if not ident or len(tds) < len(CABECALHO_LISTA):
+            raise RuntimeError(f"a lista do STF tem uma linha que o robô não reconhece (o leiaute mudou?): {' | '.join(tds)[:120]}")
         # colunas: matrícula, nome, cargo efetivo, cargo comissionado, função, unidade, situação, bruto somado, líquido, ações
         linhas.append({"id": ident.group(1), "nome": tds[1], "situacao": tds[6], "somada": comum.numero(tds[7])})
-    return (_mes_do_texto(ref.group(1)) if ref else None), (int(total.group(1)) if total else None), linhas
+    if len(set(re.findall(r"show_detalhes\?id=(\d+)", html))) != len(linhas) or html.count("Mais Informações") != len(linhas):
+        raise RuntimeError("a lista do STF tem \"Mais Informações\" fora das linhas da tabela (o leiaute mudou?)")
+    ref = re.search(r"Referência:\s*([^<]+)", html)
+    conta = re.search(r"Exibindo\s+(\d+)\s*-\s*(\d+)\s+de\s+(\d+)\s+registros?\b", html)
+    if conta:
+        primeiro, ultimo, total = (int(x) for x in conta.groups())
+        if ultimo - primeiro + 1 != len(linhas):
+            raise RuntimeError(f"a lista do STF diz registros {primeiro} a {ultimo} e tem {len(linhas)} linhas")
+    elif linhas or "Exibindo" in html or "pagination" in html:
+        raise RuntimeError("a lista do STF veio sem a contagem de registros (o leiaute mudou?)")
+    else:  # a página sem nenhum registro: tabela vazia, sem contagem e sem paginação (conferido em ago/2026)
+        primeiro, total = 0, 0
+    return {"ref": _mes_do_texto(ref.group(1)) if ref else None, "total": total, "primeiro": primeiro, "linhas": linhas}
 
 
 def ler_detalhe(js):
@@ -142,23 +173,33 @@ def ler_detalhe(js):
 
 
 def mes(am):
-    """As linhas do mês (um ministro por linha, somando as folhas do mês), pela consulta do STF. [] se o mês não tem folha."""
+    """As linhas do mês (um ministro por linha, somando as folhas do mês), pela consulta do STF. [] se o mês não tem folha.
+    Cada folha do mês tem de vir inteira: todos os registros que a própria consulta conta, página por página, cada uma
+    começando logo depois da anterior. Página repetida, fora de ordem, com total diferente ou que para antes do fim: a coleta
+    para (RuntimeError), o mês não entra e ficam os meses do DadosJusBr (em 12/2026, numa simulação da revisão, a folha
+    complementar com leiaute novo sumia sem erro e o mês entrava só com a folha normal)."""
     folhas = tipos(am)
     if not folhas:
         return []
     por = {}
     for id_aux, nome_folha in folhas:
-        vistos = set()
+        vistos, total = set(), None
         for pagina in range(1, MAX_PAGINAS + 1):
             params = {"utf8": "✓", "q[ano_eq]": am // 100, "q[mes_eq]": am % 100, "q[id_aux_eq]": id_aux,
                       "q[cdg_cargo_efetivo_in][]": ["", CARGO_MINISTRO], "page": pagina}
-            ref, total, linhas = ler_lista(_get("rendimento_folha", params))
-            if ref != am:
-                raise RuntimeError(f"STF: a lista pedida para {am} veio com a referência {ref}")
-            novas = [x for x in linhas if x["id"] not in vistos]
-            if not novas:
-                break  # a página não avançou
-            for x in novas:
+            pg = ler_lista(_get("rendimento_folha", params))
+            if pg["ref"] != am:
+                raise RuntimeError(f"STF: a lista pedida para {am} veio com a referência {pg['ref']}")
+            if total is None:
+                total = pg["total"]
+            elif pg["total"] != total:
+                raise RuntimeError(f"STF {am}, {nome_folha}: o total de registros mudou de {total} para {pg['total']} na página {pagina}")
+            if total == 0:
+                break  # folha sem ministro
+            if pg["primeiro"] != len(vistos) + 1 or any(x["id"] in vistos for x in pg["linhas"]):
+                raise RuntimeError(f"STF {am}, {nome_folha}: a página {pagina} começa no registro {pg['primeiro']} e não "
+                                   f"continua a anterior ({len(vistos)} lidos de {total})")
+            for x in pg["linhas"]:
                 vistos.add(x["id"])
                 if comum.normalizar_nome(x["situacao"]) != "MINISTRO":
                     continue  # aposentados
@@ -173,8 +214,10 @@ def mes(am):
                     p[c] = round(p[c] + d[c], 2)
                 if len(folhas) > 1:
                     log(f"  STF {am}: {x['nome']} na folha {nome_folha}")
-            if total is not None and len(vistos) >= total:
+            if len(vistos) >= total:
                 break
+        if len(vistos) != total:
+            raise RuntimeError(f"STF {am}, {nome_folha}: {len(vistos)} registros lidos de {total} (mais de {MAX_PAGINAS} páginas?)")
     return dadosjusbr.linhas_stf(am, list(por.values()), CONSULTA, NOTA, grupo="Consulta do STF")
 
 

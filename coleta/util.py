@@ -459,14 +459,81 @@ def cache_valido(caminho: Path, max_idade_dias=None):
 
 def dado_velho(caminho: Path, dias=1):
     """O arquivo de dados (em dados/, no Git) não existe ou foi gravado há mais de `dias` dias: hora de ler a fonte de novo.
-    No GitHub Actions, todo arquivo do Git tem a data do checkout e parece recém-gravado em toda rodada: lá ele conta sempre
-    como velho. Pela data do arquivo, a verba da Alepa (PA) ficou parada em 01/10/2026 e os meses incompletos da verba da
-    Alepi (PI) não foram relidos desde 18/11/2026 (o site foi até ago/2026 nos dois). Para arquivo do cache (dados/cache,
-    fora do Git, que o workflow recupera com a data original), `cache_valido` continua valendo."""
+    No GitHub Actions, todo arquivo do Git tem a data do checkout e parece recém-gravado em toda rodada: lá vale a data
+    anotada na gravação (`_anotar_gravado`), que fica no cache de downloads com a impressão (md5) do que foi gravado; sem
+    ela, ou se o arquivo do checkout não é o que foi gravado (a rodada que gravou não chegou ao Git), ele conta como velho.
+    Pela data do arquivo, a verba da Alepa (PA) ficou parada em 01/10/2026 e os meses incompletos da verba da Alepi (PI) não
+    foram relidos desde 18/11/2026 (o site foi até ago/2026 nos dois). Para arquivo do cache (dados/cache, fora do Git, que
+    o workflow recupera com a data original), `cache_valido` continua valendo."""
     import os
-    if not caminho.exists() or os.environ.get("GITHUB_ACTIONS"):
+    if not caminho.exists():
         return True
-    return time.time() - caminho.stat().st_mtime > dias * 86400
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return time.time() - caminho.stat().st_mtime > dias * 86400
+    rel = _rel(caminho)
+    if rel in _gravados:  # gravado nesta execução
+        return time.time() - _gravados[rel] > dias * 86400
+    g = _ler_gravados().get(rel) or {}
+    try:
+        return not (time.time() - float(g["quando"]) <= dias * 86400 and g["md5"] == _md5(caminho))
+    except (KeyError, TypeError, ValueError, OSError):
+        return True
+
+
+# No GitHub Actions: quando cada arquivo de dados foi gravado nesta execução ({caminho relativo: hora}). No fim do processo
+# vai, com a impressão do conteúdo, para dados/cache/gravados_em.json, que o workflow guarda e recupera de uma rodada para a
+# outra (a rodada que roda de novo no mesmo dia não relê o que acabou de ler).
+_gravados = {}
+
+
+def _arquivo_gravados():
+    from .config import CACHE
+    return CACHE / "gravados_em.json"
+
+
+def _md5(caminho):
+    import hashlib
+    h = hashlib.md5()
+    with open(caminho, "rb") as f:
+        for bloco in iter(lambda: f.read(1 << 20), b""):
+            h.update(bloco)
+    return h.hexdigest()
+
+
+def _ler_gravados():
+    try:
+        arq = _arquivo_gravados()
+        return json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _anotar_gravado(caminho):
+    """Anota a gravação de um arquivo de dados (só no GitHub Actions; ver dado_velho). Nunca atrapalha a gravação."""
+    import os
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    try:
+        if not _gravados:
+            import atexit
+            atexit.register(_salvar_gravados)
+        _gravados[_rel(caminho)] = time.time()
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _salvar_gravados():
+    """No fim do processo: junta as gravações desta execução às anteriores, com a impressão do conteúdo final. Se o processo
+    for morto antes, nada é anotado, e o arquivo conta como velho na próxima rodada (lê de novo, como antes)."""
+    if not _gravados:
+        return
+    from .config import RAIZ
+    try:
+        novos = {rel: {"quando": quando, "md5": _md5(RAIZ / rel)} for rel, quando in _gravados.items() if (RAIZ / rel).exists()}
+        if novos:
+            salvar_json(_arquivo_gravados(), dict(sorted({**_ler_gravados(), **novos}.items())))
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def salvar_json(caminho: Path, dados):
@@ -823,6 +890,7 @@ def _trocar(p):
     if p["perdas"]:
         log(f"  {p['rel']}: redução aceita ({p['motivo']}): {_texto_perdas(p['perdas'])}")
     p["tmp"].replace(p["caminho"])
+    _anotar_gravado(p["caminho"])
     _anotar(p["rel"], {"estado": "aceito", "quando": datetime.now().isoformat(timespec="seconds"), "fonte": _fonte_atual})
 
 

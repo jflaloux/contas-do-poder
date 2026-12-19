@@ -205,8 +205,10 @@ armadilhas que não estão escritas em outro lugar.
   (`coleta/util.py`), que ficam com o anterior e marcam a falha quando o novo vem vazio ou perde muita cobertura (README,
   "Gravação segura"; redução legítima só com `motivo=` no código de quem grava).
 - "Ler de novo?" pela data de um arquivo do Git (`dados/`): no GitHub Actions, todo arquivo tem a data do checkout e parece
-  recém-gravado. Use `util.dado_velho(arq, dias)`, que lá conta sempre como velho, nunca `st_mtime` direto (até 12/2026, a
-  verba da Alepa ficou parada em 01/10/2026 e a da Alepi não foi relida desde 18/11/2026; o site foi até ago/2026 nos dois).
+  recém-gravado. Use `util.dado_velho(arq, dias)`, nunca `st_mtime` direto (até 12/2026, a verba da Alepa ficou parada em
+  01/10/2026 e a da Alepi não foi relida desde 18/11/2026; o site foi até ago/2026 nos dois). Lá ele vale pela data anotada
+  na gravação (`gravar_*`), que fica em `dados/cache/gravados_em.json` com o md5 do que foi gravado; sem a anotação, ou se o
+  arquivo do checkout não é o gravado, conta como velho.
   Para o cache (`dados/cache`, fora do Git, recuperado com a data original), `cache_valido` continua valendo.
 - "No cargo" nas Assembleias: estar na folha ou nas notas da verba no último mês não basta (licenciados continuam
   recebendo; suplentes saem quando o titular volta; quem ainda não lançou a verba some). Use a lista de quem está em
