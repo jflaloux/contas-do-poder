@@ -146,6 +146,8 @@ const simularBensEl = (caminho) => {
   d.el = { de: "2027-01-06", p: { "gov-sp-tarcisio-de-freitas": [2026, 777777, 2, 700000, 77777, 0, 0, 0, "SP", "260001"], "gov-sp-felicio-ramuth": [2026, 0, 0, 0, 0, 0, 0, 0, "SP", "260002"], "gov-al-paulo-dantas": null } };
   return JSON.stringify(d);
 };
+// uma pessoa de Assembleia, 2026 com 12 meses de salário e sem gf: a média tem de ser g / mg
+const SEM_GF = (() => { const x = lerDados("assembleias.json").p.find((q) => q.k === "e" && !q.sup && ENDERECOS[q.id] && fs.existsSync(path.join(PUBLICAR, `${ENDERECOS[q.id]}.html`)) && q.per && q.per["2025"] && !q.per["2025"].gf && q.per["2025"].mg === 12 && q.per["2025"].g > 20000); return x ? { id: x.id, media: Math.round(x.per["2025"].g / 12).toLocaleString("pt-BR") } : null; })();
 // O Brasil em números (/brasil e o bloco da inicial): os números esperados saem dos mesmos arquivos de dados, calculados aqui por conta própria
 const BRASIL_T = (() => {
   const pt = (v, c = 0) => v.toLocaleString("pt-BR", { minimumFractionDigits: c, maximumFractionDigits: c }), mun = lerDados("municipios.json").m, bal = lerDados("balanco.json");
@@ -279,6 +281,11 @@ const PAGINAS = [
   // observação por pessoa (obs, dos dados): Oriel Filho (CE) está licenciado e a folha continua pagando; a página diz isso, no HTML entregue e na página pronta
   { nome: "deputado-estadual-obs-oriel-filho", url: ENDERECOS["est-23-33551"] ? `/${ENDERECOS["est-23-33551"]}` : null, pagina: [/Licenciado para ser secretário de Estado desde março de 2023; a folha da Alece continua pagando\./],
     depois: `(async () => { const html = await (await fetch(location.pathname)).text(); return /Licenciado para ser secretário de Estado desde março de 2023; a folha da Alece continua pagando\\./.test(html) ? [] : ["a observação não está no HTML entregue"]; })()` },
+  // mês fora da média (gf, cf, catsf do dados): fica no total do período e sai do que se divide por mg e mc. Tiago Cadó (RS): 2026 = R$ 34.772 por mês (e não R$ 35.158); mandato = R$ 34.364
+  { nome: "media-fora-tiago-cado-2026", url: ENDERECOS["est-43-210001621308"] ? `/${ENDERECOS["est-43-210001621308"]}?periodo=2026` : null, pagina: [/R\$\s34\.772/], semPagina: [/R\$\s35\.158/] },
+  { nome: "media-fora-tiago-cado-mandato", url: ENDERECOS["est-43-210001621308"] ? `/${ENDERECOS["est-43-210001621308"]}?periodo=leg` : null, pagina: [/R\$\s34\.364/], semPagina: [/R\$\s34\.470/] },
+  // um bloco sem gf dá o mesmo de antes: g / mg (deputado estadual de outro estado, ano com 12 meses de salário)
+  { nome: "media-sem-fora-igual-a-antes", url: SEM_GF ? `/${ENDERECOS[SEM_GF.id]}?periodo=2025` : null, pagina: SEM_GF ? [new RegExp(`R\\$\\s${SEM_GF.media}`)] : [] },
   // C-020: título e descrição de /brasil com as palavras que a pessoa digita e os números do build (mesmos arquivos de dados), no HTML entregue, no og: e no JSON-LD
   { nome: "brasil-titulo-e-descricao", url: "/brasil", depois: `(async () => { const f = [], html = await (await fetch("/brasil")).text(), pega = (re) => { const m = re.exec(html); return m ? m[1].replace(/&amp;/g, "&").replace(/&quot;/g, '"') : ""; };
       const titulo = pega(/<title>([^<]*)<\\/title>/), desc = pega(/<meta name="description" content="([^"]*)"/), ogT = pega(/<meta property="og:title" content="([^"]*)"/), ogD = pega(/<meta property="og:description" content="([^"]*)"/);

@@ -287,18 +287,19 @@
     const aParte = p && p.k === "t"; // Judiciário: as diárias ficam fora do total
     if (!r || !r.m) return null;
     const unicos = unicosDe(p, k, r.cats), unico = unicos ? Object.values(unicos).reduce((a, b) => a + b, 0) : 0;
-    const gm = r.mg ? (r.g - unico) / r.mg : 0, cm = r.mc ? r.c / r.mc : 0, em = r.me ? r.e / r.me : 0;
+    const gf = r.gf || 0, cf = r.cf || 0; // meses fora da média (gf, cf, catsf): ficam no total do período e saem do que se divide por mg e mc
+    const gm = r.mg ? (r.g - gf - unico) / r.mg : 0, cm = r.mc ? (r.c - cf) / r.mc : 0, em = r.me ? r.e / r.me : 0;
     let catsMes = r.cats; // as categorias que entram no "por mês" (sem o pagamento único)
     if (unicos) { catsMes = { ...r.cats }; for (const [c, v] of Object.entries(unicos)) { catsMes[c] -= v; if (Math.abs(catsMes[c]) < 0.5) delete catsMes[c]; } }
     return {
-      m: r.m, mg: r.mg, mc: r.mc, me: r.me, g: r.g, c: r.c, e: r.e, cats: r.cats, catsMes, unico, unicos,
+      m: r.m, mg: r.mg, mc: r.mc, me: r.me, g: r.g, c: r.c, e: r.e, cats: r.cats, catsMes, unico, unicos, gf, cf, catsf: r.catsf || {},
       gm, cm, em, tm: aParte ? gm : gm + cm,
       pessoas: r.mp ? r.pm / r.mp : 0, pessoasHoje: r.pu, porPessoa: r.pm ? (r.ep ?? r.e) / r.pm : 0,
     };
   }
   function porMes(r, cat) {
     const div = ORDEM_GANHA.includes(cat) ? r.mg : ORDEM_EQUIPE.includes(cat) ? r.me : r.mc;
-    return div ? (r.cats[cat] || 0) / div : 0;
+    return div ? ((r.cats[cat] || 0) - ((r.catsf || {})[cat] || 0)) / div : 0;
   }
   // parte (%) de quem trabalha no Brasil que ganha menos que x salários mínimos por mês (PNAD Contínua do IBGE, em
   // meta().renda.grade: pares [x, %]). Interpola em linha reta entre os pontos, o que dá um valor um pouco menor que o real
@@ -329,7 +330,7 @@
     if (anos.some((a) => p.per[a] && p.per[a].m > 0 && !meta().salario_minimo[a])) return null;
     const um = (chave, meses) => {
       let soma = 0, n = 0;
-      for (const a of anos) { const r = p.per[a]; if (!r || !r[meses]) continue; soma += (r[chave] - (chave === "g" ? somaUnicos(p, a, r.cats) : 0)) / meta().salario_minimo[a]; n += r[meses]; }
+      for (const a of anos) { const r = p.per[a]; if (!r || !r[meses]) continue; soma += (r[chave] - (chave === "g" ? somaUnicos(p, a, r.cats) + (r.gf || 0) : chave === "c" ? (r.cf || 0) : 0)) / meta().salario_minimo[a]; n += r[meses]; }
       return n ? soma / n : 0;
     };
     if (campo === "g") return um("g", "mg");
@@ -357,7 +358,7 @@
       : p.k === "s" ? "Nos dados do Senado, o 13º aparece em junho e no fim do ano."
       : p.k === "e" || p.k === "j" ? "Nos dados do governo federal, o 13º aparece em junho e no fim do ano."
       : "O 13º é pago de uma vez ou em parcelas, nos meses que o órgão define (são os meses mais altos do mês a mês).";
-    return `${reais(r.cats[c] || 0)} de ${nome} pagos ${nomePeriodo(k, false)}, divididos pelos ${r.mg} meses com pagamento do período${/^\d{4}$/.test(k) ? (r.mg === 12 ? ` (o ${nome} do ano ÷ 12)` : " (o período não tem 12 meses)") : ""}. ${quando} Aqui ele aparece dividido pelos meses do período, para somar com o resto do mês.`;
+    return `${reais((r.cats[c] || 0) - ((r.catsf || {})[c] || 0))} de ${nome} pagos ${nomePeriodo(k, false)}, divididos pelos ${r.mg} meses com pagamento do período${/^\d{4}$/.test(k) ? (r.mg === 12 ? ` (o ${nome} do ano ÷ 12)` : " (o período não tem 12 meses)") : ""}. ${quando} Aqui ele aparece dividido pelos meses do período, para somar com o resto do mês.`;
   }
   const plural = (g) => {
     const t = tipoG(g), c = infoG(g);
@@ -3789,7 +3790,7 @@
     const porNome = (a, b) => a.n.localeCompare(b.n, "pt-BR");
     const ultimo = (q) => q.u || (() => { const x = (q.t || []).filter((y) => y[1]).pop(); return x ? [x[0], x[1]] : null; })();
     const linha = (q) => {
-      const u = ultimo(q), r = q.per.leg, med = r && r.mg ? r.g / r.mg : 0;
+      const u = ultimo(q), r = q.per.leg, med = r && r.mg ? (r.g - (r.gf || 0)) / r.mg : 0;
       return pessoaLinha(q, [funcoesAtuais(q) || q.g, u ? `${reais(u[1])} em ${fmtMes(u[0])}` : null, med ? `média de ${reais(med)} por mês` : null].filter(Boolean).join(" · "),
         urlDe(q.id), () => { S.origem = "judiciario"; });
     };
