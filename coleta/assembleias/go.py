@@ -42,10 +42,10 @@ CFG = {
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],
     "salario_nota": ("Subsídio fixado em lei (Lei 17.253/2011, com a redação da Lei 21.780/2023), proporcional aos dias no cargo. "
-                     "Na licença, o pagamento depende do tipo: na licença para ser secretário, o deputado pode optar pelo "
-                     "subsídio; na licença para tratar de interesses particulares, não recebe; na licença para tratamento de "
-                     "saúde, recebe. Por isso, o site conta o subsídio só nos dias em exercício. O 13º e outros pagamentos não "
-                     "aparecem aqui."),
+                     "Na licença, o pagamento depende do tipo (art. 15 da Constituição de Goiás): o deputado licenciado para ser "
+                     "secretário pode optar pela remuneração do mandato, e, desde a Emenda Constitucional 87, de 16/10/2025, "
+                     "esse pagamento não é ônus da Assembleia; a licença para tratar de interesse particular é sem remuneração. "
+                     "Por isso, o site conta o subsídio só nos dias em exercício. O 13º e outros pagamentos não aparecem aqui."),
     "verba_nome": "Verba indenizatória",
     "verba_regra": "Reembolso de despesas do mandato com nota fiscal; entra o valor indenizado (o aprovado), não o apresentado.",
     "verba_notas": ["Cada nota entra no mês da prestação de contas."],

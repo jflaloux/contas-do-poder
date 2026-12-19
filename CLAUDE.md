@@ -228,8 +228,8 @@ armadilhas que não estão escritas em outro lugar.
   1 ou 2 dias nele: o mês conta inteiro na média da verba (`mc`). `oc_por_dia=True` (conta dia a dia) só onde todos os
   períodos têm o dia exato da fonte (Piauí, Recife, Fortaleza, Goiás): com períodos de mês inteiro ou que acabam no fim da folha
   (RJ), a conta dia a dia soma as trocas e passa das cadeiras. Antes de pôr `oc_por_dia`, contar dia a dia: em Fortaleza, a
-  posse sem observação no SAPL (Cônsul do Povo, 02/2026) dava 44 para 43 até o SDP (nos arquivos, um nome por cadeira em
-  cada mês) entrar como sinal (`fortaleza.sem_sdp`); e tirar o suplente sem devolver o titular deixa cadeira vazia (39 em
+  posse sem observação no SAPL (Cônsul do Povo, 02/2026) dava 44 para 43 até o SDP (cada cadeira tem o SDP do mês; no mês da
+  troca, em dois nomes) entrar como sinal (`fortaleza.sem_sdp`); e tirar o suplente sem devolver o titular deixa cadeira vazia (39 em
   abr/2026): contar também os dias abaixo das cadeiras. A montagem já trava o lugar que passaria das cadeiras onde a conferência dá 10 alertas
   (`vereadores.comum.trava_cadeiras`: fica a parte anterior e a recusa vai para a situação), para um dia a mais não segurar
   a semana inteira.

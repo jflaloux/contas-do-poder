@@ -39,10 +39,10 @@ CFG = {
     "credito_foto": "Câmara Municipal de Fortaleza", "pagina": "https://www.cmfor.ce.gov.br/vereadores/",
     "notas": ["Quem estava no cargo: os meses na folha de pagamento da Câmara, com as posses e as licenças que a Câmara "
               "registra no seu sistema legislativo (SAPL): o titular licenciado sai do cargo no dia da posse do suplente. Onde "
-              "o SAPL não registra a troca ou a volta do titular, vale o Serviço de Desempenho Parlamentar (SDP): nos arquivos "
-              "do SDP há um nome por cadeira em cada mês, e nos meses em que as 43 cadeiras têm despesa do SDP, quem não tem "
-              "nenhuma despesa no mês inteiro não conta como no cargo nesse mês; o titular da cadeira desse suplente que tem "
-              "despesa do SDP no mês volta ao cargo no primeiro dia do mês."],
+              "o SAPL não registra a troca ou a volta do titular, vale o Serviço de Desempenho Parlamentar (SDP): cada cadeira "
+              "tem o SDP do mês (no mês da troca, ele aparece em dois nomes), e nos meses em que as 43 cadeiras têm despesa do "
+              "SDP, quem não tem nenhuma despesa no mês inteiro não conta como no cargo nesse mês; o titular da cadeira desse "
+              "suplente que tem despesa do SDP no mês volta ao cargo no primeiro dia do mês."],
     "fontes": {"mandatos": f"{BASE_SAPL}/api/parlamentares/mandato/", "sdp": "https://transparencia.cmfor.ce.gov.br/", "folha": "https://transparencia.cmfor.ce.gov.br/"},
 }
 
@@ -327,8 +327,8 @@ def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia):
 
 def sem_sdp(periodos, meses_sdp, publicados, eventos=(), pela_folha=None):
     """Tira do cargo o mês inteiro sem nenhuma despesa do SDP, nos meses em que o SDP está publicado para todas as
-    cadeiras (`publicados`: {AAAAMM}, os meses com pelo menos 43 nomes com despesa). Nos arquivos do SDP há um nome por
-    cadeira em cada mês (43 nomes; 45 quando há troca no meio do mês), e até jan/2026 todo vereador no cargo pela folha e
+    cadeiras (`publicados`: {AAAAMM}, os meses com pelo menos 43 nomes com despesa). Cada cadeira tem o SDP do mês (43
+    nomes; no mês da troca, o SDP da cadeira aparece em dois nomes: 45 nomes), e até jan/2026 todo vereador no cargo pela folha e
     pelo SAPL tinha despesa em todos os meses: num mês em que as 43 cadeiras têm despesa no nome de outras pessoas, quem
     não tem nenhuma não ocupava cadeira. Em fev e mar/2026, Estrela Barros, sem nenhuma despesa, continuava na folha, e
     Cônsul do Povo, que tomou posse em 05/02/2026 sem observação no SAPL, tinha o SDP: os dois contavam no cargo, 44 para 43
