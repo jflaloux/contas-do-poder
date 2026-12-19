@@ -3092,7 +3092,7 @@
           h("div", { class: "conta__sub" }, h("span", null, `${num(c.pop, 0)} habitantes${c.nv ? ` · ${c.nv} vereadores` : ""}${c.cap ? " · capital" : ""}`))),
         null),
       // a mesma frase do primeiro parágrafo do HTML entregue (gerar.mjs, fraseBolso): o app apaga o HTML inicial e a escreve de novo, com o mesmo número
-      bolsoCapital(c) ? h("p", { class: "conta__texto" }, `Um vereador ${deCid(c.cod)} recebe ${reais(bolsoCapital(c)[0])} por mês (mediana de 2025, bruto${bolsoCapital(c)[2] ? "; a folha soma o subsídio e outros pagamentos previstos em lei, a conta está abaixo da lista" : ""}).`) : null,
+      bolsoCapital(c) ? h("p", { class: "conta__texto" }, `Um vereador ${deCid(c.cod)} recebe ${reais(bolsoCapital(c)[0])} por mês (mediana de 2025, bruto${bolsoCapital(c)[2] ? "; a folha soma o subsídio e outros pagamentos previstos em lei, a conta está na nota sobre a folha, antes da lista" : ""}).`) : null,
       h("div", { class: "cidade__corpo" },
         tem ? h("div", { class: "estatisticas" },
           bolsoCapital(c) ? estatistica("Um vereador recebe", reais(bolsoCapital(c)[0]), h("span", null, `por mês em 2025, bruto (mediana dos ${bolsoCapital(c)[1]} com 3 meses ou mais no cargo; folha da Câmara). `,

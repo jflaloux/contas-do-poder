@@ -1104,7 +1104,7 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const extras = [CAM.meta.cidades && CAM.meta.cidades[cod] ? "quanto recebe e quanto gasta cada vereador" : vi ? "quanto recebe cada vereador em cada mês" : cg && cg.c ? "quanto a Câmara paga ao cargo de vereador" : null,
     PRE.meta.cidades && PRE.meta.cidades[cod] ? "quanto recebem o prefeito, o vice e os secretários" : vi && vi.prefeitura ? "quanto recebem o prefeito e o vice" : cgPref ? "quanto a Prefeitura paga ao prefeito e ao vice" : null].filter(Boolean);
   const bolso = BOLSO_CAPITAL[String(cod)];
-  const fraseBolso = bolso ? `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto${bolso.expl ? "; a folha soma o subsídio e outros pagamentos previstos em lei, a conta está abaixo da lista" : ""}). ` : "";
+  const fraseBolso = bolso ? `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto${bolso.expl ? "; a folha soma o subsídio e outros pagamentos previstos em lei, a conta está na nota sobre a folha, antes da lista" : ""}). ` : "";
   const texto = fraseBolso + (custo > 0
     ? `Em ${ano}, a Câmara Municipal ${de} (${uf}) custou ${reais(custo)}: ${reais(custo / 12)} por mês${pop ? `, ${reais(custo / pop)} por habitante no ano` : ""}${nv ? `, com ${nv} vereadores` : ""}.`
     : `O gasto da Câmara Municipal ${de} (${uf}) não aparece nas contas entregues ao Tesouro Nacional.`)
