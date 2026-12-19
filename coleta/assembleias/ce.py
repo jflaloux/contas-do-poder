@@ -423,9 +423,12 @@ def exercicio_pelas_atas(atos, avisos):
         if d is not None:
             ivs.append((d, None))
         titulares[nome] = ivs
-        vagas = []  # para a cadeira do suplente, a licença que recomeça em até 15 dias é a mesma
+        vagas = []  # para a cadeira do suplente, a licença que recomeça em até 15 dias é a mesma, menos quando a ata registra
+        # a nova entrada do suplente nessa licença (ata 7013: Tony Brito fora de 07 a 10/08/2026, na volta de Sargento Reginauro)
         for i, f in juntas:
-            if vagas and vagas[-1][1] is not None and i <= vagas[-1][1] + timedelta(days=16):
+            reentra = any(a["ato"] in ("entra", "continua") and a.get("par") == nome
+                          and i <= (dia(a["inicio"]) or dia(a["sessao"])) <= i + timedelta(days=30) for a in atos)
+            if vagas and vagas[-1][1] is not None and i <= vagas[-1][1] + timedelta(days=16) and not reentra:
                 vagas[-1][1] = f
             else:
                 vagas.append([i, f])
@@ -453,7 +456,8 @@ def dias_dos_suplentes(meses, eventos, sem_posse=None):
     """Os dias em exercício de um suplente pelos meses da folha (`meses`: {AAAAMM}) e pelos atos das atas (`eventos`:
     [(dia, "entra" ou "sai")]): em cada sequência de meses seguidos na folha, o primeiro mês começa no dia da posse (o
     último ato do mês, se for de entrada) e o último acaba na véspera da saída (o último ato do mês, se for de saída). Os
-    meses do meio ficam inteiros: a folha diz que a pessoa continuou. Sem a posse nas atas, o primeiro mês começa no dia
+    meses do meio ficam inteiros (a folha diz que a pessoa continuou), menos a saída seguida de nova entrada registrada
+    nas atas, que é uma interrupção. Sem a posse nas atas, o primeiro mês começa no dia
     de `sem_posse` ({AAAAMM: dia}: o início da licença do titular que ninguém mais ocupou, como em Goiás), ou no dia 1º."""
     from calendar import monthrange
     from datetime import timedelta
@@ -475,6 +479,13 @@ def dias_dos_suplentes(meses, eventos, sem_posse=None):
         ev = no_mes(u)
         if ev and ev[-1][1] == "sai" and ev[-1][0] > de:
             ate = ev[-1][0] - timedelta(days=1)
+        # no meio, a saída seguida de nova entrada registrada nas atas é uma interrupção (sem a nova entrada, a folha diz que
+        # a pessoa continuou)
+        dentro = sorted((d, e) for d, e in eventos if de < d <= ate)
+        for (d1, e1), (d2, e2) in zip(dentro, dentro[1:]):
+            if e1 == "sai" and e2 == "entra" and d2 > d1:
+                ivs.append((de, d1 - timedelta(days=1)))
+                de = d2
         ivs.append((de, ate))
     return ivs
 

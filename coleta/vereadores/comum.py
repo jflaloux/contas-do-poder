@@ -616,8 +616,9 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
     # publica o mês de cada gabinete depois da análise da prestação): não contam na média da verba, e vão para o site no
     # campo "va" da pessoa, para ele dizer "não publicada" em vez de R$ 0
     verba_pendente = {int(k): {int(x) for x in v} for k, v in (cfg.get("verba_pendente") or {}).items()}
-    # fora_da_media ({código: [AAAAMM]}): mês no cargo de 1 ou 2 dias (o suplente que ficou uma sessão, com a folha de um dia,
-    # na ALRS): o valor fica no total, mas o mês não conta nas médias por mês do salário e da verba (mg, mc)
+    # fora_da_media ({código: [AAAAMM]}): mês no cargo com a folha do equivalente a até 2 dias (o suplente que ficou uma sessão,
+    # na ALRS): o valor fica no total, mas o mês não conta nas médias por mês do salário e da verba (sai de mg e mc, e o valor
+    # vai em gf, cf e catsf, que o site desconta do total antes de dividir)
     fora_da_media = {str(k): {int(x) for x in v} for k, v in (cfg.get("fora_da_media") or {}).items()}
 
     def valor_subsidio(am):
@@ -697,10 +698,21 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
                     cats[c] = cats.get(c, 0.0) + v
             cats["verba_gabinete"] = sum(x[2] for x in s)
             cats["assessores_gabinete"] = sum(x[3] for x in s)
+            # os meses fora da média (fora_da_media): o valor fica em g, c e cats (o total), e vai também em gf, cf e catsf,
+            # que o site desconta antes de dividir por mg e mc (a média por mês fica só com os meses que contam)
+            fora = [x for x in s if x[0] in fora_m]
+            catsf = {}
+            for x in fora:
+                for c_, v in cats_mes.get(x[0], {}).items():
+                    catsf[c_] = catsf.get(c_, 0.0) + v
+            if fora:
+                catsf["verba_gabinete"] = sum(x[2] for x in fora)
+            extra = {"gf": _r(sum(x[1] for x in fora)), "cf": _r(sum(x[2] for x in fora)),
+                     "catsf": {k: _r(v) for k, v in catsf.items() if abs(_r(v)) >= 1}} if fora else {}
             return {"m": m, "mg": mg, "mc": mc, "me": len(com_eq), "g": _r(sum(x[1] for x in s)), "c": _r(sum(x[2] for x in s)),
                     "e": _r(sum(x[3] for x in s)), "pm": sum(x[4] for x in com_eq if x[4]), "mp": sum(1 for x in com_eq if x[4]),
                     "pu": com_pes[-1][4] if com_pes else 0, "ep": _r(sum(x[3] for x in com_eq if x[4])),
-                    "cats": {k: _r(v) for k, v in cats.items() if abs(_r(v)) >= 1}}
+                    "cats": {k: _r(v) for k, v in cats.items() if abs(_r(v)) >= 1}, **extra}
 
         def detalhe(filtro):
             dd = d[[filtro(x) for x in d.aaaamm]] if len(d) else d

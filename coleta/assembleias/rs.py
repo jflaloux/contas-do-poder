@@ -11,7 +11,7 @@ Fontes (Portal da Transparência da ALRS, transparencia.al.rs.gov.br; só abre d
 Quem está no cargo (desde 19/12/2026): os meses nas Presenças em Plenário (/parlamentares/presencas-plenario: por deputado e
 mês, as sessões em cada situação; o licenciado não aparece), com o recesso pelo mês anterior (meses_pelas_presencas). A
 folha paga também o titular licenciado (secretário de Estado): o salário dela fica na página nos meses fora do cargo
-(manter_pagos, pago_em_licenca). O mês em que a folha pagou só 1 ou 2 dias (o suplente de uma sessão) fica no total, fora
+(manter_pagos, pago_em_licenca). O mês em que a folha pagou o equivalente a até 2 dias (o suplente de uma sessão) fica no total, fora
 da média por mês (fora_da_media). Plano de queda: sem presencas.csv, ou com um nome que não se acha, o RS fica com a parte
 anterior em assembleias.json, e o motivo vai para a situação (meta "_recusar", vereadores.comum.trava_cadeiras); sem parte
 anterior, entram os meses na folha (ou, para quem a busca da folha não acha, os meses com gabinete na lista de cotas). A
@@ -42,8 +42,12 @@ CFG = {
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],
     "subsidio_folha": True,
-    "salario_nota": ("Valores da folha da ALRS (remuneração bruta; parcelas indenizatórias, como vale-refeição e auxílio-saúde e, para "
-                     "quem preside a Assembleia, uma parcela indenizatória de metade do subsídio; terço de férias e 13º), sem descontos."),
+    "salario_nota": ("Valores da folha da ALRS (remuneração bruta e, para quem preside a Assembleia, uma parcela indenizatória de "
+                     "metade do subsídio), sem descontos. A folha da ALRS mostra o 13º e o terço de férias zerados para todos os "
+                     "deputados, também em dezembro: os valores aqui não têm 13º. A parcela de quem preside aparece na folha de "
+                     "Adolfo Brito (janeiro de 2025) e de Pepe Vargas (fevereiro de 2025 a janeiro de 2026). Sérgio Peres, que "
+                     "preside a Assembleia em 2026, e Zé Nunes não aparecem na consulta da folha pelo nome: para eles, o salário "
+                     "aqui é o subsídio da lei, sem a parcela de quem preside."),
     "verba_nome": "Cota para o exercício da atividade parlamentar",
     "verba_regra": "Valor mensal por gabinete para despesas do mandato (Resoluções de Mesa 419/2001, 784/2007 e 1.352/2015); o saldo passa para o mês seguinte.",
     "verba_notas": ["A ALRS publica as despesas da cota por gabinete, mês e rubrica, sem fornecedor nem CNPJ.",
@@ -159,7 +163,7 @@ NOTAS_PLENARIO = [
     "licença em alguma sessão). O titular licenciado (para ser secretário de Estado, por exemplo) não aparece, e o suplente "
     "aparece enquanto ocupa a cadeira. Nos meses sem sessão (o recesso de janeiro), fica quem estava no mês anterior. A "
     "folha da ALRS continua pagando o titular licenciado: o salário pago fica na página, também nos meses fora do cargo. "
-    "O mês em que a folha pagou só 1 ou 2 dias (o suplente que ficou uma sessão) entra no total recebido, mas não na média "
+    "O mês em que a folha pagou o equivalente a até 2 dias (o suplente que ficou uma sessão) entra no total recebido, mas não na média "
     "por mês. Quem está no cargo hoje: a lista de deputados do site da ALRS."]
 
 
@@ -450,7 +454,7 @@ def montar(tipos):
         if c is None:
             continue
         am = r.ano * 100 + r.mes
-        if 0.5 <= r.bruta <= 2 * _subsidio(am) / 30 * 1.01:  # a folha pagou 1 ou 2 dias (o suplente de uma sessão só)
+        if 0.5 <= r.bruta <= 2 * _subsidio(am) / 30 * 1.01:  # a folha pagou o equivalente a até 2 dias (o suplente de uma sessão só)
             fora_da_media.setdefault(c, set()).add(am)
         for cat, v in (("salario", r.bruta), ("auxilios", r.indenizatorias), ("outros_rendimentos", r.abono + r.ferias), ("decimo_terceiro", r.decimo)):
             if abs(v) >= 0.005:

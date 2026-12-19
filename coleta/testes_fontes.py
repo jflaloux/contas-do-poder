@@ -102,15 +102,21 @@ def executar():
     leg = ps[0]["per"]["leg"]
     caso("montar: mês com a verba pendente conta no salário e fica fora da média da verba",
          leg["m"] == 3 and leg["mc"] == 1 and abs(leg["g"] - 9300) < 1 and abs(leg["c"] - 1000) < 0.01 and ps[0]["va"] == [202502, 202503])
-    # 19/12/2026: o mês de 1 ou 2 dias (fora_da_media) fica no total e fora das médias; a observação da pessoa (obs)
+    # 19/12/2026: o mês do equivalente a até 2 dias (fora_da_media) fica no total e fora das médias (o valor vai em gf, cf e
+    # catsf, que o site desconta antes de dividir); a observação da pessoa (obs)
     ganha_fm = pd.DataFrame([(2025, m, 1, "salario", v) for m, v in ((1, 3100.0), (2, 3100.0), (3, 100.0))],
                             columns=["ano", "mes", "codigo", "categoria", "valor"])
+    desp_fm = pd.DataFrame([(2025, 1, 1, "Aluguel", "Posto Bom Ltda", "", 1000.0), (2025, 3, 1, "Aluguel", "Posto Bom Ltda", "", 40.0)],
+                           columns=["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"])
     _, ps = vc.montar({"cod": 1, "n": "Teste", "uf": "XX", "casa": "Câmara", "inicio": 202501, "ultimo_mes": 202503,
                        "fora_da_media": {1: [202503]}, "obs": {1: "Licenciado desde março de 2023."}}, vc.Tipos(), ver, mand,
-                      ganha=ganha_fm, despesas=desp2)
+                      ganha=ganha_fm, despesas=desp_fm)
     leg = ps[0]["per"]["leg"]
-    caso("montar: o mês de 1 ou 2 dias entra no total e sai das médias do salário e da verba; a observação vai para a pessoa",
-         abs(leg["g"] - 6300) < 0.01 and leg["mg"] == 2 and leg["mc"] == 2 and leg["m"] == 3
+    caso("montar: o mês do equivalente a até 2 dias entra no total e sai das médias (salário 3.100 e verba 500 por mês, não 3.150 "
+         "e 520); a observação vai para a pessoa",
+         abs(leg["g"] - 6300) < 0.01 and abs(leg["c"] - 1040) < 0.01 and leg["mg"] == 2 and leg["mc"] == 2 and leg["m"] == 3
+         and abs((leg["g"] - leg["gf"]) / leg["mg"] - 3100) < 0.01 and abs((leg["c"] - leg["cf"]) / leg["mc"] - 500) < 0.01
+         and leg["catsf"] == {"salario": 100, "verba_gabinete": 40} and "gf" not in ps[0]["per"].get("2024", {})
          and ps[0].get("obs") == "Licenciado desde março de 2023.")
     # verba da Câmara do Recife congelada (27/10/2026): a fonte não é pulada (a folha continua) e o robô não chama a verba
     from unittest import mock
@@ -676,6 +682,16 @@ def executar():
          {(a["ato"], a["nome"], a["inicio"], a["par"]) for a in atos_r} >= {
              ("volta", "Sérgio Aguiar", "2026-08-07", ""), ("volta", "Sargento Reginauro", "2026-08-07", ""),
              ("entra", "Tony Brito", "2026-08-11", "Sargento Reginauro")})
+    atos_t = [{"ata": "1", "sessao": "2026-03-24", "ato": "licenca", "nome": "T", "inicio": "2026-03-09", "dias": "151", "par": ""},
+              {"ata": "1", "sessao": "2026-03-24", "ato": "entra", "nome": "S", "inicio": "2026-03-24", "dias": "", "par": "T"},
+              {"ata": "2", "sessao": "2026-08-11", "ato": "volta", "nome": "T", "inicio": "2026-08-07", "dias": "", "par": ""},
+              {"ata": "2", "sessao": "2026-08-11", "ato": "licenca", "nome": "T", "inicio": "2026-08-11", "dias": "120", "par": ""},
+              {"ata": "2", "sessao": "2026-08-11", "ato": "entra", "nome": "S", "inicio": "2026-08-11", "dias": "", "par": "T"}]
+    _, sup_t = alece.exercicio_pelas_atas(atos_t, [])
+    caso("Alece: o suplente sai na volta do titular e entra de novo na licença seguinte quando a ata registra a nova entrada "
+         "(Tony Brito fora de 07 a 10/08/2026); os dias ficam com a interrupção, no meio dos meses da folha",
+         sup_t["S"][:3] == [(_d(2026, 3, 24), "entra"), (_d(2026, 8, 7), "sai"), (_d(2026, 8, 11), "entra")]
+         and alece.dias_dos_suplentes({202603 + i for i in range(9)}, sup_t["S"]) == [(_d(2026, 3, 24), _d(2026, 8, 6)), (_d(2026, 8, 11), _d(2026, 11, 30))])
     # ALRS: o mês com mais de uma linha na folha soma todas (Dimas Costa, 02/2026)
     l_rs = alrs.linha_da_folha([{"cargoFuncao": "EXONERADO", "remuneracaoTotalBruta": "R$ 2.483,72", "parcelasIndenizatorias": "R$ 0,00"},
                                 {"cargoFuncao": "Deputado Estadual", "remuneracaoTotalBruta": "R$ 29.804,67", "parcelasIndenizatorias": "R$ 0,00"}],
