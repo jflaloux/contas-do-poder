@@ -459,31 +459,40 @@ def cache_valido(caminho: Path, max_idade_dias=None):
 
 def dado_velho(caminho: Path, dias=1):
     """O arquivo de dados (em dados/, no Git) não existe ou foi gravado há mais de `dias` dias: hora de ler a fonte de novo.
-    No GitHub Actions, todo arquivo do Git tem a data do checkout e parece recém-gravado em toda rodada: lá vale a data
-    anotada na gravação (`_anotar_gravado`), que fica no cache de downloads com a impressão (md5) do que foi gravado; sem
-    ela, ou se o arquivo do checkout não é o que foi gravado (a rodada que gravou não chegou ao Git), ele conta como velho.
-    Pela data do arquivo, a verba da Alepa (PA) ficou parada em 01/10/2026 e os meses incompletos da verba da Alepi (PI) não
-    foram relidos desde 18/11/2026 (o site foi até ago/2026 nos dois). Para arquivo do cache (dados/cache, fora do Git, que
-    o workflow recupera com a data original), `cache_valido` continua valendo."""
+    No GitHub Actions, todo arquivo do Git tem a data do checkout e parece recém-gravado em toda rodada: lá só não conta como
+    velho o que esta mesma execução do workflow (GITHUB_RUN_ID e a tentativa) já gravou, num passo anterior ou neste, e que
+    continua igual (md5); `dias` não vale lá. Uma janela de tempo faria a rodada semanal pular a fonte que uma coleta manual
+    leu na véspera, e a leitura seguinte ficaria quase 8 dias depois (revisão de 12/2026). Pela data do arquivo, a verba da
+    Alepa (PA) ficou parada em 01/10/2026 e os meses incompletos da verba da Alepi (PI) não foram relidos desde 18/11/2026
+    (o site foi até ago/2026 nos dois). Para arquivo do cache (dados/cache, fora do Git, que o workflow recupera com a data
+    original), `cache_valido` continua valendo."""
     import os
     if not caminho.exists():
         return True
     if not os.environ.get("GITHUB_ACTIONS"):
         return time.time() - caminho.stat().st_mtime > dias * 86400
     rel = _rel(caminho)
-    if rel in _gravados:  # gravado nesta execução
-        return time.time() - _gravados[rel] > dias * 86400
+    if rel in _gravados:  # gravado neste processo
+        return False
     g = _ler_gravados().get(rel) or {}
     try:
-        return not (time.time() - float(g["quando"]) <= dias * 86400 and g["md5"] == _md5(caminho))
-    except (KeyError, TypeError, ValueError, OSError):
+        return not (_execucao() and g["execucao"] == _execucao() and g["md5"] == _md5(caminho))
+    except (KeyError, TypeError, OSError):
         return True
 
 
-# No GitHub Actions: quando cada arquivo de dados foi gravado nesta execução ({caminho relativo: hora}). No fim do processo
-# vai, com a impressão do conteúdo, para dados/cache/gravados_em.json, que o workflow guarda e recupera de uma rodada para a
-# outra (a rodada que roda de novo no mesmo dia não relê o que acabou de ler).
+# No GitHub Actions: os arquivos de dados gravados neste processo ({caminho relativo: hora}). No fim do processo vão, com a
+# execução do workflow e a impressão do conteúdo, para dados/cache/gravados_em.json, que os passos seguintes da mesma
+# execução leem (dado_velho). Anotação de outra execução não vale e é descartada.
 _gravados = {}
+
+
+def _execucao():
+    """A execução do workflow ("id.tentativa"; vazio fora do GitHub Actions). Uma nova tentativa (re-run, que o GitHub deixa
+    fazer até dias depois) é outra execução."""
+    import os
+    rid = os.environ.get("GITHUB_RUN_ID") or ""
+    return f"{rid}.{os.environ.get('GITHUB_RUN_ATTEMPT') or '1'}" if rid else ""
 
 
 def _arquivo_gravados():
@@ -523,15 +532,18 @@ def _anotar_gravado(caminho):
 
 
 def _salvar_gravados():
-    """No fim do processo: junta as gravações desta execução às anteriores, com a impressão do conteúdo final. Se o processo
-    for morto antes, nada é anotado, e o arquivo conta como velho na próxima rodada (lê de novo, como antes)."""
-    if not _gravados:
+    """No fim do processo: junta as gravações deste processo às dos passos anteriores da mesma execução, com o md5 do
+    conteúdo final. Se o processo for morto antes, nada é anotado, e o arquivo conta como velho (lê de novo)."""
+    execucao = _execucao()
+    if not _gravados or not execucao:
         return
     from .config import RAIZ
     try:
-        novos = {rel: {"quando": quando, "md5": _md5(RAIZ / rel)} for rel, quando in _gravados.items() if (RAIZ / rel).exists()}
+        novos = {rel: {"execucao": execucao, "quando": quando, "md5": _md5(RAIZ / rel)}
+                 for rel, quando in _gravados.items() if (RAIZ / rel).exists()}
         if novos:
-            salvar_json(_arquivo_gravados(), dict(sorted({**_ler_gravados(), **novos}.items())))
+            antes = {k: v for k, v in _ler_gravados().items() if isinstance(v, dict) and v.get("execucao") == execucao}
+            salvar_json(_arquivo_gravados(), dict(sorted({**antes, **novos}.items())))
     except Exception:  # noqa: BLE001
         pass
 

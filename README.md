@@ -1386,7 +1386,8 @@ mesmos valores da cópia do DadosJusBr (R$ 585.626,73 e R$ 574.035,18 no mês; e
 sinal negativo que aqui se acertava pelos totais). Em nov/2026, a consulta põe em Indenizações o valor que em out/2026 vinha
 em Vantagens Pessoais. Cada folha do mês só vale inteira: a lista diz quantos registros tem ("Exibindo 1 - 20 de 26
 registros"), e o robô confere as colunas, cada linha, cada página (que começa logo depois da anterior) e o total; linha que
-ele não reconhece, página repetida ou que para antes do fim param o mês. Se a consulta falhar, o mês não entra, ficam os
+ele não reconhece, página repetida ou que para antes do fim, e situação funcional que não seja MINISTRO (entra) nem
+APOSENTADO MINISTRO (fica de fora), inclusive vazia, param o mês. Se a consulta falhar, o mês não entra, ficam os
 meses do DadosJusBr e o erro vai para a situação.
 No site, o link de cada mês (`fonte_mes`) aponta para a consulta oficial nesses meses; o `gerar.mjs` põe em `meta.orgaos.STM.meses_oficiais`
 os meses cujo link não é do DadosJusBr, e a lista do órgão, a imagem de compartilhar e o texto da página dizem “via DadosJusBr e

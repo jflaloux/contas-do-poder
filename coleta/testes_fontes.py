@@ -1016,45 +1016,64 @@ def executar():
                 os.environ["GITHUB_ACTIONS"] = antes_env
     caso("dado_velho: no Mac, pela data do arquivo (recém-gravado não, 2 dias sim, ausente sim); no GitHub, sem a data da "
          "gravação, velho", fora == (False, True, True, False) and no_github is True)
-    # no GitHub, vale a data anotada na gravação (no cache, com a impressão do conteúdo): a rodada que roda de novo no mesmo dia
-    # não relê; o arquivo do checkout que não é o gravado (a rodada não chegou ao Git) ou a anotação velha, relê
+    # no GitHub, só não relê o que esta mesma execução do workflow (id e tentativa) já gravou e continua igual; sem janela de
+    # tempo: o arquivo gravado ontem (ou há uma hora) por outra execução, como uma coleta manual, é relido
     import json as json_g
     import coleta.util as util_g
+    variaveis = ("GITHUB_ACTIONS", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")
     with tempfile.TemporaryDirectory() as tmp:
         arq_g, arq_anot = Path(tmp) / "b.csv", Path(tmp) / "gravados_em.json"
         arq_g.write_text("x\n", encoding="utf-8")
-        antes_g = (util_g._arquivo_gravados, dict(util_g._gravados), os.environ.get("GITHUB_ACTIONS"))
+        antes_g = (util_g._arquivo_gravados, dict(util_g._gravados), {v: os.environ.get(v) for v in variaveis})
+        gh = {}
         try:
             util_g._arquivo_gravados = lambda: arq_anot
             util_g._gravados.clear()
-            os.environ["GITHUB_ACTIONS"] = "true"
-            gh = [dado_velho(arq_g)]
+            os.environ.update({"GITHUB_ACTIONS": "true", "GITHUB_RUN_ID": "111", "GITHUB_RUN_ATTEMPT": "1"})
+            gh["sem anotação"] = dado_velho(arq_g)
             util_g._anotar_gravado(arq_g)
-            gh.append(dado_velho(arq_g))
+            gh["neste processo"] = dado_velho(arq_g)
             util_g._salvar_gravados()
-            util_g._gravados.clear()  # outra execução: só a anotação do cache
-            gh.append(dado_velho(arq_g))
+            util_g._gravados.clear()  # o passo seguinte da mesma execução: só a anotação do cache
+            gh["passo seguinte"] = dado_velho(arq_g)
             arq_g.write_text("y\n", encoding="utf-8")
-            gh.append(dado_velho(arq_g))
+            gh["conteúdo diferente"] = dado_velho(arq_g)
             arq_g.write_text("x\n", encoding="utf-8")
+            os.environ["GITHUB_RUN_ATTEMPT"] = "2"
+            gh["nova tentativa"] = dado_velho(arq_g)
+            os.environ.update({"GITHUB_RUN_ID": "222", "GITHUB_RUN_ATTEMPT": "1"})  # gravado ontem por outra execução
             anot = json_g.loads(arq_anot.read_text(encoding="utf-8"))
             for v in anot.values():
-                v["quando"] -= 2 * 86400
+                v["quando"] -= 86400
             arq_anot.write_text(json_g.dumps(anot), encoding="utf-8")
-            gh.append(dado_velho(arq_g))
-            os.environ.pop("GITHUB_ACTIONS")
+            gh["ontem, outra execução"] = dado_velho(arq_g)
+            for v in anot.values():
+                v["quando"] += 86400 - 3600
+            arq_anot.write_text(json_g.dumps(anot), encoding="utf-8")
+            gh["há 1 h, outra execução"] = dado_velho(arq_g)
+            util_g._anotar_gravado(arq_g)  # a execução 222 grava: a anotação da 111 sai
+            util_g._salvar_gravados()
+            gh["só a execução atual no arquivo"] = [v["execucao"] for v in json_g.loads(arq_anot.read_text(encoding="utf-8")).values()]
+            util_g._gravados.clear()
+            for v in variaveis:
+                os.environ.pop(v)
             util_g._anotar_gravado(arq_g)
-            gh.append(len(util_g._gravados))
+            gh["fora do GitHub, anotados"] = len(util_g._gravados)
         finally:
             util_g._arquivo_gravados = antes_g[0]
             util_g._gravados.clear()
             util_g._gravados.update(antes_g[1])
-            os.environ.pop("GITHUB_ACTIONS", None)
-            if antes_g[2] is not None:
-                os.environ["GITHUB_ACTIONS"] = antes_g[2]
-    caso("dado_velho no GitHub: pela data anotada na gravação (sem anotação, velho; gravado nesta execução ou anotado no cache "
-         "com o mesmo conteúdo, não; conteúdo diferente ou anotação de 2 dias, velho); fora do GitHub, nada é anotado",
-         gh == [True, False, False, True, True, 0])
+            for v, valor in antes_g[2].items():
+                os.environ.pop(v, None)
+                if valor is not None:
+                    os.environ[v] = valor
+    caso("dado_velho no GitHub: só não relê o que a mesma execução (id e tentativa) já gravou e continua igual; gravado ontem "
+         "ou há 1 h por outra execução, numa nova tentativa ou com outro conteúdo, relê; fora do GitHub, nada é anotado",
+         gh == {"sem anotação": True, "neste processo": False, "passo seguinte": False, "conteúdo diferente": True,
+                "nova tentativa": True, "ontem, outra execução": True, "há 1 h, outra execução": True,
+                "só a execução atual no arquivo": ["222.1"], "fora do GitHub, anotados": 0})
+    if gh.get("ontem, outra execução") is not True:
+        print("   dado_velho:", gh)
     # STF pela consulta oficial (coleta/judiciario/stf.py): a lista (com aposentados e o líquido, que não é lido) e o
     # "Mais Informações", que vem como JavaScript com o HTML do modal; os descontos (H a M) não entram (valores inventados)
     from coleta.judiciario import dadosjusbr, stf as jstf
@@ -1127,7 +1146,11 @@ def executar():
         "sem a contagem": {1: lista_stf([(21, "FULANO DE TAL", "MINISTRO", "9.000,00")])},
         "mais de MAX_PAGINAS páginas": {k: lista_stf([(1000 + 20 * k + n, "X", "APOSENTADO MINISTRO", "1,00") for n in range(20)],
                                                      primeiro=20 * (k - 1) + 1, total=500) for k in range(1, 8)},
+        # simulação da segunda revisão: a complementar com a situação vazia ou "ATIVO" sumia como se fosse de aposentado
+        "situação vazia": {1: lista_stf([(21, "FULANO DE TAL", "", "10,00")], total=1)},
+        "situação ATIVO": {1: lista_stf([(21, "FULANO DE TAL", "ATIVO", "10,00")], total=1)},
         "certa, vazia": {1: lista_stf([])},
+        "certa, só aposentado": {1: lista_stf([(22, "BELTRANO", "APOSENTADO MINISTRO", "10,00")], total=1)},
         "certa, com o ministro de novo": {1: lista_stf([(21, "FULANO DE TAL", "MINISTRO", "62.594,36")], total=1)},
     }
     get_antes = jstf._get
@@ -1158,9 +1181,10 @@ def executar():
             resultado_stf["tipos novos"] = "erro"
     finally:
         jstf._get = get_antes
-    certos = {"certa, vazia": 70147.03, "certa, com o ministro de novo": 140294.06}
+    certos = {"certa, vazia": 70147.03, "certa, só aposentado": 70147.03, "certa, com o ministro de novo": 140294.06}
     caso("STF (consulta oficial): cada folha do mês só vale inteira (pela contagem \"Exibindo A - B de N registros\" da consulta); "
-         "leiaute novo, página repetida ou que para antes do fim param o mês, e a folha vazia ou certa passa",
+         "leiaute novo, página repetida ou que para antes do fim e situação funcional fora da lista (vazia, ATIVO) param o mês, "
+         "e a folha vazia, só de aposentado ou certa passa",
          all(resultado_stf[k] == "erro" for k in complementares if k not in certos) and resultado_stf["tipos novos"] == "erro"
          and all(isinstance(resultado_stf[k], float) and abs(resultado_stf[k] - v) < 0.01 for k, v in certos.items()))
     if not all(resultado_stf[k] == "erro" for k in complementares if k not in certos):

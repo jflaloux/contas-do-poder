@@ -4,7 +4,8 @@ Fonte: https://egesp-portal.stf.jus.br/transparencia/rendimento_folha (o robots.
 convenção e não lei: lemos com pausa, ver o README, "Robôs e robots.txt"). Para cada mês, os mesmos pedidos que a página faz:
 - os tipos de folha do mês (/transparencia/tipos_folhas_referencia, o que a página pede ao escolher o mês e o ano);
 - a lista de cada folha com o cargo efetivo de ministro (código 55; 20 por página), que traz ativos e aposentados: ficam só
-  os de situação funcional MINISTRO, como na cópia do DadosJusBr;
+  os de situação funcional MINISTRO, como na cópia do DadosJusBr (situação que não seja MINISTRO nem APOSENTADO MINISTRO
+  para o mês);
 - o "Mais Informações" de cada ministro (/transparencia/show_detalhes?id=), que a página abre por AJAX (por isso o pedido vai
   com o cabeçalho X-Requested-With, como o da página; sem ele, a consulta responde 422).
 O detalhe tem as colunas do arquivo que o DadosJusBr guarda, de (A) a (S), com os mesmos nomes. Os descontos (H a M:
@@ -50,6 +51,10 @@ COLUNAS = {"A": "Vencimentos / Subsídios", "B": "Vantagens Pessoais",
            "O": "Gratificação natalina e antecipação", "P": "Auxílios e benefícios", "Q": "Indenizações",
            "R": "Exercícios Anteriores e licença prêmio convertida em pecúnia", "S": "Auxílio Moradia"}
 SOMADA = "Remuneração Bruta após o teto constitucional somada com outras verbas"  # vem da lista, não do detalhe
+# situação funcional na lista do cargo de ministro: True = entra (ministro em exercício), False = fica de fora. Em out/2025,
+# dez/2025, jan/2026 e jul a nov/2026, só estas duas. Outra qualquer (inclusive vazia) para o mês: sem isso, uma folha com
+# a situação nova ou vazia sumiria do mês como se fosse de aposentado (revisão de 12/2026).
+SITUACOES = {"MINISTRO": True, "APOSENTADO MINISTRO": False}
 # as colunas da lista até a que o robô lê (depois vêm o líquido, que não é lido, e as ações)
 CABECALHO_LISTA = ["Matrícula", "Nome", "Cargo Efetivo", "Cargo Comissionado", "Nome da Função", "Nome da Unidade",
                    "Situação Funcional", SOMADA]
@@ -201,7 +206,11 @@ def mes(am):
                                    f"continua a anterior ({len(vistos)} lidos de {total})")
             for x in pg["linhas"]:
                 vistos.add(x["id"])
-                if comum.normalizar_nome(x["situacao"]) != "MINISTRO":
+                situacao = comum.normalizar_nome(x["situacao"])
+                if situacao not in SITUACOES:
+                    raise RuntimeError(f"STF {am}, {nome_folha}: {x['nome']} com a situação funcional '{x['situacao']}', que o "
+                                       f"robô não conhece (só {', '.join(SITUACOES)})")
+                if not SITUACOES[situacao]:
                     continue  # aposentados
                 d = ler_detalhe(_get("show_detalhes", {"id": x["id"]}, ajax=True))
                 if _mes_do_texto(d.get("Mês/Ano")) != am:
