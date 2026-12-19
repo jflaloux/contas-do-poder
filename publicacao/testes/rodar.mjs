@@ -233,12 +233,19 @@ const bolsoCapitalT = (url, { expl = false } = {}) => ({ nome: `capital-bolso-${
   const norm = (t) => t.replace(/\\u00a0/g, " ");
   if (!norm(desc).includes("recebe " + esperado + " por mês")) f.push("descrição sem " + esperado + " (a mediana da tabela): " + desc);
   if (!norm(html.replace(/<[^>]+>/g, " ")).includes("recebe " + esperado + " por mês")) f.push("o HTML não traz " + esperado);
+  const parHtml = norm((new DOMParser().parseFromString(html, "text/html").querySelector(".conta__texto") || {}).textContent || ""), parApp = norm(par);
+  if (!parHtml.startsWith("Um vereador ") || !parHtml.includes("recebe " + esperado + " por mês (mediana de 2025, bruto")) f.push("o primeiro parágrafo do HTML não traz " + esperado + ": " + parHtml.slice(0, 140));
+  if (!parApp.startsWith("Um vereador ") || !parApp.includes("recebe " + esperado + " por mês (mediana de 2025, bruto")) f.push("depois de carregar, o parágrafo do app não traz " + esperado + ": " + parApp.slice(0, 140));
+  const frase = (t) => t.slice(0, t.indexOf("). ") >= 0 ? t.indexOf("). ") + 2 : t.length); if (frase(parHtml) !== frase(parApp)) f.push("a frase do HTML e a do app diferem: " + frase(parHtml) + " | " + frase(parApp));
   if (!cartao) f.push("sem o cartão Um vereador recebe no topo"); else if (!norm(cartao.textContent).includes(esperado)) f.push("o cartão não diz " + esperado + ": " + cartao.textContent.slice(0, 120));
   if (desc.length > 155) f.push("descrição longa: " + desc.length);
   if (${expl}) { if (!document.getElementById("conta-bolso")) f.push("passa do teto e não tem a conta (#conta-bolso)"); if (!/previstos em lei/.test(par + (cartao ? cartao.textContent : ""))) f.push("sem a frase de por que passa do teto"); }
   return f; })()` });
-const semBolsoT = (url) => ({ nome: `capital-sem-bolso-${url.split("/").pop()}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const html = await (await fetch(location.pathname)).text(); return /Um vereador (d[eao]s?|recebe)[^<]{0,40}recebe/.test(html) || [...document.querySelectorAll("#cidade .estatistica")].some((e) => /Um vereador recebe/.test(e.textContent)) ? ["a página ganhou o número do vereador"] : []; })()` });
-const TESTES_CAPITAL = [bolsoCapitalT("/cidade/porto-alegre-rs"), bolsoCapitalT("/cidade/sao-luis-ma"), bolsoCapitalT("/cidade/cuiaba-mt", { expl: true }), semBolsoT("/cidade/goiania-go"), semBolsoT("/cidade/campinas-sp")];
+const semBolsoT = (url) => ({ nome: `capital-sem-bolso-${url.split("/").pop()}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const f = [], html = await (await fetch(location.pathname)).text(), doc = new DOMParser().parseFromString(html, "text/html");
+  const textos = [...doc.querySelectorAll(".conta__texto")].concat([...document.querySelectorAll("#cidade .conta__texto, .conta__texto")]);
+  for (const t of textos) { const x = t.textContent.replace(/\u00a0/g, " ").trim(); if (!x) f.push("parágrafo vazio"); if (/^Um vereador /.test(x) || /recebe R\\$/.test(x) || /\\(mediana de 2025, bruto[^)]*$/.test(x)) f.push("frase do vereador onde não devia: " + x.slice(0, 120)); }
+  if (/<meta name="description" content="Um vereador/.test(html)) f.push("a descrição ganhou o número"); if ([...document.querySelectorAll("#cidade .estatistica")].some((e) => /Um vereador recebe/.test(e.textContent))) f.push("o cartão ganhou o número"); return f; })()` });
+const TESTES_CAPITAL = [bolsoCapitalT("/cidade/porto-alegre-rs"), bolsoCapitalT("/cidade/sao-luis-ma"), bolsoCapitalT("/cidade/cuiaba-mt", { expl: true }), semBolsoT("/cidade/goiania-go"), semBolsoT("/cidade/rio-branco-ac"), semBolsoT("/cidade/rio-de-janeiro-rj"), semBolsoT("/cidade/boa-vista-rr"), semBolsoT("/cidade/campinas-sp")];
 const TESTE_FORA_EM_DIA = { nome: "fora-de-dia-sp-nada", url: "/deputados-estaduais/sp", acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2000)); return document.querySelector('a[href^="/atualizacao#fonte-"]') ? ["a página da Assembleia de SP (em dia) ganhou a linha de dado fora de dia"] : []; })()` };
 
 const PAGINAS = [
