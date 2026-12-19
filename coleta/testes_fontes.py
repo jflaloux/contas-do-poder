@@ -460,6 +460,48 @@ def executar():
                  saida_ok["meta"]["estados"]["PI"]["v"] == 3 and _u.ler_recusas()[f"{_u._rel(arq_t)}#uf=PI"]["estado"] == "aceito")
         finally:
             _u._arquivo_eventos, _u._eventos = guardados_t
+    # Goiás (19/12/2026): os dias no cargo pela página "Deputados fora do exercício" da Alego (go.linha_do_tempo)
+    from datetime import date as _dg
+    from .assembleias import go as alego
+    af_go = pd.DataFrame([  # como a página, em 12/2026 (1 e 2 titulares, 11 e 12 suplentes, 3 o que morreu, 4 e 13 outra troca)
+        {"id": "1", "nome": "T1", "tipo": "Licença para tratamento de saúde", "afastamento": "02/04/2026", "retorno": "03/08/2026"},
+        {"id": "1", "nome": "T1", "tipo": "Licença para Tratar de Interesses Particulares", "afastamento": "02/05/2026", "retorno": ""},
+        {"id": "1", "nome": "T1", "tipo": "Retorno do Titular", "afastamento": "04/08/2026", "retorno": "04/08/2026"},
+        {"id": "1", "nome": "T1", "tipo": "Licença para Tratar de Interesses Particulares", "afastamento": "21/08/2026", "retorno": ""},
+        {"id": "2", "nome": "T2", "tipo": "Licença para Tratar de Interesses Particulares", "afastamento": "13/05/2026", "retorno": "03/08/2026"},
+        {"id": "2", "nome": "T2", "tipo": "Licença para tratamento de saúde", "afastamento": "13/06/2026", "retorno": "12/10/2026"},
+        {"id": "2", "nome": "T2", "tipo": "Licença para Tratar de Interesses Particulares", "afastamento": "21/08/2026", "retorno": ""},
+        {"id": "11", "nome": "S1", "tipo": "Retorno do Titular", "afastamento": "03/08/2026", "retorno": ""},
+        {"id": "12", "nome": "S2", "tipo": "Retorno do Titular", "afastamento": "03/08/2026", "retorno": ""},
+        {"id": "11", "nome": "S1", "tipo": "Retorno do Titular", "afastamento": "07/10/2026", "retorno": ""},
+        {"id": "12", "nome": "S2", "tipo": "Retorno do Titular", "afastamento": "07/10/2026", "retorno": ""},
+        {"id": "3", "nome": "T3", "tipo": "Falecimento", "afastamento": "26/09/2026", "retorno": ""},
+        {"id": "13", "nome": "S3", "tipo": "Suplência", "afastamento": "30/09/2025", "retorno": ""},
+        {"id": "4", "nome": "T4", "tipo": "Licença para Tratar de Interesses Particulares", "afastamento": "01/09/2025", "retorno": "17/11/2025"},
+        {"id": "14", "nome": "S4", "tipo": "Retorno do Titular", "afastamento": "17/11/2025", "retorno": ""}])
+    mand_go = [{"codigo": 11, "inicio": "2026-04-01", "fim": ""}, {"codigo": 12, "inicio": "2026-05-01", "fim": ""},
+               {"codigo": 13, "inicio": "2025-09-01", "fim": "2025-09-30"}, {"codigo": 14, "inicio": "2025-10-01", "fim": "2025-11-30"}]
+    av_go = []
+    ex_go, fora_go = alego.linha_do_tempo(af_go, mand_go, av_go, {11: {202604, 202610}, 12: {202605, 202609}})
+    longe = _dg(9999, 12, 31)
+    caso("Goiás: licenças sobrepostas acabam na volta do titular; licença sem retorno acaba quando os suplentes saem com a volta "
+         "dos titulares; o suplente começa no dia do afastamento do seu titular (na ordem das datas); falecimento; Suplência sem par",
+         ex_go[1] == [(_dg(2000, 1, 1), _dg(2026, 4, 1)), (_dg(2026, 8, 3), _dg(2026, 8, 20)), (_dg(2026, 10, 7), longe)]
+         and ex_go[2] == [(_dg(2000, 1, 1), _dg(2026, 5, 12)), (_dg(2026, 8, 3), _dg(2026, 8, 20)), (_dg(2026, 10, 7), longe)]
+         and ex_go[11] == [(_dg(2026, 4, 2), _dg(2026, 8, 2)), (_dg(2026, 8, 21), _dg(2026, 10, 6))]
+         and ex_go[12] == [(_dg(2026, 5, 13), _dg(2026, 8, 2)), (_dg(2026, 8, 21), _dg(2026, 10, 6))]
+         and ex_go[3] == [(_dg(2000, 1, 1), _dg(2026, 9, 26))] and ex_go[13] == [(_dg(2025, 9, 1), _dg(2025, 9, 29))]
+         and ex_go[14] == [(_dg(2025, 10, 1), _dg(2025, 11, 16))] and fora_go == {3: "2026-09-26"} and av_go == [])
+    av_go2 = []
+    alego.linha_do_tempo(af_go[af_go.id != "2"], mand_go, av_go2, {})
+    caso("Goiás: dois suplentes saem com a volta do titular e só um titular volta: aviso (sem historico_oficial)",
+         any("2 suplente(s)" in a for a in av_go2))
+    mand_go3 = mand_go + [{"codigo": 1, "inicio": "2025-01-01", "fim": ""}]
+    from .assembleias import comum as comum_ass
+    novos_go = comum_ass.por_dia_oficial(mand_go3, ex_go, 202610, {1: {202608}}, [], "na lista")
+    caso("Goiás: o mês inteiro de licença sai do período (nunca fica com R$ 0), e os dias do mês de volta ficam",
+         [(m["inicio"], m["fim"]) for m in novos_go if m["codigo"] == 1]
+         == [("2025-01-01", "2026-04-01"), ("2026-08-03", "2026-08-20"), ("2026-10-07", "")])
     caso("Alerj: mês que passaria das cadeiras perde os meses sem verba no DOCIGP, nunca os com verba",
          linhas[2]["meses"] == {202606} and linhas[1]["meses"] == {202606, 202607} and linhas[3]["meses"] == {202607})
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",

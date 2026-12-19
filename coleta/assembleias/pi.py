@@ -20,7 +20,6 @@ import html as H
 import re
 import threading
 import time
-from calendar import monthrange
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
@@ -388,50 +387,8 @@ def exercicio_sapl(inicio, fim, nome, obs, avisos):
 
 
 def por_dia_sapl(mandatos, exercicio, ultimo_dado, com_verba, avisos):
-    """Os períodos de cada pessoa (dicts codigo/inicio/fim, pelos meses da verba e da folha) com os dias exatos do SAPL
-    (`exercicio`: {codigo: [(de, até)]}) em cada mês desses períodos até `ultimo_dado`. Mês sem nenhum dia em exercício no
-    SAPL sai, menos o mês com verba (`com_verba`: {codigo: {AAAAMM}}), que fica inteiro (e um aviso). Nenhum mês é
-    acrescentado: o dia em exercício no SAPL fora dos meses da verba (o titular que voltou por 1 ou 2 dias sem usar a verba,
-    por exemplo) não entra, para não contar como mês no cargo, na média da verba, um mês de 1 dia. O dinheiro não muda: a folha
-    e a verba de cada mês seguem com a pessoa. Quem não está no SAPL fica como estava."""
-    from datetime import date, timedelta
-    fim_de = lambda am: date(am // 100, am % 100, monthrange(am // 100, am % 100)[1])
-    limite = fim_de(ultimo_dado)
-    saida, por = [], {}
-    for m in mandatos:
-        por.setdefault(m["codigo"], []).append(m)
-    for codigo, ms in por.items():
-        ivs = exercicio.get(codigo)
-        if not ivs:
-            saida += ms
-            continue
-        aberto = any(not m["fim"] for m in ms)
-        antes = set()  # os dias dos períodos pela verba e pela folha
-        for m in ms:
-            d, f = date.fromisoformat(m["inicio"]), min(date.fromisoformat(m["fim"]) if m["fim"] else limite, limite)
-            while d <= f:
-                antes.add(d)
-                d += timedelta(days=1)
-        meses = {d.year * 100 + d.month for d in antes}
-        dias = set()
-        for am in sorted(meses):
-            todos = [date(am // 100, am % 100, x) for x in range(1, fim_de(am).day + 1)]
-            no_sapl = {d for d in todos if any(a <= d <= b for a, b in ivs)}
-            if no_sapl:
-                dias |= no_sapl
-            elif am in com_verba.get(codigo, ()) and any(d in antes for d in todos):
-                dias |= {d for d in todos if d in antes}
-                avisos.append(f"{codigo}: {am % 100:02d}/{am // 100} com verba e sem dia em exercício no SAPL; fica o mês")
-        juntos = []
-        for d in sorted(dias):
-            if juntos and juntos[-1][1] + timedelta(days=1) == d:
-                juntos[-1][1] = d
-            else:
-                juntos.append([d, d])
-        for i, (a, b) in enumerate(juntos):
-            ultimo = i == len(juntos) - 1
-            saida.append({"codigo": codigo, "inicio": a.isoformat(), "fim": "" if ultimo and aberto and b >= limite else b.isoformat()})
-    return saida
+    """Os períodos pelos meses da verba e da folha com os dias exatos do SAPL (comum.por_dia_oficial)."""
+    return comum.por_dia_oficial(mandatos, exercicio, ultimo_dado, com_verba, avisos, "no SAPL")
 
 
 def coletar():

@@ -222,11 +222,11 @@ armadilhas que não estão escritas em outro lugar.
   Esses meses (`va`) passam pela checagem mês a mês (`conferir.checagem_cadeiras_mes`), com o mesmo peso. Desde 19/12/2026,
   todos os meses de cada lugar vão para a seção 7b da conferência (sem alerta enquanto vêm da folha ou da verba). Lugar
   cujos meses passados passam a sair da fonte oficial de exercício (posses e licenças, listas de presença): pôr
-  `historico_oficial=True` no `cfg` (Alerj, Fortaleza e Piauí), e passar das cadeiras em qualquer mês vale 10 alertas. Mês que sai
+  `historico_oficial=True` no `cfg` (Alerj, Fortaleza, Piauí e Goiás), e passar das cadeiras em qualquer mês vale 10 alertas. Mês que sai
   do "no cargo" não pode virar R$ 0 nem sumir do que a pessoa recebeu (em Fortaleza, `ganha` pelos dias na folha e
   `manter_pagos`, para o licenciado desde o começo não sumir da lista). Não acrescentar mês só porque a fonte oficial dá
   1 ou 2 dias nele: o mês conta inteiro na média da verba (`mc`). `oc_por_dia=True` (conta dia a dia) só onde todos os
-  períodos têm o dia exato da fonte (Piauí, Recife, Fortaleza): com períodos de mês inteiro ou que acabam no fim da folha
+  períodos têm o dia exato da fonte (Piauí, Recife, Fortaleza, Goiás): com períodos de mês inteiro ou que acabam no fim da folha
   (RJ), a conta dia a dia soma as trocas e passa das cadeiras. Antes de pôr `oc_por_dia`, contar dia a dia: em Fortaleza, a
   posse sem observação no SAPL (Cônsul do Povo, 02/2026) dava 44 para 43 até o SDP, que sai um por cadeira, entrar como
   sinal (`fortaleza.sem_sdp`). A montagem já trava o lugar que passaria das cadeiras onde a conferência dá 10 alertas

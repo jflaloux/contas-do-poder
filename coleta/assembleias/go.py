@@ -12,6 +12,9 @@ Quem esteve no cargo em cada mês sai da lista de deputados com prestação no m
 cargo hoje: a página "Deputados em Exercício" do site da Alego (https://portal.al.go.leg.br/deputados/em-exercicio), menos
 quem tem afastamento em aberto em "Deputados fora do exercício" (/deputados/fora-exercicio: licença, falecimento, com a
 data). A página dos em exercício continua com quem está licenciado; a dos afastamentos diz desde quando.
+Os dias no cargo (desde 19/12/2026): dentro dos meses da verba, pela página dos afastamentos, com as regras de
+linha_do_tempo (licenças sobrepostas, a volta do titular, o suplente que sai com ela); o subsídio da lei é proporcional a
+esses dias. Se a página faltar ou não se ler, ficam os meses da verba (e o aviso da seção 7b da conferência).
 A tela de remuneração da página pede nome e CPF de quem consulta para abrir o detalhe: essa parte não é usada.
 """
 import json
@@ -38,16 +41,21 @@ CFG = {
     "cod": COD, "n": "Goiás", "uf": UF, "casa": "Assembleia Legislativa de Goiás", "vagas": 41, "inicio": INICIO,
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],
-    "salario_nota": ("Subsídio fixado em lei (Lei 17.253/2011, com a redação da Lei 21.780/2023), proporcional aos meses no cargo. "
-                     "O 13º e outros pagamentos não aparecem aqui."),
+    "salario_nota": ("Subsídio fixado em lei (Lei 17.253/2011, com a redação da Lei 21.780/2023), proporcional aos dias no cargo. "
+                     "Na licença, o pagamento depende do tipo: na licença para ser secretário, o deputado pode optar pelo "
+                     "subsídio; na licença para tratar de interesses particulares, não recebe; na licença para tratamento de "
+                     "saúde, recebe. Por isso, o site conta o subsídio só nos dias em exercício. O 13º e outros pagamentos não "
+                     "aparecem aqui."),
     "verba_nome": "Verba indenizatória",
     "verba_regra": "Reembolso de despesas do mandato com nota fiscal; entra o valor indenizado (o aprovado), não o apresentado.",
     "verba_notas": ["Cada nota entra no mês da prestação de contas."],
     "pagina": "https://transparencia.al.go.leg.br/",
-    "notas": ["Quem estava no cargo em cada mês: os deputados com prestação de contas da verba naquele mês. Quem está no cargo hoje: "
-              "a lista de deputados em exercício do site da Alego, menos quem tem afastamento em aberto (licença, falecimento) "
-              "na lista de deputados fora do exercício; o titular sem afastamento publicado conta como no cargo nos meses sem "
-              "prestação de contas."],
+    "notas": ["Quem estava no cargo em cada mês: os deputados com prestação de contas da verba naquele mês. Dentro desses meses, "
+              "os dias seguem a lista de deputados fora do exercício do site da Alego, com a data de cada afastamento e de cada "
+              "retorno: o titular sai no dia da licença e volta no dia do retorno; o suplente sai no dia da volta do titular e "
+              "conta desde o dia em que o titular se afastou (a lista não traz a data da posse do suplente). Quem está no cargo "
+              "hoje: a lista de deputados em exercício do site da Alego, menos quem tem afastamento em aberto; o titular sem "
+              "afastamento publicado conta como no cargo nos meses sem prestação de contas."],
     "fontes": {"verba": "https://transparencia.al.go.leg.br/", "subsidio": "https://legisla.casacivil.go.gov.br/api/v2/pesquisa/legislacoes/106697/pdf"},
 }
 
@@ -97,26 +105,151 @@ def _situacao_hoje():
         gravar_csv(pd.DataFrame(af), PASTA / "afastamentos.csv")
 
 
-def _hoje(ids):
-    """({id: True/False} de quem está em exercício hoje, {id: último dia no cargo}) pela lista dos em exercício e pelos
-    afastamentos em aberto (licença, falecimento, renúncia; "Retorno do Titular" e "Suplência" são a saída do suplente,
-    que a lista dos em exercício já mostra)."""
+_SAIDA_SUPLENTE = {"RETORNO DO TITULAR", "SUPLENCIA"}  # o suplente sai porque o titular voltou (ou deixou a suplência)
+_DEFINITIVO = ("FALEC", "RENUNCIA", "CASSACAO", "PERDA")
+
+
+def linha_do_tempo(af, mandatos, avisos, meses_verba=None):
+    """Os dias em exercício de quem aparece em "Deputados fora do exercício" (`af`: id, tipo, afastamento, retorno, como em
+    afastamentos.csv), pelas regras abaixo. `mandatos`: os períodos pela verba (dicts codigo/inicio/fim), que dão o começo
+    do suplente que não tem par; `meses_verba`: {codigo: {AAAAMM}}. Devolve ({codigo: [(de, até)] em exercício}, {codigo: último dia} de quem está fora hoje).
+    Problema na leitura vai para `avisos` (e aí a meta não ganha historico_oficial).
+    Regras (a página só tem o afastamento e, às vezes, o retorno; a posse do suplente não aparece):
+    1. Titular é quem tem alguma licença, falecimento, renúncia ou cassação na lista. A licença o tira do cargo no dia do
+       afastamento; o retorno o põe de volta no próprio dia (no mesmo dia, o suplente sai por "Retorno do Titular").
+    2. Licenças sobrepostas: o titular fica fora enquanto houver uma em aberto, e qualquer volta dele (o retorno de uma
+       licença ou um "Retorno do Titular" na linha dele) encerra todas as que começaram antes. O retorno de uma licença que
+       uma volta anterior já encerrou não muda nada (a licença de saúde de 120 dias que acabou antes, com o titular de volta).
+    3. Falecimento: o último dia é o da data; renúncia e cassação: a véspera. Não há volta.
+    4. Suplente é quem só tem "Retorno do Titular" ou "Suplência": sai no dia (o último dia no cargo é a véspera).
+    5. Num dia com suplentes saindo por "Retorno do Titular" e nenhuma volta de titular registrada, voltam nesse dia os
+       titulares com licença sem retorno, se o número for o mesmo (a licença aberta que acabou sem a data na página); se
+       não for, aviso.
+    6. O suplente que sai junto com a volta de um titular começou no dia em que esse titular se afastou (ou no começo do
+       período dele pela verba, ou no dia da saída anterior dele, o que vier depois). Vários no mesmo dia: os pares seguem
+       a ordem das datas; se dois suplentes têm o mesmo começo possível e os titulares se afastaram em dias diferentes, aviso.
+       Sem par (a saída por "Suplência"), o começo é o do período pela verba (ou o dia da saída anterior).
+    7. Depois da última saída, o suplente só volta a contar se tiver verba num mês seguinte ao da saída: aí, do começo
+       desse mês seguinte em diante, nos meses da verba (aviso: a data da volta não está na página)."""
     from datetime import date, datetime, timedelta
-    arq_ex, arq_af = PASTA / comum.EM_EXERCICIO, PASTA / "afastamentos.csv"
+    from itertools import groupby
+    um, longe = timedelta(days=1), date(9999, 12, 31)
+    dia = lambda s: datetime.strptime(str(s).strip(), "%d/%m/%Y").date() if str(s or "").strip() else None
+    periodos = {}
+    for m in mandatos:
+        periodos.setdefault(int(m["codigo"]), []).append((date.fromisoformat(m["inicio"]), date.fromisoformat(m["fim"]) if m["fim"] else longe))
+    linhas = []
+    for r in af.itertuples():
+        a = dia(r.afastamento)
+        if a is None:
+            avisos.append(f"afastamento sem data: {r.nome} ({r.tipo})")
+            continue
+        linhas.append((int(r.id), normalizar_nome(r.tipo), a, dia(r.retorno)))
+    titulares = {i for i, t, _, _ in linhas if t not in _SAIDA_SUPLENTE}
+    ev = []  # (dia, ordem no dia: voltas, saídas de suplente, afastamentos), tipo, id, extra
+    for i, t, a, r in linhas:
+        if i not in titulares:
+            ev.append((a, 1, "sup", i, t))
+        elif t == "RETORNO DO TITULAR":
+            ev.append((a, 0, "volta", i, ""))
+        elif any(x in t for x in _DEFINITIVO):
+            ev.append((a, 2, "fim", i, t))
+        else:
+            ev.append((a, 2, "sai", i, t))
+            if r:
+                ev.append((r, 0, "volta", i, t))
+    fora_desde, fora, fim = {}, {}, {}  # titular: começo da saída em aberto; [(de, até)] fora; último dia (definitivo)
+    stints, saida_ant = {}, {}  # suplente: [(de, até)] no cargo; dia da última saída
+
+    def comeco_possivel(i, d):  # o suplente que sai em d: o começo do período pela verba que contém a véspera, ou a saída anterior
+        ps = [a for a, b in periodos.get(i, []) if a <= d - um <= b]
+        base = ps[0] if ps else d
+        return max(base, saida_ant.get(i, base))
+
+    for d, grupo in groupby(sorted(ev), key=lambda e: e[0]):
+        grupo = list(grupo)
+        voltaram = []
+        for _, _, tipo, i, _ in [e for e in grupo if e[2] == "volta"]:
+            if i in fora_desde:
+                s = fora_desde.pop(i)
+                fora.setdefault(i, []).append((s, d - um))
+                voltaram.append((s, i))
+        sups = [(i, t) for _, _, tipo, i, t in grupo if tipo == "sup"]
+        ret = [i for i, t in sups if t == "RETORNO DO TITULAR"]
+        pares = {}
+        if ret:
+            if not voltaram:
+                abertos = sorted((s, i) for i, s in fora_desde.items())
+                if len(abertos) == len(ret):
+                    for s, i in abertos:
+                        fora_desde.pop(i)
+                        fora.setdefault(i, []).append((s, d - um))
+                    voltaram = abertos
+            if len(voltaram) != len(ret):
+                avisos.append(f"{d:%d/%m/%Y}: {len(ret)} suplente(s) saíram com a volta do titular e {len(voltaram)} titular(es) voltaram")
+            else:
+                cand = sorted((comeco_possivel(i, d), i) for i in ret)
+                inicios = sorted(s for s, _ in voltaram)
+                lbs = [c for c, _ in cand]
+                if any(lbs[k] == lbs[k + 1] and inicios[k] != inicios[k + 1] for k in range(len(lbs) - 1)):
+                    avisos.append(f"{d:%d/%m/%Y}: não dá para saber que suplente ficou no lugar de que titular")
+                else:
+                    pares = {i: max(c, s) for (c, i), s in zip(cand, inicios)}
+        for i, t in sups:
+            de = pares.get(i) or comeco_possivel(i, d)
+            if de <= d - um:
+                stints.setdefault(i, []).append((de, d - um))
+            saida_ant[i] = d
+        for _, _, tipo, i, t in grupo:
+            if tipo == "sai" and i not in fora_desde and i not in fim:
+                fora_desde[i] = d
+            elif tipo == "fim":
+                fim[i] = d if "FALEC" in t else d - um
+    exercicio, fora_hoje = {}, {}
+    hoje = date.today()
+    for i in titulares:
+        saidas = sorted(fora.get(i, []) + ([(fora_desde[i], longe)] if i in fora_desde else []))
+        dentro, de = [], date(2000, 1, 1)
+        for a, b in saidas:
+            if de is not None and a > de:
+                dentro.append((de, a - um))
+            de = None if b >= longe or de is None else max(de, b + um)  # licença em aberto: fora até hoje
+        ate = fim.get(i, longe)
+        if de is not None and de <= ate:
+            dentro.append((de, ate))
+        exercicio[i] = [(a, min(b, ate)) for a, b in dentro if a <= ate]
+        if i in fim and fim[i] < hoje:
+            fora_hoje[i] = fim[i].isoformat()
+        elif i in fora_desde and fora_desde[i] <= hoje:
+            fora_hoje[i] = (fora_desde[i] - um).isoformat()
+    for i in set(saida_ant) - titulares:
+        ivs = list(stints.get(i, []))
+        ultima = saida_ant[i]
+        prox = date(ultima.year + ultima.month // 12, ultima.month % 12 + 1, 1)  # o mês seguinte ao da última saída
+        if any(am >= prox.year * 100 + prox.month for am in (meses_verba or {}).get(i, ())):
+            avisos.append(f"suplente {i}: meses com verba depois da saída de {ultima:%d/%m/%Y}, sem a data da volta")
+            ivs.append((prox, longe))
+        exercicio[i] = ivs
+    return exercicio, fora_hoje
+
+
+def _afastamentos():
+    """afastamentos.csv (a página "Deputados fora do exercício" lida na última coleta), ou None."""
+    arq = PASTA / "afastamentos.csv"
+    if not arq.exists():
+        return None
+    af = pd.read_csv(arq, dtype=str).fillna("")
+    return af if len(af) and {"id", "tipo", "afastamento", "retorno"} <= set(af.columns) else None
+
+
+def _hoje(ids, fora):
+    """{id: True/False} de quem está em exercício hoje: na lista dos em exercício e sem afastamento em aberto pela linha do
+    tempo (`fora`: {id: último dia}; a página dos em exercício continua com quem está licenciado)."""
+    arq_ex = PASTA / comum.EM_EXERCICIO
     if not arq_ex.exists():
-        return None, {}
+        return None
     lista = set(pd.read_csv(arq_ex).id.astype(int))
-    af = pd.read_csv(arq_af, dtype=str).fillna("") if arq_af.exists() else pd.DataFrame(columns=["id", "tipo", "afastamento", "retorno"])
-    hoje, fora, fins = date.today(), set(), {}
-    d = lambda s: datetime.strptime(s.strip(), "%d/%m/%Y").date() if s.strip() else None
-    for id_, g in af.groupby("id"):
-        g = g.assign(ini=g.afastamento.map(d), ret=g.retorno.map(d)).dropna(subset=["ini"]).sort_values("ini")
-        g = g[~g.tipo.map(normalizar_nome).isin({"RETORNO DO TITULAR", "SUPLENCIA"})]
-        if len(g) and g.ini.iloc[-1] <= hoje and (g.ret.iloc[-1] is None or g.ret.iloc[-1] > hoje):
-            fora.add(int(id_))
-            ult = g.ini.iloc[-1] if "FALEC" in normalizar_nome(g.tipo.iloc[-1]) else g.ini.iloc[-1] - timedelta(days=1)
-            fins[int(id_)] = ult.isoformat()
-    return {i: (i in lista and i not in fora) for i in ids}, fins
+    return {i: (i in lista and i not in fora) for i in ids}
 
 
 def coletar():
@@ -214,11 +347,25 @@ def montar(tipos):
                     "pagina": "https://portal.al.go.leg.br/deputados/em-exercicio"})
         for i, f in comum.periodos(list(g.ano * 100 + g.mes), ultimo_dado, ultimo):
             mandatos.append({"codigo": int(id_), "inicio": i, "fim": f})
-    atual, fins = _hoje([v["codigo"] for v in ver])
+    # os dias de cada licença e de cada volta pela página dos afastamentos (linha_do_tempo); se ela faltar ou não abrir,
+    # fica como antes: os meses da verba, a lista de hoje e o aviso da seção 7b da conferência, sem travar a rodada
+    af, avisos, exercicio, fins = _afastamentos(), [], {}, {}
+    com_verba = {int(i): set(g.ano * 100 + g.mes) for i, g in lista.groupby("id")}
+    if af is not None:
+        try:
+            exercicio, fins = linha_do_tempo(af, mandatos, avisos, com_verba)
+        except Exception as e:  # noqa: BLE001
+            log(f"  Alego: a lista de afastamentos não foi lida ({type(e).__name__}: {e}); ficam os meses da verba")
+            exercicio, fins, avisos = {}, {}, ["leitura"]
+    atual = _hoje([v["codigo"] for v in ver], fins)
     if atual:  # o titular sem afastamento publicado está no cargo também nos meses sem prestação de contas
         mandatos = comum.aplicar_hoje(mandatos, atual, ultimo_dado, fins, folga=24)
+    if exercicio:
+        mandatos = comum.por_dia_oficial(mandatos, exercicio, ultimo_dado, com_verba, avisos, "na lista de afastamentos")
+    for a in avisos:
+        log(f"  Alego, afastamentos: {a}")
     desp = verba.rename(columns={"id": "codigo"}).assign(tipo=lambda d: d.grupo.map(_tipo)) if len(verba) else None
     cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
-               lista_oficial=atual is not None)
+               lista_oficial=atual is not None, historico_oficial=bool(exercicio) and not avisos, oc_por_dia=bool(exercicio))
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos),
                      despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]] if desp is not None else None)

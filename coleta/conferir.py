@@ -533,7 +533,7 @@ def executar():
     acima = sorted((h for h in historico if h["pior"][0] > h["vagas"]), key=lambda h: (h["vagas"] - h["pior"][0], h["lugar"]))
     rel += ["## 7b. No cargo mês a mês, nos meses passados", "",
             "Pior mês de cada Assembleia e Câmara de capital, pela conta que desconta as trocas do mês "
-            "(vereadores.comum.ocupacao_minima) ou, onde a fonte dá o dia de cada afastamento e retorno (PI, Recife, Fortaleza), dia a dia "
+            "(vereadores.comum.ocupacao_minima) ou, onde a fonte dá o dia de cada afastamento e retorno (PI, Recife, Fortaleza, GO), dia a dia "
             "(ocupacao_por_dia). Onde os meses passados ainda saem da folha ou da verba, que pagam o licenciado "
             "e o suplente no mesmo mês, fica só aqui, sem alerta; onde saem da fonte oficial de exercício, a checagem está na "
             "seção 7 e passar reprova a rodada.", "",
