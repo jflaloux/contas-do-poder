@@ -551,5 +551,6 @@ def montar(tipos):
     desp = pd.DataFrame({"ano": am // 100, "mes": am % 100, "codigo": lan.deputado.astype(int), "tipo": lan.centro_custo.map(_tipo),
                          "fornecedor": lan.fornecedor, "cnpj_cpf": lan.cnpj_cpf, "valor": lan.valor})
     cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), lista_oficial=True,  # em exercício: os deputados da página da Alerj
-               verba_pendente=pendentes, lista_sem_dados=sem_dados)
+               verba_pendente=pendentes, lista_sem_dados=sem_dados,
+               historico_oficial=True)  # meses passados pela verba do DOCIGP, pelas listas de presença e pelas cadeiras
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), despesas=desp)

@@ -14,6 +14,8 @@ import hashlib
 import json
 import re
 import time
+from calendar import monthrange
+from datetime import date
 from urllib.parse import quote
 
 import pandas as pd
@@ -190,9 +192,136 @@ def _ativos():
     return ativos if _contagem_ok(len(ativos)) else None
 
 
+# Licenças e posses pela observação de cada mandato no SAPL. O suplente: "Vereador tomou posse no dia 03 de Janeiro de
+# 2025, em virtude da licença para assumir o cargo de ..., do Vereador Marcio Martins, por meio do Requerimento nº
+# 450/2025."; o titular: "Vereador se licenciou para assumir cargo de ..., por meio do Requerimento nº 450/2025.". A folha
+# paga o titular licenciado (para ser secretário, por interesse particular, para tratamento de saúde) e o suplente no
+# mesmo mês: em fev/2025, 48 na folha para 43 cadeiras.
+_MESES_PT = {"janeiro": 1, "fevereiro": 2, "marco": 3, "abril": 4, "maio": 5, "junho": 6, "julho": 7, "agosto": 8,
+             "setembro": 9, "outubro": 10, "novembro": 11, "dezembro": 12}
+_POSSE = re.compile(r"POSSE NO DIA (\d{1,2})\s*[º°O]?\s*(?:DE\s*)?([A-Z]+)\s+(?:DE\s+)?(\d{4})")
+_DOC = re.compile(r"(REQUERIMENTO|OFICIO|PROTOCOLO)\D{0,12}?([\d.]+)\s*/\s*(\d{4})")
+
+
+def _docs(linha):
+    return {f"{t[:3]} {n.replace('.', '')}/{a}" for t, n, a in _DOC.findall(linha)}
+
+
+def licencas(mand):
+    """[{"s": suplente, "de": data da posse (date), "t": titular que sai (ou None), "tipo": "licenca", "renuncia" ou
+    "outro"}], pela observação dos mandatos no SAPL. O titular sai pelo número do requerimento (que está nas duas
+    observações) ou, sem ele, pelo nome escrito na linha da posse."""
+    from datetime import date
+    if "observacao" not in mand:
+        return []
+    linhas = [(int(r.parlamentar), normalizar_nome(l)) for r in mand.itertuples()
+              for l in re.split(r"[\r\n]+| \| ", str(r.observacao or "")) if l.strip()]
+    por_doc = {}
+    for cod, l in linhas:
+        if "TOMOU POSSE" not in l:
+            for d in _docs(l):
+                por_doc.setdefault(d, set()).add(cod)
+    nomes = {int(p): normalizar_nome(n) for p, n in zip(mand.parlamentar, mand.nome)}
+    eventos = []
+    for cod, l in linhas:
+        m = _POSSE.search(l)
+        if "TOMOU POSSE" not in l or not m or m.group(2).lower() not in _MESES_PT:
+            continue
+        de = date(int(m.group(3)), _MESES_PT[m.group(2).lower()], int(m.group(1)))
+        tipo = "renuncia" if "RENUNCIA" in l else ("licenca" if "LICENCA" in l else "outro")
+        t = None
+        if tipo != "outro":
+            cands = {c for d in _docs(l) for c in por_doc.get(d, ()) if c != cod}
+            if len(cands) != 1:
+                cands = {c for c, n in nomes.items() if c != cod and len(n) >= 5 and re.search(rf"\b{re.escape(n)}\b", l)}
+            t = cands.pop() if len(cands) == 1 else None
+            if t is None:
+                log(f"  Fortaleza: posse de {nomes.get(cod)} em {de:%d/%m/%Y} sem o titular identificado na observação do SAPL")
+        eventos.append({"s": cod, "de": de, "t": t, "tipo": tipo})
+    return sorted(eventos, key=lambda e: (e["de"], e["s"]))
+
+
+def _menos(periodos, de, ate):
+    """Tira [de, ate] (ate None = sem fim) dos períodos [(inicio, fim ou None)] (datas)."""
+    from datetime import timedelta
+    saida = []
+    for i, f in periodos:
+        if (ate is not None and i > ate) or (f is not None and f < de):
+            saida.append((i, f))
+            continue
+        if i < de:
+            saida.append((i, de - timedelta(days=1)))
+        if ate is not None and (f is None or f > ate):
+            saida.append((ate + timedelta(days=1), f))
+    return saida
+
+
+def _juntar(periodos):
+    from datetime import timedelta
+    saida = []
+    for i, f in sorted(periodos, key=lambda p: p[0]):
+        if saida and (saida[-1][1] is None or i <= saida[-1][1] + timedelta(days=1)):
+            if saida[-1][1] is not None and (f is None or f > saida[-1][1]):
+                saida[-1] = (saida[-1][0], f)
+        else:
+            saida.append((i, f))
+    return saida
+
+
+def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia):
+    """No cargo pelas posses e licenças do SAPL. `periodos`: {código: [(inicio, fim ou None)]} pela folha;
+    `ultimo_dia`: o último dia do último mês da folha. Cada posse de suplente vale do dia da posse até o que vier antes:
+    a véspera da posse seguinte dele, o fim do período dele na folha que começa no mês da posse (ou no seguinte; o fim dos
+    dados não conta quando o SAPL tem a data de saída) e a data de fim do mandato dele no SAPL, se já passou. Nesse tempo,
+    o titular licenciado não está no cargo, mesmo que a folha continue a pagá-lo; o titular que renunciou sai de vez. O
+    suplente fica com os meses da folha, a partir do dia da posse (não do 1º do mês) e até a data de saída do SAPL:
+    nenhum mês sem folha entra no cargo. Posse sem nada que diga até quando (sem folha depois dela, sem posse seguinte e
+    sem fim no SAPL) não muda nada. Devolve ({código: períodos}, posses usadas)."""
+    from datetime import date, timedelta
+    um_dia = timedelta(days=1)
+    novos = {c: list(p) for c, p in periodos.items()}
+    usadas = 0
+    por_s = {}
+    for e in eventos:
+        por_s.setdefault(e["s"], []).append(e)
+    for s, es in por_s.items():
+        folha_s = sorted(periodos.get(s, []), key=lambda p: p[0])
+        ate_antes = None
+        for k, e in enumerate(es):
+            de = e["de"]
+            inicio_mes = de.replace(day=1)
+            depois = (inicio_mes + timedelta(days=62)).replace(day=1)  # 1º dia do mês depois do seguinte
+            corrida = [f or date.max for i, f in folha_s if i <= de <= (f or date.max) or de <= i < depois]
+            seguinte = es[k + 1]["de"] - um_dia if k + 1 < len(es) else None
+            fim = fim_sapl.get(s) if k + 1 == len(es) and fim_sapl.get(s) and de <= fim_sapl[s] < hoje else None
+            da_folha = corrida[0] if corrida and not (fim and corrida[0] in (ultimo_dia, date.max)) else None
+            if da_folha is None and seguinte is None and fim is None:
+                if not corrida:
+                    log(f"  Fortaleza: posse de {s} em {de:%d/%m/%Y} sem folha depois, sem posse seguinte e sem fim no SAPL: "
+                        "não muda o no cargo")
+                    continue
+            limites = [x for x in (seguinte, da_folha, fim) if x and x != date.max]
+            ate = min(limites) if limites else None
+            if ate is not None and ate < de:
+                continue
+            usadas += 1
+            if e["t"] is not None:
+                novos[e["t"]] = _menos(novos.get(e["t"], []), de, None if e["tipo"] == "renuncia" else ate)
+            # o suplente: a partir do dia da posse, se a folha dele começa no mês da posse (sem tirar o que ele já fazia em
+            # outra cadeira nesse mês) e, na última posse, até a data de saída do SAPL
+            corte = max(inicio_mes, ate_antes + um_dia) if ate_antes else inicio_mes
+            comeca_no_mes = any(inicio_mes <= i <= de <= (f or date.max) for i, f in folha_s)
+            if comeca_no_mes and corte < de:
+                novos[s] = _menos(novos.get(s, []), corte, de - um_dia)
+            if fim is not None and ate == fim:
+                novos[s] = _menos(novos.get(s, []), fim + um_dia, None)
+            ate_antes = ate
+    return {c: _juntar(p) for c, p in novos.items()}, usadas
+
+
 def coletar():
     leg = sapl.legislatura_atual(BASE_SAPL, pausa=60)
-    mand = sapl.mandatos(BASE_SAPL, leg["id"], pausa=60)
+    mand = sapl.mandatos(BASE_SAPL, leg["id"], pausa=60, observacao=True)  # as posses e licenças (exercicio_pelo_sapl)
     PASTA.mkdir(parents=True, exist_ok=True)
     gravar_csv(mand, PASTA / "mandatos.csv")
     em_exercicio(leg["id"])
@@ -293,13 +422,30 @@ def montar(tipos):
     nao_achados = sorted(set(fv[fv.codigo.isna()].nome))
     if nao_achados:
         log(f"  Fortaleza: na folha e não no SAPL/TSE: {', '.join(nao_achados)}")
-    mandatos_df = pd.DataFrame(linhas_m, columns=["codigo", "inicio", "fim"])
     # subsídio de cada mês (tabela de valores que mudam)
     subsidio, anterior = [], None
     for r in fs.sort_values(["ano", "mes"]).itertuples():
         if r.valor and r.valor != anterior:
             subsidio.append([int(r.ano) * 100 + int(r.mes), float(r.valor)])
             anterior = r.valor
+    # no cargo pelas posses e licenças do SAPL: a folha paga o titular licenciado e o suplente no mesmo mês. O salário de
+    # cada mês continua o da folha (o subsídio pelos dias na folha): só o no cargo muda
+    ganha, historico = None, False
+    eventos = licencas(mand)
+    if eventos and ultimo_folha:
+        dia = lambda t: date.fromisoformat(str(t)[:10]) if str(t or "").strip() else None
+        pela_folha = {}
+        for l in linhas_m:
+            pela_folha.setdefault(int(l["codigo"]), []).append((dia(l["inicio"]), dia(l["fim"])))
+        fim_sapl = {int(p): dia(f) for p, f in zip(mand.parlamentar, mand.fim) if dia(f)}
+        a_, m_ = divmod(ultimo_folha, 100)
+        novos, usadas = exercicio_pelo_sapl(pela_folha, eventos, fim_sapl, date.fromisoformat(comum.hoje_iso()),
+                                            date(a_, m_, monthrange(a_, m_)[1]))
+        ganha = _salario_pela_folha(pela_folha, subsidio, min(ate, ultimo_folha))
+        linhas_m = [{"codigo": c, "inicio": i.isoformat(), "fim": f.isoformat() if f else ""} for c, ps in novos.items() for i, f in ps]
+        historico = usadas > 0
+        log(f"  Fortaleza: no cargo pelas posses do SAPL ({usadas} de {len(eventos)} posses usadas)")
+    mandatos_df = pd.DataFrame(linhas_m, columns=["codigo", "inicio", "fim"])
     despesas = None
     verba_mes = {}
     if itens is not None and len(itens):
@@ -310,5 +456,20 @@ def montar(tipos):
             log(f"  Fortaleza: SDP sem vereador identificado: {', '.join(sem_d)}")
         despesas = itens[itens.codigo.notna()].astype({"codigo": int})[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]]
     cfg = dict(CFG, ultimo_mes=min(ate, ultimo_folha or ate), subsidio=subsidio, verba_mes=verba_mes,
-               lista_oficial=ativos is not None)  # os "ativos" do SAPL
-    return comum.montar(cfg, tipos, ver.drop(columns=["_urna", "_civil"]), mandatos_df, despesas=despesas)
+               lista_oficial=ativos is not None,  # os "ativos" do SAPL
+               historico_oficial=historico, manter_pagos=ganha is not None, pago_em_licenca=ganha is not None,
+               subsidio_folha=False)  # o salário continua o subsídio pelos dias na folha  # os meses passados pelas posses do SAPL
+    return comum.montar(cfg, tipos, ver.drop(columns=["_urna", "_civil"]), mandatos_df, ganha=ganha, despesas=despesas)
+
+
+def _salario_pela_folha(periodos, subsidio, ate):
+    """O subsídio de cada mês pelos dias na folha (o que o site mostrava antes de o no cargo sair das posses do SAPL):
+    DataFrame ano, mes, codigo, categoria, valor."""
+    linhas = []
+    for c, ps in periodos.items():
+        for a, m in comum.meses(INICIO, ate):
+            dias = comum.dias_no_mes(ps, a, m)
+            v = next((x for de, x in reversed(subsidio) if a * 100 + m >= de), 0)
+            if dias and v:
+                linhas.append({"ano": a, "mes": m, "codigo": c, "categoria": "salario", "valor": v * dias / monthrange(a, m)[1]})
+    return pd.DataFrame(linhas, columns=["ano", "mes", "codigo", "categoria", "valor"])

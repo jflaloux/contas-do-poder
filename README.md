@@ -86,7 +86,12 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    em exercício, sem a prestação do mês publicada; hoje só a Alerj), a mesma checagem vale mês a mês
    (`conferir.checagem_cadeiras_mes`, o pior desses meses). Os períodos no cargo vêm em meses inteiros, e quem sai e quem
    entra no mesmo mês aparecem no mês todo: a conta (`vereadores.comum.ocupacao_minima`) soma quem ficou o mês todo e o
-   maior entre os que saíram e os que chegaram no mês.
+   maior entre os que saíram e os que chegaram no mês. Desde 19/12/2026, a mesma conta vale para todos os meses de cada
+   Assembleia e Câmara de capital (`conferir.historico_cadeiras`): o pior mês de cada lugar vai para a seção 7b do
+   relatório, sem alerta, onde os meses passados ainda saem da folha ou da verba (que pagam o licenciado e o suplente no
+   mesmo mês; em 19/12/2026, 23 lugares passavam das cadeiras em algum mês, e com 3 alertas cada a rodada não salvaria).
+   Onde os meses passados saem da fonte oficial de exercício (`historico_oficial` no meta: a Alerj e Fortaleza), passar
+   em qualquer mês reprova a rodada (`conferir.checagem_historico`, 10 alertas).
 4. Se tudo estiver certo, salva os números novos neste repositório, e o Cloudflare Pages publica o site. Se o Git
    precisar trazer o que a rodada do Brasil enviou (rebase, e `coletar.py montar` quando há conflito), a conferência roda
    de novo sobre a árvore final antes do `git push`, que tenta até 3 vezes.
@@ -687,7 +692,7 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
 | Cidade | Quem estava no cargo | Vai para o bolso | Verba do gabinete | Equipe |
 |---|---|---|---|---|
 | São Paulo | SPLegis (gabinetes, com datas) | subsídio, pelos dias no cargo | nota por nota (SisGV) | pessoas e cargos |
-| Fortaleza | folha mensal (API da Câmara) + SAPL | subsídio do mês, pela folha | SDP, nota por nota | não ligada ao gabinete |
+| Fortaleza | folha mensal (API da Câmara) + posses e licenças do SAPL | subsídio do mês, pela folha (também nos meses de licença) | SDP, nota por nota | não ligada ao gabinete |
 | Goiânia | folha mensal (NúcleoGov) | folha bruta (subsídio + 1/3, 13º, férias) | CEAP, por tipo | pessoas, cargos e custo |
 | Manaus | folha mensal + SAPL | subsídio, pela folha | CEAP, nota por nota | pessoas, cargos e custo |
 | Natal | lista mensal da cota (29 por mês) + SAPL | subsídio fixado (R$ 26 mil) | cota, nota por nota | não publicada |
@@ -753,8 +758,11 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   "Verba indenizatória" (o mês vale pelo texto do arquivo: o arquivo de "09/2026" era o de 08/2026). Os meses sem a verba
   publicada (fev e abr/2026) vão em `verba_sem` (camaras.json) e não contam na média da verba; `sem_verba` (Vitória) é
   o texto da Câmara que não tem verba. A lista do sistema legislativo dá o nome parlamentar, o partido e a foto (ela
-  marca 28 "ativos" para 27 cadeiras e não é usada para o "em exercício"). Abre de fora do Brasil. Sem reserva no
-  Tribunal de Contas.
+  marca 28 "ativos" para 27 cadeiras e não é usada para o "em exercício"). No cargo em cada mês (desde 19/12/2026): quem
+  recebeu a verba indenizatória, que a Lei 6.910/2023 paga só a quem está em efetivo exercício (a folha mensal continua
+  pagando o titular licenciado); mês sem a verba publicada, a folha mensal. A verba proporcional mostra trocas no meio do
+  mês, e em 4 meses de 2025 a conta mês a mês ainda dá 28 para 27 cadeiras (seção 7b da conferência, sem alerta). Abre de
+  fora do Brasil. Sem reserva no Tribunal de Contas.
 - Rio Branco e Porto Velho (desde 08/10/2026): o robô comum das Câmaras com o portal da empresa portaltp
   (`portaltp.py`; um módulo curto por cidade, `rio_branco.py` e `porto_velho.py`, com o endereço e o jeito de achar o
   gabinete). A folha do mês sai da exportação em JSON da página "Dados Abertos > Servidores" (`/api/pessoal/api-servidores.aspx`:
@@ -782,6 +790,14 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
 - Palmas e Curitiba publicam em sistemas em JavaScript (NúcleoGov e prodata; Betha Cloud), ainda a fazer.
 - SAPL de Fortaleza e de Natal: o robots.txt pede 60 s entre pedidos, então só pedimos a lista de mandatos e,
   em Fortaleza, no máximo 6 fotos por semana.
+- Fortaleza, no cargo em cada mês (desde 19/12/2026): a folha da Câmara paga o titular licenciado e o suplente no mesmo
+  mês (48 para 43 cadeiras em jan/2025). A observação de cada mandato no SAPL (`mandatos.csv`, coluna `observacao`)
+  registra cada posse de suplente ("tomou posse no dia ..., em virtude da licença ... do Vereador X, por meio do
+  Requerimento nº ...") e as licenças do titular, com o mesmo requerimento (`fortaleza.licencas`). O titular sai do cargo
+  no dia da posse e volta quando o suplente sai (a véspera da posse seguinte do suplente, o fim dele na folha ou a data de
+  fim do mandato dele no SAPL, o que vier antes); o suplente entra no dia da posse (`fortaleza.exercicio_pelo_sapl`).
+  Nenhum mês sem folha entra no cargo. O salário continua o subsídio pelos dias na folha, também nos meses de licença
+  (`pago_em_licenca` no meta, para o site não dizer que o salário conta só os dias no cargo).
 - Fotos: as da Câmara Municipal; quem está no cargo sem foto da Câmara recebe a foto da candidatura de 2024 no TSE
   (`coleta/fotos_tse.py`: Portal de Dados Abertos do TSE, licença Creative Commons Atribuição), quando o nome civil (ou,
   sem ele, o nome de urna) é exatamente o de um único candidato a vereador da cidade. O crédito fica em `site/fotos/creditos.json`.
@@ -1893,6 +1909,11 @@ caracteres. Para medir de novo: abrir a página com `publicacao/testes/cdp.mjs` 
   estaduais não têm total (cada Assembleia publica uma parte). A inicial recebe só as três frases prontas na `<meta name="dado-brasil">` (o app não baixa `municipios.json` nem `balanco.json`
   para o bloco); a meta fica fora do hash do lastmod. `brasil` está em `NOME_RESERVADO` (o `dados` deve pôr em `RESERVADOS`, `coleta/enderecos.py`). Testes: `brasil-*` em `rodar.mjs`, que
   recalculam os números dos arquivos por conta própria.
+  C-020 (19/12/2026): o título e a descrição de `/brasil` (e o `og:` e o JSON-LD) levam as palavras que a pessoa digita e os números do build (`BRASIL.descricao`); o bloco "No Brasil" também
+  sai escrito no HTML da inicial (`brasilInicialHTML()`, dentro do `<main>`; o `secBrasil` do `app.js` desenha o mesmo bloco e o troca, e a mesma mudança de texto vale nos dois); as páginas
+  `/balanco`, `/deputados-federais`, `/senadores`, `/governadores` e `/cidades` têm um link de texto para `/brasil`; a frase das Câmaras diz de que ano são as contas; o período de deputados e senadores
+  é uma lista curta (`periodoDe().itens`, com tudo o que entra em cada soma); e a data é a da leitura das fontes (`DATA_ATUALIZADA`, do campo `gerado_em` dos dados, nunca a do build), também em
+  `dateModified` do JSON-LD. O `<lastmod>` do sitemap segue o manifesto (`lastmod.json`), não essa data.
 
 ## Melhorias de 30/11/2026: páginas mais curtas, títulos, páginas por cargo e mapa do site
 

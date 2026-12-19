@@ -198,6 +198,45 @@ def checagem_cadeiras(lugar, vagas, no_cargo, lista_oficial, nota):
     return [(f"{lugar}: cadeiras menos os no cargo{rotulo} (não pode ser negativo)", vagas - no_cargo, 0, peso)]
 
 
+def historico_cadeiras():
+    """No cargo mês a mês em todos os meses do site, por Assembleia e Câmara de capital (vereadores.comum.ocupacao_minima
+    sobre os períodos "oc"): [{"lugar", "vagas", "pior": (no cargo, AAAAMM), "acima": meses acima das cadeiras,
+    "oficial": os meses passados saem da fonte oficial de exercício (meta historico_oficial), "nota": nota_cadeiras}]."""
+    from .vereadores.comum import ocupacao_minima
+    saida = []
+    for arq, chave, campo, rotulo, de in (("assembleias.json", "estados", "uf", "Assembleia {}", 202502),
+                                          ("camaras.json", "cidades", "cid", "Vereadores de {}", 202501)):
+        caminho = RAIZ / "site" / "dados" / arq
+        if not caminho.exists():
+            continue
+        d = json.load(open(caminho, encoding="utf-8"))
+        por_lugar = {}
+        for p in d["p"]:
+            por_lugar.setdefault(str(p.get(campo)), []).append(p)
+        for k, m in d["meta"][chave].items():
+            ps = por_lugar.get(str(k), [])
+            if not ps or not m.get("ultimo_mes"):
+                continue
+            oc = ocupacao_minima({p["id"]: p.get("oc") or [] for p in ps}, max(int(m.get("inicio") or de), de), int(m["ultimo_mes"]))
+            vagas = m.get("vagas") or 0
+            saida.append({"lugar": rotulo.format(k if chave == "estados" else m.get("n", k)), "vagas": vagas,
+                          "pior": max((n, mes) for mes, n in oc.items()), "acima": sum(1 for n in oc.values() if n > vagas),
+                          "oficial": bool(m.get("historico_oficial")), "nota": bool(m.get("nota_cadeiras"))})
+    return saida
+
+
+def checagem_historico(h):
+    """A checagem "no cargo <= cadeiras" em todos os meses, só onde os meses passados saem da fonte oficial de exercício
+    (h["oficial"]): passar é erro nosso, 10 alertas, como no RJ. Nos outros lugares, a folha e a verba pagam o licenciado e
+    o suplente no mesmo mês, e o pior mês vai só para o relatório (seção 7b), sem alerta, até a correção de cada fonte
+    (em 19/12/2026, 15 Assembleias e 9 capitais passavam em algum mês; com 3 alertas cada, a rodada não salvaria)."""
+    if not h["oficial"] or h["nota"]:
+        return []
+    n, m = h["pior"]
+    return [(f"{h['lugar']}: cadeiras menos os no cargo no pior mês ({m % 100:02d}/{m // 100}), meses passados pela fonte "
+             "oficial de exercício (não pode ser negativo)", h["vagas"] - n, 0, PESO_FALHA)]
+
+
 def checagem_cadeiras_mes(lugar, vagas, pior, lista_oficial, nota):
     """A mesma checagem, mês a mês, nos meses que a lista oficial preencheu (pior = (no cargo, AAAAMM) ou None): em 12/2026,
     a Alerj punha no cargo quem estava em exercício hoje também no mês em que um suplente ocupava a cadeira (71 para 70
@@ -438,6 +477,7 @@ def executar():
     ult_e = max((p.get("ultimo_mes_publicado") or 0) for p in exe) if exe else 0
     no_cargo_e = [p["id"] for p in exe if ult_e in p.get("meses_no_cargo", [])]
     notas_capitais = []  # meses pulados na checagem dos gastos das capitais (POUCO_GASTO_NA_FONTE), com o motivo
+    historico = historico_cadeiras()  # no cargo mês a mês (seções 7 e 7b)
     com_salario_e = lanc[(lanc.casa == "exe") & (lanc.grupo == "ganha") & (lanc.ano * 100 + lanc.mes == ult_e)].id_politico.nunique()
     checagens = [
         (f"Governo federal: no cargo em {ult_e % 100:02d}/{ult_e // 100}", len(no_cargo_e), 30),
@@ -452,6 +492,7 @@ def executar():
         *[c for n, pr, se, maximo in _prefeituras() for c in (
             (f"Prefeitura {n}: prefeito na folha do último mês", pr, 1),
             (f"Prefeitura {n}: secretários na folha do último mês", se, int(maximo * 0.6)))],
+        *[c for h in historico for c in checagem_historico(h)],  # no cargo <= cadeiras em todos os meses (fonte oficial)
         *[c for uf, vagas, no_cargo, nota, lista, pior in _assembleias() for c in (
             (f"Assembleia {uf}: deputados estaduais no cargo", no_cargo, int(vagas * 0.9)),
             *checagem_cadeiras(f"Assembleia {uf}", vagas, no_cargo, lista, nota),  # no cargo <= cadeiras (CLAUDE.md)
@@ -488,6 +529,18 @@ def executar():
     if notas_capitais:
         rel += ["Mês com despesa de poucos gabinetes na própria fonte (a checagem dos gastos usa o mês anterior):", "",
                 *[f"- {n}" for n in notas_capitais], ""]
+    acima = sorted((h for h in historico if h["pior"][0] > h["vagas"]), key=lambda h: (h["vagas"] - h["pior"][0], h["lugar"]))
+    rel += ["## 7b. No cargo mês a mês, nos meses passados", "",
+            "Pior mês de cada Assembleia e Câmara de capital, pela conta que desconta as trocas do mês "
+            "(vereadores.comum.ocupacao_minima). Onde os meses passados ainda saem da folha ou da verba, que pagam o licenciado "
+            "e o suplente no mesmo mês, fica só aqui, sem alerta; onde saem da fonte oficial de exercício, a checagem está na "
+            "seção 7 e passar reprova a rodada.", "",
+            f"- Lugares com algum mês acima das cadeiras: {len(acima)} (de {len(historico)})", ""]
+    if acima:
+        rel += ["| Lugar | Cadeiras | Pior mês | No cargo | Acima | Meses acima | |", "|---|---:|---|---:|---:|---:|---|",
+                *[f"| {h['lugar']} | {h['vagas']} | {h['pior'][1] % 100:02d}/{h['pior'][1] // 100} | {h['pior'][0]} | "
+                  f"{h['pior'][0] - h['vagas']} | {h['acima']} | "
+                  f"{'nota do site' if h['nota'] else ('FALHOU' if h['oficial'] else 'só aviso')} |" for h in acima], ""]
 
     rel += ["---", f"**Total de alertas: {problemas}**"]
     (PROCESSADOS / "conferencia.md").write_text("\n".join(rel), encoding="utf-8")

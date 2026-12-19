@@ -14,9 +14,11 @@ Fontes (sem cadastro; abrem de fora do Brasil, conferido em 08/10/2026; o robots
   diz "mês 08/2026"): vale o mês escrito no arquivo.
 - Regra da verba: Lei 6.910/2023 (com a redação da Lei 6.919/2023): 75% da remuneração mensal, pago a cada vereador em
   efetivo exercício, com prestação de contas por relatório de atividades.
-- Quem está no cargo em cada mês: quem tem na folha do mês a linha mensal (ou de suplente) ou a verba indenizatória; a
-  linha "SUBSIDIO VEREADORES AFASTADOS" é de quem está afastado (continua recebendo, mas não conta como no cargo), e a
-  folha complementar ("COMPLEMENTAR...") paga diferenças de outros meses e também não conta.
+- Quem está no cargo em cada mês: quem recebeu a verba indenizatória do mês, que a lei paga só a quem está em efetivo
+  exercício (desde 19/12/2026: a folha mensal continua pagando o titular licenciado, e o suplente entra com a verba). Mês
+  sem a verba publicada: quem tem na folha do mês a linha mensal (ou de suplente); a linha "SUBSIDIO VEREADORES
+  AFASTADOS" é de quem está afastado (continua recebendo, mas não conta como no cargo), e a folha complementar
+  ("COMPLEMENTAR...") paga diferenças de outros meses e também não conta.
 - Nome parlamentar, partido e foto: a lista de vereadores do sistema legislativo da Câmara,
   https://legislativo.camaracuiaba.mt.gov.br/api/Vereador/?v=2&qtd=100 (página
   https://legislativo.camaracuiaba.mt.gov.br/parlamentares.aspx). Ela marca 28 "ativos" para 27 cadeiras: não é usada
@@ -379,8 +381,14 @@ def montar(tipos):
     # no cargo no mês: folha mensal (não de afastado nem complementar) ou verba indenizatória (paga só a quem está em
     # exercício). A folha complementar paga diferenças de meses passados: em out/2026, "COMPLEMENTAR VER SUPLENTE" de um
     # suplente que saiu em jun/2025 o punha no cargo (28 para 27 cadeiras)
+    # Onde a verba do mês foi publicada (a linha informativa da folha, até jan/2026, ou o arquivo do mês), vale só a verba:
+    # a Lei 6.910/2023 a paga a cada vereador em efetivo exercício, e a folha mensal continua pagando o titular licenciado
+    # (em jun-ago/2025, Chico 2000 e Sargento Joelson, licenciados, na folha mensal e sem a verba, e os suplentes com ela:
+    # 30 no cargo para 27 cadeiras; em fev-mar/2026, Chico 2000 e Jeferson Siqueira)
     desc = fol.descricao.str.upper()
-    ativo = fol[((fol.tipo == "base") & ~desc.str.contains("AFASTAD") & ~desc.str.contains("COMPLEMENT")) | (fol.tipo == "verba")]
+    com_verba_publicada = set(fol[fol.tipo == "verba"].am) | set(vb.ano * 100 + vb.mes)
+    ativo = fol[((fol.tipo == "base") & ~desc.str.contains("AFASTAD") & ~desc.str.contains("COMPLEMENT") & ~fol.am.isin(com_verba_publicada))
+                | (fol.tipo == "verba")]
     meses_no_cargo = {c: set(g.am) for c, g in ativo.groupby("codigo")}
     for c, g in vb.groupby("codigo"):
         meses_no_cargo.setdefault(int(c), set()).update(g.ano * 100 + g.mes)
@@ -458,5 +466,8 @@ def montar(tipos):
                      + ": esses meses ficam sem verba.")
     if ultimo_vb and ultimo_vb < ate:
         notas.append(f"A verba indenizatória está publicada até {ultimo_vb % 100:02d}/{ultimo_vb // 100}; os meses seguintes ainda não têm verba.")
-    cfg = dict(CFG, ultimo_mes=ate, subsidio_folha=True, verba_ate=ultimo_vb, verba_sem=verba_sem, notas=notas, unicos=unicos)
+    # sem historico_oficial: a verba proporcional mostra trocas no meio do mês (em mai/2025, Fred Gahyva com parte da verba
+    # de Maysa Leão e de Daniel Monteiro), e o mês inteiro de cada um passa das 27 cadeiras em 4 meses de 2025
+    cfg = dict(CFG, ultimo_mes=ate, subsidio_folha=True, verba_ate=ultimo_vb, verba_sem=verba_sem, notas=notas, unicos=unicos,
+               manter_pagos=True)
     return comum.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=ganha, despesas=desp)

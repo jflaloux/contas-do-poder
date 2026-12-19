@@ -295,6 +295,39 @@ def executar():
               2: {"meses": {202606, 202607}, "dados": {202606}, "ex": True},
               3: {"meses": {202607}, "dados": {202607}, "ex": False}}
     alerj._dentro_das_cadeiras(linhas, 2, 202606, 202607, 202607)
+    # 19/12/2026: no cargo mês a mês em todos os meses. Com os meses passados pela fonte oficial de exercício
+    # (historico_oficial), passar das cadeiras falha; sem ela, só vai para o relatório (seção 7b), sem alerta
+    h = {"lugar": "Vereadores de X", "vagas": 2, "pior": (3, 202508), "acima": 1, "oficial": True, "nota": False}
+    caso("Conferência: no cargo mês a mês com a fonte oficial de exercício falha (10); sem ela ou com a nota do site, sem alerta",
+         conferir.contar_checagens(conferir.checagem_historico(h))[0] == 10
+         and conferir.checagem_historico({**h, "oficial": False}) == []
+         and conferir.checagem_historico({**h, "nota": True}) == []
+         and conferir.contar_checagens(conferir.checagem_historico({**h, "pior": (2, 202508)}))[0] == 0)
+    # Fortaleza: posses e licenças pela observação dos mandatos no SAPL; o titular licenciado sai do cargo mesmo pago
+    from datetime import date as dia
+    from .vereadores import fortaleza as cmfor
+    mand = pd.DataFrame([
+        {"parlamentar": 1, "nome": "Julio Brizzi", "fim": "2028-12-01",
+         "observacao": "Vereador se licenciou para assumir cargo de Secretário, por meio do Requerimento nº 452/2025."},
+        {"parlamentar": 2, "nome": "Dr. Vicente", "fim": "2028-12-31",
+         "observacao": "Vereador tomou posse no dia 03 de Janeiro de 2025, em virtude da licença para assumir o cargo de Secretário, "
+                       "do Vereador Júlio Brizzi, por meio do Requerimento nº 452/2025. | Vereador tomou posse no dia 1ºde abril de "
+                       "2026, em virtude da licença por interesse particular do Vereador Aguiar Toba, por meio do Requerimento nº 9.000/2026."},
+        {"parlamentar": 3, "nome": "Aguiar Toba", "fim": "2028-12-31", "observacao": ""},
+        {"parlamentar": 4, "nome": "Lael Sena", "fim": "2027-12-12",
+         "observacao": "Vereador tomou posse no dia 7 de agosto de 2026, em virtude da renúncia da Vereadora Priscila Costa, por meio do Protocolo nº 584/2026."},
+        {"parlamentar": 5, "nome": "Priscila Costa", "fim": "2028-12-01", "observacao": ""}])
+    ev = cmfor.licencas(mand)
+    caso("Fortaleza: a posse do suplente acha o titular pelo requerimento ou pelo nome; renúncia sai como renúncia",
+         [(e["s"], e["de"], e["t"], e["tipo"]) for e in ev] == [(2, dia(2025, 1, 3), 1, "licenca"), (2, dia(2026, 4, 1), 3, "licenca"),
+                                                                 (4, dia(2026, 8, 7), 5, "renuncia")])
+    folha = {1: [(dia(2025, 1, 1), dia(2025, 2, 28)), (dia(2025, 10, 1), dia(2025, 10, 31))], 2: [(dia(2025, 1, 1), None)],
+             3: [(dia(2025, 1, 1), None)], 4: [(dia(2026, 3, 1), None)], 5: [(dia(2025, 1, 1), dia(2026, 8, 31))]}
+    novos, usadas = cmfor.exercicio_pelo_sapl(folha, ev, {}, dia(2026, 12, 19), dia(2026, 11, 30))
+    caso("Fortaleza: o titular licenciado sai do cargo no dia da posse do suplente, mesmo pago pela folha; o suplente entra no dia da posse",
+         usadas == 3 and novos[1] == [(dia(2025, 1, 1), dia(2025, 1, 2))] and novos[2] == [(dia(2025, 1, 3), None)]
+         and novos[3] == [(dia(2025, 1, 1), dia(2026, 3, 31))] and novos[5] == [(dia(2025, 1, 1), dia(2026, 8, 6))]
+         and novos[4] == [(dia(2026, 3, 1), None)])
     caso("Alerj: mês que passaria das cadeiras perde os meses sem verba no DOCIGP, nunca os com verba",
          linhas[2]["meses"] == {202606} and linhas[1]["meses"] == {202606, 202607} and linhas[3]["meses"] == {202607})
     caso("Conferência: o último mês da verba é o último com deputados de verdade (não conta mês de poucos casos, senador nem outra categoria)",

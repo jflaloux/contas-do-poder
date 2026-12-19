@@ -1,74 +1,74 @@
-parlamentar,nome,inicio,fim,titular,votos
-2,Adail Junior,2025-01-01,2028-12-01,True,
-247,Adriana Gerônimo,2025-01-01,2028-12-01,True,
-292,Adriana Pedrosa,2026-04-22,2028-12-31,False,
-276,Aglaylson,2025-01-01,2028-12-31,True,
-295,Ailton Lopes,2026-08-04,2026-11-28,False,
-159,Ana Aracapé,2025-01-01,2028-12-01,True,
-278,Apollo Vicz,2025-01-01,2028-12-31,True,
-149,Bá,2025-01-01,2028-12-31,True,
-273,Bella Carmelo,2025-01-01,2028-12-31,True,
-146,Benigno Junior,2025-01-01,2028-12-31,True,
-235,Bruno Mesquita,2025-01-01,2028-12-01,True,
-275,Carla Ibiapina,2025-01-01,2028-12-31,True,
-272,Chiquinho dos Carneiros,2025-01-01,2028-12-31,True,
-287,Claudio Lima,2025-06-25,2026-12-31,False,
-237,Cônsul do Povo,2026-02-05,2026-12-31,False,
-233,Danilo Lopes,2026-09-10,2026-12-31,False,
-289,Dayane Costa,2025-11-06,2026-03-31,False,
-259,Didi Maravilha,2026-12-15,2028-12-31,False,
-240,Dr. Luciano Girão,2025-01-01,2028-12-01,True,
-160,Dr. Vicente,2025-01-01,2028-12-31,False,
-106,Dummar Ribeiro,2025-11-05,2026-03-04,False,
-194,Emanuel Acrízio,2025-01-01,2028-12-31,True,
-271,Erich Douglas,2025-01-01,2028-12-31,True,
-232,Estrela Barros,2025-01-01,2028-12-31,False,
-230,Eudes Bringel,2025-01-01,2028-12-01,True,
-229,Gabriel Aguiar,2025-01-01,2028-12-01,True,
-202,Gardel Rolim,2025-01-01,2028-12-01,True,
-234,Germano He-Man,2025-01-01,2028-12-01,True,
-286,Igor Nogueira,2025-06-25,2025-12-31,False,
-236,Inspetor Alberto,2025-01-01,2028-12-01,True,
-19,Irmão Léo,2025-01-01,2028-12-31,True,
-274,Jânio Henrique,2025-01-01,2028-12-31,True,
-61,John Monteiro,2026-02-02,2026-12-31,False,
-196,Jorge Pinheiro,2025-01-01,2028-12-01,True,
-197,Julierme Sena,2025-01-01,2028-12-01,True,
-242,Júlio Brizzi,2025-01-01,2028-12-01,True,
-265,Juninho Aquino,2025-06-25,2025-10-22,False,
-290,Kamila Cardoso,2026-02-25,2026-12-31,False,
-228,Kátia Rodrigues,2025-01-01,2028-12-01,True,
-291,Lael Sena,2026-03-05,2027-12-12,True,
-231,Leo Couto,2025-01-01,2028-12-01,True,
-293,Lucas Cordeiro,2026-05-07,2026-09-02,False,
-279,Luiz Paupina,2025-01-01,2028-12-31,True,
-250,Luiz Sérgio,2025-01-01,2028-12-31,False,
-280,Marcel Colares,2025-01-01,2028-12-31,True,
-30,Marcelo Mendes,2025-01-01,2028-12-31,True,
-284,Marcelo Tchela,2025-02-27,2026-12-31,False,
-206,Márcio Martins,2025-01-01,2028-12-01,True,
-252,Marcos Paulo,2025-01-01,2028-12-31,True,
-281,Mari Lacerda,2025-01-01,2028-12-31,True,
-201,Michel Lins,2025-01-01,2028-12-01,True,
-257,Nega do Henrique Jorge,2026-09-03,2026-12-30,False,
-288,Nilo Dantas,2025-08-27,2026-12-24,True,
-189,Paulo Martins,2025-01-01,2028-12-01,True,
-184,Pedro Matos,2025-01-01,2028-12-01,True,
-294,Polly Correia,2026-06-16,2026-10-12,False,
-297,Popó da Torcida,2026-08-18,2026-12-11,False,
-238,PP Cell,2025-01-01,2028-12-01,True,
-198,Priscila Costa,2025-01-01,2028-12-01,True,
-263,Professora Adriana Almeida,2025-01-01,2028-12-01,True,
-277,Professor Aguiar Toba,2025-01-01,2028-12-31,True,
-244,Professor Enilson,2025-01-01,2028-12-01,True,
-203,Raimundo Filho,2025-05-07,2028-12-31,False,
-296,Renatinho Soares,2026-08-06,2026-12-12,False,
-283,René Pessoa,2025-01-01,2028-12-31,False,
-248,Roberio Sampaio,2026-09-01,2026-12-30,False,
-246,Ronaldo Martins,2025-01-01,2028-12-01,True,
-192,Soldado Noelio,2025-01-01,2028-12-31,True,
-285,Tam Oliveira,2025-05-29,2025-09-25,False,
-239,Tia Francisca,2025-02-27,2028-12-31,False,
-282,Tony Brito,2025-01-01,2028-12-31,False,
-256,Wander Alencar,2025-10-01,2026-01-28,False,
-62,Wellington Sabóia,2025-01-01,2028-12-01,True,
+parlamentar,nome,inicio,fim,titular,votos,observacao
+2,Adail Junior,2025-01-01,2028-12-01,True,,
+247,Adriana Gerônimo,2025-01-01,2028-12-01,True,,
+292,Adriana Pedrosa,2026-04-22,2028-12-31,False,,"Vereadora tomou posse no dia 22 de abril de 2026, em virtude da licença para assumir o cargo de Secretário Municipal da Juventude, do Vereador Júlio Brizzi, por meio do Requerimento nº 452/2025. | Vereadora tomou posse no dia 1º de julho de 2026, em virtude da licença por interesse particular da Vereadora Professora Adriana Almeida, por meio do Requerimento nº 8814/2026. | Vereadora tomou posse no dia 17 de agosto de 2026, em virtude da licença por interesse particular da Vereadora Mari Lacerda, por meio do Requerimento nº 9890/2026."
+276,Aglaylson,2025-01-01,2028-12-31,True,,
+295,Ailton Lopes,2026-08-04,2026-11-28,False,,"Vereador tomou posse no dia 4 de agosto 2026, em virtude da licença por interesse particular do Vereador Gabriel Aguiar, por meio do Requerimento nº 8816/2026."
+159,Ana Aracapé,2025-01-01,2028-12-01,True,,"Vereadora licenciada por interesse particular, por meio do Requerimento nº 6127/2025. | Vereadora licenciada para assumir o cargo de Assessora Institucional do Gabinete do Prefeito, por meio do Requerimento nº 3847/2026."
+278,Apollo Vicz,2025-01-01,2028-12-31,True,,"Vereador se licenciou para assumir cargo de Secretário Municipal de Proteção Animal, por meio do Requerimento nº 149/2025. | Vereador se licenciou por interesse pessoal, por meio do Requerimento nº 12647/2026."
+149,Bá,2025-01-01,2028-12-31,True,,"Vereadora se licenciou para assumir cargo de Secretária Executiva Regional 8, por meio do Requerimento nº 451/2025."
+273,Bella Carmelo,2025-01-01,2028-12-31,True,,
+146,Benigno Junior,2025-01-01,2028-12-31,True,,
+235,Bruno Mesquita,2025-01-01,2028-12-01,True,,
+275,Carla Ibiapina,2025-01-01,2028-12-31,True,,Vereadora licenciada para tratamento de saúde por meio do Requerimento nº 8580/2025. | Vereadora licenciada por interesse particular por meio do Requerimento nº 9256/2026.
+272,Chiquinho dos Carneiros,2025-01-01,2028-12-31,True,,"Vereador se licenciou por interesse particular, por meio do Requerimento nº 12013/2026."
+287,Claudio Lima,2025-06-25,2026-12-31,False,,"Vereador tomou posse no dia 25 de junho de 2025, em virtude da licença para assumir o cargo de Deputado Estadual do Vereador Pedro Matos, por meio do Requerimento nº 6126/2025. | Vereador tomou posse no dia 23 de outubro de 2025, em virtude da licença para assumir o cargo de Deputado Estadual do Vereador Pedro Matos, por meio do Requerimento nº 8400/2025. | Vereador tomou posse no dia 11 de junho de 2026, em virtude da licença por interesse particular do Vereador Emanuel Acrízio, por meio do Requerimento nº 7988/2026."
+237,Cônsul do Povo,2026-02-05,2026-12-31,False,,
+233,Danilo Lopes,2026-09-10,2026-12-31,False,,"Vereador tomou posse no dia 10 de setembro de 2026, em virtude da licença por interesse particular do Vereador Apollo Vicz, por meio do Requerimento nº 12.647/2026."
+289,Dayane Costa,2025-11-06,2026-03-31,False,,"Vereadora tomou posse no dia 6 de novembro de 2025, em virtude da licença por interesse particular do Vereador Wellington Sabóia, por meio do Requerimento nº 8669/2025. | Vereadora tomou posse no dia 22 de dezembro de 2025, em virtude da licença para investidura no cargo de Presidente do PROCON do Vereador Wellington Sabóia, por meio do ofício nº 87/2025 (Protocolo Cmfor360 nº 575/2025)."
+259,Didi Maravilha,2026-12-15,2028-12-31,False,,
+240,Dr. Luciano Girão,2025-01-01,2028-12-01,True,,"Vereador se licenciou para assumir cargo de Secretário Executivo Regional 10, por meio do Requerimento nº 8461/2026."
+160,Dr. Vicente,2025-01-01,2028-12-31,False,,"Vereador tomou posse no dia 03 de Janeiro de 2025, em virtude da licença para assumir o cargo de Secretário Municipal da Juventude, do Vereador Júlio Brizzi, por meio do Requerimento nº 452/2025. | Vereador tomou posse no dia 1º de julho de 2026, em virtude da licença para assumir o cargo de Secretário Municipal da Juventude, do Vereador Júlio Brizzi, por meio do Requerimento nº 452/2025."
+106,Dummar Ribeiro,2025-11-05,2026-03-04,False,,"Vereador tomou posse no dia 5 de novembro de 2025, em virtude da licença para tratamento de saúde da Vereadora Carla Ibiapina, por meio do Requerimento nº 8580/2025."
+194,Emanuel Acrízio,2025-01-01,2028-12-31,True,,"Vereador licenciado por interesse particular, por meio do Requerimento nº 2140/2025. | Vereador licenciado para assumir o cargo de Assessor Institucional do Gabinete do Prefeito, por meio do Requerimento nº 6202/2025. | Vereador licenciado por interesse particular, por meio do Requerimento nº 7988/2026."
+271,Erich Douglas,2025-01-01,2028-12-31,True,,"Vereador se licenciou para assumir cargo de Secretário da Proteção Animal do Estado do Ceará, por meio do Requerimento nº 2277/2025."
+232,Estrela Barros,2025-01-01,2028-12-31,False,,"Vereadora tomou posse no dia 3 de Janeiro de 2025, em virtude da licença para assumir o cargo de Secretário Municipal de Proteção Animal do Vereador Apollo Vicz, por meio do Requerimento nº 149/2025. | Vereadora tomou posse no dia 26 de março de 2026, em virtude da licença para assumir o cargo de Secretário-Chefe do Gabinete do Prefeito, do Vereador Eudes Bringel, por meio do Requerimento nº 144/2025."
+230,Eudes Bringel,2025-01-01,2028-12-01,True,,"Vereador se licenciou para assumir cargo de Secretário-chefe do Gabinete do Prefeito, por meio do Requerimento nº 144/2025."
+229,Gabriel Aguiar,2025-01-01,2028-12-01,True,,"Vereador licenciado por interesse particular, por meio do Requerimento nº 8816/2026."
+202,Gardel Rolim,2025-01-01,2028-12-01,True,,
+234,Germano He-Man,2025-01-01,2028-12-01,True,,"Vereador licenciado por interesse particular, por meio do Requerimento nº 6120/2025."
+286,Igor Nogueira,2025-06-25,2025-12-31,False,,"Vereador tomou posse no dia 25 de junho 2025, em virtude da licença por interesse particular do Vereador Germano He-man, por meio do Requerimento nº 6120/2025."
+236,Inspetor Alberto,2025-01-01,2028-12-01,True,,
+19,Irmão Léo,2025-01-01,2028-12-31,True,,
+274,Jânio Henrique,2025-01-01,2028-12-31,True,,
+61,John Monteiro,2026-02-02,2026-12-31,False,,"Vereador tomou posse no dia 02 de fevereiro de 2026, em virtude da licença para assumir o cargo de Secretária Executiva Regional 8, da Vereadora Lucimar Vieira Martins, por meio do Requerimento nº 451/2025."
+196,Jorge Pinheiro,2025-01-01,2028-12-01,True,,
+197,Julierme Sena,2025-01-01,2028-12-01,True,,"Vereador se licenciou por interesse particular, por meio do Requerimento nº 3.308/2026."
+242,Júlio Brizzi,2025-01-01,2028-12-01,True,,"Vereador se licenciou para assumir cargo de Secretário Municipal da Juventude, por meio do Requerimento nº 452/2025."
+265,Juninho Aquino,2025-06-25,2025-10-22,False,,"Vereador tomou posse no dia 25 de junho de 2025, em virtude da licença por interesse particular da Vereadora Ana Aracapé, por meio do Requerimento nº 6127/2025."
+290,Kamila Cardoso,2026-02-25,2026-12-31,False,,"Vereadora tomou posse no dia 25 de Fevereiro de 2026, em virtude da licença para assumir o cargo de Deputado Federal, na condição de suplente, do Vereador Soldado Noelio, por meio do Requerimento nº 2022/2026."
+228,Kátia Rodrigues,2025-01-01,2028-12-01,True,,"Vereadora se licenciou para assumir cargo de Secretária Executiva Regional 7, por meio do Requerimento nº 4522/2025."
+291,Lael Sena,2026-03-05,2027-12-12,True,,"Vereador tomou posse no dia 5 de março de 2026, em virtude da licença por interesse particular do Julierme Sena, por meio do Requerimento nº 3308/2026. | Vereador tomou posse no dia 7 de agosto de 2026, em virtude da renúncia da Vereadora Priscila Costa para assumir o cargo de Deputada Federal, por meio do Protocolo da Casa nº 584/2026."
+231,Leo Couto,2025-01-01,2028-12-01,True,,
+293,Lucas Cordeiro,2026-05-07,2026-09-02,False,,"Vereador tomou posse no dia 7 de maio de 2026, em virtude da licença por interesse particular do Vereador Wellington Sabóia, por meio do requerimento nº 5498/2026."
+279,Luiz Paupina,2025-01-01,2028-12-31,True,,"Vereador licenciado por interesse particular, por meio do Requerimento nº 8026/2025."
+250,Luiz Sérgio,2025-01-01,2028-12-31,False,,"Vereador tomou posse no dia 03 de Janeiro de 2025, em virtude da licença para assumir o cargo de Secretária Executiva Regional 8, da Vereadora Lucimar Vieira Martins, por meio do Requerimento nº 451/2025."
+280,Marcel Colares,2025-01-01,2028-12-31,True,,
+30,Marcelo Mendes,2025-01-01,2028-12-31,True,,
+284,Marcelo Tchela,2025-02-27,2026-12-31,False,,"Vereador tomou posse no dia 27 de fevereiro 2025, em virtude da licença por interesse particular do Vereador Emanuel Acrizio, por meio do Requerimento nº 2140/2025. | Vereador tomou posse no dia 27 de junho 2025, em virtude da licença para assumir cargo de Assessor Institucional do Gabinete do Prefeito do Vereador Emanuel Acrízio, por meio do Requerimento nº 6202/2025. | Vereador tomou posse no dia 18 de março 2026, em virtude da licença para assumir cargo de Assessora Institucional do Gabinete do Prefeito da Vereadora Ana Aracapé, por meio do Requerimento nº 3847/2026."
+206,Márcio Martins,2025-01-01,2028-12-01,True,,"Vereador se licenciou para assumir cargo de Secretário Executivo Regional 10, por meio do Requerimento nº 450/2025."
+252,Marcos Paulo,2025-01-01,2028-12-31,True,,"Vereador se licenciou por interesse particular, por meio do Requerimento nº 9644/2026."
+281,Mari Lacerda,2025-01-01,2028-12-31,True,,"Vereadora se licenciou por interesse particular, por meio do Requerimento nº 9890/2026."
+201,Michel Lins,2025-01-01,2028-12-01,True,,"Vereador licenciado por interesse particular, por meio do Requerimento nº 7.313/2025. | Vereador licenciado para tratamento de saúde, por meio do Requerimento nº 10.552/2025. | Vereador licenciado por interesse particular, por meio do Requerimento nº 8035/2026."
+257,Nega do Henrique Jorge,2026-09-03,2026-12-30,False,,"Vereadora tomou posse no dia 3 de setembro de 2026, em virtude da licença por interesse particular do Vereador Professor Aguiar Toba, por meio do Requerimento nº 12248/2026."
+288,Nilo Dantas,2025-08-27,2026-12-24,True,,"Vereador tomou posse no dia 27 de agosto de 2025, em virtude da licença por interesse pessoal do vereador Michel Lins, por meio do Requerimento nº 7313/2025. | Vereador tomou posse no dia 31de dezembro de 2025, em virtude da licença para tratamento de saúde do vereador Michel Lins, por meio do Requerimento nº 10.552/2025. | Vereador tomou posse no dia 7 de maio de 2026, em virtude da sua diplomação pelo TRE-CE no dia 05 de maio de 2026."
+189,Paulo Martins,2025-01-01,2028-12-01,True,,
+184,Pedro Matos,2025-01-01,2028-12-01,True,,"Vereador licenciado para assumir o cargo de Deputado Estadual, na condição de suplente, por meio do Requerimento nº 6126/2025. | Vereador licenciado para assumir o cargo de Deputado Estadual, na condição de suplente, por meio do Requerimento nº 8400/2025."
+294,Polly Correia,2026-06-16,2026-10-12,False,,"Vereador tomou posse no dia 16 de junho 2026, em virtude da licença por interesse particular do Vereador Michel Lins, por meio do Requerimento nº 8035/2026."
+297,Popó da Torcida,2026-08-18,2026-12-11,False,,"Vereador tomou posse no dia 18 de agosto de 2026, em virtude da licença por interesse particular do Vereador Marcos Paulo, por meio do Requerimento nº 9644/2026."
+238,PP Cell,2025-01-01,2028-12-01,True,,
+198,Priscila Costa,2025-01-01,2028-12-01,True,,
+263,Professora Adriana Almeida,2025-01-01,2028-12-01,True,,"Vereadora se licenciou por interesse particular, por meio do Requerimento nº 8814/2026."
+277,Professor Aguiar Toba,2025-01-01,2028-12-31,True,,
+244,Professor Enilson,2025-01-01,2028-12-01,True,,
+203,Raimundo Filho,2025-05-07,2028-12-31,False,,"Vereador tomou posse no dia 07 de Maio de 2025, em virtude da licença para assumir o cargo de Secretária Executiva Regional 7, da Vereadora Kátia Rodrigues, por meio do Requerimento nº 4522/2025. | Vereador tomou posse no dia 19 de junho de 2026, em virtude da licença para assumir o cargo de Secretário Executivo Regional 10, do Vereador Dr. Luciano Girão, por meio do Requerimento nº 8461/2026."
+296,Renatinho Soares,2026-08-06,2026-12-12,False,,"Vereador tomou posse no dia 6 de agosto de 2026, em virtude da licença por interesse particular da Vereadora Carla Ibiapina, por meio do Requerimento nº 9256/2026."
+283,René Pessoa,2025-01-01,2028-12-31,False,,"Vereador tomou posse no dia 03 de Janeiro de 2025, em virtude da licença para assumir o cargo de Secretário Executivo Regional 10, do Vereador Marcio Martins, por meio do Requerimento nº 450/2025. | Vereador tomou posse no dia 1ºde abril de 2026, em virtude da licença para assumir o cargo de Deputado Federal, na condição de suplente, do Vereador Soldado Noelio, por meio do Requerimento nº 2022/2026. | Vereador tomou posse no dia 25 de junho de 2026, em virtude da licença por interesse particular, do Vereador Soldado Noelio, por meio do Requerimento nº 8613/2026."
+248,Roberio Sampaio,2026-09-01,2026-12-30,False,,"Vereador tomou posse no dia 1º de setembro de 2026, em virtude da licença por interesse particular do Vereador Chiquinho dos Carneiros, por meio do Requerimento nº 12013/2026."
+246,Ronaldo Martins,2025-01-01,2028-12-01,True,,
+192,Soldado Noelio,2025-01-01,2028-12-31,True,,"Vereador se licenciou por interesse particular, por meio do Requerimento nº 5334/2025. | Vereador se licenciou para assumir o cargo de Deputado Federal, na condição de suplente, por meio do Requerimento nº 2022/2026. | Vereador se licenciou por interesse particular, por meio do Requerimento nº 8613/2026."
+285,Tam Oliveira,2025-05-29,2025-09-25,False,,"Vereador tomou posse no dia 29 de Maio de 2025, em virtude da licença por interesse particular, do Vereador Soldado Noelio, por meio do Requerimento nº 5334/2025."
+239,Tia Francisca,2025-02-27,2028-12-31,False,,"Vereadora tomou posse no dia 27 de fevereiro de 2025, em virtude da licença para assumir o cargo de Secretário de Proteção Animal do Estado do Ceará do Vereador Erich Douglas, por meio do Requerimento nº 2277/2025."
+282,Tony Brito,2025-01-01,2028-12-31,False,,"Vereador tomou posse no dia 03 de Janeiro de 2025, em virtude da licença para assumir o cargo de Secretário-Chefe do Gabinete do Prefeito, do Vereador Eudes Bringel, por meio do Requerimento nº 144/2025."
+256,Wander Alencar,2025-10-01,2026-01-28,False,,"Vereador tomou posse no dia 01 de outubro de 2025, em virtude da licença por interesse particular, por meio do Requerimento nº 8026/2025."
+62,Wellington Sabóia,2025-01-01,2028-12-01,True,,"Vereador licenciado por interesse particular, por meio do Requerimento nº 8669/2025. | Vereador licenciado para investidura no cargo de Presidente do PROCON, por meio do ofício nº 87/2025 (Protocolo Cmfor360 nº 575/2025) | Vereador licenciado por interesse particular, por meio do Requerimento nº 5498/2026."

@@ -51,12 +51,15 @@ def legislatura_atual(base, pausa=2):
     return max(ls, key=lambda x: x["numero"])
 
 
-def mandatos(base, legislatura_id, pausa=2):
-    """DataFrame: parlamentar, inicio, fim, titular, votos."""
+def mandatos(base, legislatura_id, pausa=2, observacao=False):
+    """DataFrame: parlamentar, inicio, fim, titular, votos (e a observação, texto livre da Câmara com as posses e as
+    licenças, se `observacao`)."""
     ms = _todas(base, "parlamentares/mandato/", {"legislatura": legislatura_id}, pausa)
     nome = lambda s: re.sub(r"\s+\d+ª.*$", "", s or "").strip()  # "ALDENOR LIMA 19ª (2025 - 2028) (Atual)" -> "ALDENOR LIMA"
     return pd.DataFrame([{"parlamentar": m["parlamentar"], "nome": nome(m.get("__str__")), "inicio": m.get("data_inicio_mandato") or "",
-                          "fim": m.get("data_fim_mandato") or "", "titular": bool(m.get("titular")), "votos": m.get("votos_recebidos")} for m in ms])
+                          "fim": m.get("data_fim_mandato") or "", "titular": bool(m.get("titular")), "votos": m.get("votos_recebidos"),
+                          **({"observacao": " | ".join(l.strip() for l in (m.get("observacao") or "").splitlines() if l.strip())}
+                             if observacao else {})} for m in ms])
 
 
 def parlamentares(base, ids, arquivo, pausa=2, maximo=None):

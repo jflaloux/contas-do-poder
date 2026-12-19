@@ -219,7 +219,12 @@ armadilhas que não estão escritas em outro lugar.
   lista oficial: passar `lista_oficial` só quando a lista foi de fato usada. A lista de hoje não diz quem estava no cargo
   nos meses passados: antes de pôr alguém no cargo num mês sem dado, ver se outra pessoa ocupava a cadeira (em 12/2026, a
   Alerj ficou com 71 no cargo em jul/2026: Julio Rocha, em exercício hoje, no mês em que a suplente dele tinha a verba).
-  Esses meses (`va`) passam pela checagem mês a mês (`conferir.checagem_cadeiras_mes`), com o mesmo peso.
+  Esses meses (`va`) passam pela checagem mês a mês (`conferir.checagem_cadeiras_mes`), com o mesmo peso. Desde 19/12/2026,
+  todos os meses de cada lugar vão para a seção 7b da conferência (sem alerta enquanto vêm da folha ou da verba). Lugar
+  cujos meses passados passam a sair da fonte oficial de exercício (posses e licenças, listas de presença): pôr
+  `historico_oficial=True` no `cfg` (Alerj e Fortaleza), e passar das cadeiras em qualquer mês vale 10 alertas. Mês que sai
+  do "no cargo" não pode virar R$ 0 nem sumir do que a pessoa recebeu (em Fortaleza, `ganha` pelos dias na folha e
+  `manter_pagos`, para o licenciado desde o começo não sumir da lista).
 - Servidor sem o certificado intermediário (o erro aparece como "o robots.txt não abriu"): o host em
   `util.CADEIA_INCOMPLETA`, que completa a cadeia pelo AIA sem desligar a verificação (Recife e Manaus, 11/2026).
 - Câmara: depois de ~6.000 pedidos em ~40 min, www.camara.leg.br e dadosabertos param de responder por um tempo (do Mac em

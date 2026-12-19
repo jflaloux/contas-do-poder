@@ -616,7 +616,10 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
         # licenciado): o período segue aberto (o dinheiro continua) e a pessoa não conta como no cargo
         no_cargo = any(f is None or f >= HOJE for _, f in periodos) and codigo not in cfg.get("fora_hoje", ())
         dias_total = sum(dias_no_mes(periodos, a, m) for a, m in lista_meses)
-        if dias_total < cfg.get("min_dias", 15) and not no_cargo:
+        # manter_pagos: quem a folha pagou fica na lista mesmo com poucos dias no cargo (o titular licenciado desde o começo
+        # da legislatura, em Fortaleza), para o que recebeu não sumir do site
+        pago = cfg.get("manter_pagos") and codigo in ganha_cod and float(ganha_cod[codigo].valor.abs().sum()) >= 0.5
+        if dias_total < cfg.get("min_dias", 15) and not no_cargo and not pago:
             continue  # ficou só uns dias (para uma votação, por exemplo): fica fora da lista
         d = por_cod.get(codigo, _vazio(["aaaamm", "tipo", "fornecedor", "cnpj_cpf", "valor"]))
         gp = ganha_cod.get(codigo)
@@ -753,6 +756,12 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
         # o "no cargo" de hoje saiu da lista oficial de quem está em exercício (ou da situação de cada um na fonte): mais
         # gente no cargo do que cadeiras é erro nosso e reprova a rodada; sem a lista, é troca na folha e vira só alerta
         **({"lista_oficial": True} if cfg.get("lista_oficial") else {}),
+        # os meses passados no cargo também saem da fonte oficial de exercício (afastamentos, posses, presença), e não só da
+        # folha ou da verba: mais gente no cargo do que cadeiras em qualquer mês reprova a rodada (conferir.checagem_historico)
+        **({"historico_oficial": True} if cfg.get("historico_oficial") else {}),
+        # o salário é o da folha também nos meses fora do cargo (o titular licenciado que a folha continua pagando, em
+        # Fortaleza): o site não pode dizer que o salário conta só os dias no cargo
+        **({"pago_em_licenca": True} if cfg.get("pago_em_licenca") else {}),
     }
     return meta, pessoas
 
