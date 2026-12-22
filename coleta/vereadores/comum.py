@@ -416,19 +416,33 @@ def tipo_curto(despesa):
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip"
 
 
+def copia_candidatos_tse(municipio):
+    """A cópia, no Git, do que candidatos_tse leu do arquivo do TSE para a cidade (dados/municipios/<cidade>/
+    candidatos_tse_2024.csv; só número do candidato, nomes, partido, gênero e situação, sem CPF): sem o zip no cache e
+    sem o TSE (403 ao GitHub desde 22/12/2026), a capital monta com ela, em vez de ficar sem montar."""
+    from ..config import DADOS
+    pasta = re.sub(r"[^a-z0-9]+", "_", normalizar_nome(municipio).lower()).strip("_")
+    return DADOS / "municipios" / pasta / "candidatos_tse_2024.csv"
+
+
 def candidatos_tse(uf, municipio):
     """Eleitos e suplentes a vereador em 2024 numa cidade: sq (número do candidato no TSE), nome_urna, nome, partido,
-    genero (M/F), situacao."""
+    genero (M/F), situacao. Do zip do TSE no cache (a cópia que passou dos 60 dias serve, se o TSE não responder:
+    util.arquivo_eleitoral); sem zip nenhum, da cópia no Git (copia_candidatos_tse)."""
     import csv
     import io
     import zipfile
     from ..config import CACHE
-    from ..util import cache_valido
+    from ..util import ArquivoIndisponivel, arquivo_eleitoral, gravar_csv
     zipado = CACHE / "municipios" / "consulta_cand_2024.zip"  # o mesmo arquivo do robô das câmaras (municipios.py)
-    if not cache_valido(zipado, 60):
-        log("Vereadores: arquivo de candidatos do TSE (~60 MB)")
-        zipado.parent.mkdir(parents=True, exist_ok=True)
-        zipado.write_bytes(baixar(TSE, timeout=600).content)
+    copia = copia_candidatos_tse(municipio)
+    try:
+        arquivo_eleitoral(TSE, zipado, 60, "Vereadores: arquivo de candidatos do TSE (~80 MB)")
+    except ArquivoIndisponivel as e:
+        if not copia.exists():
+            raise
+        log(f"  {municipio}: {e}; ficam os candidatos da cópia em {copia.parent.name}/{copia.name}")
+        return _ler_candidatos(copia)
     alvo = normalizar_nome(municipio)
     linhas = []
     with zipfile.ZipFile(zipado) as z, z.open(f"consulta_cand_2024_{uf}.csv") as f:
@@ -436,7 +450,18 @@ def candidatos_tse(uf, municipio):
             if l["CD_CARGO"] == "13" and normalizar_nome(l["NM_UE"]) == alvo and l["DS_SIT_TOT_TURNO"] in ("ELEITO POR QP", "ELEITO POR MÉDIA", "SUPLENTE"):
                 linhas.append({"sq": int(l["SQ_CANDIDATO"]), "nome_urna": l["NM_URNA_CANDIDATO"].strip(), "nome": l["NM_CANDIDATO"].strip(), "partido": l["SG_PARTIDO"],
                                "genero": l["DS_GENERO"][:1], "situacao": "suplente" if l["DS_SIT_TOT_TURNO"] == "SUPLENTE" else "eleito"})
-    return pd.DataFrame(linhas)
+    df = pd.DataFrame(linhas)
+    if len(df) and copia.parent.exists():
+        texto = df.to_csv(index=False)
+        if not copia.exists() or copia.read_text(encoding="utf-8") != texto:
+            gravar_csv(df, copia)
+    return df
+
+
+def _ler_candidatos(copia):
+    df = pd.read_csv(copia, dtype=str, keep_default_na=False)
+    df["sq"] = df["sq"].astype(int)
+    return df
 
 
 def chave_nome(nome):

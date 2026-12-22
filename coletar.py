@@ -134,6 +134,22 @@ def rodada_brasil():
     return situacao.executar()
 
 
+def anotar_causa(etapa, erro):
+    """No GitHub Actions ($RUNNER_TEMP): a etapa que caiu porque um site não respondeu ou recusou vai para causas.txt com o
+    site (util.host_da_falha). O workflow conta as etapas com erro por causa: as que caíram pelo mesmo site contam uma vez
+    (em 22/12/2026, a API da Câmara fora do ar derrubou camara e atividade, que contaram como dois erros)."""
+    from coleta.util import host_da_falha
+    pasta = os.environ.get("RUNNER_TEMP")
+    host = host_da_falha(erro)
+    if not pasta or not host:
+        return
+    try:
+        with open(os.path.join(pasta, "causas.txt"), "a", encoding="utf-8") as f:
+            f.write(f"{etapa} {host}\n")
+    except OSError:
+        pass
+
+
 def main():
     ap = argparse.ArgumentParser(description="Coleta de dados públicos sobre políticos (federais, governadores, prefeituras e câmaras)")
     ap.add_argument("etapa", choices=[*ETAPAS, "tudo", "brasil", "montar"])
@@ -144,11 +160,13 @@ def main():
     etapas = (["camara", "senado", "executivo", "atividade", "municipios", "vereadores", "prefeituras", "governadores", "assembleias", "tce", "judiciario", "indice", "renda", "padronizar",
                "fotos", "bens", "site", "situacao"]
               if args.etapa == "tudo" else [args.etapa])
+    atual = args.etapa
     try:
         if args.etapa in ("brasil", "montar"):
             (rodada_brasil if args.etapa == "brasil" else montar)()
             return
         for etapa in etapas:
+            atual = etapa
             if parada_pela_legislatura(etapa):
                 continue
             if etapa in FEDERAIS:
@@ -169,6 +187,9 @@ def main():
         else:
             log("Tempo máximo atingido. Rode o mesmo comando de novo para continuar de onde parou.")
         sys.exit(3)
+    except Exception as e:
+        anotar_causa(atual, e)
+        raise
 
 
 if __name__ == "__main__":

@@ -135,13 +135,29 @@ _disjuntor, _disjuntor_trava = {}, threading.Lock()
 class HostIndisponivel(requests.exceptions.ConnectionError):
     """O site não respondeu a vários pedidos seguidos: os próximos nem são tentados por um tempo."""
 
+    def __init__(self, mensagem, host=None):
+        super().__init__(mensagem)
+        self.host = host
+
+
+class RobotsInacessivel(requests.exceptions.ConnectionError):
+    """O robots.txt do site não abriu (site fora do ar ou bloqueio): nada é pedido a esse site por
+    ROBOTS_INACESSIVEL_SEGUNDOS, e o erro vem na hora, sem pedido. `baixar` não tenta de novo (até 12/2026, tentava 4 vezes,
+    com 18 s de espera, e todas falhavam sem pedido: na rodada de 22/12/2026, com a API da Câmara fora do ar para o GitHub,
+    o balanço passou 14 min nisso e a etapa site chegou ao tempo máximo)."""
+
+    def __init__(self, mensagem, host=None):
+        super().__init__(mensagem)
+        self.host = host
+
 
 def _disjuntor_antes(origem):
     with _disjuntor_trava:
         d = _disjuntor.get(origem)
         if d and d["aberto_ate"] > time.time():
+            from urllib.parse import urlsplit
             raise HostIndisponivel(f"{origem} não responde (várias falhas seguidas); sem novos pedidos por "
-                                   f"{int((d['aberto_ate'] - time.time()) / 60) + 1} min")
+                                   f"{int((d['aberto_ate'] - time.time()) / 60) + 1} min", host=urlsplit(origem).netloc)
 
 
 def _disjuntor_depois(origem, respondeu):
@@ -343,7 +359,7 @@ class SessaoEducada(requests.Session):
             return _pedir(origem, super().request, method, url, *args, **kwargs)
         regras = _robots_de(origem, self)
         if regras.get("inacessivel"):  # o site não respondeu nem ao robots.txt: sem pedidos por um tempo
-            raise requests.exceptions.ConnectionError(f"o robots.txt de {u.netloc} não abriu (site fora do ar ou bloqueado)")
+            raise RobotsInacessivel(f"o robots.txt de {u.netloc} não abriu (site fora do ar ou bloqueado)", host=u.netloc)
         pausa = pausa_do_endereco(url)
         if pausa is not None:  # pausa própria do endereço (e o Crawl-delay, se for maior)
             _esperar_vez(origem, max(pausa, regras["atraso"] or 0))
@@ -424,7 +440,8 @@ def ca_com_intermediario(host, nome):
 
 
 def baixar(url, params=None, tentativas=4, timeout=90, **kw):
-    """GET com novas tentativas em caso de erro temporário."""
+    """GET com novas tentativas em caso de erro temporário. 404 e 403 não se repetem: 403 ao robô identificado é bloqueio
+    (CLAUDE.md), e a mesma pergunta teria a mesma resposta (até 12/2026, o 403 se repetia 4 vezes)."""
     verificar_prazo()
     for i in range(tentativas):
         try:
@@ -435,10 +452,10 @@ def baixar(url, params=None, tentativas=4, timeout=90, **kw):
                 raise requests.HTTPError(f"HTTP {r.status_code} em {r.url}", response=r)
             r.raise_for_status()
             return r
-        except HostIndisponivel:
-            raise  # o site não responde: não adianta tentar de novo agora
+        except (HostIndisponivel, RobotsInacessivel):
+            raise  # o site não responde: não adianta tentar de novo agora (o erro viria de novo sem pedido)
         except requests.HTTPError as e:
-            if e.response is not None and e.response.status_code == 404:
+            if e.response is not None and e.response.status_code in (403, 404):
                 raise
             if i == tentativas - 1:
                 raise
@@ -446,6 +463,124 @@ def baixar(url, params=None, tentativas=4, timeout=90, **kw):
             if i == tentativas - 1:
                 raise
         time.sleep(3 * (i + 1))
+
+
+# ---------------------------------------------------------------- endereço que respondeu 403
+# 403 ao robô identificado é bloqueio (CLAUDE.md): o mesmo endereço não é pedido de novo na mesma rodada. No GitHub Actions,
+# cada etapa é um processo: a anotação vai para dados/cache/recusas_403.json e vale para a mesma execução do workflow
+# (_execucao); fora dele, por RECUSA_403_HORAS. Usado onde o mesmo arquivo é pedido por várias etapas ou cidades (os
+# arquivos do TSE, arquivo_eleitoral, e as fotos do TSE): em 22/12/2026, o zip de candidatos do TSE respondeu 403 ao
+# GitHub e foi pedido 21 vezes (4 tentativas cada) na mesma rodada.
+RECUSA_403_HORAS = 12
+_recusados_403 = set()
+
+
+def _arquivo_403():
+    from .config import CACHE
+    return CACHE / "recusas_403.json"
+
+
+def _ler_403():
+    try:
+        arq = _arquivo_403()
+        return json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def anotar_403(url):
+    """O endereço respondeu 403: não se pede de novo nesta rodada (recusado_403)."""
+    _recusados_403.add(url)
+    try:
+        agora = time.time()
+        d = {k: v for k, v in _ler_403().items() if isinstance(v, dict) and agora - float(v.get("quando") or 0) < 30 * 86400}
+        d[url] = {"execucao": _execucao(), "quando": agora}
+        salvar_json(_arquivo_403(), dict(sorted(d.items())))
+    except Exception:  # noqa: BLE001 — a anotação nunca atrapalha a coleta (a deste processo já está na memória)
+        pass
+
+
+def recusado_403(url):
+    """True se o endereço respondeu 403 nesta rodada (neste processo, na mesma execução do workflow ou, fora do GitHub, nas
+    últimas RECUSA_403_HORAS horas)."""
+    if url in _recusados_403:
+        return True
+    ev = _ler_403().get(url)
+    if not isinstance(ev, dict):
+        return False
+    if _execucao():
+        return ev.get("execucao") == _execucao()
+    try:
+        return time.time() - float(ev.get("quando") or 0) < RECUSA_403_HORAS * 3600
+    except (TypeError, ValueError):
+        return False
+
+
+def _e_403(e):
+    resposta = getattr(e, "response", None)
+    return resposta is not None and getattr(resposta, "status_code", None) == 403
+
+
+# ---------------------------------------------------------------- arquivos de eleição do TSE
+class ArquivoIndisponivel(Exception):
+    """O arquivo não pôde ser baixado e não há cópia nenhuma no cache."""
+
+
+_falhou_nesta_execucao = set()
+
+
+def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", timeout=600):
+    """Um arquivo do TSE (zip de candidaturas ou de bens, cdn.tse.jus.br) em `destino`, no cache, baixado de novo quando passa
+    de `dias` dias (None: só quando falta). O arquivo de eleição encerrada quase não muda (eleição suplementar, decisão da
+    Justiça Eleitoral): se a atualização falhar (403, site fora do ar, resposta que não é zip) e já houver uma cópia, fica a
+    cópia, com aviso no log; sem cópia nenhuma, ArquivoIndisponivel. Depois de uma falha, o endereço não é pedido de novo no
+    mesmo processo; depois de um 403, nem na mesma rodada (recusado_403). Em 22/12/2026, o zip de candidatos de 2024 (de
+    20/10) tinha passado dos 60 dias, o TSE respondeu 403 ao GitHub, e 18 capitais ficaram sem montar com a cópia ali."""
+    destino = Path(destino)
+    if destino.exists() and (dias is None or cache_valido(destino, dias)):
+        return destino
+    try:
+        if recusado_403(url):
+            raise requests.HTTPError(f"403 nesta rodada em {url}; o pedido não se repete")
+        if url in _falhou_nesta_execucao:
+            raise requests.ConnectionError(f"{url} falhou antes neste processo; o pedido não se repete")
+        log(f"{rotulo}: baixando {url.rsplit('/', 1)[-1]}" + (" (a cópia passou do prazo)" if destino.exists() else ""))
+        conteudo = baixar(url, timeout=timeout).content
+        from urllib.parse import urlsplit
+        if urlsplit(url).path.lower().endswith(".zip") and not conteudo.startswith(b"PK"):
+            raise ValueError(f"a resposta de {url} não é um arquivo zip")
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        tmp = destino.with_name(f".novo.{destino.name}")
+        tmp.write_bytes(conteudo)
+        tmp.replace(destino)
+        return destino
+    except (requests.RequestException, SiteParado, ValueError) as e:
+        _falhou_nesta_execucao.add(url)
+        if _e_403(e):
+            anotar_403(url)
+        if not destino.exists():
+            raise ArquivoIndisponivel(f"{rotulo}: {e} (e não há cópia no cache)") from e
+        copia = datetime.fromtimestamp(destino.stat().st_mtime).strftime("%d/%m/%Y")
+        log(f"  {rotulo}: a atualização falhou ({e}); fica a cópia de {copia}")
+        return destino
+
+
+def host_da_falha(e):
+    """O site de uma falha de quem não respondeu ou recusou (sem resposta, prazo esgotado, robots.txt que não abriu, disjuntor
+    aberto, HTTP 403, 429 ou 5xx): as etapas da rodada do GitHub que caíram pelo mesmo site contam como uma causa só
+    (coletar.py anota em $RUNNER_TEMP/causas.txt). None para os outros erros (de código, 404...), que contam por etapa."""
+    from urllib.parse import urlsplit
+    if isinstance(e, (RobotsInacessivel, HostIndisponivel)) and e.host:
+        return e.host
+    resposta = getattr(e, "response", None)
+    if isinstance(e, requests.HTTPError):
+        if resposta is None or not (resposta.status_code in (403, 429) or resposta.status_code >= 500):
+            return None
+        return urlsplit(str(resposta.url or "")).netloc or None
+    if isinstance(e, (requests.ConnectionError, requests.Timeout)):
+        pedido = getattr(e, "request", None)
+        return urlsplit(str(getattr(pedido, "url", "") or "")).netloc or None
+    return None
 
 
 def cache_valido(caminho: Path, max_idade_dias=None):

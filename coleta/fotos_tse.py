@@ -11,7 +11,7 @@ import re
 import zipfile
 
 from .config import CACHE
-from .util import TempoEsgotado, _sessao, log, normalizar_nome
+from .util import TempoEsgotado, _e_403, _sessao, anotar_403, log, normalizar_nome, recusado_403
 
 URL = "https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes{ano}/fotos/foto_cand{ano}_{uf}_div.zip"
 PAGINA = "https://dadosabertos.tse.jus.br/dataset/candidatos-{ano}"
@@ -87,8 +87,12 @@ def baixar(ano, uf, alvos):
     dados = F.ler_json(F.CREDITOS) if F.CREDITOS.exists() else {}
     creditos = dados.setdefault("fotos", {})
     novas = 0
+    url = URL.format(ano=ano, uf=uf)
+    if recusado_403(url):  # 403 é bloqueio: o mesmo zip não é pedido de novo na mesma rodada
+        log(f"  fotos do TSE ({ano}, {uf}): o endereço respondeu 403 nesta rodada; o pedido não se repete")
+        return 0
     try:
-        remoto = ZipRemoto(URL.format(ano=ano, uf=uf))
+        remoto = ZipRemoto(url)
         z = zipfile.ZipFile(remoto)
         nomes = {re.sub(r"\D", "", n): n for n in z.namelist() if n.lower().endswith((".jpg", ".jpeg", ".png"))}
         remoto.bloco = 1 << 16
@@ -103,6 +107,8 @@ def baixar(ano, uf, alvos):
     except TempoEsgotado:
         raise
     except Exception as e:  # noqa: BLE001 — foto é opcional
+        if _e_403(e):
+            anotar_403(url)
         log(f"  fotos do TSE ({ano}, {uf}): {e}")
     finally:
         F.salvar_creditos(dados)

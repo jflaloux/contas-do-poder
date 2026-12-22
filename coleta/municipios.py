@@ -28,7 +28,7 @@ import pandas as pd
 import requests
 
 from .config import CACHE, DADOS, HOJE
-from .util import TempoEsgotado, _sessao, baixar, cache_valido, dado_velho, gravar_csv, ler_json, log, normalizar_nome, salvar_json, verificar_prazo
+from .util import ArquivoIndisponivel, TempoEsgotado, _sessao, arquivo_eleitoral, baixar, dado_velho, gravar_csv, ler_json, log, normalizar_nome, salvar_json, verificar_prazo
 
 SICONFI = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt"
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip"
@@ -137,10 +137,14 @@ def vereadores(muni):
     zipado = C / "consulta_cand_2024.zip"
     if not dado_velho(arq, 30):
         return pd.read_csv(arq, dtype={"cod_ibge": int})
-    if not cache_valido(zipado, 30):
-        log("Vereadores: arquivo de candidatos do TSE (~60 MB)")
-        C.mkdir(parents=True, exist_ok=True)
-        zipado.write_bytes(baixar(TSE, timeout=600).content)
+    try:
+        # a cópia que passou dos 30 dias serve se o TSE não responder (eleição encerrada; ver util.arquivo_eleitoral)
+        arquivo_eleitoral(TSE, zipado, 30, "Vereadores: arquivo de candidatos do TSE (~80 MB)")
+    except ArquivoIndisponivel as e:
+        if not arq.exists():
+            raise
+        log(f"  Vereadores eleitos: {e}; fica {arq.name} como estava")
+        return pd.read_csv(arq, dtype={"cod_ibge": int})
     linhas = []
     with zipfile.ZipFile(zipado) as z, z.open("consulta_cand_2024_BRASIL.csv") as f:
         leitor = csv.reader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";")

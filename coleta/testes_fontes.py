@@ -1547,8 +1547,205 @@ def executar():
          coletar_falhou and lidos_mes == [202608, 202609, 202610] and 202607 in pedidos_tipos
          and [x["ano_mes"] for x in gravado.get("lidos", [])] == [202608, 202609]
          and registro_stf == {"202607": ["0"], "202608": ["0", "7"], "202609": ["0"]})
+    _arquivos_do_tse(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
+
+
+def _arquivos_do_tse(caso):
+    """22/12/2026: o zip de candidatos do TSE passou do prazo e o TSE respondeu 403 ao GitHub; 18 capitais ficaram sem montar
+    com a cópia no cache. Agora: a cópia velha serve (util.arquivo_eleitoral), sem cópia vale a do Git (candidatos_tse), o
+    403 não se repete na mesma rodada, baixar não repete 403 nem o robots.txt que não abriu, e a etapa que cai por um site
+    anota o site (contagem por causa no workflow). Também: o CNJ congelado com os dados até out/2026."""
+    import os
+    import tempfile
+    import time
+    import zipfile
+    from datetime import datetime, timedelta
+    from pathlib import Path
+    from unittest import mock
+
+    import requests
+
+    from . import config, fotos_tse, municipios, onde, util
+    from .vereadores import comum as vc
+
+    def resposta(codigo, url, conteudo=b""):
+        r = requests.Response()
+        r.status_code, r.url, r._content = codigo, url, conteudo
+        return r
+
+    pedidos, logs = [], []
+
+    def falso_403(url, **kw):
+        pedidos.append(url)
+        raise requests.HTTPError(f"403 Client Error: Forbidden for url: {url}", response=resposta(403, url))
+
+    cab = ["CD_CARGO", "DS_SIT_TOT_TURNO", "DT_ELEICAO", "SG_UE", "SG_UF", "NM_UE", "SQ_CANDIDATO", "NM_URNA_CANDIDATO",
+           "NM_CANDIDATO", "SG_PARTIDO", "DS_GENERO"]
+    linhas = [["13", "ELEITO POR QP", "06/10/2024", "12190", "PI", "TERESINA", "1001", "ANA DA SAÚDE", "ANA MARIA SILVA", "PT", "FEMININO"],
+              ["13", "SUPLENTE", "06/10/2024", "12190", "PI", "TERESINA", "1002", "JOÃO", "JOÃO PEDRO SOUSA", "PL", "MASCULINO"],
+              ["13", "NÃO ELEITO", "06/10/2024", "12190", "PI", "TERESINA", "1003", "ZÉ", "JOSÉ NUNES", "PL", "MASCULINO"],
+              ["13", "ELEITO POR MÉDIA", "06/10/2024", "12000", "PI", "ALTOS", "1004", "BIA", "BEATRIZ LIMA", "MDB", "FEMININO"]]
+    csv_t = "\n".join(";".join(f'"{c}"' for c in l) for l in [cab] + linhas) + "\n"
+
+    def zip_tse(caminho, dias_atras):
+        caminho.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(caminho, "w") as z:
+            z.writestr("consulta_cand_2024_PI.csv", csv_t.encode("latin1"))
+            z.writestr("consulta_cand_2024_BRASIL.csv", csv_t.encode("latin1"))
+        quando = time.time() - dias_atras * 86400
+        os.utime(caminho, (quando, quando))
+
+    url = "https://cdn.tse.jus.br/x/consulta_cand_2024.zip"
+    with tempfile.TemporaryDirectory() as tmp, \
+            mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "77", "GITHUB_RUN_ATTEMPT": "1"}), \
+            mock.patch.object(util, "_arquivo_403", lambda: Path(tmp) / "recusas_403.json"), \
+            mock.patch.object(util, "_recusados_403", set()), mock.patch.object(util, "_falhou_nesta_execucao", set()), \
+            mock.patch.object(util, "log", lambda *a: logs.append(" ".join(map(str, a)))), \
+            mock.patch.object(util, "baixar", falso_403):
+        tmp = Path(tmp)
+        velho = tmp / "c" / "consulta.zip"
+        zip_tse(velho, 70)
+        antes = velho.read_bytes()
+        devolvido = util.arquivo_eleitoral(url, velho, 60, "Teste")
+        caso("TSE: cópia que passou do prazo + 403: fica a cópia, intacta, com aviso no log",
+             devolvido == velho and velho.read_bytes() == antes and pedidos == [url] and any("fica a cópia de" in l for l in logs))
+        util.arquivo_eleitoral(url, velho, 60, "Teste")
+        caso("TSE: depois do 403, o mesmo processo não pede de novo", pedidos == [url] and util.recusado_403(url))
+        util._recusados_403.clear()
+        util._falhou_nesta_execucao.clear()
+        util.arquivo_eleitoral(url, velho, 60, "Teste")
+        caso("TSE: outra etapa da mesma execução do workflow não pede de novo (anotação no cache)", pedidos == [url])
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "78"}):
+            util._recusados_403.clear()
+            util._falhou_nesta_execucao.clear()
+            util.arquivo_eleitoral(url, velho, 60, "Teste")
+        caso("TSE: a rodada seguinte (outra execução) tenta de novo, uma vez", pedidos == [url, url])
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": ""}):
+            util._recusados_403.clear()
+            caso("TSE: fora do GitHub, o 403 vale por 12 horas", util.recusado_403(url))
+            util.salvar_json(util._arquivo_403(), {url: {"execucao": "", "quando": time.time() - 13 * 3600}})
+            caso("TSE: fora do GitHub, depois de 12 horas pode pedir de novo", not util.recusado_403(url))
+        novo = tmp / "c" / "nao_existe.zip"
+        try:
+            util.arquivo_eleitoral(url.replace(".zip", "2.zip"), novo, 60, "Teste")
+            sem_copia = False
+        except util.ArquivoIndisponivel:
+            sem_copia = True
+        caso("TSE: sem cópia nenhuma + 403: ArquivoIndisponivel, e nada é gravado", sem_copia and not novo.exists())
+        with mock.patch.object(util, "baixar", lambda u, **kw: resposta(200, u, b"<html>erro</html>")):
+            util._falhou_nesta_execucao.clear()
+            util.arquivo_eleitoral(url.replace(".zip", "3.zip"), velho, 60, "Teste")
+        caso("TSE: resposta que não é zip não troca a cópia", velho.read_bytes() == antes)
+        with mock.patch.object(util, "baixar", lambda u, **kw: resposta(200, u, b"PK\x03\x04novo")):
+            util.arquivo_eleitoral(url.replace(".zip", "4.zip"), velho, 60, "Teste")
+        caso("TSE: download certo troca a cópia", velho.read_bytes() == b"PK\x03\x04novo")
+
+        # candidatos_tse (capitais): com o zip, grava a cópia no Git; sem zip e com 403, usa a cópia; sem as duas, erro
+        cache, dados = tmp / "cache", tmp / "dados"
+        (dados / "municipios" / "teresina").mkdir(parents=True)
+        zip_tse(cache / "municipios" / "consulta_cand_2024.zip", 1)
+        with mock.patch.object(config, "CACHE", cache), mock.patch.object(config, "DADOS", dados), \
+                mock.patch.object(vc, "log", lambda *a: logs.append(" ".join(map(str, a)))):
+            do_zip = vc.candidatos_tse("PI", "Teresina")
+            copia = dados / "municipios" / "teresina" / "candidatos_tse_2024.csv"
+            caso("candidatos_tse: do zip, eleito e suplente da cidade, e a cópia no Git sem CPF",
+                 sorted(do_zip.sq) == [1001, 1002] and copia.exists() and "CPF" not in copia.read_text(encoding="utf-8")
+                 and list(do_zip.situacao) == ["eleito", "suplente"])
+            (cache / "municipios" / "consulta_cand_2024.zip").unlink()
+            util._falhou_nesta_execucao.clear()
+            util._recusados_403.clear()
+            n = len(pedidos)
+            da_copia = vc.candidatos_tse("PI", "Teresina")
+            caso("candidatos_tse: sem o zip e com 403, a capital monta com a cópia (igual ao que o zip dava)",
+                 len(pedidos) == n + 1 and da_copia.equals(do_zip) and str(da_copia.sq.dtype) == str(do_zip.sq.dtype))
+            copia.unlink()
+            try:
+                vc.candidatos_tse("PI", "Teresina")
+                sem_nada = False
+            except util.ArquivoIndisponivel:
+                sem_nada = True
+            caso("candidatos_tse: sem zip e sem cópia, o erro sobe (a trava da gravação segura a cidade)", sem_nada)
+
+        # municipios.vereadores: o caso de 22/12 (cópia velha + 403) e sem cópia nenhuma
+        pasta = tmp / "muni"
+        pasta.mkdir()
+        muni = pd.DataFrame([{"cod_ibge": 2211001, "uf": "PI", "nome": "Teresina"}, {"cod_ibge": 2200400, "uf": "PI", "nome": "Altos"}])
+        util._falhou_nesta_execucao.clear()
+        util._recusados_403.clear()
+        zip_tse(pasta / "consulta_cand_2024.zip", 70)
+        with mock.patch.object(municipios, "PASTA", pasta), mock.patch.object(municipios, "C", pasta), \
+                mock.patch.object(municipios, "dado_velho", lambda arq, dias: True), \
+                mock.patch.object(municipios, "log", lambda *a: logs.append(" ".join(map(str, a)))):
+            v = municipios.vereadores(muni)
+            caso("municípios: com a cópia velha e 403, os eleitos saem da cópia",
+                 sorted(v.cod_ibge.unique()) == [2200400, 2211001] and len(v) == 2 and (pasta / "vereadores.csv").exists())
+            (pasta / "consulta_cand_2024.zip").unlink()
+            util._falhou_nesta_execucao.clear()
+            util._recusados_403.clear()
+            v2 = municipios.vereadores(muni)
+            caso("municípios: sem zip e com 403, fica o vereadores.csv que já estava (a etapa não cai)",
+                 v2.reset_index(drop=True).equals(v.reset_index(drop=True)))
+
+        # fotos do TSE: zip que respondeu 403 na rodada não é pedido de novo
+        abertos = []
+        with mock.patch.object(fotos_tse, "ZipRemoto", lambda u: abertos.append(u) or (_ for _ in ()).throw(
+                requests.HTTPError("403", response=resposta(403, u)))), \
+                mock.patch("coleta.fotos.salvar_creditos", lambda d: None), \
+                mock.patch.object(fotos_tse, "log", lambda *a: logs.append(" ".join(map(str, a)))):
+            fotos_tse.baixar(2022, "GO", {"teste-sem-foto-tse": "1"})
+            fotos_tse.baixar(2022, "GO", {"teste-sem-foto-tse": "1"})
+        caso("fotos do TSE: depois do 403, o mesmo zip não é pedido de novo na rodada", len(abertos) == 1)
+
+    # baixar: 403 e robots.txt que não abriu não se repetem; 503 sim
+    chamadas = []
+
+    class Sessao:
+        def __init__(self, fazer):
+            self.fazer = fazer
+
+        def get(self, url, **kw):
+            chamadas.append(url)
+            return self.fazer(url)
+
+    def robots(u):
+        raise util.RobotsInacessivel("o robots.txt de x.gov.br não abriu", host="x.gov.br")
+    for nome, fazer, esperado in (("403", lambda u: resposta(403, u), 1), ("robots.txt que não abriu", robots, 1),
+                                  ("503", lambda u: resposta(503, u), 3)):
+        chamadas.clear()
+        with mock.patch.object(util, "_sessao", lambda f=fazer: Sessao(f)), mock.patch.object(util.time, "sleep", lambda s: None):
+            try:
+                util.baixar("https://x.gov.br/a", tentativas=3)
+            except requests.RequestException:
+                pass
+        caso(f"baixar: {nome} pede {esperado} vez(es)", len(chamadas) == esperado)
+
+    # o site da falha (contagem das etapas por causa no workflow)
+    con = requests.ConnectionError("caiu", request=requests.Request("GET", "https://dadosabertos.camara.leg.br/api/v2/x").prepare())
+    caso("host_da_falha: robots.txt, disjuntor, conexão, 403 e 503 dão o site; 404 e erro de código, nada",
+         util.host_da_falha(util.RobotsInacessivel("x", host="legis.senado.leg.br")) == "legis.senado.leg.br"
+         and util.host_da_falha(util.HostIndisponivel("x", host="a.gov.br")) == "a.gov.br"
+         and util.host_da_falha(con) == "dadosabertos.camara.leg.br"
+         and util.host_da_falha(requests.HTTPError("x", response=resposta(403, "https://cdn.tse.jus.br/z.zip"))) == "cdn.tse.jus.br"
+         and util.host_da_falha(requests.HTTPError("x", response=resposta(503, "https://www.cnj.jus.br/r"))) == "www.cnj.jus.br"
+         and util.host_da_falha(requests.HTTPError("x", response=resposta(404, "https://a.gov.br/r"))) is None
+         and util.host_da_falha(KeyError("ANOMES")) is None)
+    import coletar
+    with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"RUNNER_TEMP": tmp}):
+        coletar.anotar_causa("camara", util.RobotsInacessivel("x", host="dadosabertos.camara.leg.br"))
+        coletar.anotar_causa("tce", KeyError("x"))
+        causas = (Path(tmp) / "causas.txt").read_text(encoding="utf-8")
+    caso("coletar.anotar_causa: só a etapa que caiu por um site vai para causas.txt", causas == "camara dadosabertos.camara.leg.br\n")
+
+    # CNJ congelado (22/12/2026): dados até out/2026, tenta de novo a cada 90 dias (não é bloqueio)
+    cg = onde.CONGELADAS.get("judiciario/cnj", {})
+    with mock.patch.object(onde, "_ultima_tentativa", return_value=datetime.now()):
+        agora = onde.congelada("judiciario/cnj")
+    with mock.patch.object(onde, "_ultima_tentativa", return_value=datetime.now() - timedelta(days=91)):
+        depois = onde.congelada("judiciario/cnj")
+    caso("CNJ congelado com os dados até 10/2026, sem bloqueio: tenta de novo depois de 90 dias",
+         cg.get("ate") == 202610 and not cg.get("bloqueio") and agora and not depois)
 
 
 if __name__ == "__main__":

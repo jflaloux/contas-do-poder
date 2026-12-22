@@ -243,11 +243,8 @@ def tse(uf):
     (e das eleições suplementares que já estão no arquivo) de cada cidade. Do arquivo só saem nome, nome de urna,
     partido, cargo, gênero e resultado (o arquivo traz o CPF, que não é lido)."""
     from ..municipios import TSE, _NOMES_DIFERENTES
-    from ..util import baixar
-    if not TSE_ZIP.exists():
-        log("TCE: arquivo de candidatos do TSE (~60 MB)")
-        TSE_ZIP.parent.mkdir(parents=True, exist_ok=True)
-        TSE_ZIP.write_bytes(baixar(TSE, timeout=600).content)
+    from ..util import arquivo_eleitoral
+    arquivo_eleitoral(TSE, TSE_ZIP, None, "TCE: arquivo de candidatos do TSE (~80 MB)")
     cod = {k: v[0] for k, v in municipios(uf).items()}
     for k, v in _NOMES_DIFERENTES.items():
         if k.startswith(uf + "|"):

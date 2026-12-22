@@ -115,10 +115,8 @@ def _candidatos():
     arq = PASTA / "candidatos_tse.csv"
     if arq.exists():
         return pd.read_csv(arq, dtype=str).fillna("")
-    if not cache_valido(TSE_ZIP, 60):
-        log("Vereadores SP: arquivo de candidatos do TSE (~60 MB)")
-        TSE_ZIP.parent.mkdir(parents=True, exist_ok=True)
-        TSE_ZIP.write_bytes(baixar(TSE, timeout=600).content)
+    from ..util import arquivo_eleitoral
+    arquivo_eleitoral(TSE, TSE_ZIP, 60, "Vereadores SP: arquivo de candidatos do TSE (~80 MB)")  # a cópia velha serve
     linhas = []
     with zipfile.ZipFile(TSE_ZIP) as z, z.open("consulta_cand_2024_SP.csv") as f:
         for l in csv.DictReader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";"):

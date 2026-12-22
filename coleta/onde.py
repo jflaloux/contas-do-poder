@@ -85,6 +85,11 @@ CONGELADAS = {
     "assembleias/pr": {"desde": "2026-12-16", "ate": 202609, "bloqueio": True,
                        "motivo": "desde novembro de 2026 o Portal da Transparência da Assembleia Legislativa do Paraná responde com "
                                  "acesso negado às consultas do robô"},
+    # HTTP 503 com a página "Serviço em manutenção" em pegaMes.php, de fora em 12 e 22/12/2026 e do Mac em 15/12/2026; não é
+    # bloqueio (tenta de novo a cada 90 dias). O DadosJusBr não serve de reserva (não bate com a página do CNJ)
+    "judiciario/cnj": {"desde": "2026-12-22", "ate": 202610,
+                       "motivo": "desde 12/12/2026 o sistema de remuneração do Conselho Nacional de Justiça responde que está em "
+                                 "manutenção"},
     # 403 de fora em 12/12/2026; do Mac, em 15 e 17/12/2026, o desafio anti-robô do firewall SafeLine (HTTP 468)
     "prefeituras/curitiba": {"desde": "2026-12-17", "ate": 202610, "bloqueio": True,
                              "motivo": "desde dezembro de 2026 o Portal da Transparência de Curitiba responde às consultas do robô "

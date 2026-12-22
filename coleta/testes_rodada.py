@@ -96,6 +96,7 @@ def executar():
         r = subprocess.run(["grep", "-Eq", gate], input=linha + "\n", text=True)
         caso(f"gate com {linha!r}", (r.returncode == 0) == deve)
 
+    _contagem(caso, texto)
     _retomada(caso)
     _avisar(caso, texto)
     _salvar(texto, caso)
@@ -126,6 +127,49 @@ def _novo_repo(caminho, arquivos):
         (caminho / arq).write_text(conteudo)
     _git(caminho, "add", "-A")
     _git(caminho, "commit", "-q", "-m", "base")
+
+
+def _contagem(caso, texto):
+    """O passo de conferência conta as etapas com erro por causa: as que caíram pelo mesmo site (causas.txt, de
+    coletar.anotar_causa) contam uma vez; erro sem site conta por etapa; mais de 3 causas não salva (22/12/2026)."""
+    script = _passo(texto, "Conferir com os sites oficiais")
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "bin").mkdir()
+        (tmp / "bin" / "python").write_text('#!/bin/bash\necho "$@" >> "$RUNNER_TEMP/chamadas.txt"\nexit 0\n')
+        (tmp / "bin" / "python").chmod(0o755)
+
+        def rodar(etapas, causas=None):
+            for f in ("etapas.txt", "causas.txt", "chamadas.txt", "motivo.txt"):
+                (tmp / f).unlink(missing_ok=True)
+            (tmp / "etapas.txt").write_text("".join(l + "\n" for l in etapas))
+            if causas is not None:
+                (tmp / "causas.txt").write_text("".join(l + "\n" for l in causas))
+            env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp)}
+            r = subprocess.run(["bash", "-e", "-c", script], cwd=RAIZ, env=env, capture_output=True, text=True)
+            ler = lambda f: (tmp / f).read_text().strip() if (tmp / f).exists() else ""
+            return r.returncode, ler("motivo.txt"), "conferir" in ler("chamadas.txt")
+
+        base = ["executivo 0 200", "judiciario 0 50", "tce 3 9000", "padronizar 0 30", "site 0 60", "bens pulada-por-tempo 0"]
+        dia_22 = ["camara 1 79", "senado 1 39", "municipios 1 20", "atividade 1 79"]
+        causas_22 = ["camara dadosabertos.camara.leg.br", "senado legis.senado.leg.br", "municipios cdn.tse.jus.br",
+                     "atividade dadosabertos.camara.leg.br"]
+        rc, motivo, conferiu = rodar(base + dia_22, causas_22)
+        caso("contagem: 22/12 (camara e atividade pela API da Câmara) são 3 causas e a conferência roda", rc == 0 and conferiu and not motivo)
+        rc, motivo, conferiu = rodar(base + dia_22)
+        caso("contagem: sem causas.txt (não existe), as 4 etapas contam e nada é salvo", rc == 1 and not conferiu and motivo.startswith("4 causas"))
+        rc, motivo, conferiu = rodar(base + dia_22, ["camara a.gov.br", "senado b.gov.br", "municipios c.gov.br", "atividade d.gov.br"])
+        caso("contagem: 4 sites diferentes são 4 causas", rc == 1 and not conferiu and motivo.startswith("4 causas"))
+        rc, motivo, conferiu = rodar(base + dia_22, ["camara a.gov.br", "atividade a.gov.br"])
+        caso("contagem: 2 pelo mesmo site e 2 sem site (de código) são 3 causas", rc == 0 and conferiu)
+        rc, motivo, conferiu = rodar(base + dia_22 + ["vereadores 1 700"], ["camara a.gov.br", "atividade a.gov.br"])
+        caso("contagem: 2 pelo mesmo site e 3 de código são 4 causas", rc == 1 and not conferiu and motivo.startswith("4 causas"))
+        rc, motivo, conferiu = rodar(base + ["camara 0 600", "atividade 0 60"], ["camara a.gov.br", "atividade a.gov.br"])
+        caso("contagem: etapa que terminou bem não conta, mesmo com site anotado", rc == 0 and conferiu)
+        rc, motivo, conferiu = rodar(base + ["camara 1 79", "atividade 124 2400", "senado 3 900", "fotos 137 5"], [])
+        caso("contagem: tempo (3, 124) não é erro; 137 é", rc == 0 and conferiu)
+        rc, motivo, conferiu = rodar(["padronizar 1 12"] + dia_22, causas_22)
+        caso("contagem: padronizar com erro continua travando antes", rc == 1 and not conferiu and "padronizar" in motivo)
 
 
 def _recusa(funcao, *args, **kw):

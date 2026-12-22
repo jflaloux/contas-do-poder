@@ -149,7 +149,11 @@ conferência fica anexado em cada execução.
 - **Salvar:** só o `git push` publica, e ele só roda depois da conferência, que é repetida sobre a árvore final (depois
   do rebase e do `montar`); o relatório dessa conferência vai para `conferencia-final.md` fora da árvore (senão o
   `pull --rebase` seguinte falharia por árvore suja); o push tenta até 3 vezes; conferir e salvar têm 20 minutos cada.
-  Mais de 3 etapas com erro de verdade: nada é salvo. O site no ar não muda se a rodada falha.
+  Mais de 3 causas de erro de verdade nas etapas: nada é salvo. As etapas que caíram porque o mesmo site não respondeu
+  ou recusou (sem resposta, robots.txt que não abriu, disjuntor, HTTP 403, 429 ou 5xx) contam como uma causa só:
+  `coletar.py` anota o site em `$RUNNER_TEMP/causas.txt` (`util.host_da_falha`); erro de código conta por etapa (desde
+  22/12/2026, quando a API da Câmara fora do ar para o GitHub derrubou `camara` e `atividade`, que contavam como dois).
+  O site no ar não muda se a rodada falha.
 - **Aviso:** o resumo da execução diz numa linha "NADA FOI SALVO: motivo", se o pacote foi guardado (pelo resultado do
   passo, não por existir arquivo) e como retomar (`rotina/avisar-rodada.sh`). Se a rodada não salvou e o robô não envia
   nada ao repositório há mais de 9 dias (commits "Atualização dos dados"), abre uma issue ("A rodada semanal de dados não
@@ -175,9 +179,24 @@ conexão seguidas (nenhuma resposta, nem de erro) num site, os pedidos seguintes
 milhares de pedidos esperava 90 s, 4 vezes. Foi o que se viu em 07/10/2026, quando o site da Câmara passou a não
 responder ao computador da simulação (e a conexão ficou sem resposta, sem recusa) no meio de uma primeira leitura de
 ~7.000 páginas; a rodada de 06/10 do GitHub pode ter passado pelo mesmo. Não é uma forma de passar por bloqueio: é parar
-de insistir. Um site cujo robots.txt não responde vale como "fechado" por 5 minutos (o Crawl-delay não é conhecido), e erro de certificado não conta como site fora do ar. Testes: `python3 -m coleta.testes_disjuntor` (disjuntor, pausas do robots.txt e sites que pediram para parar) e `python3 -m coleta.testes_rodada` (tempos, prazo geral e códigos de saída de `rotina/etapa-github.sh`, e a conta do orçamento do workflow). Em 06/10/2026 a rodada
+de insistir. Um site cujo robots.txt não responde vale como "fechado" por 5 minutos (o Crawl-delay não é conhecido;
+`RobotsInacessivel`, que `baixar` não repete: em 22/12/2026, as 4 tentativas com 18 s de espera, todas sem pedido, fizeram
+o balanço passar 14 minutos na API da Câmara fora do ar), e erro de certificado não conta como site fora do ar. `baixar`
+também não repete o 403 (bloqueio). Testes: `python3 -m coleta.testes_disjuntor` (disjuntor, pausas do robots.txt e sites que pediram para parar) e `python3 -m coleta.testes_rodada` (tempos, prazo geral e códigos de saída de `rotina/etapa-github.sh`, e a conta do orçamento do workflow). Em 06/10/2026 a rodada
 única da época (`coletar.py tudo`, limite de 2h30) foi cancelada pelo limite sem salvar nada; foi por isso que a
 coleta passou a ser em etapas.
+
+**Arquivos do TSE:** os zips do TSE (`cdn.tse.jus.br`: candidaturas de 2022, 2024 e 2026 e bens declarados) passam por
+`util.arquivo_eleitoral`: ficam no cache e são baixados de novo depois do prazo de cada robô (30 dias nos municípios e
+nos bens, 60 nas capitais; sem prazo nas Assembleias e nos Tribunais de Contas). Se a atualização falhar (403, site fora
+do ar, resposta que não é zip) e houver uma cópia, fica a cópia, com aviso no log. Depois de um 403, o mesmo endereço não
+é pedido de novo na mesma rodada (`util.recusado_403`: no GitHub, a mesma execução do workflow, pela anotação em
+`dados/cache/recusas_403.json`; no Mac, 12 horas); as fotos do TSE seguem a mesma regra. Sem cópia nenhuma no cache, as
+capitais montam com a cópia do que já foi lido do TSE, no Git (`dados/municipios/<cidade>/candidatos_tse_2024.csv`: número
+da candidatura, nomes, partido, gênero e situação, sem CPF; `vereadores.comum.candidatos_tse`), e os vereadores eleitos de
+todas as cidades ficam como estão em `dados/municipios/vereadores.csv`. Em 22/12/2026, o zip de candidaturas de 2024 do
+GitHub (de 20/10) passou dos 60 dias, o TSE respondeu 403 ao GitHub, cada capital pediu o arquivo de novo (21 vezes, 4
+tentativas cada) e 18 capitais ficaram sem montar (a gravação segura manteve a parte anterior de cada uma).
 
 A legislatura atual termina em janeiro de 2027. A partir de fevereiro de 2027, as etapas que dependem dela (`camara`,
 `senado`, `executivo` e `atividade`) ficam paradas, com um aviso, até `coleta/config.py` ser atualizado para a nova
@@ -592,7 +611,8 @@ O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o e
 
 Robô `coleta/bens.py` (`python3 coletar.py bens`, na rodada do GitHub): os bens que quem está no cargo declarou à
 Justiça Eleitoral ao se candidatar, pelo [Portal de Dados Abertos do TSE](https://dadosabertos.tse.jus.br/dataset/candidatos-2022)
-(arquivos `bem_candidato_<ano>` e `consulta_cand_<ano>`, licença CC BY, com o crédito, como nas fotos). A candidatura é
+(arquivos `bem_candidato_<ano>` e `consulta_cand_<ano>`, licença CC BY, com o crédito, como nas fotos; para quando o TSE não
+responde, ver "Arquivos do TSE" em "Atualização automática"). A candidatura é
 a do mandato que a pessoa exerce, nas eleições ordinárias: 2022 (deputados federais e estaduais, senadores eleitos em
 2022, governadores e vices), 2018 (senadores eleitos em 2018: o ano e o papel, titular ou suplente, vêm do mandato no
 Senado), 2024 (prefeitos, vices e vereadores das capitais e das cidades do interior que o site mostra com os nomes: CE,
@@ -1386,7 +1406,7 @@ interrompe a função) ou, onde a folha não mostra, como no STJ (a lotação é
 |---|---|---|---|
 | STJ | API da página de transparência | jan/2025 | nome de cada parcela desde mai/2026 |
 | TST | arquivo mensal (CSV) | jan/2025 | jan/2026 não publicado |
-| CNJ | página da folha | jan/2025 | só quem o CNJ paga; nov/2025 vazio na página |
+| CNJ | página da folha | jan/2025 | só quem o CNJ paga; nov/2025 vazio na página; congelada desde 22/12/2026 com os dados até out/2026 (o sistema responde "em manutenção" desde 12/12/2026; `onde.CONGELADAS`, nova tentativa a cada 90 dias) |
 | PGR | planilhas do MPF (ODS) | jan/2025 | o total soma as verbas indenizatórias, que o arquivo deixa de fora |
 | STF | DadosJusBr, cópia do arquivo oficial; os meses que ele não tem, pela consulta do STF | jan/2025 | a consulta roda no Mac (`coleta/judiciario/stf.py`, não conferida de fora) |
 | STM | DadosJusBr (Painel do CNJ); os meses que ele não tem, pela consulta oficial do STM | jan/2025 | a consulta oficial só abre do Brasil (`coleta/judiciario/stm.py`, rodada mensal) |

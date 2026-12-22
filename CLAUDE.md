@@ -100,6 +100,9 @@ armadilhas que não estão escritas em outro lugar.
 - Fotos do TSE (`coleta/fotos_tse.py`): o zip de fotos de SP de 2024 tem 2,3 GB. Nunca baixar inteiro: o leitor
   por pedaços (HTTP Range) lê o índice do zip e só as fotos que faltam. Casar só por nome exato com um único SQ
   (homônimos ficam sem foto). O conjunto de dados do TSE é Creative Commons Atribuição: sempre com o crédito.
+- Zip do TSE (`cdn.tse.jus.br`): só por `util.arquivo_eleitoral`, nunca `baixar` + `write_bytes` direto. A cópia que passou
+  do prazo serve se o TSE não responder, e o 403 não se repete na mesma rodada (em 22/12/2026, o TSE respondeu 403 ao
+  GitHub, a cópia de 60 dias tinha vencido, e 18 capitais ficaram sem montar com ela no cache).
 - Regenerar `camaras.json` ou `governadores.json` fora da rodada semanal muda mais do que se quer (o último mês
   fechado avança, a nota do Paraná sobre o robots.txt some). Para mudar só as fotos, trocar só `f`/`fc` no arquivo.
 - Câmara: a página de remuneração de cada deputado lista pagamentos de meses fora do mandato (a página não diz a que

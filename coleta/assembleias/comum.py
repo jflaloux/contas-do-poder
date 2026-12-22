@@ -14,7 +14,7 @@ import zipfile
 from datetime import datetime
 
 from ..config import CACHE, RAIZ
-from ..util import TempoEsgotado, baixar, gravar_json, gravar_linhas, log, normalizar_nome
+from ..util import TempoEsgotado, arquivo_eleitoral, gravar_json, gravar_linhas, log, normalizar_nome
 
 SAIDA = RAIZ / "site" / "dados" / "assembleias.json"
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2022.zip"
@@ -26,10 +26,7 @@ CODIGOS_UF = {"RO": 11, "AC": 12, "AM": 13, "RR": 14, "PA": 15, "AP": 16, "TO": 
 
 def tse_2022(uf):
     """{nome de urna normalizado: {...}} dos candidatos a deputado estadual/distrital eleitos ou suplentes em 2022."""
-    if not TSE_ZIP.exists():
-        TSE_ZIP.parent.mkdir(parents=True, exist_ok=True)
-        log("Assembleias: arquivo de candidatos de 2022 do TSE (~4 MB)")
-        TSE_ZIP.write_bytes(baixar(TSE, timeout=300).content)
+    arquivo_eleitoral(TSE, TSE_ZIP, None, "Assembleias: arquivo de candidatos de 2022 do TSE (~4 MB)", timeout=300)
     saida = {}
     with zipfile.ZipFile(TSE_ZIP) as z, z.open(f"consulta_cand_2022_{uf}.csv") as f:
         for l in csv.DictReader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";"):
@@ -88,9 +85,7 @@ TSE_2026 = CACHE / "assembleias" / "consulta_cand_2026.zip"
 def partido_2026(uf):
     """{nome civil normalizado: partido} de quem se candidatou em 2026 no estado (o partido de hoje, depois da janela
     partidária). Só o nome e o partido são lidos do arquivo do TSE."""
-    if not TSE_2026.exists():
-        TSE_2026.parent.mkdir(parents=True, exist_ok=True)
-        TSE_2026.write_bytes(baixar(TSE.replace("2022", "2026"), timeout=300).content)
+    arquivo_eleitoral(TSE.replace("2022", "2026"), TSE_2026, None, "Assembleias: arquivo de candidatos de 2026 do TSE", timeout=300)
     saida = {}
     with zipfile.ZipFile(TSE_2026) as z, z.open(f"consulta_cand_2026_{uf}.csv") as f:
         for l in csv.DictReader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";"):

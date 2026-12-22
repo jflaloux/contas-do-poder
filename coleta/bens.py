@@ -39,7 +39,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 from .config import CACHE, DADOS, RAIZ
-from .util import baixar, cache_valido, gravar_json, gravar_linhas, hoje_brasil, log, normalizar_nome
+from .util import arquivo_eleitoral, gravar_json, gravar_linhas, hoje_brasil, log, normalizar_nome
 
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele"
 C = CACHE / "bens"
@@ -99,13 +99,10 @@ CARGOS = {"dep": {"6"}, "sen": {"5", "9", "10"}, "gov": {"3", "4"}, "est": {"7",
 
 
 def _arquivo(tipo, ano):
-    """O zip do TSE (consulta_cand ou bem_candidato), guardado no cache por 30 dias."""
-    arq = C / f"{tipo}_{ano}.zip"
-    if not cache_valido(arq, 30):
-        r = baixar(f"{TSE}/{tipo}/{tipo}_{ano}.zip", timeout=900)
-        arq.parent.mkdir(parents=True, exist_ok=True)
-        arq.write_bytes(r.content)
-    return arq
+    """O zip do TSE (consulta_cand ou bem_candidato), guardado no cache por 30 dias; se o TSE não responder, fica a cópia
+    que passou do prazo (util.arquivo_eleitoral)."""
+    return arquivo_eleitoral(f"{TSE}/{tipo}/{tipo}_{ano}.zip", C / f"{tipo}_{ano}.zip", 30, f"Bens declarados: {tipo}_{ano} do TSE",
+                             timeout=900)
 
 
 def _linhas(arq, prefixo, uf):

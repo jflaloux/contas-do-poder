@@ -59,7 +59,7 @@ jobs:
           echo "INICIO_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           # a lista das etapas (rotina/etapa-github.sh) existe desde o começo: os passos finais a leem mesmo quando a rodada
           # para antes da coleta (em 13/10/2026, o apt-get falhou e eles deram "cannot open file etapas.txt")
-          touch "$RUNNER_TEMP/etapas.txt"
+          touch "$RUNNER_TEMP/etapas.txt" "$RUNNER_TEMP/causas.txt"
 
       # logo no começo, antes de qualquer passo que possa falhar: o GitHub apaga o cache que fica 7 dias sem uso. Em 13/10/2026
       # a rodada parou no apt-get antes de chegar aqui, o cache de 07/10 venceu, e a de 20/10 começou do zero: ~7.000 páginas
@@ -264,10 +264,16 @@ jobs:
           if grep -Eq '^(padronizar|site) ([1-9][0-9]*) | 5 [0-9]+$' "$RUNNER_TEMP/etapas.txt"; then
             falhou "$(grep -E '^(padronizar|site) [1-9]|^[a-z]+ 5 ' "$RUNNER_TEMP/etapas.txt" | head -3 | tr '\n' ';') padronizar ou gerar o site falhou, ou uma etapa recusou rodar (código 5, fim da legislatura)"
           fi
-          # mais de 3 etapas com erro de verdade: algo sistêmico (rede, código); não se salva nada
-          COM_ERRO=$(awk '$2 !~ /^(0|3|124)$/ && $2 != "pulada-por-tempo"' "$RUNNER_TEMP/etapas.txt" | wc -l)
+          # mais de 3 causas de erro de verdade: algo sistêmico (rede, código); não se salva nada. As etapas que caíram porque o
+          # mesmo site não respondeu ou recusou (coletar.py anota o site em causas.txt) contam como uma causa só: em 22/12/2026,
+          # a API da Câmara fora do ar para o GitHub derrubou camara e atividade, que contavam como dois erros. Erro sem site
+          # (de código, 404...) conta por etapa.
+          touch "$RUNNER_TEMP/causas.txt"
+          COM_ERRO=$(awk 'FILENAME == ARGV[1] { site[$1] = $2; next }
+                          $2 !~ /^(0|3|124)$/ && $2 != "pulada-por-tempo" { print (($1 in site) ? "site " site[$1] : "etapa " $1) }' \
+                       "$RUNNER_TEMP/causas.txt" "$RUNNER_TEMP/etapas.txt" | sort -u | wc -l)
           if [ "$COM_ERRO" -gt 3 ]; then
-            falhou "$COM_ERRO etapas terminaram com erro: algo está errado com a rodada, nada será salvo"
+            falhou "$COM_ERRO causas de erro nas etapas (as que caíram pelo mesmo site contam uma vez): algo está errado com a rodada, nada será salvo"
           fi
           python coletar.py conferir --max-alertas 8 || falhou "a conferência com os sites oficiais passou do limite de alertas (veja dados/processados/conferencia.md, anexado à execução)"
 
@@ -360,6 +366,10 @@ jobs:
           if awk '$2 !~ /^(0|3|124)$/ && $2 != "pulada-por-tempo" { achou = 1 } END { exit !achou }' "$RUNNER_TEMP/etapas.txt"; then
             echo "Etapas com erro:"
             awk '$2 !~ /^(0|3|124)$/ && $2 != "pulada-por-tempo"' "$RUNNER_TEMP/etapas.txt"
+            if [ -s "$RUNNER_TEMP/causas.txt" ]; then
+              echo "Site que não respondeu ou recusou, por etapa:"
+              cat "$RUNNER_TEMP/causas.txt"
+            fi
             exit 1
           fi
           # fontes que falharam nesta rodada (as etapas absorvem o erro de cada fonte para as outras seguirem): aparecem
