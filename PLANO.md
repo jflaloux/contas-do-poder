@@ -52,8 +52,8 @@ claras e encontradas na busca.
    cargo, sem mudar endereço publicado). Em 01/02/2027: nova legislatura no Congresso e nas Assembleias
    (`coleta/config.py` e o que mais quebrar). Levantamento em `dados/referencia/posse-2027.md`.
 3. [ ] **Visitas e busca.** Leitura do Search Console depois das mudanças de 01/12 (no fim de dezembro). Feito: "O Brasil em
-   números" (/brasil e o bloco da inicial, no ar em 19/12). Prontos, ainda fora do ar: o motivo do dado atrasado na própria
-   página e o valor do vereador no topo da página das capitais. Em estudo: filtro nas listas longas.
+   números" (/brasil e o bloco da inicial, no ar em 19/12); o motivo do dado atrasado na própria página e o valor do
+   vereador no topo da página das capitais (no ar em 20/12). Em estudo: filtro nas listas longas.
 
 Feito em dezembro: consulta nova da cota da Câmara (11/12); páginas de governador, pessoa e cidade com o conteúdo já no
 HTML e páginas `/cidades/<uf>` (01/12); fontes consertadas em 17/12 (Assembleia de SP com o arquivo novo, folhas do
