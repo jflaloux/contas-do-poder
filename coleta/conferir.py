@@ -545,7 +545,8 @@ def executar():
             f"Casos: {len(fora)}. Podem ser acertos de meses anteriores; confira na página oficial.", ""]
     nomes = {p["id"]: p["nome"] for p in politicos}
     for r in fora.sort_values("valor", ascending=False).head(15).itertuples():
-        rel.append(f"- {nomes[r.id_politico]} — {r.mes:02.0f}/{r.ano}: R$ {r.valor:,.2f}")
+        # quem não está mais na base (os lançamentos ficaram com o arquivo anterior, recusado pela gravação segura): o id
+        rel.append(f"- {nomes.get(r.id_politico, r.id_politico)} — {r.mes:02.0f}/{r.ano}: R$ {r.valor:,.2f}")
     rel.append("")
 
     # 6. Assessores do Senado: pessoas na nossa conta × API

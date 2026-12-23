@@ -428,10 +428,11 @@ def copia_candidatos_tse(municipio):
 def candidatos_tse(uf, municipio):
     """Eleitos e suplentes a vereador em 2024 numa cidade: sq (número do candidato no TSE), nome_urna, nome, partido,
     genero (M/F), situacao. Do zip do TSE no cache (a cópia que passou dos 60 dias serve, se o TSE não responder:
-    util.arquivo_eleitoral); sem zip nenhum, da cópia no Git (copia_candidatos_tse)."""
+    util.arquivo_eleitoral); sem zip nenhum, ou com um zip que não se lê, da cópia no Git (copia_candidatos_tse)."""
     import csv
     import io
     import zipfile
+    import zlib
     from ..config import CACHE
     from ..util import ArquivoIndisponivel, arquivo_eleitoral, gravar_csv
     zipado = CACHE / "municipios" / "consulta_cand_2024.zip"  # o mesmo arquivo do robô das câmaras (municipios.py)
@@ -445,11 +446,19 @@ def candidatos_tse(uf, municipio):
         return _ler_candidatos(copia)
     alvo = normalizar_nome(municipio)
     linhas = []
-    with zipfile.ZipFile(zipado) as z, z.open(f"consulta_cand_2024_{uf}.csv") as f:
-        for l in csv.DictReader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";"):
-            if l["CD_CARGO"] == "13" and normalizar_nome(l["NM_UE"]) == alvo and l["DS_SIT_TOT_TURNO"] in ("ELEITO POR QP", "ELEITO POR MÉDIA", "SUPLENTE"):
-                linhas.append({"sq": int(l["SQ_CANDIDATO"]), "nome_urna": l["NM_URNA_CANDIDATO"].strip(), "nome": l["NM_CANDIDATO"].strip(), "partido": l["SG_PARTIDO"],
-                               "genero": l["DS_GENERO"][:1], "situacao": "suplente" if l["DS_SIT_TOT_TURNO"] == "SUPLENTE" else "eleito"})
+    try:
+        with zipfile.ZipFile(zipado) as z, z.open(f"consulta_cand_2024_{uf}.csv") as f:
+            for l in csv.DictReader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";"):
+                if l["CD_CARGO"] == "13" and normalizar_nome(l["NM_UE"]) == alvo and l["DS_SIT_TOT_TURNO"] in ("ELEITO POR QP", "ELEITO POR MÉDIA", "SUPLENTE"):
+                    linhas.append({"sq": int(l["SQ_CANDIDATO"]), "nome_urna": l["NM_URNA_CANDIDATO"].strip(), "nome": l["NM_CANDIDATO"].strip(), "partido": l["SG_PARTIDO"],
+                                   "genero": l["DS_GENERO"][:1], "situacao": "suplente" if l["DS_SIT_TOT_TURNO"] == "SUPLENTE" else "eleito"})
+    except (zipfile.BadZipFile, KeyError, OSError, EOFError, zlib.error) as e:
+        # o zip abriu, mas está estragado no meio (ou sem o arquivo da UF): a cópia do Git, se houver
+        if not copia.exists():
+            raise
+        log(f"  {municipio}: o arquivo do TSE no cache não se lê ({type(e).__name__}: {e}); ficam os candidatos da cópia em "
+            f"{copia.parent.name}/{copia.name}")
+        return _ler_candidatos(copia)
     df = pd.DataFrame(linhas)
     if len(df) and copia.parent.exists():
         texto = df.to_csv(index=False)

@@ -143,8 +143,11 @@ conferência fica anexado em cada execução.
   `site/`, sem `..` nem caminho absoluto, os mesmos do manifesto) e **recusa se a `main` mudou, desde o commit de partida,
   algum arquivo de dados que o pacote traz** (um CSV que outra rodada enviou: aí é preciso a rodada completa). Nos arquivos
   gerados (`site/dados/`, `site/fotos/creditos.json`, `dados/processados/`), fica a versão da `main` e os arquivos do site
-  são refeitos com `coletar.py montar` (a mesma regra do passo de salvar). As etapas de coleta são puladas; roda
-  padronizar, site, situação, conferência e salvar, com a mesma conferência final. Leva minutos. Pela linha de comando:
+  são refeitos com os CSVs. Depois, sempre, `coletar.py montar` (passo "Retomar - montar", `rotina/etapa-github.sh montar 20
+  essencial`, sem coletar nada): a retomada vem depois de um conserto, e o conserto pode estar na montagem (em 22/12/2026,
+  as 18 capitais seguradas e as recusas delas vinham no pacote; sem montar, a conferência contaria 18 lugares segurados, 10
+  alertas). Com erro na montagem, nada é salvo (como padronizar e site). As etapas de coleta são puladas; roda padronizar,
+  site, situação, conferência e salvar, com a mesma conferência final. Leva minutos. Pela linha de comando:
   `gh workflow run "Atualizar dados" -f retomar=true -f run_id=<número>`.
 - **Salvar:** só o `git push` publica, e ele só roda depois da conferência, que é repetida sobre a árvore final (depois
   do rebase e do `montar`); o relatório dessa conferência vai para `conferencia-final.md` fora da árvore (senão o
@@ -189,7 +192,9 @@ coleta passou a ser em etapas.
 **Arquivos do TSE:** os zips do TSE (`cdn.tse.jus.br`: candidaturas de 2022, 2024 e 2026 e bens declarados) passam por
 `util.arquivo_eleitoral`: ficam no cache e são baixados de novo depois do prazo de cada robô (30 dias nos municípios e
 nos bens, 60 nas capitais; sem prazo nas Assembleias e nos Tribunais de Contas). Se a atualização falhar (403, site fora
-do ar, resposta que não é zip) e houver uma cópia, fica a cópia, com aviso no log. 403 ao robô é bloqueio: com a cópia,
+do ar, resposta que não é zip ou zip que não abre) e houver uma cópia, fica a cópia, com aviso no log. Cópia que não abre
+(zip cortado ou estragado no cache, `util.zip_abre`) não conta como cópia; e, nas capitais, o zip que abre mas não se lê
+(estragado no meio) também dá lugar à cópia do Git (abaixo). 403 ao robô é bloqueio: com a cópia,
 o mesmo endereço só é pedido de novo 30 dias depois do 403, em qualquer rodada (`util.RECUSA_403_DIAS`; a anotação fica em
 `dados/cache/recusas_403.json`, que o cache de downloads do workflow leva de uma rodada para a outra, e a espera conta do
 403, não da rodada que esperou); as fotos do TSE seguem a mesma regra. Sem cópia, o 403 só não se repete na mesma rodada
@@ -199,6 +204,9 @@ da candidatura, nomes, partido, gênero e situação, sem CPF; `vereadores.comum
 todas as cidades ficam como estão em `dados/municipios/vereadores.csv`. Em 22/12/2026, o zip de candidaturas de 2024 do
 GitHub (de 20/10) passou dos 60 dias, o TSE respondeu 403 ao GitHub, cada capital pediu o arquivo de novo (21 vezes, 4
 tentativas cada) e 18 capitais ficaram sem montar (a gravação segura manteve a parte anterior de cada uma).
+Os outros usos do zip do TSE (Assembleias, Tribunais de Contas, municípios, bens) não têm cópia no Git: sem zip que abra,
+a parte que precisa dele fica com o que já estava gravado (os vereadores eleitos, em `municipios`) ou falha, com o erro na
+situação, e o que já estava gravado continua.
 
 A legislatura atual termina em janeiro de 2027. A partir de fevereiro de 2027, as etapas que dependem dela (`camara`,
 `senado`, `executivo` e `atividade`) ficam paradas, com um aviso, até `coleta/config.py` ser atualizado para a nova
@@ -276,7 +284,8 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   dicionário (as cidades de `m` em `site/dados/bens-interior/<uf>.json`), com a recusa em `<arquivo>#m=<código>`. Quem
   grava pode aceitar a redução de uma parte com o motivo e a prova (`motivo_da_parte`); sem a prova, só aquela parte fica
   com a anterior. Essas partes ficam na situação, mas não contam como lugares segurados pela montagem na conferência (só
-  `camaras.json`, `prefeituras.json` e `assembleias.json`, `conferir.ARQUIVOS_DOS_LUGARES`). Os arquivos do interior
+  `camaras.json`, `prefeituras.json` e `assembleias.json`, `conferir.ARQUIVOS_DOS_LUGARES`); a cidade segurada dos bens do
+  interior aparece na situação na fonte do interior da UF (`tce/<uf>`, `situacao._PASTAS`). Os arquivos do interior
   (`site/dados/interior/` e `interior-cargo/`) continuam gravados inteiros: lá, cada cidade conta os campos dela, e não as
   pessoas, e as séries mês a mês seguem o `meta` do arquivo (uma cidade da gravação anterior não pode entrar com o `meta`
   novo sem ajuste).
@@ -675,7 +684,11 @@ PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas
   por cidade (`util.gravar_json_por_chave`): a cidade que perde nomes só entra com a redução quando todos os que saíram
   não estão mais no cargo pela folha da própria fonte e a folha do último mês da cidade tem tantos vereadores no cargo
   quanto as cadeiras (`bens._prova_fora_do_cargo`: no CE e na PB, quem saiu está na folha com `x` = 0; no ES, em PE e no
-  RJ, não está na lista do último mês de nenhum cargo); sem a prova, só aquela cidade fica com a parte anterior. Até
+  RJ, não está na lista do último mês de nenhum cargo). O prefeito e o vice se provam pela folha da própria Prefeitura,
+  nunca pela da Câmara (desde 23/12/2026): no CE e na PB, quem saiu do bloco do prefeito ou do vice precisa de outra pessoa
+  no cargo no mesmo bloco, no último mês da Prefeitura; no ES e em PE, como a lista não diz o cargo de quem saiu, a lista do
+  prefeito e a do vice precisam ter alguém (a folha da Prefeitura que vem sem eles não prova nada). Sem a prova, só aquela
+  cidade fica com a parte anterior, e a recusa aparece na situação, na fonte do interior da UF. Até
   22/12/2026, uma cidade segurava o estado inteiro (Deputado Irapuan Pinheiro, CE, desde 12/12: 15 para 10 nomes, os 5
   que saíram fora do cargo na folha de out/2026). Neutro: sem ranking,
   sem comparação entre pessoas e sem "evolução" entre eleições; autodeclarado na candidatura, em geral pelo valor de

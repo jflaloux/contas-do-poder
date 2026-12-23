@@ -128,7 +128,10 @@ _FEDERAL = {"d": "federal/camara", "s": "federal/senado", "e": "federal/executiv
 _PASTAS = [("dados/governadores/folha/", "folhas", str.upper), ("dados/governadores/viagens/", "viagens", str.upper),
            ("dados/assembleias/", "assembleias", str.lower), ("dados/judiciario/", "judiciario", str.lower),
            ("dados/municipios_tce/", "tce", str.lower), ("site/dados/interior/", "tce", str.lower),
-           ("site/dados/interior-cargo/", "tce", str.lower)]
+           ("site/dados/interior-cargo/", "tce", str.lower),
+           # os bens do interior (bens.exportar_site, por cidade): a cidade segurada aparece na fonte do interior daquela UF,
+           # para não ficar escondida (23/12/2026); não conta como lugar segurado na conferência (conferir.ARQUIVOS_DOS_LUGARES)
+           ("site/dados/bens-interior/", "tce", str.lower)]
 
 
 def _fontes_da_recusa(arquivo, ev):

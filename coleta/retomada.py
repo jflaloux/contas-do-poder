@@ -15,7 +15,9 @@ comuns, só em dados/ e site/, sem `..` nem caminho absoluto, e os mesmos do man
 o commit de partida, algum dos arquivos de dados que ele traz (por exemplo, um CSV que outra rodada enviou): ele sobrescreveria
 um trabalho mais novo. Nos arquivos gerados (GERADOS: os do site, feitos a partir dos CSVs, e a base em dados/processados/),
 fica a versão da `main` (como no passo de salvar, quando o rebase conflita com a rodada do Brasil): a lista vai para
-<pasta>/mantidos.txt, e o workflow refaz os arquivos do site com `coletar.py montar` antes das etapas essenciais.
+<pasta>/mantidos.txt. Depois, o workflow sempre refaz os arquivos do site com `coletar.py montar`, antes das etapas
+essenciais (passo "Retomar - montar"): o conserto que levou à retomada pode estar na montagem, e as partes que a rodada que
+falhou deixou seguradas (as recusas vêm no pacote) só voltam se a montagem rodar de novo (22/12/2026: 18 capitais).
 """
 import json
 import os

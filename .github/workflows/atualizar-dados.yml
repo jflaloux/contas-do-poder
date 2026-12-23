@@ -109,9 +109,14 @@ jobs:
         if: ${{ inputs.retomar }}
         run: |
           python -m coleta.retomada restaurar "$RUNNER_TEMP/trabalho"
-          # arquivos do site que a main mudou depois da rodada (a rodada do Brasil, por exemplo): ficou a versão da main, e os
-          # arquivos do site são refeitos com os CSVs das duas rodadas (como no passo de salvar)
-          if [ -s "$RUNNER_TEMP/trabalho/mantidos.txt" ]; then python coletar.py montar; fi
+
+      - name: Retomar - montar os arquivos do site com o trabalho restaurado (coletar.py montar, sem coletar nada)
+        if: ${{ inputs.retomar }}
+        # sempre, antes das etapas essenciais: a retomada vem depois de um conserto, e o conserto pode estar na montagem (em
+        # 22/12/2026, 18 capitais ficaram com a parte anterior e com a recusa no pacote; sem montar de novo, a conferência
+        # contaria 18 lugares segurados). Nos arquivos do site que a main mudou depois da rodada (mantidos.txt), ficou a versão
+        # da main, e a montagem os refaz com os CSVs das duas rodadas (como no passo de salvar). Com erro, nada é salvo.
+        run: rotina/etapa-github.sh montar 20 essencial
 
       - name: Avisar se a legislatura terminou
         run: |
@@ -261,8 +266,8 @@ jobs:
           # o motivo de não salvar vai para o resumo (rotina/avisar-rodada.sh)
           falhou() { echo "$1" | tee "$RUNNER_TEMP/motivo.txt"; exit 1; }
           # sem a base unificada e os arquivos do site, não há o que conferir nem salvar
-          if grep -Eq '^(padronizar|site) ([1-9][0-9]*) | 5 [0-9]+$' "$RUNNER_TEMP/etapas.txt"; then
-            falhou "$(grep -E '^(padronizar|site) [1-9]|^[a-z]+ 5 ' "$RUNNER_TEMP/etapas.txt" | head -3 | tr '\n' ';') padronizar ou gerar o site falhou, ou uma etapa recusou rodar (código 5, fim da legislatura)"
+          if grep -Eq '^(montar|padronizar|site) ([1-9][0-9]*) | 5 [0-9]+$' "$RUNNER_TEMP/etapas.txt"; then
+            falhou "$(grep -E '^(montar|padronizar|site) [1-9]|^[a-z]+ 5 ' "$RUNNER_TEMP/etapas.txt" | head -3 | tr '\n' ';') padronizar ou gerar o site falhou (na retomada, também a montagem), ou uma etapa recusou rodar (código 5, fim da legislatura)"
           fi
           # mais de 3 causas de erro de verdade: algo sistêmico (rede, código); não se salva nada. As etapas que caíram porque o
           # mesmo site não respondeu ou recusou (coletar.py anota o site em causas.txt) contam como uma causa só: em 22/12/2026,

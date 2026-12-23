@@ -103,7 +103,9 @@ armadilhas que não estão escritas em outro lugar.
 - Zip do TSE (`cdn.tse.jus.br`): só por `util.arquivo_eleitoral`, nunca `baixar` + `write_bytes` direto. A cópia que passou
   do prazo serve se o TSE não responder; depois de um 403, com a cópia, o pedido espera 30 dias em qualquer rodada (a
   anotação vai no cache de downloads) e, sem ela, não se repete na mesma rodada (em 22/12/2026, o TSE respondeu 403 ao
-  GitHub, a cópia de 60 dias tinha vencido, e 18 capitais ficaram sem montar com ela no cache).
+  GitHub, a cópia de 60 dias tinha vencido, e 18 capitais ficaram sem montar com ela no cache). Cópia que não abre
+  (`util.zip_abre`) não conta como cópia. A retomada da rodada do GitHub sempre roda `coletar.py montar` (as partes que a
+  rodada que falhou segurou vêm no pacote com as recusas e só voltam montando de novo).
 - Regenerar `camaras.json` ou `governadores.json` fora da rodada semanal muda mais do que se quer (o último mês
   fechado avança, a nota do Paraná sobre o robots.txt some). Para mudar só as fotos, trocar só `f`/`fc` no arquivo.
 - Câmara: a página de remuneração de cada deputado lista pagamentos de meses fora do mandato (a página não diz a que

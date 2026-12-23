@@ -75,13 +75,17 @@ def executar():
         caso("retomada: a essencial roda", chamadas == "coletar.py padronizar --tempo-max 1800" and etapas.startswith("padronizar 0"))
         _, etapas, chamadas, _ = rodar("senado", 10, retomar="false")
         caso("RETOMAR=false: a coleta roda", chamadas == "coletar.py senado --tempo-max 600")
+        # a montagem da retomada (coletar.py montar) é essencial: roda na retomada e é anotada
+        _, etapas, chamadas, _ = rodar("montar", 20, essencial="essencial", retomar="true")
+        caso("retomada: a montagem roda", chamadas == "coletar.py montar --tempo-max 1200" and etapas.startswith("montar 0"))
 
     # o orçamento do workflow cabe no job (conta do pior caso do cabeçalho de etapa-github.sh)
     texto = WORKFLOW.read_text(encoding="utf-8")
     job = int(re.search(r"timeout-minutes: (\d+)", texto).group(1))
     prazo = int(re.search(r"PRAZO_FIM=\$\(\( \$\(date \+%s\) \+ (\d+) \* 60", texto).group(1))
     reserva = int(re.search(r'RESERVA_MIN="\$\{RESERVA_MIN:-(\d+)\}"', SCRIPT.read_text(encoding="utf-8")).group(1))
-    essenciais = sum(int(m.group(1)) for m in re.finditer(r"etapa-github.sh \w+ (\d+) essencial", texto))
+    # a montagem da retomada só roda numa rodada retomada, que não coleta nada: fica fora da conta da rodada normal
+    essenciais = sum(int(m.group(2)) for m in re.finditer(r"etapa-github.sh (\w+) (\d+) essencial", texto) if m.group(1) != "montar")
     caso("as etapas essenciais cabem na reserva (com 20 min para conferir e salvar)", essenciais + 20 <= reserva)
     # o passo do mapa do site (rotina/lastmod.sh) roda depois das essenciais, com o seu próprio tempo máximo
     lastmod = int(re.search(r"- name: \"Mapa do site[^\n]*\n        timeout-minutes: (\d+)", texto).group(1))
@@ -91,6 +95,7 @@ def executar():
     # o passo de conferência recusa salvar com padronizar/site com erro ou etapa com código 5
     gate = re.search(r"grep -Eq '([^']+)' \"\$RUNNER_TEMP/etapas.txt\"", texto).group(1)
     for linha, deve in (("padronizar 1 12", True), ("site 2 3", True), ("camara 5 0", True), ("senado 5 2", True),
+                        ("montar 1 40", True), ("montar 0 55", False),
                         ("tce 3 9000", False), ("padronizar 0 100", False), ("camara 0 50", False), ("tce 124 9000", False),
                         ("fotos 15 90", False), ("site 0 10", False), ("bens pulada-por-tempo 0", False)):
         r = subprocess.run(["grep", "-Eq", gate], input=linha + "\n", text=True)
@@ -98,6 +103,7 @@ def executar():
 
     _contagem(caso, texto)
     _retomada(caso)
+    _retomada_com_recusas(caso)
     _avisar(caso, texto)
     _salvar(texto, caso)
     _estrutura(texto, caso)
@@ -310,6 +316,65 @@ def _retomada(caso):
         os.chdir(cwd)
 
 
+def _retomada_com_recusas(caso):
+    """22/12/2026: a rodada que não salvou deixou no pacote o camaras.json com a parte anterior de 18 capitais e as 18 recusas
+    em recusas_exterior.json. Na retomada sem nada da main no caminho (mantidos.txt vazio), a montagem roda assim mesmo
+    (passo "Retomar - montar"): grava as partes de novo (util.gravar_json_por_parte), as recusas viram "aceito", e a
+    conferência não conta lugar segurado. Sem a montagem, contaria os 18 (10 alertas) e nada seria salvo."""
+    import json
+    from unittest import mock
+    from . import conferir, config, retomada, util
+    cwd = os.getcwd()
+    cods = [str(1100015 + i) for i in range(19)]
+    camaras = lambda velhos: {"meta": {"cidades": {c: {"n": f"Cidade {c}"} for c in cods}},
+                              "p": [{"cid": int(c), "n": f"Vereador {c}-{i}", **({"velho": 1} if c in velhos else {})}
+                                    for c in cods for i in range(3)]}
+    try:
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"CONTAS_ONDE": "exterior"}), \
+                mock.patch.object(util, "_eventos", None), mock.patch.object(util, "_seguradas", {}), \
+                mock.patch.object(util, "_anotar_gravado", lambda c: None), mock.patch.object(util, "log", lambda *a: None):
+            # (_anotar_gravado: no GitHub, a gravação do teste, com o caminho relativo à pasta temporária, seria anotada como
+            # se fosse a do site/dados/camaras.json de verdade, em dados/cache/gravados_em.json)
+            tmp = Path(tmp).resolve()  # util._rel compara com o caminho resolvido (no Mac, /var é /private/var)
+            repo = tmp / "repo"
+            _novo_repo(repo, {"site/dados/camaras.json": json.dumps(camaras(set())),
+                              "dados/processados/recusas_exterior.json": "{}\n", ".gitignore": "dados/brutos/\n"})
+            inicio = _git(repo, "rev-parse", "HEAD")
+            # a rodada que não salvou: 18 cidades com a parte anterior ("velho") e as recusas, como em 22/12/2026
+            velhas = set(cods[:18])
+            (repo / "site/dados/camaras.json").write_text(json.dumps(camaras(velhas)))
+            quando = (util.datetime.now(util.timezone.utc) - util.timedelta(hours=20)).isoformat(timespec="seconds")
+            recusas = {f"site/dados/camaras.json#cid={c}": {"estado": "recusado", "quando": quando, "desde": quando, "fonte": None,
+                                                           "texto": f"p/cid={c}: 3 para 0 itens",
+                                                           "perdas": [[f"p/cid={c}", 3, 0, "itens"]]} for c in sorted(velhas)}
+            (repo / "dados/processados/recusas_exterior.json").write_text(json.dumps(recusas, indent=1) + "\n")
+            pacote = tmp / "pacote"
+            retomada.guardar(pacote, inicio=inicio, raiz=repo)
+            os.chdir(cwd)
+            nova = tmp / "nova"
+            subprocess.run(["git", "clone", "-q", str(repo), str(nova)], check=True, capture_output=True)
+            _git(nova, "checkout", "-q", inicio)
+            mantidos = retomada.restaurar(pacote, raiz=nova)
+            os.chdir(cwd)
+            with mock.patch.object(config, "RAIZ", nova), mock.patch.object(config, "PROCESSADOS", nova / "dados/processados"):
+                antes = conferir.checagens_segurados()
+                alertas_antes = conferir.contar_checagens(antes)[0]
+                caso("retomada com recusas: sem nada da main no caminho, mantidos.txt vazio, e o pacote traz as 18 recusas",
+                     mantidos == [] and len(conferir.partes_recusadas()) == 18)
+                caso("retomada com recusas: sem montar, a conferência daria 10 alertas (nada seria salvo)", alertas_antes == 10)
+                # a montagem (coletar.py montar): todas as cidades montam com os CSVs do pacote
+                gravou = util.gravar_json_por_parte(nova / "site/dados/camaras.json", camaras(set()))
+                depois = json.loads((nova / "site/dados/camaras.json").read_text())
+                estados = {k: e["estado"] for k, e in util.ler_recusas().items() if k.startswith("site/dados/camaras.json#")}
+                caso("retomada com recusas: depois de montar, as 18 cidades entram com o dado novo",
+                     gravou and not any(p.get("velho") for p in depois["p"]) and len(depois["p"]) == 57)
+                caso("retomada com recusas: as 18 recusas viram \"aceito\"", len(estados) == 18 and set(estados.values()) == {"aceito"})
+                caso("retomada com recusas: a conferência não conta lugar segurado (0 alertas)",
+                     conferir.partes_recusadas() == [] and conferir.contar_checagens(conferir.checagens_segurados())[0] == 0)
+    finally:
+        os.chdir(cwd)
+
+
 def _avisar(caso, texto):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -482,7 +547,15 @@ def _estrutura(texto, caso):
     faltam = sorted(p for p in pastas if not any(p == a or p.startswith(a.rstrip("/") + "/") for a in add))
     caso(f"o git add do passo de salvar cobre todas as pastas rastreadas de dados/ (faltam: {faltam})", not faltam)
     caso("o passo de salvar só trata como conflito se houver arquivo em conflito", "[ ! -s \"$RUNNER_TEMP/conflitos.nul\" ]" in texto)
-    caso("a retomada refaz os arquivos do site quando ficou a versão da main", "mantidos.txt" in texto and "coletar.py montar" in texto)
+    # a retomada monta sempre (não só com mantidos.txt), antes das etapas essenciais, e o erro da montagem não deixa salvar
+    # (em 22/12/2026, sem montar, as 18 capitais seguradas no pacote dariam 10 alertas e nada seria salvo)
+    restaurar = texto.index("- name: Retomar - restaurar")
+    montar = texto.index("- name: Retomar - montar")
+    passo_montar = texto[montar:texto.index("- name:", montar + 10)]
+    caso("a retomada monta sempre, num passo só dela, depois de restaurar e antes das etapas",
+         restaurar < montar < texto.index('name: "Coletar: Câmara') < texto.index("etapa-github.sh padronizar")
+         and "if: ${{ inputs.retomar }}" in passo_montar and re.search(r"run: rotina/etapa-github.sh montar \d+ essencial", passo_montar)
+         and "mantidos.txt\" ]; then" not in texto[restaurar:montar])
     # o mapa do site: depois das essenciais, antes do ponto de retomada e de salvar, sem derrubar a rodada, também na retomada
     i = texto.index('- name: "Mapa do site')
     passo = texto[i:texto.index("- name:", i + 10)]

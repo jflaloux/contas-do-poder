@@ -1695,9 +1695,33 @@ def _arquivos_do_tse(caso):
             util._falhou_nesta_execucao.clear()
             util.arquivo_eleitoral(url.replace(".zip", "3.zip"), velho, 60, "Teste")
         caso("TSE: resposta que não é zip não troca a cópia", velho.read_bytes() == antes)
-        with mock.patch.object(util, "baixar", lambda u, **kw: resposta(200, u, b"PK\x03\x04novo")):
+        with mock.patch.object(util, "baixar", lambda u, **kw: resposta(200, u, b"PK\x03\x04cortado")):
+            util.arquivo_eleitoral(url.replace(".zip", "5.zip"), velho, 60, "Teste")
+        caso("TSE: download que começa como zip mas não abre (cortado) não troca a cópia",
+             velho.read_bytes() == antes and not list(velho.parent.glob(".novo.*")))
+        bom = tmp / "bom.zip"
+        zip_tse(bom, 0)
+        with mock.patch.object(util, "baixar", lambda u, **kw: resposta(200, u, bom.read_bytes())):
             util.arquivo_eleitoral(url.replace(".zip", "4.zip"), velho, 60, "Teste")
-        caso("TSE: download certo troca a cópia", velho.read_bytes() == b"PK\x03\x04novo")
+        caso("TSE: download certo troca a cópia", velho.read_bytes() == bom.read_bytes())
+
+        # zip estragado no cache (cortado no meio): não serve como cópia, nem quando está no prazo
+        estragado = tmp / "c" / "estragado.zip"
+        estragado.write_bytes(bom.read_bytes()[: len(bom.read_bytes()) // 2])
+        util._falhou_nesta_execucao.clear()
+        util._recusados_403.clear()
+        n, logs[:] = len(pedidos), []
+        try:
+            util.arquivo_eleitoral(url.replace(".zip", "6.zip"), estragado, 60, "Teste")
+            devolveu = True
+        except util.ArquivoIndisponivel:
+            devolveu = False
+        caso("TSE: zip estragado no prazo + 403: pede de novo e dá ArquivoIndisponivel (não devolve o estragado), com aviso",
+             not devolveu and len(pedidos) == n + 1 and any("não abre" in l for l in logs) and not util.zip_abre(estragado))
+        with mock.patch.object(util, "baixar", lambda u, **kw: resposta(200, u, bom.read_bytes())):
+            util._falhou_nesta_execucao.clear()
+            util.arquivo_eleitoral(url.replace(".zip", "7.zip"), estragado, 60, "Teste")
+        caso("TSE: zip estragado + download certo: fica o novo", util.zip_abre(estragado))
 
         # candidatos_tse (capitais): com o zip, grava a cópia no Git; sem zip e com 403, usa a cópia; sem as duas, erro
         cache, dados = tmp / "cache", tmp / "dados"
@@ -1724,6 +1748,24 @@ def _arquivos_do_tse(caso):
             except util.ArquivoIndisponivel:
                 sem_nada = True
             caso("candidatos_tse: sem zip e sem cópia, o erro sobe (a trava da gravação segura a cidade)", sem_nada)
+            # zip estragado no cache: cortado (não abre) ou com o arquivo da UF estragado no meio (abre, mas não se lê)
+            zipado = cache / "municipios" / "consulta_cand_2024.zip"
+            zip_tse(zipado, 1)
+            vc.candidatos_tse("PI", "Teresina")  # refaz a cópia no Git
+            inteiro = zipado.read_bytes()
+            zipado.write_bytes(inteiro[: len(inteiro) // 2])
+            util._falhou_nesta_execucao.clear()
+            util._recusados_403.clear()
+            logs.clear()
+            cortado = vc.candidatos_tse("PI", "Teresina")
+            caso("candidatos_tse: zip cortado no cache + 403: a capital monta com a cópia do Git",
+                 cortado.equals(do_zip) and any("não abre" in l for l in logs))
+            zipado.write_bytes(inteiro.replace("TERESINA".encode("latin1"), "TERESINX".encode("latin1"), 1))
+            util._falhou_nesta_execucao.clear()
+            logs.clear()
+            no_meio = vc.candidatos_tse("PI", "Teresina")
+            caso("candidatos_tse: zip que abre mas está estragado no meio (CRC): a cópia do Git",
+                 util.zip_abre(zipado) and no_meio.equals(do_zip) and any("não se lê" in l for l in logs))
 
         # municipios.vereadores: o caso de 22/12 (cópia velha + 403) e sem cópia nenhuma
         pasta = tmp / "muni"

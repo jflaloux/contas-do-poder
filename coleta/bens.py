@@ -475,12 +475,16 @@ def _cadeiras():
 def _prova_fora_do_cargo(site, uf):
     """motivo_da_parte (util.gravar_json_por_chave) dos bens do interior de uma UF. A cidade que perdeu nomes só entra com a
     redução quando todos os que saíram da lista não estão mais no cargo pela folha da própria fonte e a folha do último mês
-    da cidade tem tantos vereadores no cargo quanto as cadeiras (uma folha pela metade não prova nada).
+    da cidade tem tantos vereadores no cargo quanto as cadeiras (uma folha pela metade não prova nada). O prefeito e o vice
+    se provam pela folha ou lista da própria Prefeitura: outra pessoa no cargo no último mês dela (a folha da Câmara não diz
+    nada sobre eles, e a da Prefeitura que vem sem o prefeito não prova que ele saiu).
     site/dados/interior/<uf>.json (Tribunais de Contas do CE e da PB): cada um que saiu está na folha da cidade com x = 0
-    (não está na do último mês dela) e não tem outro registro no cargo. site/dados/interior-cargo/<uf>.json (ES, PE, RJ):
-    não está na lista de nomes do último mês (ps) de nenhum cargo. Sem a prova, None: a cidade fica com a parte anterior.
-    Decisão de 22/12/2026: mostrar os bens só de quem está no cargo já é a regra do projeto (Deputado Irapuan Pinheiro, CE:
-    os 5 que saíram têm x = 0 na folha de 10/2026, com 9 vereadores no cargo e 9 cadeiras)."""
+    (não está na do último mês dela) e não tem outro registro no cargo; quem saiu do bloco do prefeito (pf) ou do vice (vp)
+    precisa de outra pessoa com x = 1 no mesmo bloco. site/dados/interior-cargo/<uf>.json (ES, PE, RJ): não está na lista de
+    nomes do último mês (ps) de nenhum cargo; como a lista não diz o cargo de quem saiu, a do prefeito e a do vice também
+    precisam ter alguém. Sem a prova, None: a cidade fica com a parte anterior.
+    Decisões de 22 e 23/12/2026: mostrar os bens só de quem está no cargo já é a regra do projeto (Deputado Irapuan Pinheiro,
+    CE: os 5 que saíram têm x = 0 na folha de 10/2026, com 9 vereadores no cargo e 9 cadeiras)."""
     nada = lambda *_: None
     for pasta in ("interior", "interior-cargo"):
         arq = site / pasta / f"{uf}.json"
@@ -495,6 +499,8 @@ def _prova_fora_do_cargo(site, uf):
     cadeiras = _cadeiras()
     nome = lambda p: p.get("nc") or p.get("n")
     no = lambda p: p.get("x") in (1, "1")
+    mes_ = lambda am: f"{int(am) % 100:02d}/{int(am) // 100}" if str(am or "").isdigit() else None
+    cargo = {"pf": "prefeito", "vp": "vice"}
 
     def motivo(cid, antes, depois):
         saiu = sorted(set(antes or {}) - set(depois or {}))
@@ -502,20 +508,34 @@ def _prova_fora_do_cargo(site, uf):
         if not saiu or not isinstance(m, dict):
             return None
         if pasta == "interior":
-            pessoas = [p for b in ("v", "pf", "vp") for p in m.get(b) or [] if isinstance(p, dict)]
+            blocos = {b: [p for p in m.get(b) or [] if isinstance(p, dict)] for b in ("v", "pf", "vp")}
+            pessoas = [p for b in blocos.values() for p in b]
             no_cargo = {nome(p) for p in pessoas if no(p)}
             fora = {nome(p) for p in pessoas if p.get("x") in (0, "0")}
-            vereadores, mes, cad = sum(1 for p in m.get("v") or [] if no(p)), m.get("uc"), cadeiras.get(str(cid))
+            vereadores, mes, cad = sum(1 for p in blocos["v"] if no(p)), m.get("uc"), cadeiras.get(str(cid))
+            # o bloco da Prefeitura de onde alguém saiu precisa de outra pessoa no cargo no último mês da Prefeitura (up)
+            da_prefeitura = [b for b in ("pf", "vp") if any(nome(p) in saiu for p in blocos[b])]
+            prefeitura_ok = all(any(no(p) for p in blocos[b]) for b in da_prefeitura)
+            meses_pref = {m.get("up")} if da_prefeitura else set()
         else:
             no_cargo = {nome(p) for b in ("c", "pf", "vp") for p in (m.get(b) or {}).get("ps") or []}
             fora = set(saiu)
             vereadores = len((m.get("c") or {}).get("ps") or [])
             mes, cad = (m.get("c") or {}).get("pm"), m.get("cad") or cadeiras.get(str(cid))
-        if not cad or vereadores < cad or any(n in no_cargo or n not in fora for n in saiu):
+            # a lista não diz o cargo de quem saiu: o prefeito e o vice da lista da Prefeitura (ps) precisam ser outros
+            da_prefeitura = ["pf", "vp"]
+            prefeitura_ok = all((m.get(b) or {}).get("ps") for b in da_prefeitura)
+            meses_pref = {(m.get(b) or {}).get("pm") for b in da_prefeitura}
+        if not cad or vereadores < cad or not prefeitura_ok or any(n in no_cargo or n not in fora for n in saiu):
             return None
-        quando = f"{mes % 100:02d}/{mes // 100}; " if isinstance(mes, int) else ""
+        quando = f"{mes_(mes)}; " if mes_(mes) else ""
+        pref = ""
+        if da_prefeitura:
+            meses = " e ".join(sorted(x for x in map(mes_, meses_pref) if x))
+            pref = (f"; {' e '.join(cargo[b] for b in da_prefeitura)} no cargo pela folha da Prefeitura"
+                    + (f" ({meses})" if meses else ""))
         return (f"{len(saiu)} {'saiu da lista e não está' if len(saiu) == 1 else 'saíram da lista e não estão'} no cargo "
-                f"pela folha da própria fonte ({quando}{vereadores} vereadores no cargo, {cad} cadeiras)")
+                f"pela folha da própria fonte ({quando}{vereadores} vereadores no cargo, {cad} cadeiras{pref})")
     return motivo
 
 

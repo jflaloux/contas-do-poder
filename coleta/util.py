@@ -541,6 +541,23 @@ class ArquivoIndisponivel(Exception):
 
 
 _falhou_nesta_execucao = set()
+_zips_conferidos = {}  # {(caminho, tamanho, data): abre?}: cada cópia é conferida uma vez por processo
+_zips_avisados = set()
+
+
+def zip_abre(caminho):
+    """O zip em `caminho` abre (o índice do fim do arquivo se lê e lista algum arquivo)? Uma cópia cortada no meio do
+    download ou estragada no cache não serve como cópia (arquivo_eleitoral)."""
+    import zipfile
+    try:
+        st = Path(caminho).stat()
+        chave = (str(caminho), st.st_size, st.st_mtime_ns)
+        if chave not in _zips_conferidos:
+            with zipfile.ZipFile(caminho) as z:
+                _zips_conferidos[chave] = bool(z.namelist())
+        return _zips_conferidos[chave]
+    except (OSError, ValueError, EOFError, zipfile.BadZipFile):
+        return False
 
 
 def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", timeout=600):
@@ -550,14 +567,22 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
     cópia, com aviso no log; sem cópia nenhuma, ArquivoIndisponivel. Depois de uma falha, o endereço não é pedido de novo no
     mesmo processo; depois de um 403, nem na mesma rodada (recusado_403) e, com a cópia, só RECUSA_403_DIAS depois do 403,
     em qualquer execução. Em 22/12/2026, o zip de candidatos de 2024 (de 20/10) tinha passado dos 60 dias, o TSE respondeu
-    403 ao GitHub, e 18 capitais ficaram sem montar com a cópia ali."""
+    403 ao GitHub, e 18 capitais ficaram sem montar com a cópia ali. Zip que não abre (cortado ou estragado, zip_abre) não
+    conta como cópia: é pedido de novo e, se o pedido falhar, ArquivoIndisponivel (quem chama usa a cópia que tiver, como a
+    dos candidatos das capitais no Git); o download novo só substitui a cópia se abrir."""
+    from urllib.parse import urlsplit
     destino = Path(destino)
-    if destino.exists() and (dias is None or cache_valido(destino, dias)):
+    e_zip = urlsplit(url).path.lower().endswith(".zip")
+    copia = destino.exists() and (not e_zip or zip_abre(destino))
+    if destino.exists() and not copia and str(destino) not in _zips_avisados:
+        _zips_avisados.add(str(destino))  # o aviso sai uma vez por processo
+        log(f"  {rotulo}: a cópia {destino.name} não abre (zip cortado ou estragado): não serve como cópia")
+    if copia and (dias is None or cache_valido(destino, dias)):
         return destino
     try:
-        if recusado_403(url, RECUSA_403_DIAS if destino.exists() else None):
+        if recusado_403(url, RECUSA_403_DIAS if copia else None):
             quando = quando_403(url)
-            if destino.exists() and quando:
+            if copia and quando:
                 volta = datetime.fromtimestamp(quando + RECUSA_403_DIAS * 86400).strftime("%d/%m/%Y")
                 raise requests.HTTPError(f"403 em {datetime.fromtimestamp(quando):%d/%m/%Y}; com a cópia, o pedido espera "
                                          f"{RECUSA_403_DIAS} dias (até {volta})")
@@ -566,20 +591,22 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
             raise requests.ConnectionError(f"{url} falhou antes neste processo; o pedido não se repete")
         log(f"{rotulo}: baixando {url.rsplit('/', 1)[-1]}" + (" (a cópia passou do prazo)" if destino.exists() else ""))
         conteudo = baixar(url, timeout=timeout).content
-        from urllib.parse import urlsplit
-        if urlsplit(url).path.lower().endswith(".zip") and not conteudo.startswith(b"PK"):
+        if e_zip and not conteudo.startswith(b"PK"):
             raise ValueError(f"a resposta de {url} não é um arquivo zip")
         destino.parent.mkdir(parents=True, exist_ok=True)
         tmp = destino.with_name(f".novo.{destino.name}")
         tmp.write_bytes(conteudo)
+        if e_zip and not zip_abre(tmp):
+            tmp.unlink(missing_ok=True)
+            raise ValueError(f"o zip baixado de {url} não abre (cortado no download?)")
         tmp.replace(destino)
         return destino
     except (requests.RequestException, SiteParado, ValueError) as e:
         _falhou_nesta_execucao.add(url)
         if _e_403(e):
             anotar_403(url)
-        if not destino.exists():
-            raise ArquivoIndisponivel(f"{rotulo}: {e} (e não há cópia no cache)") from e
+        if not copia:
+            raise ArquivoIndisponivel(f"{rotulo}: {e} (e não há cópia que abra no cache)") from e
         copia = datetime.fromtimestamp(destino.stat().st_mtime).strftime("%d/%m/%Y")
         log(f"  {rotulo}: a atualização falhou ({e}); fica a cópia de {copia}")
         return destino
