@@ -1,6 +1,17 @@
 {
- "gerado_em": "2026-12-12T22:25:26",
- "base_anterior": {},
+ "gerado_em": "2026-12-23T11:06:56",
+ "base_anterior": {
+  "camara": {
+   "motivo": "FileNotFoundError: faltam camara_deputados.json, camara_remuneracao.csv, camara_verba_gabinete.csv, camara_cota.csv, camara_cota_site.csv, camara_moradia.csv, camara_pessoal.csv em dados/ (a coleta desta parte falhou ou não rodou)",
+   "dados_de": "2026-12-12T22:25:26",
+   "legislatura": 57
+  },
+  "senado": {
+   "motivo": "FileNotFoundError: faltam senado_folha.csv, senado_ceaps.csv, senado_outros_gastos.csv, senado_assessores_gabinete.csv, senado_beneficios.csv em dados/ (a coleta desta parte falhou ou não rodou)",
+   "dados_de": "2026-12-12T22:25:26",
+   "legislatura": 57
+  }
+ },
  "camara_detalhe_desde": 202302,
  "legislatura": 57,
  "periodo": "02/2023 até hoje",

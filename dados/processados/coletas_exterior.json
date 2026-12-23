@@ -1,18 +1,18 @@
 {
  "assembleias/ac": {
-  "ultima_tentativa": "2026-12-12T21:16:23",
+  "ultima_tentativa": "2026-12-22T19:08:24",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:16:23"
+  "ultimo_sucesso": "2026-12-22T19:08:24"
  },
  "assembleias/ba": {
-  "ultima_tentativa": "2026-12-12T20:55:21",
+  "ultima_tentativa": "2026-12-22T18:46:22",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:55:21"
+  "ultimo_sucesso": "2026-12-22T18:46:22"
  },
  "assembleias/ce": {
-  "ultima_tentativa": "2026-12-12T20:55:40",
+  "ultima_tentativa": "2026-12-22T18:46:42",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:55:40"
+  "ultimo_sucesso": "2026-12-22T18:46:42"
  },
  "assembleias/mg": {
   "ultima_tentativa": "2026-12-02T10:02:50",
@@ -23,11 +23,11 @@
   "primeira_falha": "2026-11-24T22:17:03"
  },
  "assembleias/ms": {
-  "ultima_tentativa": "2026-12-12T20:56:37",
+  "ultima_tentativa": "2026-12-22T18:47:54",
   "falhas": 0,
   "ultimo_erro": "AttributeError: 'DataFrame' object has no attribute 'ano'",
   "ultima_falha": "2026-10-07T17:05:22",
-  "ultimo_sucesso": "2026-12-12T20:56:37"
+  "ultimo_sucesso": "2026-12-22T18:47:54"
  },
  "assembleias/mt": {
   "ultima_tentativa": "2026-10-27T18:06:14",
@@ -38,14 +38,14 @@
   "ultima_falha": "2026-10-27T18:06:14"
  },
  "assembleias/pa": {
-  "ultima_tentativa": "2026-12-12T21:16:21",
+  "ultima_tentativa": "2026-12-22T19:06:42",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:16:21"
+  "ultimo_sucesso": "2026-12-22T19:06:42"
  },
  "assembleias/pb": {
-  "ultima_tentativa": "2026-12-12T20:56:09",
+  "ultima_tentativa": "2026-12-22T18:47:32",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:56:09"
+  "ultimo_sucesso": "2026-12-22T18:47:32"
  },
  "assembleias/pe": {
   "ultima_tentativa": "2026-11-10T22:41:10",
@@ -55,9 +55,9 @@
   "ultima_falha": "2026-11-10T22:41:10"
  },
  "assembleias/pi": {
-  "ultima_tentativa": "2026-12-12T21:15:32",
+  "ultima_tentativa": "2026-12-22T19:04:36",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:15:32"
+  "ultimo_sucesso": "2026-12-22T19:04:36"
  },
  "assembleias/pr": {
   "ultima_tentativa": "2026-12-12T21:14:58",
@@ -76,29 +76,29 @@
   "primeira_falha": "2026-12-02T10:04:00"
  },
  "assembleias/rn": {
-  "ultima_tentativa": "2026-12-12T21:15:32",
+  "ultima_tentativa": "2026-12-22T19:04:30",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:15:32"
+  "ultimo_sucesso": "2026-12-22T19:04:30"
  },
  "assembleias/ro": {
-  "ultima_tentativa": "2026-12-12T20:56:49",
+  "ultima_tentativa": "2026-12-22T18:48:04",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:56:49"
+  "ultimo_sucesso": "2026-12-22T18:48:04"
  },
  "assembleias/rr": {
-  "ultima_tentativa": "2026-12-12T21:16:30",
+  "ultima_tentativa": "2026-12-22T19:08:31",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:16:30"
+  "ultimo_sucesso": "2026-12-22T19:08:31"
  },
  "assembleias/sc": {
-  "ultima_tentativa": "2026-12-12T20:56:22",
+  "ultima_tentativa": "2026-12-22T18:47:40",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:56:22"
+  "ultimo_sucesso": "2026-12-22T18:47:40"
  },
  "assembleias/se": {
-  "ultima_tentativa": "2026-12-12T21:14:28",
+  "ultima_tentativa": "2026-12-22T19:04:06",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:14:28"
+  "ultimo_sucesso": "2026-12-22T19:04:06"
  },
  "assembleias/sp": {
   "ultima_tentativa": "2026-11-24T22:16:15",
@@ -109,68 +109,79 @@
   "ultima_falha": "2026-11-24T22:16:15"
  },
  "assembleias/to": {
-  "ultima_tentativa": "2026-12-12T20:57:07",
+  "ultima_tentativa": "2026-12-22T18:48:20",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:57:07"
+  "ultimo_sucesso": "2026-12-22T18:48:20"
  },
  "federal/atividade": {
-  "ultima_tentativa": "2026-12-12T21:26:11",
-  "falhas": 0,
+  "ultima_tentativa": "2026-12-22T19:17:31",
+  "falhas": 1,
   "ultimo_sucesso": "2026-12-12T21:26:11",
   "ultimo_erro": "ConnectionError: o robots.txt de dadosabertos.camara.leg.br não abriu (site fora do ar ou bloqueado)",
-  "ultima_falha": "2026-10-20T16:24:44"
+  "ultima_falha": "2026-12-22T19:17:31",
+  "primeira_falha": "2026-12-22T19:17:31"
  },
  "federal/camara": {
-  "ultima_tentativa": "2026-12-12T20:07:13",
-  "falhas": 0,
+  "ultima_tentativa": "2026-12-22T18:00:07",
+  "falhas": 1,
   "ultimo_sucesso": "2026-12-12T20:07:13",
-  "ultimo_erro": "RuntimeError: 1145 consultas falharam, ex.: [((204379, 2025), \"HTTPError('404 Client Error: Not Found for url: https://www.camara.leg.br/cota-parlamentar/consulta-cota-parlamentar?ideDeputado=204379&dataInicio=012025&dataFim=122025')\"), ((204549, 2026), \"HTTPError('404 Client Error: Not Found for ur",
-  "ultima_falha": "2026-12-02T09:03:34"
+  "ultimo_erro": "ConnectionError: o robots.txt de dadosabertos.camara.leg.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:00:07",
+  "primeira_falha": "2026-12-22T18:00:07"
  },
  "federal/executivo": {
-  "ultima_tentativa": "2026-12-12T20:22:12",
+  "ultima_tentativa": "2026-12-22T18:02:04",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:22:12"
+  "ultimo_sucesso": "2026-12-22T18:02:04"
  },
  "federal/municipios": {
-  "ultima_tentativa": "2026-12-12T20:25:56",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:25:56"
+  "ultima_tentativa": "2026-12-22T18:06:52",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:25:56",
+  "primeira_falha": "2026-12-22T18:06:52",
+  "ultimo_erro": "HTTPError: 403 Client Error: Forbidden for url: https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip",
+  "ultima_falha": "2026-12-22T18:06:52"
  },
  "federal/renda": {
-  "ultima_tentativa": "2026-12-12T20:26:04",
+  "ultima_tentativa": "2026-12-22T18:07:11",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:26:04",
+  "ultimo_sucesso": "2026-12-22T18:07:11",
   "ultimo_erro": "ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
   "ultima_falha": "2026-11-24T21:35:54"
  },
  "federal/senado": {
-  "ultima_tentativa": "2026-12-12T20:20:57",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:20:57"
+  "ultima_tentativa": "2026-12-22T18:01:25",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:20:57",
+  "primeira_falha": "2026-12-22T18:01:25",
+  "ultimo_erro": "ConnectionError: o robots.txt de legis.senado.leg.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:01:25"
  },
  "folhas/AC": {
-  "ultima_tentativa": "2026-12-12T20:47:33",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:47:33"
+  "ultima_tentativa": "2026-12-22T18:29:01",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:47:33",
+  "primeira_falha": "2026-12-22T18:29:01",
+  "ultimo_erro": "ConnectionError: o robots.txt de transparencia.ac.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:29:01"
  },
  "folhas/BA": {
-  "ultima_tentativa": "2026-12-12T20:47:44",
-  "falhas": 1,
+  "ultima_tentativa": "2026-12-22T18:29:42",
+  "falhas": 2,
   "ultimo_sucesso": "2026-12-02T09:52:49",
   "primeira_falha": "2026-12-12T20:47:44",
   "ultimo_erro": "ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado)",
-  "ultima_falha": "2026-12-12T20:47:44"
+  "ultima_falha": "2026-12-22T18:29:42"
  },
  "folhas/DF": {
-  "ultima_tentativa": "2026-12-12T20:48:05",
+  "ultima_tentativa": "2026-12-22T18:30:02",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:48:05"
+  "ultimo_sucesso": "2026-12-22T18:30:02"
  },
  "folhas/ES": {
-  "ultima_tentativa": "2026-12-12T20:48:18",
+  "ultima_tentativa": "2026-12-22T18:30:35",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:48:18"
+  "ultimo_sucesso": "2026-12-22T18:30:35"
  },
  "folhas/GO": {
   "ultima_tentativa": "2026-12-02T09:53:51",
@@ -181,107 +192,120 @@
   "primeira_falha": "2026-11-24T22:06:23"
  },
  "folhas/MG": {
-  "ultima_tentativa": "2026-12-12T20:48:54",
+  "ultima_tentativa": "2026-12-22T18:33:07",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:48:54"
+  "ultimo_sucesso": "2026-12-22T18:33:07"
  },
  "folhas/MS": {
-  "ultima_tentativa": "2026-12-12T20:50:02",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:50:02"
+  "ultima_tentativa": "2026-12-22T18:36:53",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:50:02",
+  "primeira_falha": "2026-12-22T18:36:53",
+  "ultimo_erro": "ConnectionError: o robots.txt de www.transparencia.ms.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:36:53"
  },
  "folhas/PE": {
-  "ultima_tentativa": "2026-12-12T20:50:10",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:50:10"
+  "ultima_tentativa": "2026-12-22T18:37:13",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:50:10",
+  "primeira_falha": "2026-12-22T18:37:13",
+  "ultimo_erro": "ConnectionError: o robots.txt de dados.pe.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:37:13"
  },
  "folhas/PR": {
-  "ultima_tentativa": "2026-12-12T20:51:14",
+  "ultima_tentativa": "2026-12-22T18:37:33",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:51:14"
+  "ultimo_sucesso": "2026-12-22T18:37:33"
  },
  "folhas/RO": {
-  "ultima_tentativa": "2026-12-12T20:51:32",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:51:32"
+  "ultima_tentativa": "2026-12-22T18:37:49",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:51:32",
+  "primeira_falha": "2026-12-22T18:37:49",
+  "ultimo_erro": "ConnectionError: o robots.txt de transparencia.api.ro.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:37:49"
  },
  "folhas/RR": {
-  "ultima_tentativa": "2026-12-12T20:51:38",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:51:38"
+  "ultima_tentativa": "2026-12-22T18:38:30",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:51:38",
+  "primeira_falha": "2026-12-22T18:38:30",
+  "ultimo_erro": "ConnectionError: o robots.txt de api.transparencia.rr.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:38:30"
  },
  "folhas/RS": {
-  "ultima_tentativa": "2026-12-12T20:51:47",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-12-02T09:59:57",
-  "primeira_falha": "2026-12-12T20:51:47",
+  "ultima_tentativa": "2026-12-22T18:39:50",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-22T18:39:50",
   "ultimo_erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b-b544-4b77-8f4d-4e95ec395dc9/modelsAndExploration?preferReadOnlySession=true",
   "ultima_falha": "2026-12-12T20:51:47"
  },
  "folhas/SC": {
-  "ultima_tentativa": "2026-12-12T20:51:50",
+  "ultima_tentativa": "2026-12-22T18:39:56",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:51:50",
+  "ultimo_sucesso": "2026-12-22T18:39:56",
   "ultimo_erro": "HTTPError: 404 Client Error: Not Found for url: https://dados.sc.gov.br/dataset/remuneracaoservidores",
   "ultima_falha": "2026-11-10T22:32:15"
  },
  "folhas/SP": {
-  "ultima_tentativa": "2026-12-12T20:52:15",
+  "ultima_tentativa": "2026-12-22T18:40:19",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:52:15",
+  "ultimo_sucesso": "2026-12-22T18:40:19",
   "ultimo_erro": "ValueError: max() arg is an empty sequence",
   "ultima_falha": "2026-11-03T19:23:23"
  },
  "judiciario/cnj": {
-  "ultima_tentativa": "2026-12-12T20:24:23",
-  "falhas": 1,
+  "ultima_tentativa": "2026-12-22T18:06:17",
+  "falhas": 2,
   "ultimo_sucesso": "2026-12-02T09:21:14",
   "primeira_falha": "2026-12-12T20:24:23",
-  "ultimo_erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php",
-  "ultima_falha": "2026-12-12T20:24:23"
+  "ultimo_erro": "RuntimeError: o sistema de remuneração do CNJ está em manutenção (HTTP 503, página \"Serviço em manutenção\") em https://www.cnj.jus.br/remuneracao/pegaMes.php",
+  "ultima_falha": "2026-12-22T18:06:17"
  },
  "judiciario/pgr": {
-  "ultima_tentativa": "2026-12-12T20:24:24",
-  "falhas": 0,
+  "ultima_tentativa": "2026-12-22T18:06:18",
+  "falhas": 1,
   "ultimo_sucesso": "2026-12-12T20:24:24",
-  "ultimo_erro": "HTTPError: 503 Server Error: Service Unavailable for url: https://transparencia.mpf.mp.br/conteudo/contracheque/remuneracao-membros-ativos/2026/remuneracao-membros-ativos_2026_Setembro.ods",
-  "ultima_falha": "2026-10-20T16:24:26"
+  "ultimo_erro": "ConnectionError: o robots.txt de transparencia.mpf.mp.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:06:18",
+  "primeira_falha": "2026-12-22T18:06:18"
  },
  "judiciario/stf": {
-  "ultima_tentativa": "2026-12-12T20:24:27",
+  "ultima_tentativa": "2026-12-22T18:06:40",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:24:27",
+  "ultimo_sucesso": "2026-12-22T18:06:40",
   "ultimo_erro": "ConnectionError: o robots.txt de api.dadosjusbr.org não abriu (site fora do ar ou bloqueado)",
   "ultima_falha": "2026-10-27T17:03:14"
  },
  "judiciario/stj": {
-  "ultima_tentativa": "2026-12-12T20:24:14",
-  "falhas": 1,
+  "ultima_tentativa": "2026-12-22T18:05:55",
+  "falhas": 2,
   "ultimo_sucesso": "2026-12-02T09:20:52",
   "primeira_falha": "2026-12-12T20:24:14",
   "ultimo_erro": "HTTPError: 403 Client Error: Forbidden for url: https://transparencia.web.stj.jus.br/api/transparencia/consultarmesreferencia/",
-  "ultima_falha": "2026-12-12T20:24:14"
+  "ultima_falha": "2026-12-22T18:05:55"
  },
  "judiciario/stm": {
-  "ultima_tentativa": "2026-12-12T20:24:30",
+  "ultima_tentativa": "2026-12-22T18:06:44",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:24:30",
+  "ultimo_sucesso": "2026-12-22T18:06:44",
   "ultimo_erro": "ConnectionError: o robots.txt de api.dadosjusbr.org não abriu (site fora do ar ou bloqueado)",
   "ultima_falha": "2026-10-27T17:03:17"
  },
  "judiciario/tse": {
-  "ultima_tentativa": "2026-12-12T20:24:34",
+  "ultima_tentativa": "2026-12-22T18:06:47",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:24:34",
+  "ultimo_sucesso": "2026-12-22T18:06:47",
   "ultimo_erro": "ConnectionError: o robots.txt de api.dadosjusbr.org não abriu (site fora do ar ou bloqueado)",
   "ultima_falha": "2026-10-27T17:03:17"
  },
  "judiciario/tst": {
-  "ultima_tentativa": "2026-12-12T20:24:15",
-  "falhas": 0,
+  "ultima_tentativa": "2026-12-22T18:05:57",
+  "falhas": 1,
   "ultimo_sucesso": "2026-12-12T20:24:15",
-  "ultimo_erro": "HTTPError: 503 Server Error: Service Unavailable for url: https://transparencia-remuneracao.tst.jus.br/arquivos",
-  "ultima_falha": "2026-11-10T21:59:50"
+  "ultimo_erro": "ConnectionError: o robots.txt de transparencia-remuneracao.tst.jus.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:05:57",
+  "primeira_falha": "2026-12-22T18:05:57"
  },
  "prefeituras/curitiba": {
   "ultima_tentativa": "2026-12-12T20:46:25",
@@ -292,14 +316,14 @@
   "primeira_falha": "2026-12-12T20:46:25"
  },
  "prefeituras/fortaleza": {
-  "ultima_tentativa": "2026-12-12T20:39:25",
+  "ultima_tentativa": "2026-12-22T18:21:06",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:39:25"
+  "ultimo_sucesso": "2026-12-22T18:21:06"
  },
  "prefeituras/porto_alegre": {
-  "ultima_tentativa": "2026-12-12T20:42:05",
+  "ultima_tentativa": "2026-12-22T18:24:07",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:42:05"
+  "ultimo_sucesso": "2026-12-22T18:24:07"
  },
  "prefeituras/recife": {
   "ultima_tentativa": "2026-12-12T20:39:24",
@@ -310,63 +334,75 @@
   "primeira_falha": "2026-12-02T09:42:07"
  },
  "prefeituras/rio": {
-  "ultima_tentativa": "2026-12-12T20:38:38",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:38:38"
+  "ultima_tentativa": "2026-12-22T18:19:27",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:38:38",
+  "primeira_falha": "2026-12-22T18:19:27",
+  "ultimo_erro": "ConnectionError: o robots.txt de contrachequedoc.rio.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:19:27"
  },
  "prefeituras/salvador": {
-  "ultima_tentativa": "2026-12-12T20:44:55",
+  "ultima_tentativa": "2026-12-22T18:26:19",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:44:55"
+  "ultimo_sucesso": "2026-12-22T18:26:19"
  },
  "prefeituras/sp": {
-  "ultima_tentativa": "2026-12-12T20:38:36",
+  "ultima_tentativa": "2026-12-22T18:19:25",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:38:36"
+  "ultimo_sucesso": "2026-12-22T18:19:25"
  },
  "prefeituras/vitoria": {
-  "ultima_tentativa": "2026-12-12T20:41:18",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:41:18"
+  "ultima_tentativa": "2026-12-22T18:22:16",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:41:18",
+  "primeira_falha": "2026-12-22T18:22:16",
+  "ultimo_erro": "ConnectionError: o robots.txt de dadosabertosapi.vitoria.es.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:22:16"
  },
  "tce/ce": {
-  "ultima_tentativa": "2026-12-12T21:34:19",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:34:19"
+  "ultima_tentativa": "2026-12-22T19:19:27",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T21:34:19",
+  "primeira_falha": "2026-12-22T19:19:27",
+  "ultimo_erro": "RuntimeError: TCE-CE: 5 municípios seguidos com erro; o primeiro: Acarape: ConnectionError: o robots.txt de api-dados-abertos.tce.ce.gov.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T19:19:27"
  },
  "tce/es": {
-  "ultima_tentativa": "2026-12-12T21:59:55",
+  "ultima_tentativa": "2026-12-22T19:21:37",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:59:55",
+  "ultimo_sucesso": "2026-12-22T19:21:37",
   "ultimo_erro": "RuntimeError: TCE-ES: arquivos que não baixaram (os meses deles ficaram como estavam): vinculo-2025-4: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
   "ultima_falha": "2026-11-03T20:18:31"
  },
  "tce/pb": {
-  "ultima_tentativa": "2026-12-12T21:33:40",
+  "ultima_tentativa": "2026-12-22T19:18:52",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T21:33:40"
+  "ultimo_sucesso": "2026-12-22T19:18:52"
  },
  "tce/pe": {
-  "ultima_tentativa": "2026-12-12T22:02:42",
+  "ultima_tentativa": "2026-12-22T19:23:45",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T22:02:42",
+  "ultimo_sucesso": "2026-12-22T19:23:45",
   "ultimo_erro": "RuntimeError: TCE-PE: 5 blocos seguidos com erro; o último: TCE-PE: a tabela por cargo não veio (P124, unidade 557, 202610): o leiaute mudou?",
   "ultima_falha": "2026-12-02T11:14:20"
  },
  "tce/rj": {
-  "ultima_tentativa": "2026-12-12T22:24:13",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T22:24:13"
+  "ultima_tentativa": "2026-12-22T19:37:56",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T22:24:13",
+  "primeira_falha": "2026-12-22T19:37:56",
+  "ultimo_erro": "ConnectionError: o robots.txt de dados.tcerj.tc.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T19:37:56"
  },
  "vereadores/aracaju": {
-  "ultima_tentativa": "2026-12-12T20:27:23",
+  "ultima_tentativa": "2026-12-22T18:07:49",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:27:23"
+  "ultimo_sucesso": "2026-12-22T18:07:49"
  },
  "vereadores/boa_vista": {
-  "ultima_tentativa": "2026-12-12T20:27:33",
+  "ultima_tentativa": "2026-12-22T18:08:10",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:27:33"
+  "ultimo_sucesso": "2026-12-22T18:08:10"
  },
  "vereadores/cuiaba": {
   "ultima_tentativa": "2026-11-24T21:42:00",
@@ -376,23 +412,28 @@
   "ultima_falha": "2026-11-24T21:42:00"
  },
  "vereadores/goiania": {
-  "ultima_tentativa": "2026-12-12T20:26:34",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:26:34"
+  "ultima_tentativa": "2026-12-22T18:07:28",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:26:34",
+  "primeira_falha": "2026-12-22T18:07:28",
+  "ultimo_erro": "ConnectionError: o robots.txt de www.goiania.go.leg.br não abriu (site fora do ar ou bloqueado)",
+  "ultima_falha": "2026-12-22T18:07:28"
  },
  "vereadores/joao_pessoa": {
-  "ultima_tentativa": "2026-12-12T20:28:53",
-  "falhas": 0,
+  "ultima_tentativa": "2026-12-22T18:08:30",
+  "falhas": 1,
   "ultimo_sucesso": "2026-12-12T20:28:53",
-  "ultimo_erro": "HTTPError: 500 Server Error: Internal Server Error for url: https://joaopessoa.pb.leg.br/transparencia/recursos-humanos/",
-  "ultima_falha": "2026-11-03T18:51:25"
+  "ultimo_erro": "ReadTimeout: HTTPSConnectionPool(host='joaopessoa.pb.leg.br', port=443): Read timed out. (read timeout=30)",
+  "ultima_falha": "2026-12-22T18:08:30",
+  "primeira_falha": "2026-12-22T18:08:30"
  },
  "vereadores/porto_velho": {
-  "ultima_tentativa": "2026-12-12T20:34:45",
-  "falhas": 0,
+  "ultima_tentativa": "2026-12-22T18:11:51",
+  "falhas": 1,
   "ultimo_sucesso": "2026-12-12T20:34:45",
-  "ultimo_erro": "AttributeError: 'str' object has no attribute 'get'",
-  "ultima_falha": "2026-11-03T19:01:17"
+  "ultimo_erro": "Recusado por perda de cobertura (fica o arquivo anterior): dados/municipios/porto_velho/equipe_cargos.csv: o arquivo: 268 para 123 linhas",
+  "ultima_falha": "2026-12-22T18:11:51",
+  "primeira_falha": "2026-12-22T18:11:51"
  },
  "vereadores/recife": {
   "ultima_tentativa": "2026-12-02T09:23:34",
@@ -403,56 +444,58 @@
   "ultima_falha": "2026-12-02T09:23:34"
  },
  "vereadores/rio_branco": {
-  "ultima_tentativa": "2026-12-12T20:30:59",
+  "ultima_tentativa": "2026-12-22T18:10:22",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:30:59"
+  "ultimo_sucesso": "2026-12-22T18:10:22"
  },
  "vereadores/sp": {
-  "ultima_tentativa": "2026-12-12T20:26:06",
+  "ultima_tentativa": "2026-12-22T18:07:13",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:26:06"
+  "ultimo_sucesso": "2026-12-22T18:07:13"
  },
  "vereadores/teresina": {
-  "ultima_tentativa": "2026-12-12T20:29:09",
-  "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:29:09"
+  "ultima_tentativa": "2026-12-22T18:09:01",
+  "falhas": 1,
+  "ultimo_sucesso": "2026-12-12T20:29:09",
+  "primeira_falha": "2026-12-22T18:09:01",
+  "ultimo_erro": "HTTPError: 404 Client Error: Not Found for url: https://transparencia.teresina.pi.leg.br/project6-war/ext/consultarDespesaAtividade.jsf",
+  "ultima_falha": "2026-12-22T18:09:01"
  },
  "viagens/BA": {
-  "ultima_tentativa": "2026-12-12T20:52:35",
-  "falhas": 1,
+  "ultima_tentativa": "2026-12-22T18:40:37",
+  "falhas": 2,
   "ultimo_sucesso": "2026-12-02T10:00:22",
   "primeira_falha": "2026-12-12T20:52:35",
   "ultimo_erro": "ConnectionError: o robots.txt de www.transparencia.ba.gov.br não abriu (site fora do ar ou bloqueado)",
-  "ultima_falha": "2026-12-12T20:52:35"
+  "ultima_falha": "2026-12-22T18:40:37"
  },
  "viagens/DF": {
-  "ultima_tentativa": "2026-12-12T20:52:35",
+  "ultima_tentativa": "2026-12-22T18:40:58",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:52:35"
+  "ultimo_sucesso": "2026-12-22T18:40:58"
  },
  "viagens/ES": {
-  "ultima_tentativa": "2026-12-12T20:53:01",
+  "ultima_tentativa": "2026-12-22T18:42:26",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:53:01"
+  "ultimo_sucesso": "2026-12-22T18:42:26"
  },
  "viagens/MG": {
-  "ultima_tentativa": "2026-12-12T20:54:03",
+  "ultima_tentativa": "2026-12-22T18:44:30",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:54:03",
+  "ultimo_sucesso": "2026-12-22T18:44:30",
   "ultimo_erro": "RuntimeError: nenhum nome do governador ou do vice no arquivo de favorecidos (dm_favorecido_scdp)",
   "ultima_falha": "2026-11-10T22:38:39"
  },
  "viagens/RS": {
-  "ultima_tentativa": "2026-12-12T20:54:39",
-  "falhas": 1,
-  "ultimo_sucesso": "2026-12-02T10:02:35",
-  "primeira_falha": "2026-12-12T20:54:39",
+  "ultima_tentativa": "2026-12-22T18:46:05",
+  "falhas": 0,
+  "ultimo_sucesso": "2026-12-22T18:46:05",
   "ultimo_erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/256079ca-fe2b-4681-a5e3-b0e692e56f72/modelsAndExploration?preferReadOnlySession=true",
   "ultima_falha": "2026-12-12T20:54:39"
  },
  "viagens/SP": {
-  "ultima_tentativa": "2026-12-12T20:54:41",
+  "ultima_tentativa": "2026-12-22T18:46:08",
   "falhas": 0,
-  "ultimo_sucesso": "2026-12-12T20:54:41"
+  "ultimo_sucesso": "2026-12-22T18:46:08"
  }
 }

@@ -4039,8 +4039,8 @@
       },
       "lei": {
        "v": 1,
-       "prova": "Lei nº 6.651, de 20/12/2013, art. 1º; não achamos mudança em 2026 (valor conferido na folha de pagamento do Estado)",
-       "link": "http://alerjln1.alerj.rj.gov.br/contlei.nsf/c8aa0900025feef6032564ec0060dfff/b39511aa507cb0ae83257c5400608810?OpenDocument"
+       "prova": "Lei nº 6.939, de 22/12/2014, art. 1º (valor para 2015 em diante, o mesmo que a Lei nº 6.651/2013 fixou para 2014); não achamos lei posterior que mude o valor (conferido na folha de pagamento do Estado)",
+       "link": "http://alerjln1.alerj.rj.gov.br/contlei.nsf/c8aa0900025feef6032564ec0060dfff/af8d82d5de17bed483257dbd00550ce0?OpenDocument"
       },
       "formato": {
        "v": 1,
@@ -4219,14 +4219,14 @@
    "uf": "RN",
    "nome": "Rio Grande do Norte",
    "capital": "Natal",
-   "indice": 0.821066,
+   "indice": 0.841847,
    "indice_parcial": null,
    "blocos_com_nota": 4,
    "blocos_que_valem": 4,
    "blocos": {
     "governo": {
-     "indice": 0.770889,
-     "completude": 0.733333,
+     "indice": 0.854015,
+     "completude": 0.9,
      "facilidade": 0.8125,
      "criterios": {
       "nome": {
@@ -4250,9 +4250,9 @@
        "prova": "Busca por mês"
       },
       "lei": {
-       "v": 0,
-       "prova": "Não achamos a lei que fixa o valor de hoje (Tabela de Padrão Remuneratório de Cargos e Funções do Estado (código 109001, Governador), referências jan/2026 e mar/2026; lei não localizada)",
-       "link": "https://www.transparencia.rn.gov.br/docs/remuneracao/2026/03.%20Tabela%20de%20Padr%C3%A3o%20Remunerat%C3%B3rio%20de%20Cargos%20e%20Fun%C3%A7%C3%B5es%20-%20Mar%C3%A7o%20de%202026.xlsx"
+       "v": 1,
+       "prova": "Lei nº 9.932, de 15/01/2015 (promulgada pelo presidente da Assembleia Legislativa), art. 1º, desde 01/01/2015; o mesmo valor está na Tabela de Padrão Remuneratório de Cargos e Funções do Estado (código 109001, Governador), ref. jan/2026 e mar/2026",
+       "link": "https://www.al.rn.leg.br/storage/legislacao/2015/02/09/ba33d0ba341af3a08a6089528e053ce3.pdf"
       },
       "formato": {
        "v": 1,
@@ -5591,7 +5591,7 @@
       }
      },
      "a_conferir": [],
-     "fonte": "https://www.al.sp.gov.br/repositorioDados/deputados/despesas_gabinetes.xml"
+     "fonte": "https://www3.al.sp.gov.br/repositorio/dados-abertos/output/xml/despesas.xml"
     },
     "prefeitura": {
      "indice": 0.870813,

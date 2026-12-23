@@ -75,23 +75,119 @@
    ]
   ]
  },
- "site/dados/bens-interior/ce.json": {
+ "dados/municipios/porto_velho/equipe_cargos.csv": {
   "estado": "recusado",
-  "quando": "2026-12-12T22:27:13",
-  "fonte": null,
-  "texto": "m/2304269: 15 para 10 itens",
+  "quando": "2026-12-22T18:12:31+00:00",
+  "fonte": "vereadores/porto_velho",
+  "texto": "o arquivo: 268 para 123 linhas",
   "perdas": [
    [
-    "m/2304269",
-    15,
-    10,
-    "itens"
+    "arquivo",
+    268,
+    123,
+    "linhas"
    ]
-  ]
+  ],
+  "desde": "2026-12-22T18:12:31+00:00"
+ },
+ "site/dados/bens-interior/ce.json": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:08:04+00:00",
+  "fonte": null
  },
  "site/dados/camaras.json": {
   "estado": "aceito",
   "quando": "2026-10-27T17:01:58",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=1100205": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=1200401": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=1302603": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=1400100": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=2111300": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=2211001": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=2304400": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=2408102": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=2507507": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=2611606": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=2704302": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=2800308": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=3106200": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=3205309": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=3304557": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=4314902": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=5103403": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
+  "fonte": null
+ },
+ "site/dados/camaras.json#cid=5208707": {
+  "estado": "aceito",
+  "quando": "2026-12-23T11:04:33+00:00",
   "fonte": null
  },
  "site/dados/prefeituras.json": {

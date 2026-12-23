@@ -4863,150 +4863,347 @@ ano,mes,parlamentar,subcota,valor,documento,matricula
 2026,8,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
 2026,8,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,,
 2026,8,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,,
-2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,,
-2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",13000.0,,
-2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",14000.0,,
-2026,9,ANTONIO HENRIQUE DE CARVALHO P,I Passagens aereas,14352.67,,
-2026,9,ANTONIO HENRIQUE DE CARVALHO P,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",15000.0,,
-2026,9,ANTONIO HENRIQUE DE CARVALHO P,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
-2026,9,BARBARA CARVALHO DA SILVEIRA S,IX Combustíveis e lubrificantes,4992.69,,
-2026,9,BARBARA CARVALHO DA SILVEIRA S,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,,
+2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0023455_9430aacbbc288d86a455dcbe4f65b824.pdf,23455
+2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0023455_9430aacbbc288d86a455dcbe4f65b824.pdf,23455
+2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",13000.0,202609_0023455_c294299e82cc880c974d6af9d6a12c33.pdf,23455
+2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",13000.0,202609_0023455_c294299e82cc880c974d6af9d6a12c33.pdf,23455
+2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",14000.0,202609_0023455_2d7efe5fdaa42b2a7394ded09c950aa0.pdf,23455
+2026,9,ALDO GIL DE MEDEIROS,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",14000.0,202609_0023455_2d7efe5fdaa42b2a7394ded09c950aa0.pdf,23455
+2026,9,ANA PAULA M DE ARAUJO,IX Combustíveis e lubrificantes,6030.4,202609_0099910_8830ca980cac9287b799571d0619bda9.pdf,99910
+2026,9,ANA PAULA M DE ARAUJO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",17500.0,202609_0099910_396badf4abce1dd43c35185ebdae8948.pdf,99910
+2026,9,ANA PAULA M DE ARAUJO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0099910_843755750a3256a1db8cfaf197e76ad4.pdf,99910
+2026,9,ANA PAULA M DE ARAUJO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0099910_87a917a37cc2c1532d4505dea8652faa.pdf,99910
+2026,9,ANTONIO HENRIQUE DE CARVALHO P,I Passagens aereas,14352.67,202609_0008214_d12bc0cfa1bbd308c015664f25894eee.pdf,8214
+2026,9,ANTONIO HENRIQUE DE CARVALHO P,I Passagens aereas,14352.67,202609_0008214_d12bc0cfa1bbd308c015664f25894eee.pdf,8214
+2026,9,ANTONIO HENRIQUE DE CARVALHO P,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",15000.0,202609_0008214_cb0f09e97180803f54ae797a9ad513e5.pdf,8214
+2026,9,ANTONIO HENRIQUE DE CARVALHO P,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",15000.0,202609_0008214_cb0f09e97180803f54ae797a9ad513e5.pdf,8214
+2026,9,ANTONIO HENRIQUE DE CARVALHO P,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0008214_cc494380cf2c0d7748bc1725a73d9ad4.pdf,8214
+2026,9,ANTONIO HENRIQUE DE CARVALHO P,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0008214_cc494380cf2c0d7748bc1725a73d9ad4.pdf,8214
+2026,9,BARBARA CARVALHO DA SILVEIRA S,IX Combustíveis e lubrificantes,4992.69,202609_0023452_3dc49c88e33e494da5728825ae7492ff.pdf,23452
+2026,9,BARBARA CARVALHO DA SILVEIRA S,IX Combustíveis e lubrificantes,4992.69,202609_0023452_3dc49c88e33e494da5728825ae7492ff.pdf,23452
+2026,9,BARBARA CARVALHO DA SILVEIRA S,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0023452_8897ca30a0a73348e821510f536744c1.pdf,23452
+2026,9,BARBARA CARVALHO DA SILVEIRA S,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0023452_8897ca30a0a73348e821510f536744c1.pdf,23452
 2026,9,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
+2026,9,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0023452_94995338674fcd5b113689c1ef1fed61.pdf,23452
 2026,9,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
-2026,9,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
-2026,9,ELISANGELA MARIA DOS SANTOS MO,VI Fornecimento de alimentação do parlamentar,4800.0,,
-2026,9,ELISANGELA MARIA DOS SANTOS MO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,,
+2026,9,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0023452_94995338674fcd5b113689c1ef1fed61.pdf,23452
+2026,9,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0023452_e9981a91e2c8452b9d5a7d98739bb61d.pdf,23452
+2026,9,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0023452_e9981a91e2c8452b9d5a7d98739bb61d.pdf,23452
+2026,9,CARLOS AUGUSTO GOMES DE SOUZA,IX Combustíveis e lubrificantes,14800.0,202609_0020599_8f641d40dc896a7941e591be83405f97.pdf,20599
+2026,9,CARLOS AUGUSTO GOMES DE SOUZA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18000.0,202609_0020599_872818793512c082d69fa7550b662147.pdf,20599
+2026,9,CARLOS AUGUSTO GOMES DE SOUZA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4200.0,202609_0020599_2be48e533dfc4abda9a3459f35cbd9ec.pdf,20599
+2026,9,ELISANGELA MARIA DOS SANTOS MO,VI Fornecimento de alimentação do parlamentar,4800.0,202609_0021326_5833aba914038ee9293835fcbb6b9e0e.pdf,21326
+2026,9,ELISANGELA MARIA DOS SANTOS MO,VI Fornecimento de alimentação do parlamentar,4800.0,202609_0021326_5833aba914038ee9293835fcbb6b9e0e.pdf,21326
+2026,9,ELISANGELA MARIA DOS SANTOS MO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0021326_8aaf068a7274d5d86c26f3d1007a559d.pdf,21326
+2026,9,ELISANGELA MARIA DOS SANTOS MO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0021326_8aaf068a7274d5d86c26f3d1007a559d.pdf,21326
 2026,9,ELISANGELA MARIA DOS SANTOS MO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
 2026,9,ELISANGELA MARIA DOS SANTOS MO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
-2026,9,EVALDO GOMES DA SILVA,IX Combustíveis e lubrificantes,9000.0,,
-2026,9,EVALDO GOMES DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",8000.0,,
-2026,9,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,,
-2026,9,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,,
-2026,9,FABIO NUNEZ NOVO,IV f) Material de expediente e suprimentos de informática,2000.0,,
-2026,9,FABIO NUNEZ NOVO,IX Combustíveis e lubrificantes,9000.0,,
-2026,9,FABIO NUNEZ NOVO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,,
-2026,9,FABIO NUNEZ NOVO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,,
-2026,9,FABIO NUNEZ NOVO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
-2026,9,FIRMINO SOARES PAULO,IX Combustíveis e lubrificantes,11000.0,,
-2026,9,FIRMINO SOARES PAULO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",15000.0,,
-2026,9,FLAVIO R NOGUEIRA JUNIOR,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18500.0,,
-2026,9,FLAVIO R NOGUEIRA JUNIOR,X Serviços de segurança,18499.88,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,185.02,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,196.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,260.04,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,267.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,272.06,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,390.03,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,500.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,500.04,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,505.07,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,520.06,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,580.07,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18120.0,,
-2026,9,FRANCISCO JOSE ALVES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
-2026,9,GESSIVALDO ISAIAS DE C SILVA,IX Combustíveis e lubrificantes,6200.96,,
-2026,9,GESSIVALDO ISAIAS DE C SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",10300.0,,
-2026,9,GESSIVALDO ISAIAS DE C SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9000.0,,
-2026,9,GESSIVALDO ISAIAS DE C SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9500.0,,
-2026,9,GUSTAVO S DE NEIVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",11260.0,,
-2026,9,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,,
-2026,9,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,,
-2026,9,HELIO ISAIAS DA SILVA,I Passagens aereas,6000.0,,
-2026,9,HELIO ISAIAS DA SILVA,II Telefonia,423.1,,
-2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,480.0,,
-2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,525.82,,
-2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,570.11,,
-2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,3984.52,,
-2026,9,HELIO ISAIAS DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,,
-2026,9,HELIO ISAIAS DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
-2026,9,HELIO ISAIAS DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,,
-2026,9,HELIO RODRIGUES ALVES,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,,
-2026,9,HELIO RODRIGUES ALVES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
-2026,9,HELIO RODRIGUES ALVES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",18000.0,,
-2026,9,JOAO MADISON NOGUEIRA,IV a) locação de imóveis,2772.0,,
-2026,9,JOAO MADISON NOGUEIRA,IV c) IPTU,687.7,,
-2026,9,JOAO MADISON NOGUEIRA,IV c) IPTU,687.7,,
-2026,9,JOAO MADISON NOGUEIRA,"IV d) serviços de energia elétrica, água e esgoto",719.27,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,280.05,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,296.66,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.03,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,400.0,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,600.01,,
-2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,10464.64,,
+2026,9,ELISANGELA MARIA DOS SANTOS MO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0021326_889cccb116ae3566299463bbb66cf405.pdf,21326
+2026,9,ELISANGELA MARIA DOS SANTOS MO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0021326_889cccb116ae3566299463bbb66cf405.pdf,21326
+2026,9,EVALDO GOMES DA SILVA,IX Combustíveis e lubrificantes,9000.0,202609_0099896_d15a3db8072513b858efc58ff3505a9b.pdf,99896
+2026,9,EVALDO GOMES DA SILVA,IX Combustíveis e lubrificantes,9000.0,202609_0099896_d15a3db8072513b858efc58ff3505a9b.pdf,99896
+2026,9,EVALDO GOMES DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",8000.0,202609_0099896_447324ce53ab571f7ffc46ffecbd57f8.pdf,99896
+2026,9,EVALDO GOMES DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",8000.0,202609_0099896_447324ce53ab571f7ffc46ffecbd57f8.pdf,99896
+2026,9,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0099896_b5670f0ffd63e4fba5b970ffb38d524f.pdf,99896
+2026,9,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0099896_b5670f0ffd63e4fba5b970ffb38d524f.pdf,99896
+2026,9,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0099896_e7827309e23864c8e73234a1e20e92d8.pdf,99896
+2026,9,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0099896_e7827309e23864c8e73234a1e20e92d8.pdf,99896
+2026,9,FABIO NUNEZ NOVO,IV f) Material de expediente e suprimentos de informática,2000.0,202609_0099930_f4abd7d67ce236e875fffbae383dffc4.pdf,99930
+2026,9,FABIO NUNEZ NOVO,IV f) Material de expediente e suprimentos de informática,2000.0,202609_0099930_f4abd7d67ce236e875fffbae383dffc4.pdf,99930
+2026,9,FABIO NUNEZ NOVO,IX Combustíveis e lubrificantes,9000.0,202609_0099930_b6878ed54313440b8214a1ebad4c31d8.pdf,99930
+2026,9,FABIO NUNEZ NOVO,IX Combustíveis e lubrificantes,9000.0,202609_0099930_b6878ed54313440b8214a1ebad4c31d8.pdf,99930
+2026,9,FABIO NUNEZ NOVO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0099930_2f3dc21c125eacf8234cdb2ee4913663.pdf,99930
+2026,9,FABIO NUNEZ NOVO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0099930_2f3dc21c125eacf8234cdb2ee4913663.pdf,99930
+2026,9,FABIO NUNEZ NOVO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202609_0099930_fd7392c40aaf54a63c2f0d5e64841442.pdf,99930
+2026,9,FABIO NUNEZ NOVO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202609_0099930_fd7392c40aaf54a63c2f0d5e64841442.pdf,99930
+2026,9,FABIO NUNEZ NOVO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0099930_a1d51dd45fa05a1e265597c0cbc683bd.pdf,99930
+2026,9,FABIO NUNEZ NOVO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0099930_a1d51dd45fa05a1e265597c0cbc683bd.pdf,99930
+2026,9,FELIPE DE SOUZA R SAMPAIO,IX Combustíveis e lubrificantes,2972.55,202609_0023451_0df9b3dd3f432c39efe15d5b6bc1924d.pdf,23451
+2026,9,FELIPE DE SOUZA R SAMPAIO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0023451_ee7f56886300347b5f6ac6995f0554f4.pdf,23451
+2026,9,FELIPE DE SOUZA R SAMPAIO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0023451_548e85c3c1ada08be8d5b9f5e836175f.pdf,23451
+2026,9,FELIPE DE SOUZA R SAMPAIO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",12000.0,202609_0023451_2f13200a5fcc6d61bd5a2e087c45a401.pdf,23451
+2026,9,FIRMINO SOARES PAULO,IX Combustíveis e lubrificantes,11000.0,202609_0099882_69cd478b6c03c3fb3f04efba240e275b.pdf,99882
+2026,9,FIRMINO SOARES PAULO,IX Combustíveis e lubrificantes,11000.0,202609_0099882_69cd478b6c03c3fb3f04efba240e275b.pdf,99882
+2026,9,FIRMINO SOARES PAULO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",15000.0,202609_0099882_110796de6138fb62caa439928969a48d.pdf,99882
+2026,9,FIRMINO SOARES PAULO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",15000.0,202609_0099882_110796de6138fb62caa439928969a48d.pdf,99882
+2026,9,FLAVIO R NOGUEIRA JUNIOR,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18500.0,202609_0099900_be7c45522762c5dcd39cab6aee483e71.pdf,99900
+2026,9,FLAVIO R NOGUEIRA JUNIOR,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18500.0,202609_0099900_be7c45522762c5dcd39cab6aee483e71.pdf,99900
+2026,9,FLAVIO R NOGUEIRA JUNIOR,X Serviços de segurança,18499.88,202609_0099900_7f88a2c3d5ca5150ae237239a8429135.pdf,99900
+2026,9,FLAVIO R NOGUEIRA JUNIOR,X Serviços de segurança,18499.88,202609_0099900_7f88a2c3d5ca5150ae237239a8429135.pdf,99900
+2026,9,FRANCISCO DAS CHAGAS LIMMA,IX Combustíveis e lubrificantes,4485.92,202609_0099881_6a093d185ee4519123d26b40cf441f39.pdf,99881
+2026,9,FRANCISCO DAS CHAGAS LIMMA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",7500.0,202609_0099881_330dcd933bda5f2a409509284d1c0c82.pdf,99881
+2026,9,FRANCISCO DAS CHAGAS LIMMA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,,
+2026,9,FRANCISCO DAS CHAGAS LIMMA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202609_0099881_af86f319dac0465e8be2136f078635b0.pdf,99881
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,185.02,202609_0020610_8aa053c5a0f261f648221b3475665a81.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,185.02,202609_0020610_8aa053c5a0f261f648221b3475665a81.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,196.0,202609_0020610_e7f0f6490a922913ee54fcd4e9e4349b.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,196.0,202609_0020610_e7f0f6490a922913ee54fcd4e9e4349b.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_1be91454d67a09d3e02350f309a7ce20.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_b138363c93ee8bc33348b0c5a85915d8.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_a78b7a88ce0a3360076e4b1b2e090ea8.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_1be91454d67a09d3e02350f309a7ce20.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_60f8e546005f587926db8463e3719677.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_5b115c48f93213a214766684624a060a.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_33c5b2632b5dd6405cb43503aa7c5e0c.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_33c5b2632b5dd6405cb43503aa7c5e0c.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_b138363c93ee8bc33348b0c5a85915d8.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_3c4eb68f098c4d6c26814ff1e91606dd.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_3c4eb68f098c4d6c26814ff1e91606dd.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_a78b7a88ce0a3360076e4b1b2e090ea8.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_5b115c48f93213a214766684624a060a.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202609_0020610_60f8e546005f587926db8463e3719677.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202609_0020610_85abbe029b91de56d58387a20619f1f0.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202609_0020610_85abbe029b91de56d58387a20619f1f0.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202609_0020610_23bd570a87ba6838fb5ee2aa535f4bfa.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202609_0020610_452e9d34d9c4db6aec3540e11e67eb78.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202609_0020610_23bd570a87ba6838fb5ee2aa535f4bfa.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202609_0020610_5e4c34ee705965b9a26c4b2369dfae04.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202609_0020610_452e9d34d9c4db6aec3540e11e67eb78.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202609_0020610_5e4c34ee705965b9a26c4b2369dfae04.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,260.04,202609_0020610_35588cefb537ed75e096ee5ef4f96cbb.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,260.04,202609_0020610_35588cefb537ed75e096ee5ef4f96cbb.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,267.0,202609_0020610_0fa98df0ff8770317c5b5fc2891a1eef.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,267.0,202609_0020610_0fa98df0ff8770317c5b5fc2891a1eef.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,272.06,202609_0020610_1174b56dd0d974ed37bf51dd8d4ae9fc.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,272.06,202609_0020610_1174b56dd0d974ed37bf51dd8d4ae9fc.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202609_0020610_cca1d3b5b9420445bc51b2edf4afbf48.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202609_0020610_93c0ff920535797008bc46501ea3cf50.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202609_0020610_76b9b6e498e7f5ce57f45961ba66e574.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202609_0020610_76b9b6e498e7f5ce57f45961ba66e574.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202609_0020610_93c0ff920535797008bc46501ea3cf50.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202609_0020610_cca1d3b5b9420445bc51b2edf4afbf48.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202609_0020610_787009854b1d2e695f480265d7d57552.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202609_0020610_787009854b1d2e695f480265d7d57552.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,390.03,202609_0020610_edd52eb49330df92315ba629e570bff7.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,390.03,202609_0020610_edd52eb49330df92315ba629e570bff7.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,202609_0020610_3428d8b34643e2606b02a65ddba9b22e.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,202609_0020610_3428d8b34643e2606b02a65ddba9b22e.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,202609_0020610_9143b73f32ced0e156bc96217ee93039.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,202609_0020610_9143b73f32ced0e156bc96217ee93039.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,202609_0020610_7d1ccb393fed5024066b373b1722bd05.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,400.0,202609_0020610_7d1ccb393fed5024066b373b1722bd05.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,500.0,202609_0020610_19fe58a9b185982e87bc5376af0850f9.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,500.0,202609_0020610_19fe58a9b185982e87bc5376af0850f9.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,500.04,202609_0020610_875d1657d1bc4a8ba9a5636a4aade276.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,500.04,202609_0020610_875d1657d1bc4a8ba9a5636a4aade276.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,505.07,202609_0020610_09eee2c1c8f7120cda72526a365734dd.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,505.07,202609_0020610_09eee2c1c8f7120cda72526a365734dd.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,520.06,202609_0020610_cead98bd29dfed60c63c9c7561330441.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,520.06,202609_0020610_cead98bd29dfed60c63c9c7561330441.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,580.07,202609_0020610_31b5a39f155037eda41170d0690df61b.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,580.07,202609_0020610_31b5a39f155037eda41170d0690df61b.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18120.0,202609_0020610_eed0a247c8ee309b6bab621565c25c99.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18120.0,202609_0020610_eed0a247c8ee309b6bab621565c25c99.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0020610_a50ecdcd9fa826299843294eb600da84.pdf,20610
+2026,9,FRANCISCO JOSE ALVES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0020610_a50ecdcd9fa826299843294eb600da84.pdf,20610
+2026,9,GEORGIANO FERNANDES LIMA NETO,II Telefonia,2575.42,202609_0099880_106c621d3f2d977d8f07c088201ab5d4.pdf,99880
+2026,9,GEORGIANO FERNANDES LIMA NETO,IX Combustíveis e lubrificantes,5093.26,202609_0099880_c410089b09fc73b5ab795d7c9f35dd78.pdf,99880
+2026,9,GEORGIANO FERNANDES LIMA NETO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0099880_6ad5f07bd3c6f636f4028f3be9792bd1.pdf,99880
+2026,9,GEORGIANO FERNANDES LIMA NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0099880_cf6218971a219b3d939eb245506e14cb.pdf,99880
+2026,9,GESSIVALDO ISAIAS DE C SILVA,IX Combustíveis e lubrificantes,6200.96,202609_0099892_9700dab06cb5e7353ce3e2ece99577d4.pdf,99892
+2026,9,GESSIVALDO ISAIAS DE C SILVA,IX Combustíveis e lubrificantes,6200.96,202609_0099892_9700dab06cb5e7353ce3e2ece99577d4.pdf,99892
+2026,9,GESSIVALDO ISAIAS DE C SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",10300.0,202609_0099892_c8c852d984f10ed21b90763fa32d7f8b.pdf,99892
+2026,9,GESSIVALDO ISAIAS DE C SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",10300.0,202609_0099892_c8c852d984f10ed21b90763fa32d7f8b.pdf,99892
+2026,9,GESSIVALDO ISAIAS DE C SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9000.0,202609_0099892_2db9e9069ccae03e31e1310d845befce.pdf,99892
+2026,9,GESSIVALDO ISAIAS DE C SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9000.0,202609_0099892_2db9e9069ccae03e31e1310d845befce.pdf,99892
+2026,9,GESSIVALDO ISAIAS DE C SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9500.0,202609_0099892_23a3762bc82a7536040b5a79a9a8c180.pdf,99892
+2026,9,GESSIVALDO ISAIAS DE C SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9500.0,202609_0099892_23a3762bc82a7536040b5a79a9a8c180.pdf,99892
+2026,9,GUSTAVO S DE NEIVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",11260.0,202609_0099890_6fe2960287c69e26a7fb70f3e2942fc8.pdf,99890
+2026,9,GUSTAVO S DE NEIVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",11260.0,202609_0099890_6fe2960287c69e26a7fb70f3e2942fc8.pdf,99890
+2026,9,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202609_0099890_c50f07328c5447bcad6fc63f657090f5.pdf,99890
+2026,9,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202609_0099890_c50f07328c5447bcad6fc63f657090f5.pdf,99890
+2026,9,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0099890_2ee7aab75b0783b8fb7b219d5c3e425a.pdf,99890
+2026,9,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0099890_2ee7aab75b0783b8fb7b219d5c3e425a.pdf,99890
+2026,9,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",14500.0,202609_0099890_3a733d1f25f115fb2ca2813ff876778d.pdf,99890
+2026,9,HELIO ISAIAS DA SILVA,I Passagens aereas,6000.0,202609_0099915_0416741a65b86e2583fa2ef13df546b2.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,I Passagens aereas,6000.0,202609_0099915_0416741a65b86e2583fa2ef13df546b2.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,II Telefonia,423.1,202609_0099915_c582c5badb39d5069290446847232069.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,II Telefonia,423.1,202609_0099915_c582c5badb39d5069290446847232069.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,480.0,202609_0099915_916d82f3edfb1e7b93741eb4091470fd.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,480.0,202609_0099915_916d82f3edfb1e7b93741eb4091470fd.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,525.82,202609_0099915_8bee5c0887a8aa407ce440b16bc81585.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,525.82,202609_0099915_8bee5c0887a8aa407ce440b16bc81585.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,570.11,202609_0099915_066a29a00abe7ff45e063652883a6b35.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,570.11,202609_0099915_066a29a00abe7ff45e063652883a6b35.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,3984.52,202609_0099915_c7a8bad934f38a15cdcaae5163a170ba.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,3984.52,202609_0099915_c7a8bad934f38a15cdcaae5163a170ba.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0099915_2eb2be6a3cbeb684cad073792437e7ce.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0099915_2eb2be6a3cbeb684cad073792437e7ce.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0099915_56c6568002d6af8e8a1d73e5d85b5bd6.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0099915_56c6568002d6af8e8a1d73e5d85b5bd6.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0099915_9058380bb84cf28e38e04ec1052216de.pdf,99915
+2026,9,HELIO ISAIAS DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0099915_9058380bb84cf28e38e04ec1052216de.pdf,99915
+2026,9,HELIO RODRIGUES ALVES,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0023852_809fbf3937382ab3569880c4a5212db5.pdf,23852
+2026,9,HELIO RODRIGUES ALVES,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202609_0023852_809fbf3937382ab3569880c4a5212db5.pdf,23852
+2026,9,HELIO RODRIGUES ALVES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0023852_190a1a9d6677112a431c0b7fb34703f6.pdf,23852
+2026,9,HELIO RODRIGUES ALVES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0023852_190a1a9d6677112a431c0b7fb34703f6.pdf,23852
+2026,9,HELIO RODRIGUES ALVES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",18000.0,202609_0023852_0b1e3f923266279f69cdc4c80b18fd1b.pdf,23852
+2026,9,HELIO RODRIGUES ALVES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",18000.0,202609_0023852_0b1e3f923266279f69cdc4c80b18fd1b.pdf,23852
+2026,9,JOAO MADISON NOGUEIRA,IV a) locação de imóveis,2772.0,202609_0099921_d28ea66e79af96a345ebcc11c90f2aa8.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IV a) locação de imóveis,2772.0,202609_0099921_d28ea66e79af96a345ebcc11c90f2aa8.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IV c) IPTU,687.7,202609_0099921_5e69bee9f5d666c6b5c9c9b7f6ba8875.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IV c) IPTU,687.7,202609_0099921_b0ae96ff718dbbdd8879e5029c313fe3.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IV c) IPTU,687.7,202609_0099921_5e69bee9f5d666c6b5c9c9b7f6ba8875.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IV c) IPTU,687.7,202609_0099921_b0ae96ff718dbbdd8879e5029c313fe3.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,"IV d) serviços de energia elétrica, água e esgoto",719.27,202609_0099921_99712bb334e3ace091a0e39011262740.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,"IV d) serviços de energia elétrica, água e esgoto",719.27,202609_0099921_99712bb334e3ace091a0e39011262740.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,202609_0099921_39758557ea0c98a6fe93949b8cca3a3b.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,202609_0099921_39758557ea0c98a6fe93949b8cca3a3b.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,202609_0099921_4309a9c8e62937d1df388e91d64d2565.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,202609_0099921_4309a9c8e62937d1df388e91d64d2565.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_f30f63af1081d46ccf66e0aa1aa68a49.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_bca7e12637212a432201be0acc1b4ac6.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_f30f63af1081d46ccf66e0aa1aa68a49.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_4e4f9675b3e546ce79ae67b105964105.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_bca7e12637212a432201be0acc1b4ac6.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_e29631ac6a1b8d7c1294c57311e8d657.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_1ff27dc6b85ba855fff191d2a6883b19.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_4e4f9675b3e546ce79ae67b105964105.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_1ff27dc6b85ba855fff191d2a6883b19.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202609_0099921_e29631ac6a1b8d7c1294c57311e8d657.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,280.05,202609_0099921_7d51ebdf581f94d7f6452db6e557fc29.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,280.05,202609_0099921_7d51ebdf581f94d7f6452db6e557fc29.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,296.66,202609_0099921_4fbe97389ce0d7a17ff37a22653d3783.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,296.66,202609_0099921_4fbe97389ce0d7a17ff37a22653d3783.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202609_0099921_7c03ef65ea5c090d5b606b143fc19365.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202609_0099921_7c03ef65ea5c090d5b606b143fc19365.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202609_0099921_e10aab3cbbbc1d5bfcaac5371b8aebe2.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202609_0099921_e10aab3cbbbc1d5bfcaac5371b8aebe2.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.03,202609_0099921_cc5d297609fec8ccf9f2e5dcc6bae3bd.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.03,202609_0099921_cc5d297609fec8ccf9f2e5dcc6bae3bd.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,400.0,202609_0099921_179d707ba864de1a4722fca2e12ce8c9.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,400.0,202609_0099921_179d707ba864de1a4722fca2e12ce8c9.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,600.01,202609_0099921_6ebd444fc0210552b23b4292a31ebef9.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,600.01,202609_0099921_6ebd444fc0210552b23b4292a31ebef9.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,10464.64,202609_0099921_b91ac1c4dff24e24136bfa767c676ac6.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,10464.64,202609_0099921_b91ac1c4dff24e24136bfa767c676ac6.pdf,99921
 2026,9,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
-2026,9,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,,
-2026,9,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
-2026,9,JOSE HELIO DE CARVALHO OLIVEIR,IX Combustíveis e lubrificantes,5555.81,,
-2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5900.0,,
-2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,,
-2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,,
-2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",12500.0,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,260.06,,
+2026,9,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
+2026,9,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,202609_0099921_d8d7962c0643cfcdf467f3e564b39283.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,202609_0099921_d8d7962c0643cfcdf467f3e564b39283.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0099921_b7212ef29a0050be066ce929b25d4f38.pdf,99921
+2026,9,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0099921_b7212ef29a0050be066ce929b25d4f38.pdf,99921
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,IX Combustíveis e lubrificantes,5555.81,202609_0099878_e751d8024e3302db8e8e15b752154773.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,IX Combustíveis e lubrificantes,5555.81,202609_0099878_e751d8024e3302db8e8e15b752154773.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5900.0,202609_0099878_e2f0e11c8e47a5669864eb99ebd6966c.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5900.0,202609_0099878_e2f0e11c8e47a5669864eb99ebd6966c.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0099878_6af8dbb55032ba720b4c9d8712df9979.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0099878_6af8dbb55032ba720b4c9d8712df9979.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,202609_0099878_85e859e53228f626631cad2826f33020.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,202609_0099878_85e859e53228f626631cad2826f33020.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",12500.0,202609_0099878_066d38e46a29b8d32dec47594824101b.pdf,99878
+2026,9,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",12500.0,202609_0099878_066d38e46a29b8d32dec47594824101b.pdf,99878
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,135.72,202609_0024944_f3b160fba4471a09d04c952d9944cd88.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,217.5,202609_0024944_0804d581cd04a9bfd93b60f66a14edbb.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,217.5,202609_0024944_57872009dfb68a887f59c858da5bfd20.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,265.44,202609_0024944_bea3c215462e49c0d70d329bb8cb0d91.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,290.0,202609_0024944_e8150e6a3ff02d6d9af0e56d58759060.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,290.0,202609_0024944_c361461241590d3a5531d3a8852d17b0.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,290.0,202609_0024944_deaeda42191821ed21b9a3ec8ef67a1e.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,290.0,202609_0024944_32546483a78f8ca99a7f64a21d08f1f6.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,290.0,202609_0024944_b66b7e40b2d7ecfd5b583f0a4a8f7df2.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,318.4,202609_0024944_5111480a830b9d238a137a16537fb9f6.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,352.93,202609_0024944_13c214bf734bfdf2e37c576ea5a738bd.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,477.6,202609_0024944_8d5c17245bc97fdc5fe8e55ac33e7307.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,IX Combustíveis e lubrificantes,567.07,202609_0024944_c68cb87a703b5ef42e7da43d26d61a06.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",17500.0,202609_0024944_3ced7bf1566ab3a6f583c510a11d549d.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",3500.0,202609_0024944_79b2843a663626e84341bea8ff1c3d49.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0024944_b50f3a466bba376712b18b477d456aa2.pdf,24944
+2026,9,MARCUS VINICIUS M KALUME,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,202609_0024944_20eaf23059bb4a5958bf0f6f26c1049c.pdf,24944
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,260.06,202609_0099928_8d56ac1a6fb60ca395067ec287232c22.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,260.06,202609_0099928_8d56ac1a6fb60ca395067ec287232c22.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,260.06,202609_0099928_8d56ac1a6fb60ca395067ec287232c22.pdf,99928
 2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,286.68,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,305.35,,
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,305.35,202609_0099928_424ce52f3f892adad72f96c6e54a9f4e.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,305.35,202609_0099928_424ce52f3f892adad72f96c6e54a9f4e.pdf,99928
 2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,306.09,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,314.09,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,314.76,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,320.56,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,320.69,,
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,314.09,202609_0099928_01496c0629778773c8c6b523b940403a.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,314.09,202609_0099928_01496c0629778773c8c6b523b940403a.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,314.76,202609_0099928_356e288e3d9b8d8033b8d7c4b8514c4a.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,314.76,202609_0099928_356e288e3d9b8d8033b8d7c4b8514c4a.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,320.56,202609_0099928_289bd1ea0f8ba4c26134ee97d79a6ba9.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,320.56,202609_0099928_289bd1ea0f8ba4c26134ee97d79a6ba9.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,320.56,202609_0099928_289bd1ea0f8ba4c26134ee97d79a6ba9.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,320.69,202609_0099928_e5d2822257c6278cedbe55a0e9c83c74.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,320.69,202609_0099928_e5d2822257c6278cedbe55a0e9c83c74.pdf,99928
 2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,325.03,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,330.23,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,337.77,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,350.0,,
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,330.23,202609_0099928_1f6d9a87689fe4b59a9e05c710ed0436.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,330.23,202609_0099928_1f6d9a87689fe4b59a9e05c710ed0436.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,337.77,202609_0099928_a2af92b9f9bdbbfac412d69f053e6aa7.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,337.77,202609_0099928_a2af92b9f9bdbbfac412d69f053e6aa7.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,350.0,202609_0099928_7eb1acecd9353ed008fce6feec9581d9.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,350.0,202609_0099928_7eb1acecd9353ed008fce6feec9581d9.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,350.0,202609_0099928_7eb1acecd9353ed008fce6feec9581d9.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,352.18,,
 2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,352.18,,
 2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,359.11,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,372.79,,
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,372.79,202609_0099928_849f96e2e027e39afe89b5c43df6ca16.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,372.79,202609_0099928_849f96e2e027e39afe89b5c43df6ca16.pdf,99928
 2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,382.37,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,425.95,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,445.66,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,455.49,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,474.12,,
-2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,585.47,,
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,382.37,,
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,425.95,202609_0099928_568563a60858e89e70eec625d3867dec.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,425.95,202609_0099928_568563a60858e89e70eec625d3867dec.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,445.66,202609_0099928_1a0e22806672fd31888f46bb9684a737.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,445.66,202609_0099928_1a0e22806672fd31888f46bb9684a737.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,455.49,202609_0099928_a33fa28a23599e546ef0dd8a00894578.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,455.49,202609_0099928_a33fa28a23599e546ef0dd8a00894578.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,455.49,202609_0099928_a33fa28a23599e546ef0dd8a00894578.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,474.12,202609_0099928_8a688b6a2b87c02787aafb35dcf9c13a.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,585.47,202609_0099928_2edace9b9ead0a309df6a79f73469762.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,585.47,202609_0099928_2edace9b9ead0a309df6a79f73469762.pdf,99928
+2026,9,MARDEN LUIS B C E MENESES,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",11800.0,,
 2026,9,MARDEN LUIS B C E MENESES,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",11800.0,,
 2026,9,MARDEN LUIS B C E MENESES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
 2026,9,MARDEN LUIS B C E MENESES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
+2026,9,MARDEN LUIS B C E MENESES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
+2026,9,MARDEN LUIS B C E MENESES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
+2026,9,MARDEN LUIS B C E MENESES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
+2026,9,MARIA DA GRACAS DE M S NUNES,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",10000.0,202609_0012953_6067fd44d43209f966a87cd46161b904.pdf,12953
+2026,9,MARIA DA GRACAS DE M S NUNES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0012953_848d7d6978e333af01c88a35ee654879.pdf,12953
+2026,9,MARIA DA GRACAS DE M S NUNES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0012953_74421e7cc85fb88143dbf7e7cb8f60ac.pdf,12953
+2026,9,MARIA DA GRACAS DE M S NUNES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10500.0,202609_0012953_12fa00b87a93be50f2e36fe84f3211fc.pdf,12953
+2026,9,RUBENS DE SOUSA VIEIRA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",4000.0,,
 2026,9,RUBENS DE SOUSA VIEIRA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",4000.0,,
 2026,9,RUBENS DE SOUSA VIEIRA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",12000.0,,
-2026,9,RUBENS DE SOUSA VIEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
-2026,9,RUBENS DE SOUSA VIEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",16000.0,,
-2026,9,SIMONE PEREIRA DE FARIAS ARAUJ,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18500.0,,
-2026,9,SIMONE PEREIRA DE FARIAS ARAUJ,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",18500.0,,
+2026,9,RUBENS DE SOUSA VIEIRA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",12000.0,,
+2026,9,RUBENS DE SOUSA VIEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0010705_af2bef8b43225b592a56779ea0b07baa.pdf,10705
+2026,9,RUBENS DE SOUSA VIEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0010705_af2bef8b43225b592a56779ea0b07baa.pdf,10705
+2026,9,RUBENS DE SOUSA VIEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",16000.0,202609_0010705_8af3ef30803ec9dfe2a9f71b6f7f2c0b.pdf,10705
+2026,9,RUBENS DE SOUSA VIEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",16000.0,202609_0010705_8af3ef30803ec9dfe2a9f71b6f7f2c0b.pdf,10705
+2026,9,SEVERO MARIA EULALIO NETO,IV a) locação de imóveis,2350.0,202609_0099872_bccf47810ad41620eb5dc43a643f6d4a.pdf,99872
+2026,9,SEVERO MARIA EULALIO NETO,IV j) Locação ou aquisição de licença de uso de software,12000.0,202609_0099872_5ffffccabf1b145ce147547303a38983.pdf,99872
+2026,9,SEVERO MARIA EULALIO NETO,IX Combustíveis e lubrificantes,11189.96,202609_0099872_fdff5b29c5027b1b24adcea2617b025a.pdf,99872
+2026,9,SEVERO MARIA EULALIO NETO,VI Fornecimento de alimentação do parlamentar,3900.0,202609_0099872_884c8064b2a0206a66b9ed9ff502faf2.pdf,99872
+2026,9,SEVERO MARIA EULALIO NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202609_0099872_98a7665ce9da7932bdba75811f0849b1.pdf,99872
+2026,9,SEVERO MARIA EULALIO NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202609_0099872_f1d0feb92f098ba5c9c55fb186687c6f.pdf,99872
+2026,9,SIMONE PEREIRA DE FARIAS ARAUJ,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18500.0,202609_0017502_08f63181666f014a3a3a1c0a4e4bc9bc.pdf,17502
+2026,9,SIMONE PEREIRA DE FARIAS ARAUJ,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18500.0,202609_0017502_08f63181666f014a3a3a1c0a4e4bc9bc.pdf,17502
+2026,9,SIMONE PEREIRA DE FARIAS ARAUJ,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",18500.0,202609_0017502_7c4613f336be8085db6fbffe8076670e.pdf,17502
+2026,9,SIMONE PEREIRA DE FARIAS ARAUJ,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",18500.0,202609_0017502_7c4613f336be8085db6fbffe8076670e.pdf,17502
 2026,9,THALES COELHO PIMENTEL,IV a) locação de imóveis,8000.0,,
-2026,9,THALES COELHO PIMENTEL,IX Combustíveis e lubrificantes,8000.0,,
-2026,9,THALES COELHO PIMENTEL,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",7000.0,,
-2026,9,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,,
-2026,9,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
-2026,9,VINICIUS PONTES DO NASCIMENTO,IX Combustíveis e lubrificantes,6020.84,,
-2026,9,VINICIUS PONTES DO NASCIMENTO,IX Combustíveis e lubrificantes,8200.0,,
-2026,9,VINICIUS PONTES DO NASCIMENTO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",13500.0,,
-2026,9,VINICIUS PONTES DO NASCIMENTO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
+2026,9,THALES COELHO PIMENTEL,IV a) locação de imóveis,8000.0,,
+2026,9,THALES COELHO PIMENTEL,IX Combustíveis e lubrificantes,8000.0,202609_0023453_8aada45d971071973dbc94bee13d64f6.pdf,23453
+2026,9,THALES COELHO PIMENTEL,IX Combustíveis e lubrificantes,8000.0,202609_0023453_8aada45d971071973dbc94bee13d64f6.pdf,23453
+2026,9,THALES COELHO PIMENTEL,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",7000.0,202609_0023453_40542afab454aff94c3237ff2c2f286d.pdf,23453
+2026,9,THALES COELHO PIMENTEL,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",7000.0,202609_0023453_40542afab454aff94c3237ff2c2f286d.pdf,23453
+2026,9,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0023453_8a53b7af14eeb430fab0c5d97e0ba669.pdf,23453
+2026,9,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0023453_8a53b7af14eeb430fab0c5d97e0ba669.pdf,23453
+2026,9,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0023453_cccb4f6a3308b0dfe26412ca076e587d.pdf,23453
+2026,9,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0023453_cccb4f6a3308b0dfe26412ca076e587d.pdf,23453
+2026,9,VINICIUS PONTES DO NASCIMENTO,IX Combustíveis e lubrificantes,6020.84,202609_0023450_9e86edb47a4072a844a2949b237a87b7.pdf,23450
+2026,9,VINICIUS PONTES DO NASCIMENTO,IX Combustíveis e lubrificantes,6020.84,202609_0023450_9e86edb47a4072a844a2949b237a87b7.pdf,23450
+2026,9,VINICIUS PONTES DO NASCIMENTO,IX Combustíveis e lubrificantes,8200.0,202609_0023450_773e1a1f70217bc5124eb5ea02ba113f.pdf,23450
+2026,9,VINICIUS PONTES DO NASCIMENTO,IX Combustíveis e lubrificantes,8200.0,202609_0023450_773e1a1f70217bc5124eb5ea02ba113f.pdf,23450
+2026,9,VINICIUS PONTES DO NASCIMENTO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",13500.0,202609_0023450_877b43ec39f8c27d7546388ba3bff4a6.pdf,23450
+2026,9,VINICIUS PONTES DO NASCIMENTO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",13500.0,202609_0023450_877b43ec39f8c27d7546388ba3bff4a6.pdf,23450
+2026,9,VINICIUS PONTES DO NASCIMENTO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0023450_d20803b5dfcc3fca26da334752542646.pdf,23450
+2026,9,VINICIUS PONTES DO NASCIMENTO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202609_0023450_d20803b5dfcc3fca26da334752542646.pdf,23450
+2026,9,WILSON NUNES BRANDAO,IX Combustíveis e lubrificantes,2928.82,202609_0099993_d4f0ee58d482bf89291d77a54f47a913.pdf,99993
+2026,9,WILSON NUNES BRANDAO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",13000.0,202609_0099993_a5bde040ab8f10cab09c4a1b95b1e9ae.pdf,99993
+2026,9,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0099993_f0b5c9599af4eafdce7bff753894e3a2.pdf,99993
+2026,9,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0099993_3500f64f5be2f9ed123462b4846e2c2d.pdf,99993
+2026,9,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202609_0099993_064c7c028d66794462e3bbbb36a33468.pdf,99993
+2026,9,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202609_0099993_e677902babe8d9905ce41692bcc13e72.pdf,99993
 2026,10,ANA PAULA M DE ARAUJO,IX Combustíveis e lubrificantes,6100.0,202610_0099910_49793ee0cddf18a818fb42bc09106402.pdf,99910
 2026,10,ANA PAULA M DE ARAUJO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",17500.0,202610_0099910_d228b5c845dae1608129fad891151fef.pdf,99910
 2026,10,ANA PAULA M DE ARAUJO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202610_0099910_4179823f67d77e5e1f003b2b6c56de36.pdf,99910
@@ -5015,22 +5212,104 @@ ano,mes,parlamentar,subcota,valor,documento,matricula
 2026,10,ANTONIO HENRIQUE DE CARVALHO P,IX Combustíveis e lubrificantes,480.07,202610_0008214_4ecc19b08ec07c40e7c7ab583add00ad.pdf,8214
 2026,10,ANTONIO HENRIQUE DE CARVALHO P,IX Combustíveis e lubrificantes,13527.61,202610_0008214_40b8071c6b7a72aa1ef2af4a3e7738a4.pdf,8214
 2026,10,ANTONIO HENRIQUE DE CARVALHO P,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",10000.0,202610_0008214_15310461fc98084ac492d42c27f28344.pdf,8214
-2026,10,ANTONIO HENRIQUE DE CARVALHO P,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0008214_9476f4f6344e259abbc30dd2136f7daa.pdf,8214
 2026,10,ANTONIO HENRIQUE DE CARVALHO P,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0008214_88198aff89d5fd79f2d624c762d8f981.pdf,8214
-2026,10,ELISANGELA MARIA DOS SANTOS MO,VI Fornecimento de alimentação do parlamentar,4050.0,202610_0021326_a5f883c7bcbdbcfcbfdb2f7cc9e7239f.pdf,21326
+2026,10,ANTONIO HENRIQUE DE CARVALHO P,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0008214_9476f4f6344e259abbc30dd2136f7daa.pdf,8214
+2026,10,BARBARA CARVALHO DA SILVEIRA S,IX Combustíveis e lubrificantes,4986.28,202610_0023452_98e651a1ac262d8ef71963cb8f367e7c.pdf,23452
+2026,10,BARBARA CARVALHO DA SILVEIRA S,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202610_0023452_833bda88a589fd0c1ac5b4e9099ea72b.pdf,23452
+2026,10,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0023452_8cafb8dd8319db6982466919c2f1ee93.pdf,23452
+2026,10,BARBARA CARVALHO DA SILVEIRA S,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0023452_36c537e9594ecfaa9c81437370e858d2.pdf,23452
+2026,10,BARBARA CARVALHO DA SILVEIRA S,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",5000.0,202610_0023452_8a59fcf9e996bb319cd62aebdbe02434.pdf,23452
+2026,10,ELISANGELA MARIA DOS SANTOS MO,VI Fornecimento de alimentação do parlamentar,4050.0,202610_0021326_2644f6ec8bf6fe1fe6d23ee221874d2d.pdf,21326
 2026,10,ELISANGELA MARIA DOS SANTOS MO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202610_0021326_4de746d0fa3d6a086d99522f22a77ea0.pdf,21326
 2026,10,ELISANGELA MARIA DOS SANTOS MO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202611_0021326_a45c48e3852376e5279d4320900cbe68.pdf,21326
-2026,10,ELISANGELA MARIA DOS SANTOS MO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0021326_7264e8d4e5e79571541516b283d95748.pdf,21326
-2026,10,ELISANGELA MARIA DOS SANTOS MO,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",5000.0,202610_0021326_b9d5a1cf1a62291448b0412a29123e31.pdf,21326
+2026,10,ELISANGELA MARIA DOS SANTOS MO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0021326_504c60918de6c09e67a57471885a6419.pdf,21326
+2026,10,ELISANGELA MARIA DOS SANTOS MO,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",5000.0,202610_0021326_df441b930e655274a7b795d8e2c368f9.pdf,21326
 2026,10,EVALDO GOMES DA SILVA,IX Combustíveis e lubrificantes,9000.0,202610_0099896_fee319793864dba2441e70068e0820b1.pdf,99896
 2026,10,EVALDO GOMES DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",8000.0,202610_0099896_7715e03b2f890032cb1c949bad414d5f.pdf,99896
-2026,10,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202610_0099896_767287833258ef0815bbabe072032268.pdf,99896
 2026,10,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202610_0099896_5394d4fd4fd1c853da34ab1743488079.pdf,99896
+2026,10,EVALDO GOMES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202610_0099896_767287833258ef0815bbabe072032268.pdf,99896
+2026,10,FABIO NUNEZ NOVO,IV f) Material de expediente e suprimentos de informática,1500.0,202610_0099930_98139ad3bc07a8eeda9840641689b91a.pdf,99930
+2026,10,FABIO NUNEZ NOVO,IX Combustíveis e lubrificantes,6500.0,202610_0099930_b6878ed54313440b8214a1ebad4c31d8.pdf,99930
+2026,10,FABIO NUNEZ NOVO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202610_0099930_7c8f679e1bed94ca985cc969012b4742.pdf,99930
+2026,10,FABIO NUNEZ NOVO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0099930_ff72c7997c18cec7a30cb52669d4c3b0.pdf,99930
+2026,10,FABIO NUNEZ NOVO,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",7000.0,202610_0099930_759e64903c5e734f15dbe30d83adce18.pdf,99930
+2026,10,FELIPE DE SOUZA R SAMPAIO,IX Combustíveis e lubrificantes,928.55,202610_0023451_2c665c6b9cc1dbf69a919eb2cf38cab8.pdf,23451
+2026,10,FELIPE DE SOUZA R SAMPAIO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202610_0023451_716c2bba981b5d3edcf5c5e4a89d3f15.pdf,23451
+2026,10,FELIPE DE SOUZA R SAMPAIO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",2500.0,202610_0023451_e24cb5a8789dfb15b6600bca7c7d7c21.pdf,23451
+2026,10,FELIPE DE SOUZA R SAMPAIO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202610_0023451_2a03f4a633a38f4b9f57feb402bacd0e.pdf,23451
+2026,10,FELIPE DE SOUZA R SAMPAIO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0023451_9481242a5c948f2571e8d531db6c6937.pdf,23451
+2026,10,FELIPE DE SOUZA R SAMPAIO,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",7500.0,202610_0023451_bf2ad5fa916d028abed1d98b3915c160.pdf,23451
+2026,10,FIRMINO SOARES PAULO,IX Combustíveis e lubrificantes,6514.85,202610_0099882_319bd556c05be9b909aeb0c139066092.pdf,99882
+2026,10,FIRMINO SOARES PAULO,IX Combustíveis e lubrificantes,8200.0,202610_0099882_9a724d4509980c3e5d9621be3c275624.pdf,99882
+2026,10,FIRMINO SOARES PAULO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",15000.0,202610_0099882_5adf9ddd533c879011b11892002830a4.pdf,99882
 2026,10,FLAVIO R NOGUEIRA JUNIOR,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18500.0,202610_0099900_be7c45522762c5dcd39cab6aee483e71.pdf,99900
 2026,10,FLAVIO R NOGUEIRA JUNIOR,X Serviços de segurança,18499.88,202610_0099900_7f88a2c3d5ca5150ae237239a8429135.pdf,99900
+2026,10,FRANCISCO DAS CHAGAS LIMMA,IV f) Material de expediente e suprimentos de informática,6000.0,202610_0099881_065b3c31e1b29f0d2bf7b3ed5d86ea4d.pdf,99881
+2026,10,FRANCISCO DAS CHAGAS LIMMA,IX Combustíveis e lubrificantes,200.0,202610_0099881_514ce2665557006e656a1bc074edda09.pdf,99881
+2026,10,FRANCISCO DAS CHAGAS LIMMA,IX Combustíveis e lubrificantes,350.06,202610_0099881_6c94e124ae3513ff2210030bca1f593f.pdf,99881
+2026,10,FRANCISCO DAS CHAGAS LIMMA,IX Combustíveis e lubrificantes,9944.45,202610_0099881_c6db1b2fbee806e4d8d2c61c3e480ca8.pdf,99881
+2026,10,FRANCISCO DAS CHAGAS LIMMA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",7500.0,202610_0099881_ef0353e749e3cdb328efd4ff7404c7df.pdf,99881
+2026,10,FRANCISCO DAS CHAGAS LIMMA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202610_0099881_f821e548107008bf54e5830e3d4a71fa.pdf,99881
+2026,10,FRANCISCO DAS CHAGAS LIMMA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",10000.0,202610_0099881_d5172eec409d2b74bc1c01a9787ac160.pdf,99881
+2026,10,FRANCISCO DAS CHAGAS LIMMA,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",8000.0,202610_0099881_f678a0ed0f37acf236999ae9ff62e3a9.pdf,99881
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,100.0,202610_0020610_6095addd1ecce48cd82500243be79086.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,100.0,202610_0020610_858a65264ed84ed3aab0a99e4ea59a6d.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,100.0,202610_0020610_8ba6152725412ce6122d222d2750c18e.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,130.0,202610_0020610_56a4e3043ab233a0661337dfbc66c8b2.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,150.0,202610_0020610_881272aa3d1bc3866189be8e03bbbbd2.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,150.0,202610_0020610_d0e2974ad68f6e7873d02d9418dd2c67.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,150.0,202610_0020610_1f9b7057810afcaa31db249bf5293623.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,154.82,202610_0020610_1747459f1c6b724cdfd5dd12a1aa92fd.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202610_0020610_e188acc0afcb1308909fc51095abca25.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.0,202610_0020610_9ce8ebbd91f975cc5d0cafd44910a02c.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,200.01,202610_0020610_2e92b8242f4be341ac13ed5559d6d461.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,220.0,202610_0020610_48dc78e4fb591aa83af50ece46b0bec7.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,220.06,202610_0020610_388e4d79c5b15f9d5ee40bf708d275b7.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,250.0,202610_0020610_d6305c402bc57f093c926a62280e958c.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202610_0020610_fd3baf0fe230e7c6928b810d4054bb92.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.0,202610_0020610_d5572a020ab2f6a7d3b1dc51592adbb9.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,300.04,202610_0020610_d8f866cc6568ecaf5eee117e20cfd2a6.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,IX Combustíveis e lubrificantes,524.3,202610_0020610_f46af87325726b748021236925b99543.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18120.0,202610_0020610_08f7cee762e5a92b8f9fadbcfc6f9ed4.pdf,20610
+2026,10,FRANCISCO JOSE ALVES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,,
+2026,10,FRANCISCO JOSE ALVES DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,,
+2026,10,GEORGIANO FERNANDES LIMA NETO,II Telefonia,2581.31,202610_0099880_89f24e314078ff543e8c65190237fc0e.pdf,99880
+2026,10,GEORGIANO FERNANDES LIMA NETO,IX Combustíveis e lubrificantes,5135.02,202610_0099880_7f2fa956ad39270972a7735d75458cf9.pdf,99880
+2026,10,GEORGIANO FERNANDES LIMA NETO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202610_0099880_8c6643b29a1533e25df130318a148142.pdf,99880
+2026,10,GEORGIANO FERNANDES LIMA NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202610_0099880_f9c826a40484091ae414144ae4191eee.pdf,99880
+2026,10,GESSIVALDO ISAIAS DE C SILVA,IX Combustíveis e lubrificantes,6298.66,202610_0099892_9700dab06cb5e7353ce3e2ece99577d4.pdf,99892
+2026,10,GESSIVALDO ISAIAS DE C SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",10300.0,202610_0099892_c8c852d984f10ed21b90763fa32d7f8b.pdf,99892
+2026,10,GESSIVALDO ISAIAS DE C SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9000.0,202610_0099892_4a990ad76859ed0dfe7511fb5cc06d39.pdf,99892
+2026,10,GESSIVALDO ISAIAS DE C SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9500.0,202610_0099892_6b81187c5d2d54b052177378b878c6c0.pdf,99892
+2026,10,GUSTAVO S DE NEIVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",11260.0,202610_0099890_6fe2960287c69e26a7fb70f3e2942fc8.pdf,99890
+2026,10,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202610_0099890_5f26611fb292ac0ceabf63cd111de6bb.pdf,99890
+2026,10,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202610_0099890_ac739447c3732358d488bb6fb75eb8ca.pdf,99890
+2026,10,GUSTAVO S DE NEIVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",9800.0,202610_0099890_3a733d1f25f115fb2ca2813ff876778d.pdf,99890
+2026,10,GUSTAVO S DE NEIVA,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",13725.0,202610_0099890_8b5b1b147da2aea3ec3f00873a12b8f1.pdf,99890
+2026,10,HELIO ISAIAS DA SILVA,I Passagens aereas,6000.0,202610_0099915_953fa88062099fe7839da56f72a8a2a2.pdf,99915
+2026,10,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,200.01,202610_0099915_51d2ccd1d98d684f3dcb52a6c310ca64.pdf,99915
+2026,10,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,245.0,202610_0099915_a78edd97c51c44aeb76ab8da84f6f617.pdf,99915
+2026,10,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,300.0,,
+2026,10,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,532.84,202610_0099915_aca6348ab91612e8314d968ce9f8f18e.pdf,99915
+2026,10,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,793.39,202610_0099915_cd9dd6e0ce96c81ad17e631cef827d8b.pdf,99915
+2026,10,HELIO ISAIAS DA SILVA,IX Combustíveis e lubrificantes,3854.55,202610_0099915_3cd2d42578c2f963cfcf69976aba40b2.pdf,99915
+2026,10,HELIO ISAIAS DA SILVA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202610_0099915_b66e3bf54550a435a593405455d59892.pdf,99915
+2026,10,HELIO ISAIAS DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0099915_87b07c763ab585ff2e433920fa93fa44.pdf,99915
+2026,10,HELIO ISAIAS DA SILVA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202610_0099915_5257b7f0a67887c84f96efe3ab62f538.pdf,99915
 2026,10,HELIO RODRIGUES ALVES,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",14000.0,202610_0023852_3cfcf7579a7ec451e797dcf3a970b21d.pdf,23852
 2026,10,HELIO RODRIGUES ALVES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0023852_50cd9924fd7562f80410330ef16c444b.pdf,23852
 2026,10,HELIO RODRIGUES ALVES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",18000.0,202610_0023852_727b6be5d02f6c03f2acaeb204414096.pdf,23852
+2026,10,JOAO MADISON NOGUEIRA,"IV d) serviços de energia elétrica, água e esgoto",1154.03,202610_0099921_81eac3bf8c83db9ab070c2e46807e32c.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202610_0099921_25bd7823f95aaa5718b31f2dd18a378c.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202610_0099921_cccb3af53fbb691e39542a6d62adb11a.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,302.82,202610_0099921_e4fc5671056ee7c448e521524d17f513.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,368.35,202610_0099921_82c74987ef8b75d8664910103abbd1f1.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,370.11,202610_0099921_4f9b906e598c44208e24911f25f8f7ed.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,6185.11,202610_0099921_6030fc1d55cf2649f189d88bba24cc35.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0099921_92729934a0615e9c848195bef9bedec5.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0099921_e446a18845819fc62095c4e10dcfbd31.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0099921_773d37904ff706e44a5bb91c6b25ccb0.pdf,99921
+2026,10,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0099921_391aa8203ad390f0b242120c5c7a0657.pdf,99921
 2026,10,JOSE HELIO DE CARVALHO OLIVEIR,IX Combustíveis e lubrificantes,5423.56,202610_0099878_a4f45eb216d63ad625b57627c31fb962.pdf,99878
 2026,10,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",13000.0,202610_0099878_faf0919c899e587f528b4d4563b2b2b9.pdf,99878
 2026,10,JOSE HELIO DE CARVALHO OLIVEIR,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",18500.0,202610_0099878_7fc27784d56cc06c4f9def411d54775a.pdf,99878
@@ -5039,21 +5318,69 @@ ano,mes,parlamentar,subcota,valor,documento,matricula
 2026,10,MARCUS VINICIUS M KALUME,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0024944_cb7868377c2ab2082a3a49aca463e775.pdf,24944
 2026,10,MARCUS VINICIUS M KALUME,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0024944_63800ebb75329f53327bbe0a243f4100.pdf,24944
 2026,10,MARCUS VINICIUS M KALUME,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",7000.0,202610_0024944_a5eb8da820909beaf999f2f148ad921a.pdf,24944
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,254.86,202610_0099928_1a0e22806672fd31888f46bb9684a737.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,272.14,202610_0099928_8a688b6a2b87c02787aafb35dcf9c13a.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,273.34,202610_0099928_01496c0629778773c8c6b523b940403a.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,280.01,,
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,290.01,202610_0099928_289bd1ea0f8ba4c26134ee97d79a6ba9.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,300.15,202610_0099928_356e288e3d9b8d8033b8d7c4b8514c4a.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,306.82,202610_0099928_a33fa28a23599e546ef0dd8a00894578.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,310.02,202610_0099928_1c76620d648e16fcd51f4dca6bda9c25.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,318.0,202610_0099928_2edace9b9ead0a309df6a79f73469762.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,325.28,202610_0099928_8d56ac1a6fb60ca395067ec287232c22.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,332.57,202610_0099928_424ce52f3f892adad72f96c6e54a9f4e.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,338.3,202610_0099928_2e685626a0cd78760bd634e3ba39e099.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,343.77,202610_0099928_1f6d9a87689fe4b59a9e05c710ed0436.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,383.66,202610_0099928_568563a60858e89e70eec625d3867dec.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,444.86,202610_0099928_7eb1acecd9353ed008fce6feec9581d9.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,492.38,202610_0099928_e5d2822257c6278cedbe55a0e9c83c74.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,IX Combustíveis e lubrificantes,547.63,202610_0099928_a2af92b9f9bdbbfac412d69f053e6aa7.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",4000.0,202610_0099928_c2468f2f7d49cfc18ffe580c0956643b.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0099928_b695ca96f0c402c3935cabc1c4b52bfe.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0099928_167e5a4f599320c71147f75b632b8728.pdf,99928
+2026,10,MARDEN LUIS B C E MENESES,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",13000.0,202610_0099928_7996e240ba45b92da024fc8d46b6933a.pdf,99928
 2026,10,SEVERO MARIA EULALIO NETO,IV a) locação de imóveis,2350.0,202610_0099872_d893766588a85187dd18a90ba4521ec2.pdf,99872
 2026,10,SEVERO MARIA EULALIO NETO,IX Combustíveis e lubrificantes,8550.0,202610_0099872_ae7af315bf0f4a536fe6ceceb50ef43d.pdf,99872
 2026,10,SEVERO MARIA EULALIO NETO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",12000.0,202610_0099872_dcc69bcda52c74b2adadd8a4c374c873.pdf,99872
 2026,10,SEVERO MARIA EULALIO NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",2550.0,202610_0099872_0bb80fc0118fdbe53ff2bb473cc27449.pdf,99872
 2026,10,SEVERO MARIA EULALIO NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",3500.0,202610_0099872_22c31bde16fa1ab2facab606a6f9f763.pdf,99872
-2026,10,SEVERO MARIA EULALIO NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202610_0099872_38386c13bdf3a725264298e2fc2e6f5d.pdf,99872
 2026,10,SEVERO MARIA EULALIO NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202610_0099872_54525dd1ec37ccbda6470d031341d5d4.pdf,99872
+2026,10,SEVERO MARIA EULALIO NETO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",4000.0,202610_0099872_38386c13bdf3a725264298e2fc2e6f5d.pdf,99872
+2026,10,SIMONE PEREIRA DE FARIAS ARAUJ,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",18500.0,202610_0017502_dc8f76e56b7018db4a04d14fbb3569ae.pdf,17502
+2026,10,SIMONE PEREIRA DE FARIAS ARAUJ,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",13725.0,,
 2026,10,THALES COELHO PIMENTEL,IV a) locação de imóveis,8000.0,202610_0023453_93ca95f885c72e471ea635ef04556ada.pdf,23453
 2026,10,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202610_0023453_9a6cd855330b01b920488a98b19d2ab4.pdf,23453
 2026,10,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0023453_a70c1178319dc589167a2da9e777d9a3.pdf,23453
 2026,10,THALES COELHO PIMENTEL,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0023453_e778ccac42f3648fc5fea7fe4d4097a7.pdf,23453
 2026,10,THALES COELHO PIMENTEL,"XII Divulgação da atividade parlamentar, exceto nos cento e oitenta dias anteriores à data das eleições de âmbito federal, estadual ou municipal",7000.0,202610_0023453_94ff3bd4599822482d97c4715d3a267f.pdf,23453
+2026,10,VINICIUS PONTES DO NASCIMENTO,IX Combustíveis e lubrificantes,4717.42,202610_0023450_bcd0bfd345744e629db4f701b19376a3.pdf,23450
+2026,10,VINICIUS PONTES DO NASCIMENTO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",13500.0,202610_0023450_877b43ec39f8c27d7546388ba3bff4a6.pdf,23450
+2026,10,VINICIUS PONTES DO NASCIMENTO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202610_0023450_9578f81a7816ad29ad1220ad2bd2b419.pdf,23450
 2026,10,WILSON NUNES BRANDAO,IX Combustíveis e lubrificantes,2992.72,202610_0099993_a6444690df104b19412ff84db09e69b4.pdf,99993
 2026,10,WILSON NUNES BRANDAO,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",13000.0,,
 2026,10,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0099993_a193ba0275b118b1955dcbed6f0aa1e5.pdf,99993
 2026,10,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0099993_f416a7dcf8966ebef27f501df95b0490.pdf,99993
 2026,10,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,202610_0099993_ec6d3df9a824b179244cc773bb57007e.pdf,99993
 2026,10,WILSON NUNES BRANDAO,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",6000.0,202610_0099993_a64b8c8300477003be8a94cabb6c8f12.pdf,99993
+2026,11,JOAO MADISON NOGUEIRA,IV c) IPTU,687.7,202611_0099921_5e69bee9f5d666c6b5c9c9b7f6ba8875.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,150.0,202611_0099921_fedf0f593a957263e4cb898658135396.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,170.09,202611_0099921_8a555a589c652fb0a58eace9469a8e9a.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,202611_0099921_3267f9bbdd82b2016a3532f110dc36aa.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,202611_0099921_c4e60a43588e68fb3c0ad77800007a40.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,202611_0099921_61f488c9d0f753584df4a99bffcc3395.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.0,202611_0099921_95c4c9c2f7ab5b55ecfb5285f367cb7f.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,200.22,202611_0099921_e2aa623b4bcdb95b8171033ce2cb28e2.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202611_0099921_92c93fa697b797a13d89854e0efffbdd.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,250.0,202611_0099921_c8df841f1fbf3aca31a1155ffc78dc01.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,294.42,202611_0099921_e7d2030fe5ab2a5e1bb3ba50f0054a43.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202611_0099921_36f28d8659499005107b43d47ff96745.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202611_0099921_29875c90042fe0c7804535454b24c48e.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202611_0099921_4263eafc056aa90634c6e0bff8f05b6c.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202611_0099921_09d211171048213754c18019cfa5d3ec.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,300.0,202611_0099921_fcad65ed59222c613fd269769ef653e9.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,340.05,202611_0099921_8431fe1f619294d6f8ce5fedc8f0d8aa.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,399.28,202611_0099921_c1ea7b3f517ba68e650f2655d1a9ce64.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,IX Combustíveis e lubrificantes,546.31,202611_0099921_0f7e6455856fc4206951e6ddecc7abc9.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,"VIII Locação ou fretamento de aeronaves, embarcações e veículo automotores",2772.0,202611_0099921_c41215314349074cdef8b0fe7262f195.pdf,99921
+2026,11,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",5000.0,,
+2026,11,JOAO MADISON NOGUEIRA,"XI Contratação para fins de apoio ao exercício do mandato parlamentar, de consultorias e trabalhos técnicos, permitidas pesquisas socioeconômicas",8000.0,202611_0099921_124b1fac663c912392093351c9611051.pdf,99921

@@ -1325,9 +1325,9 @@
    "id": "1506628",
    "ano": 2025,
    "mes": 10,
-   "viagens": 2,
-   "diarias": 3162.75,
-   "passagens": 14489.95,
+   "viagens": 3,
+   "diarias": 4366.85,
+   "passagens": 19407.85,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2535,9 +2535,9 @@
    "id": "2082680",
    "ano": 2025,
    "mes": 11,
-   "viagens": 4,
-   "diarias": 4826.4,
-   "passagens": 18398.56,
+   "viagens": 5,
+   "diarias": 5325.95,
+   "passagens": 24386.31,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2927,7 +2927,7 @@
    "mes": 5,
    "viagens": 2,
    "diarias": 18961.82,
-   "passagens": 57897.25,
+   "passagens": 57997.8,
    "outros": 303.31,
    "devolucao": 0.0
   },
@@ -3815,9 +3815,9 @@
    "id": "3170974",
    "ano": 2025,
    "mes": 7,
-   "viagens": 5,
+   "viagens": 6,
    "diarias": 2427.3,
-   "passagens": 16126.88,
+   "passagens": 17365.89,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -3827,7 +3827,7 @@
    "mes": 8,
    "viagens": 5,
    "diarias": 6162.25,
-   "passagens": 28193.16,
+   "passagens": 28291.16,
    "outros": 84.1,
    "devolucao": 1679.85
   },
@@ -4658,7 +4658,7 @@
    "viagens": 7,
    "diarias": 1593.2,
    "passagens": 0.0,
-   "outros": 229.87,
+   "outros": 422.98,
    "devolucao": 0.0
   },
   {
@@ -4975,9 +4975,9 @@
    "id": "4154185",
    "ano": 2025,
    "mes": 11,
-   "viagens": 7,
+   "viagens": 8,
    "diarias": 2102.3,
-   "passagens": 23142.83,
+   "passagens": 27163.18,
    "outros": 0.0,
    "devolucao": 0.0
   },

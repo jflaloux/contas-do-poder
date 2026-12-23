@@ -349,6 +349,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2500304,Alagoa Grande,camara,202610,LUIS LUCINDO DA SILVA,VEREADOR,vereador,9000.00,,,,,
 2500304,Alagoa Grande,camara,202610,MARCELO CARLOS DA SILVA,VEREADOR PRESIDENTE,vereador,12000.00,,,,,
 2500304,Alagoa Grande,camara,202610,RONALDO MARQUES LINS,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,AQUILIS MELO DA SILVA,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,CARLOS MARCIEL DOS SANTOS,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,CLAUDIO LUCIO BARBOSA,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,CLAUDIO ROBERTO DOS SANTOS,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,ERNANI CAVALCANTE CHAVES FILHO,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,EVERTON FLAVIO FERREIRA BERNARDO,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,JOCELIO RODRIGUES DA SILVA,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,JOEDSON DA SILVA COUTINHO,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,LUIS LUCINDO DA SILVA,VEREADOR,vereador,9000.00,,,,,
+2500304,Alagoa Grande,camara,202611,MARCELO CARLOS DA SILVA,VEREADOR PRESIDENTE,vereador,12000.00,,,,,
+2500304,Alagoa Grande,camara,202611,RONALDO MARQUES LINS,VEREADOR,vereador,9000.00,,,,,
 2500304,Alagoa Grande,prefeitura,202601,JOAO BOSCO CARNEIRO NETO,PREFEITO,prefeito,24000.00,,,,,Prefeitura Municipal de Alagoa Grande
 2500304,Alagoa Grande,prefeitura,202601,ADAUTO JOSE SILVA COUTINHO,SECRETARIO MUNICIPAL DE TRANSPORTE,secretario,6000.00,,,,,Prefeitura Municipal de Alagoa Grande
 2500304,Alagoa Grande,prefeitura,202601,DENNISE AMALYA DA SILVA JANUARIO,SECRETARIO DA COMUNICAÇAO,secretario,6988.40,,,,,Prefeitura Municipal de Alagoa Grande
@@ -647,6 +658,10 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2500403,Alagoa Nova,prefeitura,202610,ALINE PAULO RICARDO DA SILVA,SECRETARIO(A) DE FINANÇAS/COM,secretario,8000.00,,,,,Prefeitura Municipal de Alagoa Nova
 2500403,Alagoa Nova,prefeitura,202610,JEFFERSON BARBOSA LIRA,SECRETARIO DE CULTURA TUR. E JUVENTUDE,secretario,8000.00,,,,,Prefeitura Municipal de Alagoa Nova
 2500403,Alagoa Nova,prefeitura,202610,WALFREDO LEAL COSTA JUNIOR,VICE-PREFEITO /ELETIVO,vice,12000.00,,,,,Prefeitura Municipal de Alagoa Nova
+2500403,Alagoa Nova,prefeitura,202611,FRANCINILDO PIMENTEL DA SILVA,PREFEITO /ELETIVO,prefeito,48000.00,,,,,Prefeitura Municipal de Alagoa Nova
+2500403,Alagoa Nova,prefeitura,202611,ALINE PAULO RICARDO DA SILVA,SECRETARIO(A) DE FINANÇAS/COM,secretario,16000.00,,,,,Prefeitura Municipal de Alagoa Nova
+2500403,Alagoa Nova,prefeitura,202611,JEFFERSON BARBOSA LIRA,SECRETARIO DE CULTURA TUR. E JUVENTUDE,secretario,16000.00,,,,,Prefeitura Municipal de Alagoa Nova
+2500403,Alagoa Nova,prefeitura,202611,WALFREDO LEAL COSTA JUNIOR,VICE-PREFEITO /ELETIVO,vice,24000.00,,,,,Prefeitura Municipal de Alagoa Nova
 2500502,Alagoinha,camara,202601,ADELSON BATISTA DE MELO,VEREADOR PRESIDENTE,vereador,9904.70,,,,,
 2500502,Alagoinha,camara,202601,ASSIS SALVIANO BERNARDO,VEREADORES,vereador,7819.50,,,,,
 2500502,Alagoinha,camara,202601,DAVI OLIVEIRA E SILVA,VEREADORES,vereador,7819.50,,,,,
@@ -1193,6 +1208,8 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2500577,Algodão de Jandaíra,prefeitura,202609,JOSE CICERO MOUZINHO DA SILVA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Algodão de Jandaíra
 2500577,Algodão de Jandaíra,prefeitura,202610,HUMBERTO DOS SANTOS,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Algodão de Jandaíra
 2500577,Algodão de Jandaíra,prefeitura,202610,JOSE CICERO MOUZINHO DA SILVA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Algodão de Jandaíra
+2500577,Algodão de Jandaíra,prefeitura,202611,HUMBERTO DOS SANTOS,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Algodão de Jandaíra
+2500577,Algodão de Jandaíra,prefeitura,202611,JOSE CICERO MOUZINHO DA SILVA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Algodão de Jandaíra
 2500601,Alhandra,camara,202601,DANIEL MIGUEL DA SILVA,VEREADORES,vereador,10200.00,,,,,
 2500601,Alhandra,camara,202601,EDILEUDO DA SILVA SALVINO,VEREADORES,vereador,10200.00,,,,,
 2500601,Alhandra,camara,202601,EDILSON PEREIRA DA SILVA,VEREADORES,vereador,10200.00,,,,,
@@ -1303,6 +1320,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2500601,Alhandra,camara,202610,JULIANA GOMES DE ALMEIDA VIDAL,VEREADORES,vereador,10200.00,,,,,
 2500601,Alhandra,camara,202610,MANOEL FERREIRA BRAGA,VEREADORES,vereador,10200.00,,,,,
 2500601,Alhandra,camara,202610,SEVERINO BELMIRO ALVES,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,DANIEL MIGUEL DA SILVA,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,EDILEUDO DA SILVA SALVINO,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,EDILSON PEREIRA DA SILVA,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,FRANCIS ALEX RODRIGUES DE PONTES,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,JOAO FERREIRA DA SILVA FILHO,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,JOAO NASCIMENTO DE PAULA,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,JOSE ROBERTO LOURENCO DOS SANTOS,VEREADORES,vereador,15300.00,,,,,
+2500601,Alhandra,camara,202611,JOSE SILVA DE SOUZA,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,JULIANA GOMES DE ALMEIDA VIDAL,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,MANOEL FERREIRA BRAGA,VEREADORES,vereador,10200.00,,,,,
+2500601,Alhandra,camara,202611,SEVERINO BELMIRO ALVES,VEREADORES,vereador,10200.00,,,,,
 2500601,Alhandra,prefeitura,202601,MARCELO RODRIGUES DA COSTA,PREFEITO,prefeito,33333.25,,,,,Prefeitura Municipal de Alhandra
 2500601,Alhandra,prefeitura,202601,ANTONNIA KAROLYNA ALMEIDA RODRIGUES,SECRETARIO DE FINANCAS E PLANEJAMENTO DAS100,secretario,13333.30,,,,,Prefeitura Municipal de Alhandra
 2500601,Alhandra,prefeitura,202601,EDIELSON NUNES DOS SANTOS,SECRETARIO DO MEIO AMBIENTE DAS100,secretario,13333.30,,,,,Prefeitura Municipal de Alhandra
@@ -1506,6 +1534,19 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2500700,São João do Rio do Peixe,camara,202610,RIVELINO RIBEIRO DE SOUSA,VEREADOR,vereador,9900.00,,,,,
 2500700,São João do Rio do Peixe,camara,202610,SHEILA GONCALVES GOMES,VEREADOR,vereador,9900.00,,,,,
 2500700,São João do Rio do Peixe,camara,202610,VALDERY SOARES DE CARVALHO,VEREADOR,vereador,9900.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,ANTONIO LUIZ DE SOUSA,VEREADOR,vereador,14850.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,CARLA CRISTINE NOBRE DA SILVA FERNANDES,VEREADOR,vereador,4950.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,CARLOS SENA DE ANDRADE,VEREADOR,vereador,20850.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,JOAO FERREIRA DE SOUSA FILHO,VEREADOR,vereador,14850.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,JOSE IVAM GONCALVES BARBOSA,VEREADOR,vereador,11550.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,JOSE SAMUEL ANTONINO ALVES,VEREADOR,vereador,14850.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,MANUEL PIRES DE SOUSA,VEREADOR,vereador,3300.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,MARCONDES VIEIRA DA SILVA,VEREADOR,vereador,11550.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,MAZIELDO ABREU DO NASCIMENTO,VEREADOR,vereador,14850.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,NORMANDO GOMES DE ALMEIDA,VEREADOR,vereador,14850.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,RIVELINO RIBEIRO DE SOUSA,VEREADOR,vereador,14850.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,SHEILA GONCALVES GOMES,VEREADOR,vereador,14850.00,,,,,
+2500700,São João do Rio do Peixe,camara,202611,VALDERY SOARES DE CARVALHO,VEREADOR,vereador,12375.00,,,,,
 2500700,São João do Rio do Peixe,prefeitura,202601,LUIZ CLAUDINO DE CARVALHO FLORENCIO,PREFEITO,prefeito,26250.00,,,,,Prefeitura Municipal de São João do Rio do Peixe
 2500700,São João do Rio do Peixe,prefeitura,202601,DAMIANA MARTINS LEONEL,SECRETARIO (A) DE TRANSPORTES,secretario,7000.00,,,,,Prefeitura Municipal de São João do Rio do Peixe
 2500700,São João do Rio do Peixe,prefeitura,202601,FLAVIA FELIX DE SOUSA,SECRETARIO (A) DE COMUNICACAO E TEC DA INFORMACAO,secretario,7000.00,,,,,Prefeitura Municipal de São João do Rio do Peixe
@@ -1803,6 +1844,13 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2500734,Amparo,prefeitura,202610,JOSEILMA ANSELMO FERREIRA,SECRETARIOA DE FINANCAS,secretario,5000.00,,,,,Prefeitura Municipal de Amparo
 2500734,Amparo,prefeitura,202610,NOALDO FERREIRA NUNES FILHO,SECRETARIO A DE ADMINISTRACAO,secretario,4600.00,,,,,Prefeitura Municipal de Amparo
 2500734,Amparo,prefeitura,202610,CICERO FRANCISCO MACIEL,VICEPREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Amparo
+2500734,Amparo,prefeitura,202611,TARCIO GABRIEL ALVES DE BRITO RAFAEL,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Amparo
+2500734,Amparo,prefeitura,202611,CASSIO RENAN SILVA BRITO,SECRETARIO DE TRANSPORTES,secretario,4000.00,,,,,Prefeitura Municipal de Amparo
+2500734,Amparo,prefeitura,202611,FABIANA DE FATIMA DO NASCIMENTO,SECRETARIO A DE SAUDE,secretario,5333.33,,,,,Prefeitura Municipal de Amparo
+2500734,Amparo,prefeitura,202611,JOSE CARLOS ALVES DE OLIVEIRA,SECRETARIO DE ESPORTE CULTURA LAZER E TURISMO,secretario,4000.00,,,,,Prefeitura Municipal de Amparo
+2500734,Amparo,prefeitura,202611,JOSEILMA ANSELMO FERREIRA,SECRETARIOA DE FINANCAS,secretario,6333.33,,,,,Prefeitura Municipal de Amparo
+2500734,Amparo,prefeitura,202611,NOALDO FERREIRA NUNES FILHO,SECRETARIO A DE ADMINISTRACAO,secretario,4600.00,,,,,Prefeitura Municipal de Amparo
+2500734,Amparo,prefeitura,202611,CICERO FRANCISCO MACIEL,VICEPREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Amparo
 2500775,Aparecida,camara,202601,ANDREIA ISABELLE OLIVEIRA CABRAL,VEREADOR,vereador,6600.00,,,,,
 2500775,Aparecida,camara,202601,ANTONIO NORVINO DA SILVA,VEREADOR,vereador,6600.00,,,,,
 2500775,Aparecida,camara,202601,CICERO FABIO DE SOUSA ALVARENGA,VEREADOR,vereador,9270.00,,,,,
@@ -1893,6 +1941,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2500775,Aparecida,camara,202610,MARCOS DAMIAO FONSECA DE SOUSA,VEREADOR,vereador,6600.00,,,,,
 2500775,Aparecida,camara,202610,MAYRA EDWIGES ALVES DE FIGUEIREDO,VEREADOR,vereador,6600.00,,,,,
 2500775,Aparecida,camara,202610,RONALDO MOURAO DE SOUSA,VEREADOR,vereador,6600.00,,,,,
+2500775,Aparecida,camara,202611,ANDREIA ISABELLE OLIVEIRA CABRAL,VEREADOR,vereador,9900.00,,,,,
+2500775,Aparecida,camara,202611,ANTONIO NORVINO DA SILVA,VEREADOR,vereador,9900.00,,,,,
+2500775,Aparecida,camara,202611,CICERO FABIO DE SOUSA ALVARENGA,VEREADOR,vereador,13905.00,,,,,
+2500775,Aparecida,camara,202611,FELIPE LOURENCO DE SOUSA,VEREADOR,vereador,9900.00,,,,,
+2500775,Aparecida,camara,202611,FRANCISCO FARIAS JUNIOR,VEREADOR,vereador,9900.00,,,,,
+2500775,Aparecida,camara,202611,JUDIVAN LUCAS DE BARROS,VEREADOR,vereador,9900.00,,,,,
+2500775,Aparecida,camara,202611,MARCOS DAMIAO FONSECA DE SOUSA,VEREADOR,vereador,9900.00,,,,,
+2500775,Aparecida,camara,202611,MAYRA EDWIGES ALVES DE FIGUEIREDO,VEREADOR,vereador,9900.00,,,,,
+2500775,Aparecida,camara,202611,RONALDO MOURAO DE SOUSA,VEREADOR,vereador,9900.00,,,,,
 2500775,Aparecida,prefeitura,202601,JOAO RABELO DE SA NETO,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Aparecida
 2500775,Aparecida,prefeitura,202601,ANTONIONE PONTES ABRANTES,SECRETARIO DE FINANCAS CDS,secretario,5000.00,,,,,Prefeitura Municipal de Aparecida
 2500775,Aparecida,prefeitura,202601,DAMIAO NORVINO DA SILVA,SECRETARIO DE CULTURA ESPORTE E TURISMO CDS,secretario,5000.00,,,,,Prefeitura Municipal de Aparecida
@@ -2735,6 +2792,18 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2501104,Areia,camara,202610,RAFAEL THOME DE SOUZA,VEREADORA,vereador,1240.00,,,,,
 2501104,Areia,camara,202610,SEVERINO PEREIRA FRANQLIM DA SILVA,VEREADORA,vereador,9300.00,,,,,
 2501104,Areia,camara,202610,VANILDA HONORIO DA SILVA,VEREADOR PRESIDENTE,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,CLAUDIO GOMES DE LIMA,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,EDGLEY DE BRITO SANTOS,VEREADORA,vereador,10695.00,,,,,
+2501104,Areia,camara,202611,JOAO PAULO DE SOUZA MACEDO,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,JOSIVALDO GONCALVES DA SILVA,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,LUANA RAYCE DE LIMA MOREIRA,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,MARCELO DOS SANTOS MELO,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,MARIA DA PENHA LUCIANO SOARES,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,NELMA CARNEIRO CAVALCANTE,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,OZIEL EVARISTO DA SILVA,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,RAFAEL THOME DE SOUZA,VEREADORA,vereador,2790.00,,,,,
+2501104,Areia,camara,202611,SEVERINO PEREIRA FRANQLIM DA SILVA,VEREADORA,vereador,9300.00,,,,,
+2501104,Areia,camara,202611,VANILDA HONORIO DA SILVA,VEREADOR PRESIDENTE,vereador,9765.00,,,,,
 2501104,Areia,prefeitura,202601,ALCIDES PEREIRA DE MELO FILHO,SECRETARIO DE FINANCAS,secretario,7000.00,,,,,Prefeitura Municipal de Areia
 2501104,Areia,prefeitura,202601,ELYSSON DE SOUZA CRUZ,SECRETARIO DE MEIO AMBIENTE,secretario,14000.00,,,,,Prefeitura Municipal de Areia
 2501104,Areia,prefeitura,202601,EVERSON DANILO DE VASCONCELOS SANTOS,SECRETARIO DE SAUDE,secretario,7000.00,,,,,Fundo Municipal de Saúde de Areia
@@ -2837,6 +2906,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2501104,Areia,prefeitura,202610,RINALDO BANDEIRA DA SILVA COSTA,SECRETARIO DE CULTURA,secretario,7000.00,,,,,Prefeitura Municipal de Areia
 2501104,Areia,prefeitura,202610,VALMIRA SANTOS PERAZZO,SECRETARIO DE ASSISTENCIA SOCIAL,secretario,7000.00,,,,,Prefeitura Municipal de Areia
 2501104,Areia,prefeitura,202610,LUIZ FRANCISCO DOS SANTOS NETO,VICEPREFEITO,vice,6451.61,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,VANILDA HONORIO DA SILVA,PREFEITO INTERINO,prefeito,6666.66,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,ALCIDES PEREIRA DE MELO FILHO,SECRETARIO DE FINANCAS,secretario,7000.00,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,ELYSSON DE SOUZA CRUZ,SECRETARIO DE MEIO AMBIENTE,secretario,7000.00,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,EVERSON DANILO DE VASCONCELOS SANTOS,SECRETARIO DE SAUDE,secretario,7000.00,,,,,Fundo Municipal de Saúde de Areia
+2501104,Areia,prefeitura,202611,FABIANNA PERAZZO DE MELO CABRAL,SECRETARIO DE INFRAESTRUTURA,secretario,7000.00,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,FRANKLIN FELIZARDO DA SILVA BARBOZA,SECRETARIO DE ESPORTES,secretario,7000.00,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,NEYTON OSEAS RIBEIRO,SECRETARIO DE TRANSPORTES,secretario,7000.00,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,NIELSON SANDRO VASCONCELOS DE ALBUQUERQUE,SECRETARIO DE EDUCACAO,secretario,10599.29,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,RINALDO BANDEIRA DA SILVA COSTA,SECRETARIO DE CULTURA,secretario,7000.00,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,VALMIRA SANTOS PERAZZO,SECRETARIO DE ASSISTENCIA SOCIAL,secretario,7000.00,,,,,Prefeitura Municipal de Areia
+2501104,Areia,prefeitura,202611,LUIZ FRANCISCO DOS SANTOS NETO,VICEPREFEITO,vice,7000.00,,,,,Prefeitura Municipal de Areia
 2501153,Areia de Baraúnas,camara,202601,ALIDIANO GABRIEL DE ANDRADE,VEREADOR,vereador,6000.00,,,,,
 2501153,Areia de Baraúnas,camara,202601,DAMIAO BRITO DE ARAUJO,VEREADOR,vereador,6000.00,,,,,
 2501153,Areia de Baraúnas,camara,202601,DJEAN FARIAS DE ANDRADE,VEREADOR,vereador,6000.00,,,,,
@@ -3358,6 +3438,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2501302,Aroeiras,prefeitura,202610,MIRILEIDE SILVEIRA BARBOSA,SECRETARIO(A) DE EDUCACAO,secretario,10000.00,,,,,Prefeitura Municipal de Aroeiras
 2501302,Aroeiras,prefeitura,202610,MYLTON DOMINGUES DE AGUIAR MARQUES,SECRETARIO DE ADMINISTRACAO E FINANCAS,secretario,10000.00,,,,,Prefeitura Municipal de Aroeiras
 2501302,Aroeiras,prefeitura,202610,JOSE GOMES DA SILVA,VICE PREFEITO CONSTITUCIONAL,vice,12000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,DOMINGOS MARQUES BARBOSA FILHO,PREFEITO CONSTITUCIONAL,prefeito,24000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,ANGELA DOROTHEA DE AGUIAR MARQUES,SECRETARIO DE SAUDE MUNICIPAL,secretario,10000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,CANDIDO BARBOSA CAVALCANTE RAMOS,SECRETARIO DE AGRICULTURA DO MUNICIPIO,secretario,10000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,CARLOS LINCOLN BARBOSA,SECRETARIO(A) DE CULTURA E TURISMO,secretario,10000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,DAVI SILVA CAVALCANTI,SECRETARIO DE INFRA ESTRUTURA,secretario,25000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,MILTON BARBOSA DO EGITO,"SECRETARIO(A) DE CULTURA, ESPORTE E LAZE",secretario,10000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,MIRILEIDE SILVEIRA BARBOSA,SECRETARIO(A) DE EDUCACAO,secretario,10000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,MYLTON DOMINGUES DE AGUIAR MARQUES,SECRETARIO DE ADMINISTRACAO E FINANCAS,secretario,10000.00,,,,,Prefeitura Municipal de Aroeiras
+2501302,Aroeiras,prefeitura,202611,JOSE GOMES DA SILVA,VICE PREFEITO CONSTITUCIONAL,vice,12000.00,,,,,Prefeitura Municipal de Aroeiras
 2501351,Assunção,camara,202601,ANAZILDA QUEIROZ CORREIA,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
 2501351,Assunção,camara,202601,COSME INACIO MACIEL,VEREADOR,vereador,6000.00,,,,,
 2501351,Assunção,camara,202601,DENISE GONÇALVES DOS SANTOS,VEREADOR,vereador,6000.00,,,,,
@@ -3781,6 +3870,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2501500,Bananeiras,camara,202610,LUCIVANIA BARBOSA OLIVEIRA DA SILVA,VEREADOR (A),vereador,7500.00,,,,,
 2501500,Bananeiras,camara,202610,VITAL DE MORAIS SANTA CRUZ,VEREADOR (A),vereador,7500.00,,,,,
 2501500,Bananeiras,camara,202610,YRAJA FERREIRA DE SOUSA,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,ADEMIR MARINHO GOMES,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,ALEX MOTA DE FONTES,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,ANTONIO MARQUES BATISTA,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,ELIELSON DA SILVA GOMES,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,GILSON ROSARIO DA SILVA,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,ICARO CASSIO DOS SNTOS MARQUES CORDEIRO,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,JOSE MARCELO BEZERRA DA SILVA,VEREADOR (A) PRESIDENTE,vereador,13850.00,,,,,
+2501500,Bananeiras,camara,202611,KILSON RAYFF DANTAS DA SILVA,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,LUCIVANIA BARBOSA OLIVEIRA DA SILVA,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,VITAL DE MORAIS SANTA CRUZ,VEREADOR (A),vereador,7500.00,,,,,
+2501500,Bananeiras,camara,202611,YRAJA FERREIRA DE SOUSA,VEREADOR (A),vereador,7500.00,,,,,
 2501500,Bananeiras,prefeitura,202601,MATHEUS DE MELO BEZERRA CAVALCANTI,PREFEITO,prefeito,22000.00,,,,,Prefeitura Municipal de Bananeiras
 2501500,Bananeiras,prefeitura,202601,ADRIANA BEZERRA CAVALCANTI MEDEIROS,SECRETARIO MUNICIPAL,secretario,8100.00,,,,,Prefeitura Municipal de Bananeiras
 2501500,Bananeiras,prefeitura,202601,DESIANE MAIARA GOMES DOS SANTOS,SECRETARIO MUNICIPAL,secretario,7231.14,,,,,Prefeitura Municipal de Bananeiras
@@ -5228,6 +5328,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2502102,Boa Ventura,camara,202610,JOSIANA BENTO BARBOSA,VEREADOR,vereador,6000.00,,,,,
 2502102,Boa Ventura,camara,202610,RONALDO ALVARENGA DE SOUSA,VEREADOR,vereador,6000.00,,,,,
 2502102,Boa Ventura,camara,202610,SUELY ALMEIDA DE CARVALHO,VEREADOR,vereador,6000.00,,,,,
+2502102,Boa Ventura,camara,202611,AELSON BENTO DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2502102,Boa Ventura,camara,202611,FRANCISCO JOSE QUEIROGA PINTO,VEREADOR,vereador,6000.00,,,,,
+2502102,Boa Ventura,camara,202611,FRANCISCO VICENTE DE FREITAS FILHO,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
+2502102,Boa Ventura,camara,202611,JEFFESON PAULO DE MARROCOS,VEREADOR,vereador,6000.00,,,,,
+2502102,Boa Ventura,camara,202611,JOSE GERVAZIO JUNIOR,VEREADOR,vereador,6000.00,,,,,
+2502102,Boa Ventura,camara,202611,JOSE RIBAMAR PRUDENCIO RODRIGUES,VEREADOR,vereador,6000.00,,,,,
+2502102,Boa Ventura,camara,202611,JOSIANA BENTO BARBOSA,VEREADOR,vereador,6000.00,,,,,
+2502102,Boa Ventura,camara,202611,RONALDO ALVARENGA DE SOUSA,VEREADOR,vereador,6000.00,,,,,
+2502102,Boa Ventura,camara,202611,SUELY ALMEIDA DE CARVALHO,VEREADOR,vereador,6000.00,,,,,
 2502102,Boa Ventura,prefeitura,202601,MANOEL VITAL NETO,PREFEITO,prefeito,17200.00,,,,,Prefeitura Municipal de Boa Ventura
 2502102,Boa Ventura,prefeitura,202601,ALEXANDRE MAGNO DA SILVA ALVARENGA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
 2502102,Boa Ventura,prefeitura,202601,ANASTACIO CASSIMIRO DOS SANTOS JUNIOR,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
@@ -5378,6 +5487,21 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2502102,Boa Ventura,prefeitura,202610,TALITA LOPES ARRUDA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
 2502102,Boa Ventura,prefeitura,202610,THIAGO LOPES VITAL,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
 2502102,Boa Ventura,prefeitura,202610,MARIA LIVONEIDE PINTO DE SOUSA ALVES DE CARVALHO,VICEPREFEITO,vice,8600.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,MANOEL VITAL NETO,PREFEITO,prefeito,17200.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,ALEXANDRE MAGNO DA SILVA ALVARENGA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,ANASTACIO CASSIMIRO DOS SANTOS JUNIOR,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,DANIELA APARECIDA LOPIS LUCENA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,GEVERTON BENTO MARTIN DA SILVA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,JOSE ANACLEON PINTO OLIVEIRA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,JOSE GILSON PORCINO ALVES,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,KAMILLA LOPES VITAL MARTINS DA COSTA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,MAELSON CABRAL FERREIRA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,RENATO KLYSMAM MARTINS DA COSTA LOPES VITAL,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,SANDRA MARIA NASCIMENTO FREITAS,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,SASKYA MORETH INACIO CABRAL,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,TALITA LOPES ARRUDA,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,THIAGO LOPES VITAL,SECRETARIO MUNICIPAL,secretario,4700.00,,,,,Prefeitura Municipal de Boa Ventura
+2502102,Boa Ventura,prefeitura,202611,MARIA LIVONEIDE PINTO DE SOUSA ALVES DE CARVALHO,VICEPREFEITO,vice,8600.00,,,,,Prefeitura Municipal de Boa Ventura
 2502151,Boa Vista,camara,202601,CARLOS ALBERTO JOVEM,VEREADOR,vereador,6900.00,,,,,
 2502151,Boa Vista,camara,202601,CARLOS ANTONIO MACEDO DE FARIAS,VEREADOR,vereador,6900.00,,,,,
 2502151,Boa Vista,camara,202601,DAMIAO ALMEIDA SILVA,VEREADOR,vereador,6900.00,,,,,
@@ -5839,6 +5963,14 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2502300,Bom Sucesso,camara,202610,JOSELICE SERAFIM DE OLIVEIRA TORRES,VEREADOR A,vereador,5950.00,,,,,
 2502300,Bom Sucesso,camara,202610,JUCICLEIDE FERREIRA DE ANDRADE,VEREADOR A,vereador,5950.00,,,,,
 2502300,Bom Sucesso,camara,202610,SUELY ISMAEL DA SILVA,VEREADOR A,vereador,5950.00,,,,,
+2502300,Bom Sucesso,camara,202611,BENEDITO VIEIRA DE OLIVEIRA,VEREADOR PRESIDENTE,vereador,8900.00,,,,,
+2502300,Bom Sucesso,camara,202611,DAMIAO CAETANO DE ANDRADE JUNIOR,VEREADOR A,vereador,5950.00,,,,,
+2502300,Bom Sucesso,camara,202611,EDIRAM FERREIRA,VEREADOR A,vereador,5950.00,,,,,
+2502300,Bom Sucesso,camara,202611,HELOINE RAQUEL FELIX DOS SANTOS,VEREADOR A,vereador,5950.00,,,,,
+2502300,Bom Sucesso,camara,202611,JAILZA CAETANO DA SILVA,VEREADOR A,vereador,5950.00,,,,,
+2502300,Bom Sucesso,camara,202611,JOSELICE SERAFIM DE OLIVEIRA TORRES,VEREADOR A,vereador,5950.00,,,,,
+2502300,Bom Sucesso,camara,202611,JUCICLEIDE FERREIRA DE ANDRADE,VEREADOR A,vereador,5950.00,,,,,
+2502300,Bom Sucesso,camara,202611,SUELY ISMAEL DA SILVA,VEREADOR A,vereador,5950.00,,,,,
 2502300,Bom Sucesso,prefeitura,202601,MANOEL TAIRIS DUARTE,Prefeito,prefeito,18000.00,,,,,Prefeitura Municipal de Bom Sucesso
 2502300,Bom Sucesso,prefeitura,202601,NEVANDA DE ALMEIDA OLIVEIRA LIMA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Bom Sucesso
 2502300,Bom Sucesso,prefeitura,202602,MANOEL TAIRIS DUARTE,Prefeito,prefeito,18000.00,,,,,Prefeitura Municipal de Bom Sucesso
@@ -5859,6 +5991,8 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2502300,Bom Sucesso,prefeitura,202609,NEVANDA DE ALMEIDA OLIVEIRA LIMA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Bom Sucesso
 2502300,Bom Sucesso,prefeitura,202610,MANOEL TAIRIS DUARTE,Prefeito,prefeito,18000.00,,,,,Prefeitura Municipal de Bom Sucesso
 2502300,Bom Sucesso,prefeitura,202610,NEVANDA DE ALMEIDA OLIVEIRA LIMA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Bom Sucesso
+2502300,Bom Sucesso,prefeitura,202611,MANOEL TAIRIS DUARTE,Prefeito,prefeito,18000.00,,,,,Prefeitura Municipal de Bom Sucesso
+2502300,Bom Sucesso,prefeitura,202611,NEVANDA DE ALMEIDA OLIVEIRA LIMA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Bom Sucesso
 2502409,Bonito de Santa Fé,camara,202601,DENILSON FERREIRA DE OLIVEIRA,VEREADOR,vereador,7000.00,,,,,
 2502409,Bonito de Santa Fé,camara,202601,FRANCISCO BENIGNO BARROS,VEREADOR,vereador,7000.00,,,,,
 2502409,Bonito de Santa Fé,camara,202601,FRANCISCO RODRIGUES DA COSTA,PRESIDENTE DA CAMARA,vereador,9800.00,,,,,
@@ -5949,6 +6083,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2502409,Bonito de Santa Fé,camara,202610,MARINALVA RODRIGUES SOARES,VEREADOR,vereador,7000.00,,,,,
 2502409,Bonito de Santa Fé,camara,202610,PEDRO PAULO BARBOSA DE OLIVEIRA,VEREADOR,vereador,7000.00,,,,,
 2502409,Bonito de Santa Fé,camara,202610,RAFAELA MIGUEL DE SOUSA,VEREADOR,vereador,7000.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,DENILSON FERREIRA DE OLIVEIRA,VEREADOR,vereador,7000.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,FRANCISCO BENIGNO BARROS,VEREADOR,vereador,7000.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,FRANCISCO RODRIGUES DA COSTA,PRESIDENTE DA CAMARA,vereador,9800.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,GILBERTO DA SILVA BRITO,VEREADOR,vereador,7000.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,JOSE DEVANIO OLIVEIRA DA SILVA,VEREADOR,vereador,7000.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,MANOEL BARBOSA DA SILVA SOBRINHO,VEREADOR,vereador,7000.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,MARINALVA RODRIGUES SOARES,VEREADOR,vereador,7000.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,PEDRO PAULO BARBOSA DE OLIVEIRA,VEREADOR,vereador,7000.00,,,,,
+2502409,Bonito de Santa Fé,camara,202611,RAFAELA MIGUEL DE SOUSA,VEREADOR,vereador,7000.00,,,,,
 2502409,Bonito de Santa Fé,prefeitura,202601,ANTONIO LUCENA FILHO,PREFEITO CONSTITUCIONAL,prefeito,21000.00,,,,,Prefeitura Municipal de Bonito de Santa Fé
 2502409,Bonito de Santa Fé,prefeitura,202601,ALDARA CRISTINA ALVES ARARUNA,SECRETARIO MUNICIPAL,secretario,6000.00,,,,,Prefeitura Municipal de Bonito de Santa Fé
 2502409,Bonito de Santa Fé,prefeitura,202601,ASSIS BARBOSA DE LIRA NETO,SECRETARIO MUNICIPAL,secretario,6000.00,,,,,Prefeitura Municipal de Bonito de Santa Fé
@@ -6359,6 +6502,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2502607,Igaracy,camara,202610,JOSE PEREIRA DA SILVA FILHO,VEREADOR,vereador,6500.00,,,,,
 2502607,Igaracy,camara,202610,JULIO CESAR COSTA DA SILVA,VEREADOR,vereador,6500.00,,,,,
 2502607,Igaracy,camara,202610,UHERVETON LIMA DA COSTA,VEREADOR,vereador,6500.00,,,,,
+2502607,Igaracy,camara,202611,ANTONIO VITAL DE QUEIROZ,VEREADOR,vereador,6500.00,,,,,
+2502607,Igaracy,camara,202611,DAMIAO CLEMETINO DA SILVA,VEREADOR,vereador,6500.00,,,,,
+2502607,Igaracy,camara,202611,EDUARDO ALVES DE ALENCAR,VEREADOR,vereador,6500.00,,,,,
+2502607,Igaracy,camara,202611,FABIANO BRASILEIRO ASSIS,VEREADOR,vereador,6500.00,,,,,
+2502607,Igaracy,camara,202611,FRANCISCO EDILSON LACERDA,VEREADOR,vereador,6500.00,,,,,
+2502607,Igaracy,camara,202611,GERALDO BATISTA DE SOUZA,VEREADOR PRESIDENTE,vereador,8517.36,,,,,
+2502607,Igaracy,camara,202611,JOSE PEREIRA DA SILVA FILHO,VEREADOR,vereador,6500.00,,,,,
+2502607,Igaracy,camara,202611,JULIO CESAR COSTA DA SILVA,VEREADOR,vereador,6500.00,,,,,
+2502607,Igaracy,camara,202611,UHERVETON LIMA DA COSTA,VEREADOR,vereador,6500.00,,,,,
 2502607,Igaracy,prefeitura,202601,EDNAILTON SABINO DA SILVA,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Igaracy
 2502607,Igaracy,prefeitura,202601,ANTONIA BATISTA DE FARIAS,SECRETARIA DE EDUCACAO ESPORTE E TURISMO,secretario,4500.00,,,,,Prefeitura Municipal de Igaracy
 2502607,Igaracy,prefeitura,202601,FELIPE DE SOUZA ALMEIDA LUNAR,SECRETARIO (A) DE CULTURA,secretario,4500.00,,,,,Prefeitura Municipal de Igaracy
@@ -7317,6 +7469,12 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2503100,Cabaceiras,prefeitura,202610,HERIKA FABRICIA DE MORAIS AIRES DINIZ,SECRETARIA DE SAUDE,secretario,6000.00,,,,,Prefeitura Municipal de Cabaceiras
 2503100,Cabaceiras,prefeitura,202610,NATHALIA CASTRO DA ROCHA,SECRETARIO DE ASSISTENCIA SOCIAL - SM-1,secretario,5000.00,,,,,Prefeitura Municipal de Cabaceiras
 2503100,Cabaceiras,prefeitura,202610,REINALDO ADRIANO DOS SANTOS RAMOS,VICE-PREFEITO,vice,7000.00,,,,,Prefeitura Municipal de Cabaceiras
+2503100,Cabaceiras,prefeitura,202611,RICARDO JORGE DE FARIAS AIRES,PREFEITO,prefeito,14000.00,,,,,Prefeitura Municipal de Cabaceiras
+2503100,Cabaceiras,prefeitura,202611,CARLOS ANTONIO FARIAS DE MENEZES,"SECRETARIO DE TURISMO,CULTURA E LAZER",secretario,5000.00,,,,,Prefeitura Municipal de Cabaceiras
+2503100,Cabaceiras,prefeitura,202611,EVANDRO EMANUEL NOBREGA AIRES,SECRETARIO DE FINANÇAS,secretario,5000.00,,,,,Prefeitura Municipal de Cabaceiras
+2503100,Cabaceiras,prefeitura,202611,HERIKA FABRICIA DE MORAIS AIRES DINIZ,SECRETARIA DE SAUDE,secretario,6000.00,,,,,Prefeitura Municipal de Cabaceiras
+2503100,Cabaceiras,prefeitura,202611,NATHALIA CASTRO DA ROCHA,SECRETARIO DE ASSISTENCIA SOCIAL - SM-1,secretario,5000.00,,,,,Prefeitura Municipal de Cabaceiras
+2503100,Cabaceiras,prefeitura,202611,REINALDO ADRIANO DOS SANTOS RAMOS,VICE-PREFEITO,vice,7000.00,,,,,Prefeitura Municipal de Cabaceiras
 2503209,Cabedelo,camara,202601,ALEX ALEXANDRE DE LUCENA,VEREADOR,vereador,13000.00,,,,,
 2503209,Cabedelo,camara,202601,EDSON DA SILVA DIAS,VEREADOR,vereador,7129.03,,,,,
 2503209,Cabedelo,camara,202601,ENRIQUE DOUGLAS CASADO DA SILVA,VEREADOR,vereador,13000.00,,,,,
@@ -7833,6 +7991,19 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2503407,Cacimba de Areia,prefeitura,202610,RENALDO FERREIRA DA SILVA,SECRETARIO MUNICIPAL DE CULTURA,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
 2503407,Cacimba de Areia,prefeitura,202610,WYDGLAN DA NOBREGA ARAUJO,SECRETARIO DE ESPORTES,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
 2503407,Cacimba de Areia,prefeitura,202610,CAMILA MARIA CARNEIRO CAMPOS,VICE PREFEITO,vice,7500.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,HEITOR CARNEIRO CAMPOS,PREFEITO,prefeito,15000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,ANTONIO LEITE DE ARAUJO NETO,SECRETARIO DE SAUDE,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,BRENO DE LIRA CAMPOS BARDUINO,SECRETARIO DE FINANCAS,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,FABIOLA ALVES FERREIRA,SECRETARIO DE MEIO AMBIENTE,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,IZIDRO MARTINS DE OLIVEIRA,SECRETARIO DE AGRICULTURA E ABASTECIMENTO,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,JOAO PAULO SILVINO DE ARAUJO,SECRETARIO DE INFRA ESTRUTURA,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,JONAS HENRIQUE DE SOUZA SANTOS,SECRETARIO DE EDUCACAO E CULTURA,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,JOSE KLEMER CRISPIM DE SOUZA,SECRETARIO DE ADMINISTRACAO,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,JOSE VANIO DE SOUZA ALMEIDA,SECRETARIO DE TRANSPORTES,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,PALLOMA FERREIRA DOS SANTOS SOUSA,SECRETARIO DE ASSISTENCIA SOCIAL,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,RENALDO FERREIRA DA SILVA,SECRETARIO MUNICIPAL DE CULTURA,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,WYDGLAN DA NOBREGA ARAUJO,SECRETARIO DE ESPORTES,secretario,4000.00,,,,,Prefeitura Municipal de Cacimba de Areia
+2503407,Cacimba de Areia,prefeitura,202611,CAMILA MARIA CARNEIRO CAMPOS,VICE PREFEITO,vice,7500.00,,,,,Prefeitura Municipal de Cacimba de Areia
 2503506,Cacimba de Dentro,camara,202601,ALEXANDRE MARCIO RAMOS ROCHA FILHO,VEREADOR,vereador,9180.00,,,,,
 2503506,Cacimba de Dentro,camara,202601,ANTONIO FRANCISCO DA SILVA NETO,VEREADOR,vereador,9180.00,,,,,
 2503506,Cacimba de Dentro,camara,202601,ARNOBIO CARVALHO DA SILVA JUNIOR,PRESIDENTE DA CAMARA,vereador,12250.00,,,,,
@@ -8024,6 +8195,7 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2503506,Cacimba de Dentro,prefeitura,202610,JOSE ADRIANO HENRIQUE PEREIRA,SECRETARIO(A) DE TRANSPORTES,secretario,8000.00,,,,,Prefeitura Municipal de Cacimba de Dentro
 2503506,Cacimba de Dentro,prefeitura,202610,LUIS ANTONIO DA SILVA SANTOS,SECRETARIO MUNICIPAL DE AGRICULTURA E PESCA,secretario,8000.00,,,,,Prefeitura Municipal de Cacimba de Dentro
 2503506,Cacimba de Dentro,prefeitura,202610,JOSE CARLOS NOVAIS DA FONSECA JUNIOR,VICE PREFEITO,vice,13000.00,,,,,Prefeitura Municipal de Cacimba de Dentro
+2503506,Cacimba de Dentro,prefeitura,202611,FERNANDA CLEIDE ARAUJO DE SOUSA,SECRETARIO(A) DE SAUDE,secretario,8000.00,,,,,Fundo Municipal de Saúde de Cacimba de Dentro
 2503555,Cacimbas,camara,202601,AMADEUS ARRUDA ALMEIDA,VEREADOR-PRESIDENTE,vereador,8000.00,,,,,
 2503555,Cacimbas,camara,202601,AURICELIA ARRUDA CRUZ,VEREADOR,vereador,5000.00,,,,,
 2503555,Cacimbas,camara,202601,EMANUEL EDUARDO ALVES BERNARDO,VEREADOR,vereador,5000.00,,,,,
@@ -8973,6 +9145,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2503803,Caldas Brandão,camara,202610,SEVERINO DO RAMO CAVALCANTE DE PAIVA,VEREADOR,vereador,5500.00,,,,,
 2503803,Caldas Brandão,camara,202610,SEVERINO SIMIAO DOS SANTOS,VEREADOR,vereador,5500.00,,,,,
 2503803,Caldas Brandão,camara,202610,VALDELICE DO NASCIMENTO LIRA,VEREADOR,vereador,5500.00,,,,,
+2503803,Caldas Brandão,camara,202611,ADAUTO CAVALCANTE DIAS,VEREADOR,vereador,5500.00,,,,,
+2503803,Caldas Brandão,camara,202611,ANTONIO CARLOS CAVALCANTE DIAS,VEREADOR,vereador,5500.00,,,,,
+2503803,Caldas Brandão,camara,202611,JHABSON ANDREY PEREIRA,VEREADOR,vereador,5500.00,,,,,
+2503803,Caldas Brandão,camara,202611,LEANDRO DE MEDEIROS ALVES,VEREADOR,vereador,5500.00,,,,,
+2503803,Caldas Brandão,camara,202611,ROSANGELA ANDRADE DE SOUZA SILVA,VEREADOR,vereador,5500.00,,,,,
+2503803,Caldas Brandão,camara,202611,SAULO ROLIM SOARES,VEREADOR PRESIDENTE,vereador,8250.00,,,,,
+2503803,Caldas Brandão,camara,202611,SEVERINO DO RAMO CAVALCANTE DE PAIVA,VEREADOR,vereador,5500.00,,,,,
+2503803,Caldas Brandão,camara,202611,SEVERINO SIMIAO DOS SANTOS,VEREADOR,vereador,5500.00,,,,,
+2503803,Caldas Brandão,camara,202611,VALDELICE DO NASCIMENTO LIRA,VEREADOR,vereador,5500.00,,,,,
 2503803,Caldas Brandão,prefeitura,202601,AMANDA LARISSA SOARES ROLIM,"SECRETARIO DE CULTURA, TUR. INOV. E DES.",secretario,4000.00,,,,,Prefeitura Municipal de Caldas Brandão
 2503803,Caldas Brandão,prefeitura,202601,AMILTON HENRIQUE DE ALCANTARA,SECRETARIO DE ADMINISTRACAO,secretario,4000.00,,,,,Prefeitura Municipal de Caldas Brandão
 2503803,Caldas Brandão,prefeitura,202601,EDILSON CARNEIRO DE AGUIAR,SECRETARIO DE FINANCAS,secretario,5333.33,,,,,Prefeitura Municipal de Caldas Brandão
@@ -9063,6 +9244,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2503803,Caldas Brandão,prefeitura,202610,SEVERINA DOS RAMOS BARBOSA RODRIGUES,SECRETARIO DE EDUCACAO,secretario,6025.81,,,,,Prefeitura Municipal de Caldas Brandão
 2503803,Caldas Brandão,prefeitura,202610,SEVERINO JUNIOR MARTINS DA SILVA,SECRETARIO DE ESPORTES,secretario,4280.00,,,,,Prefeitura Municipal de Caldas Brandão
 2503803,Caldas Brandão,prefeitura,202610,SAULO ROLIM SOARES FILHO,VICE PREFEITO,vice,8000.00,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,AMANDA LARISSA SOARES ROLIM,"SECRETARIO DE CULTURA, TUR. INOV. E DES.",secretario,4280.00,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,AMILTON HENRIQUE DE ALCANTARA,SECRETARIO DE ADMINISTRACAO,secretario,4280.00,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,ANA MARIA STHEFFANIE FERREIRA DE PAIVA,SECRETARIO DE AGRICULTURA/MEIO AMBIENTE,secretario,4280.00,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,EDILSON CARNEIRO DE AGUIAR,SECRETARIO DE FINANCAS,secretario,4280.00,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,HILQUIAS SANTOS DA HORA,SECRETARIO DE INFRA ESTRUTURA,secretario,4280.00,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,SABRINA DE MOURA ROLIM,SECRETARIO DE SAUDE,secretario,4280.00,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,SEVERINA DOS RAMOS BARBOSA RODRIGUES,SECRETARIO DE EDUCACAO,secretario,6025.81,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,SEVERINO JUNIOR MARTINS DA SILVA,SECRETARIO DE ESPORTES,secretario,4280.00,,,,,Prefeitura Municipal de Caldas Brandão
+2503803,Caldas Brandão,prefeitura,202611,SAULO ROLIM SOARES FILHO,VICE PREFEITO,vice,8000.00,,,,,Prefeitura Municipal de Caldas Brandão
 2503902,Camalaú,camara,202601,ALUISIO LUCAS JUNIOR,VEREADOR(a) 2.SECRETARIO,vereador,6900.00,,,,,
 2503902,Camalaú,camara,202601,ANTONIO BEZERRA DA SILVA,VEREADOR(a),vereador,6900.00,,,,,
 2503902,Camalaú,camara,202601,AUDENICE CHAVES SOUSA,VEREADOR(a) 1.SECRETARIO,vereador,6900.00,,,,,
@@ -9153,6 +9343,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2503902,Camalaú,camara,202610,JANDERSON PAIVA FEITOSA,VEREADOR(a),vereador,6900.00,,,,,
 2503902,Camalaú,camara,202610,JOSE ANTONINO DE LIMA,VEREADOR(a),vereador,6900.00,,,,,
 2503902,Camalaú,camara,202610,JOSE GILIARDE M DA SILVA,VEREADOR(a),vereador,6900.00,,,,,
+2503902,Camalaú,camara,202611,ALUISIO LUCAS JUNIOR,VEREADOR(a) 2.SECRETARIO,vereador,6900.00,,,,,
+2503902,Camalaú,camara,202611,ANTONIO BEZERRA DA SILVA,VEREADOR(a),vereador,6900.00,,,,,
+2503902,Camalaú,camara,202611,AUDENICE CHAVES SOUSA,VEREADOR(a) 1.SECRETARIO,vereador,6900.00,,,,,
+2503902,Camalaú,camara,202611,AURICELIO BEZERRA DOS SANTOS,VEREADOR(a),vereador,6900.00,,,,,
+2503902,Camalaú,camara,202611,AYANNE MARIA TORRES COSTA,VEREADOR(a),vereador,6900.00,,,,,
+2503902,Camalaú,camara,202611,GENILDO NASCIMENTO DA SILVA,VEREADOR(a) PRESIDENTE,vereador,10350.00,,,,,
+2503902,Camalaú,camara,202611,JANDERSON PAIVA FEITOSA,VEREADOR(a),vereador,6900.00,,,,,
+2503902,Camalaú,camara,202611,JOSE ANTONINO DE LIMA,VEREADOR(a),vereador,6900.00,,,,,
+2503902,Camalaú,camara,202611,JOSE GILIARDE M DA SILVA,VEREADOR(a),vereador,6900.00,,,,,
 2503902,Camalaú,prefeitura,202601,UBIRAJARA ANTONIO PEREIRA MARIANO,PREFEITO(A),prefeito,18000.00,,,,,Prefeitura Municipal de Camalaú
 2503902,Camalaú,prefeitura,202601,ANTONIO BERNARDO DA SILVA,SECRETARIO(A) DE INFRA-ESTRUTURA,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
 2503902,Camalaú,prefeitura,202601,EMERSON FELIPE NEVES DOS SANTOS,SECRETARIO(A) DE CONTROLE INTERNO,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
@@ -9254,6 +9453,16 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2503902,Camalaú,prefeitura,202610,MARICIA RALLINE COUTO MARIANO,SECRETARIO(A) DE ADMINISTRACAO,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
 2503902,Camalaú,prefeitura,202610,MARILAURA LIGIA COUTO MARIANO,SECRETARIO(A) MUNICIPAL DE SAUDE,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
 2503902,Camalaú,prefeitura,202610,EGILBERTO FERREIRA DA SILVA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,UBIRAJARA ANTONIO PEREIRA MARIANO,PREFEITO(A),prefeito,18000.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,ANTONIO BERNARDO DA SILVA,SECRETARIO(A) DE INFRA-ESTRUTURA,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,EMERSON FELIPE NEVES DOS SANTOS,SECRETARIO(A) DE CONTROLE INTERNO,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,IARA QUITERIA PEREIRA MARIANO,SECRETARIO(A) DE ACAO SOCIAL,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,JACINTO BEZERRA DA SILVA,SECRETARIO(A) DE FINANCAS,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,KATIA ANDREIA MONTEIRO,SECRETARIO(A) DE EDUCACAO,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,MARCELINO LEITE DA SILVA,SECRETARIO(A) DE AGRICULTURA,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,MARICIA RALLINE COUTO MARIANO,SECRETARIO(A) DE ADMINISTRACAO,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,MARILAURA LIGIA COUTO MARIANO,SECRETARIO(A) MUNICIPAL DE SAUDE,secretario,4860.00,,,,,Prefeitura Municipal de Camalaú
+2503902,Camalaú,prefeitura,202611,EGILBERTO FERREIRA DA SILVA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Camalaú
 2504009,Campina Grande,camara,202601,ALEXANDRE PEREIRA DA SILVA,VEREADOR,vereador,20864.78,,,,,
 2504009,Campina Grande,camara,202601,ANA MARIA COSTA,VEREADOR,vereador,20864.78,,,,,
 2504009,Campina Grande,camara,202601,ANDERSON MARINHO DE ALMEIDA,VEREADOR,vereador,20864.78,,,,,
@@ -9922,6 +10131,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2504074,Caraúbas,camara,202610,MARIA ADRIANA PEREIRA DO NASCIMENTO,VEREADOR,vereador,6000.00,,,,,
 2504074,Caraúbas,camara,202610,MAURICIO JOSE DA COSTA,VEREADOR,vereador,6000.00,,,,,
 2504074,Caraúbas,camara,202610,PEDRO DA SILVA NEVES,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
+2504074,Caraúbas,camara,202611,CLEONEIDE AMARA DE ASSIS FERNANDES,VEREADOR,vereador,6000.00,,,,,
+2504074,Caraúbas,camara,202611,FRANCISCO VANDERLAN SANTOS DE MELO,VEREADOR,vereador,6000.00,,,,,
+2504074,Caraúbas,camara,202611,JANICLEIA SILVA DE ALMEIDA BEZERRA,VEREADOR,vereador,6000.00,,,,,
+2504074,Caraúbas,camara,202611,JOSE AGENOR DE LIMA SOUZA,VEREADOR,vereador,6000.00,,,,,
+2504074,Caraúbas,camara,202611,JOSE FRANCONERO SILVA DE SOUSA,VEREADOR,vereador,6000.00,,,,,
+2504074,Caraúbas,camara,202611,MANOEL CLEMENTE DO NASCIMENTO,VEREADOR,vereador,6000.00,,,,,
+2504074,Caraúbas,camara,202611,MARIA ADRIANA PEREIRA DO NASCIMENTO,VEREADOR,vereador,6000.00,,,,,
+2504074,Caraúbas,camara,202611,MAURICIO JOSE DA COSTA,VEREADOR,vereador,6000.00,,,,,
+2504074,Caraúbas,camara,202611,PEDRO DA SILVA NEVES,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
 2504074,Caraúbas,prefeitura,202601,NERIVAN ALVARES DE LIMA,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Caraúbas
 2504074,Caraúbas,prefeitura,202601,TOMAZ ARQUINO ALVES BEZERRA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Caraúbas
 2504074,Caraúbas,prefeitura,202602,NERIVAN ALVARES DE LIMA,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Caraúbas
@@ -11079,6 +11297,18 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2504405,Conceição,camara,202610,PEDRO DE LACERDA JUNIOR,VEREADOR,vereador,9000.00,,,,,
 2504405,Conceição,camara,202610,STHERLAN EMANUEL ALVES DE LIRA,VEREADOR,vereador,9000.00,,,,,
 2504405,Conceição,camara,202610,VALDEMIR BERTO VITORINO,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,ALYSSON BENICIO FERREIRA DINIZ,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,DAMIAO DE FREITAS PIRES,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,FIDELIS RODRIGUES DE LUNA,PRESIDENTE,vereador,11000.00,,,,,
+2504405,Conceição,camara,202611,GILVANDRO RAMALHO BRAGA,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,HELTON ALVES DE HOLANDA,VEREADOR,vereador,1200.00,,,,,
+2504405,Conceição,camara,202611,HIDERVAL ARRUDA DE LACERDA,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,JUSSIE LOPES DE LACERDA,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,LUIS PAULINO NETO,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,MARIA ELVANY SOARES DE SOUSA RAMALHO,VEREADOR,vereador,7800.00,,,,,
+2504405,Conceição,camara,202611,PEDRO DE LACERDA JUNIOR,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,STHERLAN EMANUEL ALVES DE LIRA,VEREADOR,vereador,9000.00,,,,,
+2504405,Conceição,camara,202611,VALDEMIR BERTO VITORINO,VEREADOR,vereador,9000.00,,,,,
 2504405,Conceição,prefeitura,202601,SAMUEL SOARES LAVOR DE LACERDA,PREFEITO,prefeito,30000.00,,,,,Prefeitura Municipal de Conceição
 2504405,Conceição,prefeitura,202601,FIDEL FERREIRA LEITE,SECRETARIO DE ADMINISTRACAO,secretario,9000.00,,,,,Prefeitura Municipal de Conceição
 2504405,Conceição,prefeitura,202601,FLAVIO MANGUEIRA BELMIRO,SECRETARIO DE ARTICULACAO POLITICA,secretario,9000.00,,,,,Prefeitura Municipal de Conceição
@@ -12101,6 +12331,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2504850,Coxixola,camara,202610,MARIA ADRIANA DE ALMEIDA CUNHA,VEREADOR,vereador,6000.00,,,,,
 2504850,Coxixola,camara,202610,MATHEUS DA COSTA PEREIRA,VEREADOR,vereador,6000.00,,,,,
 2504850,Coxixola,camara,202610,VALMIR GONCALVES AMORIM,VEREADOR,vereador,6000.00,,,,,
+2504850,Coxixola,camara,202611,BRAZ FREITAS DE BRITO,VEREADOR,vereador,6000.00,,,,,
+2504850,Coxixola,camara,202611,IGOR JOSE AMORIM DOS SANTOS,VEREADOR - PRESIDENTE,vereador,8215.77,,,,,
+2504850,Coxixola,camara,202611,JOSE ALEXANDRO DE QUEIROZ FARIAS,VEREADOR,vereador,6000.00,,,,,
+2504850,Coxixola,camara,202611,JOSE ROGE DA SILVA FARIAS,VEREADOR,vereador,6000.00,,,,,
+2504850,Coxixola,camara,202611,LAURA RITA SILVA DAS NEVES,VEREADOR,vereador,6000.00,,,,,
+2504850,Coxixola,camara,202611,LUCIA LARYSSA FARIAS NEVES,VEREADOR,vereador,6000.00,,,,,
+2504850,Coxixola,camara,202611,MARIA ADRIANA DE ALMEIDA CUNHA,VEREADOR,vereador,6000.00,,,,,
+2504850,Coxixola,camara,202611,MATHEUS DA COSTA PEREIRA,VEREADOR,vereador,6000.00,,,,,
+2504850,Coxixola,camara,202611,VALMIR GONCALVES AMORIM,VEREADOR,vereador,6000.00,,,,,
 2504850,Coxixola,prefeitura,202601,NELSON JOSE NEVES HONORATO,PREFEITO,prefeito,23000.00,,,,,Prefeitura Municipal de Coxixola
 2504850,Coxixola,prefeitura,202601,DAYANNA AZEVEDO APOLINARIO,SECRETARIA DE FINANÇAS E ADMINISTRAÇAO TRIBUTARIA,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
 2504850,Coxixola,prefeitura,202601,ENEDITE PAULA BEZERRA DE BRITO,"SECRETARIA DE TURISMO, CULTURA E DES. ECONOMICO",secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
@@ -12211,6 +12450,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2504850,Coxixola,prefeitura,202610,LUCAS NEVES HONORATO GOMES,SECRETARIO DE ASSISTENCIA SOCIAL,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
 2504850,Coxixola,prefeitura,202610,NELSON HONORATO DA SILVA,SECRETARIO DE ADMINISTRAÇAO,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
 2504850,Coxixola,prefeitura,202610,PALOMA KELLE NEVES DE FARIAS,VICE PREFEITO,vice,11500.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,NELSON JOSE NEVES HONORATO,PREFEITO,prefeito,23000.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,DAYANNA AZEVEDO APOLINARIO,SECRETARIA DE FINANÇAS E ADMINISTRAÇAO TRIBUTARIA,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,ENEDITE PAULA BEZERRA DE BRITO,"SECRETARIA DE TURISMO, CULTURA E DES. ECONOMICO",secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,GENILSON BEZERRA DE BRITO,SECRETARIA DE MEIO AMBIENTE,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,GENILSON MANOEL DOS SANTOS,SECRETARIO DE ESPORTES,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,GISCAR NEVES BRITO DE OLIVEIRA,SECRETARIO DE INFRA ESTRUTURA E SERVIÇOS URBANOS,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,JERRI ADRIANO CORREIA DE BRITO,"SECRETARIA DE AGROPECUARIA, PESCA, MEIO AMBIENTE",secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,JORGE HONORIO DE SOUSA FILHO,SECRETARIO DE TRANSPORTES,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,LUCAS NEVES HONORATO GOMES,SECRETARIO DE ASSISTENCIA SOCIAL,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,NELSON HONORATO DA SILVA,SECRETARIO DE ADMINISTRAÇAO,secretario,5700.00,,,,,Prefeitura Municipal de Coxixola
+2504850,Coxixola,prefeitura,202611,PALOMA KELLE NEVES DE FARIAS,VICE PREFEITO,vice,11500.00,,,,,Prefeitura Municipal de Coxixola
 2504900,Cruz do Espírito Santo,camara,202601,AELTON VICTOR DE LIMA,VEREADOR,vereador,7500.00,,,,,
 2504900,Cruz do Espírito Santo,camara,202601,BARTOLOMEU CRUZ DE MEIRELES FILHO,VEREADOR,vereador,7500.00,,,,,
 2504900,Cruz do Espírito Santo,camara,202601,EDILSON CEZAR DE OLIVEIRA,VEREADOR,vereador,7500.00,,,,,
@@ -13113,6 +13363,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2505238,Cuité de Mamanguape,camara,202610,LUIZ FERNANDO DA SILVA,VEREADOR,vereador,6000.00,,,,,
 2505238,Cuité de Mamanguape,camara,202610,SEVERINO PEDRO DE LIMA,VEREADOR,vereador,6000.00,,,,,
 2505238,Cuité de Mamanguape,camara,202610,TATIANE DOMINGOS DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,ELIVANIA MARIA DA SILVA SANTOS,VEREADOR,vereador,6000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,IRANEIDE RODRIGUES MAXIMO,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,JOAO BATISTA DOS SANTOS,VEREADOR,vereador,6000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,JOSIVALDO MANOEL DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,LEONILDO DA GAMA PEREIRA,VEREADOR,vereador,6000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,LUCIANO DA SILVA MORAIS,VEREADOR,vereador,6000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,LUIZ FERNANDO DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,SEVERINO PEDRO DE LIMA,VEREADOR,vereador,6000.00,,,,,
+2505238,Cuité de Mamanguape,camara,202611,TATIANE DOMINGOS DA SILVA,VEREADOR,vereador,6000.00,,,,,
 2505238,Cuité de Mamanguape,prefeitura,202601,HELIO SEVERINO DE SOUZA,PREFEITO,prefeito,22000.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
 2505238,Cuité de Mamanguape,prefeitura,202601,ADELSON FRANCISCO FERREIRA,SECRETARIO DE COMUNICACAO,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
 2505238,Cuité de Mamanguape,prefeitura,202601,ALEXANDER MEIRELES DANTAS DE LIMA,SECRETARIO DE ESPORTES E LAZER,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
@@ -13263,6 +13522,21 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2505238,Cuité de Mamanguape,prefeitura,202610,SEVERINO DO RAMO DE P VASCONCELOS,SECRETARIO DE ARTICULACAO POLITICA,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
 2505238,Cuité de Mamanguape,prefeitura,202610,ULLANGLES MARCOS CORREIA,SECRETARIO DE CULTURA E TURISMO,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
 2505238,Cuité de Mamanguape,prefeitura,202610,FATIMA DAYANE MEIRELES DANTAS,VICEPREFEITO,vice,11000.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,HELIO SEVERINO DE SOUZA,PREFEITO,prefeito,22000.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,ADELSON FRANCISCO FERREIRA,SECRETARIO DE COMUNICACAO,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,ALEXANDER MEIRELES DANTAS DE LIMA,SECRETARIO DE ESPORTES E LAZER,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,ANA CAROLINA SILVA DE SOUZA,SECRETARIO DE PLANEJAMENTO,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,BENILTON JOSE DE SOUSA SANTOS,SECRETARIO DE ASSISTENCIA SOCIAL,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,DIEGO AUGUSTO MEIRELES DA COSTA,SECRETARIO DE CONTROLE INTERNO,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,GENILSON DUTRA DOS SANTOS,SECRETARIO DE INFRAESTRUTURA,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,JAIRO SANTOS DO PRADO,SECRETARIO DE ADMINISTRACAO,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,MANOEL CABRAL DA COSTA,SECRETARIO DE FINANCAS,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,MARIA ROSEMARY FARIAS LIMA,SECRETARIO DE SAUDE,secretario,5500.00,,,,,Fundo Municipal de Saúde de Cuité de Mananguape
+2505238,Cuité de Mamanguape,prefeitura,202611,RICARDO AUGUSTO DA SILVA,SECRETARIO DA JUVENTUDE,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,ROSIL ZACARIAS DE SOUZA,SECRETARIO DE MEIO AMBIENTE,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,SEVERINO DO RAMO DE P VASCONCELOS,SECRETARIO DE ARTICULACAO POLITICA,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,ULLANGLES MARCOS CORREIA,SECRETARIO DE CULTURA E TURISMO,secretario,5500.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
+2505238,Cuité de Mamanguape,prefeitura,202611,FATIMA DAYANE MEIRELES DANTAS,VICEPREFEITO,vice,11000.00,,,,,Prefeitura Municipal de Cuité de Mamanguape
 2505279,Curral de Cima,camara,202601,AGUINALDO MADRUGA DA SILVA FILHO,VEREADOR,vereador,6000.00,,,,,
 2505279,Curral de Cima,camara,202601,ANGELO BATISTA DA SILVA,VEREADOR,vereador,6000.00,,,,,
 2505279,Curral de Cima,camara,202601,CARLA DA SILVA FERNANDES,PRESIDENTE,vereador,9000.00,,,,,
@@ -13353,6 +13627,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2505279,Curral de Cima,camara,202610,RICARDO SILVA DE VASCONCELOS,VEREADOR,vereador,6000.00,,,,,
 2505279,Curral de Cima,camara,202610,RONALDO DANTAS DA SILVA,VEREADOR,vereador,6000.00,,,,,
 2505279,Curral de Cima,camara,202610,WEDSON FERREIRA DE ABREU,VEREADOR,vereador,6000.00,,,,,
+2505279,Curral de Cima,camara,202611,AGUINALDO MADRUGA DA SILVA FILHO,VEREADOR,vereador,6000.00,,,,,
+2505279,Curral de Cima,camara,202611,ANGELO BATISTA DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505279,Curral de Cima,camara,202611,CARLA DA SILVA FERNANDES,PRESIDENTE,vereador,9000.00,,,,,
+2505279,Curral de Cima,camara,202611,GILVANDRO NOGUEIRA DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505279,Curral de Cima,camara,202611,GUILHERME DO NASCIMENTO SOARES FILHO,VEREADOR,vereador,6000.00,,,,,
+2505279,Curral de Cima,camara,202611,JUBERLANIA CELI SILVA DO NASCIMENTO FERNANDES,VEREADOR,vereador,6000.00,,,,,
+2505279,Curral de Cima,camara,202611,RICARDO SILVA DE VASCONCELOS,VEREADOR,vereador,6000.00,,,,,
+2505279,Curral de Cima,camara,202611,RONALDO DANTAS DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505279,Curral de Cima,camara,202611,WEDSON FERREIRA DE ABREU,VEREADOR,vereador,6000.00,,,,,
 2505279,Curral de Cima,prefeitura,202601,ADJAMIR SOUZA DA SILVA,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Curral de Cima
 2505279,Curral de Cima,prefeitura,202601,FELICIANA LAIS LIMA ALVES DA SILVA,SECRETARIO DE EDUCACAO,secretario,5000.00,,,,,Prefeitura Municipal de Curral de Cima
 2505279,Curral de Cima,prefeitura,202601,GENILSON DE SOUZA ALVES,SECRETARIO(A) DE AGRICULTURA,secretario,5000.00,,,,,Prefeitura Municipal de Curral de Cima
@@ -13529,6 +13812,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2505303,Curral Velho,camara,202610,LILIANE ALVES BARBOSA,VEREADOR,vereador,6000.00,,,,,
 2505303,Curral Velho,camara,202610,MAKSUEL DARLLAN ESTRELA DINIZ,VEREADOR,vereador,6000.00,,,,,
 2505303,Curral Velho,camara,202610,SEBASTIAO DOMINGOS FLORENTINO,VEREADOR - PRESIDENTE,vereador,9000.00,,,,,
+2505303,Curral Velho,camara,202611,ANTONIO PEREIRA DE SALES,VEREADOR,vereador,6000.00,,,,,
+2505303,Curral Velho,camara,202611,ANTONIO VICENTE DA SILVA SOBRINHO,VEREADOR,vereador,6000.00,,,,,
+2505303,Curral Velho,camara,202611,FRANCISCO BATISTA SOBRINHO,VEREADOR,vereador,6000.00,,,,,
+2505303,Curral Velho,camara,202611,JACKSON CHARLEUDO CAVALCANTE,VEREADOR,vereador,6000.00,,,,,
+2505303,Curral Velho,camara,202611,JAKSOM RIJAILSOM DINIZ,VEREADOR,vereador,6000.00,,,,,
+2505303,Curral Velho,camara,202611,JOSE SALVIANO FILHO,VEREADOR,vereador,6000.00,,,,,
+2505303,Curral Velho,camara,202611,LILIANE ALVES BARBOSA,VEREADOR,vereador,6000.00,,,,,
+2505303,Curral Velho,camara,202611,MAKSUEL DARLLAN ESTRELA DINIZ,VEREADOR,vereador,6000.00,,,,,
+2505303,Curral Velho,camara,202611,SEBASTIAO DOMINGOS FLORENTINO,VEREADOR - PRESIDENTE,vereador,9000.00,,,,,
 2505303,Curral Velho,prefeitura,202601,TACIO SAMUEL BARBOSA DINIZ,PREFEITO,prefeito,16000.00,,,,,Prefeitura Municipal de Curral Velho
 2505303,Curral Velho,prefeitura,202601,JONNATHA ELINAEL OLIVEIRA DE LACERDA,SECRETARIO (A) MUNICIAL,secretario,5000.00,,,,,Prefeitura Municipal de Curral Velho
 2505303,Curral Velho,prefeitura,202601,JOSE PAULINO PEREIRA,SECRETARIO (A) MUNICIAL,secretario,5000.00,,,,,Prefeitura Municipal de Curral Velho
@@ -13639,6 +13931,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2505303,Curral Velho,prefeitura,202610,VINICIUS TADEU ABILIO ALVES BARBOSA,SECRETARIO (A) MUNICIAL,secretario,5000.00,,,,,Prefeitura Municipal de Curral Velho
 2505303,Curral Velho,prefeitura,202610,WANDERLICE MIGUEL DA SILVA,SECRETARIO (A) MUNICIAL,secretario,5000.00,,,,,Prefeitura Municipal de Curral Velho
 2505303,Curral Velho,prefeitura,202610,CELINA DINIZ DE ARAUJO,VICE PREFEITO,vice,8000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,TACIO SAMUEL BARBOSA DINIZ,PREFEITO,prefeito,16000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,JONNATHA ELINAEL OLIVEIRA DE LACERDA,SECRETARIO (A) MUNICIAL,secretario,10000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,JOSE PAULINO PEREIRA,SECRETARIO (A) MUNICIAL,secretario,10000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,KERLLEN DE FRANCA LIMA,SECRETARIO (A) MUNICIAL,secretario,10000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,LAYANE ALVES BARBOSA,SECRETARIO (A) MUNICIPAL,secretario,10000.00,,,,,Fundo Municipal de Saúde de Curral Velho
+2505303,Curral Velho,prefeitura,202611,MARIA ELIETE SALVIANO TORRES,SECRETARIO (A) MUNICIAL,secretario,10000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,MARIA VITORIA BISERRA LEITE,SECRETARIO (A) MUNICIAL,secretario,10000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,TALISSUEL COSMO BARBOSA DINIZ,SECRETARIO (A) MUNICIAL,secretario,10000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,VINICIUS TADEU ABILIO ALVES BARBOSA,SECRETARIO (A) MUNICIAL,secretario,10000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,WANDERLICE MIGUEL DA SILVA,SECRETARIO (A) MUNICIAL,secretario,10000.00,,,,,Prefeitura Municipal de Curral Velho
+2505303,Curral Velho,prefeitura,202611,CELINA DINIZ DE ARAUJO,VICE PREFEITO,vice,8000.00,,,,,Prefeitura Municipal de Curral Velho
 2505352,Damião,camara,202601,COSMO OLIVEIRA SOUSA,VEREADOR,vereador,6000.00,,,,,
 2505352,Damião,camara,202601,DIEGO ALVES SOARES DINIZ,VEREADOR,vereador,6000.00,,,,,
 2505352,Damião,camara,202601,DOMICIO LIMA DA SILVA,VEREADOR,vereador,6000.00,,,,,
@@ -14054,6 +14357,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2505501,Vista Serrana,camara,202610,HUGO IZIDRO MONTEIRO,VEREADOR,vereador,6000.00,,,,,
 2505501,Vista Serrana,camara,202610,LEODIEZIO RODRIGUES FERREIRA,VEREADOR,vereador,6000.00,,,,,
 2505501,Vista Serrana,camara,202610,LUANNA CIBELY GARCIA NOBREGA DE MELO,VEREADOR,vereador,9000.00,,,,,
+2505501,Vista Serrana,camara,202611,CLENILSON MONTEIRO DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505501,Vista Serrana,camara,202611,DAMIAO GUEDES DE ARAUJO,VEREADOR,vereador,6000.00,,,,,
+2505501,Vista Serrana,camara,202611,EDUARDO DE ARAUJO SILVA,VEREADOR,vereador,6000.00,,,,,
+2505501,Vista Serrana,camara,202611,ERALDO GARCIA DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505501,Vista Serrana,camara,202611,EVALDO MEDEIROS DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2505501,Vista Serrana,camara,202611,FABIANA SILVA DE FARIAS,VEREADOR,vereador,6000.00,,,,,
+2505501,Vista Serrana,camara,202611,HUGO IZIDRO MONTEIRO,VEREADOR,vereador,6000.00,,,,,
+2505501,Vista Serrana,camara,202611,LEODIEZIO RODRIGUES FERREIRA,VEREADOR,vereador,6000.00,,,,,
+2505501,Vista Serrana,camara,202611,LUANNA CIBELY GARCIA NOBREGA DE MELO,VEREADOR,vereador,9000.00,,,,,
 2505501,Vista Serrana,prefeitura,202601,EMMANUEL DA NOBREGA DIAS,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Vista Serrana
 2505501,Vista Serrana,prefeitura,202601,EMANUEL MESSIAS GARCIA DE ARAUJO,SECRETARIO MUNICIPAL,secretario,4200.00,,,,,Prefeitura Municipal de Vista Serrana
 2505501,Vista Serrana,prefeitura,202601,FRANCISCO ISIDRO DA SILVA JUNIOR,SECRETARIO MUNICIPAL,secretario,4200.00,,,,,Prefeitura Municipal de Vista Serrana
@@ -14254,6 +14566,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2505600,Diamante,camara,202610,JOSE LOURENCO DE SOUSA FILHO,VEREADOR,vereador,6600.00,,,,,
 2505600,Diamante,camara,202610,LUCIVANIO SOMARIO ARAUJO VIEIRA,VEREADOR PRESIDENTE,vereador,8824.60,,,,,
 2505600,Diamante,camara,202610,MARIA DE LOURDES ANGELO PEREIRA,VEREADOR,vereador,6600.00,,,,,
+2505600,Diamante,camara,202611,CICERO VENANCIO DE MOURA,VEREADOR,vereador,6600.00,,,,,
+2505600,Diamante,camara,202611,DAMIAO FELISMINO JUCAS,VEREADOR,vereador,6600.00,,,,,
+2505600,Diamante,camara,202611,DANIEL MANGUEIRA ABRANTES,VEREADOR,vereador,6600.00,,,,,
+2505600,Diamante,camara,202611,DOUGLAS FRANCO DINIZ,VEREADOR,vereador,6600.00,,,,,
+2505600,Diamante,camara,202611,JOSE ALISON FERREIRA DELFINO,VEREADOR,vereador,6600.00,,,,,
+2505600,Diamante,camara,202611,JOSE BRITO DA SILVA FILHO,VEREADOR,vereador,6600.00,,,,,
+2505600,Diamante,camara,202611,JOSE LOURENCO DE SOUSA FILHO,VEREADOR,vereador,6600.00,,,,,
+2505600,Diamante,camara,202611,LUCIVANIO SOMARIO ARAUJO VIEIRA,VEREADOR PRESIDENTE,vereador,8824.60,,,,,
+2505600,Diamante,camara,202611,MARIA DE LOURDES ANGELO PEREIRA,VEREADOR,vereador,6600.00,,,,,
 2505600,Diamante,prefeitura,202601,ALUIZIO DELFINO DE LIMA,SECRETARIO(A) DE AGRICULTURA,secretario,5000.00,,,,,Prefeitura Municipal de Diamante
 2505600,Diamante,prefeitura,202601,GENEERLIANE CANDIDO MARTINS,SECRETARIO(A) DE ACAO SOCIAL,secretario,5000.00,,,,,Prefeitura Municipal de Diamante
 2505600,Diamante,prefeitura,202601,GEYZA FADJA MARTINS DE SOUSA,SECRETARIO(A) DE SAUDE,secretario,5000.00,,,,,Prefeitura Municipal de Diamante
@@ -14984,6 +15305,23 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2506004,Esperança,camara,202610,RAFAELLA NOGUEIRA DA COSTA,VEREADOR,vereador,10400.00,,,,,
 2506004,Esperança,camara,202610,RAQUEL NUBIA GOMES SILVA OLIVEIRA,VEREADOR,vereador,10400.00,,,,,
 2506004,Esperança,camara,202610,RODRIGO ALVES,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,ADEILSON DOS SANTOS,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,ADIJAILSON COSTA,VEREADOR,vereador,6933.33,,,,,
+2506004,Esperança,camara,202611,ADILIO MAIA DA SILVA,VEREADOR PRESIDENTE DA CAMARA,vereador,15600.00,,,,,
+2506004,Esperança,camara,202611,ANTONIO OLIVEIRA DE ALMEIDA,VEREADOR,vereador,346.67,,,,,
+2506004,Esperança,camara,202611,EDINALDO BEZERRA DE MENEZES,VEREADOR,vereador,10053.33,,,,,
+2506004,Esperança,camara,202611,GENIVAL DE ANDRADE,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,GEOVA LOPES DE QUEIROZ JUNIOR,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,JANAINA MENDES DA SILVA,VEREADOR,vereador,6933.33,,,,,
+2506004,Esperança,camara,202611,JOAO PAULO DINIZ BRITO,VEREADOR,vereador,3466.67,,,,,
+2506004,Esperança,camara,202611,JOELSON DIAS DE MELO,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,JOSE ADEILTON DA SILVA MORENO,VEREADOR,vereador,10053.33,,,,,
+2506004,Esperança,camara,202611,MATHEUS JOSE ARAUJO DE LIMA,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,NIELLY DOS SANTOS DIAS,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,PLACIDO DE ARRUDA CAMARA JUNIOR,VEREADOR,vereador,346.67,,,,,
+2506004,Esperança,camara,202611,RAFAELLA NOGUEIRA DA COSTA,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,RAQUEL NUBIA GOMES SILVA OLIVEIRA,VEREADOR,vereador,10400.00,,,,,
+2506004,Esperança,camara,202611,RODRIGO ALVES,VEREADOR,vereador,3466.67,,,,,
 2506004,Esperança,prefeitura,202601,THIAGO DE ASSIS MORAES,PREFEITO,prefeito,27178.07,,,,,Prefeitura Municipal de Esperança
 2506004,Esperança,prefeitura,202601,EDMILSON LOPES DE MORAIS,VICE-PREFEITO,vice,13589.04,,,,,Prefeitura Municipal de Esperança
 2506004,Esperança,prefeitura,202602,THIAGO DE ASSIS MORAES,PREFEITO,prefeito,27178.07,,,,,Prefeitura Municipal de Esperança
@@ -15004,6 +15342,8 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2506004,Esperança,prefeitura,202609,EDMILSON LOPES DE MORAIS,VICE-PREFEITO,vice,13589.04,,,,,Prefeitura Municipal de Esperança
 2506004,Esperança,prefeitura,202610,THIAGO DE ASSIS MORAES,PREFEITO,prefeito,27178.07,,,,,Prefeitura Municipal de Esperança
 2506004,Esperança,prefeitura,202610,EDMILSON LOPES DE MORAIS,VICE-PREFEITO,vice,13589.04,,,,,Prefeitura Municipal de Esperança
+2506004,Esperança,prefeitura,202611,THIAGO DE ASSIS MORAES,PREFEITO,prefeito,27178.07,,,,,Prefeitura Municipal de Esperança
+2506004,Esperança,prefeitura,202611,EDMILSON LOPES DE MORAIS,VICE-PREFEITO,vice,13589.04,,,,,Prefeitura Municipal de Esperança
 2506103,Fagundes,camara,202601,ANA PAULA EMILIANO MARTINS,VEREADOR,vereador,5500.00,,,,,
 2506103,Fagundes,camara,202601,ARNALDO FRANCISCO DE MEDEIROS,VEREADOR,vereador,5500.00,,,,,
 2506103,Fagundes,camara,202601,EDUARDA DE FATIMA DANTAS VIDAL,VEREADOR,vereador,5500.00,,,,,
@@ -15154,6 +15494,12 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2506103,Fagundes,prefeitura,202610,SEBASTIAO TAVEIRA NETO,SECRETÁRIO(A) DE FINANCAS DEP-011,secretario,6000.00,,,,,Prefeitura Municipal de Fagundes
 2506103,Fagundes,prefeitura,202610,VANDECLEIDE RODRIGUES DE LIMA,SECRETÁRIO(A) DE SAUDE DEP-011,secretario,6000.00,,,,,Prefeitura Municipal de Fagundes
 2506103,Fagundes,prefeitura,202610,JOSE RICARDO MARTINS DOS SANTOS,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Fagundes
+2506103,Fagundes,prefeitura,202611,WILMAR LEMOS MARANHAO JUNIOR,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Fagundes
+2506103,Fagundes,prefeitura,202611,GENTIL CORTEZ MUNHOZ,SECRETARIO(A) DA AGRICULTURA DEP-011,secretario,6000.00,,,,,Prefeitura Municipal de Fagundes
+2506103,Fagundes,prefeitura,202611,RENILSON DANTAS BARBOSA MELO,SECRETARIO(A) DA INFRAESTRUTURA DEP-011,secretario,6000.00,,,,,Prefeitura Municipal de Fagundes
+2506103,Fagundes,prefeitura,202611,SEBASTIAO TAVEIRA NETO,SECRETÁRIO(A) DE FINANCAS DEP-011,secretario,6000.00,,,,,Prefeitura Municipal de Fagundes
+2506103,Fagundes,prefeitura,202611,VANDECLEIDE RODRIGUES DE LIMA,SECRETÁRIO(A) DE SAUDE DEP-011,secretario,6000.00,,,,,Prefeitura Municipal de Fagundes
+2506103,Fagundes,prefeitura,202611,JOSE RICARDO MARTINS DOS SANTOS,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Fagundes
 2506202,Frei Martinho,camara,202601,AGUIFANEIDE LIRA DANTAS GONDIM,VEREADOR,vereador,6000.00,,,,,
 2506202,Frei Martinho,camara,202601,ALTEMILES MARTINS DE SOUZA,VEREADOR,vereador,6000.00,,,,,
 2506202,Frei Martinho,camara,202601,FABIO GOMES DANTAS,VEREADOR,vereador,6000.00,,,,,
@@ -15453,6 +15799,10 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2506251,Gado Bravo,prefeitura,202610,FERNANDO BARBOSA DE MORAES,"SECRETARIO DE CULTURA, TURISMO E JUVENTUDE",secretario,6000.00,,,,,Prefeitura Municipal de Gado Bravo
 2506251,Gado Bravo,prefeitura,202610,WALESKA KETULY GOMES SOARES,SECRETÁRIO DE ADMINISTRAÇÃO,secretario,6000.00,,,,,Prefeitura Municipal de Gado Bravo
 2506251,Gado Bravo,prefeitura,202610,JOSE RICARDO CAMPOS FILHO,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Gado Bravo
+2506251,Gado Bravo,prefeitura,202611,MARCELO PAULINO DA SILVA,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Gado Bravo
+2506251,Gado Bravo,prefeitura,202611,FERNANDO BARBOSA DE MORAES,"SECRETARIO DE CULTURA, TURISMO E JUVENTUDE",secretario,6000.00,,,,,Prefeitura Municipal de Gado Bravo
+2506251,Gado Bravo,prefeitura,202611,WALESKA KETULY GOMES SOARES,SECRETÁRIO DE ADMINISTRAÇÃO,secretario,6000.00,,,,,Prefeitura Municipal de Gado Bravo
+2506251,Gado Bravo,prefeitura,202611,JOSE RICARDO CAMPOS FILHO,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Gado Bravo
 2506301,Guarabira,camara,202601,ALCIDES CAMILO DE MOURA SOBRINHO,VEREADOR(A),vereador,13000.00,,,,,
 2506301,Guarabira,camara,202601,ARMANDO SANTOS DE MELO,VEREADOR(A),vereador,13000.00,,,,,
 2506301,Guarabira,camara,202601,GERSON CANDIDO DE FARIAS,VEREADOR(A),vereador,13000.00,,,,,
@@ -16880,6 +17230,20 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2507002,Itaporanga,camara,202610,MANOEL LUIZ FEITOZA,VEREADOR,vereador,10400.00,,,,,
 2507002,Itaporanga,camara,202610,NAURA NEY LIMA FERREIRA DE CARVALHO,VEREADOR,vereador,4025.80,,,,,
 2507002,Itaporanga,camara,202610,SEBASTIAO BENTO FILHO,VEREADOR,vereador,10400.00,,,,,
+2507002,Itaporanga,camara,202611,ARLINGTON ARARUNA DE QUEIROZ,VEREADOR,vereador,6240.00,,,,,
+2507002,Itaporanga,camara,202611,CLEBSON FIGUEIREDO NEVES,VEREADOR,vereador,10400.00,,,,,
+2507002,Itaporanga,camara,202611,HELIO RODRIGUES,VEREADOR,vereador,10400.00,,,,,
+2507002,Itaporanga,camara,202611,ILDEAN RODRIGUES DA SILVA,VEREADOR PRESIDENTE,vereador,12701.30,,,,,
+2507002,Itaporanga,camara,202611,IZABELLE B MENDES DE SOUSA MANGUEIRA CABRAL,VEREADOR,vereador,10400.00,,,,,
+2507002,Itaporanga,camara,202611,JOAO DE SOUSA GUIMARAES,VEREADOR,vereador,10400.00,,,,,
+2507002,Itaporanga,camara,202611,JOAO PEREIRA DE SOUZA,VEREADOR,vereador,3466.66,,,,,
+2507002,Itaporanga,camara,202611,JOSEANE GONCALVES DE BRITO,VEREADOR,vereador,6240.00,,,,,
+2507002,Itaporanga,camara,202611,KLEIBSON PEREIRA JERONIMO,VEREADOR,vereador,2080.00,,,,,
+2507002,Itaporanga,camara,202611,LUCAS BASILIO PINTO,VEREADOR,vereador,10400.00,,,,,
+2507002,Itaporanga,camara,202611,MACLAILDO ANDRELINO DA SILVA,VEREADOR,vereador,10400.00,,,,,
+2507002,Itaporanga,camara,202611,MANOEL LUIZ FEITOZA,VEREADOR,vereador,10400.00,,,,,
+2507002,Itaporanga,camara,202611,NAURA NEY LIMA FERREIRA DE CARVALHO,VEREADOR,vereador,2080.00,,,,,
+2507002,Itaporanga,camara,202611,SEBASTIAO BENTO FILHO,VEREADOR,vereador,6933.33,,,,,
 2507002,Itaporanga,prefeitura,202601,AZIF DAVI LEMOS,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Itaporanga
 2507002,Itaporanga,prefeitura,202601,DOUGLAS LEITE DE ARAUJO,SECRETARIO MUNICIPAL,secretario,8000.00,,,,,Prefeitura Municipal de Itaporanga
 2507002,Itaporanga,prefeitura,202601,ELIEZEL BATISTA FELINTO,SECRETARIO MUNICIPAL,secretario,8000.00,,,,,Prefeitura Municipal de Itaporanga
@@ -17550,6 +17914,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2507309,Jacaraú,camara,202610,LUIZ VALERIO DOS SANTOS,VEREADOR,vereador,9500.00,,,,,
 2507309,Jacaraú,camara,202610,MANOEL GOMES FERREIRA FILHO,VEREADOR,vereador,9500.00,,,,,
 2507309,Jacaraú,camara,202610,MONIQUE CICCO REGIS,VEREADOR,vereador,9500.00,,,,,
+2507309,Jacaraú,camara,202611,ADMILSON RIBEIRO DUARTE,VEREADOR,vereador,9500.00,,,,,
+2507309,Jacaraú,camara,202611,ANA MARIA TRAJANO DE CARVALHO,VEREADOR,vereador,9500.00,,,,,
+2507309,Jacaraú,camara,202611,BENICIO FERREIRA LUCAS,VEREADOR,vereador,9500.00,,,,,
+2507309,Jacaraú,camara,202611,CARLOS ANTONIO JERONIMO,VEREADOR,vereador,9500.00,,,,,
+2507309,Jacaraú,camara,202611,CRISTIANE ANDREA FERNANDES DE OLIVEIRA,VEREADOR,vereador,9500.00,,,,,
+2507309,Jacaraú,camara,202611,GENESIO DA SILVA PESSOA,PRESIDENTE,vereador,14500.00,,,,,
+2507309,Jacaraú,camara,202611,LUIZ VALERIO DOS SANTOS,VEREADOR,vereador,9500.00,,,,,
+2507309,Jacaraú,camara,202611,MANOEL GOMES FERREIRA FILHO,VEREADOR,vereador,9500.00,,,,,
+2507309,Jacaraú,camara,202611,MONIQUE CICCO REGIS,VEREADOR,vereador,9500.00,,,,,
 2507309,Jacaraú,prefeitura,202601,MARCIO AURELIO MADRUGA CRUZ,PREFEITO,prefeito,25000.00,,,,,Prefeitura Municipal de Jacaraú
 2507309,Jacaraú,prefeitura,202601,ARTHUR LUIS BARBOSA PESSOA,SECRETARIO(A) DE INFRAESTRURA,secretario,7500.00,,,,,Prefeitura Municipal de Jacaraú
 2507309,Jacaraú,prefeitura,202601,DANIELE PEREIRA MACIEL,SECRETARIO(A) DE SAUDE,secretario,7500.00,,,,,Prefeitura Municipal de Jacaraú
@@ -17731,6 +18104,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2507408,Jericó,camara,202610,JOILTON ALVES MONTEIRO,VEREADOR,vereador,5684.51,,,,,
 2507408,Jericó,camara,202610,JOSE LAZARO DE OLIVEIRA,VEREADOR,vereador,5684.51,,,,,
 2507408,Jericó,camara,202610,KENNEDY DE OLIVEIRA LIMA,VEREADOR,vereador,5684.51,,,,,
+2507408,Jericó,camara,202611,ADAIRES CAMPOS DA COSTA,VEREADOR,vereador,5684.51,,,,,
+2507408,Jericó,camara,202611,AUGUSTO BARBOSA DE SOUSA NETO,VEREADOR PRESIDENTE,vereador,8526.76,,,,,
+2507408,Jericó,camara,202611,CARLOS ANTONIO DE OLIVEIRA,VEREADOR,vereador,5684.51,,,,,
+2507408,Jericó,camara,202611,FRANCEGILDO FRANKLIN DE OLIVEIRA,VEREADOR,vereador,5684.51,,,,,
+2507408,Jericó,camara,202611,JOAO JOAQUIM DE MOURA,VEREADOR,vereador,5684.51,,,,,
+2507408,Jericó,camara,202611,JOAO PEREIRA DA SILVA,VEREADOR,vereador,5684.51,,,,,
+2507408,Jericó,camara,202611,JOILTON ALVES MONTEIRO,VEREADOR,vereador,5684.51,,,,,
+2507408,Jericó,camara,202611,JOSE LAZARO DE OLIVEIRA,VEREADOR,vereador,5684.51,,,,,
+2507408,Jericó,camara,202611,KENNEDY DE OLIVEIRA LIMA,VEREADOR,vereador,5684.51,,,,,
 2507408,Jericó,prefeitura,202601,KADSON VALBERTO LOPES MONTEIRO,PREFEITO,prefeito,17054.03,,,,,Prefeitura Municipal de Jericó
 2507408,Jericó,prefeitura,202601,CAIO HENRIQUE ALVES DA SILVA,VICE-PREFEITO,vice,8527.01,,,,,Prefeitura Municipal de Jericó
 2507408,Jericó,prefeitura,202602,KADSON VALBERTO LOPES MONTEIRO,PREFEITO,prefeito,17054.03,,,,,Prefeitura Municipal de Jericó
@@ -18502,6 +18884,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2507804,Junco do Seridó,camara,202610,ONOFRE DA SILVA BRASILIANO,VEREADOR (A),vereador,6600.00,,,,,
 2507804,Junco do Seridó,camara,202610,SAULO MEDEIROS DE ARAÚJO,VEREADOR (A),vereador,6600.00,,,,,
 2507804,Junco do Seridó,camara,202610,THIAGO MENESES DE MEDEIROS,VEREADOR (A),vereador,6600.00,,,,,
+2507804,Junco do Seridó,camara,202611,BARTOLOMEU PINHEIRO DA NOBREGA JUNIOR,VEREADOR (A),vereador,6600.00,,,,,
+2507804,Junco do Seridó,camara,202611,FRANCISCO BENTO CABRAL NETO,VEREADOR (A),vereador,6600.00,,,,,
+2507804,Junco do Seridó,camara,202611,JEAM CARLOS DE MEDEIROS,VEREADOR PRESIDENTE,vereador,9200.00,,,,,
+2507804,Junco do Seridó,camara,202611,JOSE ROBERTO CANDIDO,VEREADOR (A),vereador,6600.00,,,,,
+2507804,Junco do Seridó,camara,202611,LUANA TERESINHA DE MEDEIROS COÊLHO,VEREADOR (A),vereador,6600.00,,,,,
+2507804,Junco do Seridó,camara,202611,NATARAJANEA JANINI SANTOS VIANA,VEREADOR (A),vereador,6600.00,,,,,
+2507804,Junco do Seridó,camara,202611,ONOFRE DA SILVA BRASILIANO,VEREADOR (A),vereador,6600.00,,,,,
+2507804,Junco do Seridó,camara,202611,SAULO MEDEIROS DE ARAÚJO,VEREADOR (A),vereador,6600.00,,,,,
+2507804,Junco do Seridó,camara,202611,THIAGO MENESES DE MEDEIROS,VEREADOR (A),vereador,6600.00,,,,,
 2507804,Junco do Seridó,prefeitura,202601,PAULO NEIDE MELO FRAGOSO,PREFEITO,prefeito,21000.00,,,,,Prefeitura Municipal de Junco do Seridó
 2507804,Junco do Seridó,prefeitura,202601,JOSE CLENIO DA NOBREGA,VICE-PREFEITO(A),vice,10500.00,,,,,Prefeitura Municipal de Junco do Seridó
 2507804,Junco do Seridó,prefeitura,202602,PAULO NEIDE MELO FRAGOSO,PREFEITO,prefeito,22200.00,,,,,Prefeitura Municipal de Junco do Seridó
@@ -19031,6 +19422,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2508109,Lagoa,camara,202610,LAIRIS VIEIRA DE SOUSA,VEREADOR,vereador,5500.00,,,,,
 2508109,Lagoa,camara,202610,MARINALVA ANTONIA DE OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
 2508109,Lagoa,camara,202610,RODRIGO LINHARES DE OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
+2508109,Lagoa,camara,202611,DANIEL FELIPE CARNEIRO DE MEDEIROS,VEREADOR,vereador,5500.00,,,,,
+2508109,Lagoa,camara,202611,DIJALMA MANOEL DE SOUSA,VEREADOR,vereador,5500.00,,,,,
+2508109,Lagoa,camara,202611,ELENA CRISTINA DA SILVA COSTA,VEREADOR,vereador,5500.00,,,,,
+2508109,Lagoa,camara,202611,FRANCISCO ROGERIO DOS SANTOS,VEREADOR PRESIDENTE,vereador,9233.94,,,,,
+2508109,Lagoa,camara,202611,JUCELIO FERNANDES DA SILVA,VEREADOR,vereador,5500.00,,,,,
+2508109,Lagoa,camara,202611,JUCELIO VIEIRA DE SALES,VEREADOR,vereador,5500.00,,,,,
+2508109,Lagoa,camara,202611,LAIRIS VIEIRA DE SOUSA,VEREADOR,vereador,5500.00,,,,,
+2508109,Lagoa,camara,202611,MARINALVA ANTONIA DE OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
+2508109,Lagoa,camara,202611,RODRIGO LINHARES DE OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
 2508109,Lagoa,prefeitura,202601,MARIA RODRIGUES LINHARES DE LIMA,PREFEITO,prefeito,14000.00,,,,,Prefeitura Municipal de Lagoa
 2508109,Lagoa,prefeitura,202601,RENATO VIEIRA CARNEIRO,VICE PREFEITO,vice,7000.00,,,,,Prefeitura Municipal de Lagoa
 2508109,Lagoa,prefeitura,202602,MARIA RODRIGUES LINHARES DE LIMA,PREFEITO,prefeito,14000.00,,,,,Prefeitura Municipal de Lagoa
@@ -19693,6 +20093,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2508505,Livramento,camara,202610,MARCOS FLAVIO LEITE,VEREADORES,vereador,5000.00,,,,,
 2508505,Livramento,camara,202610,RONALDO DANTAS DA SILVA,VEREADORES,vereador,5000.00,,,,,
 2508505,Livramento,camara,202610,VALDOMIRO PEREIRA PINTO,VEREADORES,vereador,5000.00,,,,,
+2508505,Livramento,camara,202611,ALZENHALLEY DAS NEVES BEZERRA,VEREADORES,vereador,5000.00,,,,,
+2508505,Livramento,camara,202611,CASSIANO VILAR BARRETO,VEREADORES,vereador,5000.00,,,,,
+2508505,Livramento,camara,202611,ISLANNA MICHELLE BARBOSA NOBREGA,VEREADORES,vereador,5000.00,,,,,
+2508505,Livramento,camara,202611,JOSE RODRIGUES DE LIMA JUNIOR,VEREADORES,vereador,5000.00,,,,,
+2508505,Livramento,camara,202611,LEONARDO ARRUDA VENTURA,VEREADORES,vereador,5000.00,,,,,
+2508505,Livramento,camara,202611,LUCENILDO RODRIGUES DE SOUSA,VEREADOR PRESIDENTE,vereador,8882.44,,,,,
+2508505,Livramento,camara,202611,MARCOS FLAVIO LEITE,VEREADORES,vereador,5000.00,,,,,
+2508505,Livramento,camara,202611,RONALDO DANTAS DA SILVA,VEREADORES,vereador,5000.00,,,,,
+2508505,Livramento,camara,202611,VALDOMIRO PEREIRA PINTO,VEREADORES,vereador,5000.00,,,,,
 2508505,Livramento,prefeitura,202601,ERNANDES BARBOZA NOBREGA,PREFEITO(A),prefeito,20000.00,,,,,Prefeitura Municipal de Livramento
 2508505,Livramento,prefeitura,202601,ENOCH ALVES SOBRINHO,SECRETARIO(A) DE SERVICOS URBANOS,secretario,6000.00,,,,,Prefeitura Municipal de Livramento
 2508505,Livramento,prefeitura,202601,JANAINA MICHELLY DE ALCANTARA LIMEIRA,SECRETARIO(A) DE ACAO SOCIAL,secretario,6000.00,,,,,Prefeitura Municipal de Livramento
@@ -19934,6 +20343,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2508554,Logradouro,prefeitura,202610,LUCAS FRANCOIS CRUZ DOS SANTOS,SECRETARIO DE FINANÇAS,secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
 2508554,Logradouro,prefeitura,202610,RIAN LOURENÇO DOS SANTOS,SECRETÁRIO(A) DE ESPORTE E TURISMO,secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
 2508554,Logradouro,prefeitura,202610,SEVERINO BONDADE SOBRINHO,VICE PREFEITO,vice,8746.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,JOSE MARINALDO DA CRUZ,PREFEITO,prefeito,17493.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,ANIELE KARINE CRUZ DOS SANTOS,SECRETARIO (A) DE EDUCAÇÃO,secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,GERSICA INGRIDY AMARANTE DA SILVA,SECRETARIA DE GOVERNO,secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,GILVANY LUIZ DOS SANTOS,SECRETARIO DE AGRICULTURA,secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,JOSE EDMILSON BARBOSA VIEIRA,SECRETARIO DE TRANSPORTES,secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,JOÃO VITOR DAS NEVES,"SECRETARIO DE OBRAS E SERV,URB",secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,LUCAS FRANCOIS CRUZ DOS SANTOS,SECRETARIO DE FINANÇAS,secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,RIAN LOURENÇO DOS SANTOS,SECRETÁRIO(A) DE ESPORTE E TURISMO,secretario,5000.00,,,,,Prefeitura Municipal de Logradouro
+2508554,Logradouro,prefeitura,202611,SEVERINO BONDADE SOBRINHO,VICE PREFEITO,vice,8746.00,,,,,Prefeitura Municipal de Logradouro
 2508604,Lucena,camara,202601,ALECSANDRO TARGINO DE BRITO,VEREADOR,vereador,9500.00,,,,,
 2508604,Lucena,camara,202601,DEBORA SILVA SANTANA,VEREADOR,vereador,9500.00,,,,,
 2508604,Lucena,camara,202601,ELTON GOMES DA SILVA,VEREADOR,vereador,9500.00,,,,,
@@ -20135,6 +20553,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2508703,Mãe d'Água,camara,202610,SOLANGE ALVES DE SOUZA,VEREADOR,vereador,5500.00,,,,,
 2508703,Mãe d'Água,camara,202610,VILMAR FERREIRA CAMPOS,VEREADOR,vereador,5500.00,,,,,
 2508703,Mãe d'Água,camara,202610,YBERICA NUNES LUCENA FREIRE,VEREADOR,vereador,5500.00,,,,,
+2508703,Mãe d'Água,camara,202611,ANATIANE FERREIRA CABRAL,VEREADOR,vereador,5500.00,,,,,
+2508703,Mãe d'Água,camara,202611,ANDREW WILKER LUCENA OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
+2508703,Mãe d'Água,camara,202611,EVANDRO LUCENA SOARES,VEREADOR,vereador,5500.00,,,,,
+2508703,Mãe d'Água,camara,202611,LUCIANO RODRIGUES SOARES,VEREADOR,vereador,5500.00,,,,,
+2508703,Mãe d'Água,camara,202611,RIVALDO CAMPOS DE MEDEIROS,VEREADOR,vereador,5500.00,,,,,
+2508703,Mãe d'Água,camara,202611,SABRINA ALVES DA SILVA,VEREADOR PRESIDENTE,vereador,8250.00,,,,,
+2508703,Mãe d'Água,camara,202611,SOLANGE ALVES DE SOUZA,VEREADOR,vereador,5500.00,,,,,
+2508703,Mãe d'Água,camara,202611,VILMAR FERREIRA CAMPOS,VEREADOR,vereador,5500.00,,,,,
+2508703,Mãe d'Água,camara,202611,YBERICA NUNES LUCENA FREIRE,VEREADOR,vereador,5500.00,,,,,
 2508703,Mãe d'Água,prefeitura,202601,JUCELIO PEREIRA MOURA,PREFEITOA,prefeito,18000.00,,,,,Prefeitura Municipal de Mãe D'água
 2508703,Mãe d'Água,prefeitura,202601,ADRIELLY EUGENIA PEREIRA DA COSTA,SECRETARIA DE SAUDE,secretario,4500.00,,,,,Prefeitura Municipal de Mãe D'água
 2508703,Mãe d'Água,prefeitura,202601,DAMIAO DE LUCENA LIMA,SECRETARIO DE COMUNICACAO E PUBLICIDADE INSTITUCIO,secretario,4500.00,,,,,Prefeitura Municipal de Mãe D'água
@@ -20515,6 +20942,19 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2508901,Mamanguape,camara,202610,MARIA DO SOCORRO DE OLIVEIRA,VEREADOR,vereador,9589.00,,,,,
 2508901,Mamanguape,camara,202610,MOOACYR EMILTON DE FIGUEIREDO CARTAXO,VEREADOR,vereador,9589.00,,,,,
 2508901,Mamanguape,camara,202610,RANIERY OLIVEIRA VERISSIMO,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,ANA CRISTINA DA SILVA,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,CARLITO FERREIRA DA SILVA FILHO,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,CLEBSON DO NASCIMENTO BEZERRA,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,CRISANTO CAVALCANTE DE FARIAS SEGUNDO,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,DIEGO DE MEDEIROS PEIXOTO TOSCANO LYRA,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,FLAVIO MAXIMINO DA SILVA SERAFIM,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,GUILHERME ANTONIO DE ANDRADE FERNANDES,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,JOAO BELINO E SILVA NETO,VEREADOR PRESIDENTE,vereador,14383.50,,,,,
+2508901,Mamanguape,camara,202611,LILMARA OLIVEIRA DE LIMA ROCHA,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,LUIZ CORNELIO DA SILVA JUNIOR,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,MARIA DO SOCORRO DE OLIVEIRA,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,MOOACYR EMILTON DE FIGUEIREDO CARTAXO,VEREADOR,vereador,9589.00,,,,,
+2508901,Mamanguape,camara,202611,RANIERY OLIVEIRA VERISSIMO,VEREADOR,vereador,9589.00,,,,,
 2508901,Mamanguape,prefeitura,202601,JOAQUIM FERNANDES DE OLIVEIRA NETO,PREFEITO,prefeito,26000.00,,,,,Prefeitura Municipal de Mamanguape
 2508901,Mamanguape,prefeitura,202601,ANTONIO MAXIMO DA SILVA NETO,SECRETARIO DE SAUDE,secretario,9000.00,,,,,Fundo Municipal de Saúde de Mamanguape
 2508901,Mamanguape,prefeitura,202601,DAVI FONSECA DE MEDEIROS,"SECRETARIO DA INDUSTRIA, COMER. E DESEN ECONOMICO",secretario,9000.00,,,,,Prefeitura Municipal de Mamanguape
@@ -21798,6 +22238,10 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2509305,Mataraca,prefeitura,202610,JURANDI CALACIANO DANTAS,SECRETÁRIO DE TRANSPORTES,secretario,5500.00,,,,,Prefeitura Municipal de Mataraca
 2509305,Mataraca,prefeitura,202610,MAUTO FIRMINO DE SOUSA,SECRETARIO DE OBRAS,secretario,5500.00,,,,,Prefeitura Municipal de Mataraca
 2509305,Mataraca,prefeitura,202610,ANTONIO IZAIAS BESSA FILHO,VICE-PREFEITO,vice,11000.00,,,,,Prefeitura Municipal de Mataraca
+2509305,Mataraca,prefeitura,202611,EYMARD DE ARAUJO PEDROSA,PREFEITO,prefeito,22000.00,,,,,Prefeitura Municipal de Mataraca
+2509305,Mataraca,prefeitura,202611,JURANDI CALACIANO DANTAS,SECRETÁRIO DE TRANSPORTES,secretario,5500.00,,,,,Prefeitura Municipal de Mataraca
+2509305,Mataraca,prefeitura,202611,MAUTO FIRMINO DE SOUSA,SECRETARIO DE OBRAS,secretario,7333.33,,,,,Prefeitura Municipal de Mataraca
+2509305,Mataraca,prefeitura,202611,ANTONIO IZAIAS BESSA FILHO,VICE-PREFEITO,vice,11000.00,,,,,Prefeitura Municipal de Mataraca
 2509339,Matinhas,camara,202601,FERNANDO ANTONIO DA SILVA,VEREADOR (A),vereador,6000.00,,,,,
 2509339,Matinhas,camara,202601,GILVANDO BARBOSA LUCENA,VEREADOR (A),vereador,6000.00,,,,,
 2509339,Matinhas,camara,202601,ITAMAR JOSE FREITAS DA SILVA,VEREADOR (A),vereador,6000.00,,,,,
@@ -22270,6 +22714,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2509396,Maturéia,camara,202610,JOSE JACKES RODRIGUES DO NASCIMENTO,VEREADOR,vereador,6900.00,,,,,
 2509396,Maturéia,camara,202610,MATHEUS JERONIMO DE AQUINO SILVA,VEREADOR,vereador,6900.00,,,,,
 2509396,Maturéia,camara,202610,NORMAELIO DE LIMA RODRIGUES,VEREADOR,vereador,6900.00,,,,,
+2509396,Maturéia,camara,202611,ALADI RAMALHO DA COSTA,VEREADOR,vereador,6900.00,,,,,
+2509396,Maturéia,camara,202611,ARIANO DANTAS MONTEIRO,VEREADOR,vereador,6900.00,,,,,
+2509396,Maturéia,camara,202611,BRUNO WANDERLEY RAMOS MONTEIRO,VEREADOR - PRESIDENTE,vereador,9200.00,,,,,
+2509396,Maturéia,camara,202611,EDNALDO BARBOSA DE AMORIM,VEREADOR,vereador,6900.00,,,,,
+2509396,Maturéia,camara,202611,FRANCISCO JOSE DO NASCIMENTO,VEREADOR,vereador,6900.00,,,,,
+2509396,Maturéia,camara,202611,JOSE CARLOS ALVES DE SOUZA,VEREADOR,vereador,6900.00,,,,,
+2509396,Maturéia,camara,202611,JOSE JACKES RODRIGUES DO NASCIMENTO,VEREADOR,vereador,6900.00,,,,,
+2509396,Maturéia,camara,202611,MATHEUS JERONIMO DE AQUINO SILVA,VEREADOR,vereador,6900.00,,,,,
+2509396,Maturéia,camara,202611,NORMAELIO DE LIMA RODRIGUES,VEREADOR,vereador,6900.00,,,,,
 2509396,Maturéia,prefeitura,202601,ELIANDRO MACEDO SANTOS,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Maturéia
 2509396,Maturéia,prefeitura,202601,AUGUSTO MARCIO GOMES DA GAMA,SECRETARIO MUNICIPAL DE FINANCAS,secretario,8000.00,,,,,Prefeitura Municipal de Maturéia
 2509396,Maturéia,prefeitura,202601,DAMIAO ERIK COSTA,SECRETARIO MUNICIPAL DE ESPORTE,secretario,4000.00,,,,,Prefeitura Municipal de Maturéia
@@ -22606,6 +23059,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2509503,Montadas,camara,202610,MARIA DA GUIA LIMA DE OLIVEIRA,VEREADOR,vereador,6800.00,,,,,
 2509503,Montadas,camara,202610,VALDEZ FREIRE DE ANDRADE,VEREADOR,vereador,6800.00,,,,,
 2509503,Montadas,camara,202610,YURI VERISSIMO DE SOUZA,VEREADOR,vereador,6800.00,,,,,
+2509503,Montadas,camara,202611,DAMIAO PAULO DA SILVA,VEREADOR,vereador,6800.00,,,,,
+2509503,Montadas,camara,202611,ELIANE COSTA DOMINGOS,VEREADOR PRESIDENTE,vereador,8000.00,,,,,
+2509503,Montadas,camara,202611,FAGNER JUNIOR DA SILVA,VEREADOR,vereador,6800.00,,,,,
+2509503,Montadas,camara,202611,HELIUM LUIZ DA SILVA,VEREADOR,vereador,6800.00,,,,,
+2509503,Montadas,camara,202611,JOSE MARCOS JUSTINO,VEREADOR,vereador,6800.00,,,,,
+2509503,Montadas,camara,202611,KATIA PEREIRA DA SILVA,VEREADOR,vereador,6800.00,,,,,
+2509503,Montadas,camara,202611,MARIA DA GUIA LIMA DE OLIVEIRA,VEREADOR,vereador,6800.00,,,,,
+2509503,Montadas,camara,202611,VALDEZ FREIRE DE ANDRADE,VEREADOR,vereador,6800.00,,,,,
+2509503,Montadas,camara,202611,YURI VERISSIMO DE SOUZA,VEREADOR,vereador,6800.00,,,,,
 2509503,Montadas,prefeitura,202601,JOSE ROMERO MARTINS DOS SANTOS,PREFEITO,prefeito,19000.00,,,,,Prefeitura Municipal de Montadas
 2509503,Montadas,prefeitura,202601,ANA PAULA JACINTO DA SILVA,SECRETARIO DA SAUDE,secretario,6800.00,,,,,Prefeitura Municipal de Montadas
 2509503,Montadas,prefeitura,202601,ARIANE MARTINS MIRANDA,SECRETARIO DE FINANCAS,secretario,6800.00,,,,,Prefeitura Municipal de Montadas
@@ -23917,6 +24379,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2510303,Nova Palmeira,camara,202610,MARCIO BURGUE CIPRIANO DE CASTRO,VEREADOR(A),vereador,5500.00,,,,,
 2510303,Nova Palmeira,camara,202610,MARIA EDILMA ALVES FERREIRA DE MEDEIROS,VEREADOR(A),vereador,5500.00,,,,,
 2510303,Nova Palmeira,camara,202610,ORTILIO SILVAN DA SILVA,VEREADOR(A),vereador,5500.00,,,,,
+2510303,Nova Palmeira,camara,202611,GIBANILSON DOS SANTOS OLIVEIRA,VEREADOR(A),vereador,11000.00,,,,,
+2510303,Nova Palmeira,camara,202611,GILVAN DANTAS DE MENDONCA,VEREADOR(A),vereador,11000.00,,,,,
+2510303,Nova Palmeira,camara,202611,IVANALDO DANTAS DE LIMA,VEREADOR(A) PRESIDENTE,vereador,16500.00,,,,,
+2510303,Nova Palmeira,camara,202611,IZALMARA ARAUJO DE SOUZA,VEREADOR(A),vereador,11000.00,,,,,
+2510303,Nova Palmeira,camara,202611,JURANILDO JURANDIR DANTAS,VEREADOR(A),vereador,11000.00,,,,,
+2510303,Nova Palmeira,camara,202611,JUSCELINO CASSIANO DA COSTA,VEREADOR(A),vereador,11000.00,,,,,
+2510303,Nova Palmeira,camara,202611,MARCIO BURGUE CIPRIANO DE CASTRO,VEREADOR(A),vereador,11000.00,,,,,
+2510303,Nova Palmeira,camara,202611,MARIA EDILMA ALVES FERREIRA DE MEDEIROS,VEREADOR(A),vereador,11000.00,,,,,
+2510303,Nova Palmeira,camara,202611,ORTILIO SILVAN DA SILVA,VEREADOR(A),vereador,11000.00,,,,,
 2510303,Nova Palmeira,prefeitura,202601,ANTONIO ORLANDO PEREIRA DE ARAUJO,PREFEITO,prefeito,14000.00,,,,,Prefeitura Municipal de Nova Palmeira
 2510303,Nova Palmeira,prefeitura,202601,CICERO ELIZEU LIMA,SECRETARIO(A)MUNICIPAL,secretario,5500.00,,,,,Prefeitura Municipal de Nova Palmeira
 2510303,Nova Palmeira,prefeitura,202601,DIEGO DENO DE AGUIAR TEIXEIRA,SECRETARIO(A)MUNICIPAL,secretario,5500.00,,,,,Prefeitura Municipal de Nova Palmeira
@@ -24302,6 +24773,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2510501,Olivedos,camara,202610,MARIA IZABEL BORGES DE OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
 2510501,Olivedos,camara,202610,MARISALDO ROCHA OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
 2510501,Olivedos,camara,202610,RAFAEL IMPERIANO BORGES,VEREADOR,vereador,5500.00,,,,,
+2510501,Olivedos,camara,202611,ALUISIO DOS SANTOS MACEDO,VEREADOR,vereador,5500.00,,,,,
+2510501,Olivedos,camara,202611,CLEONALDO LEONARDO DE OLIVEIRA,VEREADOR PRESIDENTE,vereador,8250.00,,,,,
+2510501,Olivedos,camara,202611,EDGLEY TAVARES DA SILVA,VEREADOR,vereador,5500.00,,,,,
+2510501,Olivedos,camara,202611,JOELMA CRISTINA HERCULANO RIBEIRO DINIZ,VEREADOR,vereador,5500.00,,,,,
+2510501,Olivedos,camara,202611,JOSE EUDES DA COSTA,VEREADOR,vereador,5500.00,,,,,
+2510501,Olivedos,camara,202611,LEONARDO DA SILVA GOMES,VEREADOR,vereador,5500.00,,,,,
+2510501,Olivedos,camara,202611,MARIA IZABEL BORGES DE OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
+2510501,Olivedos,camara,202611,MARISALDO ROCHA OLIVEIRA,VEREADOR,vereador,5500.00,,,,,
+2510501,Olivedos,camara,202611,RAFAEL IMPERIANO BORGES,VEREADOR,vereador,5500.00,,,,,
 2510501,Olivedos,prefeitura,202601,PEDRO JARSOM VERISSIMO DE SOUSA,PREFEITO,prefeito,14000.00,,,,,Prefeitura Municipal de Olivedos
 2510501,Olivedos,prefeitura,202601,IRINALDO BARBOSA GUIMARAES,SECRETARIO MUNICIPAL - CC-1,secretario,5000.00,,,,,Prefeitura Municipal de Olivedos
 2510501,Olivedos,prefeitura,202601,ODEANDRO DA SILVA,SECRETARIO MUNICIPAL - CC-1,secretario,5000.00,,,,,Prefeitura Municipal de Olivedos
@@ -24593,6 +25073,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2510659,Parari,camara,202610,LEVI QUEIROZ,VEREADOR,vereador,5500.00,,,,,
 2510659,Parari,camara,202610,MARIZELIA COSTA DE FARIAS,VEREADOR,vereador,5500.00,,,,,
 2510659,Parari,camara,202610,WVAGNER FARIAS RIBEIRO,VEREADOR,vereador,5500.00,,,,,
+2510659,Parari,camara,202611,ADILSON FERRAZ BEZERRA,VEREADOR,vereador,5500.00,,,,,
+2510659,Parari,camara,202611,FABIANA DE FARIAS LUCENA SOUZA,VEREADOR,vereador,5500.00,,,,,
+2510659,Parari,camara,202611,JOANDERSON FARIAS DE SOUZA,VEREADOR - PRESIDENTE,vereador,10636.61,,,,,
+2510659,Parari,camara,202611,JOCELIO CARLOS DOS SANTOS,VEREADOR,vereador,6174.91,,,,,
+2510659,Parari,camara,202611,JOSE ALVES DE BRITO SOBRINHO,VEREADOR,vereador,5500.00,,,,,
+2510659,Parari,camara,202611,LEONIO TARGINO DA SILVA,VEREADOR,vereador,5500.00,,,,,
+2510659,Parari,camara,202611,LEVI QUEIROZ,VEREADOR,vereador,5500.00,,,,,
+2510659,Parari,camara,202611,MARIZELIA COSTA DE FARIAS,VEREADOR,vereador,5500.00,,,,,
+2510659,Parari,camara,202611,WVAGNER FARIAS RIBEIRO,VEREADOR,vereador,5500.00,,,,,
 2510659,Parari,prefeitura,202601,GENIVAL AIRES DE QUEIROZ FILHO,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Parari
 2510659,Parari,prefeitura,202601,ALEXANDRINO AIRES CAVALCANTE,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
 2510659,Parari,prefeitura,202601,ANA MARIA AYRES NAVARRO,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
@@ -24703,6 +25192,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2510659,Parari,prefeitura,202610,LUANA FLAVIA AIRES DE FARIAS,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
 2510659,Parari,prefeitura,202610,SANDRA AYRES MEDEIROS DE QUEIROZ,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
 2510659,Parari,prefeitura,202610,JOSE ARISTEU DE OLIVEIRA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,GENIVAL AIRES DE QUEIROZ FILHO,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,ALEXANDRINO AIRES CAVALCANTE,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,ANA MARIA AYRES NAVARRO,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,ANDRE LUIS DA SILVA ARAUJO,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,ARTUR ALVES PEQUENO NETO,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,CARLOS DRUMMON DE ANDRADE VIEIRA,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,CRISTIANO MOURA DE QUEIROZ,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,LAVOSIER ENEAS CAVALCANTE,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,LUANA FLAVIA AIRES DE FARIAS,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,SANDRA AYRES MEDEIROS DE QUEIROZ,SECRETARIO(A) MUNICIPAL,secretario,4500.00,,,,,Prefeitura Municipal de Parari
+2510659,Parari,prefeitura,202611,JOSE ARISTEU DE OLIVEIRA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Parari
 2510709,Passagem,camara,202601,CIZEANDO DA SILVA,VEREADOR,vereador,6900.00,,,,,
 2510709,Passagem,camara,202601,EUGENIO VICENTE DE OLIVEIRA,VEREADOR,vereador,6900.00,,,,,
 2510709,Passagem,camara,202601,GILVANDRO ANDRADE DINIZ BASILIO,VEREADOR,vereador,6900.00,,,,,
@@ -25344,6 +25844,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2510907,Paulista,camara,202610,JOSÉ HUMBERTO NUNES FILHO,VEREADOR,vereador,7000.00,,,,,
 2510907,Paulista,camara,202610,JOSÉ PEDRO DANTAS DE OLIVEIRA,VEREADOR,vereador,7000.00,,,,,
 2510907,Paulista,camara,202610,POSSIDONIO FERNANDES DE OLIVEIRA FILHO,VEREADOR,vereador,7000.00,,,,,
+2510907,Paulista,camara,202611,CICERO ALVES MATIAS,VEREADOR,vereador,7000.00,,,,,
+2510907,Paulista,camara,202611,FLAVIO MENDES DE LUCENA,VEREADOR,vereador,7000.00,,,,,
+2510907,Paulista,camara,202611,FRANCISCA JERÔNIMO NETA,VEREADOR,vereador,7000.00,,,,,
+2510907,Paulista,camara,202611,FRANCISCO DE ASSIS PEREIRA DA SILVA,VEREADOR,vereador,7000.00,,,,,
+2510907,Paulista,camara,202611,FRANCISCO FERREIRA DE FRANÇA,VEREADOR PRESIDENTE,vereador,10500.00,,,,,
+2510907,Paulista,camara,202611,JOSEFINA SALDANHA VERAS,VEREADOR,vereador,7000.00,,,,,
+2510907,Paulista,camara,202611,JOSÉ HUMBERTO NUNES FILHO,VEREADOR,vereador,7000.00,,,,,
+2510907,Paulista,camara,202611,JOSÉ PEDRO DANTAS DE OLIVEIRA,VEREADOR,vereador,7000.00,,,,,
+2510907,Paulista,camara,202611,POSSIDONIO FERNANDES DE OLIVEIRA FILHO,VEREADOR,vereador,7000.00,,,,,
 2510907,Paulista,prefeitura,202601,LUCAS DE SOUSA PEREIRA,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Paulista
 2510907,Paulista,prefeitura,202601,BRENDA SUASSUNA DE ALMEIDA PEREIRA,SECRETÁRIO DE FINANÇAS,secretario,5000.00,,,,,Prefeitura Municipal de Paulista
 2510907,Paulista,prefeitura,202601,DEROSSE BARBOSA DE ALMEIDA JUNIOR,SECRETARIO DE CULTURA,secretario,5000.00,,,,,Prefeitura Municipal de Paulista
@@ -25524,6 +26033,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2511004,Pedra Branca,camara,202610,MANOEL MURILO DANTAS DA SILVA,VEREADOR,vereador,6000.00,,,,,
 2511004,Pedra Branca,camara,202610,ROMULO OLIVEIRA TEOTONIO,VEREADOR,vereador,6000.00,,,,,
 2511004,Pedra Branca,camara,202610,SHIRLENY FRANCELINO DE CARVALHO FLORENTINO,VEREADOR,vereador,6000.00,,,,,
+2511004,Pedra Branca,camara,202611,ANA MARIA FLORENTINO PEREIRA NAZARIO,VEREADOR,vereador,6000.00,,,,,
+2511004,Pedra Branca,camara,202611,DAMIAO ROMAO LOPES DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2511004,Pedra Branca,camara,202611,EDMILSON FELIX DE OLIVEIRA,VEREADOR,vereador,6000.00,,,,,
+2511004,Pedra Branca,camara,202611,ELITON TEOTONIO MAIA,PRESIDENTE,vereador,9000.00,,,,,
+2511004,Pedra Branca,camara,202611,GEUDIANO DE SOUSA,VEREADOR,vereador,6000.00,,,,,
+2511004,Pedra Branca,camara,202611,JOAQUIM NAZARIO DA SILVA NETO,VEREADOR,vereador,6000.00,,,,,
+2511004,Pedra Branca,camara,202611,MANOEL MURILO DANTAS DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2511004,Pedra Branca,camara,202611,ROMULO OLIVEIRA TEOTONIO,VEREADOR,vereador,6000.00,,,,,
+2511004,Pedra Branca,camara,202611,SHIRLENY FRANCELINO DE CARVALHO FLORENTINO,VEREADOR,vereador,6000.00,,,,,
 2511004,Pedra Branca,prefeitura,202601,ALLISON VICTO BASTOS DE SOUSA,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Pedra Branca
 2511004,Pedra Branca,prefeitura,202601,ADRIANO PEREIRA DE FIGUEIREDO,SECRETARIO DE MEIO AMBIENTE E RECURSOS MINERAIS,secretario,5873.00,,,,,Prefeitura Municipal de Pedra Branca
 2511004,Pedra Branca,prefeitura,202601,ANTONIO ALVES MAIA,SECRETARIO DE CULTURA E ESPORTE,secretario,5873.00,,,,,Prefeitura Municipal de Pedra Branca
@@ -26068,6 +26586,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2511301,Piancó,camara,202610,JOSE SOARES DE SOUZA,VEREADOR,vereador,8500.00,,,,,
 2511301,Piancó,camara,202610,MARINES DE PAULA DA SILVA NICOLAU,VEREADOR,vereador,8500.00,,,,,
 2511301,Piancó,camara,202610,ROSIMARY XAVIER VIEIRA AMANCIO,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,ANTONIO WALLACE PEREIRA MILITAO,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,CHRISTTIANE VIRGINIA PALITOT REMIGIO CARVALHO ALMEIDA,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,EDGAR VALDEVINO LIMA,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,EDNEY GEOVENNAZ CABRAL BARBOZA,PRESIDENTE EM EXERCICIO,vereador,10625.00,,,,,
+2511301,Piancó,camara,202611,GERALDO FERREIRA DE SOUZA,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,HELLIANY KENYA LOURENCO DE ARAUJO COSTA,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,IVANILDO ALVELINO,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,JOISLENE LOPES DE SOUZA,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,JOSE SOARES DE SOUZA,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,MARINES DE PAULA DA SILVA NICOLAU,VEREADOR,vereador,8500.00,,,,,
+2511301,Piancó,camara,202611,ROSIMARY XAVIER VIEIRA AMANCIO,VEREADOR,vereador,8500.00,,,,,
 2511301,Piancó,prefeitura,202601,JULIO EDUARDO VENANCIO PINHEIRO,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Piancó
 2511301,Piancó,prefeitura,202601,ANGELO LEITE FILHO,SECRETARIO MUNICIPAL,secretario,7000.00,,,,,Prefeitura Municipal de Piancó
 2511301,Piancó,prefeitura,202601,ANTONIO LEITE NETO,SECRETARIO MUNICIPAL,secretario,7000.00,,,,,Prefeitura Municipal de Piancó
@@ -26440,6 +26969,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2511509,Pilar,camara,202610,RODOLFO LUIZ ALVES DA FONSECA,VEREADOR,vereador,7000.00,,,,,
 2511509,Pilar,camara,202610,TALLES FERREIRA DA COSTA,VEREADOR,vereador,7000.00,,,,,
 2511509,Pilar,camara,202610,WESLEY RICARDO FIGUEIREDO DE OLIVEIRA,VEREADOR,vereador,7000.00,,,,,
+2511509,Pilar,camara,202611,EDMILSON MONTEIRO DA SILVA,VEREADOR,vereador,7000.00,,,,,
+2511509,Pilar,camara,202611,JOSE JONAS MONTEIRO,VERADOR PRESIDENTE,vereador,14000.00,,,,,
+2511509,Pilar,camara,202611,JOSENILTON PEREIRA FIRMINO,VEREADOR,vereador,7000.00,,,,,
+2511509,Pilar,camara,202611,LANDOALDO CESAR DA SILVA,VEREADOR,vereador,7000.00,,,,,
+2511509,Pilar,camara,202611,ONALDO DA SILVA,VEREADOR,vereador,7000.00,,,,,
+2511509,Pilar,camara,202611,PATRICIO FARIAS DE PONTES,VEREADOR,vereador,7000.00,,,,,
+2511509,Pilar,camara,202611,RODOLFO LUIZ ALVES DA FONSECA,VEREADOR,vereador,7000.00,,,,,
+2511509,Pilar,camara,202611,TALLES FERREIRA DA COSTA,VEREADOR,vereador,7000.00,,,,,
+2511509,Pilar,camara,202611,WESLEY RICARDO FIGUEIREDO DE OLIVEIRA,VEREADOR,vereador,7000.00,,,,,
 2511509,Pilar,prefeitura,202601,PATRICIA RODRIGUES SILVA OLIVEIRA DE FARIAS,PREFEITOA,prefeito,18000.00,,,,,Prefeitura Municipal de Pilar
 2511509,Pilar,prefeitura,202601,CARLOS JOSE POLIMENI,SECRETARIO DE INFRAESTRUTURA,secretario,5000.00,,,,,Prefeitura Municipal de Pilar
 2511509,Pilar,prefeitura,202601,CLAUDIA VIRGINIA RODRIGUES SILVA DE ARAUJO,SECRETARIO DE ACAO SOCIAL,secretario,5000.00,,,,,Fundo Municipal de Assistência Social de Pilar
@@ -27176,6 +27714,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2511905,Pitimbu,camara,202610,JOSENILDO PEDRO DA SILVA,VEREADOR,vereador,10350.00,,,,,
 2511905,Pitimbu,camara,202610,MAXIEL PESSOA DE OLIVEIRA,VEREADOR,vereador,10350.00,,,,,
 2511905,Pitimbu,camara,202610,SANDRA MARQUES DE SOUZA,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,ALEXANDRE FELISMINO DE SANTANA,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,ANTONIO SOARES DA SILVA,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,CARLOS ANTONIO DE FRANÇA,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,CLECIO FERREIRA DOS SANTOS,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,ELCIAS DE AZEVEDO SILVA,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,EMERSON DOS SANTOS SILVA,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,JARDEL GUEDES BARROS DOS SANTOS,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,JOSE FERNANDO DE SOUZA,PRESIDENTE,vereador,13455.00,,,,,
+2511905,Pitimbu,camara,202611,JOSENILDO PEDRO DA SILVA,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,MAXIEL PESSOA DE OLIVEIRA,VEREADOR,vereador,10350.00,,,,,
+2511905,Pitimbu,camara,202611,SANDRA MARQUES DE SOUZA,VEREADOR,vereador,10350.00,,,,,
 2511905,Pitimbu,prefeitura,202601,ADELMA CRISTOVAM DOS PASSOS,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Pitimbu
 2511905,Pitimbu,prefeitura,202601,ADELSON JOSE DOS SANTOS CORDEIRO,SECRETARIO DE FINANCAS,secretario,7000.00,,,,,Prefeitura Municipal de Pitimbu
 2511905,Pitimbu,prefeitura,202601,ALEX CRISTOVAM DOS PASSOS,SECRETÁRIO DE MEIO AMBIENTE,secretario,7000.00,,,,,Prefeitura Municipal de Pitimbu
@@ -27441,6 +27990,8 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2512002,Pocinhos,prefeitura,202609,SOSTENES MURILO MELO DE OLIVEIRA,VICE-PREFEITO,vice,16000.00,,,,,Prefeitura Municipal de Pocinhos
 2512002,Pocinhos,prefeitura,202610,ELIANE MOURA DOS SANTOS GALDINO,PREFEITA,prefeito,25000.00,,,,,Prefeitura Municipal de Pocinhos
 2512002,Pocinhos,prefeitura,202610,SOSTENES MURILO MELO DE OLIVEIRA,VICE-PREFEITO,vice,16000.00,,,,,Prefeitura Municipal de Pocinhos
+2512002,Pocinhos,prefeitura,202611,ELIANE MOURA DOS SANTOS GALDINO,PREFEITA,prefeito,25000.00,,,,,Prefeitura Municipal de Pocinhos
+2512002,Pocinhos,prefeitura,202611,SOSTENES MURILO MELO DE OLIVEIRA,VICE-PREFEITO,vice,16000.00,,,,,Prefeitura Municipal de Pocinhos
 2512036,Poço Dantas,camara,202601,ANTONIO CANDIDO SOBRINHO,VEREADOR,vereador,6600.00,,,,,
 2512036,Poço Dantas,camara,202601,ANTONIO CORREIA DE ARAUJO SOBRINHO,VEREADOR,vereador,8580.00,,,,,
 2512036,Poço Dantas,camara,202601,DAMIANA MARIA RODRIGUES DANTAS,VEREADOR,vereador,6600.00,,,,,
@@ -28164,6 +28715,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2512309,Princesa Isabel,camara,202610,JOSE MACIEL OLIVEIRA DA SILVA,VEREADOR,vereador,10432.39,,,,,
 2512309,Princesa Isabel,camara,202610,PATRICIA PEREIRA DO NASCIMENTO ANDRADE,VEREADOR,vereador,10432.39,,,,,
 2512309,Princesa Isabel,camara,202610,ROMERIO BRAZ PEREIRA,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,ALAELSON HENRIQUES DA SILVA,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,EDINALDO HENRIQUES DA SILVA,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,EDNACHARLES SERAFIM SIQUEIRA,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,FRANCISCO ARLEY DE SOUSA MOURA,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,GRACINALDA DOMINGOS DA SILVA MORAIS,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,IRAM CARNEIRO PINTO,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,JAILDO PAULINO DE LIMA,PRESIDENTE DA CAMARA,vereador,15000.00,,,,,
+2512309,Princesa Isabel,camara,202611,JOSE IRISMAR MANGUEIRA DE SOUSA,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,JOSE MACIEL OLIVEIRA DA SILVA,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,PATRICIA PEREIRA DO NASCIMENTO ANDRADE,VEREADOR,vereador,10432.39,,,,,
+2512309,Princesa Isabel,camara,202611,ROMERIO BRAZ PEREIRA,VEREADOR,vereador,10432.39,,,,,
 2512309,Princesa Isabel,prefeitura,202601,EDNALDO DE MELO,PREFEITO,prefeito,30000.00,,,,,Prefeitura Municipal de Princesa Isabel
 2512309,Princesa Isabel,prefeitura,202601,CLEIDIANO MOURA CASUSA,SECRETÁRIO DE TRANSPORTES E MOBILIDADE URBANA,secretario,8000.00,,,,,Prefeitura Municipal de Princesa Isabel
 2512309,Princesa Isabel,prefeitura,202601,FRANCISCA DE LUCENA HENRIQUES,SECRETÁRIO DE AGRICULTURA E MEIO AMBIENTE,secretario,8000.00,,,,,Prefeitura Municipal de Princesa Isabel
@@ -28434,6 +28996,16 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2512408,Puxinanã,prefeitura,202610,TERCIO HERMINIO SANTOS,SECRETARIO DE ADMINISTRACAO,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
 2512408,Puxinanã,prefeitura,202610,VERONICA DE ANDRADE GURGEL,SECRETARIO(A) DE FINANCAS,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
 2512408,Puxinanã,prefeitura,202610,GISELE GUIMARAES DA COSTA FREIRE,VICE PREFEIT0(A),vice,9500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,ELEUZA MARIA DE OLIVEIRA,PREFEITO(A),prefeito,19000.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,ADRIAN MATHEUS GUIMARAES DO BU,SECRETARIO DE CULTURA,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,JAYANE ROCHA CAVALCANTI COUTINHO,SECRETARIO DE ARTICULACAO MUN E POLITICA,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,JUCELIO PAIVA DE ANDRADE,SECRETARIO DE TRANSPORTE,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,JUCENIO GOMES DE ARAUJO,SECRETARIO DO ESPORTE E LAZER,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,JURANDI JOSE DE FIGUEIREDO,SECRETARIO DE INFRA ESTRUTURA,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,MICHELINE DE OLIVEIRA BARBOSA,SECRETARIO(A) DE EDUCACAO,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,TERCIO HERMINIO SANTOS,SECRETARIO DE ADMINISTRACAO,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,VERONICA DE ANDRADE GURGEL,SECRETARIO(A) DE FINANCAS,secretario,8500.00,,,,,Prefeitura Municipal de Puxinanã
+2512408,Puxinanã,prefeitura,202611,GISELE GUIMARAES DA COSTA FREIRE,VICE PREFEIT0(A),vice,9500.00,,,,,Prefeitura Municipal de Puxinanã
 2512507,Queimadas,camara,202601,BELMIRO JUVENAL DE MELO JUNIOR,VEREADOR (A),vereador,10432.39,,,,,
 2512507,Queimadas,camara,202601,CLAUDIO ALBUQUERQUE LEMOS,VEREADOR (A),vereador,10432.39,,,,,
 2512507,Queimadas,camara,202601,EVERALDO SEVERINO BESERRA,VEREADOR (A),vereador,10432.39,,,,,
@@ -29003,6 +29575,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2512705,Remígio,camara,202610,PAULO FELIPE DE ALMEIDA,VEREADOR(A),vereador,9200.00,,,,,
 2512705,Remígio,camara,202610,RONNY DHAYSON DA COSTA GONÇALVES,VEREADOR(A),vereador,9200.00,,,,,
 2512705,Remígio,camara,202610,ROSSANA PEREIRA PASSOS SOARES,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,CIZENANDO PEREIRA DA CUNHA,VEREADOR(A) PRESIDENTE(A),vereador,13800.00,,,,,
+2512705,Remígio,camara,202611,DJAILSON DE FARIAS FERREIRA,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,EDUARDO DOS SANTOS FILHO,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,ISAAC SERAFIM DE OLIVEIRA,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,JAILSON MAIA DE AZEVEDO,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,JANDUY SERAFIM PEREIRA,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,JULIANA SILVA DOS SANTOS,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,MARCELA IRINA ALBUQUERQUE BATISTA DE ARAUJO,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,PAULO FELIPE DE ALMEIDA,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,RONNY DHAYSON DA COSTA GONÇALVES,VEREADOR(A),vereador,9200.00,,,,,
+2512705,Remígio,camara,202611,ROSSANA PEREIRA PASSOS SOARES,VEREADOR(A),vereador,9200.00,,,,,
 2512705,Remígio,prefeitura,202601,LUIS CLAUDIO REGIS MARINHO,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Remígio
 2512705,Remígio,prefeitura,202601,ADRIANO WELLGTON DA SILVA,SECRETARIO DE TRANSPORTES,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
 2512705,Remígio,prefeitura,202601,CLENILDO DA SILVA TORRES,SECRETÁRIO DE OBRAS E SERVIÇOS URBANOS,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
@@ -29113,6 +29696,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2512705,Remígio,prefeitura,202610,ROSELUCE DOS SANTOS SOUZA,SECRETÁRIO DE EDUCAÇÃO,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
 2512705,Remígio,prefeitura,202610,UBIRATAN MARQUES FREIRE,SECRETÁRIO DE ADMINISTRAÇÃO E FINANÇAS,secretario,6421.46,,,,,Prefeitura Municipal de Remígio
 2512705,Remígio,prefeitura,202610,AFONSO ANTONIO GALVÃO,VICE PREFEITO,vice,10000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,LUIS CLAUDIO REGIS MARINHO,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,ADRIANO WELLGTON DA SILVA,SECRETARIO DE TRANSPORTES,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,CLENILDO DA SILVA TORRES,SECRETÁRIO DE OBRAS E SERVIÇOS URBANOS,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,DAVID ELEOZAR BATISTA ROQUE,SECRETÁRIO DE PLANEJAMENTO,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,JOAO RAFAEL DE SOUTO DELFINO,SECRETÁRIO DE GESTÃO,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,JOSINALDO LIMA DE OLIVEIRA JUNIOR,SECRETÁRIO DE TRÂNSITO,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,KATALINA DANTAS PEDROSA,SECRETÁRIO DE DESENVOLVIMENTO SOCIAL,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,MARIA FABIELLY DIAS SANTOS,SECRETÁRIO DE SAÚDE,secretario,6026.89,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,ROSELUCE DOS SANTOS SOUZA,SECRETÁRIO DE EDUCAÇÃO,secretario,6000.00,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,UBIRATAN MARQUES FREIRE,SECRETÁRIO DE ADMINISTRAÇÃO E FINANÇAS,secretario,6421.46,,,,,Prefeitura Municipal de Remígio
+2512705,Remígio,prefeitura,202611,AFONSO ANTONIO GALVÃO,VICE PREFEITO,vice,10000.00,,,,,Prefeitura Municipal de Remígio
 2512721,Pedro Régis,camara,202601,ALLYSON DE AGUIAR,VEREADOR,vereador,5500.00,,,,,
 2512721,Pedro Régis,camara,202601,ANTONIO DA SILVA MATOS,VEREADOR,vereador,5500.00,,,,,
 2512721,Pedro Régis,camara,202601,ERIJACKSON DA MOTTA PESSOA,VEREADOR,vereador,5500.00,,,,,
@@ -29413,6 +30007,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2512747,Riachão,camara,202610,JOSENIRA SOARES DE LIMA,VEREADOR,vereador,6200.00,,,,,
 2512747,Riachão,camara,202610,JOSÉ ALEXANDRE FERREIRA,VEREADOR,vereador,6200.00,,,,,
 2512747,Riachão,camara,202610,LENICE DE OLIVEIRA SILVA,VEREADOR,vereador,6200.00,,,,,
+2512747,Riachão,camara,202611,BRUNA GISELE AQUINO DE BRITO,VEREADOR,vereador,6200.00,,,,,
+2512747,Riachão,camara,202611,DIRCE APARECIDA DE AQUINO ALBINO,VEREADOR PRESIDENTE,vereador,12400.00,,,,,
+2512747,Riachão,camara,202611,GIVANILSON DE OLIVEIRA CRUZ,VEREADOR,vereador,6200.00,,,,,
+2512747,Riachão,camara,202611,GÉSSICA DE SOUZA SILVA,VEREADOR,vereador,6200.00,,,,,
+2512747,Riachão,camara,202611,JANIEDISON FIRMINO CARNEIRO,VEREADOR,vereador,6200.00,,,,,
+2512747,Riachão,camara,202611,JOAO MIGUEL DOS SANTOS,VEREADOR,vereador,6200.00,,,,,
+2512747,Riachão,camara,202611,JOSENIRA SOARES DE LIMA,VEREADOR,vereador,6200.00,,,,,
+2512747,Riachão,camara,202611,JOSÉ ALEXANDRE FERREIRA,VEREADOR,vereador,6200.00,,,,,
+2512747,Riachão,camara,202611,LENICE DE OLIVEIRA SILVA,VEREADOR,vereador,6200.00,,,,,
 2512747,Riachão,prefeitura,202601,DONATO APARECIDO DE AQUINO,PREFEITOA,prefeito,24000.01,,,,,Prefeitura Municipal de Riachão
 2512747,Riachão,prefeitura,202601,JOYCE SILVA VIEIRA,SECRETARIO MUNICIPAL DE SAUDE,secretario,6666.67,,,,,Prefeitura Municipal de Riachão
 2512747,Riachão,prefeitura,202601,MARCOS ANTONIO DA SILVA,VICEPREFEITO A,vice,12000.00,,,,,Prefeitura Municipal de Riachão
@@ -29962,6 +30565,8 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2512788,Riacho de Santo Antônio,prefeitura,202609,JOSEVALDO DA SILVA COSTA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Riacho de Santo Antônio
 2512788,Riacho de Santo Antônio,prefeitura,202610,MARCELO BARBOSA FERREIRA,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Riacho de Santo Antônio
 2512788,Riacho de Santo Antônio,prefeitura,202610,JOSEVALDO DA SILVA COSTA,VICE PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Riacho de Santo Antônio
+2512788,Riacho de Santo Antônio,prefeitura,202611,MARCELO BARBOSA FERREIRA,PREFEITO,prefeito,36000.00,,,,,Prefeitura Municipal de Riacho de Santo Antônio
+2512788,Riacho de Santo Antônio,prefeitura,202611,JOSEVALDO DA SILVA COSTA,VICE PREFEITO,vice,18000.00,,,,,Prefeitura Municipal de Riacho de Santo Antônio
 2512804,Riacho dos Cavalos,camara,202601,ALIAN HUDSON DE LIMA SUASSUNA,VEREADOR,vereador,5700.00,,,,,
 2512804,Riacho dos Cavalos,camara,202601,HIGOR VIEIRA SUASSUNA,VEREADOR,vereador,5700.00,,,,,
 2512804,Riacho dos Cavalos,camara,202601,JAILTON DA SILVA ANDRADE,VEREADOR,vereador,5700.00,,,,,
@@ -30614,6 +31219,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2513109,Salgado de São Félix,camara,202610,JOSEFA DA PAZ SILVA,VEREADOR A PRESIDENTE,vereador,11250.00,,,,,
 2513109,Salgado de São Félix,camara,202610,MARIO ROMERO CORREIA CAVALCANTE,VEREADOR,vereador,7500.00,,,,,
 2513109,Salgado de São Félix,camara,202610,MARLEIDE QUINTINO BARBOSA DE ANDRADE,VEREADOR,vereador,7500.00,,,,,
+2513109,Salgado de São Félix,camara,202611,ANA KAROLYNNE DE ARAUJO NEVES DOS ANJOS,VEREADOR,vereador,7500.00,,,,,
+2513109,Salgado de São Félix,camara,202611,ANTONIO VICENTE DE ANDRADE NETO,VEREADOR,vereador,7500.00,,,,,
+2513109,Salgado de São Félix,camara,202611,EMMANUEL DOUGLAS TAVARES NEVES,VEREADOR,vereador,7500.00,,,,,
+2513109,Salgado de São Félix,camara,202611,FABIO DE ANDRADE SILVA,VEREADOR,vereador,7500.00,,,,,
+2513109,Salgado de São Félix,camara,202611,JOEL DOMINGUES DE LIRA,VEREADOR,vereador,7500.00,,,,,
+2513109,Salgado de São Félix,camara,202611,JOSE CARLOS DE ARAUJO,VEREADOR,vereador,7500.00,,,,,
+2513109,Salgado de São Félix,camara,202611,JOSEFA DA PAZ SILVA,VEREADOR A PRESIDENTE,vereador,11250.00,,,,,
+2513109,Salgado de São Félix,camara,202611,MARIO ROMERO CORREIA CAVALCANTE,VEREADOR,vereador,7500.00,,,,,
+2513109,Salgado de São Félix,camara,202611,MARLEIDE QUINTINO BARBOSA DE ANDRADE,VEREADOR,vereador,7500.00,,,,,
 2513109,Salgado de São Félix,prefeitura,202601,JONI MARCOS SOUZA DE OLIVEIRA,PREFEITO MUNICIPAL,prefeito,30000.00,,,,,Prefeitura Municipal de Salgado de São Félix
 2513109,Salgado de São Félix,prefeitura,202601,CARLINDO CABRAL DE MELO JUNIOR,SECRETARIO DE ESPORTE E LAZER,secretario,7500.00,,,,,Prefeitura Municipal de Salgado de São Félix
 2513109,Salgado de São Félix,prefeitura,202601,FERNANDO TEIXEIRA DI LORENZO,SECRETARIO DE INFRAESTRUTURA,secretario,7500.00,,,,,Prefeitura Municipal de Salgado de São Félix
@@ -30794,6 +31408,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2513158,Santa Cecília,camara,202610,JOSE DIMAS DE ANDRADE,VEREADOR,vereador,6954.00,,,,,
 2513158,Santa Cecília,camara,202610,JOSE ROBERTO VENTURA BARBOSA,VEREADOR,vereador,6954.00,,,,,
 2513158,Santa Cecília,camara,202610,MARIA FLAVIA DA SILVA,VEREADOR,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,AILTON ANTONIO DA SILVA,VEREADOR,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,ALMIR BARBOSA SILVA,VEREADOR,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,ANDRE PINTO XAVIER,VEREADOR,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,ANTONIO DIOGO PESSOA,VEREADOR,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,DANILO PEREIRA LINS,VEREADOR,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,FRANCISCO DE ASSIS FILHO,VEREADOR PRESIDENTE,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,JOSE DIMAS DE ANDRADE,VEREADOR,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,JOSE ROBERTO VENTURA BARBOSA,VEREADOR,vereador,6954.00,,,,,
+2513158,Santa Cecília,camara,202611,MARIA FLAVIA DA SILVA,VEREADOR,vereador,6954.00,,,,,
 2513158,Santa Cecília,prefeitura,202601,JOSE MARCILIO FARIAS DA SILVA,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Santa Cecília
 2513158,Santa Cecília,prefeitura,202601,DJALMA BRITO DE LIMA,SECRETARIA DE AGRICULTURA,secretario,10000.00,,,,,Prefeitura Municipal de Santa Cecília
 2513158,Santa Cecília,prefeitura,202601,FELIPE VINICIO LIMA DA SILVA,SECRETARIO DE SAUDE,secretario,6000.00,,,,,Prefeitura Municipal de Santa Cecília
@@ -31143,6 +31766,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2513307,Santa Helena,camara,202610,MARIA DE FATIMA GONZAGA GOMES HONORATO,VEREADOR,vereador,6954.00,,,,,
 2513307,Santa Helena,camara,202610,NIELSON GONZAGA DANTAS,VEREADOR,vereador,6954.00,,,,,
 2513307,Santa Helena,camara,202610,RAIMUNDO LOURENCO NETO,VEREADOR,vereador,6954.00,,,,,
+2513307,Santa Helena,camara,202611,BRENO FELIX ROLIM DE SOUSA,VEREADOR,vereador,13908.00,,,,,
+2513307,Santa Helena,camara,202611,CARLOS JUNIOR DE ABREU BRAGA,VEREADOR,vereador,13908.00,,,,,
+2513307,Santa Helena,camara,202611,DANILO ROLIM FELIX,VEREADOR,vereador,13908.00,,,,,
+2513307,Santa Helena,camara,202611,FRANCISCO QUARESMA PARNAIBA,VEREADOR - PRESIDENTE,vereador,19200.00,,,,,
+2513307,Santa Helena,camara,202611,FRANCISCO VALDIVAN ABRANTES DE LIRA,VEREADOR,vereador,13908.00,,,,,
+2513307,Santa Helena,camara,202611,JOAO PEDRO FIRMINO RAMALHO,VEREADOR,vereador,13908.00,,,,,
+2513307,Santa Helena,camara,202611,MARIA DE FATIMA GONZAGA GOMES HONORATO,VEREADOR,vereador,13908.00,,,,,
+2513307,Santa Helena,camara,202611,NIELSON GONZAGA DANTAS,VEREADOR,vereador,13908.00,,,,,
+2513307,Santa Helena,camara,202611,RAIMUNDO LOURENCO NETO,VEREADOR,vereador,13908.00,,,,,
 2513307,Santa Helena,prefeitura,202601,JOAO CLEBER FERREIRA LIMA,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Santa Helena
 2513307,Santa Helena,prefeitura,202601,MARIA DE FATIMA IEDA BARROSO DE OLIVEIRA,SECRETARIA DE EDUCACAO,secretario,5600.00,,,,,Prefeitura Municipal de Santa Helena
 2513307,Santa Helena,prefeitura,202601,FRANCISCO DE ASSIS LISBOA FILHO,VICEPREFEITO,vice,10000.00,,,,,Prefeitura Municipal de Santa Helena
@@ -31445,6 +32077,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2513406,Santa Luzia,camara,202610,MILTON LUCENA DA NOBREGA,VEREADOR(A),vereador,9900.00,,,,,
 2513406,Santa Luzia,camara,202610,PETRONIO ROCHA DOS SANTOS,VEREADOR(A),vereador,9900.00,,,,,
 2513406,Santa Luzia,camara,202610,RICARDO MORAIS DE OLIVEIRA,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,ALESSANDRA GOMES OLIVEIRA DE MORAIS,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,FELIX MIGUEL DE OLIVEIRA JUNIOR,VEREADOR(A),vereador,14850.00,,,,,
+2513406,Santa Luzia,camara,202611,GABRIEL MEDEIROS DA NOBREGA,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,HIANNA CONCILIA SOUZA DA NOBREGA E SANTOS,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,IGOR GAMBARRA MARINHO,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,JOSE ADEILDO TOMAZ,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,JOSE NERIS DE SOUZA SANTOS,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,MARIA DA CONCEICAO CABRAL,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,MILTON LUCENA DA NOBREGA,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,PETRONIO ROCHA DOS SANTOS,VEREADOR(A),vereador,9900.00,,,,,
+2513406,Santa Luzia,camara,202611,RICARDO MORAIS DE OLIVEIRA,VEREADOR(A),vereador,9900.00,,,,,
 2513406,Santa Luzia,prefeitura,202601,HENRY MALDINEY DE LIRA NOBREGA,PREFEITO,prefeito,28000.00,,,,,Prefeitura Municipal de Santa Luzia
 2513406,Santa Luzia,prefeitura,202601,FLAVIO ROBSON DE MORAIS MARINHO,VICE-PREFEITO,vice,14000.00,,,,,Prefeitura Municipal de Santa Luzia
 2513406,Santa Luzia,prefeitura,202602,HENRY MALDINEY DE LIRA NOBREGA,PREFEITO,prefeito,28000.00,,,,,Prefeitura Municipal de Santa Luzia
@@ -31555,6 +32198,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2513505,Santana de Mangueira,camara,202610,MICHELE NUNES RUFINO,VEREADOR,vereador,6000.00,,,,,
 2513505,Santana de Mangueira,camara,202610,OZELIO INACIO DA SILVA,VEREADOR,vereador,6000.00,,,,,
 2513505,Santana de Mangueira,camara,202610,RICARDO CESAR FERREIRA LIMA,VEREADOR,vereador,6000.00,,,,,
+2513505,Santana de Mangueira,camara,202611,ALCIENE BERTO DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2513505,Santana de Mangueira,camara,202611,FRANCISCO MAGNER MANGUEIRA BARREIROS,VEREADOR,vereador,6000.00,,,,,
+2513505,Santana de Mangueira,camara,202611,JOAO BATISTA DE SOUSA,VEREADOR,vereador,6000.00,,,,,
+2513505,Santana de Mangueira,camara,202611,JOAO TEIXEIRA CAMPOS,VEREADOR,vereador,6000.00,,,,,
+2513505,Santana de Mangueira,camara,202611,KALIEL INACIO DA SILVA,VEREADOR PRESIDENTE,vereador,7500.00,,,,,
+2513505,Santana de Mangueira,camara,202611,MARIA DE FATIMA RODRIGUES PEREIRA,VEREADOR,vereador,6000.00,,,,,
+2513505,Santana de Mangueira,camara,202611,MICHELE NUNES RUFINO,VEREADOR,vereador,6000.00,,,,,
+2513505,Santana de Mangueira,camara,202611,OZELIO INACIO DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2513505,Santana de Mangueira,camara,202611,RICARDO CESAR FERREIRA LIMA,VEREADOR,vereador,6000.00,,,,,
 2513505,Santana de Mangueira,prefeitura,202601,MARINA DONARIA ALVARENGA DE LACERDA,PREFEITO A,prefeito,16000.00,,,,,Prefeitura Municipal de Santana de Mangueira
 2513505,Santana de Mangueira,prefeitura,202601,ARTHUR VINICIUS MANGUEIRA SILVA,SECRETARIO A DE CULTURA E ESPORTES,secretario,5000.00,,,,,Prefeitura Municipal de Santana de Mangueira
 2513505,Santana de Mangueira,prefeitura,202601,EDNEY DE LACERDA ALVARENGA,SECRETARIO A DE TURISMO,secretario,5000.00,,,,,Prefeitura Municipal de Santana de Mangueira
@@ -31934,6 +32586,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2513653,Joca Claudino,camara,202610,JOLISBERTON VITAL DO NASCIMENTO,VEREADOR,vereador,6000.00,,,,,
 2513653,Joca Claudino,camara,202610,JOSE MACIEL ALMEIDA DANTAS,VEREADOR,vereador,6000.00,,,,,
 2513653,Joca Claudino,camara,202610,WALTER DA SILVA XAVIER,VEREADOR,vereador,6000.00,,,,,
+2513653,Joca Claudino,camara,202611,ANACLETO VALENTIM DUARTE,VEREADOR,vereador,6000.00,,,,,
+2513653,Joca Claudino,camara,202611,ANTONIO VALENTIM DUARTE,VEREADOR,vereador,6000.00,,,,,
+2513653,Joca Claudino,camara,202611,FRANCINILDA FERREIRA DA SILVA,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
+2513653,Joca Claudino,camara,202611,FRANCISCO AFONSO ALVES,VEREADOR,vereador,6000.00,,,,,
+2513653,Joca Claudino,camara,202611,GEAN DUARTE SANTANA,VEREADOR,vereador,6000.00,,,,,
+2513653,Joca Claudino,camara,202611,GERALDO FEITOSA DE LIMA,VEREADOR,vereador,6000.00,,,,,
+2513653,Joca Claudino,camara,202611,JOLISBERTON VITAL DO NASCIMENTO,VEREADOR,vereador,6000.00,,,,,
+2513653,Joca Claudino,camara,202611,JOSE MACIEL ALMEIDA DANTAS,VEREADOR,vereador,6000.00,,,,,
+2513653,Joca Claudino,camara,202611,WALTER DA SILVA XAVIER,VEREADOR,vereador,6000.00,,,,,
 2513653,Joca Claudino,prefeitura,202601,RINALDO CIPRIANO DE SOUSA,PREFEITO CONSTITUCIONAL,prefeito,20000.00,,,,,Prefeitura Municipal de Joca Claudino
 2513653,Joca Claudino,prefeitura,202601,ALINE ANDRADE CRUZ,SECRETARIO DE SAUDE,secretario,4000.00,,,,,Prefeitura Municipal de Joca Claudino
 2513653,Joca Claudino,prefeitura,202601,ANTONIO MATHEUS VIEIRA DUARTE,SECRETARIO DE ADMINISTRACAO,secretario,4000.00,,,,,Prefeitura Municipal de Joca Claudino
@@ -32262,6 +32923,25 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2513703,Santa Rita,camara,202610,OTAVIO CASSIANO DE SOUZA SILVA,VEREADOR,vereador,17000.00,,,,,
 2513703,Santa Rita,camara,202610,SEVERINO FARIAS DE FRANCA,VEREADOR,vereador,17000.00,,,,,
 2513703,Santa Rita,camara,202610,WAGNER LUCINDO DE SOUZA,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,ALYSSON DOS SANTOS GOMES,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,ANDERSON DE LIMA LIBERATO,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,ANESIO ALVES DE MIRANDA FILHO,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,BRUNNO INOCENCIO DA NOBREGA SILVA,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,CLOVIS ALVES DE OLIVEIRA FILHO,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,DAVID SANTANA DOS SANTOS,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,EPITACIO VITURINO DOS SANTOS SOBRINHO,VEREADOR PRESIDENTE (A),vereador,23000.00,,,,,
+2513703,Santa Rita,camara,202611,FAGNER FRANCELINO DOS SANTOS,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,FLAVIO HENRIQUE PANTA DA SILVA,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,FRANCISCO MORAIS DE QUEIROGA,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,JAQUELINE DA SILVA SOUZA JUSTINO,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,JOAO ALVES DO NASCIMENTO JUNIOR,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,JOSICLEIDE DA SILVA VICENTE,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,JOSIVALDO DE SANTANA,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,LEMOELL LUDOVICO SANTANA DE ANDRADE,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,MARINALDO DA SILVA SANTOS DORE,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,OTAVIO CASSIANO DE SOUZA SILVA,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,SEVERINO FARIAS DE FRANCA,VEREADOR,vereador,17000.00,,,,,
+2513703,Santa Rita,camara,202611,WAGNER LUCINDO DE SOUZA,VEREADOR,vereador,17000.00,,,,,
 2513703,Santa Rita,prefeitura,202601,JACKSON ALVINO DA COSTA,PREFEITO,prefeito,28000.00,,,,,Prefeitura Municipal de Santa Rita
 2513703,Santa Rita,prefeitura,202601,EDILENE DA SILVA SANTOS,SECRETARIO DE EDUCACAO,secretario,2266.67,,,,,Prefeitura Municipal de Santa Rita
 2513703,Santa Rita,prefeitura,202601,FERNANDA KARLA GONCALVES DE MEIRELES ALVINO,SECRETARIO (A) DE ASSISTENCIA SOCIAL,secretario,8500.00,,,,,Prefeitura Municipal de Santa Rita
@@ -32580,6 +33260,8 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2513851,Santo André,prefeitura,202609,RODRIGO CAMILO DA COSTA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Santo André
 2513851,Santo André,prefeitura,202610,EDGLEI AMORIM DO NASCIMENTO,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Santo André
 2513851,Santo André,prefeitura,202610,RODRIGO CAMILO DA COSTA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Santo André
+2513851,Santo André,prefeitura,202611,EDGLEI AMORIM DO NASCIMENTO,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de Santo André
+2513851,Santo André,prefeitura,202611,RODRIGO CAMILO DA COSTA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Santo André
 2513901,São Bento,camara,202601,ALEXCIANDRO DANTAS,VEREADOR,vereador,10432.00,,,,,
 2513901,São Bento,camara,202601,DIEGO PEREIRA DE SOUZA,VEREADOR,vereador,10432.00,,,,,
 2513901,São Bento,camara,202601,ELIZEU MARQUES DOS SANTOS,VEREADOR,vereador,10432.00,,,,,
@@ -33827,6 +34509,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514107,São João do Tigre,camara,202610,MARIA HELENA BALTAZAR DA SILVA,VEREADOR (A) VICE PRESIDENTE,vereador,6000.00,,,,,
 2514107,São João do Tigre,camara,202610,MARIA LAUDINEZ DO NASCIMENTO,VEREADOR (A),vereador,6000.00,,,,,
 2514107,São João do Tigre,camara,202610,SERGIO HENRIQUE DE FREITAS CANTILINO,VEREADOR (A) 1O. SECRETARIO,vereador,6000.00,,,,,
+2514107,São João do Tigre,camara,202611,ARNALDO XAVIER DA SILVA,VEREADOR (A),vereador,6000.00,,,,,
+2514107,São João do Tigre,camara,202611,DIEGO FERREIRA CALADO,VEREADOR (A),vereador,6000.00,,,,,
+2514107,São João do Tigre,camara,202611,ERLON JANIEDSON DE FARIAS SILVA,VEREADOR (A) 2O. SECRETARIO,vereador,6000.00,,,,,
+2514107,São João do Tigre,camara,202611,JOSE ARNOBIO PEREIRA DE MELO,VEREADOR (A) PRESIDENTE,vereador,8000.00,,,,,
+2514107,São João do Tigre,camara,202611,JOSE EDINALDO DO NASCIMENTO,VEREADOR (A),vereador,6000.00,,,,,
+2514107,São João do Tigre,camara,202611,LUIZ PAULO VENTURA PEREIRA,VEREADOR (A),vereador,6000.00,,,,,
+2514107,São João do Tigre,camara,202611,MARIA HELENA BALTAZAR DA SILVA,VEREADOR (A) VICE PRESIDENTE,vereador,6000.00,,,,,
+2514107,São João do Tigre,camara,202611,MARIA LAUDINEZ DO NASCIMENTO,VEREADOR (A),vereador,6000.00,,,,,
+2514107,São João do Tigre,camara,202611,SERGIO HENRIQUE DE FREITAS CANTILINO,VEREADOR (A) 1O. SECRETARIO,vereador,6000.00,,,,,
 2514107,São João do Tigre,prefeitura,202601,MARCIO ALEXANDRE LEITE,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de São João do Tigre
 2514107,São João do Tigre,prefeitura,202601,CYRO VICTOR DE OLIVEIRA MEDEIROS,SECRETARIO MUNICIPAL DE ADMINISTRACAO,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
 2514107,São João do Tigre,prefeitura,202601,ELISANDRO DE ANDRADE SILVA,SECRETARIO MUNICIPAL DE SAUDE,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
@@ -33926,6 +34617,16 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514107,São João do Tigre,prefeitura,202610,SANDRA MARIA DE FREITAS MENDES,SECRETARIO MUNICIPAL DE DESEN SOCIAL E SEG ALIMENT,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
 2514107,São João do Tigre,prefeitura,202610,ZENON FLORENCIO LIMA,SECRETARIO MUNICIPAL DE FINANCAS,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
 2514107,São João do Tigre,prefeitura,202610,AUCILENE DUARTE TUTU,VICE PREFEITO,vice,10000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,MARCIO ALEXANDRE LEITE,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,CYRO VICTOR DE OLIVEIRA MEDEIROS,SECRETARIO MUNICIPAL DE ADMINISTRACAO,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,ELISANDRO DE ANDRADE SILVA,SECRETARIO MUNICIPAL DE SAUDE,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,JOAO BATISTA MEDEIROS,SECRETARIO MUNICIPAL DE INDUSTRIA E COMERCIO,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,JOSE IVANILDO FEITOSA BARROS,SECRETARIO MUNICIPAL DE INFRA-ESTRUTURA PUBLICA,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,JOSE TADEU DE QUEIROS,SECRETARIO MUNICIPAL DE AGRIC E MEIO AMBIENTE,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,LUCELIO DE MARCHI,"SECRETARIO MUNICIPAL DE CULTURA, TURISMO E ESPORTE",secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,SANDRA MARIA DE FREITAS MENDES,SECRETARIO MUNICIPAL DE DESEN SOCIAL E SEG ALIMENT,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,ZENON FLORENCIO LIMA,SECRETARIO MUNICIPAL DE FINANCAS,secretario,5000.00,,,,,Prefeitura Municipal de São João do Tigre
+2514107,São João do Tigre,prefeitura,202611,AUCILENE DUARTE TUTU,VICE PREFEITO,vice,10000.00,,,,,Prefeitura Municipal de São João do Tigre
 2514206,São José da Lagoa Tapada,camara,202601,ARIOSVALDO COSTA DIAS JUNIOR,VEREADOR,vereador,5300.00,,,,,
 2514206,São José da Lagoa Tapada,camara,202601,FRANCISCO DAS CHAGAS ALVES,VEREADOR,vereador,5300.00,,,,,
 2514206,São José da Lagoa Tapada,camara,202601,FRANCISCO JUCELIO DE SA,VEREADOR,vereador,5300.00,,,,,
@@ -34202,6 +34903,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514305,São José de Caiana,camara,202610,LUZIA TEREZA DE ANDRADE FERREIRA,VEREADOR,vereador,6000.00,,,,,
 2514305,São José de Caiana,camara,202610,MARLENO GALDINO DE SOUSA,VEREADOR,vereador,6000.00,,,,,
 2514305,São José de Caiana,camara,202610,RONILDO SILVA DE MOURA,VEREADOR,vereador,6000.00,,,,,
+2514305,São José de Caiana,camara,202611,DAMIAO BATISTA DOS SANTOS,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
+2514305,São José de Caiana,camara,202611,HELIO DAEL ARAUJO GUILHERMINO,VEREADOR,vereador,6000.00,,,,,
+2514305,São José de Caiana,camara,202611,JANDUI RODRIGUES DE ALMEIDA,VEREADOR,vereador,6000.00,,,,,
+2514305,São José de Caiana,camara,202611,JOSE JUNIOR LOPES,VEREADOR,vereador,6000.00,,,,,
+2514305,São José de Caiana,camara,202611,JOSE PEREIRA EUFRAUZINO,VEREADOR,vereador,6000.00,,,,,
+2514305,São José de Caiana,camara,202611,JUDIVAN RODRIGUES DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2514305,São José de Caiana,camara,202611,LUZIA TEREZA DE ANDRADE FERREIRA,VEREADOR,vereador,6000.00,,,,,
+2514305,São José de Caiana,camara,202611,MARLENO GALDINO DE SOUSA,VEREADOR,vereador,6000.00,,,,,
+2514305,São José de Caiana,camara,202611,RONILDO SILVA DE MOURA,VEREADOR,vereador,6000.00,,,,,
 2514305,São José de Caiana,prefeitura,202601,MANOEL PEREIRA DE SOUZA,PREFEITO,prefeito,18000.00,,,,,Prefeitura Municipal de São José de Caiana
 2514305,São José de Caiana,prefeitura,202601,ALEX CARNAUBA RODRIGUES,SECRETARIO DE TRANSPORTE,secretario,4000.00,,,,,Prefeitura Municipal de São José de Caiana
 2514305,São José de Caiana,prefeitura,202601,DUCIMARIA RODRIGUES DA SILVA,SECRETARIA DE ASSISTENCIA SOCIAL,secretario,4000.00,,,,,Prefeitura Municipal de São José de Caiana
@@ -34462,6 +35172,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514453,São José dos Ramos,camara,202610,MARIA EDILEUZA DE OLIVEIRA SILVA,VEREADOR A,vereador,5885.00,,,,,
 2514453,São José dos Ramos,camara,202610,MARIA JOSE DE BRITO NASCIMENTO,VEREADOR A,vereador,5885.00,,,,,
 2514453,São José dos Ramos,camara,202610,VALDENILSON CORREIA DO NASCIMENTO,VEREADOR A,vereador,5885.00,,,,,
+2514453,São José dos Ramos,camara,202611,EDILSON BENJAMIM DO NASCIMENTO,VEREADOR A,vereador,5885.00,,,,,
+2514453,São José dos Ramos,camara,202611,IVANILSON DE ARAUJO SILVA,PRESIDENTE,vereador,8827.50,,,,,
+2514453,São José dos Ramos,camara,202611,IZAQUE ARRUDA DA SILVA,VEREADOR A,vereador,5885.00,,,,,
+2514453,São José dos Ramos,camara,202611,LUCIANE BRITO DA SILVA,VEREADOR A,vereador,5885.00,,,,,
+2514453,São José dos Ramos,camara,202611,LUIZ FERNANDO DE PAIVA,VEREADOR A,vereador,5885.00,,,,,
+2514453,São José dos Ramos,camara,202611,MARIA DA GUIA DE ARAUJO SANTOS,VEREADOR A,vereador,5885.00,,,,,
+2514453,São José dos Ramos,camara,202611,MARIA EDILEUZA DE OLIVEIRA SILVA,VEREADOR A,vereador,5885.00,,,,,
+2514453,São José dos Ramos,camara,202611,MARIA JOSE DE BRITO NASCIMENTO,VEREADOR A,vereador,5885.00,,,,,
+2514453,São José dos Ramos,camara,202611,VALDENILSON CORREIA DO NASCIMENTO,VEREADOR A,vereador,5885.00,,,,,
 2514453,São José dos Ramos,prefeitura,202601,MATHEUS AMORIM MARANHAO E SILVA,PREFEITO CONSTITUCIONAL,prefeito,13000.00,,,,,Prefeitura Municipal de São José dos Ramos
 2514453,São José dos Ramos,prefeitura,202601,CAROLINE LAMARA DE ANDRADE NASCIMENTO SOUZA,SECRETARIO MUNICIPAL DE EDUCACAO,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
 2514453,São José dos Ramos,prefeitura,202601,DANIEL MACEDO PAIVA,SECRETARIO DE INFRAESTRUTURA E OBRAS,secretario,4413.73,,,,,Prefeitura Municipal de São José dos Ramos
@@ -34580,6 +35299,18 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514453,São José dos Ramos,prefeitura,202610,MARIA KAROLYNE DO NASCIMENTO DIAS,SECRETARIOA DE ASSISTENCIA SOCIAL,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
 2514453,São José dos Ramos,prefeitura,202610,SIMAO PEDRO SIQUEIRA DUARTE,SECRETARIO MUNICIPAL DE ADMINISTRACAO,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
 2514453,São José dos Ramos,prefeitura,202610,PATRIK DANIEL GONCALVES DE AMORIM,VICE PREFEITO,vice,6500.00,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,MATHEUS AMORIM MARANHAO E SILVA,PREFEITO CONSTITUCIONAL,prefeito,13000.00,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,CAROLINE LAMARA DE ANDRADE NASCIMENTO SOUZA,SECRETARIO MUNICIPAL DE EDUCACAO,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,DANIEL MACEDO PAIVA,SECRETARIO DE INFRAESTRUTURA E OBRAS,secretario,4413.73,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,HERCULES DA SILVA FEITOSA,SECRETARIO DE TURISMO E DESENVOLVIMENTO ECONOMICO,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,JORLANIO PEDRO DA SILVA,SECRETARIO DE MOBILIDADE URBANA E TRANSPORTE,secretario,4713.73,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,MACLAUD MEDEIROS DE LIMA,SECRETARIO DE AGROPECUARIA E MEIO AMBIENTE,secretario,5885.00,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,MARCONE GOMES CHAVES,SECRETARIOA DE CULTURA DESPORTO E LAZER,secretario,6284.97,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,MARIA APARECIDA RODRIGUES DE AMORIM,SECRETARIO MUNICIPAL DE SAUDE,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,MARIA DANIELLE ANIZIO COSTA,SECRETARIO MUNICIPAL DE FINANCAS,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,MARIA KAROLYNE DO NASCIMENTO DIAS,SECRETARIOA DE ASSISTENCIA SOCIAL,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,SIMAO PEDRO SIQUEIRA DUARTE,SECRETARIO MUNICIPAL DE ADMINISTRACAO,secretario,4413.75,,,,,Prefeitura Municipal de São José dos Ramos
+2514453,São José dos Ramos,prefeitura,202611,PATRIK DANIEL GONCALVES DE AMORIM,VICE PREFEITO,vice,6500.00,,,,,Prefeitura Municipal de São José dos Ramos
 2514503,São José de Piranhas,camara,202601,ANDRE LIMA LEITE,VEREADOR,vereador,11000.00,,,,,
 2514503,São José de Piranhas,camara,202601,CLAILTON PEREIRA DIAS,VEREADOR,vereador,11000.00,,,,,
 2514503,São José de Piranhas,camara,202601,CLOVIS BARBOSA GONÇALVES,VEREADOR,vereador,11000.00,,,,,
@@ -35010,6 +35741,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514602,São José do Bonfim,camara,202610,MARIA APARECIDA BRITO DE LIMA,VEREADOR,vereador,6000.00,,,,,
 2514602,São José do Bonfim,camara,202610,SARA MARIA DE JESUS RODRIGUES,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
 2514602,São José do Bonfim,camara,202610,SUENIO DE LIMA MARTINS,VEREADOR,vereador,6000.00,,,,,
+2514602,São José do Bonfim,camara,202611,ALDENI BEZERRA DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2514602,São José do Bonfim,camara,202611,EDMILSON DE OLIVEIRA ALVES,VEREADOR,vereador,6000.00,,,,,
+2514602,São José do Bonfim,camara,202611,GEORGE TRINDADE DE SOUTO,VEREADOR,vereador,6000.00,,,,,
+2514602,São José do Bonfim,camara,202611,JOSE CLIDENOR SAMPATOS ALVES,VEREADOR,vereador,6000.00,,,,,
+2514602,São José do Bonfim,camara,202611,MANOEL CABRAL DA NOBREGA NETO,VEREADOR,vereador,6000.00,,,,,
+2514602,São José do Bonfim,camara,202611,MANOEL FLORENTINO DE MEDEIROS NETO,VEREADOR,vereador,6000.00,,,,,
+2514602,São José do Bonfim,camara,202611,MARIA APARECIDA BRITO DE LIMA,VEREADOR,vereador,6000.00,,,,,
+2514602,São José do Bonfim,camara,202611,SARA MARIA DE JESUS RODRIGUES,VEREADOR PRESIDENTE,vereador,9000.00,,,,,
+2514602,São José do Bonfim,camara,202611,SUENIO DE LIMA MARTINS,VEREADOR,vereador,6000.00,,,,,
 2514602,São José do Bonfim,prefeitura,202601,ROSALBA GOMES DA NOBREGA MOTA,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de São José do Bonfim
 2514602,São José do Bonfim,prefeitura,202601,EDNA CRISTINA BATISTA AIRES COSTA,VICE-PREFEITO,vice,10000.00,,,,,Prefeitura Municipal de São José do Bonfim
 2514602,São José do Bonfim,prefeitura,202602,ROSALBA GOMES DA NOBREGA MOTA,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de São José do Bonfim
@@ -35121,6 +35861,16 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514651,São José do Brejo do Cruz,camara,202610,LUCIA DA SILVA BRITO DOS SANTOS,VEREADOR(A),vereador,5500.00,,,,,
 2514651,São José do Brejo do Cruz,camara,202610,RIVARDIER DE OLIVEIRA SARAIVA,VEREADOR(A),vereador,5500.00,,,,,
 2514651,São José do Brejo do Cruz,camara,202610,RONALDO DANTAS SARAIVA,VEREADOR(A) - PRESIDENTE,vereador,6550.00,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,ANTONIO SARAIVA DE ANDRADE JUNIOR,VEREADOR(A),vereador,1833.33,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,CARLA TATIJANE SARAIVA DA SILVA,VEREADOR(A),vereador,11000.00,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,ELANE SARAIVA CARDOSO,VEREADOR(A),vereador,11000.00,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,FRANCISCO FLAVIO SARAIVA MAIA,VEREADOR(A),vereador,9166.67,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,GUTEMBERG MAIA GADELHA,VEREADOR(A),vereador,11000.00,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,HERCULES CARLOS DE ALMEIDA,VEREADOR(A),vereador,11000.00,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,JOAQUIM DE OLIVEIRA,VEREADOR(A),vereador,11000.00,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,LUCIA DA SILVA BRITO DOS SANTOS,VEREADOR(A),vereador,11000.00,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,RIVARDIER DE OLIVEIRA SARAIVA,VEREADOR(A),vereador,11000.00,,,,,
+2514651,São José do Brejo do Cruz,camara,202611,RONALDO DANTAS SARAIVA,VEREADOR(A) - PRESIDENTE,vereador,13100.00,,,,,
 2514651,São José do Brejo do Cruz,prefeitura,202601,KLEDYANNE CRISTINA DA SILVA GOMES,PREFEITO A,prefeito,21333.33,,,,,Prefeitura Municipal de São José do Brejo do Cruz
 2514651,São José do Brejo do Cruz,prefeitura,202601,HUDSON SARAIVA DE BRITO,SECRETARIO MUNICIPAL DE PLANEJAMENTO,secretario,6666.67,,,,,Prefeitura Municipal de São José do Brejo do Cruz
 2514651,São José do Brejo do Cruz,prefeitura,202601,ERIVALDO BERNARDINO CARDOSO,VICE PREFEITO,vice,10666.67,,,,,Prefeitura Municipal de São José do Brejo do Cruz
@@ -35431,6 +36181,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514800,São José dos Cordeiros,camara,202610,MARIA DE LOURDES DANTAS DE GOUVEIA,VEREADOR(A),vereador,5000.00,,,,,
 2514800,São José dos Cordeiros,camara,202610,MARIZETE HELENA DE SOUSA MONTENEGRO,VEREADOR(A),vereador,5000.00,,,,,
 2514800,São José dos Cordeiros,camara,202610,WALFREDO CARLOS DE SOUZA DANTAS,VEREADOR(A) PRESIDENTE,vereador,9015.77,,,,,
+2514800,São José dos Cordeiros,camara,202611,ADIEL DE SÁ COSTA,VEREADOR(A),vereador,5000.00,,,,,
+2514800,São José dos Cordeiros,camara,202611,ANTONIO EPIFANIO LIRA DA SILVA,VEREADOR(A),vereador,5000.00,,,,,
+2514800,São José dos Cordeiros,camara,202611,DAMIÃO DE SOUZA,VEREADOR(A),vereador,5000.00,,,,,
+2514800,São José dos Cordeiros,camara,202611,GERSON WANDERLEI BEZERRA DPS SANTOS,VEREADOR(A),vereador,5000.00,,,,,
+2514800,São José dos Cordeiros,camara,202611,JANDILSOM MENDES MARANHÃO,VEREADOR(A),vereador,5000.00,,,,,
+2514800,São José dos Cordeiros,camara,202611,JOSE GALDINO DE SALES,VEREADOR(A),vereador,5000.00,,,,,
+2514800,São José dos Cordeiros,camara,202611,MARIA DE LOURDES DANTAS DE GOUVEIA,VEREADOR(A),vereador,5000.00,,,,,
+2514800,São José dos Cordeiros,camara,202611,MARIZETE HELENA DE SOUSA MONTENEGRO,VEREADOR(A),vereador,5000.00,,,,,
+2514800,São José dos Cordeiros,camara,202611,WALFREDO CARLOS DE SOUZA DANTAS,VEREADOR(A) PRESIDENTE,vereador,9015.77,,,,,
 2514800,São José dos Cordeiros,prefeitura,202601,FELICIO KELMO ALMEIDA QUEIROZ,PREFEITO MUNICIPAL,prefeito,20824.05,,,,,Prefeitura Municipal de São José dos Cordeiros
 2514800,São José dos Cordeiros,prefeitura,202601,ALCIONE MARIA ALMEIDA ARAUJO DA SILVA,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
 2514800,São José dos Cordeiros,prefeitura,202601,EDSON JOSE DE ARAUJO,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
@@ -35501,6 +36260,14 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2514800,São José dos Cordeiros,prefeitura,202610,JEFFERSON ROBERTO DO NASCIMENTO PINTO DA SILVA,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
 2514800,São José dos Cordeiros,prefeitura,202610,JOSELENE ARAUJO DO NASCIMENTO COSTA,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
 2514800,São José dos Cordeiros,prefeitura,202610,ROSANGELA KTIUSSA LEITE DE MOURA SANTOS,VICE PREFEITO (A),vice,9611.10,,,,,Prefeitura Municipal de São José dos Cordeiros
+2514800,São José dos Cordeiros,prefeitura,202611,FELICIO KELMO ALMEIDA QUEIROZ,PREFEITO MUNICIPAL,prefeito,20824.05,,,,,Prefeitura Municipal de São José dos Cordeiros
+2514800,São José dos Cordeiros,prefeitura,202611,ALCIONE MARIA ALMEIDA ARAUJO DA SILVA,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
+2514800,São José dos Cordeiros,prefeitura,202611,EDSON JOSE DE ARAUJO,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
+2514800,São José dos Cordeiros,prefeitura,202611,FERNANDO MARCOS DE QUEIROZ,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
+2514800,São José dos Cordeiros,prefeitura,202611,JEFFERSON ROBERTO DO NASCIMENTO PINTO DA SILVA,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
+2514800,São José dos Cordeiros,prefeitura,202611,JOSELENE ARAUJO DO NASCIMENTO COSTA,SECRETARIO(A) MUNICIPAL,secretario,5339.50,,,,,Prefeitura Municipal de São José dos Cordeiros
+2514800,São José dos Cordeiros,prefeitura,202611,SUELIO LIMA BEZERRA,SECRETARIO(A) MUNICIPAL,secretario,2000.00,,,,,Prefeitura Municipal de São José dos Cordeiros
+2514800,São José dos Cordeiros,prefeitura,202611,ROSANGELA KTIUSSA LEITE DE MOURA SANTOS,VICE PREFEITO (A),vice,9611.10,,,,,Prefeitura Municipal de São José dos Cordeiros
 2514909,São Mamede,camara,202601,EVA BEZERRA ARAUJO DE LUCENA,VEREADORES,vereador,6000.00,,,,,
 2514909,São Mamede,camara,202601,EWERTON IRAN TORRES DE ANDRADE,VEREADORES,vereador,6000.00,,,,,
 2514909,São Mamede,camara,202601,FRANCISCO DE ASSIS DA SILVA ROCHA,VEREADORES,vereador,6000.00,,,,,
@@ -36010,6 +36777,8 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2515104,São Sebastião de Lagoa de Roça,prefeitura,202609,CARLOS ANTONIO DA COSTA,VICE-PREFEITO-ELE,vice,10000.00,,,,,Prefeitura Municipal de São Sebastião de Lagoa de Roça
 2515104,São Sebastião de Lagoa de Roça,prefeitura,202610,PEDRO JUNIOR QUARESMA DE ARAUJO,PREFEITO-ELE,prefeito,20000.00,,,,,Prefeitura Municipal de São Sebastião de Lagoa de Roça
 2515104,São Sebastião de Lagoa de Roça,prefeitura,202610,CARLOS ANTONIO DA COSTA,VICE-PREFEITO-ELE,vice,10000.00,,,,,Prefeitura Municipal de São Sebastião de Lagoa de Roça
+2515104,São Sebastião de Lagoa de Roça,prefeitura,202611,PEDRO JUNIOR QUARESMA DE ARAUJO,PREFEITO-ELE,prefeito,20000.00,,,,,Prefeitura Municipal de São Sebastião de Lagoa de Roça
+2515104,São Sebastião de Lagoa de Roça,prefeitura,202611,CARLOS ANTONIO DA COSTA,VICE-PREFEITO-ELE,vice,10000.00,,,,,Prefeitura Municipal de São Sebastião de Lagoa de Roça
 2515203,São Sebastião do Umbuzeiro,camara,202601,AGENOR CORREIA DE LIMA JUNIOR,VEREADOR,vereador,6000.00,,,,,
 2515203,São Sebastião do Umbuzeiro,camara,202601,ALEXANDRE DOMINGOS BEZERRA,VEREADOR,vereador,6000.00,,,,,
 2515203,São Sebastião do Umbuzeiro,camara,202601,AUCELIA DA SILVA FEITOSA,VEREADOR,vereador,6000.00,,,,,
@@ -36492,6 +37261,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2515302,Sapé,prefeitura,202610,ODETE INGLITH TARGINO TAVEIRA DE PAIVA,SECRETARIA DE DESENVOLVIMENTO SOCIAL,secretario,9000.00,,,,,Fundo Municipal de Assistência Social de Sapé
 2515302,Sapé,prefeitura,202610,TAYNA CONCEICAO TEIXEIRA DE MELO,SECRETARIO MUNICIPAL DE EDUCACAO CULTURA ESPORTE E,secretario,3221.00,,,,,Prefeitura Municipal de Sapé
 2515302,Sapé,prefeitura,202610,LENILDA ADOLFO LEONCIO COSTA,VICE PREFEITO,vice,14000.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,SIDNEI PAIVA DE FREITAS,PREFEITO,prefeito,28000.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,DENISE RIBEIRO DA SILVA,SECRETARIO DE FINANCAS,secretario,9000.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,EVANDRESON DAVID BRAZ,SECRETARIO DE COMUNICACAO,secretario,9000.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,FRANCILEIDE MARIA DE ARAUJO ALVES,SECRETARIO MUNICIPAL DE SAUDE,secretario,9000.00,,,,,Fundo Municipal de Saúde de Sapé
+2515302,Sapé,prefeitura,202611,JOSE AGAMENON GOMES DE BRITO,SECRETARIO DE ARTICULACAO POLITICA CADS01,secretario,9000.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,JUSSIE GUABIRABA DE CARVALHO,SECRETARIO DE PLANEJAMENTO,secretario,14779.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,MARCONE PESSOA DA SILVA JUNIOR,SECRETARIO MUNICIPAL DE EDUCACAO CULTURA ESPORTE E,secretario,10170.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,MARIVANDO RODRIGUES DA SILVA,SECRETARIO DE MEIO AMBIENTE E INFR,secretario,11340.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,ODETE INGLITH TARGINO TAVEIRA DE PAIVA,SECRETARIA DE DESENVOLVIMENTO SOCIAL,secretario,9000.00,,,,,Fundo Municipal de Assistência Social de Sapé
+2515302,Sapé,prefeitura,202611,TAYNA CONCEICAO TEIXEIRA DE MELO,SECRETARIO MUNICIPAL DE EDUCACAO CULTURA ESPORTE E,secretario,3221.00,,,,,Prefeitura Municipal de Sapé
+2515302,Sapé,prefeitura,202611,LENILDA ADOLFO LEONCIO COSTA,VICE PREFEITO,vice,14000.00,,,,,Prefeitura Municipal de Sapé
 2515401,São Vicente do Seridó,camara,202601,ADEILTON PEREIRA DE MEDEIROS,VEREADOR,vereador,7500.00,,,,,
 2515401,São Vicente do Seridó,camara,202601,ANA CLAUDIA DA SILVA CORDEIRO,VEREADOR PRESIDENTE,vereador,10500.00,,,,,
 2515401,São Vicente do Seridó,camara,202601,EDINALDO NORBERTO DOS SANTOS,VEREADOR,vereador,7500.00,,,,,
@@ -37284,6 +38064,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2515807,Serra Redonda,camara,202610,LEXONEY DE ARAUJO CAVALCANTE,VEREADOR,vereador,6000.00,,,,,
 2515807,Serra Redonda,camara,202610,ROSEANDRO BERNARDO DA SILVA,VEREADOR,vereador,6000.00,,,,,
 2515807,Serra Redonda,camara,202610,ROSSINI DA SILVA VICENTE,VEREADOR,vereador,6000.00,,,,,
+2515807,Serra Redonda,camara,202611,ANSELMO TAVARES DE PONTES,VEREADOR,vereador,6000.00,,,,,
+2515807,Serra Redonda,camara,202611,EDUARDO CUSTODIO DE ARAUJO,VEREADOR,vereador,6000.00,,,,,
+2515807,Serra Redonda,camara,202611,FELIPE DIAS DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2515807,Serra Redonda,camara,202611,JOAO MARCOS FERREIRA DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2515807,Serra Redonda,camara,202611,JOSE ADOLFO CUNHA GUIMARAES,VEREADOR PRESIDENTE,vereador,7701.75,,,,,
+2515807,Serra Redonda,camara,202611,JOSE ELIAS NUNES DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2515807,Serra Redonda,camara,202611,LEXONEY DE ARAUJO CAVALCANTE,VEREADOR,vereador,6000.00,,,,,
+2515807,Serra Redonda,camara,202611,ROSEANDRO BERNARDO DA SILVA,VEREADOR,vereador,6000.00,,,,,
+2515807,Serra Redonda,camara,202611,ROSSINI DA SILVA VICENTE,VEREADOR,vereador,6000.00,,,,,
 2515807,Serra Redonda,prefeitura,202601,FRANCISCO BERNARDO DOS SANTOS,PREFEITO(A),prefeito,18000.00,,,,,Prefeitura Municipal de Serra Redonda
 2515807,Serra Redonda,prefeitura,202601,GILIANE MARY DO NASCIMENTO AGUIAR,SECRETARIO(A) MUNICIPAL DE CULTURA,secretario,5000.00,,,,,Prefeitura Municipal de Serra Redonda
 2515807,Serra Redonda,prefeitura,202601,JONAS AIRES MENEZES DE PONTES,SECRETARIO MUNICIPAL DE ESPORTES E LAZER,secretario,5000.00,,,,,Prefeitura Municipal de Serra Redonda
@@ -37324,6 +38113,10 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2515807,Serra Redonda,prefeitura,202610,GILIANE MARY DO NASCIMENTO AGUIAR,SECRETARIO(A) MUNICIPAL DE CULTURA,secretario,5000.00,,,,,Prefeitura Municipal de Serra Redonda
 2515807,Serra Redonda,prefeitura,202610,JONAS AIRES MENEZES DE PONTES,SECRETARIO MUNICIPAL DE ESPORTES E LAZER,secretario,5000.00,,,,,Prefeitura Municipal de Serra Redonda
 2515807,Serra Redonda,prefeitura,202610,JOAO FELIX DE SOUZA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Serra Redonda
+2515807,Serra Redonda,prefeitura,202611,FRANCISCO BERNARDO DOS SANTOS,PREFEITO(A),prefeito,18000.00,,,,,Prefeitura Municipal de Serra Redonda
+2515807,Serra Redonda,prefeitura,202611,GILIANE MARY DO NASCIMENTO AGUIAR,SECRETARIO(A) MUNICIPAL DE CULTURA,secretario,5000.00,,,,,Prefeitura Municipal de Serra Redonda
+2515807,Serra Redonda,prefeitura,202611,JONAS AIRES MENEZES DE PONTES,SECRETARIO MUNICIPAL DE ESPORTES E LAZER,secretario,5000.00,,,,,Prefeitura Municipal de Serra Redonda
+2515807,Serra Redonda,prefeitura,202611,JOAO FELIX DE SOUZA,VICE-PREFEITO,vice,9000.00,,,,,Prefeitura Municipal de Serra Redonda
 2515906,Serraria,camara,202601,ANTONIO PEREIRA DE ALBUQUERQUE FILHO,VEREADOR (A),vereador,6600.00,,,,,
 2515906,Serraria,camara,202601,FLAVIANO PINHEIRO DE CARVALHO,VEREADOR (A),vereador,6600.00,,,,,
 2515906,Serraria,camara,202601,JOSE ALVES DOS SANTOS,VEREADOR (A),vereador,6600.00,,,,,
@@ -38535,6 +39328,22 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2516201,Sousa,camara,202610,ODAIR JOSE DA SILVA,VEREADOR,vereador,13909.85,,,,,
 2516201,Sousa,camara,202610,RADAMES GENESIS MARQUES ESTRELA,VEREADOR,vereador,13909.85,,,,,
 2516201,Sousa,camara,202610,VICTOR RABELO DE SA,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,ABEL SALES DE SOUSA,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,ALYSON ALVES ARAUJO,VEREADOR,vereador,927.32,,,,,
+2516201,Sousa,camara,202611,AMANDA OLIVEIRA DA SILVEIRA MARQUES DANTAS,VEREADOR PRESIDENTE,vereador,20864.77,,,,,
+2516201,Sousa,camara,202611,ANANIAS VIEIRA DE ALMEIDA,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,CARLOS HENRIQUE ABRANTES MARQUES,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,DELANI GLEDSON ALVES,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,DENIS FORMIGA SARMENTO,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,DIOGENES FERREIRA DA SILVA,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,FRANCISCO GEORGE SUCUPIRA BARBOSA,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,JOHANNA DINAH ABRANTES DE CARVALHO MARQUES ESTRELA,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,JOSE DOMINGOS DE SOUSA FILHO,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,LUCIANO FERREIRA JUNIOR,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,MARCIO GOMES DE MORAIS,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,ODAIR JOSE DA SILVA,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,RADAMES GENESIS MARQUES ESTRELA,VEREADOR,vereador,13909.85,,,,,
+2516201,Sousa,camara,202611,VICTOR RABELO DE SA,VEREADOR,vereador,16459.99,,,,,
 2516201,Sousa,prefeitura,202601,HELDER MOREIRA ABRANTES CARVALHO,PREFEITO,prefeito,25813.23,,,,,Prefeitura Municipal de Sousa
 2516201,Sousa,prefeitura,202601,ANTONIO EUGENIO RODRIGUES RAMOS,SECRETARIOA MUNICIPAL,secretario,10325.28,,,,,Prefeitura Municipal de Sousa
 2516201,Sousa,prefeitura,202601,BRUNA PIRES DE SA VERAS PINTO,SECRETARIOA MUNICIPAL,secretario,10325.28,,,,,Prefeitura Municipal de Sousa
@@ -39129,6 +39938,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2516508,Taperoá,camara,202610,GEORGE PEREIRA DE SOUSA,VEREADOR PRESIDENTE,vereador,13500.00,,,,,
 2516508,Taperoá,camara,202610,JOSE HUMBERTO DE SALES,VEREADOR,vereador,10000.00,,,,,
 2516508,Taperoá,camara,202610,ROSINALDA GOUVEIA,VEREADOR,vereador,10000.00,,,,,
+2516508,Taperoá,camara,202611,AGNALDO CRUZ DE LUCENA,VEREADOR,vereador,10000.00,,,,,
+2516508,Taperoá,camara,202611,AILTON PAULO DE SOUZA,VEREADOR,vereador,10000.00,,,,,
+2516508,Taperoá,camara,202611,ALLAN TRAJANO FARIAS,VEREADOR,vereador,10000.00,,,,,
+2516508,Taperoá,camara,202611,CICERO FELIX DE LIMA,VEREADOR,vereador,10300.00,,,,,
+2516508,Taperoá,camara,202611,FABIO MOTA SOBRAL,VEREADOR,vereador,10300.00,,,,,
+2516508,Taperoá,camara,202611,FRANCISCO RONALDO BEZERRA VICTOR,VEREADOR,vereador,10300.00,,,,,
+2516508,Taperoá,camara,202611,GEORGE PEREIRA DE SOUSA,VEREADOR PRESIDENTE,vereador,13500.00,,,,,
+2516508,Taperoá,camara,202611,JOSE HUMBERTO DE SALES,VEREADOR,vereador,10000.00,,,,,
+2516508,Taperoá,camara,202611,ROSINALDA GOUVEIA,VEREADOR,vereador,10000.00,,,,,
 2516508,Taperoá,prefeitura,202601,GEORGE CIRO MONTEIRO DE FARIAS,PREFEITO,prefeito,23000.00,,,,,Prefeitura Municipal de Taperoá
 2516508,Taperoá,prefeitura,202601,ALDECI RAMOS,SECRETARIA DE ASSISTENCIA SOCIAL,secretario,5000.00,,,,,Prefeitura Municipal de Taperoá
 2516508,Taperoá,prefeitura,202601,CLARISSA MARIA CARDOSO GUIMARAES,SECRETARIO DE SAUDE,secretario,5000.00,,,,,Prefeitura Municipal de Taperoá
@@ -39558,6 +40376,17 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2516706,Teixeira,camara,202610,PEDRO HENRIQUE NUNES DA SILVA,VEREADOR,vereador,10432.39,,,,,
 2516706,Teixeira,camara,202610,VANIA LUCIA ALVES D OLIVEIRA,VEREADOR,vereador,10432.39,,,,,
 2516706,Teixeira,camara,202610,YAGO LUCENA GOMES,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,ALBERTO TRIGUEIRO VITAL,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,ALISSON GOMES DE AMORIM,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,CARLOS AUGUSTO ELIAS BATISTA OLIVEIRA,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,CATARINA CAMPOS MARCELINO,VEREADOR PRESIDENTE,vereador,13909.85,,,,,
+2516706,Teixeira,camara,202611,EDERIVALDO MACARIO DA SILVA,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,FRANCISCO DE ASSIS PAZ DE AMORIM,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,JOSE EDMILSON ALVES MONTEIRO,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,JOSE LUCIANO LIRA DE LIMA,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,PEDRO HENRIQUE NUNES DA SILVA,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,VANIA LUCIA ALVES D OLIVEIRA,VEREADOR,vereador,10432.39,,,,,
+2516706,Teixeira,camara,202611,YAGO LUCENA GOMES,VEREADOR,vereador,10432.39,,,,,
 2516706,Teixeira,prefeitura,202601,WENCESLAU DE SOUZA MARQUES,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Teixeira
 2516706,Teixeira,prefeitura,202601,ADILSON RODRIGUES PEREIRA,SECRETARIO MUNICIPAL,secretario,5801.81,,,,,Prefeitura Municipal de Teixeira
 2516706,Teixeira,prefeitura,202601,ALEX GOMES AMORIM,SECRETARIO MUNICIPAL,secretario,5801.81,,,,,Prefeitura Municipal de Teixeira
@@ -39728,6 +40557,11 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2516706,Teixeira,prefeitura,202610,SANDRO ITALO LEITE FAUSTINO,SECRETARIO MUNICIPAL,secretario,5801.81,,,,,Prefeitura Municipal de Teixeira
 2516706,Teixeira,prefeitura,202610,WEDSON QUEIROZ DE AMORIM,SECRETARIO MUNICIPAL,secretario,5801.81,,,,,Prefeitura Municipal de Teixeira
 2516706,Teixeira,prefeitura,202610,FRANCISCO JARBAS PEREIRA DE OLIVEIRA,VICEPREFEITO,vice,10000.00,,,,,Prefeitura Municipal de Teixeira
+2516706,Teixeira,prefeitura,202611,WENCESLAU DE SOUZA MARQUES,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Teixeira
+2516706,Teixeira,prefeitura,202611,JULIANA CAMPOS DE ALMEIDA,SECRETARIO MUNICIPAL,secretario,5801.81,,,,,Prefeitura Municipal de Teixeira
+2516706,Teixeira,prefeitura,202611,RENATO MARQUES DE AMORIM,SECRETARIO MUNICIPAL,secretario,5801.81,,,,,Prefeitura Municipal de Teixeira
+2516706,Teixeira,prefeitura,202611,RITA APARECIDA DE AMORIM,SECRETARIO MUNICIPAL,secretario,5801.81,,,,,Prefeitura Municipal de Teixeira
+2516706,Teixeira,prefeitura,202611,FRANCISCO JARBAS PEREIRA DE OLIVEIRA,VICEPREFEITO,vice,10000.00,,,,,Prefeitura Municipal de Teixeira
 2516755,Tenório,camara,202601,ADILSON CESAR MODESTO CONSERVA,VEREADOR PRESIDENTE,vereador,9270.00,,,,,
 2516755,Tenório,camara,202601,CASSIO DE ARAUJO DINIZ,VEREADOR,vereador,6900.00,,,,,
 2516755,Tenório,camara,202601,EVANEIDE VASCONCELOS DOS SANTOS,VEREADOR,vereador,6900.00,,,,,
@@ -41182,6 +42016,15 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2517407,Zabelê,camara,202610,JOSE JOAO DE LIMA FILHO,VEREADOR(A),vereador,6500.00,,,,,
 2517407,Zabelê,camara,202610,VAGNER DANTAS DA SILVA,VEREADOR PRESIDENTE,vereador,9270.00,,,,,
 2517407,Zabelê,camara,202610,VANDERLANDIO SILVA MONTEIRO,VEREADOR(A),vereador,6500.00,,,,,
+2517407,Zabelê,camara,202611,ANDRE BEZERRA MEDEIROS,VEREADOR(A),vereador,6500.00,,,,,
+2517407,Zabelê,camara,202611,ECLEZIANO BEZERRA DA SILVA,VEREADOR(A),vereador,6500.00,,,,,
+2517407,Zabelê,camara,202611,ELLYS FERNANDA BEZERRA BATISTA,VEREADOR(A),vereador,6500.00,,,,,
+2517407,Zabelê,camara,202611,JAILSON PEDRO ALVES DE ALMEIDA JUNIOR,VEREADOR(A),vereador,6500.00,,,,,
+2517407,Zabelê,camara,202611,JOAO BATISTA SATURNINO GOMES,VEREADOR(A),vereador,6500.00,,,,,
+2517407,Zabelê,camara,202611,JOSE CLAUDIO DE SOUZA,VEREADOR(A),vereador,6500.00,,,,,
+2517407,Zabelê,camara,202611,JOSE JOAO DE LIMA FILHO,VEREADOR(A),vereador,6500.00,,,,,
+2517407,Zabelê,camara,202611,VAGNER DANTAS DA SILVA,VEREADOR PRESIDENTE,vereador,9270.00,,,,,
+2517407,Zabelê,camara,202611,VANDERLANDIO SILVA MONTEIRO,VEREADOR(A),vereador,6500.00,,,,,
 2517407,Zabelê,prefeitura,202601,JORSAMARA BEZERRA NEVES DA SILVA,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Zabelê
 2517407,Zabelê,prefeitura,202601,ADAMASTOR NEVES,SECRETARIO DE TRANSPORTES,secretario,6666.66,,,,,Prefeitura Municipal de Zabelê
 2517407,Zabelê,prefeitura,202601,FABIANA MARCIA SILVA MONTEIRO,SECRETARIO DE CULTURA E TURISMO,secretario,6666.66,,,,,Prefeitura Municipal de Zabelê
@@ -41274,3 +42117,13 @@ cod_ibge,municipio,orgao,ano_mes,nome,cargo,papel,valor_bruto,salario,decimo,fer
 2517407,Zabelê,prefeitura,202610,REGINA SILVA NEVES,SECRETARIO DE CONTROLE INTERNO,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
 2517407,Zabelê,prefeitura,202610,RODRIGO SILVA FREITAS,SECRETARIO DE ESPORTES JUVENTUDE E LAZER,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
 2517407,Zabelê,prefeitura,202610,CINTHIA ROBERTA DO NASCIMENTO SOUSA,VICE - PREFEITO,vice,10000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,JORSAMARA BEZERRA NEVES DA SILVA,PREFEITO,prefeito,20000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,ADAMASTOR NEVES,SECRETARIO DE TRANSPORTES,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,ECLESIVANIO BEZERRA DA SILVA,SECRETARIO DE INFRAESTRUTURA/SERV URBANO,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,FABIANA MARCIA SILVA MONTEIRO,SECRETARIO DE CULTURA E TURISMO,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,JAIR KARLY LEITE NEVES,SECRETARIO DE AGRICULTURA,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,JOSE LAYLSON TEIXEIRA NEVES,SECRETARIO DE SAUDE,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,MARLEIDE OLIVEIRA DE ARAUJO,SECRETARIO DE EDUCACAO,secretario,8887.31,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,REGINA SILVA NEVES,SECRETARIO DE CONTROLE INTERNO,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,RODRIGO SILVA FREITAS,SECRETARIO DE ESPORTES JUVENTUDE E LAZER,secretario,5000.00,,,,,Prefeitura Municipal de Zabelê
+2517407,Zabelê,prefeitura,202611,CINTHIA ROBERTA DO NASCIMENTO SOUSA,VICE - PREFEITO,vice,10000.00,,,,,Prefeitura Municipal de Zabelê

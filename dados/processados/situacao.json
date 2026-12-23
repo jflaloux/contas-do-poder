@@ -1,17 +1,72 @@
 {
- "gerado_em": "2026-12-19T15:30:57",
+ "gerado_em": "2026-12-23T11:08:05",
  "ultimo_mes_fechado": 202611,
  "fontes": [
   {
-   "fonte": "judiciario/cnj",
+   "fonte": "federal/atividade",
    "situacao": "falhando",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-02T09:21:14",
+   "ultimo_mes": 202612,
+   "meses_atras": -1,
+   "ultimo_sucesso": "2026-12-12T21:26:11",
    "onde": "exterior",
    "so_brasil": false,
-   "falha_desde": "2026-12-12T20:24:23",
-   "erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php"
+   "falha_desde": "2026-12-22T19:17:31",
+   "erro": "ConnectionError: o robots.txt de dadosabertos.camara.leg.br não abriu (site fora do ar ou bloqueado)"
+  },
+  {
+   "fonte": "federal/camara",
+   "situacao": "falhando",
+   "ultimo_mes": 202612,
+   "meses_atras": -1,
+   "ultimo_sucesso": "2026-12-12T20:07:13",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-12-22T18:00:07",
+   "erro": "a base desta rodada ficou com os dados de 12/12/2026 (FileNotFoundError: faltam camara_deputados.json, camara_remuneracao.csv, camara_verba_gabinete.csv, camara_cota.csv, camara_cota_site.csv, camara_mora). ConnectionError: o robots.txt de dadosabertos.camara.leg.br não abriu (site fora do ar ou bloqueado)"
+  },
+  {
+   "fonte": "federal/municipios",
+   "situacao": "falhando",
+   "ultimo_mes": null,
+   "meses_atras": null,
+   "ultimo_sucesso": "2026-12-12T20:25:56",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-12-22T18:06:52",
+   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip"
+  },
+  {
+   "fonte": "federal/senado",
+   "situacao": "falhando",
+   "ultimo_mes": 202612,
+   "meses_atras": -1,
+   "ultimo_sucesso": "2026-12-12T20:20:57",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-12-22T18:01:25",
+   "erro": "a base desta rodada ficou com os dados de 12/12/2026 (FileNotFoundError: faltam senado_folha.csv, senado_ceaps.csv, senado_outros_gastos.csv, senado_assessores_gabinete.csv, senado_beneficios.csv em dados). ConnectionError: o robots.txt de legis.senado.leg.br não abriu (site fora do ar ou bloqueado)"
+  },
+  {
+   "fonte": "judiciario/pgr",
+   "situacao": "falhando",
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-12-12T20:24:24",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-12-22T18:06:18",
+   "erro": "ConnectionError: o robots.txt de transparencia.mpf.mp.br não abriu (site fora do ar ou bloqueado)"
+  },
+  {
+   "fonte": "vereadores/porto_velho",
+   "situacao": "falhando",
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-12-12T20:34:45",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-12-22T18:11:51",
+   "erro": "Recusado por perda de cobertura (fica o arquivo anterior): dados/municipios/porto_velho/equipe_cargos.csv: o arquivo: 268 para 123 linhas"
   },
   {
    "fonte": "viagens/SE",
@@ -23,28 +78,6 @@
    "so_brasil": true,
    "falha_desde": "2026-12-15T14:47:32",
    "erro": "ReadTimeout: HTTPSConnectionPool(host='api.transparencia.se.gov.br', port=443): Read timed out. (read timeout=120)"
-  },
-  {
-   "fonte": "assembleias/pa",
-   "situacao": "atrasada",
-   "ultimo_mes": 202608,
-   "meses_atras": 3,
-   "ultimo_sucesso": "2026-12-12T21:16:21",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": null
-  },
-  {
-   "fonte": "assembleias/pi",
-   "situacao": "atrasada",
-   "ultimo_mes": 202608,
-   "meses_atras": 3,
-   "ultimo_sucesso": "2026-12-12T21:15:32",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": null
   },
   {
    "fonte": "assembleias/ma",
@@ -73,7 +106,7 @@
    "situacao": "atrasada (fonte)",
    "ultimo_mes": 202604,
    "meses_atras": 7,
-   "ultimo_sucesso": "2026-12-12T20:52:15",
+   "ultimo_sucesso": "2026-12-22T18:40:19",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -113,6 +146,17 @@
    "erro": "desde mar/2026 o governador em exercício é o presidente do Tribunal de Justiça, pago pelo Tribunal, e o cargo de vice está vago"
   },
   {
+   "fonte": "judiciario/cnj",
+   "situacao": "congelada",
+   "ultimo_mes": 202610,
+   "meses_atras": 1,
+   "ultimo_sucesso": "2026-12-02T09:21:14",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": "2026-12-12T20:24:23",
+   "erro": "desde 12/12/2026 o sistema de remuneração do Conselho Nacional de Justiça responde que está em manutenção"
+  },
+  {
    "fonte": "prefeituras/campo_grande",
    "situacao": "congelada",
    "ultimo_mes": 202602,
@@ -150,7 +194,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T21:16:23",
+   "ultimo_sucesso": "2026-12-22T19:08:24",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -194,7 +238,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:55:21",
+   "ultimo_sucesso": "2026-12-22T18:46:22",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -205,7 +249,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:55:40",
+   "ultimo_sucesso": "2026-12-22T18:46:42",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -260,7 +304,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:56:37",
+   "ultimo_sucesso": "2026-12-22T18:47:54",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -278,11 +322,22 @@
    "erro": null
   },
   {
+   "fonte": "assembleias/pa",
+   "situacao": "ok",
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-12-22T19:06:42",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
    "fonte": "assembleias/pb",
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:56:09",
+   "ultimo_sucesso": "2026-12-22T18:47:32",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -300,11 +355,22 @@
    "erro": null
   },
   {
+   "fonte": "assembleias/pi",
+   "situacao": "ok",
+   "ultimo_mes": 202610,
+   "meses_atras": 1,
+   "ultimo_sucesso": "2026-12-22T19:04:36",
+   "onde": "exterior",
+   "so_brasil": false,
+   "falha_desde": null,
+   "erro": null
+  },
+  {
    "fonte": "assembleias/rn",
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T21:15:32",
+   "ultimo_sucesso": "2026-12-22T19:04:30",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -315,7 +381,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:56:49",
+   "ultimo_sucesso": "2026-12-22T18:48:04",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -326,7 +392,7 @@
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T21:16:30",
+   "ultimo_sucesso": "2026-12-22T19:08:31",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -348,7 +414,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:56:22",
+   "ultimo_sucesso": "2026-12-22T18:47:40",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -359,7 +425,7 @@
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T21:14:28",
+   "ultimo_sucesso": "2026-12-22T19:04:06",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -368,8 +434,8 @@
   {
    "fonte": "assembleias/sp",
    "situacao": "ok",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
    "ultimo_sucesso": "2026-12-17T20:46:33",
    "onde": "brasil",
    "so_brasil": false,
@@ -381,29 +447,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:57:07",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": null
-  },
-  {
-   "fonte": "federal/atividade",
-   "situacao": "ok",
-   "ultimo_mes": 202612,
-   "meses_atras": -1,
-   "ultimo_sucesso": "2026-12-12T21:26:11",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": null
-  },
-  {
-   "fonte": "federal/camara",
-   "situacao": "ok",
-   "ultimo_mes": 202612,
-   "meses_atras": -1,
-   "ultimo_sucesso": "2026-12-12T20:07:13",
+   "ultimo_sucesso": "2026-12-22T18:48:20",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -414,18 +458,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:22:12",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": null
-  },
-  {
-   "fonte": "federal/municipios",
-   "situacao": "ok",
-   "ultimo_mes": null,
-   "meses_atras": null,
-   "ultimo_sucesso": "2026-12-12T20:25:56",
+   "ultimo_sucesso": "2026-12-22T18:02:04",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -436,18 +469,7 @@
    "situacao": "ok",
    "ultimo_mes": null,
    "meses_atras": null,
-   "ultimo_sucesso": "2026-12-12T20:26:04",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": null
-  },
-  {
-   "fonte": "federal/senado",
-   "situacao": "ok",
-   "ultimo_mes": 202612,
-   "meses_atras": -1,
-   "ultimo_sucesso": "2026-12-12T20:20:57",
+   "ultimo_sucesso": "2026-12-22T18:07:11",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -462,7 +484,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de transparencia.ac.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "folhas/AL",
@@ -478,8 +500,8 @@
   {
    "fonte": "folhas/AM",
    "situacao": "ok",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
    "ultimo_sucesso": "2026-12-19T10:08:03",
    "onde": "brasil",
    "so_brasil": true,
@@ -511,9 +533,9 @@
   {
    "fonte": "folhas/DF",
    "situacao": "ok",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:48:05",
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
+   "ultimo_sucesso": "2026-12-22T18:30:02",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -524,7 +546,7 @@
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:48:18",
+   "ultimo_sucesso": "2026-12-22T18:30:35",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -557,7 +579,7 @@
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:48:54",
+   "ultimo_sucesso": "2026-12-22T18:33:07",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -572,7 +594,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de www.transparencia.ms.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "folhas/PB",
@@ -594,7 +616,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de dados.pe.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "folhas/PI",
@@ -612,7 +634,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:51:14",
+   "ultimo_sucesso": "2026-12-22T18:37:33",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -638,7 +660,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de transparencia.api.ro.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "folhas/RR",
@@ -649,25 +671,25 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de api.transparencia.rr.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "folhas/RS",
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-17T20:42:15",
-   "onde": "brasil",
+   "ultimo_sucesso": "2026-12-22T18:39:50",
+   "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/a6f4998b-b544-4b77-8f4d-4e95ec395dc9/modelsAndExploration?preferReadOnlySession=true"
+   "erro": null
   },
   {
    "fonte": "folhas/SC",
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:51:50",
+   "ultimo_sucesso": "2026-12-22T18:39:56",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -685,22 +707,11 @@
    "erro": null
   },
   {
-   "fonte": "judiciario/pgr",
-   "situacao": "ok",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:24:24",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": null
-  },
-  {
    "fonte": "judiciario/stf",
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:24:27",
+   "ultimo_sucesso": "2026-12-22T18:06:40",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -733,7 +744,7 @@
    "situacao": "ok",
    "ultimo_mes": 202609,
    "meses_atras": 2,
-   "ultimo_sucesso": "2026-12-12T20:24:30",
+   "ultimo_sucesso": "2026-12-22T18:06:44",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -755,7 +766,7 @@
    "situacao": "ok",
    "ultimo_mes": 202609,
    "meses_atras": 2,
-   "ultimo_sucesso": "2026-12-12T20:24:34",
+   "ultimo_sucesso": "2026-12-22T18:06:47",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -770,14 +781,14 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de transparencia-remuneracao.tst.jus.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "prefeituras/fortaleza",
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:39:25",
+   "ultimo_sucesso": "2026-12-22T18:21:06",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -786,8 +797,8 @@
   {
    "fonte": "prefeituras/natal",
    "situacao": "ok",
-   "ultimo_mes": 202609,
-   "meses_atras": 2,
+   "ultimo_mes": 202611,
+   "meses_atras": 0,
    "ultimo_sucesso": "2026-12-18T01:07:47",
    "onde": "brasil",
    "so_brasil": true,
@@ -799,7 +810,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:42:05",
+   "ultimo_sucesso": "2026-12-22T18:24:07",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -825,14 +836,14 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de contrachequedoc.rio.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "prefeituras/salvador",
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:44:55",
+   "ultimo_sucesso": "2026-12-22T18:26:19",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -843,7 +854,7 @@
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:38:36",
+   "ultimo_sucesso": "2026-12-22T18:19:25",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -858,7 +869,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de dadosabertosapi.vitoria.es.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "tce/ce",
@@ -869,14 +880,14 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "RuntimeError: TCE-CE: 5 municípios seguidos com erro; o primeiro: Acarape: ConnectionError: o robots.txt de api-dados-abertos.tce.ce.gov.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "tce/es",
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T21:59:55",
+   "ultimo_sucesso": "2026-12-22T19:21:37",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -887,7 +898,7 @@
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T21:33:40",
+   "ultimo_sucesso": "2026-12-22T19:18:52",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -898,7 +909,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T22:02:42",
+   "ultimo_sucesso": "2026-12-22T19:23:45",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -913,14 +924,14 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de dados.tcerj.tc.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "vereadores/aracaju",
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:27:23",
+   "ultimo_sucesso": "2026-12-22T18:07:49",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -942,7 +953,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:27:33",
+   "ultimo_sucesso": "2026-12-22T18:08:10",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -979,7 +990,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ConnectionError: o robots.txt de www.goiania.go.leg.br não abriu (site fora do ar ou bloqueado)"
   },
   {
    "fonte": "vereadores/joao_pessoa",
@@ -990,7 +1001,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "ReadTimeout: HTTPSConnectionPool(host='joaopessoa.pb.leg.br', port=443): Read timed out. (read timeout=30)"
   },
   {
    "fonte": "vereadores/maceio",
@@ -1037,22 +1048,11 @@
    "erro": null
   },
   {
-   "fonte": "vereadores/porto_velho",
-   "situacao": "ok",
-   "ultimo_mes": 202610,
-   "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:34:45",
-   "onde": "exterior",
-   "so_brasil": false,
-   "falha_desde": null,
-   "erro": null
-  },
-  {
    "fonte": "vereadores/rio_branco",
    "situacao": "ok",
    "ultimo_mes": 202610,
    "meses_atras": 1,
-   "ultimo_sucesso": "2026-12-12T20:30:59",
+   "ultimo_sucesso": "2026-12-22T18:10:22",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -1085,7 +1085,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:26:06",
+   "ultimo_sucesso": "2026-12-22T18:07:13",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -1100,7 +1100,7 @@
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": null
+   "erro": "HTTPError: 404 Client Error: Not Found for url: https://transparencia.teresina.pi.leg.br/project6-war/ext/consultarDespesaAtividade.jsf"
   },
   {
    "fonte": "vereadores/vitoria",
@@ -1140,7 +1140,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:52:35",
+   "ultimo_sucesso": "2026-12-22T18:40:58",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -1151,7 +1151,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:53:01",
+   "ultimo_sucesso": "2026-12-22T18:42:26",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -1162,7 +1162,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:54:03",
+   "ultimo_sucesso": "2026-12-22T18:44:30",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
@@ -1184,18 +1184,18 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-17T20:48:16",
-   "onde": "brasil",
+   "ultimo_sucesso": "2026-12-22T18:46:05",
+   "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,
-   "erro": "HTTPError: 421 Client Error:  for url: https://wabi-brazil-south-redirect.analysis.windows.net/explore/reports/256079ca-fe2b-4681-a5e3-b0e692e56f72/modelsAndExploration?preferReadOnlySession=true"
+   "erro": null
   },
   {
    "fonte": "viagens/SP",
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-12-12T20:54:41",
+   "ultimo_sucesso": "2026-12-22T18:46:08",
    "onde": "exterior",
    "so_brasil": false,
    "falha_desde": null,

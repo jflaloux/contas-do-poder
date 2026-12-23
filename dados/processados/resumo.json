@@ -87802,14 +87802,14 @@
  "exe-2458750": {
   "legislatura": {
    "meses_com_salario": 46,
-   "meses_com_despesas": 40,
+   "meses_com_despesas": 43,
    "meses_com_equipe": 0,
    "ganha": 3381037.9,
-   "despesas": 1568065.44,
+   "despesas": 1824006.88,
    "equipe": 0.0,
    "ganha_por_mes": 73500.82,
-   "despesas_por_mes": 39201.64,
-   "custo_dele_por_mes": 112702.46,
+   "despesas_por_mes": 42418.76,
+   "custo_dele_por_mes": 115919.59,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -87819,7 +87819,7 @@
     "jetons": 1100102.64,
     "outros_rendimentos": 85834.06,
     "salario": 2035526.56,
-    "viagens_oficiais": 1568065.44
+    "viagens_oficiais": 1824006.88
    },
    "cota_por_tipo": {}
   },
@@ -87891,14 +87891,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 817151.28,
-    "despesas": 734064.1,
+    "despesas": 990005.54,
     "equipe": 0.0,
     "ganha_por_mes": 74286.48,
-    "despesas_por_mes": 91758.01,
-    "custo_dele_por_mes": 166044.49,
+    "despesas_por_mes": 90000.5,
+    "custo_dele_por_mes": 164286.98,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -87906,7 +87906,7 @@
      "decimo_terceiro": 23183.09,
      "jetons": 291667.8,
      "salario": 502300.39,
-     "viagens_oficiais": 734064.1
+     "viagens_oficiais": 990005.54
     },
     "salarios_minimos_ganha_por_mes": 45.8
    }
@@ -87915,14 +87915,14 @@
  "exe-688218": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 40,
+   "meses_com_despesas": 43,
    "meses_com_equipe": 0,
    "ganha": 2455245.46,
-   "despesas": 1202416.78,
+   "despesas": 1223002.44,
    "equipe": 0.0,
    "ganha_por_mes": 54561.01,
-   "despesas_por_mes": 30060.42,
-   "custo_dele_por_mes": 84621.43,
+   "despesas_por_mes": 28441.92,
+   "custo_dele_por_mes": 83002.93,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -87931,7 +87931,7 @@
     "decimo_terceiro": 178391.82,
     "outros_rendimentos": 235367.9,
     "salario": 1999245.74,
-    "viagens_oficiais": 1202416.78
+    "viagens_oficiais": 1223002.44
    },
    "cota_por_tipo": {}
   },
@@ -88004,14 +88004,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 584927.67,
-    "despesas": 187507.4,
+    "despesas": 208093.06,
     "equipe": 0.0,
     "ganha_por_mes": 53175.24,
-    "despesas_por_mes": 23438.42,
-    "custo_dele_por_mes": 76613.67,
+    "despesas_por_mes": 18917.55,
+    "custo_dele_por_mes": 72092.79,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -88020,7 +88020,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 15455.39,
      "salario": 510028.09,
-     "viagens_oficiais": 187507.4
+     "viagens_oficiais": 208093.06
     },
     "salarios_minimos_ganha_por_mes": 32.8
    }
@@ -88077,14 +88077,14 @@
  "exe-1810792": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 42,
+   "meses_com_despesas": 45,
    "meses_com_equipe": 0,
    "ganha": 2576879.38,
-   "despesas": 1245263.09,
+   "despesas": 1480036.9,
    "equipe": 0.0,
    "ganha_por_mes": 57263.99,
-   "despesas_por_mes": 29649.12,
-   "custo_dele_por_mes": 86913.11,
+   "despesas_por_mes": 32889.71,
+   "custo_dele_por_mes": 90153.7,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -88093,7 +88093,7 @@
     "decimo_terceiro": 205905.1,
     "outros_rendimentos": 355000.02,
     "salario": 1994942.66,
-    "viagens_oficiais": 1245263.09
+    "viagens_oficiais": 1480036.9
    },
    "cota_por_tipo": {}
   },
@@ -88163,14 +88163,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 685339.54,
-    "despesas": 391593.38,
+    "despesas": 626367.19,
     "equipe": 0.0,
     "ganha_por_mes": 62303.59,
-    "despesas_por_mes": 48949.17,
-    "custo_dele_por_mes": 111252.77,
+    "despesas_por_mes": 56942.47,
+    "custo_dele_por_mes": 119246.07,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -88179,7 +88179,7 @@
      "decimo_terceiro": 73879.44,
      "outros_rendimentos": 80400.3,
      "salario": 510028.2,
-     "viagens_oficiais": 391593.38
+     "viagens_oficiais": 626367.19
     },
     "salarios_minimos_ganha_por_mes": 38.4
    }
@@ -88294,11 +88294,11 @@
    "meses_com_despesas": 37,
    "meses_com_equipe": 0,
    "ganha": 2144020.22,
-   "despesas": 843495.04,
+   "despesas": 849982.34,
    "equipe": 0.0,
    "ganha_por_mes": 57946.49,
-   "despesas_por_mes": 22797.16,
-   "custo_dele_por_mes": 80743.66,
+   "despesas_por_mes": 22972.5,
+   "custo_dele_por_mes": 80918.99,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -88307,7 +88307,7 @@
     "decimo_terceiro": 132025.63,
     "outros_rendimentos": 335829.57,
     "salario": 1628316.22,
-    "viagens_oficiais": 843495.04
+    "viagens_oficiais": 849982.34
    },
    "cota_por_tipo": {}
   },
@@ -88361,11 +88361,11 @@
     "meses_com_despesas": 12,
     "meses_com_equipe": 0,
     "ganha": 748611.79,
-    "despesas": 222282.4,
+    "despesas": 228769.7,
     "equipe": 0.0,
     "ganha_por_mes": 62384.32,
-    "despesas_por_mes": 18523.53,
-    "custo_dele_por_mes": 80907.85,
+    "despesas_por_mes": 19064.14,
+    "custo_dele_por_mes": 81448.46,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -88374,7 +88374,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 130040.19,
      "salario": 554036.61,
-     "viagens_oficiais": 222282.4
+     "viagens_oficiais": 228769.7
     },
     "salarios_minimos_ganha_por_mes": 41.1
    },
@@ -88404,14 +88404,14 @@
  "exe-2275732": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 6,
+   "meses_com_despesas": 8,
    "meses_com_equipe": 0,
    "ganha": 428166.79,
-   "despesas": 218790.45,
+   "despesas": 300629.56,
    "equipe": 0.0,
    "ganha_por_mes": 53520.85,
-   "despesas_por_mes": 36465.08,
-   "custo_dele_por_mes": 89985.92,
+   "despesas_por_mes": 37578.7,
+   "custo_dele_por_mes": 91099.54,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -88420,21 +88420,21 @@
     "decimo_terceiro": 46366.2,
     "jetons": 8612.25,
     "salario": 361450.94,
-    "viagens_oficiais": 218790.45
+    "viagens_oficiais": 300629.56
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 6,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 428166.79,
-    "despesas": 218790.45,
+    "despesas": 300629.56,
     "equipe": 0.0,
     "ganha_por_mes": 53520.85,
-    "despesas_por_mes": 36465.08,
-    "custo_dele_por_mes": 89985.92,
+    "despesas_por_mes": 37578.7,
+    "custo_dele_por_mes": 91099.54,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -88443,7 +88443,7 @@
      "decimo_terceiro": 46366.2,
      "jetons": 8612.25,
      "salario": 361450.94,
-     "viagens_oficiais": 218790.45
+     "viagens_oficiais": 300629.56
     },
     "salarios_minimos_ganha_por_mes": 33.0
    }
@@ -88452,14 +88452,14 @@
  "exe-1547434": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 43,
+   "meses_com_despesas": 46,
    "meses_com_equipe": 0,
    "ganha": 2484659.77,
-   "despesas": 849138.49,
+   "despesas": 933898.72,
    "equipe": 0.0,
    "ganha_por_mes": 55214.66,
-   "despesas_por_mes": 19747.41,
-   "custo_dele_por_mes": 74962.07,
+   "despesas_por_mes": 20302.15,
+   "custo_dele_por_mes": 75516.81,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -88468,7 +88468,7 @@
     "decimo_terceiro": 164231.85,
     "outros_rendimentos": 423137.53,
     "salario": 1859818.39,
-    "viagens_oficiais": 849138.49
+    "viagens_oficiais": 933898.72
    },
    "cota_por_tipo": {}
   },
@@ -88541,14 +88541,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 652037.47,
-    "despesas": 200983.52,
+    "despesas": 285743.75,
     "equipe": 0.0,
     "ganha_por_mes": 59276.13,
-    "despesas_por_mes": 25122.94,
-    "custo_dele_por_mes": 84399.07,
+    "despesas_por_mes": 25976.7,
+    "custo_dele_por_mes": 85252.84,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -88557,7 +88557,7 @@
      "decimo_terceiro": 42826.19,
      "outros_rendimentos": 106691.12,
      "salario": 494210.16,
-     "viagens_oficiais": 200983.52
+     "viagens_oficiais": 285743.75
     },
     "salarios_minimos_ganha_por_mes": 36.6
    }
@@ -88657,14 +88657,14 @@
  "exe-299246": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 2,
+   "meses_com_despesas": 4,
    "meses_com_equipe": 0,
    "ganha": 432694.5,
-   "despesas": 50160.24,
+   "despesas": 96894.23,
    "equipe": 0.0,
    "ganha_por_mes": 54086.81,
-   "despesas_por_mes": 25080.12,
-   "custo_dele_por_mes": 79166.93,
+   "despesas_por_mes": 24223.56,
+   "custo_dele_por_mes": 78310.37,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -88673,21 +88673,21 @@
     "decimo_terceiro": 46366.21,
     "outros_rendimentos": 5845.69,
     "salario": 370929.6,
-    "viagens_oficiais": 50160.24
+    "viagens_oficiais": 96894.23
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 2,
+    "meses_com_despesas": 4,
     "meses_com_equipe": 0,
     "ganha": 432694.5,
-    "despesas": 50160.24,
+    "despesas": 96894.23,
     "equipe": 0.0,
     "ganha_por_mes": 54086.81,
-    "despesas_por_mes": 25080.12,
-    "custo_dele_por_mes": 79166.93,
+    "despesas_por_mes": 24223.56,
+    "custo_dele_por_mes": 78310.37,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -88696,7 +88696,7 @@
      "decimo_terceiro": 46366.21,
      "outros_rendimentos": 5845.69,
      "salario": 370929.6,
-     "viagens_oficiais": 50160.24
+     "viagens_oficiais": 96894.23
     },
     "salarios_minimos_ganha_por_mes": 33.4
    }
@@ -89137,14 +89137,14 @@
  "exe-96103": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 5,
+   "meses_com_despesas": 7,
    "meses_com_equipe": 0,
    "ganha": 449612.55,
-   "despesas": 346714.31,
+   "despesas": 354839.15,
    "equipe": 0.0,
    "ganha_por_mes": 56201.57,
-   "despesas_por_mes": 69342.86,
-   "custo_dele_por_mes": 125544.43,
+   "despesas_por_mes": 50691.31,
+   "custo_dele_por_mes": 106892.88,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -89153,21 +89153,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 22763.84,
     "salario": 370929.52,
-    "viagens_oficiais": 346714.31
+    "viagens_oficiais": 354839.15
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 5,
+    "meses_com_despesas": 7,
     "meses_com_equipe": 0,
     "ganha": 449612.55,
-    "despesas": 346714.31,
+    "despesas": 354839.15,
     "equipe": 0.0,
     "ganha_por_mes": 56201.57,
-    "despesas_por_mes": 69342.86,
-    "custo_dele_por_mes": 125544.43,
+    "despesas_por_mes": 50691.31,
+    "custo_dele_por_mes": 106892.88,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -89176,7 +89176,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 22763.84,
      "salario": 370929.52,
-     "viagens_oficiais": 346714.31
+     "viagens_oficiais": 354839.15
     },
     "salarios_minimos_ganha_por_mes": 34.7
    }
@@ -89254,14 +89254,14 @@
  "exe-3534935": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 42,
+   "meses_com_despesas": 43,
    "meses_com_equipe": 0,
    "ganha": 2658509.5,
-   "despesas": 1040221.76,
+   "despesas": 1184678.66,
    "equipe": 0.0,
    "ganha_por_mes": 59077.99,
-   "despesas_por_mes": 24767.18,
-   "custo_dele_por_mes": 83845.17,
+   "despesas_por_mes": 27550.67,
+   "custo_dele_por_mes": 86628.66,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -89270,7 +89270,7 @@
     "decimo_terceiro": 178391.87,
     "outros_rendimentos": 443703.6,
     "salario": 1994076.25,
-    "viagens_oficiais": 1040221.76
+    "viagens_oficiais": 1184678.66
    },
    "cota_por_tipo": {}
   },
@@ -89343,14 +89343,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 9,
     "meses_com_equipe": 0,
     "ganha": 701379.0,
-    "despesas": 446301.75,
+    "despesas": 590758.65,
     "equipe": 0.0,
     "ganha_por_mes": 63761.73,
-    "despesas_por_mes": 55787.72,
-    "custo_dele_por_mes": 119549.45,
+    "despesas_por_mes": 65639.85,
+    "custo_dele_por_mes": 129401.58,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -89359,7 +89359,7 @@
      "decimo_terceiro": 46366.21,
      "outros_rendimentos": 131906.51,
      "salario": 510028.28,
-     "viagens_oficiais": 446301.75
+     "viagens_oficiais": 590758.65
     },
     "salarios_minimos_ganha_por_mes": 39.3
    }
@@ -89368,14 +89368,14 @@
  "exe-1123135": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 5,
+   "meses_com_despesas": 8,
    "meses_com_equipe": 0,
    "ganha": 491351.9,
-   "despesas": 158291.17,
+   "despesas": 249900.82,
    "equipe": 0.0,
    "ganha_por_mes": 61418.99,
-   "despesas_por_mes": 31658.23,
-   "custo_dele_por_mes": 93077.22,
+   "despesas_por_mes": 31237.6,
+   "custo_dele_por_mes": 92656.59,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -89385,21 +89385,21 @@
     "jetons": 47889.94,
     "outros_rendimentos": 15455.39,
     "salario": 370929.68,
-    "viagens_oficiais": 158291.17
+    "viagens_oficiais": 249900.82
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 5,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 491351.9,
-    "despesas": 158291.17,
+    "despesas": 249900.82,
     "equipe": 0.0,
     "ganha_por_mes": 61418.99,
-    "despesas_por_mes": 31658.23,
-    "custo_dele_por_mes": 93077.22,
+    "despesas_por_mes": 31237.6,
+    "custo_dele_por_mes": 92656.59,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -89409,7 +89409,7 @@
      "jetons": 47889.94,
      "outros_rendimentos": 15455.39,
      "salario": 370929.68,
-     "viagens_oficiais": 158291.17
+     "viagens_oficiais": 249900.82
     },
     "salarios_minimos_ganha_por_mes": 37.9
    }
@@ -89642,14 +89642,14 @@
  "exe-3447356": {
   "legislatura": {
    "meses_com_salario": 19,
-   "meses_com_despesas": 16,
+   "meses_com_despesas": 19,
    "meses_com_equipe": 0,
    "ganha": 1193997.93,
-   "despesas": 831964.14,
+   "despesas": 1003076.3,
    "equipe": 0.0,
    "ganha_por_mes": 62842.0,
-   "despesas_por_mes": 51997.76,
-   "custo_dele_por_mes": 114839.76,
+   "despesas_por_mes": 52793.49,
+   "custo_dele_por_mes": 115635.49,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -89658,7 +89658,7 @@
     "decimo_terceiro": 77276.98,
     "outros_rendimentos": 210683.57,
     "salario": 880957.61,
-    "viagens_oficiais": 831964.14
+    "viagens_oficiais": 1003076.3
    },
    "cota_por_tipo": {}
   },
@@ -89687,14 +89687,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 696979.33,
-    "despesas": 505660.36,
+    "despesas": 676772.52,
     "equipe": 0.0,
     "ganha_por_mes": 63361.76,
-    "despesas_por_mes": 63207.54,
-    "custo_dele_por_mes": 126569.3,
+    "despesas_por_mes": 61524.77,
+    "custo_dele_por_mes": 124886.53,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -89703,7 +89703,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 127507.05,
      "salario": 510028.09,
-     "viagens_oficiais": 505660.36
+     "viagens_oficiais": 676772.52
     },
     "salarios_minimos_ganha_por_mes": 39.1
    }
@@ -89712,14 +89712,14 @@
  "exe-767332": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 6,
+   "meses_com_despesas": 8,
    "meses_com_equipe": 0,
    "ganha": 448002.69,
-   "despesas": 205457.34,
+   "despesas": 376368.69,
    "equipe": 0.0,
    "ganha_por_mes": 56000.34,
-   "despesas_por_mes": 34242.89,
-   "custo_dele_por_mes": 90243.23,
+   "despesas_por_mes": 47046.09,
+   "custo_dele_por_mes": 103046.42,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -89728,21 +89728,21 @@
     "decimo_terceiro": 46366.18,
     "outros_rendimentos": 52760.0,
     "salario": 339015.42,
-    "viagens_oficiais": 205457.34
+    "viagens_oficiais": 376368.69
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 6,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 448002.69,
-    "despesas": 205457.34,
+    "despesas": 376368.69,
     "equipe": 0.0,
     "ganha_por_mes": 56000.34,
-    "despesas_por_mes": 34242.89,
-    "custo_dele_por_mes": 90243.23,
+    "despesas_por_mes": 47046.09,
+    "custo_dele_por_mes": 103046.42,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -89751,7 +89751,7 @@
      "decimo_terceiro": 46366.18,
      "outros_rendimentos": 52760.0,
      "salario": 339015.42,
-     "viagens_oficiais": 205457.34
+     "viagens_oficiais": 376368.69
     },
     "salarios_minimos_ganha_por_mes": 34.5
    }
@@ -89928,14 +89928,14 @@
  "exe-4154185": {
   "legislatura": {
    "meses_com_salario": 13,
-   "meses_com_despesas": 10,
+   "meses_com_despesas": 13,
    "meses_com_equipe": 0,
    "ganha": 759997.12,
-   "despesas": 265181.19,
+   "despesas": 313263.51,
    "equipe": 0.0,
    "ganha_por_mes": 58461.32,
-   "despesas_por_mes": 26518.12,
-   "custo_dele_por_mes": 84979.44,
+   "despesas_por_mes": 24097.19,
+   "custo_dele_por_mes": 82558.51,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -89943,7 +89943,7 @@
     "decimo_terceiro": 44695.34,
     "outros_rendimentos": 132633.33,
     "salario": 582668.45,
-    "viagens_oficiais": 265181.19
+    "viagens_oficiais": 313263.51
    },
    "cota_por_tipo": {}
   },
@@ -89953,11 +89953,11 @@
     "meses_com_despesas": 2,
     "meses_com_equipe": 0,
     "ganha": 112650.26,
-    "despesas": 40627.48,
+    "despesas": 44647.83,
     "equipe": 0.0,
     "ganha_por_mes": 56325.13,
-    "despesas_por_mes": 20313.74,
-    "custo_dele_por_mes": 76638.87,
+    "despesas_por_mes": 22323.92,
+    "custo_dele_por_mes": 78649.04,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -89965,20 +89965,20 @@
      "decimo_terceiro": 21512.25,
      "outros_rendimentos": 6133.33,
      "salario": 85004.68,
-     "viagens_oficiais": 40627.48
+     "viagens_oficiais": 44647.83
     },
     "salarios_minimos_ganha_por_mes": 37.1
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 647346.86,
-    "despesas": 224553.71,
+    "despesas": 268615.68,
     "equipe": 0.0,
     "ganha_por_mes": 58849.71,
-    "despesas_por_mes": 28069.21,
-    "custo_dele_por_mes": 86918.93,
+    "despesas_por_mes": 24419.61,
+    "custo_dele_por_mes": 83269.32,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -89986,7 +89986,7 @@
      "decimo_terceiro": 23183.09,
      "outros_rendimentos": 126500.0,
      "salario": 497663.77,
-     "viagens_oficiais": 224553.71
+     "viagens_oficiais": 268615.68
     },
     "salarios_minimos_ganha_por_mes": 36.3
    }
@@ -89995,14 +89995,14 @@
  "exe-4162993": {
   "legislatura": {
    "meses_com_salario": 11,
-   "meses_com_despesas": 7,
+   "meses_com_despesas": 11,
    "meses_com_equipe": 0,
    "ganha": 538062.69,
-   "despesas": 316924.73,
+   "despesas": 562473.77,
    "equipe": 0.0,
    "ganha_por_mes": 48914.79,
-   "despesas_por_mes": 45274.96,
-   "custo_dele_por_mes": 94189.75,
+   "despesas_por_mes": 51133.98,
+   "custo_dele_por_mes": 100048.77,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -90011,21 +90011,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 13461.15,
     "salario": 463661.9,
-    "viagens_oficiais": 316924.73
+    "viagens_oficiais": 562473.77
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 7,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 538062.69,
-    "despesas": 316924.73,
+    "despesas": 562473.77,
     "equipe": 0.0,
     "ganha_por_mes": 48914.79,
-    "despesas_por_mes": 45274.96,
-    "custo_dele_por_mes": 94189.75,
+    "despesas_por_mes": 51133.98,
+    "custo_dele_por_mes": 100048.77,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -90034,7 +90034,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 13461.15,
      "salario": 463661.9,
-     "viagens_oficiais": 316924.73
+     "viagens_oficiais": 562473.77
     },
     "salarios_minimos_ganha_por_mes": 30.2
    }
@@ -90156,14 +90156,14 @@
  "exe-1079045": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 6,
+   "meses_com_despesas": 8,
    "meses_com_equipe": 0,
    "ganha": 442949.16,
-   "despesas": 210391.68,
+   "despesas": 311928.62,
    "equipe": 0.0,
    "ganha_por_mes": 55368.64,
-   "despesas_por_mes": 35065.28,
-   "custo_dele_por_mes": 90433.92,
+   "despesas_por_mes": 38991.08,
+   "custo_dele_por_mes": 94359.72,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -90172,21 +90172,21 @@
     "decimo_terceiro": 46366.2,
     "outros_rendimentos": 16100.36,
     "salario": 370929.6,
-    "viagens_oficiais": 210391.68
+    "viagens_oficiais": 311928.62
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 6,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 442949.16,
-    "despesas": 210391.68,
+    "despesas": 311928.62,
     "equipe": 0.0,
     "ganha_por_mes": 55368.64,
-    "despesas_por_mes": 35065.28,
-    "custo_dele_por_mes": 90433.92,
+    "despesas_por_mes": 38991.08,
+    "custo_dele_por_mes": 94359.72,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -90195,7 +90195,7 @@
      "decimo_terceiro": 46366.2,
      "outros_rendimentos": 16100.36,
      "salario": 370929.6,
-     "viagens_oficiais": 210391.68
+     "viagens_oficiais": 311928.62
     },
     "salarios_minimos_ganha_por_mes": 34.2
    }
@@ -90204,14 +90204,14 @@
  "exe-1198450": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 5,
+   "meses_com_despesas": 8,
    "meses_com_equipe": 0,
    "ganha": 454950.41,
-   "despesas": 216064.86,
+   "despesas": 245684.48,
    "equipe": 0.0,
    "ganha_por_mes": 56868.8,
-   "despesas_por_mes": 43212.97,
-   "custo_dele_por_mes": 100081.77,
+   "despesas_por_mes": 30710.56,
+   "custo_dele_por_mes": 87579.36,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -90220,21 +90220,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 28101.7,
     "salario": 370929.52,
-    "viagens_oficiais": 216064.86
+    "viagens_oficiais": 245684.48
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 5,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 454950.41,
-    "despesas": 216064.86,
+    "despesas": 245684.48,
     "equipe": 0.0,
     "ganha_por_mes": 56868.8,
-    "despesas_por_mes": 43212.97,
-    "custo_dele_por_mes": 100081.77,
+    "despesas_por_mes": 30710.56,
+    "custo_dele_por_mes": 87579.36,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -90243,7 +90243,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 28101.7,
      "salario": 370929.52,
-     "viagens_oficiais": 216064.86
+     "viagens_oficiais": 245684.48
     },
     "salarios_minimos_ganha_por_mes": 35.1
    }
@@ -90252,14 +90252,14 @@
  "exe-3741863": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 41,
+   "meses_com_despesas": 42,
    "meses_com_equipe": 0,
    "ganha": 1677340.35,
-   "despesas": 869407.0,
+   "despesas": 875297.13,
    "equipe": 0.0,
    "ganha_por_mes": 37274.23,
-   "despesas_por_mes": 21205.05,
-   "custo_dele_por_mes": 58479.28,
+   "despesas_por_mes": 20840.41,
+   "custo_dele_por_mes": 58114.64,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -90268,7 +90268,7 @@
     "decimo_terceiro": 126785.51,
     "outros_rendimentos": 79693.58,
     "salario": 1392305.66,
-    "viagens_oficiais": 869407.0
+    "viagens_oficiais": 875297.13
    },
    "cota_por_tipo": {}
   },
@@ -90340,14 +90340,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 7,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 457289.26,
-    "despesas": 59693.4,
+    "despesas": 65583.53,
     "equipe": 0.0,
     "ganha_por_mes": 41571.75,
-    "despesas_por_mes": 8527.63,
-    "custo_dele_por_mes": 50099.38,
+    "despesas_por_mes": 8197.94,
+    "custo_dele_por_mes": 49769.69,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -90356,7 +90356,7 @@
      "decimo_terceiro": 35145.04,
      "outros_rendimentos": 27263.37,
      "salario": 375144.87,
-     "viagens_oficiais": 59693.4
+     "viagens_oficiais": 65583.53
     },
     "salarios_minimos_ganha_por_mes": 25.6
    }
@@ -90448,14 +90448,14 @@
  "exe-2415765": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 42,
+   "meses_com_despesas": 45,
    "meses_com_equipe": 0,
    "ganha": 2221801.81,
-   "despesas": 522352.34,
+   "despesas": 534574.6,
    "equipe": 0.0,
    "ganha_por_mes": 49373.37,
-   "despesas_por_mes": 12436.96,
-   "custo_dele_por_mes": 61810.33,
+   "despesas_por_mes": 11879.44,
+   "custo_dele_por_mes": 61252.81,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -90464,7 +90464,7 @@
     "decimo_terceiro": 178391.82,
     "outros_rendimentos": 30124.89,
     "salario": 1999245.74,
-    "viagens_oficiais": 522352.34
+    "viagens_oficiais": 534574.6
    },
    "cota_por_tipo": {}
   },
@@ -90532,14 +90532,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 585889.03,
-    "despesas": 177485.73,
+    "despesas": 189707.99,
     "equipe": 0.0,
     "ganha_por_mes": 53262.64,
-    "despesas_por_mes": 22185.72,
-    "custo_dele_por_mes": 75448.36,
+    "despesas_por_mes": 17246.18,
+    "custo_dele_por_mes": 70508.82,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -90548,7 +90548,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 15455.39,
      "salario": 510028.09,
-     "viagens_oficiais": 177485.73
+     "viagens_oficiais": 189707.99
     },
     "salarios_minimos_ganha_por_mes": 32.9
    }
@@ -90704,14 +90704,14 @@
  "exe-3035730": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 42,
+   "meses_com_despesas": 44,
    "meses_com_equipe": 0,
    "ganha": 2147748.6,
-   "despesas": 1675155.05,
+   "despesas": 1729053.49,
    "equipe": 0.0,
    "ganha_por_mes": 47727.75,
-   "despesas_por_mes": 39884.64,
-   "custo_dele_por_mes": 87612.39,
+   "despesas_por_mes": 39296.67,
+   "custo_dele_por_mes": 87024.42,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -90719,7 +90719,7 @@
     "ajuda_de_custo": 43700.87,
     "decimo_terceiro": 107159.66,
     "salario": 1996888.07,
-    "viagens_oficiais": 1675155.05
+    "viagens_oficiais": 1729053.49
    },
    "cota_por_tipo": {}
   },
@@ -90787,21 +90787,21 @@
    },
    "2026": {
     "meses_com_salario": 10,
-    "meses_com_despesas": 7,
+    "meses_com_despesas": 9,
     "meses_com_equipe": 0,
     "ganha": 486844.99,
-    "despesas": 290652.04,
+    "despesas": 344550.48,
     "equipe": 0.0,
     "ganha_por_mes": 48684.5,
-    "despesas_por_mes": 41521.72,
-    "custo_dele_por_mes": 90206.22,
+    "despesas_por_mes": 38283.39,
+    "custo_dele_por_mes": 86967.89,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
     "categorias": {
      "decimo_terceiro": 23183.09,
      "salario": 463661.9,
-     "viagens_oficiais": 290652.04
+     "viagens_oficiais": 344550.48
     },
     "salarios_minimos_ganha_por_mes": 30.0
    }
@@ -90856,14 +90856,14 @@
  "exe-1506628": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 5,
+   "meses_com_despesas": 8,
    "meses_com_equipe": 0,
    "ganha": 430538.07,
-   "despesas": 108728.69,
+   "despesas": 179304.43,
    "equipe": 0.0,
    "ganha_por_mes": 53817.26,
-   "despesas_por_mes": 21745.74,
-   "custo_dele_por_mes": 75563.0,
+   "despesas_por_mes": 22413.05,
+   "custo_dele_por_mes": 76230.31,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -90872,21 +90872,21 @@
     "decimo_terceiro": 46366.2,
     "outros_rendimentos": 1113.12,
     "salario": 370929.6,
-    "viagens_oficiais": 108728.69
+    "viagens_oficiais": 179304.43
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 5,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 430538.07,
-    "despesas": 108728.69,
+    "despesas": 179304.43,
     "equipe": 0.0,
     "ganha_por_mes": 53817.26,
-    "despesas_por_mes": 21745.74,
-    "custo_dele_por_mes": 75563.0,
+    "despesas_por_mes": 22413.05,
+    "custo_dele_por_mes": 76230.31,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -90895,7 +90895,7 @@
      "decimo_terceiro": 46366.2,
      "outros_rendimentos": 1113.12,
      "salario": 370929.6,
-     "viagens_oficiais": 108728.69
+     "viagens_oficiais": 179304.43
     },
     "salarios_minimos_ganha_por_mes": 33.2
    }
@@ -90904,14 +90904,14 @@
  "exe-1570631": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 42,
+   "meses_com_despesas": 45,
    "meses_com_equipe": 0,
    "ganha": 2699096.61,
-   "despesas": 1812793.96,
+   "despesas": 1873193.31,
    "equipe": 0.0,
    "ganha_por_mes": 59979.92,
-   "despesas_por_mes": 43161.76,
-   "custo_dele_por_mes": 103141.69,
+   "despesas_por_mes": 41626.52,
+   "custo_dele_por_mes": 101606.44,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -90920,7 +90920,7 @@
     "decimo_terceiro": 178391.82,
     "outros_rendimentos": 479219.05,
     "salario": 1999245.74,
-    "viagens_oficiais": 1812793.96
+    "viagens_oficiais": 1873193.31
    },
    "cota_por_tipo": {}
   },
@@ -90993,14 +90993,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 7,
+    "meses_com_despesas": 10,
     "meses_com_equipe": 0,
     "ganha": 712434.61,
-    "despesas": 355163.41,
+    "despesas": 415562.76,
     "equipe": 0.0,
     "ganha_por_mes": 64766.78,
-    "despesas_por_mes": 50737.63,
-    "custo_dele_por_mes": 115504.41,
+    "despesas_por_mes": 41556.28,
+    "custo_dele_por_mes": 106323.06,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -91009,7 +91009,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 142962.33,
      "salario": 510028.09,
-     "viagens_oficiais": 355163.41
+     "viagens_oficiais": 415562.76
     },
     "salarios_minimos_ganha_por_mes": 40.0
    }
@@ -91018,14 +91018,14 @@
  "exe-1965666": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 4,
+   "meses_com_despesas": 7,
    "meses_com_equipe": 0,
    "ganha": 489653.26,
-   "despesas": 189566.84,
+   "despesas": 303167.21,
    "equipe": 0.0,
    "ganha_por_mes": 61206.66,
-   "despesas_por_mes": 47391.71,
-   "custo_dele_por_mes": 108598.37,
+   "despesas_por_mes": 43309.6,
+   "custo_dele_por_mes": 104516.26,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -91034,21 +91034,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 62804.55,
     "salario": 370929.52,
-    "viagens_oficiais": 189566.84
+    "viagens_oficiais": 303167.21
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 4,
+    "meses_com_despesas": 7,
     "meses_com_equipe": 0,
     "ganha": 489653.26,
-    "despesas": 189566.84,
+    "despesas": 303167.21,
     "equipe": 0.0,
     "ganha_por_mes": 61206.66,
-    "despesas_por_mes": 47391.71,
-    "custo_dele_por_mes": 108598.37,
+    "despesas_por_mes": 43309.6,
+    "custo_dele_por_mes": 104516.26,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -91057,7 +91057,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 62804.55,
      "salario": 370929.52,
-     "viagens_oficiais": 189566.84
+     "viagens_oficiais": 303167.21
     },
     "salarios_minimos_ganha_por_mes": 37.8
    }
@@ -91169,14 +91169,14 @@
  "exe-1041155": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 40,
+   "meses_com_despesas": 43,
    "meses_com_equipe": 0,
    "ganha": 2656209.87,
-   "despesas": 798084.1,
+   "despesas": 818658.59,
    "equipe": 0.0,
    "ganha_por_mes": 59026.89,
-   "despesas_por_mes": 19952.1,
-   "custo_dele_por_mes": 78978.99,
+   "despesas_por_mes": 19038.57,
+   "custo_dele_por_mes": 78065.46,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -91185,7 +91185,7 @@
     "decimo_terceiro": 171057.06,
     "outros_rendimentos": 448230.23,
     "salario": 1996154.66,
-    "viagens_oficiais": 798084.1
+    "viagens_oficiais": 818658.59
    },
    "cota_por_tipo": {}
   },
@@ -91258,14 +91258,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 707027.67,
-    "despesas": 164785.17,
+    "despesas": 185359.66,
     "equipe": 0.0,
     "ganha_por_mes": 64275.24,
-    "despesas_por_mes": 20598.15,
-    "custo_dele_por_mes": 84873.39,
+    "despesas_por_mes": 16850.88,
+    "custo_dele_por_mes": 81126.12,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -91274,7 +91274,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 137555.39,
      "salario": 510028.09,
-     "viagens_oficiais": 164785.17
+     "viagens_oficiais": 185359.66
     },
     "salarios_minimos_ganha_por_mes": 39.7
    }
@@ -91477,14 +91477,14 @@
  "exe-797817": {
   "legislatura": {
    "meses_com_salario": 19,
-   "meses_com_despesas": 16,
+   "meses_com_despesas": 19,
    "meses_com_equipe": 0,
    "ganha": 1160844.91,
-   "despesas": 1195629.52,
+   "despesas": 1430957.58,
    "equipe": 0.0,
    "ganha_por_mes": 61097.1,
-   "despesas_por_mes": 74726.84,
-   "custo_dele_por_mes": 135823.95,
+   "despesas_por_mes": 75313.56,
+   "custo_dele_por_mes": 136410.66,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -91493,7 +91493,7 @@
     "decimo_terceiro": 77276.98,
     "outros_rendimentos": 186455.39,
     "salario": 874775.45,
-    "viagens_oficiais": 1195629.52
+    "viagens_oficiais": 1430957.58
    },
    "cota_por_tipo": {}
   },
@@ -91522,14 +91522,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 689427.67,
-    "despesas": 567072.28,
+    "despesas": 802400.34,
     "equipe": 0.0,
     "ganha_por_mes": 62675.24,
-    "despesas_por_mes": 70884.04,
-    "custo_dele_por_mes": 133559.28,
+    "despesas_por_mes": 72945.49,
+    "custo_dele_por_mes": 135620.73,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -91538,7 +91538,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 119955.39,
      "salario": 510028.09,
-     "viagens_oficiais": 567072.28
+     "viagens_oficiais": 802400.34
     },
     "salarios_minimos_ganha_por_mes": 38.7
    }
@@ -91550,11 +91550,11 @@
    "meses_com_despesas": 30,
    "meses_com_equipe": 0,
    "ganha": 1962631.01,
-   "despesas": 536695.27,
+   "despesas": 538032.28,
    "equipe": 0.0,
    "ganha_por_mes": 59473.67,
-   "despesas_por_mes": 17889.84,
-   "custo_dele_por_mes": 77363.51,
+   "despesas_por_mes": 17934.41,
+   "custo_dele_por_mes": 77408.08,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -91564,7 +91564,7 @@
     "jetons": 389420.28,
     "outros_rendimentos": 41070.93,
     "salario": 1396485.27,
-    "viagens_oficiais": 536695.27
+    "viagens_oficiais": 538032.28
    },
    "cota_por_tipo": {}
   },
@@ -91619,11 +91619,11 @@
     "meses_com_despesas": 10,
     "meses_com_equipe": 0,
     "ganha": 710831.92,
-    "despesas": 229949.42,
+    "despesas": 231286.43,
     "equipe": 0.0,
     "ganha_por_mes": 71083.19,
-    "despesas_por_mes": 22994.94,
-    "custo_dele_por_mes": 94078.13,
+    "despesas_por_mes": 23128.64,
+    "custo_dele_por_mes": 94211.84,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -91632,7 +91632,7 @@
      "decimo_terceiro": 23183.09,
      "jetons": 216344.6,
      "salario": 461304.23,
-     "viagens_oficiais": 229949.42
+     "viagens_oficiais": 231286.43
     },
     "salarios_minimos_ganha_por_mes": 46.8
    }
@@ -91641,14 +91641,14 @@
  "exe-791886": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 5,
+   "meses_com_despesas": 7,
    "meses_com_equipe": 0,
    "ganha": 425885.58,
-   "despesas": 268561.25,
+   "despesas": 386686.87,
    "equipe": 0.0,
    "ganha_por_mes": 53235.7,
-   "despesas_por_mes": 53712.25,
-   "custo_dele_por_mes": 106947.95,
+   "despesas_por_mes": 55240.98,
+   "custo_dele_por_mes": 108476.68,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -91657,21 +91657,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 2127.95,
     "salario": 367838.44,
-    "viagens_oficiais": 268561.25
+    "viagens_oficiais": 386686.87
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 5,
+    "meses_com_despesas": 7,
     "meses_com_equipe": 0,
     "ganha": 425885.58,
-    "despesas": 268561.25,
+    "despesas": 386686.87,
     "equipe": 0.0,
     "ganha_por_mes": 53235.7,
-    "despesas_por_mes": 53712.25,
-    "custo_dele_por_mes": 106947.95,
+    "despesas_por_mes": 55240.98,
+    "custo_dele_por_mes": 108476.68,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -91680,7 +91680,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 2127.95,
      "salario": 367838.44,
-     "viagens_oficiais": 268561.25
+     "viagens_oficiais": 386686.87
     },
     "salarios_minimos_ganha_por_mes": 32.8
    }
@@ -91846,14 +91846,14 @@
  "exe-2318094": {
   "legislatura": {
    "meses_com_salario": 42,
-   "meses_com_despesas": 25,
+   "meses_com_despesas": 27,
    "meses_com_equipe": 0,
    "ganha": 2144825.63,
-   "despesas": 286792.95,
+   "despesas": 304070.61,
    "equipe": 0.0,
    "ganha_por_mes": 51067.28,
-   "despesas_por_mes": 11471.72,
-   "custo_dele_por_mes": 62538.99,
+   "despesas_por_mes": 11261.87,
+   "custo_dele_por_mes": 62329.15,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -91862,7 +91862,7 @@
     "decimo_terceiro": 164508.18,
     "outros_rendimentos": 64210.19,
     "salario": 1874843.08,
-    "viagens_oficiais": 286792.95
+    "viagens_oficiais": 304070.61
    },
    "cota_por_tipo": {}
   },
@@ -91915,11 +91915,11 @@
     "meses_com_despesas": 9,
     "meses_com_equipe": 0,
     "ganha": 628208.19,
-    "despesas": 167438.7,
+    "despesas": 167539.25,
     "equipe": 0.0,
     "ganha_por_mes": 52350.68,
-    "despesas_por_mes": 18604.3,
-    "custo_dele_por_mes": 70954.98,
+    "despesas_por_mes": 18615.47,
+    "custo_dele_por_mes": 70966.15,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -91928,20 +91928,20 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 15455.39,
      "salario": 554036.61,
-     "viagens_oficiais": 167438.7
+     "viagens_oficiais": 167539.25
     },
     "salarios_minimos_ganha_por_mes": 34.5
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 2,
+    "meses_com_despesas": 4,
     "meses_com_equipe": 0,
     "ganha": 603557.58,
-    "despesas": 38520.5,
+    "despesas": 55697.61,
     "equipe": 0.0,
     "ganha_por_mes": 54868.87,
-    "despesas_por_mes": 19260.25,
-    "custo_dele_por_mes": 74129.12,
+    "despesas_por_mes": 13924.4,
+    "custo_dele_por_mes": 68793.27,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -91950,7 +91950,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 34085.3,
      "salario": 510028.09,
-     "viagens_oficiais": 38520.5
+     "viagens_oficiais": 55697.61
     },
     "salarios_minimos_ganha_por_mes": 33.8
    }
@@ -92183,14 +92183,14 @@
  "exe-404488": {
   "legislatura": {
    "meses_com_salario": 42,
-   "meses_com_despesas": 40,
+   "meses_com_despesas": 45,
    "meses_com_equipe": 0,
    "ganha": 2570078.55,
-   "despesas": 3262739.48,
+   "despesas": 3795502.37,
    "equipe": 0.0,
    "ganha_por_mes": 61192.35,
-   "despesas_por_mes": 81568.49,
-   "custo_dele_por_mes": 142760.83,
+   "despesas_por_mes": 84344.5,
+   "custo_dele_por_mes": 145536.84,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -92199,7 +92199,7 @@
     "decimo_terceiro": 204424.9,
     "outros_rendimentos": 466266.25,
     "salario": 1860147.4,
-    "viagens_oficiais": 3262739.48
+    "viagens_oficiais": 3795502.37
    },
    "cota_por_tipo": {}
   },
@@ -92272,14 +92272,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 6,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 620127.01,
-    "despesas": 337008.89,
+    "despesas": 869771.78,
     "equipe": 0.0,
     "ganha_por_mes": 56375.18,
-    "despesas_por_mes": 56168.15,
-    "custo_dele_por_mes": 112543.33,
+    "despesas_por_mes": 79070.16,
+    "custo_dele_por_mes": 135445.34,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -92288,7 +92288,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 50654.73,
      "salario": 510028.09,
-     "viagens_oficiais": 337008.89
+     "viagens_oficiais": 869771.78
     },
     "salarios_minimos_ganha_por_mes": 34.8
    }
@@ -92297,14 +92297,14 @@
  "exe-2009207": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 4,
+   "meses_com_despesas": 6,
    "meses_com_equipe": 0,
    "ganha": 490619.18,
-   "despesas": 20888.55,
+   "despesas": 35678.76,
    "equipe": 0.0,
    "ganha_por_mes": 61327.4,
-   "despesas_por_mes": 5222.14,
-   "custo_dele_por_mes": 66549.54,
+   "despesas_por_mes": 5946.46,
+   "custo_dele_por_mes": 67273.86,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -92313,21 +92313,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 61328.67,
     "salario": 370447.96,
-    "viagens_oficiais": 20888.55
+    "viagens_oficiais": 35678.76
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 4,
+    "meses_com_despesas": 6,
     "meses_com_equipe": 0,
     "ganha": 490619.18,
-    "despesas": 20888.55,
+    "despesas": 35678.76,
     "equipe": 0.0,
     "ganha_por_mes": 61327.4,
-    "despesas_por_mes": 5222.14,
-    "custo_dele_por_mes": 66549.54,
+    "despesas_por_mes": 5946.46,
+    "custo_dele_por_mes": 67273.86,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -92336,7 +92336,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 61328.67,
      "salario": 370447.96,
-     "viagens_oficiais": 20888.55
+     "viagens_oficiais": 35678.76
     },
     "salarios_minimos_ganha_por_mes": 37.8
    }
@@ -92436,14 +92436,14 @@
  "exe-3699144": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 5,
+   "meses_com_despesas": 7,
    "meses_com_equipe": 0,
    "ganha": 450291.94,
-   "despesas": 92437.08,
+   "despesas": 147642.99,
    "equipe": 0.0,
    "ganha_por_mes": 56286.49,
-   "despesas_por_mes": 18487.42,
-   "custo_dele_por_mes": 74773.91,
+   "despesas_por_mes": 21091.86,
+   "custo_dele_por_mes": 77378.35,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -92452,21 +92452,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 16951.07,
     "salario": 370929.52,
-    "viagens_oficiais": 92437.08
+    "viagens_oficiais": 147642.99
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 5,
+    "meses_com_despesas": 7,
     "meses_com_equipe": 0,
     "ganha": 450291.94,
-    "despesas": 92437.08,
+    "despesas": 147642.99,
     "equipe": 0.0,
     "ganha_por_mes": 56286.49,
-    "despesas_por_mes": 18487.42,
-    "custo_dele_por_mes": 74773.91,
+    "despesas_por_mes": 21091.86,
+    "custo_dele_por_mes": 77378.35,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -92475,7 +92475,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 16951.07,
      "salario": 370929.52,
-     "viagens_oficiais": 92437.08
+     "viagens_oficiais": 147642.99
     },
     "salarios_minimos_ganha_por_mes": 34.7
    }
@@ -92484,14 +92484,14 @@
  "exe-3317179": {
   "legislatura": {
    "meses_com_salario": 7,
-   "meses_com_despesas": 3,
+   "meses_com_despesas": 7,
    "meses_com_equipe": 0,
    "ganha": 452326.0,
-   "despesas": 51494.66,
+   "despesas": 147129.92,
    "equipe": 0.0,
    "ganha_por_mes": 64618.0,
-   "despesas_por_mes": 17164.89,
-   "custo_dele_por_mes": 81782.89,
+   "despesas_por_mes": 21018.56,
+   "custo_dele_por_mes": 85636.56,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -92500,21 +92500,21 @@
     "decimo_terceiro": 30910.79,
     "outros_rendimentos": 86936.61,
     "salario": 324563.33,
-    "viagens_oficiais": 51494.66
+    "viagens_oficiais": 147129.92
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 7,
-    "meses_com_despesas": 3,
+    "meses_com_despesas": 7,
     "meses_com_equipe": 0,
     "ganha": 452326.0,
-    "despesas": 51494.66,
+    "despesas": 147129.92,
     "equipe": 0.0,
     "ganha_por_mes": 64618.0,
-    "despesas_por_mes": 17164.89,
-    "custo_dele_por_mes": 81782.89,
+    "despesas_por_mes": 21018.56,
+    "custo_dele_por_mes": 85636.56,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -92523,7 +92523,7 @@
      "decimo_terceiro": 30910.79,
      "outros_rendimentos": 86936.61,
      "salario": 324563.33,
-     "viagens_oficiais": 51494.66
+     "viagens_oficiais": 147129.92
     },
     "salarios_minimos_ganha_por_mes": 39.9
    }
@@ -92600,14 +92600,14 @@
  "exe-3660362": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 2,
+   "meses_com_despesas": 7,
    "meses_com_equipe": 0,
    "ganha": 463294.41,
-   "despesas": 22732.41,
+   "despesas": 356864.53,
    "equipe": 0.0,
    "ganha_por_mes": 57911.8,
-   "despesas_por_mes": 11366.2,
-   "custo_dele_por_mes": 69278.01,
+   "despesas_por_mes": 50980.65,
+   "custo_dele_por_mes": 108892.45,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -92616,21 +92616,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 36445.7,
     "salario": 370929.52,
-    "viagens_oficiais": 22732.41
+    "viagens_oficiais": 356864.53
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 2,
+    "meses_com_despesas": 7,
     "meses_com_equipe": 0,
     "ganha": 463294.41,
-    "despesas": 22732.41,
+    "despesas": 356864.53,
     "equipe": 0.0,
     "ganha_por_mes": 57911.8,
-    "despesas_por_mes": 11366.2,
-    "custo_dele_por_mes": 69278.01,
+    "despesas_por_mes": 50980.65,
+    "custo_dele_por_mes": 108892.45,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -92639,7 +92639,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 36445.7,
      "salario": 370929.52,
-     "viagens_oficiais": 22732.41
+     "viagens_oficiais": 356864.53
     },
     "salarios_minimos_ganha_por_mes": 35.7
    }
@@ -92648,14 +92648,14 @@
  "exe-1096103": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 4,
+   "meses_com_despesas": 8,
    "meses_com_equipe": 0,
    "ganha": 429131.34,
-   "despesas": 140888.71,
+   "despesas": 306632.91,
    "equipe": 0.0,
    "ganha_por_mes": 53641.42,
-   "despesas_por_mes": 35222.18,
-   "custo_dele_por_mes": 88863.6,
+   "despesas_por_mes": 38329.11,
+   "custo_dele_por_mes": 91970.53,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -92664,21 +92664,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 2282.63,
     "salario": 370929.52,
-    "viagens_oficiais": 140888.71
+    "viagens_oficiais": 306632.91
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 4,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 429131.34,
-    "despesas": 140888.71,
+    "despesas": 306632.91,
     "equipe": 0.0,
     "ganha_por_mes": 53641.42,
-    "despesas_por_mes": 35222.18,
-    "custo_dele_por_mes": 88863.6,
+    "despesas_por_mes": 38329.11,
+    "custo_dele_por_mes": 91970.53,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -92687,7 +92687,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 2282.63,
      "salario": 370929.52,
-     "viagens_oficiais": 140888.71
+     "viagens_oficiais": 306632.91
     },
     "salarios_minimos_ganha_por_mes": 33.1
    }
@@ -92807,14 +92807,14 @@
  "exe-4000583": {
   "legislatura": {
    "meses_com_salario": 23,
-   "meses_com_despesas": 20,
+   "meses_com_despesas": 23,
    "meses_com_equipe": 0,
    "ganha": 1422669.02,
-   "despesas": 309361.97,
+   "despesas": 327879.93,
    "equipe": 0.0,
    "ganha_por_mes": 61855.17,
-   "despesas_por_mes": 15468.1,
-   "custo_dele_por_mes": 77323.27,
+   "despesas_por_mes": 14255.65,
+   "custo_dele_por_mes": 76110.82,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -92823,7 +92823,7 @@
     "decimo_terceiro": 92732.38,
     "outros_rendimentos": 258877.94,
     "salario": 1044994.34,
-    "viagens_oficiais": 309361.97
+    "viagens_oficiais": 327879.93
    },
    "cota_por_tipo": {}
   },
@@ -92852,14 +92852,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 700843.17,
-    "despesas": 133790.8,
+    "despesas": 152308.76,
     "equipe": 0.0,
     "ganha_por_mes": 63713.02,
-    "despesas_por_mes": 16723.85,
-    "custo_dele_por_mes": 80436.87,
+    "despesas_por_mes": 13846.25,
+    "custo_dele_por_mes": 77559.27,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -92868,7 +92868,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 131370.89,
      "salario": 510028.09,
-     "viagens_oficiais": 133790.8
+     "viagens_oficiais": 152308.76
     },
     "salarios_minimos_ganha_por_mes": 39.3
    }
@@ -93271,14 +93271,14 @@
  "exe-3854511": {
   "legislatura": {
    "meses_com_salario": 8,
-   "meses_com_despesas": 5,
+   "meses_com_despesas": 8,
    "meses_com_equipe": 0,
    "ganha": 525434.07,
-   "despesas": 62146.05,
+   "despesas": 270468.19,
    "equipe": 0.0,
    "ganha_por_mes": 65679.26,
-   "despesas_por_mes": 12429.21,
-   "custo_dele_por_mes": 78108.47,
+   "despesas_por_mes": 33808.52,
+   "custo_dele_por_mes": 99487.78,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -93287,21 +93287,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 98585.36,
     "salario": 370929.52,
-    "viagens_oficiais": 62146.05
+    "viagens_oficiais": 270468.19
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 8,
-    "meses_com_despesas": 5,
+    "meses_com_despesas": 8,
     "meses_com_equipe": 0,
     "ganha": 525434.07,
-    "despesas": 62146.05,
+    "despesas": 270468.19,
     "equipe": 0.0,
     "ganha_por_mes": 65679.26,
-    "despesas_por_mes": 12429.21,
-    "custo_dele_por_mes": 78108.47,
+    "despesas_por_mes": 33808.52,
+    "custo_dele_por_mes": 99487.78,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -93310,7 +93310,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 98585.36,
      "salario": 370929.52,
-     "viagens_oficiais": 62146.05
+     "viagens_oficiais": 270468.19
     },
     "salarios_minimos_ganha_por_mes": 40.5
    }
@@ -93319,14 +93319,14 @@
  "exe-1078915": {
   "legislatura": {
    "meses_com_salario": 45,
-   "meses_com_despesas": 40,
+   "meses_com_despesas": 41,
    "meses_com_equipe": 0,
    "ganha": 2750486.21,
-   "despesas": 1196826.55,
+   "despesas": 1206301.85,
    "equipe": 0.0,
    "ganha_por_mes": 61121.92,
-   "despesas_por_mes": 29920.66,
-   "custo_dele_por_mes": 91042.58,
+   "despesas_por_mes": 29422.0,
+   "custo_dele_por_mes": 90543.91,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -93335,7 +93335,7 @@
     "decimo_terceiro": 245583.46,
     "outros_rendimentos": 459677.1,
     "salario": 1999245.74,
-    "viagens_oficiais": 1196826.55
+    "viagens_oficiais": 1206301.85
    },
    "cota_por_tipo": {}
   },
@@ -93408,14 +93408,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 6,
+    "meses_com_despesas": 7,
     "meses_com_equipe": 0,
     "ganha": 696315.14,
-    "despesas": 146906.59,
+    "despesas": 156381.89,
     "equipe": 0.0,
     "ganha_por_mes": 63301.38,
-    "despesas_por_mes": 24484.43,
-    "custo_dele_por_mes": 87785.81,
+    "despesas_por_mes": 22340.27,
+    "custo_dele_por_mes": 85641.65,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -93424,7 +93424,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 125146.0,
      "salario": 510028.09,
-     "viagens_oficiais": 146906.59
+     "viagens_oficiais": 156381.89
     },
     "salarios_minimos_ganha_por_mes": 39.1
    }
@@ -93433,14 +93433,14 @@
  "exe-2961013": {
   "legislatura": {
    "meses_com_salario": 11,
-   "meses_com_despesas": 7,
+   "meses_com_despesas": 10,
    "meses_com_equipe": 0,
    "ganha": 565691.23,
-   "despesas": 183701.7,
+   "despesas": 271695.55,
    "equipe": 0.0,
    "ganha_por_mes": 51426.48,
-   "despesas_por_mes": 26243.1,
-   "custo_dele_por_mes": 77669.58,
+   "despesas_por_mes": 27169.56,
+   "custo_dele_por_mes": 78596.03,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -93449,21 +93449,21 @@
     "decimo_terceiro": 46366.19,
     "outros_rendimentos": 109250.0,
     "salario": 396356.14,
-    "viagens_oficiais": 183701.7
+    "viagens_oficiais": 271695.55
    },
    "cota_por_tipo": {}
   },
   "por_ano": {
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 7,
+    "meses_com_despesas": 10,
     "meses_com_equipe": 0,
     "ganha": 565691.23,
-    "despesas": 183701.7,
+    "despesas": 271695.55,
     "equipe": 0.0,
     "ganha_por_mes": 51426.48,
-    "despesas_por_mes": 26243.1,
-    "custo_dele_por_mes": 77669.58,
+    "despesas_por_mes": 27169.56,
+    "custo_dele_por_mes": 78596.03,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -93472,7 +93472,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 109250.0,
      "salario": 396356.14,
-     "viagens_oficiais": 183701.7
+     "viagens_oficiais": 271695.55
     },
     "salarios_minimos_ganha_por_mes": 31.7
    }
@@ -93481,14 +93481,14 @@
  "exe-526346": {
   "legislatura": {
    "meses_com_salario": 19,
-   "meses_com_despesas": 16,
+   "meses_com_despesas": 19,
    "meses_com_equipe": 0,
    "ganha": 1219179.27,
-   "despesas": 519120.8,
+   "despesas": 620201.53,
    "equipe": 0.0,
    "ganha_por_mes": 64167.33,
-   "despesas_por_mes": 32445.05,
-   "custo_dele_por_mes": 96612.38,
+   "despesas_por_mes": 32642.19,
+   "custo_dele_por_mes": 96809.52,
    "equipe_por_mes": null,
    "pessoas_na_equipe_media": null,
    "media_por_pessoa_por_mes": null,
@@ -93497,7 +93497,7 @@
     "decimo_terceiro": 92732.38,
     "outros_rendimentos": 224788.38,
     "salario": 880230.51,
-    "viagens_oficiais": 519120.8
+    "viagens_oficiais": 620201.53
    },
    "cota_por_tipo": {}
   },
@@ -93526,14 +93526,14 @@
    },
    "2026": {
     "meses_com_salario": 11,
-    "meses_com_despesas": 8,
+    "meses_com_despesas": 11,
     "meses_com_equipe": 0,
     "ganha": 712434.72,
-    "despesas": 239035.98,
+    "despesas": 340116.71,
     "equipe": 0.0,
     "ganha_por_mes": 64766.79,
-    "despesas_por_mes": 29879.5,
-    "custo_dele_por_mes": 94646.29,
+    "despesas_por_mes": 30919.7,
+    "custo_dele_por_mes": 95686.49,
     "equipe_por_mes": null,
     "pessoas_na_equipe_media": null,
     "media_por_pessoa_por_mes": null,
@@ -93542,7 +93542,7 @@
      "decimo_terceiro": 46366.19,
      "outros_rendimentos": 142962.44,
      "salario": 510028.09,
-     "viagens_oficiais": 239035.98
+     "viagens_oficiais": 340116.71
     },
     "salarios_minimos_ganha_por_mes": 40.0
    }

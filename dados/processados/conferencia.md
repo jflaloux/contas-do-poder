@@ -1,4 +1,4 @@
-# Conferência dos dados — 12/12/2026 22:27
+# Conferência dos dados — 23/12/2026 11:08
 
 ## 1. Cobertura
 
@@ -8,68 +8,28 @@
 
 **ATENÇÃO: número de parlamentares em exercício diferente do esperado.** Senado com número diferente de 3 em: PI (2) (vaga à espera do suplente, ou renúncia ainda não refletida na lista).
 
+**Partes da base com os dados da rodada anterior** (a coleta desta rodada falhou): camara (dados de 2026-12-12); senado (dados de 2026-12-12)
+
 ## 2. Cota parlamentar da Câmara: nossa soma × página oficial do deputado
 
 Amostra aleatória de 20 deputados em exercício, anos 2024 e 2025.
 
 | Deputado | Ano | Nossa soma | Site oficial | Diferença |
 |---|---|---:|---:|---:|
-| Daniel Freitas | 2024 | 558,681.46 | 558,681.46 | 0.00 |
-| Daniel Freitas | 2025 | 564,059.77 | 564,059.77 | 0.00 |
-| Altineu Côrtes | 2024 | 468,327.42 | 468,327.42 | 0.00 |
-| Altineu Côrtes | 2025 | 451,891.89 | 451,891.89 | 0.00 |
-| Keniston Braga | 2024 | 568,831.57 | 568,831.57 | 0.00 |
-| Keniston Braga | 2025 | 562,245.35 | 562,245.35 | 0.00 |
-| Jonas Donizette | 2024 | 538,659.93 | 538,659.91 | 0.02 |
-| Jonas Donizette | 2025 | 534,447.96 | 534,447.96 | 0.00 |
-| Helio Lopes | 2024 | 384,888.59 | 384,888.59 | -0.00 |
-| Helio Lopes | 2025 | 432,708.51 | 432,708.52 | -0.01 |
-| Dimas Gadelha | 2024 | 500,001.01 | 500,001.01 | 0.00 |
-| Dimas Gadelha | 2025 | 492,919.64 | 492,919.64 | 0.00 |
-| Da Vitoria | 2024 | 514,642.84 | 514,642.84 | 0.00 |
-| Da Vitoria | 2025 | 536,573.96 | 536,573.96 | 0.00 |
-| Clarissa Tércio | 2024 | 345,146.46 | 345,146.46 | 0.00 |
-| Clarissa Tércio | 2025 | 535,644.97 | 535,644.97 | 0.00 |
-| Roberto Duarte | 2024 | 569,513.60 | 569,513.60 | -0.00 |
-| Roberto Duarte | 2025 | 629,313.62 | 629,313.62 | 0.00 |
-| Ana Pimentel | 2024 | 494,232.46 | 494,232.46 | 0.00 |
-| Ana Pimentel | 2025 | 496,300.75 | 496,300.75 | 0.00 |
-| Ana Paula Leão | 2024 | 517,524.92 | 517,524.92 | 0.00 |
-| Ana Paula Leão | 2025 | 513,827.38 | 513,827.38 | 0.00 |
-| Coronel Chrisóstomo | 2024 | 588,712.44 | 588,712.44 | 0.00 |
-| Coronel Chrisóstomo | 2025 | 593,766.79 | 593,766.79 | 0.00 |
-| Gustinho Ribeiro | 2024 | 537,182.30 | 537,182.30 | -0.00 |
-| Gustinho Ribeiro | 2025 | 550,942.29 | 550,942.20 | 0.09 |
-| Ismael | 2024 | 529,001.62 | 529,001.62 | 0.00 |
-| Ismael | 2025 | 557,518.65 | 557,518.65 | -0.00 |
-| Amanda Gentil | 2024 | 377,822.92 | 383,205.80 | -5,382.88 (explicada: mês com saldo negativo que a página não lista) |
-| Amanda Gentil | 2025 | 546,885.55 | 546,885.54 | 0.01 |
-| General Girão | 2024 | 604,342.88 | 604,342.88 | 0.00 |
-| General Girão | 2025 | 612,779.76 | 609,324.01 | 3,455.75 |
-| Ricardo Maia | 2024 | 482,495.62 | 482,495.62 | 0.00 |
-| Ricardo Maia | 2025 | 531,804.41 | 531,804.41 | 0.00 |
-| Heitor Schuch | 2024 | 561,091.54 | 561,091.54 | 0.00 |
-| Heitor Schuch | 2025 | 609,917.04 | 609,917.04 | 0.00 |
-| Saullo Vianna | 2024 | 598,052.64 | 598,052.64 | 0.00 |
-| Lafayette de Andrada | 2024 | 509,788.93 | 509,788.94 | -0.01 |
-| Lafayette de Andrada | 2025 | 523,494.83 | 523,494.83 | -0.00 |
+| (não conferido: a Câmara ficou com os dados de 2026-12-12, conferidos quando foram publicados) | | | | |
 
-**Resultado: 1 diferença(s) de R$ 1 ou mais.** (Em 2024 são esperadas pequenas diferenças: ver pendências nos metadados.)
+**Resultado: 0 diferença(s) de R$ 1 ou mais.** (Em 2024 são esperadas pequenas diferenças: ver pendências nos metadados.)
 
 ## 3. Cota parlamentar do Senado: nossa soma × total oficial por ano
 
-- Comparações senador × ano: 322
-- **Diferenças de R$ 1 ou mais: 3**
-- Não comparados: 10 senador(es) × ano de quem já saiu do exercício, em que o total da API parou no dia da saída.
-  - Alan Rick 2024: nossa 505,596.93 × oficial 511,358.56
-  - Humberto Costa 2024: nossa 465,584.02 × oficial 465,730.21
-  - Jayme Campos 2024: nossa 425,781.55 × oficial 434,498.16
+- Sem dados/brutos/senado_ceaps.csv nesta rodada (a coleta do Senado falhou): não conferido.
+
+- Comparações senador × ano: 0
+- **Diferenças de R$ 1 ou mais: 0**
 
 ## 4. Auxílio-moradia da Câmara no ano (todos os deputados)
 
-- Nossa soma 2026: R$ 4,465,167.44
-- Página oficial: R$ 4,465,167.45
-- **OK**
+- Sem dados/brutos/camara_moradia.csv nesta rodada (a coleta da Câmara falhou): não conferido.
 
 ## 5. Salários mensais acima do subsídio (revisar à mão)
 
@@ -93,9 +53,7 @@ Casos: 30. Podem ser acertos de meses anteriores; confira na página oficial.
 
 ## 6. Senado: assessores encontrados na folha × quantidade informada pela API
 
-- Senadores comparados: 80
-- Diferença mediana: -4 pessoa(s); casos com diferença > 5: 31
-- Lembrete: o custo dos assessores do Senado é uma ESTIMATIVA (ver metadados).
+- Sem os arquivos brutos do Senado nesta rodada (a coleta falhou): não conferido.
 
 ## 6b. Fornecedor pessoa física pelo nome no site
 
@@ -109,82 +67,134 @@ Casos: 30. Podem ser acertos de meses anteriores; confira na página oficial.
 | Câmaras municipais com custo no arquivo do site | 5454 | 5000 | OK |
 | Vereadores eleitos no arquivo do site | 58153 | 55000 | OK |
 | Vereadores de São Paulo no cargo (camaras.json) | 55 | 46 | OK |
+| Vereadores de São Paulo: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de São Paulo com gastos do gabinete no mês retrasado (10/2026) | 57 | 33 | OK |
 | Vereadores de Rio de Janeiro no cargo (camaras.json) | 51 | 43 | OK |
+| Vereadores de Rio de Janeiro: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de Belo Horizonte no cargo (camaras.json) | 41 | 34 | OK |
-| Vereadores de Fortaleza no cargo (camaras.json) | 43 | 36 | OK |
-| Vereadores de Fortaleza com gastos do gabinete no mês retrasado (09/2026) | 43 | 25 | OK |
-| Vereadores de Goiânia no cargo (camaras.json) | 38 | 31 | OK |
+| Vereadores de Belo Horizonte: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Vereadores de Fortaleza no cargo (camaras.json) | 42 | 36 | OK |
+| Vereadores de Fortaleza: cadeiras menos os no cargo (não pode ser negativo) | 1 | 0 | OK |
+| Vereadores de Fortaleza: cadeiras menos os no cargo no pior mês (11/2026), meses passados pela fonte oficial de exercício (não pode ser negativo) | 0 | 0 | OK |
+| Vereadores de Fortaleza com gastos do gabinete no mês retrasado (10/2026) | 45 | 25 | OK |
+| Vereadores de Goiânia no cargo (camaras.json) | 37 | 31 | OK |
+| Vereadores de Goiânia: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de Goiânia com gastos do gabinete no mês retrasado (10/2026) | 36 | 22 | OK |
 | Vereadores de Maceió no cargo (camaras.json) | 27 | 22 | OK |
+| Vereadores de Maceió: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de Manaus no cargo (camaras.json) | 41 | 34 | OK |
-| Vereadores de Manaus com gastos do gabinete no mês retrasado (09/2026) | 40 | 24 | OK |
+| Vereadores de Manaus: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Vereadores de Manaus com gastos do gabinete no mês retrasado (10/2026) | 40 | 24 | OK |
 | Vereadores de Natal no cargo (camaras.json) | 29 | 24 | OK |
-| Vereadores de Natal com gastos do gabinete no mês retrasado (08/2026) | 29 | 17 | OK |
-| Vereadores de Porto Alegre no cargo (camaras.json) | 34 | 29 | OK |
-| Vereadores de Porto Alegre com gastos do gabinete no mês retrasado (08/2026) | 28 | 21 | OK |
+| Vereadores de Natal: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Vereadores de Natal com gastos do gabinete no mês retrasado (09/2026) | 29 | 17 | OK |
+| Vereadores de Porto Alegre no cargo (camaras.json) | 35 | 29 | OK |
+| Vereadores de Porto Alegre: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Vereadores de Porto Alegre com gastos do gabinete no mês retrasado (10/2026) | 27 | 21 | OK |
 | Vereadores de Recife no cargo (camaras.json) | 37 | 33 | OK |
+| Vereadores de Recife: cadeiras menos os no cargo (não pode ser negativo) | 2 | 0 | OK |
 | Vereadores de São Luís no cargo (camaras.json) | 31 | 26 | OK |
+| Vereadores de São Luís: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de Aracaju no cargo (camaras.json) | 27 | 20 | OK |
 | Vereadores de Boa Vista no cargo (camaras.json) | 23 | 19 | OK |
+| Vereadores de Boa Vista: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de Boa Vista com gastos do gabinete no mês retrasado (10/2026) | 21 | 13 | OK |
 | Vereadores de João Pessoa no cargo (camaras.json) | 29 | 24 | OK |
+| Vereadores de João Pessoa: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de João Pessoa com gastos do gabinete no mês retrasado (07/2026) | 27 | 17 | OK |
 | Vereadores de Teresina no cargo (camaras.json) | 28 | 24 | OK |
+| Vereadores de Teresina: cadeiras menos os no cargo (não pode ser negativo) | 1 | 0 | OK |
 | Vereadores de Teresina com gastos do gabinete no mês retrasado (09/2026) | 29 | 17 | OK |
-| Vereadores de Vitória no cargo (camaras.json) | 20 | 17 | OK |
+| Vereadores de Vitória no cargo (camaras.json) | 21 | 17 | OK |
+| Vereadores de Vitória: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de Cuiabá no cargo (camaras.json) | 27 | 22 | OK |
-| Vereadores de Cuiabá com gastos do gabinete no mês retrasado (09/2026) | 27 | 16 | OK |
+| Vereadores de Cuiabá: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Vereadores de Cuiabá com gastos do gabinete no mês retrasado (10/2026) | 27 | 16 | OK |
 | Vereadores de Rio Branco no cargo (camaras.json) | 21 | 17 | OK |
+| Vereadores de Rio Branco: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Vereadores de Porto Velho no cargo (camaras.json) | 23 | 19 | OK |
-| Vereadores de Porto Velho com gastos do gabinete no mês retrasado (09/2026) | 23 | 13 | OK |
+| Vereadores de Porto Velho: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Vereadores de Porto Velho com gastos do gabinete no mês retrasado (10/2026) | 22 | 13 | OK |
 | Prefeitura de São Paulo: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura de São Paulo: secretários na folha do último mês | 23 | 14 | OK |
+| Prefeitura de São Paulo: secretários na folha do último mês (60% da mediana por mês, 24) | 23 | 14 | OK |
 | Prefeitura do Rio de Janeiro: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura do Rio de Janeiro: secretários na folha do último mês | 0 | 0 | OK |
 | Prefeitura do Recife: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura do Recife: secretários na folha do último mês | 24 | 15 | OK |
+| Prefeitura do Recife: secretários na folha do último mês (60% da mediana por mês, 23) | 24 | 13 | OK |
 | Prefeitura de Fortaleza: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura de Fortaleza: secretários na folha do último mês | 48 | 29 | OK |
+| Prefeitura de Fortaleza: secretários na folha do último mês (60% da mediana por mês, 48) | 48 | 28 | OK |
 | Prefeitura de Vitória: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura de Vitória: secretários na folha do último mês | 14 | 8 | OK |
+| Prefeitura de Vitória: secretários na folha do último mês (60% da mediana por mês, 13) | 14 | 7 | OK |
 | Prefeitura de Porto Alegre: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura de Porto Alegre: secretários na folha do último mês | 19 | 11 | OK |
+| Prefeitura de Porto Alegre: secretários na folha do último mês (60% da mediana por mês, 18) | 19 | 10 | OK |
 | Prefeitura de Salvador: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura de Salvador: secretários na folha do último mês | 16 | 11 | OK |
+| Prefeitura de Salvador: secretários na folha do último mês (60% da mediana por mês, 18) | 16 | 10 | OK |
 | Prefeitura de Curitiba: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura de Curitiba: secretários na folha do último mês | 11 | 7 | OK |
+| Prefeitura de Curitiba: secretários na folha do último mês (60% da mediana por mês, 12) | 11 | 7 | OK |
 | Prefeitura do Natal: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura do Natal: secretários na folha do último mês | 17 | 16 | OK |
+| Prefeitura do Natal: secretários na folha do último mês (60% da mediana por mês, 19) | 18 | 11 | OK |
 | Prefeitura de Campo Grande: prefeito na folha do último mês | 1 | 1 | OK |
-| Prefeitura de Campo Grande: secretários na folha do último mês | 11 | 7 | OK |
+| Prefeitura de Campo Grande: secretários na folha do último mês (60% da mediana por mês, 11) | 11 | 6 | OK |
 | Assembleia SP: deputados estaduais no cargo | 94 | 84 | OK |
+| Assembleia SP: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia MG: deputados estaduais no cargo | 77 | 69 | OK |
+| Assembleia MG: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia RJ: deputados estaduais no cargo | 70 | 63 | OK |
+| Assembleia RJ: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
+| Assembleia RJ: cadeiras menos os no cargo em 08/2026, o pior mês preenchido pela lista de exercício (não pode ser negativo) | 0 | 0 | OK |
+| Assembleia RJ: cadeiras menos os no cargo no pior mês (08/2026), meses passados pela fonte oficial de exercício (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia BA: deputados estaduais no cargo | 63 | 56 | OK |
+| Assembleia BA: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia PE: deputados estaduais no cargo | 49 | 44 | OK |
+| Assembleia PE: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia CE: deputados estaduais no cargo | 46 | 41 | OK |
+| Assembleia CE: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
+| Assembleia CE: cadeiras menos os no cargo no pior mês (11/2026), meses passados pela fonte oficial de exercício (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia PB: deputados estaduais no cargo | 36 | 32 | OK |
-| Assembleia GO: deputados estaduais no cargo | 39 | 36 | OK |
+| Assembleia PB: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Assembleia GO: deputados estaduais no cargo | 41 | 36 | OK |
+| Assembleia GO: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
+| Assembleia GO: cadeiras menos os no cargo no pior mês (10/2026), meses passados pela fonte oficial de exercício (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia SC: deputados estaduais no cargo | 40 | 36 | OK |
+| Assembleia SC: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia MS: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia MS: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia RO: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia RO: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia TO: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia TO: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia SE: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia SE: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia ES: deputados estaduais no cargo | 30 | 27 | OK |
+| Assembleia ES: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia RS: deputados estaduais no cargo | 55 | 49 | OK |
+| Assembleia RS: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia AP: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia AP: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia DF: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia DF: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia AM: deputados estaduais no cargo | 24 | 21 | OK |
-| Assembleia MA: deputados estaduais no cargo | 42 | 37 | OK |
+| Assembleia AM: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Assembleia MA: deputados estaduais no cargo | 41 | 37 | OK |
+| Assembleia MA: cadeiras menos os no cargo (não pode ser negativo) | 1 | 0 | OK |
 | Assembleia PR: deputados estaduais no cargo | 54 | 48 | OK |
+| Assembleia PR: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia RN: deputados estaduais no cargo | 24 | 21 | OK |
-| Assembleia PI: deputados estaduais no cargo | 32 | 27 | OK |
+| Assembleia RN: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Assembleia PI: deputados estaduais no cargo | 30 | 27 | OK |
+| Assembleia PI: cadeiras menos os no cargo (não pode ser negativo) | 0 | 0 | OK |
+| Assembleia PI: cadeiras menos os no cargo no pior mês (10/2026), meses passados pela fonte oficial de exercício (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia PA: deputados estaduais no cargo | 41 | 36 | OK |
+| Assembleia PA: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia AC: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia AC: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia AL: deputados estaduais no cargo | 27 | 24 | OK |
+| Assembleia AL: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia RR: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia RR: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
 | Assembleia MT: deputados estaduais no cargo | 24 | 21 | OK |
+| Assembleia MT: cadeiras menos os no cargo (sem lista oficial de exercício) (não pode ser negativo) | 0 | 0 | OK |
+| Lugares segurados pela montagem nas rodadas dos últimos 7 dias: 2 menos os segurados (0; 3 ou mais é defeito geral; não pode ser negativo) | 2 | 0 | OK |
+| Lugares segurados há mais de 14 dias (0; aviso, não trava sozinho; tem de ser 0) | 0 | 0 | OK |
 | Governadores no arquivo do site | 27 | 27 | OK |
 | Governadores com o valor da lei, da folha ou da tabela oficial | 27 | 18 | OK |
 | Estados com o mês a mês do governador pela folha | 24 | 20 | OK |
@@ -199,9 +209,38 @@ Casos: 30. Podem ser acertos de meses anteriores; confira na página oficial.
 | Parlamentares no arquivo do site | 844 | 700 | OK |
 | Deputados com a equipe contada em 10/2026 | 512 | 450 | OK |
 
-Mês com despesa de poucos gabinetes na própria fonte (a checagem dos gastos usa o mês anterior):
+Prefeituras com regra própria:
 
-- Porto Alegre, set/2026: a QBM da Câmara tem despesa de só 17 dos 34 gabinetes; o total de gastos do mês que a própria API informa (R$ 36.978,07) é igual à soma dos lançamentos lidos, e as cópias coloridas caem de ~70 lançamentos por mês para 3 (baixado de novo e conferido em 17/11/2026)
+- Prefeitura do Rio de Janeiro: sem a checagem dos secretários (o CSV da folha não traz o cargo: só entram o prefeito e o vice, achados pelo nome dos eleitos em 2024)
+
+## 7b. No cargo mês a mês, nos meses passados
+
+Pior mês de cada Assembleia e Câmara de capital, pela conta que desconta as trocas do mês (vereadores.comum.ocupacao_minima) ou, onde a fonte dá o dia de cada afastamento e retorno (PI, Recife, Fortaleza, GO), dia a dia (ocupacao_por_dia). Onde os meses passados ainda saem da folha ou da verba, que pagam o licenciado e o suplente no mesmo mês, fica só aqui, sem alerta; onde saem da fonte oficial de exercício, a checagem está na seção 7 e passar reprova a rodada.
+
+- Lugares com algum mês acima das cadeiras: 20 (de 46)
+
+| Lugar | Cadeiras | Pior mês | No cargo | Acima | Meses acima | |
+|---|---:|---|---:|---:|---:|---|
+| Assembleia PB | 36 | 03/2026 | 39 | 3 | 16 | só aviso |
+| Vereadores de Aracaju | 24 | 10/2026 | 27 | 3 | 22 | nota do site |
+| Assembleia MT | 24 | 07/2025 | 26 | 2 | 13 | só aviso |
+| Assembleia SC | 40 | 06/2025 | 42 | 2 | 15 | só aviso |
+| Assembleia AC | 24 | 03/2026 | 25 | 1 | 14 | só aviso |
+| Assembleia AL | 27 | 09/2026 | 28 | 1 | 2 | só aviso |
+| Assembleia AP | 24 | 01/2026 | 25 | 1 | 10 | só aviso |
+| Assembleia MA | 42 | 08/2026 | 43 | 1 | 12 | só aviso |
+| Assembleia MG | 77 | 09/2026 | 78 | 1 | 16 | só aviso |
+| Assembleia PE | 49 | 06/2026 | 50 | 1 | 17 | só aviso |
+| Assembleia RS | 55 | 09/2026 | 56 | 1 | 5 | só aviso |
+| Assembleia SE | 24 | 07/2026 | 25 | 1 | 13 | só aviso |
+| Assembleia SP | 94 | 03/2026 | 95 | 1 | 8 | só aviso |
+| Vereadores de Cuiabá | 27 | 09/2025 | 28 | 1 | 4 | só aviso |
+| Vereadores de Goiânia | 37 | 11/2026 | 38 | 1 | 1 | só aviso |
+| Vereadores de João Pessoa | 29 | 11/2026 | 30 | 1 | 9 | só aviso |
+| Vereadores de Recife | 39 | 02/2026 | 40 | 1 | 1 | só aviso |
+| Vereadores de Rio de Janeiro | 51 | 10/2025 | 52 | 1 | 6 | só aviso |
+| Vereadores de São Luís | 31 | 07/2026 | 32 | 1 | 9 | só aviso |
+| Vereadores de Vitória | 21 | 12/2025 | 22 | 1 | 6 | só aviso |
 
 ---
-**Total de alertas: 5**
+**Total de alertas: 1**

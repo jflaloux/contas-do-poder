@@ -1,11 +1,72 @@
 {
- "gerado_em": "2026-12-19T15:30:57-03:00",
- "semana": "2026-12-15",
- "anterior": "2026-12-08",
+ "gerado_em": "2026-12-23T08:08:05-03:00",
+ "semana": "2026-12-22",
+ "anterior": "2026-12-15",
  "lugares": [
-  "brasil"
+  "exterior"
  ],
  "quebrou": [
+  {
+   "fonte": "federal/atividade",
+   "situacao": "falhando",
+   "desde": "2026-12-22T19:17:31",
+   "ultimo_mes": 202612,
+   "erro": "ConnectionError: o robots.txt de dadosabertos.camara.leg.br não abriu (site fora do ar ou bloqueado)"
+  },
+  {
+   "fonte": "federal/camara",
+   "situacao": "falhando",
+   "desde": "2026-12-22T18:00:07",
+   "ultimo_mes": 202612,
+   "erro": "a base desta rodada ficou com os dados de 12/12/2026 (FileNotFoundError: faltam camara_deputados.json, camara_remuneracao.csv, camara_verba_gabinete.csv, camara_cota.csv, camara_cota_site.csv, camara_"
+  },
+  {
+   "fonte": "federal/municipios",
+   "situacao": "falhando",
+   "desde": "2026-12-22T18:06:52",
+   "ultimo_mes": null,
+   "erro": "HTTPError: 403 Client Error: Forbidden for url: https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip"
+  },
+  {
+   "fonte": "federal/senado",
+   "situacao": "falhando",
+   "desde": "2026-12-22T18:01:25",
+   "ultimo_mes": 202612,
+   "erro": "a base desta rodada ficou com os dados de 12/12/2026 (FileNotFoundError: faltam senado_folha.csv, senado_ceaps.csv, senado_outros_gastos.csv, senado_assessores_gabinete.csv, senado_beneficios.csv em d"
+  },
+  {
+   "fonte": "judiciario/pgr",
+   "situacao": "falhando",
+   "desde": "2026-12-22T18:06:18",
+   "ultimo_mes": 202611,
+   "erro": "ConnectionError: o robots.txt de transparencia.mpf.mp.br não abriu (site fora do ar ou bloqueado)"
+  },
+  {
+   "fonte": "vereadores/porto_velho",
+   "situacao": "falhando",
+   "desde": "2026-12-22T18:11:51",
+   "ultimo_mes": 202611,
+   "erro": "Recusado por perda de cobertura (fica o arquivo anterior): dados/municipios/porto_velho/equipe_cargos.csv: o arquivo: 268 para 123 linhas"
+  }
+ ],
+ "voltou": [
+  {
+   "fonte": "assembleias/pa",
+   "antes": "atrasada",
+   "situacao": "ok"
+  },
+  {
+   "fonte": "assembleias/pi",
+   "antes": "atrasada",
+   "situacao": "ok"
+  },
+  {
+   "fonte": "judiciario/cnj",
+   "antes": "falhando",
+   "situacao": "congelada"
+  }
+ ],
+ "continua": [
   {
    "fonte": "viagens/SE",
    "situacao": "falhando",
@@ -14,73 +75,31 @@
    "erro": "ReadTimeout: HTTPSConnectionPool(host='api.transparencia.se.gov.br', port=443): Read timed out. (read timeout=120)"
   }
  ],
- "voltou": [
-  {
-   "fonte": "assembleias/am",
-   "antes": "falhando",
-   "situacao": "ok"
-  },
-  {
-   "fonte": "assembleias/pr",
-   "antes": "falhando",
-   "situacao": "congelada"
-  },
-  {
-   "fonte": "folhas/AL",
-   "antes": "atrasada",
-   "situacao": "ok"
-  },
-  {
-   "fonte": "folhas/GO",
-   "antes": "atrasada",
-   "situacao": "ok"
-  },
-  {
-   "fonte": "judiciario/stj",
-   "antes": "falhando",
-   "situacao": "ok"
-  }
- ],
- "continua": [
-  {
-   "fonte": "assembleias/pa",
-   "situacao": "atrasada",
-   "desde": null,
-   "ultimo_mes": 202608,
-   "erro": null
-  },
-  {
-   "fonte": "assembleias/pi",
-   "situacao": "atrasada",
-   "desde": null,
-   "ultimo_mes": 202608,
-   "erro": null
-  },
-  {
-   "fonte": "judiciario/cnj",
-   "situacao": "falhando",
-   "desde": "2026-12-12T20:24:23",
-   "ultimo_mes": 202610,
-   "erro": "HTTPError: 503 Server Error: Service Temporarily Unavailable for url: https://www.cnj.jus.br/remuneracao/pegaMes.php"
-  }
- ],
  "quebrou_e_voltou": [
-  "assembleias/rj",
-  "assembleias/sp",
-  "folhas/AM",
-  "folhas/BA",
-  "folhas/PB",
-  "folhas/RS",
-  "prefeituras/curitiba",
-  "prefeituras/natal",
-  "viagens/AM"
+  "tce/ce",
+  "vereadores/aracaju",
+  "vereadores/belo_horizonte",
+  "vereadores/boa_vista",
+  "vereadores/cuiaba",
+  "vereadores/fortaleza",
+  "vereadores/goiania",
+  "vereadores/joao_pessoa",
+  "vereadores/maceio",
+  "vereadores/manaus",
+  "vereadores/natal",
+  "vereadores/porto_alegre",
+  "vereadores/recife",
+  "vereadores/rio_branco",
+  "vereadores/rio_de_janeiro",
+  "vereadores/sao_luis",
+  "vereadores/teresina",
+  "vereadores/vitoria"
  ],
  "totais": {
-  "falhando": 2,
-  "atrasada": 2,
+  "falhando": 7,
   "atrasada (fonte)": 3,
-  "congelada": 6,
-  "ok": 96
+  "congelada": 7,
+  "ok": 92
  },
  "historico": [
   {
@@ -328,6 +347,51 @@
     "prefeituras/curitiba",
     "prefeituras/natal",
     "viagens/AM",
+    "viagens/SE"
+   ]
+  },
+  {
+   "semana": "2026-12-22",
+   "atualizado_em": "2026-12-23T08:08:05-03:00",
+   "lugares": [
+    "exterior"
+   ],
+   "fontes": 109,
+   "problemas": {
+    "federal/atividade": "falhando",
+    "federal/camara": "falhando",
+    "federal/municipios": "falhando",
+    "federal/senado": "falhando",
+    "judiciario/pgr": "falhando",
+    "vereadores/porto_velho": "falhando",
+    "viagens/SE": "falhando"
+   },
+   "teve_problema": [
+    "federal/atividade",
+    "federal/camara",
+    "federal/municipios",
+    "federal/senado",
+    "judiciario/cnj",
+    "judiciario/pgr",
+    "tce/ce",
+    "vereadores/aracaju",
+    "vereadores/belo_horizonte",
+    "vereadores/boa_vista",
+    "vereadores/cuiaba",
+    "vereadores/fortaleza",
+    "vereadores/goiania",
+    "vereadores/joao_pessoa",
+    "vereadores/maceio",
+    "vereadores/manaus",
+    "vereadores/natal",
+    "vereadores/porto_alegre",
+    "vereadores/porto_velho",
+    "vereadores/recife",
+    "vereadores/rio_branco",
+    "vereadores/rio_de_janeiro",
+    "vereadores/sao_luis",
+    "vereadores/teresina",
+    "vereadores/vitoria",
     "viagens/SE"
    ]
   }

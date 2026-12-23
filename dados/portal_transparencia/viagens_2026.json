@@ -162,6 +162,46 @@
    "devolucao": 0.0
   },
   {
+   "id": "1041155",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 2,
+   "diarias": 1145.82,
+   "passagens": 9112.44,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1041155",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 1,
+   "diarias": 0.0,
+   "passagens": 4380.73,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1041155",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 1,
+   "diarias": 868.32,
+   "passagens": 4888.33,
+   "outros": 178.85,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1041155",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 0.0,
+   "passagens": 1698.34,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
    "id": "1050424",
    "ano": 2026,
    "mes": 1,
@@ -272,6 +312,26 @@
    "devolucao": 845.82
   },
   {
+   "id": "1078915",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 2,
+   "diarias": 3383.28,
+   "passagens": 6092.02,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1078915",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 395.82,
+   "passagens": 2776.51,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
    "id": "1079045",
    "ano": 2026,
    "mes": 1,
@@ -345,9 +405,39 @@
    "id": "1079045",
    "ano": 2026,
    "mes": 9,
-   "viagens": 1,
-   "diarias": 0.0,
-   "passagens": 1708.61,
+   "viagens": 7,
+   "diarias": 3674.92,
+   "passagens": 36289.33,
+   "outros": 0.0,
+   "devolucao": 345.82
+  },
+  {
+   "id": "1079045",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 10,
+   "diarias": 3498.28,
+   "passagens": 30151.45,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1079045",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 8,
+   "diarias": 1091.64,
+   "passagens": 28885.75,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1079045",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 2,
+   "diarias": 320.82,
+   "passagens": 2853.51,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -385,9 +475,9 @@
    "id": "1096103",
    "ano": 2026,
    "mes": 6,
-   "viagens": 2,
-   "diarias": 1206.64,
-   "passagens": 10428.99,
+   "viagens": 3,
+   "diarias": 6610.74,
+   "passagens": 32566.42,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -395,9 +485,59 @@
    "id": "1096103",
    "ano": 2026,
    "mes": 7,
+   "viagens": 4,
+   "diarias": 3754.1,
+   "passagens": 28142.19,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1096103",
+   "ano": 2026,
+   "mes": 8,
+   "viagens": 6,
+   "diarias": 11051.48,
+   "passagens": 32405.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1096103",
+   "ano": 2026,
+   "mes": 9,
    "viagens": 2,
-   "diarias": 2027.46,
-   "passagens": 13065.24,
+   "diarias": 5290.74,
+   "passagens": 17854.79,
+   "outros": 0.0,
+   "devolucao": 345.82
+  },
+  {
+   "id": "1096103",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 4,
+   "diarias": 8722.38,
+   "passagens": 28940.05,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1096103",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 3,
+   "diarias": 2864.1,
+   "passagens": 14616.36,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1096103",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 1932.46,
+   "passagens": 4486.25,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -478,6 +618,46 @@
    "viagens": 6,
    "diarias": 5062.38,
    "passagens": 42607.9,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1123135",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 5,
+   "diarias": 6529.02,
+   "passagens": 25390.55,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1123135",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 1616.64,
+   "passagens": 13323.03,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1123135",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 2,
+   "diarias": 1091.64,
+   "passagens": 43455.33,
+   "outros": 203.44,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1123135",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 2,
+   "diarias": 666.64,
+   "passagens": 2557.96,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -578,6 +758,36 @@
    "viagens": 1,
    "diarias": 1241.64,
    "passagens": 6856.94,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1198450",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 2,
+   "diarias": 395.82,
+   "passagens": 6826.94,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1198450",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 2591.64,
+   "passagens": 15501.8,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1198450",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 1,
+   "diarias": 1091.64,
+   "passagens": 3211.78,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -727,7 +937,7 @@
    "mes": 6,
    "viagens": 11,
    "diarias": 3641.56,
-   "passagens": 43455.1,
+   "passagens": 46906.97,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -745,9 +955,49 @@
    "id": "1506628",
    "ano": 2026,
    "mes": 8,
-   "viagens": 3,
-   "diarias": 0.0,
+   "viagens": 5,
+   "diarias": 2829.1,
    "passagens": 12529.19,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1506628",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 6,
+   "diarias": 4841.56,
+   "passagens": 24725.52,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1506628",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 9,
+   "diarias": 5604.02,
+   "passagens": 24484.66,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1506628",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 3,
+   "diarias": 666.64,
+   "passagens": 3972.37,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1506628",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 3491.64,
+   "passagens": 6451.27,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -825,9 +1075,39 @@
    "id": "1547434",
    "ano": 2026,
    "mes": 8,
-   "viagens": 1,
+   "viagens": 2,
    "diarias": 0.0,
-   "passagens": 6688.36,
+   "passagens": 18431.38,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1547434",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 4,
+   "diarias": 3104.1,
+   "passagens": 34441.2,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1547434",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 2557.46,
+   "passagens": 10612.25,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1547434",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 3,
+   "diarias": 0.0,
+   "passagens": 22302.2,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -895,9 +1175,39 @@
    "id": "1570631",
    "ano": 2026,
    "mes": 8,
+   "viagens": 7,
+   "diarias": 3004.1,
+   "passagens": 39795.24,
+   "outros": 0.0,
+   "devolucao": 535.82
+  },
+  {
+   "id": "1570631",
+   "ano": 2026,
+   "mes": 9,
    "viagens": 4,
-   "diarias": 1561.64,
-   "passagens": 16024.79,
+   "diarias": 0.0,
+   "passagens": 18682.29,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1570631",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 1,
+   "diarias": 345.82,
+   "passagens": 11034.5,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1570631",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 1,
+   "diarias": 495.0,
+   "passagens": 5164.65,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1025,9 +1335,49 @@
    "id": "1810792",
    "ano": 2026,
    "mes": 8,
+   "viagens": 4,
+   "diarias": 4470.74,
+   "passagens": 27888.09,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1810792",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 5,
+   "diarias": 12241.03,
+   "passagens": 72035.76,
+   "outros": 284.37,
+   "devolucao": 745.82
+  },
+  {
+   "id": "1810792",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 4,
+   "diarias": 1016.64,
+   "passagens": 30039.34,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1810792",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 3,
+   "diarias": 11171.05,
+   "passagens": 87757.37,
+   "outros": 447.33,
+   "devolucao": 1241.64
+  },
+  {
+   "id": "1810792",
+   "ano": 2026,
+   "mes": 12,
    "viagens": 1,
-   "diarias": 1295.82,
-   "passagens": 9294.63,
+   "diarias": 320.82,
+   "passagens": 3536.49,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1135,9 +1485,39 @@
    "id": "1965666",
    "ano": 2026,
    "mes": 7,
-   "viagens": 2,
-   "diarias": 7064.92,
-   "passagens": 14597.13,
+   "viagens": 3,
+   "diarias": 12094.02,
+   "passagens": 25838.75,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1965666",
+   "ano": 2026,
+   "mes": 8,
+   "viagens": 1,
+   "diarias": 5129.1,
+   "passagens": 20230.61,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1965666",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 3,
+   "diarias": 6725.74,
+   "passagens": 21471.95,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "1965666",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 15026.48,
+   "passagens": 28745.77,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1218,6 +1598,26 @@
    "viagens": 2,
    "diarias": 691.64,
    "passagens": 584.7,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2009207",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 2,
+   "diarias": 2366.64,
+   "passagens": 7921.44,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2009207",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 320.82,
+   "passagens": 4181.31,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1385,9 +1785,29 @@
    "id": "2275732",
    "ano": 2026,
    "mes": 9,
+   "viagens": 8,
+   "diarias": 8437.3,
+   "passagens": 34558.43,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2275732",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 6,
+   "diarias": 7649.84,
+   "passagens": 32188.02,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2275732",
+   "ano": 2026,
+   "mes": 11,
    "viagens": 1,
-   "diarias": 1241.64,
-   "passagens": 4852.18,
+   "diarias": 415.82,
+   "passagens": 4683.52,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1445,9 +1865,29 @@
    "id": "2318094",
    "ano": 2026,
    "mes": 8,
-   "viagens": 1,
-   "diarias": 1070.82,
+   "viagens": 2,
+   "diarias": 1391.64,
    "passagens": 3298.12,
+   "outros": 0.0,
+   "devolucao": 1391.64
+  },
+  {
+   "id": "2318094",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 2,
+   "diarias": 2949.1,
+   "passagens": 3191.78,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2318094",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 2,
+   "diarias": 2783.28,
+   "passagens": 9323.77,
    "outros": 0.0,
    "devolucao": 1391.64
   },
@@ -1562,6 +2002,46 @@
    "devolucao": 0.0
   },
   {
+   "id": "2415765",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 2,
+   "diarias": 0.0,
+   "passagens": 5582.03,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2415765",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 2,
+   "diarias": 1945.82,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2415765",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 4,
+   "diarias": 0.0,
+   "passagens": 4694.41,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2415765",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 2,
+   "diarias": 0.0,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
    "id": "2458750",
    "ano": 2026,
    "mes": 1,
@@ -1638,6 +2118,46 @@
    "viagens": 9,
    "diarias": 3325.0,
    "passagens": 31725.33,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2458750",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 11,
+   "diarias": 11131.93,
+   "passagens": 113371.72,
+   "outros": 89.84,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2458750",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 13,
+   "diarias": 4075.0,
+   "passagens": 55723.9,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2458750",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 3,
+   "diarias": 8255.0,
+   "passagens": 63073.08,
+   "outros": 220.97,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2458750",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 2100.0,
+   "passagens": 2010.89,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1735,9 +2255,49 @@
    "id": "2961013",
    "ano": 2026,
    "mes": 8,
+   "viagens": 4,
+   "diarias": 2537.46,
+   "passagens": 32397.69,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2961013",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 6,
+   "diarias": 6316.56,
+   "passagens": 32734.7,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2961013",
+   "ano": 2026,
+   "mes": 10,
    "viagens": 3,
-   "diarias": 1241.64,
-   "passagens": 23083.0,
+   "diarias": 1070.82,
+   "passagens": 3381.52,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2961013",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 4,
+   "diarias": 2933.28,
+   "passagens": 30946.46,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "2961013",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 320.82,
+   "passagens": 0.0,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1758,6 +2318,26 @@
    "viagens": 3,
    "diarias": 6655.74,
    "passagens": 23151.61,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "299246",
+   "ano": 2026,
+   "mes": 8,
+   "viagens": 4,
+   "diarias": 1678.28,
+   "passagens": 25133.6,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "299246",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 3,
+   "diarias": 1691.64,
+   "passagens": 18230.47,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1832,6 +2412,26 @@
    "devolucao": 0.0
   },
   {
+   "id": "3035730",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 1,
+   "diarias": 9516.02,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3035730",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 1,
+   "diarias": 5357.46,
+   "passagens": 38925.02,
+   "outros": 99.94,
+   "devolucao": 0.0
+  },
+  {
    "id": "3317179",
    "ano": 2026,
    "mes": 1,
@@ -1868,6 +2468,46 @@
    "viagens": 2,
    "diarias": 2353.28,
    "passagens": 4142.49,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3317179",
+   "ano": 2026,
+   "mes": 8,
+   "viagens": 3,
+   "diarias": 5580.74,
+   "passagens": 20572.92,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3317179",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 4,
+   "diarias": 6046.56,
+   "passagens": 26200.13,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3317179",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 1112.46,
+   "passagens": 15073.38,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3317179",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 4,
+   "diarias": 3294.92,
+   "passagens": 17754.15,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -1945,9 +2585,49 @@
    "id": "3447356",
    "ano": 2026,
    "mes": 8,
-   "viagens": 3,
-   "diarias": 3724.92,
-   "passagens": 12915.5,
+   "viagens": 4,
+   "diarias": 13937.6,
+   "passagens": 111644.43,
+   "outros": 283.01,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3447356",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 6,
+   "diarias": 7204.02,
+   "passagens": 27345.62,
+   "outros": 0.0,
+   "devolucao": 770.82
+  },
+  {
+   "id": "3447356",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 5,
+   "diarias": 1637.46,
+   "passagens": 18077.4,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3447356",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 2,
+   "diarias": 1220.82,
+   "passagens": 7173.04,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3447356",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 1241.64,
+   "passagens": 5207.42,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2025,9 +2705,29 @@
    "id": "3534935",
    "ano": 2026,
    "mes": 8,
+   "viagens": 4,
+   "diarias": 7987.29,
+   "passagens": 74674.5,
+   "outros": 327.95,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3534935",
+   "ano": 2026,
+   "mes": 9,
    "viagens": 3,
-   "diarias": 2168.28,
-   "passagens": 15728.05,
+   "diarias": 10015.02,
+   "passagens": 68946.62,
+   "outros": 401.85,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3534935",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 0.0,
+   "passagens": 1819.75,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2064,11 +2764,61 @@
   {
    "id": "3660362",
    "ano": 2026,
-   "mes": 6,
+   "mes": 5,
    "viagens": 1,
-   "diarias": 1787.46,
-   "passagens": 6513.11,
+   "diarias": 1087.46,
+   "passagens": 3652.21,
    "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3660362",
+   "ano": 2026,
+   "mes": 6,
+   "viagens": 5,
+   "diarias": 9785.24,
+   "passagens": 65974.13,
+   "outros": 181.12,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3660362",
+   "ano": 2026,
+   "mes": 8,
+   "viagens": 6,
+   "diarias": 16840.96,
+   "passagens": 79505.87,
+   "outros": 183.63,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3660362",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 3,
+   "diarias": 11066.26,
+   "passagens": 53903.07,
+   "outros": 218.66,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3660362",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 2,
+   "diarias": 2333.28,
+   "passagens": 14149.52,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3660362",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 6,
+   "diarias": 11238.45,
+   "passagens": 72077.52,
+   "outros": 235.31,
    "devolucao": 0.0
   },
   {
@@ -2145,9 +2895,29 @@
    "id": "3699144",
    "ano": 2026,
    "mes": 8,
+   "viagens": 4,
+   "diarias": 3990.74,
+   "passagens": 17805.45,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3699144",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 5,
+   "diarias": 5244.92,
+   "passagens": 28010.27,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3699144",
+   "ano": 2026,
+   "mes": 10,
    "viagens": 1,
-   "diarias": 320.82,
-   "passagens": 3631.03,
+   "diarias": 345.82,
+   "passagens": 3760.56,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2215,9 +2985,29 @@
    "id": "3741863",
    "ano": 2026,
    "mes": 8,
-   "viagens": 2,
-   "diarias": 1487.46,
+   "viagens": 4,
+   "diarias": 1833.28,
    "passagens": 7154.99,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3741863",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 1,
+   "diarias": 1390.82,
+   "passagens": 4153.49,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3741863",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 1091.64,
+   "passagens": 0.0,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2295,9 +3085,49 @@
    "id": "3854511",
    "ano": 2026,
    "mes": 8,
+   "viagens": 6,
+   "diarias": 19101.06,
+   "passagens": 116376.48,
+   "outros": 1255.4,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3854511",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 9,
+   "diarias": 3975.0,
+   "passagens": 22097.43,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3854511",
+   "ano": 2026,
+   "mes": 10,
    "viagens": 5,
-   "diarias": 3750.0,
-   "passagens": 4657.99,
+   "diarias": 2400.0,
+   "passagens": 6243.21,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3854511",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 1,
+   "diarias": 0.0,
+   "passagens": 45033.81,
+   "outros": 247.74,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3854511",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 2,
+   "diarias": 850.0,
+   "passagens": 0.0,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2338,6 +3168,26 @@
    "viagens": 1,
    "diarias": 0.0,
    "passagens": 3570.61,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3857363",
+   "ano": 2026,
+   "mes": 8,
+   "viagens": 1,
+   "diarias": 0.0,
+   "passagens": 2059.27,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3857363",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 1,
+   "diarias": 0.0,
+   "passagens": 4040.51,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2417,6 +3267,46 @@
    "mes": 8,
    "viagens": 4,
    "diarias": 2379.1,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3933204",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 12,
+   "diarias": 5520.66,
+   "passagens": 0.0,
+   "outros": 138.67,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3933204",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 9,
+   "diarias": 5762.38,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3933204",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 5,
+   "diarias": 1654.1,
+   "passagens": 0.0,
+   "outros": 211.6,
+   "devolucao": 0.0
+  },
+  {
+   "id": "3933204",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 400.0,
    "passagens": 0.0,
    "outros": 0.0,
    "devolucao": 0.0
@@ -2502,6 +3392,36 @@
    "devolucao": 0.0
   },
   {
+   "id": "4000583",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 1,
+   "diarias": 395.82,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "4000583",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 2,
+   "diarias": 0.0,
+   "passagens": 7914.52,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "4000583",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 1,
+   "diarias": 0.0,
+   "passagens": 10207.62,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
    "id": "404488",
    "ano": 2026,
    "mes": 1,
@@ -2545,9 +3465,19 @@
    "id": "404488",
    "ano": 2026,
    "mes": 5,
-   "viagens": 2,
-   "diarias": 15579.92,
-   "passagens": 126020.71,
+   "viagens": 3,
+   "diarias": 27577.4,
+   "passagens": 270753.47,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "404488",
+   "ano": 2026,
+   "mes": 6,
+   "viagens": 4,
+   "diarias": 14653.72,
+   "passagens": 16109.95,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2555,9 +3485,49 @@
    "id": "404488",
    "ano": 2026,
    "mes": 7,
+   "viagens": 5,
+   "diarias": 13454.47,
+   "passagens": 132422.74,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "404488",
+   "ano": 2026,
+   "mes": 8,
+   "viagens": 3,
+   "diarias": 6552.96,
+   "passagens": 59304.24,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "404488",
+   "ano": 2026,
+   "mes": 9,
    "viagens": 2,
-   "diarias": 3340.0,
-   "passagens": 6572.29,
+   "diarias": 23516.21,
+   "passagens": 89903.55,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "404488",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 1,
+   "diarias": 2345.0,
+   "passagens": 2865.62,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "404488",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 2,
+   "diarias": 9734.63,
+   "passagens": 15081.85,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2642,6 +3612,36 @@
    "devolucao": 0.0
   },
   {
+   "id": "4154185",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 3,
+   "diarias": 1516.64,
+   "passagens": 16222.74,
+   "outros": 0.0,
+   "devolucao": 54.18
+  },
+  {
+   "id": "4154185",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 5,
+   "diarias": 691.64,
+   "passagens": 21983.3,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "4154185",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 3,
+   "diarias": 716.64,
+   "passagens": 2985.19,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
    "id": "4162993",
    "ano": 2026,
    "mes": 1,
@@ -2709,6 +3709,46 @@
    "diarias": 4249.71,
    "passagens": 35303.92,
    "outros": 383.25,
+   "devolucao": 0.0
+  },
+  {
+   "id": "4162993",
+   "ano": 2026,
+   "mes": 8,
+   "viagens": 4,
+   "diarias": 14915.48,
+   "passagens": 84419.35,
+   "outros": 1075.2,
+   "devolucao": 0.0
+  },
+  {
+   "id": "4162993",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 4,
+   "diarias": 4340.74,
+   "passagens": 41123.06,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "4162993",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 1241.64,
+   "passagens": 23355.41,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "4162993",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 5,
+   "diarias": 21490.69,
+   "passagens": 53114.37,
+   "outros": 473.1,
    "devolucao": 0.0
   },
   {
@@ -2785,9 +3825,39 @@
    "id": "526346",
    "ano": 2026,
    "mes": 8,
-   "viagens": 3,
-   "diarias": 0.0,
-   "passagens": 14118.13,
+   "viagens": 5,
+   "diarias": 1186.64,
+   "passagens": 21058.5,
+   "outros": 0.0,
+   "devolucao": 745.82
+  },
+  {
+   "id": "526346",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 5,
+   "diarias": 2618.28,
+   "passagens": 18271.49,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "526346",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 5,
+   "diarias": 2127.46,
+   "passagens": 34164.64,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "526346",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 4,
+   "diarias": 1186.64,
+   "passagens": 35331.03,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -2865,10 +3935,50 @@
    "id": "688218",
    "ano": 2026,
    "mes": 8,
-   "viagens": 3,
+   "viagens": 4,
    "diarias": 320.82,
    "passagens": 2392.51,
    "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "688218",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 4,
+   "diarias": 1091.64,
+   "passagens": 4035.05,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "688218",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 3329.1,
+   "passagens": 11734.05,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "688218",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 1,
+   "diarias": 395.82,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "688218",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 12996.8,
+   "passagens": 86951.31,
+   "outros": 385.0,
    "devolucao": 0.0
   },
   {
@@ -2955,9 +4065,39 @@
    "id": "767332",
    "ano": 2026,
    "mes": 9,
-   "viagens": 2,
-   "diarias": 1587.46,
-   "passagens": 4456.9,
+   "viagens": 10,
+   "diarias": 7757.3,
+   "passagens": 17223.23,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "767332",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 5,
+   "diarias": 21269.99,
+   "passagens": 92880.06,
+   "outros": 266.02,
+   "devolucao": 0.0
+  },
+  {
+   "id": "767332",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 5,
+   "diarias": 3833.28,
+   "passagens": 33725.83,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "767332",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 3,
+   "diarias": 5129.1,
+   "passagens": 7573.69,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -3025,10 +4165,30 @@
    "id": "791886",
    "ano": 2026,
    "mes": 8,
-   "viagens": 5,
+   "viagens": 6,
    "diarias": 10016.65,
-   "passagens": 115335.02,
+   "passagens": 121455.82,
    "outros": 219.06,
+   "devolucao": 0.0
+  },
+  {
+   "id": "791886",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 7,
+   "diarias": 9917.95,
+   "passagens": 92186.19,
+   "outros": 182.92,
+   "devolucao": 0.0
+  },
+  {
+   "id": "791886",
+   "ano": 2026,
+   "mes": 10,
+   "viagens": 3,
+   "diarias": 1587.46,
+   "passagens": 8130.3,
+   "outros": 0.0,
    "devolucao": 0.0
   },
   {
@@ -3095,19 +4255,59 @@
    "id": "797817",
    "ano": 2026,
    "mes": 7,
-   "viagens": 7,
-   "diarias": 5811.56,
-   "passagens": 45121.11,
-   "outros": 0.0,
+   "viagens": 10,
+   "diarias": 16242.1,
+   "passagens": 134210.49,
+   "outros": 217.34,
    "devolucao": 745.82
   },
   {
    "id": "797817",
    "ano": 2026,
    "mes": 8,
+   "viagens": 6,
+   "diarias": 6503.2,
+   "passagens": 43095.25,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "797817",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 10,
+   "diarias": 9262.3,
+   "passagens": 53658.48,
+   "outros": 0.0,
+   "devolucao": 500.0
+  },
+  {
+   "id": "797817",
+   "ano": 2026,
+   "mes": 10,
    "viagens": 4,
-   "diarias": 2824.1,
-   "passagens": 21394.55,
+   "diarias": 0.0,
+   "passagens": 18333.09,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "797817",
+   "ano": 2026,
+   "mes": 11,
+   "viagens": 4,
+   "diarias": 1697.46,
+   "passagens": 27759.67,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "797817",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 0.0,
+   "passagens": 2781.88,
    "outros": 0.0,
    "devolucao": 0.0
   },
@@ -3165,8 +4365,38 @@
    "id": "96103",
    "ano": 2026,
    "mes": 8,
+   "viagens": 3,
+   "diarias": 3329.1,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "96103",
+   "ano": 2026,
+   "mes": 9,
+   "viagens": 5,
+   "diarias": 4849.92,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "96103",
+   "ano": 2026,
+   "mes": 11,
    "viagens": 1,
-   "diarias": 1295.82,
+   "diarias": 1241.64,
+   "passagens": 0.0,
+   "outros": 0.0,
+   "devolucao": 0.0
+  },
+  {
+   "id": "96103",
+   "ano": 2026,
+   "mes": 12,
+   "viagens": 1,
+   "diarias": 1241.64,
    "passagens": 0.0,
    "outros": 0.0,
    "devolucao": 0.0
