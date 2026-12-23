@@ -186,22 +186,65 @@ def cargo_nome(tp, pasta, fem, cidade, lotado=False, especial=False):
 
 
 # ---------------------------------------------------------------- TSE: prefeito e vice
-def eleitos_executivo(uf, municipio):
-    """{nome civil normalizado: (nome de urna, partido)} do prefeito e do vice eleitos em 2024."""
+COPIA_TSE = "prefeito_vice_tse_2024.csv"  # na pasta da Prefeitura (PASTA do módulo da cidade), no Git
+
+
+def _copia_executivo(cod):
+    """A cópia, no Git, do que eleitos_executivo leu do arquivo do TSE para a cidade: nome civil, nome de urna e partido
+    (sem CPF), em dados/municipios/<cidade>/prefeito_vice_tse_2024.csv."""
+    from . import CIDADES
+    pasta = next((getattr(m, "PASTA", None) for m in CIDADES if str(m.CFG.get("cod")) == str(cod)), None)
+    return pasta / COPIA_TSE if pasta else None
+
+
+def eleitos_executivo(uf, municipio, cod=None):
+    """{nome civil normalizado: (nome de urna, partido)} do prefeito e do vice eleitos em 2024, do zip do TSE no cache (o
+    mesmo das Câmaras; quem baixa é o robô das Câmaras). Sem o zip, ou com um zip que não abre ou não se lê (util.zip_abre;
+    estragado no meio), a cópia no Git (_copia_executivo), como as capitais fazem com os vereadores
+    (vereadores.comum.candidatos_tse). Sem a cópia, como antes: sem o zip, nada (a cidade monta sem os nomes do TSE); com o
+    zip estragado, o erro sobe (fica a parte anterior da cidade). Em 23/12/2026, numa cópia com o zip cortado, as 10
+    Prefeituras ficavam sem montar."""
     import zipfile
-    saida = {}
+    from ..util import gravar_csv, zip_abre
+    copia = _copia_executivo(cod) if cod is not None else None
+
+    def da_copia(motivo, erro=None):
+        if not copia or not copia.exists():
+            if erro is not None:
+                raise erro
+            return {}
+        log(f"  Prefeitura de {municipio}: {motivo}; ficam o prefeito e o vice da cópia em {copia.parent.name}/{copia.name}")
+        d = pd.read_csv(copia, dtype=str, keep_default_na=False)
+        return {normalizar_nome(r.nome): (r.nome_urna, r.partido) for r in d.itertuples()}
+
     if not TSE_ZIP.exists():
-        return saida
+        return da_copia("sem o arquivo do TSE no cache")
+    if not zip_abre(TSE_ZIP):
+        return da_copia("o arquivo do TSE no cache não abre", zipfile.BadZipFile(f"{TSE_ZIP.name} não abre"))
+    saida, nomes = {}, {}
     alvo = normalizar_nome(municipio)
-    with zipfile.ZipFile(TSE_ZIP) as z, z.open(f"consulta_cand_2024_{uf}.csv") as f:
-        for l in csv.DictReader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";"):
-            if normalizar_nome(l["NM_UE"]) != alvo or l["CD_CARGO"] not in ("11", "12"):
-                continue
-            if l["DS_SIT_TOT_TURNO"].startswith("ELEITO"):
-                saida[normalizar_nome(l["NM_CANDIDATO"])] = (l["NM_URNA_CANDIDATO"].strip(), l["SG_PARTIDO"])
-            elif l["CD_CARGO"] == "12" and l["SG_PARTIDO"] and l["DS_SITUACAO_CANDIDATURA"] == "APTO":
-                # o vice não tem "eleito" no turno: guarda todos os vices aptos; só o que estiver na folha é usado
-                saida.setdefault(normalizar_nome(l["NM_CANDIDATO"]), (l["NM_URNA_CANDIDATO"].strip(), l["SG_PARTIDO"]))
+    try:
+        with zipfile.ZipFile(TSE_ZIP) as z, z.open(f"consulta_cand_2024_{uf}.csv") as f:
+            for l in csv.DictReader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";"):
+                if normalizar_nome(l["NM_UE"]) != alvo or l["CD_CARGO"] not in ("11", "12"):
+                    continue
+                chave = normalizar_nome(l["NM_CANDIDATO"])
+                if l["DS_SIT_TOT_TURNO"].startswith("ELEITO"):
+                    saida[chave] = (l["NM_URNA_CANDIDATO"].strip(), l["SG_PARTIDO"])
+                    nomes[chave] = l["NM_CANDIDATO"].strip()
+                elif l["CD_CARGO"] == "12" and l["SG_PARTIDO"] and l["DS_SITUACAO_CANDIDATURA"] == "APTO":
+                    # o vice não tem "eleito" no turno: guarda todos os vices aptos; só o que estiver na folha é usado
+                    if chave not in saida:
+                        saida[chave] = (l["NM_URNA_CANDIDATO"].strip(), l["SG_PARTIDO"])
+                        nomes[chave] = l["NM_CANDIDATO"].strip()
+    except TempoEsgotado:
+        raise
+    except Exception as e:  # noqa: BLE001 — zip estragado no meio (BadZipFile, zlib.error, EOFError, ValueError...)
+        return da_copia(f"o arquivo do TSE no cache não se lê ({type(e).__name__}: {e})", e)
+    if saida and copia and copia.parent.exists():
+        df = pd.DataFrame([{"nome": nomes[k], "nome_urna": u, "partido": pt} for k, (u, pt) in sorted(saida.items())])
+        if not copia.exists() or copia.read_text(encoding="utf-8") != df.to_csv(index=False):
+            gravar_csv(df, copia)
     return saida
 
 
@@ -253,7 +296,7 @@ def montar(cfg, linhas):
     ultimo = int(linhas.aaaamm.max())
     anos = sorted({str(a // 100) for a in linhas.aaaamm})
     cod = cfg["cod"]
-    tse = eleitos_executivo(cfg["uf"], cfg["n"])
+    tse = eleitos_executivo(cfg["uf"], cfg["n"], cfg.get("cod"))
     vereadores = {**_vereadores(cod), **(cfg["vereadores"]() if cfg.get("vereadores") else {})}
     pessoas = []
     # mesma pessoa escrita com e sem "da"/"de" em meses diferentes: junta pelo nome sem essas palavras

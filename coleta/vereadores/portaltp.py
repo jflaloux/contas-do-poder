@@ -158,12 +158,48 @@ def folha(cfg):
         return
     pasta.mkdir(parents=True, exist_ok=True)
     if gravar_csv(dv.sort_values(["ano", "mes", "nome", "categoria"]), arq_v) and len(de):
-        gravar_csv(de.sort_values(["ano", "mes", "gabinete"]), arq_e)
+        equipe_ok = gravar_csv(de.sort_values(["ano", "mes", "gabinete"]), arq_e)
         if cargos_ult:
             a, m, cargos = cargos_ult
-            gravar_csv(pd.DataFrame([{"ano": a, "mes": m, "gabinete": k[0], "cargo": k[1], "pessoas": len(q)} for k, q in sorted(cargos.items())],
-                                    columns=COLUNAS_CARGOS), arq_c)
+            dc = pd.DataFrame([{"ano": a, "mes": m, "gabinete": k[0], "cargo": k[1], "pessoas": len(q)} for k, q in sorted(cargos.items())],
+                              columns=COLUNAS_CARGOS)
+            gravar_csv(dc, arq_c, motivo=_motivo_cargos(arq_c, de, dc) if equipe_ok else None)
     log(f"  {cfg['n']}: folha de {dv.nome.nunique()} vereadores e {de.gabinete.nunique()} gabinetes, até {int((dv.ano * 100 + dv.mes).max())}")
+
+
+def _motivo_cargos(arq_c, equipe, novo):
+    """Motivo para gravar o retrato dos cargos (equipe_cargos.csv: só o último mês, por gabinete e cargo) com menos linhas
+    que o anterior, quando a queda é a mesma da equipe.csv que acabou de ser gravada (gravar_csv aceitou, com todos os
+    meses): o retrato anterior é de um mês antes, e cada retrato tem os mesmos gabinetes e as mesmas pessoas que a equipe
+    do mês dele (cada um conta uma vez por cargo: até 5% ou 2 pessoas a mais por gabinete). Os meses anteriores ficam na
+    equipe.csv (o retrato nunca teve mais de um mês). Sem a prova, None: a gravação segura decide, como antes. Porto Velho,
+    nov/2026: 268 para 123 linhas (531 pessoas nos gabinetes em outubro, 208 em novembro), recusado toda semana desde
+    22/12/2026."""
+    try:
+        velho = pd.read_csv(arq_c) if arq_c.exists() else None
+    except (OSError, ValueError):
+        return None
+    if velho is None or not len(velho) or not len(novo) or len(novo) >= len(velho) \
+            or not set(COLUNAS_CARGOS) <= set(velho.columns) or velho[["ano", "mes", "pessoas"]].isna().any().any():
+        return None
+    mes_de = lambda d: {int(x) for x in d.ano * 100 + d.mes}
+    m0, m1 = mes_de(velho), mes_de(novo)
+    if len(m0) != 1 or len(m1) != 1 or min(m1) <= min(m0):
+        return None
+    m0, m1 = min(m0), min(m1)
+    por_mes = {int(am): g.groupby("gabinete").pessoas.sum() for am, g in equipe.groupby(equipe.ano * 100 + equipe.mes)}
+
+    def bate(retrato, am):
+        if am not in por_mes:
+            return False
+        nos_cargos, na_equipe = retrato.groupby("gabinete").pessoas.sum(), por_mes[am]
+        return (set(nos_cargos.index) == set(na_equipe.index)
+                and all(na_equipe[g] <= nos_cargos[g] <= na_equipe[g] + max(2, 0.05 * na_equipe[g]) for g in na_equipe.index))
+    if not (bate(velho, m0) and bate(novo, m1)):
+        return None
+    fmt = lambda am: f"{am % 100:02d}/{am // 100}"
+    return (f"o retrato dos cargos passa de {fmt(m0)} para {fmt(m1)}, com a mesma queda da equipe.csv gravada: "
+            f"{int(por_mes[m1].sum())} pessoas nos gabinetes em {fmt(m1)}, contra {int(por_mes[m0].sum())} em {fmt(m0)}")
 
 
 def verba(cfg):

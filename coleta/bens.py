@@ -482,7 +482,8 @@ def _prova_fora_do_cargo(site, uf):
     (não está na do último mês dela) e não tem outro registro no cargo; quem saiu do bloco do prefeito (pf) ou do vice (vp)
     precisa de outra pessoa com x = 1 no mesmo bloco. site/dados/interior-cargo/<uf>.json (ES, PE, RJ): não está na lista de
     nomes do último mês (ps) de nenhum cargo; como a lista não diz o cargo de quem saiu, a do prefeito e a do vice também
-    precisam ter alguém. Sem a prova, None: a cidade fica com a parte anterior.
+    precisam ter alguém. Nos dois, quem está no cargo na Prefeitura precisa ter o nome civil do TSE (nc), diferente do de
+    quem saiu (o nome estragado na folha pode ser a mesma pessoa). Sem a prova, None: a cidade fica com a parte anterior.
     Decisões de 22 e 23/12/2026: mostrar os bens só de quem está no cargo já é a regra do projeto (Deputado Irapuan Pinheiro,
     CE: os 5 que saíram têm x = 0 na folha de 10/2026, com 9 vereadores no cargo e 9 cadeiras)."""
     nada = lambda *_: None
@@ -507,6 +508,14 @@ def _prova_fora_do_cargo(site, uf):
         m = cidades.get(str(cid))
         if not saiu or not isinstance(m, dict):
             return None
+        saiu_norm = {normalizar_nome(n) for n in saiu}
+
+        def outros_no_cargo(ps):
+            """Quem está no cargo na folha da Prefeitura prova que quem saiu não está só se houver alguém e todos tiverem o
+            nome civil do TSE (nc), diferente do de quem saiu: o nome estragado na folha (sem nc, como "Larissa Souza Torres
+            Camur A" em Pacatuba, CE) pode ser a mesma pessoa (23/12/2026: Granjeiro, Pacatuba, Tabuleiro do Norte)."""
+            return bool(ps) and all(p.get("nc") and normalizar_nome(p["nc"]) not in saiu_norm
+                                    and normalizar_nome(p.get("n") or "") not in saiu_norm for p in ps)
         if pasta == "interior":
             blocos = {b: [p for p in m.get(b) or [] if isinstance(p, dict)] for b in ("v", "pf", "vp")}
             pessoas = [p for b in blocos.values() for p in b]
@@ -515,7 +524,7 @@ def _prova_fora_do_cargo(site, uf):
             vereadores, mes, cad = sum(1 for p in blocos["v"] if no(p)), m.get("uc"), cadeiras.get(str(cid))
             # o bloco da Prefeitura de onde alguém saiu precisa de outra pessoa no cargo no último mês da Prefeitura (up)
             da_prefeitura = [b for b in ("pf", "vp") if any(nome(p) in saiu for p in blocos[b])]
-            prefeitura_ok = all(any(no(p) for p in blocos[b]) for b in da_prefeitura)
+            prefeitura_ok = all(outros_no_cargo([p for p in blocos[b] if no(p)]) for b in da_prefeitura)
             meses_pref = {m.get("up")} if da_prefeitura else set()
         else:
             no_cargo = {nome(p) for b in ("c", "pf", "vp") for p in (m.get(b) or {}).get("ps") or []}
@@ -524,7 +533,7 @@ def _prova_fora_do_cargo(site, uf):
             mes, cad = (m.get("c") or {}).get("pm"), m.get("cad") or cadeiras.get(str(cid))
             # a lista não diz o cargo de quem saiu: o prefeito e o vice da lista da Prefeitura (ps) precisam ser outros
             da_prefeitura = ["pf", "vp"]
-            prefeitura_ok = all((m.get(b) or {}).get("ps") for b in da_prefeitura)
+            prefeitura_ok = all(outros_no_cargo((m.get(b) or {}).get("ps") or []) for b in da_prefeitura)
             meses_pref = {(m.get(b) or {}).get("pm") for b in da_prefeitura}
         if not cad or vereadores < cad or not prefeitura_ok or any(n in no_cargo or n not in fora for n in saiu):
             return None

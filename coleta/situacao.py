@@ -385,6 +385,13 @@ def _nomes_e_links():
     saida["federal/executivo"] = ("Governo federal (presidente, vice e ministros): Portal da Transparência", None, fontes.get("portal_transparencia"))
     saida["federal/atividade"] = ("Presença e projetos de deputados federais e senadores (dados abertos da Câmara e do Senado)", None,
                                   "https://dadosabertos.camara.leg.br/swagger/api.html")
+    # as Câmaras de todas as cidades (coleta/municipios.py) e a renda de quem trabalha (coleta/renda.py): até 12/2026, o site
+    # mostrava a chave interna ("federal/municipios") no lugar do nome
+    from .municipios import SICONFI
+    from .renda import FONTE as FONTE_RENDA
+    saida["federal/municipios"] = ("Câmaras Municipais de todas as cidades: custo da Câmara (Tesouro Nacional, Siconfi), "
+                                   "vereadores eleitos (TSE) e salário médio da cidade (IBGE)", None, f"{SICONFI}/entes")
+    saida["federal/renda"] = ("Renda de quem trabalha no Brasil (IBGE, PNAD Contínua)", None, FONTE_RENDA)
     for sigla, m in _ler("judiciario.json").get("meta", {}).get("orgaos", {}).items():
         saida[f"judiciario/{sigla.lower()}"] = (m.get("n") or sigla, None, m.get("fonte"))
         if m.get("via") and m["via"] != "oficial":

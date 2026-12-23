@@ -432,7 +432,6 @@ def candidatos_tse(uf, municipio):
     import csv
     import io
     import zipfile
-    import zlib
     from ..config import CACHE
     from ..util import ArquivoIndisponivel, arquivo_eleitoral, gravar_csv
     zipado = CACHE / "municipios" / "consulta_cand_2024.zip"  # o mesmo arquivo do robô das câmaras (municipios.py)
@@ -452,8 +451,10 @@ def candidatos_tse(uf, municipio):
                 if l["CD_CARGO"] == "13" and normalizar_nome(l["NM_UE"]) == alvo and l["DS_SIT_TOT_TURNO"] in ("ELEITO POR QP", "ELEITO POR MÉDIA", "SUPLENTE"):
                     linhas.append({"sq": int(l["SQ_CANDIDATO"]), "nome_urna": l["NM_URNA_CANDIDATO"].strip(), "nome": l["NM_CANDIDATO"].strip(), "partido": l["SG_PARTIDO"],
                                    "genero": l["DS_GENERO"][:1], "situacao": "suplente" if l["DS_SIT_TOT_TURNO"] == "SUPLENTE" else "eleito"})
-    except (zipfile.BadZipFile, KeyError, OSError, EOFError, zlib.error) as e:
-        # o zip abriu, mas está estragado no meio (ou sem o arquivo da UF): a cópia do Git, se houver
+    except TempoEsgotado:
+        raise
+    except Exception as e:  # noqa: BLE001 — zip estragado no meio dá BadZipFile, zlib.error, EOFError, mas também
+        # AttributeError ou ValueError antes do CRC; sem o arquivo da UF, KeyError: a cópia do Git, se houver
         if not copia.exists():
             raise
         log(f"  {municipio}: o arquivo do TSE no cache não se lê ({type(e).__name__}: {e}); ficam os candidatos da cópia em "

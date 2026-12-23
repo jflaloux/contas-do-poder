@@ -1549,6 +1549,10 @@ def executar():
          and registro_stf == {"202607": ["0"], "202608": ["0", "7"], "202609": ["0"]})
     _arquivos_do_tse(caso)
     _nota_do_mes(caso)
+    _nomes_da_situacao(caso)
+    _retrato_dos_cargos(caso)
+    _lista_do_tce_pe(caso)
+    _executivo_do_tse(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -1766,6 +1770,20 @@ def _arquivos_do_tse(caso):
             no_meio = vc.candidatos_tse("PI", "Teresina")
             caso("candidatos_tse: zip que abre mas está estragado no meio (CRC): a cópia do Git",
                  util.zip_abre(zipado) and no_meio.equals(do_zip) and any("não se lê" in l for l in logs))
+            # o zip estragado no meio também dá AttributeError ou ValueError antes do CRC: qualquer erro de leitura vale a cópia,
+            # menos o fim do tempo da etapa (TempoEsgotado), que sobe
+            zip_tse(zipado, 1)
+            outros = {}
+            for erro in (AttributeError("'NoneType' object has no attribute 'read'"), ValueError("I/O operation on closed file"),
+                         util.TempoEsgotado("fim do tempo")):
+                util._falhou_nesta_execucao.clear()
+                with mock.patch("csv.DictReader", side_effect=erro):
+                    try:
+                        outros[type(erro).__name__] = vc.candidatos_tse("PI", "Teresina").equals(do_zip)
+                    except util.TempoEsgotado:
+                        outros[type(erro).__name__] = "subiu"
+            caso("candidatos_tse: AttributeError ou ValueError na leitura do zip: a cópia do Git; TempoEsgotado sobe",
+                 outros == {"AttributeError": True, "ValueError": True, "TempoEsgotado": "subiu"})
 
         # municipios.vereadores: o caso de 22/12 (cópia velha + 403) e sem cópia nenhuma
         pasta = tmp / "muni"
@@ -1848,6 +1866,199 @@ def _arquivos_do_tse(caso):
         depois = onde.congelada("judiciario/cnj")
     caso("CNJ congelado com os dados até 10/2026, sem bloqueio: tenta de novo depois de 90 dias",
          cg.get("ate") == 202610 and not cg.get("bloqueio") and agora and not depois)
+
+
+
+def _nomes_da_situacao(caso):
+    """/atualizacao (site/dados/situacao.json): toda fonte da situação tem nome legível, nunca a chave interna (até 12/2026,
+    "federal/municipios" e "federal/renda" apareciam assim)."""
+    from . import onde, situacao
+    nomes = situacao._nomes_e_links()
+    ids = (set(situacao._ultimos_meses()) | set(onde.ler("exterior")) | set(onde.ler("brasil"))
+           | set(situacao.recusas_ativas()[0]))
+    sem = sorted(i for i in ids if i not in nomes or not nomes[i][0] or nomes[i][0] == i)
+    caso("situação: toda fonte tem nome legível no site, nunca a chave interna" + (f" (sem nome: {', '.join(sem)})" if sem else ""),
+         len(ids) > 50 and not sem)
+    caso("situação: as Câmaras de todas as cidades e a renda (IBGE) têm nome e link",
+         all(nomes[k][0] != k and str(nomes[k][2] or "").startswith("https://") for k in ("federal/municipios", "federal/renda")))
+
+
+def _retrato_dos_cargos(caso):
+    """portaltp (Porto Velho, Rio Branco): o retrato dos cargos (equipe_cargos.csv, só o último mês) entra com menos linhas
+    quando a queda é a mesma da equipe.csv gravada (_motivo_cargos); senão, a gravação segura decide, como antes. Números
+    inventados."""
+    import tempfile
+    from pathlib import Path
+
+    import pandas as pd
+
+    from .vereadores import portaltp
+
+    def equipe(**meses):
+        return pd.DataFrame([{"ano": am // 100, "mes": am % 100, "gabinete": g, "pessoas": n, "custo": 1000.0 * n}
+                             for am, gabs in ((int(k[1:]), v) for k, v in meses.items()) for g, n in gabs.items()])
+
+    def retrato(am, linhas):
+        return pd.DataFrame([{"ano": am // 100, "mes": am % 100, "gabinete": g, "cargo": c, "pessoas": n} for g, c, n in linhas],
+                            columns=portaltp.COLUNAS_CARGOS)
+    # outubro: 30 pessoas em 2 gabinetes, 12 cargos (o gabinete A com uma pessoa em dois cargos: 21 nos cargos, 20 na equipe)
+    out = [("GAB. A", f"CARGO {i}", n) for i, n in enumerate([3, 3, 2, 2, 2, 2, 2, 2, 1, 2])] + [("GAB. B", "CARGO 1", 5), ("GAB. B", "CARGO 2", 5)]
+    nov = [("GAB. A", "CARGO 0", 3), ("GAB. A", "CARGO 1", 2), ("GAB. B", "CARGO 1", 3)]
+    eq = equipe(m202610={"GAB. A": 20, "GAB. B": 10}, m202611={"GAB. A": 5, "GAB. B": 3})
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "equipe_cargos.csv"
+        retrato(202610, out).to_csv(arq, index=False)
+        m = portaltp._motivo_cargos(arq, eq, retrato(202611, nov))
+        caso("portaltp: retrato dos cargos com a mesma queda da equipe.csv (out -> nov) entra, com o motivo",
+             bool(m) and "10/2026 para 11/2026" in m and "8 pessoas nos gabinetes em 11/2026, contra 30 em 10/2026" in m)
+        caso("portaltp: retrato com mais gente que a equipe do mês (fora da folga de 2 por gabinete) não tem motivo",
+             portaltp._motivo_cargos(arq, eq, retrato(202611, nov + [("GAB. A", "CARGO 9", 3)])) is None)
+        caso("portaltp: retrato com um gabinete que a equipe do mês não tem não tem motivo",
+             portaltp._motivo_cargos(arq, eq, retrato(202611, nov + [("GAB. C", "CARGO 1", 1)])) is None)
+        caso("portaltp: retrato de um mês que não está na equipe.csv não tem motivo",
+             portaltp._motivo_cargos(arq, eq, retrato(202612, nov)) is None)
+        caso("portaltp: retrato do mesmo mês com menos linhas não tem motivo (a queda não vem de um mês novo)",
+             portaltp._motivo_cargos(arq, equipe(m202610={"GAB. A": 5, "GAB. B": 3}), retrato(202610, nov)) is None)
+        caso("portaltp: retrato anterior que não bate com a equipe do mês dele não tem motivo",
+             portaltp._motivo_cargos(arq, equipe(m202610={"GAB. A": 40, "GAB. B": 10}, m202611={"GAB. A": 5, "GAB. B": 3}),
+                                     retrato(202611, nov)) is None)
+        caso("portaltp: retrato sem queda de linhas não precisa de motivo",
+             portaltp._motivo_cargos(arq, eq, retrato(202611, out)) is None)
+        arq.unlink()
+        caso("portaltp: sem retrato anterior, sem motivo", portaltp._motivo_cargos(arq, eq, retrato(202611, nov)) is None)
+    # a ligação na folha(): o motivo só vale se a equipe.csv acabou de ser gravada
+    import inspect
+    fonte = inspect.getsource(portaltp.folha)
+    caso("portaltp: a folha só dá o motivo ao retrato quando a equipe.csv foi gravada",
+         "equipe_ok = gravar_csv(" in fonte and "motivo=_motivo_cargos(arq_c, de, dc) if equipe_ok else None" in fonte)
+
+
+def _lista_do_tce_pe(caso):
+    """TCE-PE: sem a lista de unidades, o link de cada cidade pede a lista uma vez por processo (até 12/2026, uma vez por
+    cidade: 184 pedidos, até ~46 min); a cópia que passou dos 30 dias serve se o pedido falhar."""
+    import json
+    import os
+    import tempfile
+    import time
+    from pathlib import Path
+    from unittest import mock
+
+    from . import util
+    from .tce import pe
+
+    pedidos = []
+
+    def falha(*a, **k):
+        pedidos.append(1)
+        raise RuntimeError("HTTP 503")
+    with mock.patch.object(pe, "unidades", falha), mock.patch.object(pe, "_links", {}), \
+            mock.patch.object(pe, "_links_pedidos", []), mock.patch.object(pe, "log", lambda *a: None):
+        links = [pe._link_cidade(c) for c in ("2611606", "2600054", "2600104")]
+    caso("TCE-PE: sem a lista de unidades, um pedido só no processo, e as cidades ficam com o link geral",
+         pedidos == [1] and links == [None, None, None])
+
+    def tempo(*a, **k):
+        raise util.TempoEsgotado("fim do tempo")
+    with mock.patch.object(pe, "unidades", tempo), mock.patch.object(pe, "_links", {}), mock.patch.object(pe, "_links_pedidos", []):
+        try:
+            pe._link_cidade("2611606")
+            subiu = False
+        except util.TempoEsgotado:
+            subiu = True
+    caso("TCE-PE: o fim do tempo da etapa, na lista de unidades, sobe", subiu)
+
+    lista = [{"NATUREZA": "Prefeitura Municipal", "SITUACAO": "Ativa", "UNIDADEFEDERATIVA": "PE", "MUNICIPIO": "RECIFE",
+              "ID_UNIDADE_GESTORA": 1, "CODIGOMUNICIPIO": "P001"}]
+    with tempfile.TemporaryDirectory() as tmp, mock.patch.object(pe, "CACHE", Path(tmp)), mock.patch.object(pe, "_pedir", falha), \
+            mock.patch.object(pe, "log", lambda *a: None):
+        arq = Path(tmp) / "unidades.json"
+        arq.write_text(json.dumps(lista), encoding="utf-8")
+        velho = time.time() - 40 * 86400
+        os.utime(arq, (velho, velho))
+        n = len(pedidos)
+        u = pe.unidades()
+        caso("TCE-PE: lista de unidades vencida + pedido que falha: fica a cópia (Recife, prefeitura)",
+             len(pedidos) == n + 1 and [(x[1], x[2], x[4]) for x in u] == [("Recife", "prefeitura", "P001")])
+        arq.unlink()
+        try:
+            pe.unidades()
+            sem_copia = False
+        except RuntimeError:
+            sem_copia = True
+        caso("TCE-PE: sem a cópia, o erro da lista de unidades sobe", sem_copia)
+
+
+def _executivo_do_tse(caso):
+    """Prefeituras (prefeituras.comum.eleitos_executivo): o prefeito e o vice eleitos saem do zip do TSE e ficam numa cópia
+    no Git (sem CPF); sem o zip, ou com o zip cortado ou estragado no meio, a cópia; sem a cópia, como antes. Nomes
+    inventados."""
+    import tempfile
+    import zipfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import util
+    from .prefeituras import comum as pc
+
+    cab = ["CD_CARGO", "DS_SIT_TOT_TURNO", "NM_UE", "NM_CANDIDATO", "NM_URNA_CANDIDATO", "SG_PARTIDO",
+           "DS_SITUACAO_CANDIDATURA", "NR_CPF_CANDIDATO"]
+    linhas = [["11", "ELEITO", "TERESINA", "ANA MARIA SILVA", "ANA DA SAÚDE", "PT", "#NE", "11111111111"],
+              ["12", "ELEITO", "TERESINA", "JOÃO PEDRO SOUSA", "JOÃO", "PL", "#NE", "22222222222"],
+              ["11", "NÃO ELEITO", "TERESINA", "JOSÉ NUNES", "ZÉ", "MDB", "APTO", "33333333333"],
+              ["11", "ELEITO", "ALTOS", "BEATRIZ LIMA", "BIA", "MDB", "#NE", "44444444444"]]
+    texto = ("\n".join(";".join(f'"{c}"' for c in l) for l in [cab] + linhas) + "\n").encode("latin1")
+    esperado = {"ANA MARIA SILVA": ("ANA DA SAÚDE", "PT"), "JOAO PEDRO SOUSA": ("JOÃO", "PL")}
+
+    def zip_tse(caminho):
+        with zipfile.ZipFile(caminho, "w") as z:
+            z.writestr("consulta_cand_2024_PI.csv", texto)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        zipado, copia = tmp / "consulta_cand_2024.zip", tmp / "teresina" / pc.COPIA_TSE
+        copia.parent.mkdir()
+        logs = []
+        with mock.patch.object(pc, "TSE_ZIP", zipado), mock.patch.object(pc, "_copia_executivo", lambda cod: copia), \
+                mock.patch.object(pc, "log", lambda *a: logs.append(" ".join(map(str, a)))):
+            caso("prefeituras: sem o zip e sem a cópia, nada (como antes)", pc.eleitos_executivo("PI", "Teresina", 2211001) == {})
+            zip_tse(zipado)
+            do_zip = pc.eleitos_executivo("PI", "Teresina", 2211001)
+            conteudo = copia.read_text(encoding="utf-8") if copia.exists() else ""
+            caso("prefeituras: do zip, o prefeito e o vice eleitos, e a cópia no Git sem CPF",
+                 {util.normalizar_nome(k): v for k, v in do_zip.items()} == esperado
+                 and conteudo.splitlines()[0] == "nome,nome_urna,partido" and "1111" not in conteudo and "JOSÉ" not in conteudo)
+            inteiro = zipado.read_bytes()
+            zipado.unlink()
+            caso("prefeituras: sem o zip, a cópia do Git", pc.eleitos_executivo("PI", "Teresina", 2211001) == do_zip)
+            zipado.write_bytes(inteiro[: len(inteiro) // 2])
+            caso("prefeituras: zip cortado (não abre), a cópia do Git",
+                 pc.eleitos_executivo("PI", "Teresina", 2211001) == do_zip and any("não abre" in l for l in logs))
+            zipado.write_bytes(inteiro.replace("TERESINA".encode("latin1"), "TERESINX".encode("latin1"), 1))
+            logs.clear()
+            caso("prefeituras: zip que abre mas está estragado no meio (CRC), a cópia do Git",
+                 util.zip_abre(zipado) and pc.eleitos_executivo("PI", "Teresina", 2211001) == do_zip
+                 and any("não se lê" in l for l in logs))
+            zip_tse(zipado)
+            outros = {}
+            for erro in (AttributeError("x"), ValueError("y"), util.TempoEsgotado("fim do tempo")):
+                with mock.patch("csv.DictReader", side_effect=erro):
+                    try:
+                        outros[type(erro).__name__] = pc.eleitos_executivo("PI", "Teresina", 2211001) == do_zip
+                    except util.TempoEsgotado:
+                        outros[type(erro).__name__] = "subiu"
+            caso("prefeituras: AttributeError ou ValueError na leitura do zip, a cópia; TempoEsgotado sobe",
+                 outros == {"AttributeError": True, "ValueError": True, "TempoEsgotado": "subiu"})
+            copia.unlink()
+            zipado.write_bytes(inteiro[: len(inteiro) // 2])
+            try:
+                pc.eleitos_executivo("PI", "Teresina", 2211001)
+                sobe = False
+            except zipfile.BadZipFile:
+                sobe = True
+            caso("prefeituras: zip estragado e sem a cópia, o erro sobe (fica a parte anterior da cidade, como antes)", sobe)
+    # cada Prefeitura do site tem a pasta da cópia (a cópia é gravada quando o zip se lê)
+    from . import prefeituras
+    caso("prefeituras: toda cidade tem a pasta da cópia do TSE",
+         all(pc._copia_executivo(m.CFG.get("cod")) is not None for m in prefeituras.CIDADES))
 
 
 if __name__ == "__main__":

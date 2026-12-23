@@ -375,12 +375,15 @@ def _bens_interior(tmp, caso):
     (site / "interior-cargo").mkdir()
     (site / "interior-cargo" / "yy.json").write_text(json.dumps({"meta": {}, "m": {
         "5": {"cad": 3, "c": {"pm": 202610, "ps": [{"n": "A"}, {"n": "Bê", "nc": "B"}, {"n": "C"}]},
-              "pf": {"pm": 202609, "ps": [{"n": "P"}]}, "vp": {"pm": 202609, "ps": [{"n": "V"}]}},
+              "pf": {"pm": 202609, "ps": [{"n": "P", "nc": "P"}]}, "vp": {"pm": 202609, "ps": [{"n": "V", "nc": "V"}]}},
         "6": {"cad": 3, "c": {"pm": 202610, "ps": [{"n": "A"}, {"n": "B"}]}},
         "7": {"cad": 3, "c": {"pm": 202610, "ps": [{"n": "A"}, {"n": "B"}, {"n": "C"}]},
-              "pf": {"pm": 202610, "ps": []}, "vp": {"pm": 202610, "ps": [{"n": "V"}]}},
+              "pf": {"pm": 202610, "ps": []}, "vp": {"pm": 202610, "ps": [{"n": "V", "nc": "V"}]}},
         "8": {"cad": 3, "c": {"pm": 202610, "ps": [{"n": "A"}, {"n": "B"}, {"n": "C"}]},
-              "pf": {"pm": 202610, "ps": [{"n": "P"}]}}}}), encoding="utf-8")
+              "pf": {"pm": 202610, "ps": [{"n": "P", "nc": "P"}]}},
+        "9": {"cad": 3, "c": {"pm": 202610, "ps": [{"n": "A"}, {"n": "B"}, {"n": "C"}]},
+              "pf": {"pm": 202610, "ps": [{"n": "Pe Dr O"}]}, "vp": {"pm": 202610, "ps": [{"n": "V", "nc": "V"}]}}}}),
+        encoding="utf-8")
     with mock.patch.object(B, "_cadeiras", lambda: Counter()):
         prova = B._prova_fora_do_cargo(site, "yy")
         caso("bens do interior, valor por cargo: quem não está na lista do último mês de nenhum cargo saiu",
@@ -393,6 +396,8 @@ def _bens_interior(tmp, caso):
              prova("7", dict.fromkeys("ABCDE"), dict.fromkeys("ABC")), None)
         caso("bens do interior, valor por cargo: sem a lista do vice não prova",
              prova("8", dict.fromkeys("ABCDE"), dict.fromkeys("ABC")), None)
+        caso("bens do interior, valor por cargo: o prefeito na lista sem o nome civil (nc) não prova (pode ser quem saiu, "
+             "com o nome estragado)", prova("9", dict.fromkeys(["A", "B", "C", "Pedro"]), dict.fromkeys("ABC")), None)
         caso("bens do interior, valor por cargo: quem está na lista (pelo nome civil, nc) não saiu",
              prova("5", dict.fromkeys("ABDEF"), dict.fromkeys("A")), None)
         caso("bens do interior, valor por cargo: o prefeito na lista do cargo dele não saiu",
@@ -405,9 +410,11 @@ def _bens_interior(tmp, caso):
     # interior (CE, PB): o prefeito e o vice que saíram se provam pela folha da Prefeitura (outra pessoa com x = 1 no mesmo
     # bloco, no último mês dela), nunca só pela da Câmara (23/12/2026)
     def interior_pref(v, pf, vp):
+        # (nome na folha, x) ou (nome na folha, x, nome civil do TSE): sem o terceiro, nc = o nome na folha
+        pessoa = lambda t: {"n": t[0], "x": t[1], "nc": t[2] if len(t) > 2 else t[0]}
         (site / "interior" / "xp.json").write_text(json.dumps({"meta": {}, "m": {"4": {
             "uc": "202610", "up": "202610", "v": [{"n": n, "x": x} for n, x in v],
-            "pf": [{"n": n, "x": x} for n, x in pf], "vp": [{"n": n, "x": x} for n, x in vp]}}}), encoding="utf-8")
+            "pf": [pessoa(t) for t in pf], "vp": [pessoa(t) for t in vp]}}}), encoding="utf-8")
         with mock.patch.object(B, "_cadeiras", lambda: Counter({"4": 3})):
             return B._prova_fora_do_cargo(site, "xp")
     camara = no("ABC")
@@ -418,6 +425,19 @@ def _bens_interior(tmp, caso):
          interior_pref(camara, [("Pref", 0), ("Novo", 1)], [("Vice", 1)])("4", antes, dict.fromkeys(["A", "B", "C", "Novo", "Vice"])),
          "1 saiu da lista e não está no cargo pela folha da própria fonte (10/2026; 3 vereadores no cargo, 3 cadeiras; prefeito "
          "no cargo pela folha da Prefeitura (10/2026))")
+    # 23/12/2026 (Granjeiro, Pacatuba e Tabuleiro do Norte, CE): o "outro" no cargo é a mesma pessoa, com o nome estragado
+    # na folha e sem o nome civil do TSE
+    larissa = "Larissa Souza Torres Camurca"
+    antes_l = dict.fromkeys(["A", "B", "C", "Vice", larissa])
+    caso("bens do interior: o outro prefeito no cargo sem o nome civil (nc) não prova (pode ser quem saiu, com o nome "
+         "estragado)", interior_pref(camara, [("Larissa Camurca", 0, larissa), ("Larissa Souza Torres Camur A", 1, None)],
+                                     [("Vice", 1)])("4", antes_l, dict.fromkeys(["A", "B", "C", "Vice"])), None)
+    caso("bens do interior: o outro prefeito com o mesmo nome na folha de quem saiu não prova",
+         interior_pref(camara, [("Larissa Camurca", 0, larissa), (larissa, 1, "Outra Pessoa")], [("Vice", 1)])(
+             "4", antes_l, dict.fromkeys(["A", "B", "C", "Vice"])), None)
+    caso("bens do interior: o outro prefeito no cargo com o nome civil diferente prova",
+         bool(interior_pref(camara, [("Larissa Camurca", 0, larissa), ("Outra", 1, "Outra Pessoa")], [("Vice", 1)])(
+             "4", antes_l, dict.fromkeys(["A", "B", "C", "Vice"]))), True)
     caso("bens do interior: o vice que saiu sem outro vice no cargo na folha da Prefeitura não prova",
          interior_pref(camara, [("Pref", 1)], [("Vice", 0)])("4", antes, dict.fromkeys(["A", "B", "C", "Pref"])), None)
     caso("bens do interior: o vereador que saiu se prova pela Câmara, mesmo com o cargo de vice vago",

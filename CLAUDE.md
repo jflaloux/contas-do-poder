@@ -45,7 +45,8 @@ armadilhas que não estão escritas em outro lugar.
   histórico de cada fonte em `dados/processados/coletas_*.json`); a rodada do Mac é `rotina/semana-brasil.sh`
   (README, "Duas rodadas"). Robô novo que só abre do Brasil: o nome dele em `SO_BRASIL`. Grupo novo de fontes: o laço
   de `coletar()` com `onde.pular(...)` e `with onde.registrar(...)`, como em `coleta/vereadores/__init__.py`, e o
-  grupo em `coletar.py rodada_brasil()` e em `coleta/situacao.py`.
+  grupo em `coletar.py rodada_brasil()` e em `coleta/situacao.py`, com o nome e o link em `situacao._nomes_e_links` (sem
+  isso, /atualizacao mostra a chave interna, como "federal/municipios" até 12/2026; o teste de fontes confere).
 - O GitHub Actions roda Python 3.11 e o Mac, 3.12 (que soma decimais com compensação): teste com número decimal compara
   com tolerância, nunca com `==` (em 10/11/2026, 31 × 100/31 deu 100 no Mac e 100,00000000000001 no GitHub, e a rodada
   parou nos testes rápidos). Teste novo de coleta: conferir também num clone limpo com o Python do workflow.

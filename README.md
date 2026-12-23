@@ -687,7 +687,9 @@ PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas
   RJ, não está na lista do último mês de nenhum cargo). O prefeito e o vice se provam pela folha da própria Prefeitura,
   nunca pela da Câmara (desde 23/12/2026): no CE e na PB, quem saiu do bloco do prefeito ou do vice precisa de outra pessoa
   no cargo no mesmo bloco, no último mês da Prefeitura; no ES e em PE, como a lista não diz o cargo de quem saiu, a lista do
-  prefeito e a do vice precisam ter alguém (a folha da Prefeitura que vem sem eles não prova nada). Sem a prova, só aquela
+  prefeito e a do vice precisam ter alguém (a folha da Prefeitura que vem sem eles não prova nada). Nos dois casos, quem
+  está no cargo na Prefeitura precisa ter o nome civil do TSE, diferente do de quem saiu: o nome estragado na folha (como
+  "Camur A" no lugar de "Camurça") pode ser a mesma pessoa (Granjeiro, Pacatuba e Tabuleiro do Norte, CE, em 12/2026). Sem a prova, só aquela
   cidade fica com a parte anterior, e a recusa aparece na situação, na fonte do interior da UF. Até
   22/12/2026, uma cidade segurava o estado inteiro (Deputado Irapuan Pinheiro, CE, desde 12/12: 15 para 10 nomes, os 5
   que saíram fora do cargo na folha de out/2026). Neutro: sem ranking,
@@ -860,7 +862,12 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   `portaltp._notas`, desde 23/12/2026): o texto entra nas notas da cidade só quando o site mostra aquele mês e as pessoas nas
   lotações de gabinete de cada mês citado são as que a nota cita; com a parte anterior da cidade no ar, ou se a Câmara
   publicar a folha de um desses meses de novo com outros números, a nota sai (e o log avisa). Hoje: Porto Velho, a folha de
-  nov/2026 (208 pessoas nos gabinetes, contra 531 em outubro e 417 em setembro, pelo `equipe.csv`).
+  nov/2026 (208 pessoas nos gabinetes, contra 531 em outubro e 417 em setembro, pelo `equipe.csv`). O retrato dos cargos
+  (`equipe_cargos.csv`, só o último mês, por gabinete e cargo) entra com menos linhas sem recusa quando a queda é a mesma da
+  `equipe.csv` que acabou de ser gravada (`portaltp._motivo_cargos`, desde 23/12/2026): o retrato novo é de um mês depois
+  do anterior, e cada um tem os mesmos gabinetes e as mesmas pessoas que a equipe do mês dele (até 2 pessoas, ou 5%, a mais
+  por gabinete: quem tem dois cargos conta nos dois). Sem isso, a recusa de 268 para 123 linhas (Porto Velho, nov/2026) se
+  repetiria toda semana, e a situação mostrava a cidade como "falhando" com os dados até novembro.
 - Pagamento único (`pagamento_unico`, desde 08/10/2026): o que a folha paga de uma vez e não se repete fica fora da média por
   mês, como a ajuda de custo dos deputados. Em camaras.json, a categoria entra no total e no mês a mês, como a fonte mostra, e
   a pessoa ganha `aj` (o mês e o valor, no formato do `dados.json`) e `un` (`[aaaamm, valor, nota, link, origem]`, com origem
@@ -954,7 +961,9 @@ Prefeitura publica com o nome de cada servidor. Cada cidade é um módulo com `c
 as linhas desses cargos em `dados/municipios/<cidade>/prefeitura_remuneracao.csv`, que vai para o Git) e `montar()`
 (transforma em linhas comuns: mês, cargo, nome, pasta, salário, 13º, outros, bruto, "cedido"). O `comum.py` faz o
 resto para todas: junta a mesma pessoa escrita de jeitos diferentes, acha o nome de urna e o partido do prefeito e
-do vice (TSE), liga quem também é vereador da cidade à página de vereador, separa os acertos do mês da saída e busca
+do vice (TSE: o zip de candidaturas de 2024 no cache; sem ele, ou com um zip que não abre ou não se lê, a cópia no Git,
+`dados/municipios/<cidade>/prefeito_vice_tse_2024.csv`, só com o nome civil, o de urna e o partido dos eleitos, sem CPF;
+`comum.eleitos_executivo`), liga quem também é vereador da cidade à página de vereador, separa os acertos do mês da saída e busca
 as fotos (Wikimedia Commons; para quem sobrar, a foto da candidatura de 2024 no TSE, quando o nome civil é exatamente o de
 um único candidato a prefeito, vice ou vereador da cidade). Uma cidade fora do ar não para as outras: o site usa o que já estava gravado.
 
@@ -1386,7 +1395,9 @@ vice), o total é o valor dela. Robôs `coleta/tce/es.py`, `pe.py` e `rj.py`, co
   cada município manda ao Tribunal pelo Sagres: por unidade e mês, cada cargo com a quantidade e o total das vantagens
   (o robô faz o mesmo pedido que a página, `PessoalFolhaPagamento!paginaVisualizarAjax`, com todos os cargos numa
   página), e a lista de nomes de cada cargo (página de detalhes, sem valor por pessoa). A lista das câmaras e
-  prefeituras vem da API de Dados Abertos do TCE-PE (`UnidadesJurisdicionadas`). O robots.txt não proíbe nada; um
+  prefeituras vem da API de Dados Abertos do TCE-PE (`UnidadesJurisdicionadas`; fica 30 dias no cache e, se o pedido falha,
+  vale a cópia mais velha; sem nenhuma, a lista é pedida uma vez por processo, e as cidades ficam com o link geral do Tome
+  Conta). O robots.txt não proíbe nada; um
   pedido por vez, com pausa, até 2.000 pedidos por rodada (a semana normal pede ~1.000; a primeira leitura, desde
   jan/2025, levou ~3 horas e ~10.000 pedidos, em 03/10/2026). O servidor do Tome
   Conta não manda o certificado intermediário: `util.ca_com_intermediario` completa a cadeia com o intermediário que o

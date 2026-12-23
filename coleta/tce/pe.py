@@ -87,9 +87,19 @@ def unidades():
     if arq.exists() and time.time() - arq.stat().st_mtime < 30 * 86400:
         d = json.loads(arq.read_text(encoding="utf-8"))
     else:
-        d = _pedir(API_UJ).json()["resposta"]["conteudo"]
-        CACHE.mkdir(parents=True, exist_ok=True)
-        arq.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+        try:
+            d = _pedir(API_UJ).json()["resposta"]["conteudo"]
+        except TempoEsgotado:
+            raise
+        except Exception as e:  # noqa: BLE001 — a lista quase não muda: a cópia que passou do prazo serve
+            if not arq.exists():
+                raise
+            log(f"  TCE-PE: a lista de unidades não abriu ({e}); fica a cópia de "
+                f"{time.strftime('%d/%m/%Y', time.localtime(arq.stat().st_mtime))}")
+            d = json.loads(arq.read_text(encoding="utf-8"))
+        else:
+            CACHE.mkdir(parents=True, exist_ok=True)
+            arq.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     cid = comum.municipios(UF)
     cid.update({k: cid[comum.chave_cidade(v)] for k, v in NOMES_DIFERENTES.items()})
     saida, sem = [], set()
@@ -303,14 +313,21 @@ CFG = {
     "link": None,
 }
 _links = {}
+_links_pedidos = []  # a lista de unidades já foi pedida neste processo (deu certo ou não)
 
 
 def _link_cidade(cod):
-    if not _links:
+    """O link da cidade no Tome Conta. A lista de unidades é pedida uma vez por processo: até 12/2026, sem ela (o TCE-PE
+    fora do ar e a cópia do cache vencida), cada uma das 184 cidades pedia de novo (até ~46 min, e a montagem passava do
+    tempo)."""
+    if not _links_pedidos:
+        _links_pedidos.append(True)
         try:
             _links.update({c: link(cm) for c, _, o, _, cm in unidades() if o == "prefeitura"})
-        except Exception:  # noqa: BLE001 — sem a lista, a cidade fica com o link geral
-            pass
+        except TempoEsgotado:
+            raise
+        except Exception as e:  # noqa: BLE001 — sem a lista, a cidade fica com o link geral
+            log(f"  TCE-PE: sem a lista de unidades ({e}); as cidades ficam com o link geral do Tome Conta")
     return _links.get(cod)
 
 
