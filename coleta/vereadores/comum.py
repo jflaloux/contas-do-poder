@@ -425,15 +425,25 @@ def copia_candidatos_tse(municipio):
     return DADOS / "municipios" / pasta / "candidatos_tse_2024.csv"
 
 
+def _fonte_da_capital(municipio):
+    """A fonte da situação ("vereadores/<módulo>") da capital com esse nome, ou None."""
+    from . import CIDADES
+    from ..onde import chave
+    alvo = normalizar_nome(municipio)
+    return next((chave("vereadores", m) for m in CIDADES if normalizar_nome(m.CFG["n"]) == alvo), None)
+
+
 def candidatos_tse(uf, municipio):
     """Eleitos e suplentes a vereador em 2024 numa cidade: sq (número do candidato no TSE), nome_urna, nome, partido,
     genero (M/F), situacao. Do zip do TSE no cache (a cópia que passou dos 60 dias serve, se o TSE não responder:
-    util.arquivo_eleitoral); sem zip nenhum, ou com um zip que não se lê, da cópia no Git (copia_candidatos_tse)."""
+    util.arquivo_eleitoral); sem zip nenhum, ou com um zip que não se lê, da cópia no Git (copia_candidatos_tse). O zip
+    inteiro (util.zip_inteiro) que não se lê, por mudança no arquivo do TSE ou erro nosso, também põe a falha na situação
+    da cidade (util.anotar_leitura)."""
     import csv
     import io
     import zipfile
     from ..config import CACHE
-    from ..util import ArquivoIndisponivel, arquivo_eleitoral, gravar_csv
+    from ..util import ArquivoIndisponivel, anotar_leitura, arquivo_eleitoral, gravar_csv, zip_inteiro
     zipado = CACHE / "municipios" / "consulta_cand_2024.zip"  # o mesmo arquivo do robô das câmaras (municipios.py)
     copia = copia_candidatos_tse(municipio)
     try:
@@ -453,13 +463,23 @@ def candidatos_tse(uf, municipio):
                                    "genero": l["DS_GENERO"][:1], "situacao": "suplente" if l["DS_SIT_TOT_TURNO"] == "SUPLENTE" else "eleito"})
     except TempoEsgotado:
         raise
-    except Exception as e:  # noqa: BLE001 — zip estragado no meio dá BadZipFile, zlib.error, EOFError, mas também
-        # AttributeError ou ValueError antes do CRC; sem o arquivo da UF, KeyError: a cópia do Git, se houver
+    except Exception as e:  # noqa: BLE001 — separado abaixo: zip estragado ou zip inteiro que não se leu
         if not copia.exists():
             raise
-        log(f"  {municipio}: o arquivo do TSE no cache não se lê ({type(e).__name__}: {e}); ficam os candidatos da cópia em "
-            f"{copia.parent.name}/{copia.name}")
+        if not zip_inteiro(zipado):
+            # estragado no meio (BadZipFile, zlib.error, EOFError, e às vezes AttributeError ou ValueError antes do CRC)
+            log(f"  {municipio}: o arquivo do TSE no cache está estragado ({type(e).__name__}: {e}); ficam os candidatos da "
+                f"cópia em {copia.parent.name}/{copia.name}")
+        else:
+            # zip inteiro: mudança no arquivo do TSE (coluna, nome do arquivo da UF) ou erro nosso. A cópia tem o mesmo
+            # conteúdo (o arquivo de 2024 não muda) e a falha vai para a situação da cidade (util.anotar_leitura), em vez de
+            # a cidade ficar sem montar: com um cabeçalho mudado, as 18 capitais cairiam juntas e a rodada pararia
+            erro = f"o arquivo de candidaturas do TSE está inteiro, mas não se leu ({type(e).__name__}: {e})"
+            log(f"  ERRO {municipio}: {erro}; ficam os candidatos da cópia em {copia.parent.name}/{copia.name}, e a falha vai "
+                "para a situação")
+            anotar_leitura(copia, erro, _fonte_da_capital(municipio))
         return _ler_candidatos(copia)
+    anotar_leitura(copia, fonte=_fonte_da_capital(municipio))
     df = pd.DataFrame(linhas)
     if len(df) and copia.parent.exists():
         texto = df.to_csv(index=False)

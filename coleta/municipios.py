@@ -31,6 +31,10 @@ from .config import CACHE, DADOS, HOJE
 from .util import ArquivoIndisponivel, TempoEsgotado, _sessao, arquivo_eleitoral, baixar, dado_velho, gravar_csv, ler_json, log, normalizar_nome, salvar_json, verificar_prazo
 
 SICONFI = "https://apidatalake.tesouro.gov.br/ords/siconfi/tt"
+# a página pública do Siconfi em que qualquer pessoa consulta as Contas Anuais (DCA) de cada ente, para o link do site (a API
+# acima devolve JSON cru); aberta pela sessão do robô em 23/12/2026: "Consultar Contas Anuais | Área pública | Siconfi" (a
+# consulta pede um hCaptcha a quem a faz; o robô não a usa)
+PAGINA_SICONFI = "https://siconfi.tesouro.gov.br/siconfi/pages/public/consulta_finbra/finbra_list.jsf"
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele/consulta_cand/consulta_cand_2024.zip"
 PASTA = DADOS / "municipios"
 C = CACHE / "municipios"

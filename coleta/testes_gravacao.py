@@ -398,6 +398,19 @@ def _bens_interior(tmp, caso):
              prova("8", dict.fromkeys("ABCDE"), dict.fromkeys("ABC")), None)
         caso("bens do interior, valor por cargo: o prefeito na lista sem o nome civil (nc) não prova (pode ser quem saiu, "
              "com o nome estragado)", prova("9", dict.fromkeys(["A", "B", "C", "Pedro"]), dict.fromkeys("ABC")), None)
+        # revisão de 12/2026: quem saiu e foi candidato a vereador em 2024 na cidade (o cargo da candidatura do registro)
+        # se prova pela Câmara, sem a lista da Prefeitura; quem foi candidato a prefeito ou vice, ou de cargo desconhecido, não
+        com_cargo = lambda **sq: {n: [2024, 1000, 1, 1000, 0, 0, 0, 0, "1", s] for n, s in sq.items()}
+        with mock.patch.object(B, "_cargos_2024", {"YY": {"s13": "13", "s11": "11"}}):
+            caso("bens do interior, valor por cargo: o candidato a vereador que saiu se prova pela Câmara, mesmo com o "
+                 "prefeito sem o nome civil", prova("9", {**dict.fromkeys("ABC"), **com_cargo(D="s13")}, dict.fromkeys("ABC")),
+                 "1 saiu da lista e não está no cargo pela folha da própria fonte (10/2026; 3 vereadores no cargo, 3 cadeiras)")
+            caso("bens do interior, valor por cargo: o candidato a prefeito que saiu ainda precisa da lista da Prefeitura",
+                 prova("9", {**dict.fromkeys("ABC"), **com_cargo(D="s11")}, dict.fromkeys("ABC")), None)
+            caso("bens do interior, valor por cargo: candidatura sem cargo conhecido precisa da lista da Prefeitura",
+                 prova("9", {**dict.fromkeys("ABC"), **com_cargo(D="s99")}, dict.fromkeys("ABC")), None)
+            caso("bens do interior, valor por cargo: um vereador e um prefeito saindo juntos precisam da Prefeitura",
+                 prova("9", {**dict.fromkeys("ABC"), **com_cargo(D="s13", E="s11")}, dict.fromkeys("ABC")), None)
         caso("bens do interior, valor por cargo: quem está na lista (pelo nome civil, nc) não saiu",
              prova("5", dict.fromkeys("ABDEF"), dict.fromkeys("A")), None)
         caso("bens do interior, valor por cargo: o prefeito na lista do cargo dele não saiu",

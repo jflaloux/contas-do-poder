@@ -207,7 +207,10 @@ o mesmo endereço só é pedido de novo 30 dias depois do 403, em qualquer rodad
 403, não da rodada que esperou); as fotos do TSE seguem a mesma regra. Sem cópia, o 403 só não se repete na mesma rodada
 (`util.recusado_403`: no GitHub, a mesma execução do workflow; no Mac, 12 horas). Sem cópia nenhuma no cache, as
 capitais montam com a cópia do que já foi lido do TSE, no Git (`dados/municipios/<cidade>/candidatos_tse_2024.csv`: número
-da candidatura, nomes, partido, gênero e situação, sem CPF; `vereadores.comum.candidatos_tse`), e os vereadores eleitos de
+da candidatura, nomes, partido, gênero e situação, sem CPF; `vereadores.comum.candidatos_tse`; também com o zip estragado,
+pelo CRC de `util.zip_inteiro`; com o zip inteiro que não se lê, por coluna mudada no TSE ou erro nosso, a cópia fica e a
+falha vai para a situação da cidade, `util.anotar_leitura`, recusa do tipo "leitura" que não conta como lugar segurado,
+porque um cabeçalho mudado derrubaria as 18 capitais de uma vez e pararia a rodada), e os vereadores eleitos de
 todas as cidades ficam como estão em `dados/municipios/vereadores.csv`. Em 22/12/2026, o zip de candidaturas de 2024 do
 GitHub (de 20/10) passou dos 60 dias, o TSE respondeu 403 ao GitHub, cada capital pediu o arquivo de novo (21 vezes, 4
 tentativas cada) e 18 capitais ficaram sem montar (a gravação segura manteve a parte anterior de cada uma).
@@ -694,7 +697,10 @@ PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas
   RJ, não está na lista do último mês de nenhum cargo). O prefeito e o vice se provam pela folha da própria Prefeitura,
   nunca pela da Câmara (desde 23/12/2026): no CE e na PB, quem saiu do bloco do prefeito ou do vice precisa de outra pessoa
   no cargo no mesmo bloco, no último mês da Prefeitura; no ES e em PE, como a lista não diz o cargo de quem saiu, a lista do
-  prefeito e a do vice precisam ter alguém (a folha da Prefeitura que vem sem eles não prova nada). Nos dois casos, quem
+  prefeito e a do vice precisam ter alguém (a folha da Prefeitura que vem sem eles não prova nada), a não ser que todos os
+  que saíram tenham sido candidatos a vereador em 2024 na cidade (o cargo da candidatura do registro dos bens, pelo zip de
+  candidaturas que já está no cache: `bens._cargo_da_candidatura`; sem isso, só 61 de 78 cidades do ES e 144 de 184 de PE
+  podiam provar uma saída). Nos dois casos, quem
   está no cargo na Prefeitura precisa ter o nome civil do TSE, diferente do de quem saiu: o nome estragado na folha (como
   "Camur A" no lugar de "Camurça") pode ser a mesma pessoa (Granjeiro, Pacatuba e Tabuleiro do Norte, CE, em 12/2026). Sem a prova, só aquela
   cidade fica com a parte anterior, e a recusa aparece na situação, na fonte do interior da UF. Até
@@ -970,7 +976,7 @@ as linhas desses cargos em `dados/municipios/<cidade>/prefeitura_remuneracao.csv
 resto para todas: junta a mesma pessoa escrita de jeitos diferentes, acha o nome de urna e o partido do prefeito e
 do vice (TSE: o zip de candidaturas de 2024 no cache; sem ele, ou com um zip que não abre ou não se lê, a cópia no Git,
 `dados/municipios/<cidade>/prefeito_vice_tse_2024.csv`, só com o nome civil, o de urna e o partido dos eleitos, sem CPF;
-`comum.eleitos_executivo`), liga quem também é vereador da cidade à página de vereador, separa os acertos do mês da saída e busca
+`comum.eleitos_executivo`, com a mesma regra das capitais para o zip inteiro que não se lê), liga quem também é vereador da cidade à página de vereador, separa os acertos do mês da saída e busca
 as fotos (Wikimedia Commons; para quem sobrar, a foto da candidatura de 2024 no TSE, quando o nome civil é exatamente o de
 um único candidato a prefeito, vice ou vereador da cidade). Uma cidade fora do ar não para as outras: o site usa o que já estava gravado.
 

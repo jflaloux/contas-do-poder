@@ -173,7 +173,8 @@ def _fontes_da_recusa(arquivo, ev):
 
 
 ROTULO_RECUSA = {"cobertura": "Recusado por perda de cobertura (fica o dado anterior)",
-                 "trava": "Segurado pela trava da montagem (não passaria na conferência; fica a parte anterior)"}
+                 "trava": "Segurado pela trava da montagem (não passaria na conferência; fica a parte anterior)",
+                 "leitura": "Arquivo da fonte inteiro que não se leu (mudança no arquivo ou erro nosso; fica a cópia no Git)"}
 
 
 def recusas_ativas():
@@ -387,10 +388,10 @@ def _nomes_e_links():
                                   "https://dadosabertos.camara.leg.br/swagger/api.html")
     # as Câmaras de todas as cidades (coleta/municipios.py) e a renda de quem trabalha (coleta/renda.py): até 12/2026, o site
     # mostrava a chave interna ("federal/municipios") no lugar do nome
-    from .municipios import SICONFI
+    from .municipios import PAGINA_SICONFI
     from .renda import FONTE as FONTE_RENDA
     saida["federal/municipios"] = ("Câmaras Municipais de todas as cidades: custo da Câmara (Tesouro Nacional, Siconfi), "
-                                   "vereadores eleitos (TSE) e salário médio da cidade (IBGE)", None, f"{SICONFI}/entes")
+                                   "vereadores eleitos (TSE) e salário médio da cidade (IBGE)", None, PAGINA_SICONFI)
     saida["federal/renda"] = ("Renda de quem trabalha no Brasil (IBGE, PNAD Contínua)", None, FONTE_RENDA)
     for sigla, m in _ler("judiciario.json").get("meta", {}).get("orgaos", {}).items():
         saida[f"judiciario/{sigla.lower()}"] = (m.get("n") or sigla, None, m.get("fonte"))

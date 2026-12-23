@@ -1768,22 +1768,36 @@ def _arquivos_do_tse(caso):
             util._falhou_nesta_execucao.clear()
             logs.clear()
             no_meio = vc.candidatos_tse("PI", "Teresina")
-            caso("candidatos_tse: zip que abre mas está estragado no meio (CRC): a cópia do Git",
-                 util.zip_abre(zipado) and no_meio.equals(do_zip) and any("não se lê" in l for l in logs))
-            # o zip estragado no meio também dá AttributeError ou ValueError antes do CRC: qualquer erro de leitura vale a cópia,
-            # menos o fim do tempo da etapa (TempoEsgotado), que sobe
+            caso("candidatos_tse: zip que abre mas está estragado no meio (CRC): a cópia do Git, sem falha na situação",
+                 util.zip_abre(zipado) and not util.zip_inteiro(zipado) and no_meio.equals(do_zip)
+                 and any("está estragado" in l for l in logs))
+            # zip inteiro (testzip certo) que não se lê: mudança no arquivo do TSE ou erro nosso. A cópia (o mesmo conteúdo) e
+            # a falha na situação da cidade (recusa do tipo "leitura", que não conta como lugar segurado); a leitura que volta
+            # tira a falha; o fim do tempo da etapa (TempoEsgotado) sobe
             zip_tse(zipado, 1)
-            outros = {}
-            for erro in (AttributeError("'NoneType' object has no attribute 'read'"), ValueError("I/O operation on closed file"),
-                         util.TempoEsgotado("fim do tempo")):
+            outros, eventos = {}, []
+            with mock.patch.object(util, "_anotar", lambda rel, ev: eventos.append((rel, ev))):
+                for erro in (KeyError("DS_GENERO"), AttributeError("x"), util.TempoEsgotado("fim do tempo")):
+                    util._falhou_nesta_execucao.clear()
+                    logs.clear()
+                    with mock.patch("csv.DictReader", side_effect=erro):
+                        try:
+                            outros[type(erro).__name__] = (vc.candidatos_tse("PI", "Teresina").equals(do_zip)
+                                                           and any(l.startswith("  ERRO") for l in logs))
+                        except util.TempoEsgotado:
+                            outros[type(erro).__name__] = "subiu"
+                recusas = [ev for _, ev in eventos if ev["estado"] == "recusado"]
+                caso("candidatos_tse: zip inteiro que não se lê (coluna mudada, erro nosso): a cópia, ERRO no log e a falha "
+                     "na situação da cidade; TempoEsgotado sobe",
+                     util.zip_inteiro(zipado) and outros == {"KeyError": True, "AttributeError": True, "TempoEsgotado": "subiu"}
+                     and len(recusas) == 2 and all(ev["tipo"] == "leitura" and ev["fonte"] == "vereadores/teresina"
+                                                   and "DS_GENERO" in recusas[0]["texto"] for ev in recusas)
+                     and all(rel.endswith("teresina/candidatos_tse_2024.csv") for rel, _ in eventos))
+                eventos.clear()
                 util._falhou_nesta_execucao.clear()
-                with mock.patch("csv.DictReader", side_effect=erro):
-                    try:
-                        outros[type(erro).__name__] = vc.candidatos_tse("PI", "Teresina").equals(do_zip)
-                    except util.TempoEsgotado:
-                        outros[type(erro).__name__] = "subiu"
-            caso("candidatos_tse: AttributeError ou ValueError na leitura do zip: a cópia do Git; TempoEsgotado sobe",
-                 outros == {"AttributeError": True, "ValueError": True, "TempoEsgotado": "subiu"})
+                vc.candidatos_tse("PI", "Teresina")
+                caso("candidatos_tse: a leitura que volta marca a falha como resolvida",
+                     [ev["estado"] for _, ev in eventos] == ["aceito"])
 
         # municipios.vereadores: o caso de 22/12 (cópia velha + 403) e sem cópia nenhuma
         pasta = tmp / "muni"
@@ -1881,6 +1895,21 @@ def _nomes_da_situacao(caso):
          len(ids) > 50 and not sem)
     caso("situação: as Câmaras de todas as cidades e a renda (IBGE) têm nome e link",
          all(nomes[k][0] != k and str(nomes[k][2] or "").startswith("https://") for k in ("federal/municipios", "federal/renda")))
+    caso("situação: o link das Câmaras de todas as cidades é a página de consulta do Siconfi, não a API (JSON cru)",
+         "siconfi.tesouro.gov.br/siconfi/pages/public/" in nomes["federal/municipios"][2] and "apidatalake" not in nomes["federal/municipios"][2])
+    # a recusa do tipo "leitura" (a cópia no Git que ficou: util.anotar_leitura) aparece na fonte certa, com o rótulo dela, e
+    # não conta como lugar segurado na conferência
+    from unittest import mock
+
+    from . import conferir, util
+    ev = {"dados/municipios/teresina/candidatos_tse_2024.csv": {"estado": "recusado", "quando": "2026-12-23T10:00:00+00:00",
+                                                               "fonte": "vereadores/teresina", "tipo": "leitura", "texto": "x"}}
+    with mock.patch.object(situacao, "ler_recusas", lambda: ev), mock.patch.object(util, "ler_recusas", lambda: ev):
+        por_fonte, sem_fonte = situacao.recusas_ativas()
+        partes = conferir.partes_recusadas()
+    caso("situação: a cópia do TSE que ficou aparece na cidade, com o rótulo da leitura, e não é lugar segurado",
+         list(por_fonte) == ["vereadores/teresina"] and por_fonte["vereadores/teresina"][0][2] == "leitura"
+         and "leitura" in situacao.ROTULO_RECUSA and not sem_fonte and partes == [])
 
 
 def _retrato_dos_cargos(caso):
@@ -2036,17 +2065,21 @@ def _executivo_do_tse(caso):
             logs.clear()
             caso("prefeituras: zip que abre mas está estragado no meio (CRC), a cópia do Git",
                  util.zip_abre(zipado) and pc.eleitos_executivo("PI", "Teresina", 2211001) == do_zip
-                 and any("não se lê" in l for l in logs))
+                 and any("está estragado" in l for l in logs))
             zip_tse(zipado)
-            outros = {}
-            for erro in (AttributeError("x"), ValueError("y"), util.TempoEsgotado("fim do tempo")):
-                with mock.patch("csv.DictReader", side_effect=erro):
-                    try:
-                        outros[type(erro).__name__] = pc.eleitos_executivo("PI", "Teresina", 2211001) == do_zip
-                    except util.TempoEsgotado:
-                        outros[type(erro).__name__] = "subiu"
-            caso("prefeituras: AttributeError ou ValueError na leitura do zip, a cópia; TempoEsgotado sobe",
-                 outros == {"AttributeError": True, "ValueError": True, "TempoEsgotado": "subiu"})
+            outros, eventos = {}, []
+            with mock.patch.object(util, "_anotar", lambda rel, ev: eventos.append((rel, ev))), \
+                    mock.patch.object(pc, "_fonte_da_prefeitura", lambda cod: "prefeituras/teste"):
+                for erro in (KeyError("NM_UE"), AttributeError("x"), util.TempoEsgotado("fim do tempo")):
+                    with mock.patch("csv.DictReader", side_effect=erro):
+                        try:
+                            outros[type(erro).__name__] = pc.eleitos_executivo("PI", "Teresina", 2211001) == do_zip
+                        except util.TempoEsgotado:
+                            outros[type(erro).__name__] = "subiu"
+                recusas = [ev for _, ev in eventos if ev["estado"] == "recusado"]
+                caso("prefeituras: zip inteiro que não se lê, a cópia e a falha na situação da Prefeitura; TempoEsgotado sobe",
+                     outros == {"KeyError": True, "AttributeError": True, "TempoEsgotado": "subiu"} and len(recusas) == 2
+                     and all(ev["tipo"] == "leitura" and ev["fonte"] == "prefeituras/teste" for ev in recusas))
             copia.unlink()
             zipado.write_bytes(inteiro[: len(inteiro) // 2])
             try:

@@ -623,6 +623,40 @@ def zip_abre(caminho):
         return False
 
 
+_zips_inteiros = {}
+
+
+def zip_inteiro(caminho):
+    """O zip abre e cada arquivo dele passa na conferência do CRC (ZipFile.testzip)? Separa o zip estragado (cortado no
+    download ou no cache: vale a cópia no Git) da leitura que falha com o zip inteiro (mudança no arquivo da fonte ou erro
+    nosso: anotar_leitura). O resultado fica guardado por processo (pelo tamanho e pela data do arquivo)."""
+    import zipfile
+    try:
+        st = Path(caminho).stat()
+        chave = (str(caminho), st.st_size, st.st_mtime_ns)
+        if chave not in _zips_inteiros:
+            with zipfile.ZipFile(caminho) as z:
+                _zips_inteiros[chave] = bool(z.namelist()) and z.testzip() is None
+        return _zips_inteiros[chave]
+    except Exception:  # noqa: BLE001 — qualquer erro na conferência do zip é zip estragado
+        return False
+
+
+def anotar_leitura(caminho, erro=None, fonte=None):
+    """A leitura de um arquivo de fora que tem cópia no Git (o zip de candidaturas do TSE -> candidatos_tse_2024.csv das
+    capitais e prefeito_vice_tse_2024.csv das Prefeituras). Com `erro` (o zip inteiro que não se leu: mudança no arquivo da
+    fonte ou erro nosso), a cópia fica e a falha vai para a situação, na fonte (`fonte`), como recusa do tipo "leitura" em
+    recusas_<lugar>.json, que a conferência não conta como lugar segurado (só as partes de camaras.json, prefeituras.json e
+    assembleias.json contam); sem `erro`, a leitura voltou e a recusa anterior, se houver, passa a aceita. Decisão de
+    12/2026: um cabeçalho mudado no TSE derrubaria a montagem das 18 capitais de uma vez (3 ou mais seguradas param a
+    rodada), e a cópia tem o mesmo conteúdo do arquivo de 2024, que não muda."""
+    rel = _rel(caminho)
+    if erro:
+        _anotar(rel, {"estado": "recusado", "quando": _agora_iso(), "fonte": fonte, "tipo": "leitura", "texto": str(erro)[:300]})
+    else:
+        _anotar(rel, {"estado": "aceito", "quando": _agora_iso(), "fonte": fonte})
+
+
 def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", timeout=600):
     """Um arquivo do TSE (zip de candidaturas ou de bens, cdn.tse.jus.br) em `destino`, no cache, baixado de novo quando passa
     de `dias` dias (None: só quando falta). O arquivo de eleição encerrada quase não muda (eleição suplementar, decisão da
@@ -1158,7 +1192,8 @@ def desde_da_recusa(ev):
 
 
 def tipo_da_recusa(ev):
-    """"trava" (a parte segurada pela trava da montagem, recusar_parte) ou "cobertura" (a gravação que perdia cobertura). Os
+    """"trava" (a parte segurada pela trava da montagem, recusar_parte), "leitura" (a cópia no Git que ficou porque o arquivo
+    de fora não se leu, anotar_leitura) ou "cobertura" (a gravação que perdia cobertura). Os
     eventos de antes de 19/12/2026 não têm o tipo: o da trava tem a perda "p/<chave>=<valor>" com 0 antes e 0 depois."""
     if ev.get("tipo"):
         return ev["tipo"]

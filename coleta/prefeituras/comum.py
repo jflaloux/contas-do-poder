@@ -197,15 +197,23 @@ def _copia_executivo(cod):
     return pasta / COPIA_TSE if pasta else None
 
 
+def _fonte_da_prefeitura(cod):
+    """A fonte da situação ("prefeituras/<módulo>") da Prefeitura com esse código do IBGE, ou None."""
+    from . import CIDADES
+    from ..onde import chave
+    return next((chave("prefeituras", m) for m in CIDADES if str(m.CFG.get("cod")) == str(cod)), None)
+
+
 def eleitos_executivo(uf, municipio, cod=None):
     """{nome civil normalizado: (nome de urna, partido)} do prefeito e do vice eleitos em 2024, do zip do TSE no cache (o
     mesmo das Câmaras; quem baixa é o robô das Câmaras). Sem o zip, ou com um zip que não abre ou não se lê (util.zip_abre;
     estragado no meio), a cópia no Git (_copia_executivo), como as capitais fazem com os vereadores
     (vereadores.comum.candidatos_tse). Sem a cópia, como antes: sem o zip, nada (a cidade monta sem os nomes do TSE); com o
-    zip estragado, o erro sobe (fica a parte anterior da cidade). Em 23/12/2026, numa cópia com o zip cortado, as 10
+    zip estragado, o erro sobe (fica a parte anterior da cidade). O zip inteiro (util.zip_inteiro) que não se lê também
+    põe a falha na situação da Prefeitura (util.anotar_leitura). Em 23/12/2026, numa cópia com o zip cortado, as 10
     Prefeituras ficavam sem montar."""
     import zipfile
-    from ..util import gravar_csv, zip_abre
+    from ..util import anotar_leitura, gravar_csv, zip_abre, zip_inteiro
     copia = _copia_executivo(cod) if cod is not None else None
 
     def da_copia(motivo, erro=None):
@@ -239,8 +247,16 @@ def eleitos_executivo(uf, municipio, cod=None):
                         nomes[chave] = l["NM_CANDIDATO"].strip()
     except TempoEsgotado:
         raise
-    except Exception as e:  # noqa: BLE001 — zip estragado no meio (BadZipFile, zlib.error, EOFError, ValueError...)
-        return da_copia(f"o arquivo do TSE no cache não se lê ({type(e).__name__}: {e})", e)
+    except Exception as e:  # noqa: BLE001 — zip estragado, ou zip inteiro que não se leu (como nas capitais)
+        if not zip_inteiro(TSE_ZIP):
+            return da_copia(f"o arquivo do TSE no cache está estragado ({type(e).__name__}: {e})", e)
+        erro = f"o arquivo de candidaturas do TSE está inteiro, mas não se leu ({type(e).__name__}: {e})"
+        if copia and copia.exists():
+            log(f"  ERRO Prefeitura de {municipio}: {erro}; a falha vai para a situação")
+            anotar_leitura(copia, erro, _fonte_da_prefeitura(cod))
+        return da_copia(erro, e)
+    if copia:
+        anotar_leitura(copia, fonte=_fonte_da_prefeitura(cod))
     if saida and copia and copia.parent.exists():
         df = pd.DataFrame([{"nome": nomes[k], "nome_urna": u, "partido": pt} for k, (u, pt) in sorted(saida.items())])
         if not copia.exists() or copia.read_text(encoding="utf-8") != df.to_csv(index=False):

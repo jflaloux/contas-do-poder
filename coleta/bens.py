@@ -41,7 +41,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 from .config import CACHE, DADOS, RAIZ
-from .util import arquivo_eleitoral, gravar_json, gravar_json_por_chave, gravar_linhas, hoje_brasil, log, normalizar_nome
+from .util import arquivo_eleitoral, gravar_json, gravar_json_por_chave, gravar_linhas, hoje_brasil, log, normalizar_nome, zip_abre
 
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele"
 C = CACHE / "bens"
@@ -472,6 +472,33 @@ def _cadeiras():
         return Counter()
 
 
+_cargos_2024 = {}  # UF -> {SQ: CD_CARGO} das candidaturas de 2024 (_cargo_da_candidatura)
+
+
+def _cargo_da_candidatura(uf, reg):
+    """O cargo (CD_CARGO: "11" prefeito, "12" vice, "13" vereador) da candidatura de 2024 de um registro dos bens do
+    interior ([ano, ..., ue, sq]), pelo que já foi lido nesta execução (_candidatos) ou pelo zip de candidaturas de 2024 que
+    já está no cache, sem pedido nenhum; None se não der para saber (aí vale a regra mais exigente)."""
+    if not isinstance(reg, (list, tuple)) or len(reg) < 2 or str(reg[0]) != "2024":
+        return None
+    u = uf.upper()
+    if u not in _cargos_2024:
+        cargos = {}
+        if (2024, u) in _cand:
+            cargos = {str(sq): i[2] for sq, i in _cand[(2024, u)][1].items()}
+        else:
+            arq = C / "consulta_cand_2024.zip"
+            try:
+                if zip_abre(arq):
+                    cargos = {l["SQ_CANDIDATO"]: l["CD_CARGO"] for l in _linhas(arq, "consulta_cand_2024", u)
+                              if l["CD_ELEICAO"] in ELEICOES[2024]}
+            except Exception as e:  # noqa: BLE001 — sem o cargo, vale a regra mais exigente (a prova da Prefeitura)
+                log(f"  Bens declarados ({u}): o cargo das candidaturas de 2024 não se leu ({type(e).__name__}: {e})")
+                cargos = {}
+        _cargos_2024[u] = cargos
+    return _cargos_2024[u].get(str(reg[-1]))
+
+
 def _prova_fora_do_cargo(site, uf):
     """motivo_da_parte (util.gravar_json_por_chave) dos bens do interior de uma UF. A cidade que perdeu nomes só entra com a
     redução quando todos os que saíram da lista não estão mais no cargo pela folha da própria fonte e a folha do último mês
@@ -482,8 +509,9 @@ def _prova_fora_do_cargo(site, uf):
     (não está na do último mês dela) e não tem outro registro no cargo; quem saiu do bloco do prefeito (pf) ou do vice (vp)
     precisa de outra pessoa com x = 1 no mesmo bloco. site/dados/interior-cargo/<uf>.json (ES, PE, RJ): não está na lista de
     nomes do último mês (ps) de nenhum cargo; como a lista não diz o cargo de quem saiu, a do prefeito e a do vice também
-    precisam ter alguém. Nos dois, quem está no cargo na Prefeitura precisa ter o nome civil do TSE (nc), diferente do de
-    quem saiu (o nome estragado na folha pode ser a mesma pessoa). Sem a prova, None: a cidade fica com a parte anterior.
+    precisam ter alguém, a não ser que todos os que saíram tenham sido candidatos a vereador em 2024 (o cargo da
+    candidatura do registro). Nos dois, quem está no cargo na Prefeitura precisa ter o nome civil do TSE (nc), diferente do
+    de quem saiu (o nome estragado na folha pode ser a mesma pessoa). Sem a prova, None: a cidade fica com a parte anterior.
     Decisões de 22 e 23/12/2026: mostrar os bens só de quem está no cargo já é a regra do projeto (Deputado Irapuan Pinheiro,
     CE: os 5 que saíram têm x = 0 na folha de 10/2026, com 9 vereadores no cargo e 9 cadeiras)."""
     nada = lambda *_: None
@@ -531,8 +559,13 @@ def _prova_fora_do_cargo(site, uf):
             fora = set(saiu)
             vereadores = len((m.get("c") or {}).get("ps") or [])
             mes, cad = (m.get("c") or {}).get("pm"), m.get("cad") or cadeiras.get(str(cid))
-            # a lista não diz o cargo de quem saiu: o prefeito e o vice da lista da Prefeitura (ps) precisam ser outros
-            da_prefeitura = ["pf", "vp"]
+            # a lista não diz o cargo de quem saiu: quem não foi candidato a vereador em 2024 na cidade (pela candidatura do
+            # registro dos bens, _cargo_da_candidatura) pode ser o prefeito ou o vice, e aí o prefeito e o vice da lista da
+            # Prefeitura (ps) precisam ser outros; se todos os que saíram foram candidatos a vereador, basta a Câmara
+            # (revisão de 12/2026: no ES, só 61 de 78 cidades podiam provar uma saída, e em PE 144 de 184, porque o prefeito
+            # ou o vice da lista não tem o nome civil do TSE)
+            so_vereadores = all(_cargo_da_candidatura(uf, (antes or {}).get(n)) == "13" for n in saiu)
+            da_prefeitura = [] if so_vereadores else ["pf", "vp"]
             prefeitura_ok = all(outros_no_cargo((m.get(b) or {}).get("ps") or []) for b in da_prefeitura)
             meses_pref = {(m.get(b) or {}).get("pm") for b in da_prefeitura}
         if not cad or vereadores < cad or not prefeitura_ok or any(n in no_cargo or n not in fora for n in saiu):
