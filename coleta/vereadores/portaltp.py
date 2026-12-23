@@ -373,17 +373,20 @@ def montar(cfg, tipos, baixar_fotos=False):
 
 
 def _notas(cfg, ate, gabinetes_mes):
-    """As notas da cidade no site: as fixas (cfg["site"]["notas"]) e as de um mês (cfg["notas_do_mes"]: [(AAAAMM, pessoas
-    nos gabinetes naquele mês, texto)]), que só entram quando o site mostra o mês (até ultimo_mes) e a equipe dele é a que
-    a nota descreve. A nota fala de um mês da folha; com a parte anterior da cidade no ar (sem o mês), ela não existe; e,
-    se a Câmara publicar a folha do mês de novo com outros números, a nota sai e o log avisa."""
+    """As notas da cidade no site: as fixas (cfg["site"]["notas"]) e as de um mês (cfg["notas_do_mes"]: [(AAAAMM, {AAAAMM:
+    pessoas nos gabinetes} de cada mês que o texto cita, texto)]), que só entram quando o site mostra o mês (até ultimo_mes)
+    e a equipe de cada mês citado é a que a nota descreve. A nota fala de um mês da folha; com a parte anterior da cidade no
+    ar (sem o mês), ela não existe; e, se a Câmara publicar a folha de um desses meses de novo com outros números, a nota sai
+    e o log avisa."""
     notas = list(cfg["site"].get("notas") or [])
-    for am, pessoas, texto in cfg.get("notas_do_mes") or []:
+    for am, citados, texto in cfg.get("notas_do_mes") or []:
         if am > ate or am not in gabinetes_mes:
             continue
-        if gabinetes_mes[am] != pessoas:
-            log(f"  {cfg['n']}: a nota de {am % 100:02d}/{am // 100} fala de {pessoas} pessoas nos gabinetes, e a folha traz "
-                f"{gabinetes_mes[am]}: a nota fica de fora (conferir o texto)")
+        diferentes = {m: gabinetes_mes.get(m) for m, n in citados.items() if gabinetes_mes.get(m) != n}
+        if diferentes:
+            log(f"  {cfg['n']}: a nota de {am % 100:02d}/{am // 100} cita outros números de pessoas nos gabinetes que os da folha ("
+                + ", ".join(f"{m % 100:02d}/{m // 100}: {citados[m]} na nota, {n} na folha" for m, n in sorted(diferentes.items()))
+                + "): a nota fica de fora (conferir o texto)")
             continue
         notas.append(texto)
     return notas

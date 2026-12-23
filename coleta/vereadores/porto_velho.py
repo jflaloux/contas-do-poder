@@ -56,11 +56,12 @@ CFG = {
 
 # Nota de um mês (decisões de 23/12/2026): a folha de nov/2026 que a Câmara publicou tem muito menos gente nos gabinetes que
 # as dos meses de antes. Os números saem de equipe.csv (as lotações "GAB.": os gabinetes dos vereadores e o da Presidência):
-# 417 pessoas em set/2026 e 208 em nov/2026. A nota só entra com o mês no site e com as 208 pessoas nos gabinetes
-# (portaltp._notas).
+# 417 pessoas em set/2026, 531 em out/2026 e 208 em nov/2026. A nota só entra com novembro no site e com os três meses
+# iguais aos do texto (portaltp._notas).
 CFG["notas_do_mes"] = [
-    (202611, 208, "Na folha de novembro de 2026 publicada pela Câmara Municipal de Porto Velho, aparecem 208 pessoas nos "
-                  "gabinetes (inclusive o da Presidência), contra 417 em setembro."),
+    (202611, {202609: 417, 202610: 531, 202611: 208},
+     "Na folha de novembro de 2026 publicada pela Câmara Municipal de Porto Velho, aparecem 208 pessoas nos gabinetes "
+     "(inclusive o da Presidência), contra 531 em outubro e 417 em setembro."),
 ]
 
 
