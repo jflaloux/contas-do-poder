@@ -843,7 +843,11 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   cargo; equipe: o centro de custo (Rio Branco) ou a lotação (Porto Velho) do gabinete, por pessoas e custo, sem nomes. Verba
   de Porto Velho: as liquidações do mês (`/api/despesas/api-liquidacoes.aspx`) no elemento 3.3.90.93.01 com o vereador como
   favorecido. Mandatos, nome parlamentar e foto: o SAPL de cada Câmara (Crawl-delay de 60 s: os parlamentares vêm numa lista só).
-  Abrem de fora do Brasil (rodada do GitHub). Sem reserva no Tribunal de Contas.
+  Abrem de fora do Brasil (rodada do GitHub). Sem reserva no Tribunal de Contas. Nota de um mês (`notas_do_mes` no `CFG`,
+  `portaltp._notas`, desde 23/12/2026): o texto entra nas notas da cidade só quando o site mostra aquele mês e as pessoas nas
+  lotações de gabinete do mês são as que a nota cita; com a parte anterior da cidade no ar, ou se a Câmara publicar a folha
+  do mês de novo com outros números, a nota sai (e o log avisa). Hoje: Porto Velho, a folha de nov/2026 (401 registros,
+  contra 933 em setembro; 208 pessoas nos gabinetes, contra 417) e os 588 desligamentos com data em outubro.
 - Pagamento único (`pagamento_unico`, desde 08/10/2026): o que a folha paga de uma vez e não se repete fica fora da média por
   mês, como a ajuda de custo dos deputados. Em camaras.json, a categoria entra no total e no mês a mês, como a fonte mostra, e
   a pessoa ganha `aj` (o mês e o valor, no formato do `dados.json`) e `un` (`[aaaamm, valor, nota, link, origem]`, com origem

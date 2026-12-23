@@ -1548,8 +1548,32 @@ def executar():
          and [x["ano_mes"] for x in gravado.get("lidos", [])] == [202608, 202609]
          and registro_stf == {"202607": ["0"], "202608": ["0", "7"], "202609": ["0"]})
     _arquivos_do_tse(caso)
+    _nota_do_mes(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
+
+
+def _nota_do_mes(caso):
+    """Porto Velho (portaltp._notas): a nota sobre a folha de nov/2026 só entra quando o site mostra novembro e a equipe dos
+    gabinetes do mês é a que a nota descreve (208 pessoas); Rio Branco, sem nota do mês, fica com as notas de sempre."""
+    from unittest import mock
+    from .vereadores import portaltp, porto_velho, rio_branco
+    cfg = porto_velho.CFG
+    fixas = cfg["site"]["notas"]
+    nota = cfg["notas_do_mes"][0][2]
+    with mock.patch.object(portaltp, "log", lambda *a: None):
+        caso("Porto Velho: com novembro no site e 208 pessoas nos gabinetes, a nota entra",
+             portaltp._notas(cfg, 202611, {202609: 417, 202611: 208}) == fixas + [nota])
+        caso("Porto Velho: com a parte anterior (até outubro), sem a nota",
+             portaltp._notas(cfg, 202610, {202609: 417, 202610: 531}) == fixas)
+        caso("Porto Velho: a equipe de novembro existe, mas o site vai até outubro: sem a nota",
+             portaltp._notas(cfg, 202610, {202610: 531, 202611: 208}) == fixas)
+        caso("Porto Velho: a folha de novembro publicada de novo com outros números: sem a nota",
+             portaltp._notas(cfg, 202611, {202611: 230}) == fixas)
+        caso("Porto Velho: a nota é fato, com os números conferidos",
+             all(x in nota for x in ("401 registros", "933 em setembro", "208 pessoas", "417 em setembro", "588 registros")))
+    caso("Rio Branco (o mesmo robô, sem nota do mês): as notas de sempre",
+         portaltp._notas(rio_branco.CFG, 202611, {202611: 1}) == list(rio_branco.CFG["site"].get("notas") or []))
 
 
 def _arquivos_do_tse(caso):

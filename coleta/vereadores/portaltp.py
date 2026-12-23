@@ -269,6 +269,8 @@ def montar(cfg, tipos, baixar_fotos=False):
     if not len(fol):
         return None
     eq = pd.read_csv(pasta / "equipe.csv") if (pasta / "equipe.csv").exists() else pd.DataFrame(columns=COLUNAS_EQ)
+    # pessoas nos gabinetes em cada mês, como a folha traz (antes de ligar os gabinetes aos vereadores): para notas_do_mes
+    gabinetes_mes = {int(k): int(v) for k, v in eq.groupby(eq.ano * 100 + eq.mes).pessoas.sum().items()} if len(eq) else {}
     fc = pd.read_csv(pasta / "equipe_cargos.csv") if (pasta / "equipe_cargos.csv").exists() else pd.DataFrame(columns=COLUNAS_CARGOS)
     vb = pd.read_csv(pasta / "verba.csv") if (pasta / "verba.csv").exists() else pd.DataFrame(columns=COLUNAS_VERBA)
     mand = pd.read_csv(pasta / "sapl_mandatos.csv").fillna("") if (pasta / "sapl_mandatos.csv").exists() else pd.DataFrame()
@@ -365,9 +367,26 @@ def montar(cfg, tipos, baixar_fotos=False):
         desp = pd.DataFrame({"ano": vb.ano, "mes": vb.mes, "codigo": vb.codigo.astype(int), "tipo": cfg.get("verba_tipo", "Verba indenizatória"),
                              "fornecedor": "", "cnpj_cpf": "", "valor": vb.valor})
         verba_ate = int((vb.ano * 100 + vb.mes).max())
-    c = dict(cfg["site"], ultimo_mes=ate, subsidio_folha=True, equipe_em=equipe_em,
+    c = dict(cfg["site"], ultimo_mes=ate, subsidio_folha=True, equipe_em=equipe_em, notas=_notas(cfg, ate, gabinetes_mes),
              **({"verba_ate": verba_ate} if verba_ate and verba_ate < ate else {}))
     return comum.montar(c, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=ganha, despesas=desp, equipe=equipe, cargos=cargos)
+
+
+def _notas(cfg, ate, gabinetes_mes):
+    """As notas da cidade no site: as fixas (cfg["site"]["notas"]) e as de um mês (cfg["notas_do_mes"]: [(AAAAMM, pessoas
+    nos gabinetes naquele mês, texto)]), que só entram quando o site mostra o mês (até ultimo_mes) e a equipe dele é a que
+    a nota descreve. A nota fala de um mês da folha; com a parte anterior da cidade no ar (sem o mês), ela não existe; e,
+    se a Câmara publicar a folha do mês de novo com outros números, a nota sai e o log avisa."""
+    notas = list(cfg["site"].get("notas") or [])
+    for am, pessoas, texto in cfg.get("notas_do_mes") or []:
+        if am > ate or am not in gabinetes_mes:
+            continue
+        if gabinetes_mes[am] != pessoas:
+            log(f"  {cfg['n']}: a nota de {am % 100:02d}/{am // 100} fala de {pessoas} pessoas nos gabinetes, e a folha traz "
+                f"{gabinetes_mes[am]}: a nota fica de fora (conferir o texto)")
+            continue
+        notas.append(texto)
+    return notas
 
 
 def _achar_gabinete(gab, opcoes):

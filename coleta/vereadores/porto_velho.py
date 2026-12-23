@@ -54,6 +54,20 @@ CFG = {
 }
 
 
+# Nota de um mês (decisão de 23/12/2026): a folha de nov/2026 que a Câmara publicou tem muito menos registros que as dos
+# meses de antes, e a de out/2026 traz os desligamentos daquele mês. Números da exportação em JSON lida em 22/12/2026 (os de
+# setembro, do cache de 04/11/2026 e de equipe.csv): 933 registros em set/2026 e 401 em nov/2026; nas lotações "GAB." (os
+# gabinetes dos vereadores e o da Presidência, como em equipe.csv), 417 pessoas em set/2026 e 208 em nov/2026; em out/2026,
+# 588 registros com a situação "Demitido" e a data de demissão em outubro (de jan a set/2026, 0 a 2 registros por mês
+# tinham data de saída com outra situação). A nota só entra com o mês no site e com as 208 pessoas nos gabinetes
+# (portaltp._notas).
+CFG["notas_do_mes"] = [
+    (202611, 208, "Na folha de novembro de 2026, a Câmara Municipal de Porto Velho publicou 401 registros, contra 933 em "
+                  "setembro; nos gabinetes (inclusive o da Presidência) aparecem 208 pessoas, contra 417 em setembro. Na "
+                  "folha de outubro, 588 registros aparecem como desligados, com data de saída naquele mês."),
+]
+
+
 def coletar():
     portaltp.coletar(CFG)
 
