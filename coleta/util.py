@@ -466,12 +466,14 @@ def baixar(url, params=None, tentativas=4, timeout=90, **kw):
 
 
 # ---------------------------------------------------------------- endereço que respondeu 403
-# 403 ao robô identificado é bloqueio (CLAUDE.md): o mesmo endereço não é pedido de novo na mesma rodada. No GitHub Actions,
-# cada etapa é um processo: a anotação vai para dados/cache/recusas_403.json e vale para a mesma execução do workflow
-# (_execucao); fora dele, por RECUSA_403_HORAS. Usado onde o mesmo arquivo é pedido por várias etapas ou cidades (os
-# arquivos do TSE, arquivo_eleitoral, e as fotos do TSE): em 22/12/2026, o zip de candidatos do TSE respondeu 403 ao
-# GitHub e foi pedido 21 vezes (4 tentativas cada) na mesma rodada.
+# 403 ao robô identificado é bloqueio (CLAUDE.md): registrar e seguir. O mesmo endereço não é pedido de novo na mesma rodada.
+# No GitHub Actions, cada etapa é um processo: a anotação vai para dados/cache/recusas_403.json (que o cache de downloads
+# leva de uma rodada para a outra) e vale para a mesma execução do workflow (_execucao); fora dele, por RECUSA_403_HORAS.
+# Arquivo de que já há cópia (os zips do TSE de eleição encerrada, arquivo_eleitoral) e as fotos do TSE: o pedido espera
+# RECUSA_403_DIAS depois do 403, em qualquer execução (sem isso, o arquivo vencido seria pedido de novo toda semana). Em
+# 22/12/2026, o zip de candidatos do TSE respondeu 403 ao GitHub e foi pedido 21 vezes (4 tentativas cada) na mesma rodada.
 RECUSA_403_HORAS = 12
+RECUSA_403_DIAS = 30
 _recusados_403 = set()
 
 
@@ -493,27 +495,39 @@ def anotar_403(url):
     _recusados_403.add(url)
     try:
         agora = time.time()
-        d = {k: v for k, v in _ler_403().items() if isinstance(v, dict) and agora - float(v.get("quando") or 0) < 30 * 86400}
+        d = {k: v for k, v in _ler_403().items()
+             if isinstance(v, dict) and agora - float(v.get("quando") or 0) < RECUSA_403_DIAS * 86400}
         d[url] = {"execucao": _execucao(), "quando": agora}
         salvar_json(_arquivo_403(), dict(sorted(d.items())))
     except Exception:  # noqa: BLE001 — a anotação nunca atrapalha a coleta (a deste processo já está na memória)
         pass
 
 
-def recusado_403(url):
+def quando_403(url):
+    """O instante (time.time) do último 403 anotado para o endereço, ou None."""
+    ev = _ler_403().get(url)
+    try:
+        return float(ev.get("quando")) if isinstance(ev, dict) and ev.get("quando") else None
+    except (TypeError, ValueError):
+        return None
+
+
+def recusado_403(url, dias=None):
     """True se o endereço respondeu 403 nesta rodada (neste processo, na mesma execução do workflow ou, fora do GitHub, nas
-    últimas RECUSA_403_HORAS horas)."""
+    últimas RECUSA_403_HORAS horas) ou, com `dias`, nos últimos `dias` dias, em qualquer execução (o arquivo de que já há
+    cópia espera RECUSA_403_DIAS depois do 403)."""
     if url in _recusados_403:
         return True
     ev = _ler_403().get(url)
-    if not isinstance(ev, dict):
+    quando = quando_403(url)
+    if quando is None:
         return False
+    idade = time.time() - quando
+    if dias is not None and idade < dias * 86400:
+        return True
     if _execucao():
         return ev.get("execucao") == _execucao()
-    try:
-        return time.time() - float(ev.get("quando") or 0) < RECUSA_403_HORAS * 3600
-    except (TypeError, ValueError):
-        return False
+    return idade < RECUSA_403_HORAS * 3600
 
 
 def _e_403(e):
@@ -534,13 +548,19 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
     de `dias` dias (None: só quando falta). O arquivo de eleição encerrada quase não muda (eleição suplementar, decisão da
     Justiça Eleitoral): se a atualização falhar (403, site fora do ar, resposta que não é zip) e já houver uma cópia, fica a
     cópia, com aviso no log; sem cópia nenhuma, ArquivoIndisponivel. Depois de uma falha, o endereço não é pedido de novo no
-    mesmo processo; depois de um 403, nem na mesma rodada (recusado_403). Em 22/12/2026, o zip de candidatos de 2024 (de
-    20/10) tinha passado dos 60 dias, o TSE respondeu 403 ao GitHub, e 18 capitais ficaram sem montar com a cópia ali."""
+    mesmo processo; depois de um 403, nem na mesma rodada (recusado_403) e, com a cópia, só RECUSA_403_DIAS depois do 403,
+    em qualquer execução. Em 22/12/2026, o zip de candidatos de 2024 (de 20/10) tinha passado dos 60 dias, o TSE respondeu
+    403 ao GitHub, e 18 capitais ficaram sem montar com a cópia ali."""
     destino = Path(destino)
     if destino.exists() and (dias is None or cache_valido(destino, dias)):
         return destino
     try:
-        if recusado_403(url):
+        if recusado_403(url, RECUSA_403_DIAS if destino.exists() else None):
+            quando = quando_403(url)
+            if destino.exists() and quando:
+                volta = datetime.fromtimestamp(quando + RECUSA_403_DIAS * 86400).strftime("%d/%m/%Y")
+                raise requests.HTTPError(f"403 em {datetime.fromtimestamp(quando):%d/%m/%Y}; com a cópia, o pedido espera "
+                                         f"{RECUSA_403_DIAS} dias (até {volta})")
             raise requests.HTTPError(f"403 nesta rodada em {url}; o pedido não se repete")
         if url in _falhou_nesta_execucao:
             raise requests.ConnectionError(f"{url} falhou antes neste processo; o pedido não se repete")
@@ -1022,21 +1042,23 @@ def instante(iso, lugar=None):
 
 
 def parte_no_arquivo(chave_evento, _lidos=None):
-    """A parte de uma recusa ("<arquivo>#<chave>=<valor>") ainda existe no arquivo (alguém da lista "p" com aquela chave)?
-    Lugar que saiu da base (cidade tirada da lista) não pode ficar recusado para sempre. Sem "#", ou sem o arquivo, True."""
+    """A parte de uma recusa ("<arquivo>#<chave>=<valor>") ainda existe no arquivo (alguém da lista "p" com aquela chave ou,
+    quando <chave> é um dicionário do arquivo, como "m" em bens-interior/<uf>.json, a chave <valor> nele)? Lugar que saiu
+    da base (cidade tirada da lista) não pode ficar recusado para sempre. Sem "#", ou sem o arquivo, True."""
     from .config import RAIZ
     if "#" not in chave_evento:
         return True
     arquivo, parte = chave_evento.split("#", 1)
     chave, _, valor = parte.partition("=")
     lidos = {} if _lidos is None else _lidos
-    if arquivo not in lidos:
+    if (arquivo, chave) not in lidos:
         try:
             d = json.loads((RAIZ / arquivo).read_text(encoding="utf-8"))
-            lidos[arquivo] = {str(x.get(chave)) for x in d.get("p", [])}
+            lidos[(arquivo, chave)] = ({str(k) for k in d[chave]} if isinstance(d.get(chave), dict)
+                                       else {str(x.get(chave)) for x in d.get("p", [])})
         except (OSError, ValueError):
-            lidos[arquivo] = None
-    return lidos[arquivo] is None or valor in lidos[arquivo]
+            lidos[(arquivo, chave)] = None
+    return lidos[(arquivo, chave)] is None or valor in lidos[(arquivo, chave)]
 
 
 def desde_da_recusa(ev):
@@ -1264,6 +1286,61 @@ def gravar_json_por_parte(caminho, dados, *, lista="p", chave="cid", partes=("me
     ok = gravar_json(caminho, mesclado, compacto=compacto)
     if ok:
         _aceitar_partes(p["rel"], {str(x.get(chave)) for x in dados.get(lista, [])} - set(por_parte) - seguradas, chave)
+    return ok
+
+
+def gravar_json_por_chave(caminho, dados, *, dicionario="m", motivo_da_parte=None, compacto=True, final=""):
+    """Como gravar_json_por_parte, num arquivo em que cada parte é uma chave de um dicionário (as cidades em "m" de
+    site/dados/bens-interior/<uf>.json): a parte que perde cobertura fica como estava no anterior, e as outras entram com o
+    dado novo. motivo_da_parte(chave, parte anterior, parte nova) devolve o motivo que aceita a redução daquela parte (com a
+    prova de quem chama) ou None (fica a parte anterior). A recusa de cada parte vai para a situação com a chave
+    "<arquivo>#<dicionario>=<chave>". Perda fora das partes: recusa o arquivo, como gravar_json. Até 12/2026, uma cidade
+    (Deputado Irapuan Pinheiro, 15 para 10 nomes) segurava desde 12/12/2026 os bens do interior do Ceará inteiro. Devolve
+    True se gravou (inteiro ou mesclado)."""
+    caminho = Path(caminho)
+    texto = (json.dumps(dados, ensure_ascii=False, separators=(",", ":")) if compacto
+             else json.dumps(dados, ensure_ascii=False)) + final
+    prefixo = f"{dicionario}/"
+    todas = {str(k) for k in (dados.get(dicionario) or {})}
+    p = None
+    try:
+        p = _preparar(caminho, lambda tmp: Path(tmp).write_text(texto, encoding="utf-8"), None, "json", {})
+        if not p["perdas"]:
+            _trocar(p)
+            _aceitar_partes(p["rel"], todas, dicionario)
+            return True
+        por_parte = {}
+        for perda in p["perdas"]:
+            g = str(perda[0])
+            if not g.startswith(prefixo):
+                _recusar(p)
+                return False
+            por_parte.setdefault(g[len(prefixo):], []).append(perda)
+        anterior = json.loads(caminho.read_text(encoding="utf-8"))
+    finally:
+        tmp = caminho.parent / f".novo.{caminho.name}"
+        if tmp.exists():
+            tmp.unlink()
+    ant, novo = anterior.get(dicionario) or {}, dados.get(dicionario) or {}
+    mesclado = {**dados, dicionario: dict(novo)}
+    aceitas, recusadas = [], set()
+    for k, perdas in sorted(por_parte.items()):
+        motivo = motivo_da_parte(k, ant.get(k), novo.get(k)) if motivo_da_parte else None
+        if motivo:
+            aceitas.append(f"{dicionario}={k}: {motivo}")
+            continue
+        recusadas.add(k)
+        if k in ant:
+            mesclado[dicionario][k] = ant[k]
+        rel = f"{p['rel']}#{dicionario}={k}"
+        texto_p = _texto_perdas(perdas)
+        log(f"  RECUSADO por perda de cobertura: {rel}: {texto_p}. Fica a parte anterior; as outras entram.")
+        _recusas.append({"arquivo": rel, "fonte": _fonte_atual, "perdas": perdas, "texto": texto_p})
+        _anotar(rel, {"estado": "recusado", "quando": _agora_iso(), "fonte": _fonte_atual,
+                      "texto": texto_p, "perdas": [[str(g), a, d, u] for g, a, d, u in perdas[:20]]})
+    ok = gravar_json(caminho, mesclado, compacto=compacto, final=final, motivo="; ".join(aceitas) or None)
+    if ok:
+        _aceitar_partes(p["rel"], todas - recusadas, dicionario)
     return ok
 
 

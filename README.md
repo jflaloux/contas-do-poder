@@ -189,9 +189,11 @@ coleta passou a ser em etapas.
 **Arquivos do TSE:** os zips do TSE (`cdn.tse.jus.br`: candidaturas de 2022, 2024 e 2026 e bens declarados) passam por
 `util.arquivo_eleitoral`: ficam no cache e são baixados de novo depois do prazo de cada robô (30 dias nos municípios e
 nos bens, 60 nas capitais; sem prazo nas Assembleias e nos Tribunais de Contas). Se a atualização falhar (403, site fora
-do ar, resposta que não é zip) e houver uma cópia, fica a cópia, com aviso no log. Depois de um 403, o mesmo endereço não
-é pedido de novo na mesma rodada (`util.recusado_403`: no GitHub, a mesma execução do workflow, pela anotação em
-`dados/cache/recusas_403.json`; no Mac, 12 horas); as fotos do TSE seguem a mesma regra. Sem cópia nenhuma no cache, as
+do ar, resposta que não é zip) e houver uma cópia, fica a cópia, com aviso no log. 403 ao robô é bloqueio: com a cópia,
+o mesmo endereço só é pedido de novo 30 dias depois do 403, em qualquer rodada (`util.RECUSA_403_DIAS`; a anotação fica em
+`dados/cache/recusas_403.json`, que o cache de downloads do workflow leva de uma rodada para a outra, e a espera conta do
+403, não da rodada que esperou); as fotos do TSE seguem a mesma regra. Sem cópia, o 403 só não se repete na mesma rodada
+(`util.recusado_403`: no GitHub, a mesma execução do workflow; no Mac, 12 horas). Sem cópia nenhuma no cache, as
 capitais montam com a cópia do que já foi lido do TSE, no Git (`dados/municipios/<cidade>/candidatos_tse_2024.csv`: número
 da candidatura, nomes, partido, gênero e situação, sem CPF; `vereadores.comum.candidatos_tse`), e os vereadores eleitos de
 todas as cidades ficam como estão em `dados/municipios/vereadores.csv`. Em 22/12/2026, o zip de candidaturas de 2024 do
@@ -262,7 +264,7 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   o mês ser lido de novo. Fora da
   regra: cache de downloads (`dados/cache/`), os intermediários do governo federal em `dados/brutos/` (refeitos do zero
   a cada rodada; a proteção fica em `dados/processados/` e no `dados.json`), os arquivos de controle e de situação e as
-  fotos. Testes: `python3 -m coleta.testes_gravacao` (46 casos inventados, numa pasta temporária).
+  fotos. Testes: `python3 -m coleta.testes_gravacao` (70 casos inventados, numa pasta temporária).
   **Por parte** (`gravar_json_por_parte`, desde 10/11/2026): em `camaras.json` e `prefeituras.json`, a cidade que perde
   cobertura fica com a parte anterior dela (os itens de `p` e a entrada em `meta.cidades`; no `camaras.json`, os
   índices de `meta.tipos` do detalhe são refeitos) e as outras cidades entram com o dado novo. A recusa vai para a
@@ -270,6 +272,14 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   normal, o aceite apaga a marca. Antes, a recusa de uma cidade segurava o arquivo inteiro (03/11/2026: Salvador com a
   folha pela metade segurou os meses novos do Recife; 20 a 27/10: a verba do Recife com erro 500 segurou o `camaras.json`).
   Perda fora das cidades recusa o arquivo, como antes. Testes dos dois casos em `coleta/testes_fontes.py`.
+  **Por chave** (`gravar_json_por_chave`, desde 22/12/2026): o mesmo, num arquivo em que cada parte é uma chave de um
+  dicionário (as cidades de `m` em `site/dados/bens-interior/<uf>.json`), com a recusa em `<arquivo>#m=<código>`. Quem
+  grava pode aceitar a redução de uma parte com o motivo e a prova (`motivo_da_parte`); sem a prova, só aquela parte fica
+  com a anterior. Essas partes ficam na situação, mas não contam como lugares segurados pela montagem na conferência (só
+  `camaras.json`, `prefeituras.json` e `assembleias.json`, `conferir.ARQUIVOS_DOS_LUGARES`). Os arquivos do interior
+  (`site/dados/interior/` e `interior-cargo/`) continuam gravados inteiros: lá, cada cidade conta os campos dela, e não as
+  pessoas, e as séries mês a mês seguem o `meta` do arquivo (uma cidade da gravação anterior não pode entrar com o `meta`
+  novo sem ajuste).
 - **Tribunal de Contas como reserva das capitais que ele cobre** (`RESERVAS_TCE` em `coleta/situacao.py`): Câmara e
   Prefeitura de Fortaleza (TCE-CE, valor de cada pessoa), Câmara de João Pessoa (TCE-PB, valor de cada pessoa), Câmara
   do Recife (TCE-PE) e Câmara e Prefeitura de Vitória (TCE-ES), as três últimas pelo total pago ao cargo. Quando a coleta da fonte própria falha, ou quando o tribunal tem 2 meses ou mais à
@@ -661,7 +671,13 @@ PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas
   únicos números de 11 dígitos no arquivo são SQs de candidatura. Quem foi ligado a uma candidatura sem bens no arquivo do TSE entra
   com 0 itens. `dados/bens/resumo.json`: quantos no cargo, com declaração e sem, por grupo e motivo.
 - **No site, só a partir de 26/10/2026** (regra eleitoral): a etapa `site` só grava `site/dados/bens.json` (quem tem
-  página) e `site/dados/bens-interior/<uf>.json` (pela cidade e pelo nome) a partir dessa data. Neutro: sem ranking,
+  página) e `site/dados/bens-interior/<uf>.json` (pela cidade e pelo nome) a partir dessa data. Os do interior se gravam
+  por cidade (`util.gravar_json_por_chave`): a cidade que perde nomes só entra com a redução quando todos os que saíram
+  não estão mais no cargo pela folha da própria fonte e a folha do último mês da cidade tem tantos vereadores no cargo
+  quanto as cadeiras (`bens._prova_fora_do_cargo`: no CE e na PB, quem saiu está na folha com `x` = 0; no ES, em PE e no
+  RJ, não está na lista do último mês de nenhum cargo); sem a prova, só aquela cidade fica com a parte anterior. Até
+  22/12/2026, uma cidade segurava o estado inteiro (Deputado Irapuan Pinheiro, CE, desde 12/12: 15 para 10 nomes, os 5
+  que saíram fora do cargo na folha de out/2026). Neutro: sem ranking,
   sem comparação entre pessoas e sem "evolução" entre eleições; autodeclarado na candidatura, em geral pelo valor de
   aquisição, não de mercado.
 

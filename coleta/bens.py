@@ -24,7 +24,9 @@ DivulgaCandContas. Nunca a descrição de cada bem (endereços, contas, nomes de
 arquivo de candidatos não é lida. Saída: dados/bens/declaracoes.csv e dados/bens/resumo.json.
 
 O site só mostra a partir de 26/10/2026 (regra eleitoral): exportar_site(), chamado pela etapa `site`, só grava
-site/dados/bens.json e site/dados/bens-interior/<uf>.json a partir dessa data.
+site/dados/bens.json e site/dados/bens-interior/<uf>.json a partir dessa data. Os do interior se gravam por cidade
+(util.gravar_json_por_chave): a cidade que perde nomes só entra com a redução quando quem saiu não está mais no cargo
+pela folha da própria fonte (_prova_fora_do_cargo); sem a prova, só ela fica com a parte anterior.
 
 Troca já marcada (a posse dos governadores de 06/01/2027): na semana antes dela, bens.json traz também o bloco "el":
 {"de": dia, "p": {id: registro ou null}}. A partir do dia (em Brasília), o site usa o registro de "el.p" no lugar do de
@@ -39,7 +41,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 from .config import CACHE, DADOS, RAIZ
-from .util import arquivo_eleitoral, gravar_json, gravar_linhas, hoje_brasil, log, normalizar_nome
+from .util import arquivo_eleitoral, gravar_json, gravar_json_por_chave, gravar_linhas, hoje_brasil, log, normalizar_nome
 
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele"
 C = CACHE / "bens"
@@ -461,6 +463,62 @@ def _coletar(hoje=None, saida=None, curado=None):
     return len(linhas)
 
 
+def _cadeiras():
+    """Cadeiras de vereador de cada cidade (os eleitos de 2024 em dados/municipios/vereadores.csv), pelo código do IBGE."""
+    try:
+        with open(DADOS / "municipios" / "vereadores.csv", encoding="utf-8", newline="") as f:
+            return Counter(str(r["cod_ibge"]) for r in csv.DictReader(f))
+    except (OSError, KeyError):
+        return Counter()
+
+
+def _prova_fora_do_cargo(site, uf):
+    """motivo_da_parte (util.gravar_json_por_chave) dos bens do interior de uma UF. A cidade que perdeu nomes só entra com a
+    redução quando todos os que saíram da lista não estão mais no cargo pela folha da própria fonte e a folha do último mês
+    da cidade tem tantos vereadores no cargo quanto as cadeiras (uma folha pela metade não prova nada).
+    site/dados/interior/<uf>.json (Tribunais de Contas do CE e da PB): cada um que saiu está na folha da cidade com x = 0
+    (não está na do último mês dela) e não tem outro registro no cargo. site/dados/interior-cargo/<uf>.json (ES, PE, RJ):
+    não está na lista de nomes do último mês (ps) de nenhum cargo. Sem a prova, None: a cidade fica com a parte anterior.
+    Decisão de 22/12/2026: mostrar os bens só de quem está no cargo já é a regra do projeto (Deputado Irapuan Pinheiro, CE:
+    os 5 que saíram têm x = 0 na folha de 10/2026, com 9 vereadores no cargo e 9 cadeiras)."""
+    nada = lambda *_: None
+    for pasta in ("interior", "interior-cargo"):
+        arq = site / pasta / f"{uf}.json"
+        if arq.exists():
+            try:
+                cidades = json.loads(arq.read_text(encoding="utf-8")).get("m") or {}
+            except (OSError, ValueError):
+                return nada
+            break
+    else:
+        return nada
+    cadeiras = _cadeiras()
+    nome = lambda p: p.get("nc") or p.get("n")
+    no = lambda p: p.get("x") in (1, "1")
+
+    def motivo(cid, antes, depois):
+        saiu = sorted(set(antes or {}) - set(depois or {}))
+        m = cidades.get(str(cid))
+        if not saiu or not isinstance(m, dict):
+            return None
+        if pasta == "interior":
+            pessoas = [p for b in ("v", "pf", "vp") for p in m.get(b) or [] if isinstance(p, dict)]
+            no_cargo = {nome(p) for p in pessoas if no(p)}
+            fora = {nome(p) for p in pessoas if p.get("x") in (0, "0")}
+            vereadores, mes, cad = sum(1 for p in m.get("v") or [] if no(p)), m.get("uc"), cadeiras.get(str(cid))
+        else:
+            no_cargo = {nome(p) for b in ("c", "pf", "vp") for p in (m.get(b) or {}).get("ps") or []}
+            fora = set(saiu)
+            vereadores = len((m.get("c") or {}).get("ps") or [])
+            mes, cad = (m.get("c") or {}).get("pm"), m.get("cad") or cadeiras.get(str(cid))
+        if not cad or vereadores < cad or any(n in no_cargo or n not in fora for n in saiu):
+            return None
+        quando = f"{mes % 100:02d}/{mes // 100}; " if isinstance(mes, int) else ""
+        return (f"{len(saiu)} {'saiu da lista e não está' if len(saiu) == 1 else 'saíram da lista e não estão'} no cargo "
+                f"pela folha da própria fonte ({quando}{vereadores} vereadores no cargo, {cad} cadeiras)")
+    return motivo
+
+
 def exportar_site(hoje=None, saida=None, site=None):
     """site/dados/bens.json (quem tem página no site) e site/dados/bens-interior/<uf>.json (interior, pela cidade e pelo
     nome), só a partir de DESDE (26/10/2026). Antes disso, não grava nada. `hoje` (date, em Brasília), `saida` (a pasta
@@ -515,7 +573,9 @@ def exportar_site(hoje=None, saida=None, site=None):
     pasta = site / "bens-interior"
     pasta.mkdir(exist_ok=True)
     for uf, m in interior.items():
-        gravar_json(pasta / f"{uf}.json", {"meta": meta, "m": m}, final="\n")
+        # por cidade: a que perde nomes sem a prova de que saíram do cargo fica com a parte anterior, e as outras entram
+        gravar_json_por_chave(pasta / f"{uf}.json", {"meta": meta, "m": m}, final="\n",
+                              motivo_da_parte=_prova_fora_do_cargo(site, uf))
     log(f"Bens declarados: {len(pessoas)} pessoas em site/dados/bens.json e o interior de {', '.join(sorted(interior)).upper()}"
         + (f"; troca já marcada em {troca}: {len(dados['el']['p'])} registros no bloco \"el\"" if troca else "")
         + ("" if gravado else " (bens.json recusado pela gravação segura: fica o anterior)"))

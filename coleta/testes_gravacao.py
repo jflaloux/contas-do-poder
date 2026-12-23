@@ -106,6 +106,8 @@ def executar():
             _juntos(tmp, caso)
             _tce_vazio(tmp, caso)
             _formatos(tmp, caso)
+            _por_chave(tmp, caso)
+            _bens_interior(tmp, caso)
         finally:
             util._arquivo_eventos, util._eventos = arquivo_eventos, eventos
             onde._arquivo, onde.LUGAR = arquivo_coletas, lugar
@@ -267,6 +269,121 @@ def _formatos(tmp, caso):
     from . import situacao
     fontes = situacao._fontes_da_recusa("site/dados/dados.json", {"perdas": [["p/k=s", 105, 0, "itens"]]})
     caso("dados.json pelo tipo (grupo \"k\"): a recusa vai para o Senado na situação", fontes, ["federal/senado"])
+
+
+
+def _por_chave(tmp, caso):
+    """util.gravar_json_por_chave: cada chave de "m" é uma parte (as cidades dos bens do interior)."""
+    from unittest import mock
+    from . import conferir
+    arq = tmp / "por_chave.json"
+    nomes = lambda *ns: {n: [2024, 1000, 1] for n in ns}
+    util.gravar_json(arq, {"meta": {"x": 1}, "m": {"1": nomes(*"ABCDEF"), "2": nomes(*"GHIJK"), "3": nomes(*"LM")}})
+    rel = util._rel(arq)
+    novo = {"meta": {"x": 2}, "m": {"1": nomes(*"ABC"), "2": nomes(*"GHIJKN"), "3": nomes(*"LMO")}}
+    caso("por chave: uma cidade perde 3 de 6 nomes, sem prova: grava as outras", util.gravar_json_por_chave(arq, novo), True)
+    d = json.loads(arq.read_text())
+    caso("por chave: a cidade sem prova fica com a parte anterior", sorted(d["m"]["1"]), list("ABCDEF"))
+    caso("por chave: as outras cidades e o meta entram", (sorted(d["m"]["2"]), sorted(d["m"]["3"]), d["meta"]["x"]),
+         (list("GHIJKN"), list("LMO"), 2))
+    ev = util.ler_recusas()
+    caso("por chave: a recusa da cidade vai para a situação com \"#m=\"",
+         (ev.get(f"{rel}#m=1", {}).get("estado"), ev.get(f"{rel}#m=1", {}).get("texto"), rel in ev),
+         ("recusado", "m/1: 6 para 3 itens", False))
+    caso("por chave: a parte recusada existe no arquivo (util.parte_no_arquivo)",
+         (util.parte_no_arquivo(f"{arq}#m=1"), util.parte_no_arquivo(f"{arq}#m=9")), (True, False))
+    vistos = []
+    prova = lambda k, antes, depois: vistos.append((k, sorted(antes), sorted(depois))) or "os 3 saíram do cargo (teste)"
+    caso("por chave: com o motivo da parte, a redução entra", util.gravar_json_por_chave(arq, novo, motivo_da_parte=prova), True)
+    caso("por chave: o motivo recebe a cidade, a parte anterior e a nova", vistos, [("1", list("ABCDEF"), list("ABC"))])
+    caso("por chave: a cidade aceita deixa de estar recusada",
+         (sorted(json.loads(arq.read_text())["m"]["1"]), util.ler_recusas()[f"{rel}#m=1"]["estado"]), (list("ABC"), "aceito"))
+    sem = {"meta": {}, "m": {"2": nomes(*"GHIJKN"), "3": nomes(*"LMO")}}
+    caso("por chave: a cidade que some sem prova fica", (util.gravar_json_por_chave(arq, sem),
+                                                        sorted(json.loads(arq.read_text())["m"])), (True, ["1", "2", "3"]))
+    outro = tmp / "por_chave_outro.json"
+    util.gravar_json(outro, {"meta": {}, "m": {"1": nomes(*"AB")}, "e": {"a": nomes(*"ABCD"), "b": nomes(*"EF")}})
+    caso("por chave: perda fora das partes (outro dicionário): recusa o arquivo",
+         (util.gravar_json_por_chave(outro, {"meta": {}, "m": {"1": nomes(*"ABC")}, "e": {"b": nomes(*"EF")}}),
+          sorted(json.loads(outro.read_text())["m"]["1"])), (False, ["A", "B"]))
+    caso("por chave: nenhum arquivo temporário sobrou", sorted(x.name for x in tmp.glob(".novo.*")), [])
+    # os lugares segurados pela montagem (conferir.checagens_segurados) são só os das Câmaras, Prefeituras e Assembleias
+    eventos = {"site/dados/bens-interior/ce.json#m=2304269": {"estado": "recusado", "quando": "2026-12-22T10:00:00"},
+               "site/dados/camaras.json#cid=2611606": {"estado": "recusado", "quando": "2026-12-22T10:00:00"}}
+    with mock.patch.object(util, "ler_recusas", lambda: eventos), mock.patch.object(util, "parte_no_arquivo", lambda *a: True):
+        caso("conferir: a cidade dos bens do interior não conta como lugar segurado pela montagem",
+             [a for a, _ in conferir.partes_recusadas()], ["site/dados/camaras.json#cid=2611606"])
+
+
+def _bens_interior(tmp, caso):
+    """bens.exportar_site: os bens do interior por cidade, com a prova de que quem saiu não está mais no cargo pela folha da
+    própria fonte (bens._prova_fora_do_cargo). Cidades e nomes inventados."""
+    import csv
+    from collections import Counter
+    from datetime import date
+    from unittest import mock
+    from . import bens as B
+    pasta = tmp / "bens"
+    site = pasta / "site"
+    (site / "interior").mkdir(parents=True)
+    (site / "bens-interior").mkdir()
+    campos = ["chave", "grupo", "uf", "ano", "sq", "cargo_tse", "ue", "municipio", "itens", "total", *B.GRUPOS, "link", "de", "ate"]
+    reg = [2024, 1000, 1, 1000, 0, 0, 0, 0, "1", "1"]
+
+    def rodada(bens_por_cidade, interior):
+        with open(pasta / "declaracoes.csv", "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=campos)
+            w.writeheader()
+            for cid, ns in bens_por_cidade.items():
+                for n in ns:
+                    w.writerow({"chave": f"{cid}|{n}", "grupo": "vereadores do interior", "uf": "XX", "ano": 2024, "sq": "1",
+                                "cargo_tse": "13", "ue": "1", "municipio": "X", "itens": 1, "total": 1000, "imoveis": 1000,
+                                "veiculos": 0, "aplicacoes": 0, "participacoes": 0, "outros": 0, "link": "", "de": "", "ate": ""})
+        (site / "interior" / "xx.json").write_text(json.dumps({"meta": {}, "m": {
+            cid: {"uc": 202610, "v": [{"n": n, "x": x} for n, x in v]} for cid, v in interior.items()}}), encoding="utf-8")
+        with mock.patch.object(B, "_cadeiras", lambda: Counter({"1": 4, "2": 5, "3": 3})):
+            B.exportar_site(date(2026, 12, 22), pasta, site)
+        return {cid: sorted(ns) for cid, ns in json.loads((site / "bens-interior" / "xx.json").read_text())["m"].items()}
+
+    (site / "bens-interior" / "xx.json").write_text(json.dumps({"meta": {}, "m": {
+        "1": {n: reg for n in "ABCEFG"}, "2": {n: reg for n in "PQRST"}, "3": {n: reg for n in "UV"}}}), encoding="utf-8")
+    rel = util._rel(site / "bens-interior" / "xx.json")
+    no = lambda ns, x=1: [(n, x) for n in ns]
+    # cidade 1: E, F e G saíram do cargo (x = 0) e a folha tem os 4 no cargo; cidade 2: R, S e T continuam no cargo
+    r = rodada({"1": "ABC", "2": "PQ", "3": "UVW"},
+               {"1": no("ABCD") + no("EFG", 0), "2": no("PQRST"), "3": no("UVW")})
+    caso("bens do interior: quem saiu do cargo pela folha da fonte sai da lista (a redução entra)", r["1"], list("ABC"))
+    caso("bens do interior: quem continua no cargo pela folha não sai (a cidade fica com a parte anterior)", r["2"], list("PQRST"))
+    caso("bens do interior: a cidade sem perda entra", r["3"], list("UVW"))
+    ev = util.ler_recusas()
+    caso("bens do interior: só a cidade sem prova fica recusada",
+         sorted(k.split("#")[1] for k, e in ev.items() if k.startswith(rel + "#") and e["estado"] == "recusado"), ["m=2"])
+    r = rodada({"1": "ABC", "2": "PQ", "3": "UVW"}, {"1": no("ABCD") + no("EFG", 0), "2": no("PQ") + no("RST", 0), "3": no("UVW")})
+    caso("bens do interior: folha do último mês com menos vereadores que as cadeiras não prova (2 de 5)", r["2"], list("PQRST"))
+    r = rodada({"1": "ABC", "2": "PQ", "3": "UVW"},
+               {"1": no("ABCD") + no("EFG", 0), "2": no("PQXYZ") + no("RS", 0), "3": no("UVW")})
+    caso("bens do interior: quem saiu sem estar na folha da fonte (T) não prova", r["2"], list("PQRST"))
+    r = rodada({"1": "ABC", "2": "PQXY", "3": "UVW"},
+               {"1": no("ABCD") + no("EFG", 0), "2": no("PQXYZ") + no("RST", 0), "3": no("UVW")})
+    caso("bens do interior: com a prova, a cidade entra e deixa de estar recusada",
+         (r["2"], util.ler_recusas()[f"{rel}#m=2"]["estado"]), (list("PQXY"), "aceito"))
+    # interior-cargo (ES, PE, RJ): a lista de nomes do último mês (ps) de cada cargo e as cadeiras (cad)
+    (site / "interior-cargo").mkdir()
+    (site / "interior-cargo" / "yy.json").write_text(json.dumps({"meta": {}, "m": {
+        "5": {"cad": 3, "c": {"pm": 202610, "ps": [{"n": "A"}, {"n": "Bê", "nc": "B"}, {"n": "C"}]}, "pf": {"ps": [{"n": "P"}]}},
+        "6": {"cad": 3, "c": {"pm": 202610, "ps": [{"n": "A"}, {"n": "B"}]}}}}), encoding="utf-8")
+    with mock.patch.object(B, "_cadeiras", lambda: Counter()):
+        prova = B._prova_fora_do_cargo(site, "yy")
+        caso("bens do interior, valor por cargo: quem não está na lista do último mês de nenhum cargo saiu",
+             bool(prova("5", dict.fromkeys("ABCDEF"), dict.fromkeys("ABC"))), True)
+        caso("bens do interior, valor por cargo: quem está na lista (pelo nome civil, nc) não saiu",
+             prova("5", dict.fromkeys("ABDEF"), dict.fromkeys("A")), None)
+        caso("bens do interior, valor por cargo: o prefeito na lista do cargo dele não saiu",
+             prova("5", dict.fromkeys("ACDEP"), dict.fromkeys("AC")), None)
+        caso("bens do interior, valor por cargo: lista do último mês menor que as cadeiras não prova",
+             prova("6", dict.fromkeys("ABDEF"), dict.fromkeys("AB")), None)
+        caso("bens do interior: UF sem o arquivo da fonte não prova",
+             B._prova_fora_do_cargo(site, "zz")("1", dict.fromkeys("ABCD"), {}), None)
 
 
 if __name__ == "__main__":

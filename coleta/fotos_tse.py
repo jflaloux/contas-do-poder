@@ -11,7 +11,7 @@ import re
 import zipfile
 
 from .config import CACHE
-from .util import TempoEsgotado, _e_403, _sessao, anotar_403, log, normalizar_nome, recusado_403
+from .util import RECUSA_403_DIAS, TempoEsgotado, _e_403, _sessao, anotar_403, log, normalizar_nome, recusado_403
 
 URL = "https://cdn.tse.jus.br/estatistica/sead/eleicoes/eleicoes{ano}/fotos/foto_cand{ano}_{uf}_div.zip"
 PAGINA = "https://dadosabertos.tse.jus.br/dataset/candidatos-{ano}"
@@ -88,8 +88,9 @@ def baixar(ano, uf, alvos):
     creditos = dados.setdefault("fotos", {})
     novas = 0
     url = URL.format(ano=ano, uf=uf)
-    if recusado_403(url):  # 403 é bloqueio: o mesmo zip não é pedido de novo na mesma rodada
-        log(f"  fotos do TSE ({ano}, {uf}): o endereço respondeu 403 nesta rodada; o pedido não se repete")
+    # 403 é bloqueio: o mesmo zip só é pedido de novo RECUSA_403_DIAS depois (as fotos já lidas ficam; as que faltam esperam)
+    if recusado_403(url, RECUSA_403_DIAS):
+        log(f"  fotos do TSE ({ano}, {uf}): o endereço respondeu 403 há menos de {RECUSA_403_DIAS} dias; o pedido espera")
         return 0
     try:
         remoto = ZipRemoto(url)

@@ -5,6 +5,7 @@ Gera dados/processados/conferencia.md. Rode depois de `padronizar`.
 import random
 import re
 from datetime import datetime
+from pathlib import Path
 
 import pandas as pd
 
@@ -315,15 +316,23 @@ def checagens_do_lugar(tipo, chave, meta, pessoas, notas=None):
             *(checagem_gastos_capital(chave, meta, pessoas, notas) if tipo == "cid" else [])]
 
 
+# os arquivos (pelo nome) em que cada parte é um lugar com a trava da montagem (vereadores.comum.trava_cadeiras): as cidades
+# das Câmaras e das Prefeituras das capitais e os estados das Assembleias. As outras gravações por parte (as cidades dos bens
+# do interior, util.gravar_json_por_chave) ficam na situação, mas não são lugares segurados pela montagem
+ARQUIVOS_DOS_LUGARES = ("camaras.json", "prefeituras.json", "assembleias.json")
+
+
 def partes_recusadas():
     """As partes de um arquivo do site (cidade de camaras.json ou prefeituras.json, estado de assembleias.json) que ficaram
     com o dado anterior e ainda não voltaram (a trava da montagem, vereadores.comum.trava_cadeiras, ou a perda de cobertura):
     [(chave "<arquivo>#<chave>", evento)], com o dia em que a recusa começou em util.desde_da_recusa(evento). A parte que
-    não está mais no arquivo (o lugar saiu da base) fica de fora (util.parte_no_arquivo)."""
+    não está mais no arquivo (o lugar saiu da base) fica de fora (util.parte_no_arquivo), e as dos outros arquivos também
+    (ARQUIVOS_DOS_LUGARES)."""
     from .util import ler_recusas, parte_no_arquivo
     lidos = {}
     return [(arquivo, ev) for arquivo, ev in sorted(ler_recusas().items())
-            if "#" in arquivo and ev.get("estado") == "recusado" and parte_no_arquivo(arquivo, lidos)]
+            if "#" in arquivo and Path(arquivo.split("#", 1)[0]).name in ARQUIVOS_DOS_LUGARES and ev.get("estado") == "recusado"
+            and parte_no_arquivo(arquivo, lidos)]
 
 
 SEGURADOS_NA_SEMANA = 2     # lugares segurados nas rodadas dos últimos 7 dias: 3 ou mais é defeito geral (falha, 10 alertas)

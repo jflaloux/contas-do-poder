@@ -1555,8 +1555,9 @@ def executar():
 def _arquivos_do_tse(caso):
     """22/12/2026: o zip de candidatos do TSE passou do prazo e o TSE respondeu 403 ao GitHub; 18 capitais ficaram sem montar
     com a cópia no cache. Agora: a cópia velha serve (util.arquivo_eleitoral), sem cópia vale a do Git (candidatos_tse), o
-    403 não se repete na mesma rodada, baixar não repete 403 nem o robots.txt que não abriu, e a etapa que cai por um site
-    anota o site (contagem por causa no workflow). Também: o CNJ congelado com os dados até out/2026."""
+    403 não se repete na mesma rodada e, com a cópia (e nas fotos), só 30 dias depois, baixar não repete 403 nem o
+    robots.txt que não abriu, e a etapa que cai por um site anota o site (contagem por causa no workflow). Também: o CNJ
+    congelado com os dados até out/2026."""
     import os
     import tempfile
     import time
@@ -1617,16 +1618,31 @@ def _arquivos_do_tse(caso):
         util._falhou_nesta_execucao.clear()
         util.arquivo_eleitoral(url, velho, 60, "Teste")
         caso("TSE: outra etapa da mesma execução do workflow não pede de novo (anotação no cache)", pedidos == [url])
+        quando = util.quando_403(url)
         with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "78"}):
             util._recusados_403.clear()
             util._falhou_nesta_execucao.clear()
+            logs.clear()
             util.arquivo_eleitoral(url, velho, 60, "Teste")
-        caso("TSE: a rodada seguinte (outra execução) tenta de novo, uma vez", pedidos == [url, url])
+        caso("TSE: a rodada seguinte (outra execução), com a cópia, não pede: espera 30 dias depois do 403",
+             pedidos == [url] and velho.read_bytes() == antes and any("o pedido espera 30 dias" in l for l in logs))
+        caso("TSE: a espera conta do 403, não da rodada que esperou", util.quando_403(url) == quando)
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "79"}):
+            util._recusados_403.clear()
+            util._falhou_nesta_execucao.clear()
+            util.salvar_json(util._arquivo_403(), {url: {"execucao": "70", "quando": time.time() - 31 * 86400}})
+            util.arquivo_eleitoral(url, velho, 60, "Teste")
+        caso("TSE: 30 dias depois do 403, a rodada pede de novo, uma vez", pedidos == [url, url])
         with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": ""}):
             util._recusados_403.clear()
             caso("TSE: fora do GitHub, o 403 vale por 12 horas", util.recusado_403(url))
             util.salvar_json(util._arquivo_403(), {url: {"execucao": "", "quando": time.time() - 13 * 3600}})
-            caso("TSE: fora do GitHub, depois de 12 horas pode pedir de novo", not util.recusado_403(url))
+            caso("TSE: fora do GitHub, depois de 12 horas pode pedir de novo (sem cópia)", not util.recusado_403(url))
+            caso("TSE: fora do GitHub, com a cópia, a espera também é de 30 dias", util.recusado_403(url, util.RECUSA_403_DIAS))
+            util.salvar_json(util._arquivo_403(), {url: {"execucao": "", "quando": time.time() - 31 * 86400},
+                                                   url + "?b": {"execucao": "", "quando": time.time() - 86400}})
+            util.anotar_403(url + "?c")
+            caso("TSE: a anotação de mais de 30 dias sai do arquivo na próxima", sorted(util._ler_403()) == [url + "?b", url + "?c"])
         novo = tmp / "c" / "nao_existe.zip"
         try:
             util.arquivo_eleitoral(url.replace(".zip", "2.zip"), novo, 60, "Teste")
@@ -1634,6 +1650,15 @@ def _arquivos_do_tse(caso):
         except util.ArquivoIndisponivel:
             sem_copia = True
         caso("TSE: sem cópia nenhuma + 403: ArquivoIndisponivel, e nada é gravado", sem_copia and not novo.exists())
+        with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "80"}):
+            util._recusados_403.clear()
+            util._falhou_nesta_execucao.clear()
+            n = len(pedidos)
+            try:
+                util.arquivo_eleitoral(url.replace(".zip", "2.zip"), novo, 60, "Teste")
+            except util.ArquivoIndisponivel:
+                pass
+        caso("TSE: sem cópia, a rodada seguinte (outra execução) pede de novo, uma vez", len(pedidos) == n + 1)
         with mock.patch.object(util, "baixar", lambda u, **kw: resposta(200, u, b"<html>erro</html>")):
             util._falhou_nesta_execucao.clear()
             util.arquivo_eleitoral(url.replace(".zip", "3.zip"), velho, 60, "Teste")
@@ -1696,7 +1721,10 @@ def _arquivos_do_tse(caso):
                 mock.patch.object(fotos_tse, "log", lambda *a: logs.append(" ".join(map(str, a)))):
             fotos_tse.baixar(2022, "GO", {"teste-sem-foto-tse": "1"})
             fotos_tse.baixar(2022, "GO", {"teste-sem-foto-tse": "1"})
-        caso("fotos do TSE: depois do 403, o mesmo zip não é pedido de novo na rodada", len(abertos) == 1)
+            with mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "81"}):
+                util._recusados_403.clear()
+                fotos_tse.baixar(2022, "GO", {"teste-sem-foto-tse": "1"})
+        caso("fotos do TSE: depois do 403, o mesmo zip não é pedido de novo, nem na rodada seguinte (30 dias)", len(abertos) == 1)
 
     # baixar: 403 e robots.txt que não abriu não se repetem; 503 sim
     chamadas = []
