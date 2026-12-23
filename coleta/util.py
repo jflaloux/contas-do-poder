@@ -289,6 +289,64 @@ def permitido(url, regras):
 
 ROBOTS_INACESSIVEL_SEGUNDOS = 300  # um robots.txt que não abriu vale por 5 min (nada é aberto nesse site); depois tenta de novo
 _robots_falhou = {}
+_robots_avisados = set()  # sites cujo robots.txt que não abriu (ou respondeu 5xx) já foi para o log neste processo
+
+
+def tipo_do_erro(e):
+    """O que aconteceu num pedido que não abriu, em poucas palavras, para o log e a situação: prazo da conexão, prazo da
+    resposta, DNS, conexão recusada, conexão cortada, TLS, o código HTTP ou, sem nenhum desses, o nome do erro. Lê a cadeia
+    do requests e do urllib3 (MaxRetryError.reason, __cause__, args), sem pedido nenhum. Até 12/2026, o log só dizia "o
+    robots.txt não abriu": em 22/12/2026, a Câmara e o Senado só se explicaram pelo tempo (3 endereços x 20 s de conexão)."""
+    if isinstance(e, requests.exceptions.SSLError):
+        return "TLS (certificado ou negociação)"
+    if isinstance(e, requests.exceptions.ConnectTimeout):
+        return "prazo da conexão esgotado (o servidor não respondeu)"
+    if isinstance(e, requests.exceptions.ReadTimeout):
+        return "prazo da resposta esgotado (conectou, mas não respondeu a tempo)"
+    resposta = getattr(e, "response", None)
+    if resposta is not None and getattr(resposta, "status_code", None):
+        return f"HTTP {resposta.status_code}"
+    if isinstance(e, requests.exceptions.TooManyRedirects):
+        return "redirecionamentos demais"
+    import socket
+    vistos, fila, textos = set(), [e], []
+    while fila:
+        x = fila.pop(0)
+        if not isinstance(x, BaseException) or id(x) in vistos:
+            continue
+        vistos.add(id(x))
+        nome = type(x).__name__
+        textos.append(f"{nome} {x}")
+        if isinstance(x, socket.gaierror) or nome == "NameResolutionError":
+            return "DNS (o nome do site não resolveu)"
+        if isinstance(x, ConnectionRefusedError):
+            return "conexão recusada"
+        if isinstance(x, (ConnectionResetError, ConnectionAbortedError)) or nome == "RemoteDisconnected":
+            return "conexão cortada pelo servidor"
+        if isinstance(x, socket.timeout) or nome in ("ConnectTimeoutError", "TimeoutError"):
+            return "prazo da conexão esgotado (o servidor não respondeu)"
+        fila += [getattr(x, "reason", None), x.__cause__, x.__context__, *getattr(x, "args", ())]
+    texto = " ".join(textos)
+    for trecho, tipo in (("Failed to resolve", "DNS (o nome do site não resolveu)"),
+                         ("Name or service not known", "DNS (o nome do site não resolveu)"),
+                         ("nodename nor servname", "DNS (o nome do site não resolveu)"),
+                         ("Temporary failure in name resolution", "DNS (o nome do site não resolveu)"),
+                         ("Connection refused", "conexão recusada"),
+                         ("Connection reset", "conexão cortada pelo servidor"),
+                         ("Connection aborted", "conexão cortada pelo servidor"),
+                         ("timed out", "prazo esgotado")):
+        if trecho in texto:
+            return tipo
+    return type(e).__name__
+
+
+def _avisar_robots(origem, texto):
+    """Uma linha no log por site e por processo (o robots.txt que não abriu volta a ser lido a cada 5 min)."""
+    with _robots_trava:
+        if origem in _robots_avisados:
+            return
+        _robots_avisados.add(origem)
+    log(texto)
 
 
 def _robots_de(origem, sessao):
@@ -305,17 +363,21 @@ def _robots_de(origem, sessao):
         if r.status_code >= 500:
             # servidor com erro: vale como se o site pedisse que robôs não entrem (RFC 9309), ou seja, com pausa
             regras = {"regras": [(False, "/")], "atraso": None}
+            _avisar_robots(origem, f"  robots.txt de {urlsplit(origem).netloc}: HTTP {r.status_code} (vale como pedido de "
+                                   "pausa; os pedidos seguem)")
         elif r.status_code >= 400 or "<html" in r.text[:600].lower():
             regras = {"regras": [], "atraso": None}  # sem robots.txt: tudo permitido
         else:
             regras = _regras_robots(r.text)
     except HostIndisponivel:
         raise
-    except requests.RequestException:
+    except requests.RequestException as e:
         # robots.txt que não abriu (site fora do ar, ou bloqueio): nada é aberto nesse site (o site não responde, e o
         # Crawl-delay não é conhecido) por ROBOTS_INACESSIVEL_SEGUNDOS, e depois se tenta ler de novo; quem pede recebe
-        # erro de conexão
-        regras = {"regras": [(False, "/")], "atraso": None, "inacessivel": True}
+        # erro de conexão, com o tipo do erro (tipo_do_erro), que também vai para o log uma vez por site
+        tipo = tipo_do_erro(e)
+        regras = {"regras": [(False, "/")], "atraso": None, "inacessivel": True, "tipo": tipo}
+        _avisar_robots(origem, f"  robots.txt de {urlsplit(origem).netloc} não abriu: {tipo} ({type(e).__name__})")
         with _robots_trava:
             _robots_falhou[origem] = {"quando": time.time(), "regras": regras}
         return regras
@@ -359,7 +421,8 @@ class SessaoEducada(requests.Session):
             return _pedir(origem, super().request, method, url, *args, **kwargs)
         regras = _robots_de(origem, self)
         if regras.get("inacessivel"):  # o site não respondeu nem ao robots.txt: sem pedidos por um tempo
-            raise RobotsInacessivel(f"o robots.txt de {u.netloc} não abriu (site fora do ar ou bloqueado)", host=u.netloc)
+            raise RobotsInacessivel(f"o robots.txt de {u.netloc} não abriu ({regras.get('tipo') or 'site fora do ar ou bloqueado'})",
+                                    host=u.netloc)
         pausa = pausa_do_endereco(url)
         if pausa is not None:  # pausa própria do endereço (e o Crawl-delay, se for maior)
             _esperar_vez(origem, max(pausa, regras["atraso"] or 0))

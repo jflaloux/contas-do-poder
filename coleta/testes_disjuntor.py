@@ -44,6 +44,7 @@ def _limpar():
     util._disjuntor.clear()
     util._robots.clear()
     util._robots_falhou.clear()
+    util._robots_avisados.clear()
     util._ultimo_pedido.clear()
 
 
@@ -176,6 +177,75 @@ def executar():
         caso("a pausa própria não abre o site se o robots.txt não abriu", e is not None)
     finally:
         util.PAUSAS.pop()
+
+    # 8b. o tipo do erro do robots.txt que não abriu: na mensagem e no log, uma linha por site e por processo (12/2026)
+    _limpar()
+    linhas = []
+    log_antes = util.log
+    util.log = lambda *a: linhas.append(" ".join(map(str, a)))
+    try:
+        e = levanta(lambda: s.get(f"{morto}/pagina", timeout=3), requests.exceptions.ConnectionError)
+        levanta(lambda: s.get(f"{morto}/outra", timeout=3), requests.exceptions.ConnectionError)
+        util._robots_falhou[morto]["quando"] -= util.ROBOTS_INACESSIVEL_SEGUNDOS + 1  # passado o prazo, lê de novo
+        levanta(lambda: s.get(f"{morto}/mais", timeout=3), requests.exceptions.ConnectionError)
+    finally:
+        util.log = log_antes
+    caso("robots.txt recusado: a mensagem diz 'conexão recusada'", e is not None and "não abriu (conexão recusada)" in str(e))
+    caso("robots.txt recusado: uma linha só no log (3 pedidos, 2 leituras do robots.txt)",
+         len(linhas) == 1 and "127.0.0.1:9 não abriu: conexão recusada" in linhas[0])
+    caso("o site continua contando como a causa da etapa (host_da_falha)", util.host_da_falha(e) == "127.0.0.1:9")
+
+    # 8c. tipo_do_erro: a cadeia do requests e do urllib3, montada como o requests monta (sem rede)
+    import socket
+    from urllib3.exceptions import (ConnectTimeoutError, MaxRetryError, NameResolutionError, NewConnectionError,
+                                    ProtocolError)
+
+    def encadeado(externo, interno):
+        try:
+            try:
+                raise interno
+            except BaseException as x:
+                raise externo from x
+        except BaseException as y:
+            return y
+    dns = requests.exceptions.ConnectionError(MaxRetryError(None, "/robots.txt", encadeado(
+        NameResolutionError("x.gov.br", None, socket.gaierror(8, "nodename nor servname provided")),
+        socket.gaierror(8, "nodename nor servname provided"))))
+    recusada = requests.exceptions.ConnectionError(MaxRetryError(None, "/robots.txt", encadeado(
+        NewConnectionError(None, "Failed to establish a new connection: [Errno 61] Connection refused"),
+        ConnectionRefusedError(61, "Connection refused"))))
+    cortada = requests.exceptions.ConnectionError(ProtocolError("Connection aborted.", ConnectionResetError(54, "reset by peer")))
+    prazo = requests.exceptions.ConnectTimeout(MaxRetryError(None, "/robots.txt", ConnectTimeoutError(None, "timed out")))
+    leitura = requests.exceptions.ReadTimeout("Read timed out. (read timeout=30)")
+    tls = requests.exceptions.SSLError("certificate verify failed: unable to get local issuer certificate")
+    r503 = requests.Response()
+    r503.status_code = 503
+    http = requests.exceptions.HTTPError("503 Server Error", response=r503)
+    obtidos = {n: util.tipo_do_erro(x) for n, x in (("dns", dns), ("recusada", recusada), ("cortada", cortada), ("prazo", prazo),
+                                                     ("leitura", leitura), ("tls", tls), ("http", http),
+                                                     ("outro", requests.exceptions.ChunkedEncodingError("x")))}
+    esperados = {"dns": "DNS", "recusada": "conexão recusada", "cortada": "conexão cortada", "prazo": "prazo da conexão",
+                 "leitura": "prazo da resposta", "tls": "TLS", "http": "HTTP 503", "outro": "ChunkedEncodingError"}
+    caso("tipo_do_erro: DNS, recusada, cortada, prazo da conexão e da resposta, TLS, HTTP e o nome do resto"
+         + "".join(f" [{n}: {obtidos[n]}]" for n in esperados if not obtidos[n].startswith(esperados[n])),
+         all(obtidos[n].startswith(esperados[n]) for n in esperados))
+
+    # 8d. robots.txt que responde 5xx: os pedidos seguem (com pausa) e o código vai para o log, uma vez
+    _limpar()
+    linhas.clear()
+    resposta = requests.Response()
+    resposta.status_code, resposta._content = 503, b"fora"
+    pedir_antes = util._pedir
+    util.log = lambda *a: linhas.append(" ".join(map(str, a)))
+    util._pedir = lambda *a, **k: resposta
+    try:
+        regras = util._robots_de("https://y.gov.br", s)
+        util._robots.clear()
+        util._robots_de("https://y.gov.br", s)
+    finally:
+        util.log, util._pedir = log_antes, pedir_antes
+    caso("robots.txt com HTTP 503: vale como pedido de pausa, e o código vai para o log uma vez",
+         not regras.get("inacessivel") and len(linhas) == 1 and "y.gov.br: HTTP 503" in linhas[0])
 
     # 9. Crawl-delay do robots.txt é respeitado entre os pedidos
     _limpar()

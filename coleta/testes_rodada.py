@@ -108,6 +108,7 @@ def executar():
     _salvar(texto, caso)
     _estrutura(texto, caso)
     _lastmod(caso)
+    _servidor_do_github(caso)
 
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
@@ -657,6 +658,72 @@ exec "{node}" "$@"
              rc == 0 and (saida / "dados").read_text() == "dados da rodada\n" and (saida / "app").read_text() == "app do commit\n"
              and (saida / "base").read_text() == base and not (saida / "novo").exists() and lm == base)
         caso("lastmod: a pasta temporária é apagada", not any(rt.iterdir()))
+
+
+def _servidor_do_github(caso):
+    """onde.servidor_do_github: a região e a nuvem do servidor da rodada, só por arquivos do próprio servidor (o .setup_info
+    do runner; sem ele, o fabricante e o domínio do DNS), e o passo do workflow que anota isso no começo da rodada."""
+    import json
+    import os
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import config, onde
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        raiz, dmi, resolv = tmp / "actions-runner", tmp / "dmi", tmp / "resolv.conf"
+        (raiz / "bin").mkdir(parents=True)
+        dmi.mkdir()
+        (raiz / ".setup_info").write_text(json.dumps([
+            {"group": "Runner Image Provisioner", "detail": "Hosted Compute Agent\nVersion: 20261111.635\nRegion: us-east-1\nCloud: AWS"},
+            {"group": "Operating System", "detail": "Ubuntu\n24.04\nLTS"}]), encoding="utf-8")
+        (dmi / "sys_vendor").write_text("Amazon EC2\n")
+        resolv.write_text("nameserver 127.0.0.53\nsearch ec2.internal\n")
+        i = onde.servidor_do_github([raiz], dmi, resolv)
+        caso("servidor: região e nuvem do .setup_info do runner (o mesmo do 'Set up job')",
+             (i["regiao"], i["nuvem"], i["origem"]) == ("us-east-1", "AWS", str(raiz / ".setup_info")))
+        (raiz / ".setup_info").unlink()
+        resolv.write_text("search us-west-2.compute.internal\n")
+        i = onde.servidor_do_github([raiz], dmi, resolv)
+        caso("servidor: sem o .setup_info, na AWS, a região pelo domínio do DNS",
+             (i["regiao"], i["nuvem"]) == ("us-west-2", "AWS") and "compute.internal" in i["origem"])
+        resolv.write_text("search ec2.internal\n")
+        caso("servidor: ec2.internal é us-east-1", onde.servidor_do_github([raiz], dmi, resolv)["regiao"] == "us-east-1")
+        (dmi / "sys_vendor").write_text("Microsoft Corporation\n")
+        resolv.write_text("search abc.bx.internal.cloudapp.net\n")
+        i = onde.servidor_do_github([raiz], dmi, resolv)
+        caso("servidor: na Azure, sem o .setup_info, a nuvem pelo fabricante e a região em branco",
+             (i["regiao"], i["nuvem"]) == (None, "Azure"))
+        i = onde.servidor_do_github([tmp / "nada"], tmp / "nada", tmp / "nada")
+        caso("servidor: sem nenhum arquivo, nada (sem erro)", (i["regiao"], i["nuvem"], i["fabricante"]) == (None, None, None))
+        # a pasta do runner pelo processo pai (Runner.Worker), num /proc inventado
+        proc = tmp / "proc"
+        for pid, pai, exe in ((100, 50, "/bin/bash"), (50, 1, str(raiz / "bin" / "Runner.Worker"))):
+            (proc / str(pid)).mkdir(parents=True)
+            os.symlink(exe, proc / str(pid) / "exe")
+            (proc / str(pid) / "cmdline").write_bytes(exe.encode() + b"\0")
+            (proc / str(pid) / "stat").write_text(f"{pid} (x y) S {pai} 1 1 0")
+        with mock.patch.object(onde.os, "getppid", lambda: 100):
+            caso("servidor: a pasta do runner sai do processo Runner.Worker", onde._raizes_do_runner(str(proc))[0] == raiz)
+        resumo = tmp / "resumo.md"
+        linhas = []
+        with mock.patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(resumo)}), \
+                mock.patch.object(onde, "servidor_do_github", lambda: {"regiao": "us-east-1", "nuvem": "AWS", "origem": "x",
+                                                                       "fabricante": None, "dominio": None, "imagem": "ubuntu24/1"}), \
+                mock.patch.object(onde, "log", lambda *a: linhas.append(" ".join(map(str, a)))):
+            onde.anotar_servidor()
+        caso("servidor: a linha vai para o log e para o resumo da execução",
+             linhas and "região us-east-1, nuvem AWS" in linhas[0] and "região us-east-1" in resumo.read_text(encoding="utf-8"))
+        with mock.patch.object(onde, "servidor_do_github", lambda: 1 / 0), mock.patch.object(onde, "log", lambda *a: None), \
+                mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("GITHUB_STEP_SUMMARY", None)
+            caso("servidor: o erro na leitura não para a rodada", "não deu para ler" in onde.anotar_servidor())
+    wf = (config.RAIZ / ".github" / "workflows" / "atualizar-dados.yml").read_text(encoding="utf-8")
+    passo = wf.find("- name: Anotar o servidor do GitHub")
+    caso("servidor: o workflow anota o servidor antes dos testes rápidos, sem parar a rodada se falhar",
+         0 < passo < wf.find("- name: Testes rápidos") and "continue-on-error: true" in wf[passo:wf.find("- name: Testes rápidos")]
+         and "onde.anotar_servidor()" in wf[passo:wf.find("- name: Testes rápidos")])
 
 
 if __name__ == "__main__":

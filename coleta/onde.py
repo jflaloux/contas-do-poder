@@ -257,3 +257,101 @@ def registrar(grupo, fonte):
         item.pop("primeira_falha", None)
         item["ultimo_sucesso"] = item["ultima_tentativa"]
     _gravar(LUGAR, dados)
+
+
+# ---------------------------------------------------------------- o servidor do GitHub (região e nuvem)
+def _raizes_do_runner(proc="/proc"):
+    """Pastas onde o runner do GitHub pode estar: a do processo Runner.Worker (subindo pelos processos pais, em /proc) e
+    as de costume nas imagens do GitHub. Só arquivos locais, nenhum pedido."""
+    from pathlib import Path
+    raizes, pid = [], os.getppid()
+    for _ in range(12):
+        try:
+            exe = os.readlink(f"{proc}/{pid}/exe")
+        except OSError:
+            exe = ""
+        try:
+            cmd = Path(f"{proc}/{pid}/cmdline").read_bytes().split(b"\0")[0].decode(errors="replace")
+        except OSError:
+            cmd = ""
+        for c in (exe, cmd):
+            if "Runner.Worker" in c or "Runner.Listener" in c:
+                raizes.append(Path(c).parent.parent)
+        try:
+            pid = int(Path(f"{proc}/{pid}/stat").read_text().rsplit(")", 1)[1].split()[1])
+        except (OSError, ValueError, IndexError):
+            break
+        if pid <= 1:
+            break
+    from glob import glob
+    for padrao in ("/home/runner/actions-runner", "/home/runner/actions-runner/cached", "/home/runner/runners/*",
+                   "/opt/actions-runner", "/opt/runner"):
+        raizes += [Path(x) for x in sorted(glob(padrao))]
+    return list(dict.fromkeys(raizes))
+
+
+def servidor_do_github(raizes=None, sys_dmi="/sys/class/dmi/id", resolv="/etc/resolv.conf"):
+    """{"regiao", "nuvem", "origem", "fabricante", "dominio", "imagem"} do servidor em que a rodada do GitHub roda, só pelo
+    que está no próprio servidor, sem pedido: o arquivo .setup_info do runner (o mesmo que o GitHub mostra em "Set up job",
+    grupo "Runner Image Provisioner": "Region: us-east-1", "Cloud: AWS"); sem ele, o fabricante da máquina (DMI) e o domínio
+    de busca do DNS (na AWS, "ec2.internal" é us-east-1 e "<região>.compute.internal" as outras). Em 22/12/2026, a rodada
+    rodou na AWS em us-east-1 e nem a Câmara nem o Senado abriram; em 12 e 16/12, na AWS em us-west-2, abriram."""
+    import re
+    from pathlib import Path
+    info = {"regiao": None, "nuvem": None, "origem": None, "fabricante": None, "dominio": None,
+            "imagem": os.environ.get("ImageVersion") and f"{os.environ.get('ImageOS', '')}/{os.environ['ImageVersion']}".lstrip("/")}
+    for raiz in (raizes if raizes is not None else _raizes_do_runner()):
+        arq = Path(raiz) / ".setup_info"
+        try:
+            grupos = json.loads(arq.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        texto = "\n".join(str(g.get("detail") or "") for g in grupos if isinstance(g, dict))
+        r, n = re.search(r"Region:\s*(\S+)", texto), re.search(r"Cloud:\s*(\S+)", texto)
+        if r or n:
+            info.update(regiao=r and r.group(1), nuvem=n and n.group(1), origem=str(arq))
+            break
+    try:
+        info["fabricante"] = Path(sys_dmi, "sys_vendor").read_text().strip() or None
+    except OSError:
+        pass
+    try:
+        busca = next((l.split()[1:] for l in Path(resolv).read_text().splitlines() if l.startswith("search ")), [])
+        info["dominio"] = " ".join(busca) or None
+    except OSError:
+        pass
+    if not info["nuvem"] and info["fabricante"]:
+        f = info["fabricante"].lower()
+        info["nuvem"] = "AWS" if "amazon" in f else "Azure" if "microsoft" in f else "GCP" if "google" in f else None
+    if not info["regiao"] and info["dominio"]:
+        d = info["dominio"].split()
+        if "ec2.internal" in d:
+            info["regiao"], info["origem"] = "us-east-1", "domínio do DNS (ec2.internal)"
+        else:
+            m = next((re.match(r"([a-z]{2}-[a-z]+-\d+)\.compute\.internal$", x) for x in d if x.endswith(".compute.internal")), None)
+            if m:
+                info["regiao"], info["origem"] = m.group(1), f"domínio do DNS ({m.group(0)})"
+    return info
+
+
+def anotar_servidor():
+    """No começo da rodada do GitHub: uma linha no log com a região e a nuvem do servidor (servidor_do_github) e o mesmo no
+    resumo da execução ($GITHUB_STEP_SUMMARY). Nunca falha."""
+    try:
+        i = servidor_do_github()
+        linha = (f"Servidor do GitHub: região {i['regiao'] or 'não encontrada'}, nuvem {i['nuvem'] or 'não encontrada'}"
+                 + (f" (de {i['origem']})" if i["origem"] else "")
+                 + (f"; fabricante {i['fabricante']}" if i["fabricante"] else "")
+                 + (f"; domínio {i['dominio']}" if i["dominio"] else "")
+                 + (f"; imagem {i['imagem']}" if i["imagem"] else ""))
+    except Exception as e:  # noqa: BLE001 — anotar o servidor nunca para a rodada
+        linha = f"Servidor do GitHub: não deu para ler a região ({type(e).__name__}: {e})"
+    log(linha)
+    resumo = os.environ.get("GITHUB_STEP_SUMMARY")
+    if resumo:
+        try:
+            with open(resumo, "a", encoding="utf-8") as f:
+                f.write(f"{linha}\n\n")
+        except OSError:
+            pass
+    return linha

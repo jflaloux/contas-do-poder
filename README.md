@@ -185,7 +185,14 @@ responder ao computador da simulação (e a conexão ficou sem resposta, sem rec
 de insistir. Um site cujo robots.txt não responde vale como "fechado" por 5 minutos (o Crawl-delay não é conhecido;
 `RobotsInacessivel`, que `baixar` não repete: em 22/12/2026, as 4 tentativas com 18 s de espera, todas sem pedido, fizeram
 o balanço passar 14 minutos na API da Câmara fora do ar), e erro de certificado não conta como site fora do ar. `baixar`
-também não repete o 403 (bloqueio). Testes: `python3 -m coleta.testes_disjuntor` (disjuntor, pausas do robots.txt e sites que pediram para parar) e `python3 -m coleta.testes_rodada` (tempos, prazo geral e códigos de saída de `rotina/etapa-github.sh`, e a conta do orçamento do workflow). Em 06/10/2026 a rodada
+também não repete o 403 (bloqueio). O robots.txt que não abriu diz o que aconteceu (`util.tipo_do_erro`: prazo da conexão,
+prazo da resposta, DNS, conexão recusada, conexão cortada, TLS ou o código HTTP), na mensagem do erro, que vai para a
+situação, e numa linha do log por site e por processo; o robots.txt que responde 5xx também vai para o log, uma vez (os
+pedidos seguem, com pausa). No começo da rodada do GitHub, o passo "Anotar o servidor do GitHub" põe no log e no resumo da
+execução a região e a nuvem do servidor (`onde.servidor_do_github`: o `.setup_info` do runner, o mesmo que o GitHub mostra
+em "Set up job"; sem ele, o fabricante da máquina e o domínio do DNS), sem pedido nenhum: em 22/12/2026, na AWS em
+us-east-1, a Câmara, o Senado e mais 13 sites do governo não responderam à conexão (3 endereços × 20 s na Câmara);
+em 12 e 16/12, na AWS em us-west-2, abriram. Testes: `python3 -m coleta.testes_disjuntor` (disjuntor, pausas do robots.txt e sites que pediram para parar) e `python3 -m coleta.testes_rodada` (tempos, prazo geral e códigos de saída de `rotina/etapa-github.sh`, e a conta do orçamento do workflow). Em 06/10/2026 a rodada
 única da época (`coletar.py tudo`, limite de 2h30) foi cancelada pelo limite sem salvar nada; foi por isso que a
 coleta passou a ser em etapas.
 
