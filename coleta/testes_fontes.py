@@ -1556,6 +1556,7 @@ def executar():
 def _nota_do_mes(caso):
     """Porto Velho (portaltp._notas): a nota sobre a folha de nov/2026 só entra quando o site mostra novembro e a equipe dos
     gabinetes do mês é a que a nota descreve (208 pessoas); Rio Branco, sem nota do mês, fica com as notas de sempre."""
+    import re
     from unittest import mock
     from .vereadores import portaltp, porto_velho, rio_branco
     cfg = porto_velho.CFG
@@ -1570,8 +1571,9 @@ def _nota_do_mes(caso):
              portaltp._notas(cfg, 202610, {202610: 531, 202611: 208}) == fixas)
         caso("Porto Velho: a folha de novembro publicada de novo com outros números: sem a nota",
              portaltp._notas(cfg, 202611, {202611: 230}) == fixas)
-        caso("Porto Velho: a nota é fato, com os números conferidos",
-             all(x in nota for x in ("401 registros", "933 em setembro", "208 pessoas", "417 em setembro", "588 registros")))
+        caso("Porto Velho: a nota só cita os números do equipe.csv (208 em novembro, 417 em setembro)",
+             all(x in nota for x in ("208 pessoas", "417 em setembro"))
+             and sorted(re.findall(r"\d+", nota), key=int) == ["208", "417", "2026"])
     caso("Rio Branco (o mesmo robô, sem nota do mês): as notas de sempre",
          portaltp._notas(rio_branco.CFG, 202611, {202611: 1}) == list(rio_branco.CFG["site"].get("notas") or []))
 

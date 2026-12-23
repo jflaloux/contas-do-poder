@@ -846,8 +846,8 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   Abrem de fora do Brasil (rodada do GitHub). Sem reserva no Tribunal de Contas. Nota de um mês (`notas_do_mes` no `CFG`,
   `portaltp._notas`, desde 23/12/2026): o texto entra nas notas da cidade só quando o site mostra aquele mês e as pessoas nas
   lotações de gabinete do mês são as que a nota cita; com a parte anterior da cidade no ar, ou se a Câmara publicar a folha
-  do mês de novo com outros números, a nota sai (e o log avisa). Hoje: Porto Velho, a folha de nov/2026 (401 registros,
-  contra 933 em setembro; 208 pessoas nos gabinetes, contra 417) e os 588 desligamentos com data em outubro.
+  do mês de novo com outros números, a nota sai (e o log avisa). Hoje: Porto Velho, a folha de nov/2026 (208 pessoas nos
+  gabinetes, contra 417 em setembro, pelo `equipe.csv`).
 - Pagamento único (`pagamento_unico`, desde 08/10/2026): o que a folha paga de uma vez e não se repete fica fora da média por
   mês, como a ajuda de custo dos deputados. Em camaras.json, a categoria entra no total e no mês a mês, como a fonte mostra, e
   a pessoa ganha `aj` (o mês e o valor, no formato do `dados.json`) e `un` (`[aaaamm, valor, nota, link, origem]`, com origem
