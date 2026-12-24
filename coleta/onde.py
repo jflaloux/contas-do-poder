@@ -229,10 +229,22 @@ def _falhou(item, erro):
 # só nessas etapas, numa rodada nova (outro servidor), pelo botão "Run workflow" com a entrada "etapas"
 # (rotina/etapa-github.sh, variável ETAPAS). Regras (CLAUDE.md): falta de resposta admite uma outra tentativa normal;
 # bloqueio (403, conexão cortada ou recusada) não se tenta de novo, nem de outro servidor; e uma tentativa só por falha
-# (trocar de servidor até um passar não é saída).
+# (trocar de servidor até um passar não é saída). A regra só libera o que o erro anotado mostra ser falta de resposta (prazo
+# esgotado, DNS, 5xx, e o disjuntor ou o robots.txt quando o tipo das falhas é um desses) e nada mais: erro sem tipo, de
+# código, 4xx, TLS, fim do tempo da rodada ou qualquer bloqueio no meio de várias falhas não libera.
 ETAPAS_REPETIVEIS = {"camara", "senado", "atividade", "executivo", "municipios", "renda"}  # as federais: uma fonte por etapa
-_BLOQUEIO = re.compile(r"\b403\b|Forbidden|conexão cortada|conexão recusada|Connection reset|ConnectionReset|Connection refused|"
-                       r"ConnectionRefused|RemoteDisconnected|Remote end closed|Connection aborted", re.I)
+_BLOQUEIO = re.compile(r"HTTP 403\b|\b403 Client Error|\b403 Forbidden|Forbidden|conexão cortada|conexão recusada|Connection reset|"
+                       r"ConnectionReset|Connection refused|ConnectionRefused|RemoteDisconnected|Remote end closed|"
+                       r"Connection aborted", re.I)
+# falta de resposta: os textos de util.tipo_do_erro e os das exceções do requests e do urllib3
+_SEM_RESPOSTA = re.compile(r"prazo da conexão esgotado|prazo da resposta esgotado|prazo esgotado|\bDNS\b|HTTP 5\d\d\b|"
+                           r"\b5\d\d Server Error|ConnectTimeout|ReadTimeout|timed out|NameResolution|name resolution|"
+                           r"nodename nor servname|Name or service not known|Failed to resolve", re.I)
+# o que não é falta de resposta, mesmo junto de uma (o texto de 22/12/2026, "site fora do ar ou bloqueado", é de antes do
+# ab9f63b, que pôs o tipo no erro do robots.txt: não diz qual dos dois foi, e por isso não libera; "não só falta de
+# resposta" é a marca de util.resumo_da_contagem quando um dos tipos contados é outro, como um KeyError)
+_OUTRO = re.compile(r"HTTP 4\d\d\b|\b4\d\d Client Error|\bTLS\b|\bSSL|certificad|redirecionamentos demais|TooManyRedirects|"
+                    r"tempo máximo da rodada|site fora do ar ou bloqueado|tipo desconhecido|não só falta de resposta", re.I)
 
 
 def segunda_tentativa():
@@ -245,10 +257,17 @@ def bloqueio(erro):
     return bool(_BLOQUEIO.search(erro or ""))
 
 
+def sem_resposta(erro):
+    """O erro anotado mostra só falta de resposta (prazo esgotado, DNS, 5xx), sem bloqueio nem outro erro no meio?"""
+    erro = erro or ""
+    return bool(_SEM_RESPOSTA.search(erro)) and not _BLOQUEIO.search(erro) and not _OUTRO.search(erro)
+
+
 def repetir(etapa, lugar="exterior"):
     """(pode, motivo): a segunda tentativa pode rodar esta etapa? Só etapa federal (uma fonte só: as de várias fontes, como
-    vereadores, releriam na mesma semana as que deram certo) cuja última tentativa de fora falhou por falta de resposta, e
-    ainda sem segunda tentativa para essa falha."""
+    vereadores, releriam na mesma semana as que deram certo) cuja última tentativa de fora falhou, e o erro anotado mostra
+    só falta de resposta (sem_resposta), e ainda sem segunda tentativa para essa falha. Erro que não mostra o que foi não
+    libera."""
     if etapa not in ETAPAS_REPETIVEIS:
         return False, ("etapa de várias fontes: a segunda tentativa só repete as federais (cada uma é uma fonte só); "
                        "as outras voltam na rodada da semana que vem")
@@ -263,6 +282,10 @@ def repetir(etapa, lugar="exterior"):
     if bloqueio(erro):
         return False, (f"a última falha ({dia(item.get('ultima_falha'))}) foi bloqueio ({erro[:120]}): não se tenta de novo, "
                        "nem de outro servidor (CLAUDE.md)")
+    if not sem_resposta(erro):
+        return False, (f"a última falha ({dia(item.get('ultima_falha'))}) não mostra só falta de resposta ({erro[:120]}): "
+                       "a segunda tentativa só repete prazo esgotado, DNS ou erro 5xx; a próxima é a rodada de terça ou o "
+                       "plano B do Mac (README)")
     if item.get("segunda_tentativa") and item.get("segunda_tentativa") == item.get("ultima_falha"):
         return False, (f"a segunda tentativa já foi feita ({dia(item['segunda_tentativa'])}) e também falhou: a próxima é a "
                        "rodada de terça ou o plano B do Mac (README)")
@@ -295,7 +318,14 @@ def registrar(grupo, fonte):
     try:
         yield
     except TempoEsgotado:
-        item["ultimo_erro"] = "tempo máximo da rodada (continua na próxima)"
+        # a falha anterior ainda sem sucesso fica no texto (a segunda tentativa lê o tipo dela: repetir); e o fim do tempo
+        # numa segunda tentativa conta como a tentativa dessa falha
+        anterior = item.get("ultimo_erro") if item.get("falhas") else ""
+        if anterior and anterior.startswith("tempo máximo da rodada"):
+            anterior = anterior.partition("; antes: ")[2]
+        item["ultimo_erro"] = ("tempo máximo da rodada (continua na próxima)" + (f"; antes: {anterior}" if anterior else ""))[:300]
+        if segunda_tentativa() and item.get("falhas"):
+            item["segunda_tentativa"] = item.get("ultima_falha")
         _gravar(LUGAR, dados)
         raise
     except Exception as e:  # noqa: BLE001

@@ -1222,13 +1222,15 @@ def executar():
     # janela de mais de uma semana (fonte mensal), vale a gravação de outra execução dentro da janela
     import json as json_g
     import coleta.util as util_g
-    variaveis = ("GITHUB_ACTIONS", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT")
+    # (ETAPAS: o workflow põe a entrada da segunda tentativa no ambiente de todos os passos, inclusive o dos testes)
+    variaveis = ("GITHUB_ACTIONS", "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "ETAPAS")
     with tempfile.TemporaryDirectory() as tmp:
         arq_g, arq_anot = Path(tmp) / "b.csv", Path(tmp) / "gravados_em.json"
         arq_g.write_text("x\n", encoding="utf-8")
         antes_g = (util_g._arquivo_gravados, dict(util_g._gravados), {v: os.environ.get(v) for v in variaveis})
-        gh = {}
+        gh, gh2 = {}, {}
         try:
+            os.environ.pop("ETAPAS", None)
             util_g._arquivo_gravados = lambda: arq_anot
             util_g._gravados.clear()
             os.environ.update({"GITHUB_ACTIONS": "true", "GITHUB_RUN_ID": "111", "GITHUB_RUN_ATTEMPT": "1"})
@@ -1255,6 +1257,14 @@ def executar():
             gh["há 1 h, outra execução"] = dado_velho(arq_g)
             gh["há 1 h, outra execução, janela de 7 dias"] = dado_velho(arq_g, 7)
             gh["há 1 h, outra execução, janela de 30 dias"] = dado_velho(arq_g, 30)
+            # segunda tentativa (24/12/2026): o que a rodada de terça gravou, dentro da janela e igual, não é lido de novo
+            os.environ["ETAPAS"] = "camara senado"
+            gh2["segunda tentativa: há 1 h, outra execução, janela de 6 dias"] = dado_velho(arq_g, 6)
+            gh2["segunda tentativa: há 1 h, outra execução, janela de 1 hora"] = dado_velho(arq_g, 1 / 48)
+            arq_g.write_text("w\n", encoding="utf-8")
+            gh2["segunda tentativa: outro conteúdo"] = dado_velho(arq_g, 6)
+            arq_g.write_text("x\n", encoding="utf-8")
+            os.environ.pop("ETAPAS")
             for v in anot.values():
                 v["quando"] -= 31 * 86400
             arq_anot.write_text(json_g.dumps(anot), encoding="utf-8")
@@ -1272,7 +1282,7 @@ def executar():
             gh["as duas execuções no arquivo"] = sorted(v["execucao"] for v in json_g.loads(arq_anot.read_text(encoding="utf-8")).values())
             util_g._gravados.clear()
             for v in variaveis:
-                os.environ.pop(v)
+                os.environ.pop(v, None)
             util_g._anotar_gravado(arq_g)
             gh["fora do GitHub, anotados"] = len(util_g._gravados)
         finally:
@@ -1293,6 +1303,10 @@ def executar():
                            "as duas execuções no arquivo": ["111.1", "222.1"], "fora do GitHub, anotados": 0})
     if gh.get("ontem, outra execução") is not True:
         print("   dado_velho:", gh)
+    caso("dado_velho na segunda tentativa: o que outra execução (a rodada de terça) gravou dentro da janela de até 7 dias e "
+         "continua igual não é lido de novo; fora da janela ou com outro conteúdo, é",
+         gh2 == {"segunda tentativa: há 1 h, outra execução, janela de 6 dias": False,
+                 "segunda tentativa: há 1 h, outra execução, janela de 1 hora": True, "segunda tentativa: outro conteúdo": True})
     # governo federal (executivo.py) no GitHub: quais anos de viagens são lidos de novo (em duas datas: 19/12/2026 e
     # 15/01/2027); ano fechado já gravado, não (a não ser que falte alguém com mês no cargo nele); dos meses recentes da
     # remuneração já gravados, só MAX_RELEITURAS por coleta; 404 ou erro de rede numa releitura deixa o gravado, com aviso na
@@ -2129,6 +2143,125 @@ def _segunda_tentativa(caso):
             ("etapa de várias fontes: não roda", base, "vereadores", False)):
         with mock.patch.object(onde, "ler", coletas(item)):
             caso(f"segunda tentativa: {nome}", onde.repetir(etapa)[0] == pode)
+    # revisão de 24/12/2026: a regra só libera o que o erro anotado mostra ser falta de resposta (prazo, DNS, 5xx) e nada mais
+    prazo = "prazo da conexão esgotado (o servidor não respondeu)"
+    for erro, livre in ((sem_resposta, True),
+                        ("ReadTimeout: HTTPSConnectionPool(host='x', port=443): Read timed out. (read timeout=120)", True),
+                        ("HTTPError: 503 Server Error: Service Unavailable for url: https://x", True),
+                        ("ConnectionError: o robots.txt de x não abriu (DNS (o nome do site não resolveu))", True),
+                        (f"HostIndisponivel: https://x não responde (várias falhas seguidas: {prazo}); sem novos pedidos por 15 min", True),
+                        ("HostIndisponivel: https://x não responde (várias falhas seguidas: conexão cortada pelo servidor); sem novos", False),
+                        ("HostIndisponivel: https://x não responde (várias falhas seguidas); sem novos pedidos por 15 min", False),
+                        ("ConnectionError: o robots.txt de x.leg.br não abriu (site fora do ar ou bloqueado)", False),
+                        ("ConnectionError: o robots.txt de x.leg.br não abriu (tipo desconhecido)", False),
+                        ("RuntimeError: Algumas páginas falharam; rode de novo.", False),
+                        (f"RuntimeError: 12 páginas de pessoal falharam (2 HTTP 403, 10 {prazo}); rode de novo.", False),
+                        (f"HostIndisponivel: https://x não responde (várias falhas seguidas: não só falta de resposta: 1 "
+                         f"ConnectionError, 5 {prazo}); sem novos pedidos por 15 min", False),
+                        (f"RuntimeError: 12 páginas de pessoal falharam (não só falta de resposta: 1 KeyError, 11 {prazo}); "
+                         "rode de novo.", False),
+                        ("RuntimeError: 12 páginas de pessoal falharam (12 prazo da resposta esgotado (conectou, mas não respondeu a "
+                         "tempo)); rode de novo.", True),
+                        (f"RuntimeError: 403 páginas de pessoal falharam (403 {prazo}); rode de novo.", True),
+                        ("HTTPError: 404 Client Error: Not Found for url: https://x", False),
+                        ("HTTPError: 429 Client Error: Too Many Requests for url: https://x", False),
+                        (f"tempo máximo da rodada (continua na próxima); antes: {sem_resposta}", False),
+                        ("SSLError: certificate verify failed", False), ("KeyError: 'ANOMES'", False), ("", False)):
+        caso(f"segunda tentativa: sem_resposta({erro[:70]!r}) = {livre}", onde.sem_resposta(erro) == livre)
+    for nome, erro, pode in (("o texto de 22/12 (sem o tipo): não roda",
+                              "ConnectionError: o robots.txt de dadosabertos.camara.leg.br não abriu (site fora do ar ou bloqueado)", False),
+                             ("a Câmara sem o tipo das páginas: não roda", "RuntimeError: Algumas páginas falharam; rode de novo.", False),
+                             ("a Câmara com um 403 entre as falhas: não roda",
+                              f"RuntimeError: 12 páginas de pessoal falharam (2 HTTP 403, 10 {prazo}); rode de novo.", False),
+                             ("a Câmara só com prazo esgotado: roda",
+                              f"RuntimeError: 12 páginas de pessoal falharam (12 {prazo}); rode de novo.", True),
+                             ("o fim do tempo da rodada: não roda", "tempo máximo da rodada (continua na próxima)", False)):
+        with mock.patch.object(onde, "ler", coletas({**base, "ultimo_erro": erro})):
+            caso(f"segunda tentativa: {nome}", onde.repetir("camara")[0] == pode)
+    # o fim do tempo da rodada guarda o erro anterior (a regra lê o tipo dele) e, na segunda tentativa, conta como a tentativa
+    from .util import TempoEsgotado
+
+    def tempo_esgotado(item, etapas=""):
+        gravado = {}
+        with mock.patch.object(onde, "ler", lambda lugar: {"federal/camara": dict(item)}), mock.patch.dict(os.environ, {"ETAPAS": etapas}), \
+                mock.patch.object(onde, "_gravar", lambda lugar, dados: gravado.update(dados)), mock.patch.object(onde, "LUGAR", "exterior"):
+            try:
+                with onde.registrar("federal", "camara"):
+                    raise TempoEsgotado("fim")
+            except TempoEsgotado:
+                pass
+        return gravado["federal/camara"]
+
+    depois = tempo_esgotado(base)
+    caso("tempo esgotado: o erro anterior fica no texto", depois["ultimo_erro"] == f"tempo máximo da rodada (continua na próxima); "
+         f"antes: {sem_resposta}" and depois["falhas"] == 2)
+    caso("tempo esgotado duas vezes: o erro anterior não se repete no texto",
+         tempo_esgotado(depois)["ultimo_erro"] == depois["ultimo_erro"])
+    caso("tempo esgotado sem falha anterior: só o fim do tempo",
+         tempo_esgotado({**base, "falhas": 0})["ultimo_erro"] == "tempo máximo da rodada (continua na próxima)")
+    caso("tempo esgotado na segunda tentativa: conta como a tentativa da falha",
+         tempo_esgotado(base, "camara").get("segunda_tentativa") == base["ultima_falha"])
+    with mock.patch.object(onde, "ler", coletas(tempo_esgotado(base))):
+        caso("tempo esgotado: a segunda tentativa não roda (até 12/2026 o texto do fim do tempo apagava um 403 anotado)",
+             onde.repetir("camara")[0] is False)
+    # o disjuntor e o robots.txt dizem o tipo das falhas; a Câmara conta os erros por tipo
+    import requests
+    from . import camara, util
+
+    def http(codigo):
+        r = requests.Response()
+        r.status_code, r.url = codigo, "https://x/y"
+        return requests.HTTPError(f"{codigo} Client Error", response=r)
+
+    origem = "https://teste-disjuntor.invalid"
+    util._disjuntor.pop(origem, None)
+    for _ in range(util.DISJUNTOR_FALHAS):
+        util._disjuntor_depois(origem, False, "conexão cortada pelo servidor")
+    try:
+        util._disjuntor_antes(origem)
+        aberto = None
+    except util.HostIndisponivel as e:
+        aberto = e
+    caso("disjuntor: a mensagem e o tipo dizem as falhas que o abriram",
+         aberto is not None and aberto.tipos == ("conexão cortada pelo servidor",) and onde.bloqueio(f"HostIndisponivel: {aberto}")
+         and util.tipo_do_erro(aberto) == "várias falhas seguidas: não só falta de resposta: 6 conexão cortada pelo servidor")
+    util._disjuntor.pop(origem, None)
+    for _ in range(util.DISJUNTOR_FALHAS):
+        util._disjuntor_depois(origem, False, prazo)
+    try:
+        util._disjuntor_antes(origem)
+    except util.HostIndisponivel as e:
+        aberto = e
+    caso("disjuntor: aberto só por prazo esgotado, a segunda tentativa pode repetir",
+         onde.sem_resposta(f"HostIndisponivel: {aberto}") and onde.sem_resposta(util.tipo_do_erro(aberto)))
+    util._disjuntor_depois(origem, True)
+    caso("disjuntor: a resposta limpa os tipos", "tipos" not in util._disjuntor[origem])
+    util._disjuntor.pop(origem, None)
+    caso("robots.txt que não abriu: o tipo vem do erro",
+         util.tipo_do_erro(util.RobotsInacessivel("o robots.txt de x não abriu (DNS)", host="x", tipo="DNS (o nome do site não resolveu)"))
+         == "robots.txt não abriu: DNS (o nome do site não resolveu)")
+    lento = lambda: requests.exceptions.ConnectTimeout("Connection to x timed out")
+    caso("resumo dos tipos: o que não é falta de resposta vem primeiro",
+         util.resumo_dos_tipos([lento(), http(403), lento(), lento()]) == f"não só falta de resposta: 1 HTTP 403, 3 {prazo}")
+    caso("resumo dos tipos: um erro de código no meio também marca",
+         not onde.sem_resposta(util.resumo_dos_tipos([lento(), KeyError("ANOMES"), lento()])))
+    erros_camara = {}
+    for nome, excecoes in (("só prazo", [lento(), lento()]), ("com 403", [lento(), http(403), lento()])):
+        fila = list(excecoes)
+
+        def pagina(t, fila=fila):
+            raise fila.pop(0)
+
+        try:
+            with mock.patch.object(camara, "PARALELO", 1), mock.patch.object(camara, "log", lambda *a: None):
+                camara._em_paralelo(pagina, list(range(len(excecoes))), "teste")
+            erros_camara[nome] = ""
+        except RuntimeError as e:
+            erros_camara[nome] = f"RuntimeError: {e}"
+    caso("Câmara: a mensagem conta os erros por tipo, e só prazo esgotado libera a segunda tentativa",
+         erros_camara["só prazo"] == f"RuntimeError: 2 páginas de teste falharam (2 {prazo}); rode de novo."
+         and onde.sem_resposta(erros_camara["só prazo"]) and not onde.sem_resposta(erros_camara["com 403"])
+         and "não só falta de resposta: 1 HTTP 403" in erros_camara["com 403"])
     # a falha da segunda tentativa fica marcada; a da rodada normal tira a marca; o sucesso também
     with mock.patch.dict(os.environ, {"ETAPAS": "camara senado"}):
         item = {"ultima_tentativa": "2026-12-30T10:00:00", "falhas": 2}
@@ -2198,9 +2331,10 @@ def _viagens_sem_resposta(caso):
     with tempfile.TemporaryDirectory() as tmp:
         arq = Path(tmp) / "202609_131011_1.json"
 
-        def obter(respostas, com_copia=True, limpar=True):
+        def obter(respostas, com_copia=True, limpar=True, mes=None):
             if limpar:
                 vc._sem_resposta.clear()
+                vc._anteriores.clear()
             arq.unlink(missing_ok=True)
             if com_copia:
                 arq.write_text(json_mod.dumps({"data": [{"id": 1}], "totalPages": 1}), encoding="utf-8")
@@ -2210,7 +2344,7 @@ def _viagens_sem_resposta(caso):
             with mock.patch.object(vc, "_sessao", lambda: s), mock.patch.object(vc, "dormir", lambda x: None), \
                     mock.patch.object(vc, "log", lambda *a: None, create=True), mock.patch("coleta.onde.avisar", avisos.append):
                 try:
-                    return vc.obter("https://x/api?mes=9", arq, 5), s.pedidos, avisos, None
+                    return vc.obter("https://x/api?mes=9", arq, 5, **({"mes": mes} if mes else {})), s.pedidos, avisos, None
                 except Exception as e:  # noqa: BLE001
                     return None, s.pedidos, avisos, e
 
@@ -2236,6 +2370,83 @@ def _viagens_sem_resposta(caso):
         caso("viagens: o mês nunca lido é pedido mesmo assim, e a resposta tira o site da lista",
              n == 1 and d == {"data": [], "totalPages": 1} and "x" not in vc._sem_resposta)
         vc._sem_resposta.clear()
+
+        # conexão cortada ou recusada é bloqueio, como o 403 (onde.bloqueio): um pedido só, sem a leitura anterior
+        cortada = requests.exceptions.ConnectionError(
+            "('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer'))")
+        cortada.__context__ = ConnectionResetError(54, "Connection reset by peer")
+        d, n, avisos, erro = obter([cortada, lento(), lento()])
+        caso("viagens: conexão cortada não se repete e não usa a leitura anterior",
+             d is None and n == 1 and isinstance(erro, requests.exceptions.ConnectionError) and not avisos)
+        recusada = requests.exceptions.ConnectionError(
+            "HTTPSConnectionPool(host='x', port=443): Max retries exceeded (Caused by NewConnectionError("
+            "'<urllib3.connection.HTTPSConnection>: Failed to establish a new connection: [Errno 61] Connection refused'))")
+        d, n, avisos, erro = obter([recusada, lento(), lento()])
+        caso("viagens: conexão recusada não se repete e não usa a leitura anterior",
+             d is None and n == 1 and isinstance(erro, requests.exceptions.ConnectionError) and not avisos)
+        vc._sem_resposta.clear()
+
+        # o mês lido (o "até" do site) só avança se o último mês fechado foi lido de verdade (revisão de 24/12/2026: com a API
+        # parada, todas as consultas ficavam com a leitura anterior, a coleta "dava certo" e o site dizia que leu até o mês novo)
+        pasta = Path(tmp) / "viagens"
+        pasta.mkdir()
+        lidos = pasta / "lidos.json"
+
+        def gravar(anteriores):
+            lidos.write_text(json_mod.dumps({"SE": 202610}), encoding="utf-8")
+            vc._anteriores[:] = list(anteriores)
+            avisos = []
+            with mock.patch.object(vc, "PASTA", pasta), mock.patch.object(vc, "LIDOS", lidos), \
+                    mock.patch.object(vc, "ultimo_mes", lambda: 202611), mock.patch.object(vc, "gravar_linhas", lambda *a, **k: True), \
+                    mock.patch.object(vc, "log", lambda *a: None, create=True), mock.patch("coleta.onde.avisar", avisos.append):
+                n = vc.gravar("SE", [{"id": 1, "inicio": "2026-11-03", "diarias": 100.0}])
+            return json_mod.loads(lidos.read_text(encoding="utf-8"))["SE"], n, avisos, list(vc._anteriores)
+
+        ate, n, avisos, resto = gravar([])
+        caso("viagens: tudo lido de verdade, o mês lido avança", ate == 202611 and n == 1 and not avisos)
+        ate, n, avisos, resto = gravar([("https://x/api?mes=11", 202611)])
+        caso("viagens: o último mês fechado com a leitura anterior segura o mês lido, com aviso",
+             ate == 202610 and n == 1 and len(avisos) == 1 and "o mês lido fica em 202610" in avisos[0] and resto == [])
+        ate, *_ = gravar([("https://x/api?mes=9", 202609)])
+        caso("viagens: um mês anterior com a leitura anterior não segura o mês lido", ate == 202611)
+        ate, *_ = gravar([("https://x/api?ano=2026", 202612)])
+        caso("viagens: a consulta do ano corrente com a leitura anterior segura o mês lido (SP, DF)", ate == 202610)
+        ate, *_ = gravar([("https://x/api?ano=2025", 202512)])
+        caso("viagens: a consulta de um ano passado com a leitura anterior não segura o mês lido", ate == 202611)
+        ate, *_ = gravar([("https://x/api/descricao", None)])
+        caso("viagens: a consulta sem o mês, com a leitura anterior, segura o mês lido", ate == 202610)
+        # obter + gravar: a leitura anterior do último mês fechado anota a consulta, e o mês lido fica
+        vc._sem_resposta.clear()
+        vc._anteriores.clear()
+        d, n, avisos, erro = obter([lento(), lento(), lento()], mes=202611, limpar=False)
+        anotada = list(vc._anteriores)
+        ate, *_ = gravar(anotada)
+        caso("viagens: a consulta do último mês que ficou com a leitura anterior segura o mês lido",
+             d is not None and anotada == [("https://x/api?mes=9", 202611)] and ate == 202610)
+        vc._sem_resposta.clear()
+        vc._anteriores.clear()
+
+    # coletar() conta as consultas com a leitura anterior por estado: a de um estado que falhou não segura o mês lido do seguinte
+    import contextlib
+    import types
+    from . import viagens_governadores as vg
+    vistos = []
+
+    def falha(nomes):
+        vc._anteriores.append(("https://a/api", None))
+        raise RuntimeError("falhou depois de uma leitura anterior")
+
+    def certo(nomes):
+        vistos.append(list(vc._anteriores))
+        return 0
+
+    estados = {"AA": types.SimpleNamespace(coletar=falha), "BB": types.SimpleNamespace(coletar=certo)}
+    with mock.patch.object(vg, "ESTADOS", estados), mock.patch.object(vg, "_curado", lambda: {"AA": {}, "BB": {}}), \
+            mock.patch.object(vg, "nomes", lambda uf, e: set()), mock.patch.object(vg.onde, "pular", lambda *a: False), \
+            mock.patch.object(vg.onde, "registrar", lambda *a: contextlib.nullcontext()), mock.patch.object(vg, "log", lambda *a: None):
+        vg.coletar()
+    caso("viagens: a leitura anterior de um estado não segura o mês lido do estado seguinte", vistos == [[]])
+    vc._anteriores.clear()
 
 
 if __name__ == "__main__":

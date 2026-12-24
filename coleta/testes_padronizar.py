@@ -12,6 +12,7 @@ import json
 import shutil
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
@@ -167,6 +168,60 @@ def executar():
             caso("conferência: diz o que não foi conferido", "não conferido" in relatorio and "não abriram" in relatorio, True)
             # (o número de alertas não diz nada aqui: a base de teste é um pedaço, e a sanidade cobra 480 deputados)
             caso("conferência: vai até o fim (sanidade e total)", "## 7. Sanidade" in relatorio and "**Total de alertas:" in relatorio, True)
+
+            # 6) brutos de leituras diferentes (24/12/2026: no Mac, a Câmara de 30/09 e de 11/12 e o governo federal de 29/09):
+            # a parte fica como na base anterior, com o motivo, em vez de misturar uma leitura nova com arquivos velhos
+            import os
+            import time as time_mod
+            agora = time_mod.time()
+
+            def brutos_da_camara(horas_atras, excecoes=None):
+                for n in (*padronizar.BRUTOS_CAMARA, "camara_remuneracao_detalhe.csv"):
+                    a = brutos / n
+                    a.write_text("x\n", encoding="utf-8")
+                    t = agora - (excecoes or {}).get(n, horas_atras) * 3600
+                    os.utime(a, (t, t))
+
+            chamada = []
+
+            def camara_que_nao_devia_rodar():
+                chamada.append(1)
+                return camara_nova()
+
+            padronizar._camara = camara_que_nao_devia_rodar
+            meta_antes = json.loads((proc / "metadados.json").read_text(encoding="utf-8"))
+            brutos_da_camara(1, {"camara_verba_gabinete.csv": 24 * 85, "camara_pessoal.csv": 24 * 85})
+            padronizar.executar()
+            meta6 = json.loads((proc / "metadados.json").read_text(encoding="utf-8"))
+            caso("brutos de leituras diferentes: a Câmara não é montada com eles", chamada, [])
+            caso("brutos de leituras diferentes: a Câmara fica como na base anterior, com o motivo",
+                 (meta6["base_anterior"].get("camara") or {}).get("motivo", "").startswith(
+                     "BrutosDeOutraLeitura: os arquivos brutos não são da mesma leitura"), True)
+            caso("brutos de leituras diferentes: a data dos dados é a da base anterior",
+                 meta6["base_anterior"]["camara"]["dados_de"], meta_antes["gerado_em"])
+
+            def confere(horas_atras, base_de, excecoes=None):
+                brutos_da_camara(horas_atras, excecoes)
+                try:
+                    padronizar.conferir_leitura("camara", padronizar.BRUTOS_CAMARA, base_de)
+                    return "aceita"
+                except Exception as e:  # noqa: BLE001
+                    return f"{type(e).__name__}: {str(e)[:40]}"
+
+            iso = lambda horas_atras: datetime.fromtimestamp(agora - horas_atras * 3600).isoformat(timespec="seconds")
+            caso("leitura: todos de agora, base de ontem: aceita", confere(1, iso(24)), "aceita")
+            caso("leitura: a lista de deputados de 30 h antes (1 dia no cache): aceita",
+                 confere(1, iso(48), {"camara_deputados.json": 30}), "aceita")
+            caso("leitura: um arquivo de 40 h antes: recusa", confere(1, iso(48), {"camara_cota.csv": 40}).startswith(
+                 "BrutosDeOutraLeitura: os arquivos brutos não são"), True)
+            caso("leitura: o detalhe (opcional) velho também conta", confere(1, iso(48), {"camara_remuneracao_detalhe.csv": 24 * 90}).startswith(
+                 "BrutosDeOutraLeitura: os arquivos brutos não são"), True)
+            caso("leitura: todos de 3 dias antes da base: recusa (a coleta não rodou)", confere(24 * 4, iso(24)).startswith(
+                 "BrutosDeOutraLeitura: os arquivos brutos são de"), True)
+            caso("leitura: 20 h antes da base (a hora da base do GitHub vem em UTC): aceita", confere(22, iso(2)), "aceita")
+            caso("leitura: sem a data da base, só a mesma leitura", confere(24 * 30, None), "aceita")
+            for n in (*padronizar.BRUTOS_CAMARA, "camara_remuneracao_detalhe.csv"):
+                (brutos / n).unlink()
         finally:
             for k, v in salvos.items():
                 setattr(padronizar, k, v)

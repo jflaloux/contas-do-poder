@@ -41,7 +41,7 @@ from datetime import date, datetime, timedelta
 import requests
 
 from .config import CACHE, DADOS, HOJE, INICIO_LEGISLATURA, RAIZ
-from .util import baixar, cache_valido, dormir, gravar_json, gravar_linhas, ler_json, log, salvar_json
+from .util import baixar, cache_valido, dormir, gravar_json, gravar_linhas, ler_json, log, resumo_dos_tipos, salvar_json
 
 INICIO = date(INICIO_LEGISLATURA[0], INICIO_LEGISLATURA[1], 1)
 C = CACHE / "atividade"
@@ -53,7 +53,8 @@ API_CAMARA = "https://dadosabertos.camara.leg.br/api/v2"
 SENADO = "https://legis.senado.leg.br/dadosabertos"
 JSON = {"Accept": "application/json"}
 PAUSA_WS = 0.5  # segundos entre os pedidos ao serviço de presença da Câmara
-_FALHAS = []  # pedidos que falharam nesta rodada: os números saem com o que já estava gravado, e a etapa termina com erro
+_FALHAS = []  # (o quê, exceção) dos pedidos que falharam nesta rodada: os números saem com o que já estava gravado, e a etapa
+# termina com erro, com os tipos contados na mensagem (onde.repetir lê o tipo de cada falha)
 REVER_DIAS = 45  # a justificativa de uma ausência pode entrar depois: os últimos 45 dias são lidos de novo a cada semana
 
 
@@ -190,7 +191,7 @@ def camara_presenca():
         try:
             q, lista = _presenca_dia(dia)
         except (requests.RequestException, ET.ParseError) as e:  # fica o que já estava gravado; a etapa termina com erro
-            _FALHAS.append(f"presença da Câmara em {dia:%d/%m/%Y}: {e}")
+            _FALHAS.append((f"presença da Câmara em {dia:%d/%m/%Y}", e))
             continue
         if not q or not lista:
             log(f"Atividade: {dia:%d/%m/%Y} sem sessão no serviço de presença da Câmara; fica de fora")
@@ -511,4 +512,6 @@ def coletar():
     log(f"Atividade: {sum(1 for k in pessoas if k.startswith('dep-'))} deputados e {sum(1 for k in pessoas if k.startswith('sen-'))} "
         f"senadores em {SITE.relative_to(RAIZ)}")
     if _FALHAS:
-        raise RuntimeError(f"{len(_FALHAS)} pedidos falharam (o site ficou com o que já estava gravado): {_FALHAS[0]}")
+        log(f"Atividade: pedidos com erro, ex.: {'; '.join(f'{o}: {e}' for o, e in _FALHAS[:2])}")
+        raise RuntimeError(f"{len(_FALHAS)} pedidos falharam ({resumo_dos_tipos(e for _, e in _FALHAS)}; o site ficou com o que "
+                           f"já estava gravado), ex.: {_FALHAS[0][0]}")

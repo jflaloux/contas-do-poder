@@ -27,7 +27,7 @@ def coletar(nomes):
         dias = 5 if comum.recente(am) else None
         for orgao in ORGAOS:
             for tipo in ("diarias", "passagens"):
-                d = comum.obter(API.format(tipo=tipo, orgao=orgao, ano=a, mes=m), comum.C / "am" / f"{am}_{orgao}_{tipo}.json", dias,
+                d = comum.obter(API.format(tipo=tipo, orgao=orgao, ano=a, mes=m), comum.C / "am" / f"{am}_{orgao}_{tipo}.json", dias, mes=am,
                                 headers={"Accept": "application/json"})
                 for x in d if isinstance(d, list) else []:
                     if comum.normalizar_nome(x.get("interessado")) not in nomes:

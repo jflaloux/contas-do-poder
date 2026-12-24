@@ -23,6 +23,7 @@ def coletar(nomes):
             pagina = 1
             while True:
                 d = comum.obter(API, comum.C / "sp" / f"{ano}_{busca.replace(' ', '_')}_{pagina}.json", dias, metodo="POST",
+                                mes=ano * 100 + 12,
                                 json={"favorecido": busca, "anoReferencia": ano, "page": pagina, "pageSize": 50, "totalItens": 0},
                                 headers={"X-Requested-With": "XMLHttpRequest", "Accept": "application/json"})
                 for x in d.get("items") or []:

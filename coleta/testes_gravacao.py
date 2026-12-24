@@ -108,6 +108,7 @@ def executar():
             _formatos(tmp, caso)
             _por_chave(tmp, caso)
             _bens_interior(tmp, caso)
+            _nan(tmp, caso)
         finally:
             util._arquivo_eventos, util._eventos = arquivo_eventos, eventos
             onde._arquivo, onde.LUGAR = arquivo_coletas, lugar
@@ -270,6 +271,52 @@ def _formatos(tmp, caso):
     fontes = situacao._fontes_da_recusa("site/dados/dados.json", {"perdas": [["p/k=s", 105, 0, "itens"]]})
     caso("dados.json pelo tipo (grupo \"k\"): a recusa vai para o Senado na situação", fontes, ["federal/senado"])
 
+
+
+def _nan(tmp, caso):
+    """24/12/2026: o json.dumps do Python escreve NaN e Infinity (valor que falta numa conta do pandas), e o navegador não
+    abre o arquivo (JSON.parse dá erro). A gravação recusa, nem com motivo, e o anterior fica; a fonte em coleta é marcada."""
+    a = tmp / "nan" / "governadores.json"
+    bom = {"e": [{"uf": "AC", "v": 1.5}, {"uf": "AL", "v": 2.5}]}
+    caso("NaN: o JSON bom grava", util.gravar_json(a, bom), True)
+    caso("NaN: o JSON com NaN é recusado", util.gravar_json(a, {"e": [{"uf": "AC", "v": float("nan")}, {"uf": "AL", "v": 2.5}]}),
+         False)
+    caso("NaN: o anterior fica", json.loads(a.read_text(encoding="utf-8")), bom)
+    caso("NaN: a recusa vai para a situação", (util.ler_recusas().get(util._rel(a)) or {}).get("estado"), "recusado")
+    caso("NaN: o texto da recusa diz o motivo", "NaN no arquivo" in (util.ler_recusas().get(util._rel(a)) or {}).get("texto", ""),
+         True)
+    caso("NaN: nem com motivo", util.gravar_json(a, {"e": [{"uf": "AC", "v": float("nan")}]}, motivo="teste: redução"), False)
+    caso("NaN: Infinity também", util.gravar_json(a, {"e": [{"uf": "AC", "v": float("inf")}, {"uf": "AL", "v": 2.5}]},
+                                                  compacto=False, indent=1), False)
+    caso("NaN: -Infinity também", util.gravar_texto(a, '{"e": [{"uf": "AC", "v": -Infinity}, {"uf": "AL", "v": 2.5}]}', tipo="json"),
+         False)
+    caso("NaN: o anterior continua o bom", json.loads(a.read_text(encoding="utf-8")), bom)
+    sem = tmp / "nan" / "novo.json"
+    caso("NaN: sem anterior, não grava", (util.gravar_json(sem, {"v": float("nan")}), sem.exists()), (False, False))
+    caso("NaN: o texto \"NaN\" dentro de uma string não é recusa", util.gravar_json(sem, {"n": "NaN", "t": "Infinity"}), True)
+    # o anterior com NaN (gravado antes desta regra) dá lugar ao novo certo
+    a.write_text('{"e": [{"uf": "AC", "v": NaN}]}', encoding="utf-8")
+    caso("NaN: o anterior com NaN é trocado pelo novo certo", util.gravar_json(a, bom), True)
+    # por parte e por chave: o arquivo inteiro é recusado
+    pp = tmp / "nan" / "camaras.json"
+    p = [{"id": f"v{c}{i}", "cid": c, "n": "X"} for c in (1, 2) for i in range(5)]
+    util.gravar_json_por_parte(pp, {"meta": {"cidades": {}}, "p": p})
+    caso("NaN: por parte, recusa", util.gravar_json_por_parte(pp, {"meta": {"cidades": {}}, "p": p + [{"id": "x", "cid": 1, "v": float("nan")}]}),
+         False)
+    caso("NaN: por parte, nem com motivo",
+         util.gravar_json_por_parte(pp, {"meta": {"cidades": {}}, "p": p + [{"id": "x", "cid": 1, "v": float("nan")}]},
+                                    motivo="teste"), False)
+    caso("NaN: por parte, o anterior fica", len(json.loads(pp.read_text(encoding="utf-8"))["p"]), 10)
+    pc = tmp / "nan" / "ce.json"
+    util.gravar_json_por_chave(pc, {"m": {"1": [{"v": 1}], "2": [{"v": 2}]}})
+    caso("NaN: por chave, recusa", util.gravar_json_por_chave(pc, {"m": {"1": [{"v": float("nan")}], "2": [{"v": 2}]}}), False)
+    caso("NaN: por chave, o anterior fica", json.loads(pc.read_text(encoding="utf-8")), {"m": {"1": [{"v": 1}], "2": [{"v": 2}]}})
+    # a fonte em coleta fica marcada (onde.registrar), sem erro
+    with onde.registrar("governadores", "teste_nan"):
+        util.gravar_json(a, {"e": [{"uf": "AC", "v": float("nan")}, {"uf": "AL", "v": 2.5}]})
+    item = onde.ler(onde.LUGAR)["governadores/teste_nan"]
+    caso("NaN: a fonte em coleta fica com a falha", (item.get("falhas"), "NaN no arquivo" in item.get("ultimo_erro", "")), (1, True))
+    caso("NaN: nenhum temporário sobrou", sorted(x.name for x in (tmp / "nan").glob(".novo.*")), [])
 
 
 def _por_chave(tmp, caso):

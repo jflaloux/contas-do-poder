@@ -156,6 +156,43 @@ BRUTOS_SENADO = ("senado_folha.csv", "senado_ceaps.csv", "senado_outros_gastos.c
                  "senado_beneficios.csv")
 BRUTOS_EXECUTIVO = ("executivo_pessoas.json", "executivo_cargos.csv", "executivo_remuneracao.csv", "executivo_jetons.csv",
                     "executivo_viagens.csv")
+BRUTOS_DA_PARTE = {"camara": BRUTOS_CAMARA, "senado": BRUTOS_SENADO, "executivo": BRUTOS_EXECUTIVO}
+
+
+# Os brutos de uma parte precisam ser da mesma leitura, e não mais velhos que a parte que a base já tem. dados/brutos fica no
+# computador (não vai para o Git): no Mac, em 12/2026, havia brutos da Câmara de 30/09 e de 11/12 e os do governo federal de
+# 29/09; uma coleta que cai no meio (o plano B do README, a Câmara lida do Mac) deixaria a base com a remuneração nova e a
+# verba e a equipe de setembro, sem a marca de base anterior. Agora a parte fica como na base anterior, com o motivo.
+MESMA_LEITURA_HORAS = 36  # a lista de deputados fica 1 dia no cache (camara.deputados): uma leitura cabe nisto
+OPCIONAIS = {"camara": ("camara_remuneracao_detalhe.csv",)}  # conferidos quando existem
+
+
+class BrutosDeOutraLeitura(RuntimeError):
+    """Os brutos de uma parte não são da mesma leitura, ou são mais velhos que a parte que a base anterior já tem."""
+
+
+def _quando(t):
+    return datetime.fromtimestamp(t).strftime("%d/%m/%Y %H:%M")
+
+
+def conferir_leitura(casa, nomes, base_de=None):
+    """BrutosDeOutraLeitura se os brutos da parte (`nomes`, mais os OPCIONAIS que existirem) foram gravados com mais de
+    MESMA_LEITURA_HORAS de distância entre o mais velho e o mais novo, ou se o mais velho é anterior (com 1 dia de folga: a
+    base do GitHub tem a hora em UTC, sem fuso) à data da parte na base anterior (`base_de`, ISO). O que falta, _exigir diz."""
+    datas = {n: (BRUTOS / n).stat().st_mtime for n in (*nomes, *OPCIONAIS.get(casa, ())) if (BRUTOS / n).exists()}
+    if not datas:
+        return
+    velho, novo = min(datas, key=datas.get), max(datas, key=datas.get)
+    if datas[novo] - datas[velho] > MESMA_LEITURA_HORAS * 3600:
+        raise BrutosDeOutraLeitura(f"os arquivos brutos não são da mesma leitura ({velho} de {_quando(datas[velho])}, {novo} de "
+                                   f"{_quando(datas[novo])}): a coleta desta parte não terminou")
+    try:
+        base = datetime.fromisoformat(base_de).timestamp() if base_de else None
+    except ValueError:
+        base = None
+    if base and datas[velho] < base - 86400:
+        raise BrutosDeOutraLeitura(f"os arquivos brutos são de {_quando(datas[velho])}, mais velhos que a parte da base anterior "
+                                   f"({_quando(base)}): a coleta desta parte não rodou")
 
 
 def _exigir(nomes, *extras):
@@ -686,10 +723,12 @@ def executar():
     def parte(casa, funcao, *args):
         """O resultado de funcao(); se ela falhar, None e a parte fica marcada para vir da base anterior."""
         try:
+            ant = (meta_ant.get("base_anterior") or {}).get(casa) or {}
+            conferir_leitura(casa, BRUTOS_DA_PARTE[casa], ant.get("dados_de") or meta_ant.get("gerado_em"))
             return funcao(*args)
         except Exception as e:  # noqa: BLE001 - qualquer erro: a parte fica como estava, e a rodada segue
             motivo = f"{type(e).__name__}: {e}"[:400]
-            if not isinstance(e, FileNotFoundError):
+            if not isinstance(e, (FileNotFoundError, BrutosDeOutraLeitura)):
                 traceback.print_exc()
             log(f"  {casa}: a parte nova não pôde ser montada ({motivo}); fica a da base anterior")
             ant = (meta_ant.get("base_anterior") or {}).get(casa) or {}

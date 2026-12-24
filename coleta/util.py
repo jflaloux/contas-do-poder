@@ -133,11 +133,15 @@ _disjuntor, _disjuntor_trava = {}, threading.Lock()
 
 
 class HostIndisponivel(requests.exceptions.ConnectionError):
-    """O site não respondeu a vários pedidos seguidos: os próximos nem são tentados por um tempo."""
+    """O site não respondeu a vários pedidos seguidos: os próximos nem são tentados por um tempo. `tipos`: os tipos das
+    falhas que abriram o disjuntor (tipo_do_erro), para a segunda tentativa saber se foi falta de resposta ou bloqueio
+    (onde.repetir): o disjuntor também abre com conexões cortadas ou recusadas."""
 
-    def __init__(self, mensagem, host=None):
+    def __init__(self, mensagem, host=None, tipos=(), resumo=""):
         super().__init__(mensagem)
         self.host = host
+        self.tipos = tuple(tipos)
+        self.resumo = resumo
 
 
 class RobotsInacessivel(requests.exceptions.ConnectionError):
@@ -146,9 +150,10 @@ class RobotsInacessivel(requests.exceptions.ConnectionError):
     com 18 s de espera, e todas falhavam sem pedido: na rodada de 22/12/2026, com a API da Câmara fora do ar para o GitHub,
     o balanço passou 14 min nisso e a etapa site chegou ao tempo máximo)."""
 
-    def __init__(self, mensagem, host=None):
+    def __init__(self, mensagem, host=None, tipo=None):
         super().__init__(mensagem)
         self.host = host
+        self.tipo = tipo
 
 
 def _disjuntor_antes(origem):
@@ -156,17 +161,22 @@ def _disjuntor_antes(origem):
         d = _disjuntor.get(origem)
         if d and d["aberto_ate"] > time.time():
             from urllib.parse import urlsplit
-            raise HostIndisponivel(f"{origem} não responde (várias falhas seguidas); sem novos pedidos por "
-                                   f"{int((d['aberto_ate'] - time.time()) / 60) + 1} min", host=urlsplit(origem).netloc)
+            resumo = resumo_da_contagem(d.get("tipos") or {}) or "tipo desconhecido"
+            raise HostIndisponivel(f"{origem} não responde (várias falhas seguidas: {resumo}); "
+                                   f"sem novos pedidos por {int((d['aberto_ate'] - time.time()) / 60) + 1} min",
+                                   host=urlsplit(origem).netloc, tipos=list(d.get("tipos") or {}), resumo=resumo)
 
 
-def _disjuntor_depois(origem, respondeu):
+def _disjuntor_depois(origem, respondeu, tipo=None):
     with _disjuntor_trava:
         d = _disjuntor.setdefault(origem, {"falhas": 0, "aberto_ate": 0})
         if respondeu:
             d["falhas"], d["aberto_ate"] = 0, 0
+            d.pop("tipos", None)
             return
         d["falhas"] += 1
+        tipos = d.setdefault("tipos", {})  # os tipos das falhas seguidas desde a última resposta (HostIndisponivel)
+        tipos[tipo or "tipo desconhecido"] = tipos.get(tipo or "tipo desconhecido", 0) + 1
         if d["falhas"] >= DISJUNTOR_FALHAS and d["aberto_ate"] <= time.time():
             d["aberto_ate"] = time.time() + DISJUNTOR_PAUSA
             log(f"  {origem}: {d['falhas']} falhas de conexão seguidas; sem novos pedidos por {DISJUNTOR_PAUSA // 60} min")
@@ -193,7 +203,7 @@ def _pedir(origem, funcao, *args, **kwargs):
             from urllib.parse import urlsplit
             u = urlsplit(pedido.url)
             falhou = f"{u.scheme}://{u.netloc}"
-        _disjuntor_depois(falhou, False)
+        _disjuntor_depois(falhou, False, tipo_do_erro(e))
         raise
     except requests.RequestException:
         _disjuntor_depois(origem, True)  # o site respondeu (ou abriu a conexão), mas a resposta falhou
@@ -297,6 +307,10 @@ def tipo_do_erro(e):
     resposta, DNS, conexão recusada, conexão cortada, TLS, o código HTTP ou, sem nenhum desses, o nome do erro. Lê a cadeia
     do requests e do urllib3 (MaxRetryError.reason, __cause__, args), sem pedido nenhum. Até 12/2026, o log só dizia "o
     robots.txt não abriu": em 22/12/2026, a Câmara e o Senado só se explicaram pelo tempo (3 endereços x 20 s de conexão)."""
+    if isinstance(e, HostIndisponivel):  # a falha veio sem pedido: o tipo é o das falhas que abriram o disjuntor
+        return f"várias falhas seguidas: {e.resumo or 'tipo desconhecido'}"
+    if isinstance(e, RobotsInacessivel):
+        return f"robots.txt não abriu: {e.tipo or 'tipo desconhecido'}"
     if isinstance(e, requests.exceptions.SSLError):
         return "TLS (certificado ou negociação)"
     if isinstance(e, requests.exceptions.ConnectTimeout):
@@ -338,6 +352,26 @@ def tipo_do_erro(e):
         if trecho in texto:
             return tipo
     return type(e).__name__
+
+
+NAO_SO_SEM_RESPOSTA = "não só falta de resposta"
+
+
+def resumo_dos_tipos(erros):
+    """Os erros de várias consultas contados por tipo (tipo_do_erro), para a mensagem de uma etapa que junta muitas falhas
+    (Câmara, presença): ver resumo_da_contagem."""
+    from collections import Counter
+    return resumo_da_contagem(Counter(tipo_do_erro(e) if isinstance(e, BaseException) else str(e) for e in erros))
+
+
+def resumo_da_contagem(contagem):
+    """{tipo: quantas} em texto: "3 prazo da conexão esgotado (...)". Se algum tipo não é falta de resposta (onde.sem_resposta:
+    um 403, um erro de código), o texto começa com NAO_SO_SEM_RESPOSTA e esse tipo vem antes, para não se perder no corte de 300
+    caracteres do erro anotado: a segunda tentativa só repete a etapa cujas falhas foram todas falta de resposta (onde.repetir)."""
+    from . import onde
+    ordem = sorted(contagem.items(), key=lambda kv: (onde.sem_resposta(kv[0]), -kv[1], kv[0]))
+    texto = ", ".join(f"{n} {tipo}" for tipo, n in ordem)
+    return f"{NAO_SO_SEM_RESPOSTA}: {texto}" if ordem and not all(onde.sem_resposta(t) for t in contagem) else texto
 
 
 def _avisar_robots(origem, texto):
@@ -421,7 +455,7 @@ class SessaoEducada(requests.Session):
             return _pedir(origem, super().request, method, url, *args, **kwargs)
         regras = _robots_de(origem, self)
         if regras.get("inacessivel"):  # o site não respondeu nem ao robots.txt: sem pedidos por um tempo
-            raise RobotsInacessivel(f"o robots.txt de {u.netloc} não abriu ({regras.get('tipo') or 'site fora do ar ou bloqueado'})",
+            raise RobotsInacessivel(f"o robots.txt de {u.netloc} não abriu ({regras.get('tipo') or 'tipo desconhecido'})",
                                     host=u.netloc)
         pausa = pausa_do_endereco(url)
         if pausa is not None:  # pausa própria do endereço (e o Crawl-delay, se for maior)
@@ -744,7 +778,10 @@ def dado_velho(caminho: Path, dias=1):
     (GITHUB_RUN_ID e a tentativa) já gravou: uma janela de tempo faria a rodada semanal pular a fonte que uma coleta manual
     leu na véspera, e a leitura seguinte ficaria quase 8 dias depois (revisão de 12/2026). Com mais de uma semana (fonte que
     se relê por mês, como os arquivos grandes do Portal da Transparência), vale também a gravação de outra execução, dentro
-    de `dias`: sem isso, a rodada semanal baixaria tudo de novo toda semana. Pela data do arquivo, a verba da
+    de `dias`: sem isso, a rodada semanal baixaria tudo de novo toda semana. Na segunda tentativa (onde.segunda_tentativa,
+    alguns dias depois da rodada de terça), a gravação de outra execução dentro de `dias` vale qualquer que seja a janela: o
+    que a terça leu e gravou não é lido de novo na mesma semana (o governo federal, que roda junto com a Câmara e o Senado,
+    remonta os brutos do que está no Git, sem baixar de novo o arquivo de viagens de ~150 MB). Pela data do arquivo, a verba da
     Alepa (PA) ficou parada em 01/10/2026 e os meses incompletos da verba da Alepi (PI) não foram relidos desde 18/11/2026
     (o site foi até ago/2026 nos dois). Para arquivo do cache (dados/cache, fora do Git, que o workflow recupera com a data
     original), `cache_valido` continua valendo."""
@@ -762,7 +799,9 @@ def dado_velho(caminho: Path, dias=1):
             return True
         if _execucao() and g.get("execucao") == _execucao():
             return False
-        return not (dias > JANELA_GITHUB_DIAS and time.time() - float(g["quando"]) <= dias * 86400)
+        from . import onde
+        janela = dias > JANELA_GITHUB_DIAS or onde.segunda_tentativa()
+        return not (janela and time.time() - float(g["quando"]) <= dias * 86400)
     except (KeyError, TypeError, ValueError, OSError):
         return True
 
@@ -1042,10 +1081,16 @@ def _cobertura_json(dados, grupo=None, chaves=None, pessoas=()):
     return out
 
 
+def _sem_nan(constante):
+    """json.loads aceita NaN e Infinity (o json.dumps do Python os escreve quando falta um valor numa conta do pandas), mas o
+    navegador não abre esse JSON (JSON.parse dá erro): o arquivo do site inteiro deixaria de abrir."""
+    raise ValueError(f"{constante} no arquivo (o navegador não abre JSON com NaN ou Infinity)")
+
+
 def _cobertura(caminho, tipo, comuns=None, valores=None, **opcoes):
     if tipo == "json":
         try:
-            dados = json.loads(Path(caminho).read_text(encoding="utf-8"))
+            dados = json.loads(Path(caminho).read_text(encoding="utf-8"), parse_constant=_sem_nan)
         except (ValueError, UnicodeError, OSError) as e:
             raise _Ilegivel(f"{type(e).__name__}: {e}") from e
         return {k: (n, n, c) for k, (n, c) in
@@ -1240,7 +1285,9 @@ def _preparar(caminho, escrever, motivo, tipo, opcoes):
         elif tipo == "json":
             _cobertura(p["tmp"], tipo, **opcoes)  # sem anterior, o novo ainda tem de se ler
     except _Ilegivel as e:
-        p["perdas"] = [("ilegível", 0, 0, f"o novo arquivo não se lê ({str(e)[:80]})")]
+        p["perdas"] = [("ilegível", 0, 0, f"o novo arquivo não se lê ({str(e)[:100]})")]
+        # JSON que não abre (quebrado, ou com NaN ou Infinity) não entra nem com `motivo`, que só explica uma redução
+        p["invalido"] = tipo == "json"
     return p
 
 
@@ -1269,7 +1316,7 @@ def gravar_com(caminho, escrever, *, motivo=None, tipo=None, **opcoes):
     p = None
     try:
         p = _preparar(caminho, escrever, motivo, tipo, opcoes)
-        if p["perdas"] and not motivo:
+        if p["perdas"] and (not motivo or p.get("invalido")):
             _recusar(p)
             return False
         _trocar(p)
@@ -1384,6 +1431,9 @@ def gravar_json_por_parte(caminho, dados, *, lista="p", chave="cid", partes=("me
         p = _preparar(caminho, lambda tmp: Path(tmp).write_text(texto, encoding="utf-8"), motivo, "json", {})
         # a parte segurada pela trava da montagem nesta execução (a anterior dela voltou para os dados) não é aceita aqui
         seguradas = _seguradas.get(p["rel"], set())
+        if p.get("invalido"):
+            _recusar(p)
+            return False
         if not p["perdas"] or motivo:
             _trocar(p)
             _aceitar_partes(p["rel"], {str(x.get(chave)) for x in dados.get(lista, [])} - seguradas, chave)
@@ -1430,6 +1480,9 @@ def gravar_json_por_chave(caminho, dados, *, dicionario="m", motivo_da_parte=Non
     p = None
     try:
         p = _preparar(caminho, lambda tmp: Path(tmp).write_text(texto, encoding="utf-8"), None, "json", {})
+        if p.get("invalido"):
+            _recusar(p)
+            return False
         if not p["perdas"]:
             _trocar(p)
             _aceitar_partes(p["rel"], todas, dicionario)

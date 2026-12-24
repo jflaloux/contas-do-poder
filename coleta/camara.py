@@ -35,7 +35,8 @@ import requests
 from bs4 import BeautifulSoup
 
 from .config import ANOS, BRUTOS, CACHE, DADOS, HOJE, INICIO_LEGISLATURA, LEGISLATURA, PARALELO, ULTIMO_MES, meses_da_legislatura
-from .util import SiteParado, TempoEsgotado, baixar, cache_valido, gravar_csv, ler_json, log, normalizar_nome, numero_br, salvar_json
+from .util import (SiteParado, TempoEsgotado, baixar, cache_valido, gravar_csv, ler_json, log, normalizar_nome, numero_br,
+                   resumo_dos_tipos, salvar_json)
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 SITE = "https://www.camara.leg.br"
@@ -235,12 +236,13 @@ def cota_site(lista):
                 except TempoEsgotado:
                     raise
                 except Exception as e:
-                    erros.append((futuros[f], repr(e)))
+                    erros.append((futuros[f], e))
         except TempoEsgotado:
             ex.shutdown(wait=True, cancel_futures=True)
             raise
     if erros:
-        raise RuntimeError(f"{len(erros)} consultas falharam, ex.: {erros[:2]}. Rode de novo.")
+        log(f"Câmara: {len(erros)} consultas da cota com erro, ex.: {[(t, repr(e)) for t, e in erros[:2]]}")
+        raise RuntimeError(f"{len(erros)} consultas da cota falharam ({resumo_dos_tipos(e for _, e in erros)}); rode de novo.")
     linhas = []
     for id_, ano, _ in tarefas:
         linhas += [{"id_deputado": id_, "ano": ano, **x} for x in ler_json(C / "cota_site_v2" / f"{id_}_{ano}.json")]
@@ -354,7 +356,7 @@ def verba_gabinete(lista):
                 except TempoEsgotado:
                     raise
                 except Exception as e:  # registra e segue
-                    erros.append((futuros[f], repr(e)))
+                    erros.append((futuros[f], e))
                 feitos += 1
                 if feitos % 200 == 0:
                     log(f"  ... {feitos}/{len(pendentes)}")
@@ -362,8 +364,9 @@ def verba_gabinete(lista):
             ex.shutdown(wait=True, cancel_futures=True)
             raise
     if erros:
-        log(f"Câmara: {len(erros)} páginas com erro (serão tentadas de novo na próxima vez): {erros[:3]}")
-        raise RuntimeError("Algumas páginas falharam; rode de novo.")
+        log(f"Câmara: {len(erros)} páginas com erro (serão tentadas de novo na próxima vez): {[(t, repr(e)) for t, e in erros[:3]]}")
+        raise RuntimeError(f"{len(erros)} páginas da verba de gabinete falharam ({resumo_dos_tipos(e for _, e in erros)}); "
+                           "rode de novo.")
     verba = []
     for id_, ano in tarefas:
         d = ler_json(C / "principal" / f"{id_}_{ano}.json")
@@ -398,7 +401,7 @@ def _em_paralelo(func, tarefas, nome, tolerancia=0):
                 except (TempoEsgotado, SiteParado):
                     raise
                 except Exception as e:  # registra e segue
-                    erros.append((futuros[f], repr(e)))
+                    erros.append((futuros[f], e))
                 feitos += 1
                 if feitos % 500 == 0:
                     log(f"  ... {nome}: {feitos}/{len(tarefas)}")
@@ -406,9 +409,10 @@ def _em_paralelo(func, tarefas, nome, tolerancia=0):
             ex.shutdown(wait=True, cancel_futures=True)
             raise
     if erros:
-        log(f"Câmara: {len(erros)} páginas de {nome} com erro (tentadas de novo na próxima vez), ex.: {erros[:2]}")
+        log(f"Câmara: {len(erros)} páginas de {nome} com erro (tentadas de novo na próxima vez), ex.: "
+            f"{[(t, repr(e)) for t, e in erros[:2]]}")
         if len(erros) > tolerancia:
-            raise RuntimeError(f"{len(erros)} páginas de {nome} falharam; rode de novo.")
+            raise RuntimeError(f"{len(erros)} páginas de {nome} falharam ({resumo_dos_tipos(e for _, e in erros)}); rode de novo.")
 
 
 def _resumo_ano(tarefa):

@@ -39,7 +39,7 @@ def executar():
             f.chmod(0o755)
 
         def rodar(etapa, minutos, rc=0, essencial="", prazo_em=None, retomar=None, etapas=None, repetir=0, limpar=True):
-            for f in ("etapas.txt", "chamadas.txt", *(("repetidas.txt",) if limpar else ())):
+            for f in ("etapas.txt", "chamadas.txt", *(("repetidas.txt", "entrada-invalida.txt") if limpar else ())):
                 (tmp / f).unlink(missing_ok=True)
             env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp), "STUB_RC": str(rc),
                    "STUB_REPETIR": str(repetir)}
@@ -117,6 +117,24 @@ def executar():
         caso("retomada com segunda tentativa: a etapa fora da lista não roda", chamadas == "")
         _, etapas, chamadas, _ = rodar("camara", 130, etapas="")
         caso("ETAPAS vazia (rodada agendada): tudo roda, sem a regra", chamadas == "coletar.py camara --tempo-max 7800")
+        _, etapas, chamadas, _ = rodar("camara", 130, etapas="  ")
+        caso("ETAPAS só com espaços: rodada normal", chamadas == "coletar.py camara --tempo-max 7800")
+        # revisão de 24/12/2026: só nomes de ETAPAS_REPETIVEIS; qualquer outra coisa é erro, e só as essenciais rodam (até
+        # então, uma aspa sem par ou só uma vírgula virava rodada completa e relia tudo na mesma semana)
+        for entrada in ('camara"', ",", "camara tce", "*", "camara;senado", "Camara"):
+            sai, etapas, chamadas, out = rodar("camara", 130, etapas=entrada)
+            caso(f"entrada etapas inválida ({entrada!r}): nada roda, erro claro e anotado para o passo final",
+                 sai == 0 and chamadas == "" and etapas == "camara entrada-etapas-invalida 0" and "::error::Entrada etapas inválida" in out)
+        sai, etapas, chamadas, out = rodar("senado", 15, etapas=",", limpar=False)
+        caso("entrada etapas inválida: a etapa seguinte também não roda, sem repetir o erro",
+             chamadas == "" and etapas == "" and "::error::" not in out and "não roda" in out)
+        _, etapas, chamadas, _ = rodar("executivo", 15, etapas="camara tce", limpar=False)
+        caso("entrada etapas inválida: o governo federal não roda junto", chamadas == "")
+        _, etapas, chamadas, _ = rodar("padronizar", 30, essencial="essencial", etapas='camara"')
+        caso("entrada etapas inválida: a essencial roda", chamadas == "coletar.py padronizar --tempo-max 1800")
+        _, etapas, chamadas, _ = rodar("senado", 15, etapas="camara,senado  atividade")
+        caso("entrada etapas com vírgula e espaços: válida", chamadas.splitlines() == ["-m coleta.onde repetir senado",
+                                                                                    "coletar.py senado --tempo-max 900"])
 
     # o orçamento do workflow cabe no job (conta do pior caso do cabeçalho de etapa-github.sh)
     texto = WORKFLOW.read_text(encoding="utf-8")
@@ -760,6 +778,12 @@ def _servidor_do_github(caso):
             caso("servidor: o erro na leitura não para a rodada", "não deu para ler" in onde.anotar_servidor())
     wf = (config.RAIZ / ".github" / "workflows" / "atualizar-dados.yml").read_text(encoding="utf-8")
     passo = wf.find("- name: Anotar o servidor do GitHub")
+    validas = re.search(r'^VALIDAS="([^"]+)"$', SCRIPT.read_text(encoding="utf-8"), re.M)
+    caso("segunda tentativa: os nomes que a entrada aceita são os de onde.ETAPAS_REPETIVEIS",
+         validas is not None and set(validas.group(1).split()) == onde.ETAPAS_REPETIVEIS)
+    passo_leg = wf.split("- name: Avisar se a legislatura terminou")[1].split("- name:")[0]
+    caso("fim da legislatura: o aviso não diz que o governo federal para (tem período próprio, config.meses_do_executivo)",
+         "o governo federal segue" in passo_leg and "Senado, governo federal" not in passo_leg)
     caso("segunda tentativa: o workflow tem a entrada etapas e a passa a todos os passos em ETAPAS",
          re.search(r"\n      etapas:\n        description: [^\n]+\n        type: string\n", wf) is not None
          and re.search(r"\nenv:\n(?:  [^\n]*\n)*  ETAPAS: \$\{\{ inputs\.etapas \}\}\n", wf) is not None)

@@ -35,10 +35,31 @@ ANOTACOES="${RUNNER_TEMP:-/tmp}/etapas.txt"
 # unificada (padronizar) precisa das três partes lidas na mesma rodada (dados/brutos não vai para o Git; sem os arquivos, a
 # parte do governo federal ficaria como "base anterior" e a situação diria que falhou). Numa retomada (RETOMAR=true), o
 # pacote já traz os do governo federal e ele não roda de novo.
+# A entrada só aceita nomes de VALIDAS (os mesmos de coleta.onde.ETAPAS_REPETIVEIS; testes_rodada confere), separados por
+# espaço ou vírgula. Qualquer outra coisa (aspa sem par, só vírgula, nome errado) é erro: nenhuma etapa de coleta roda, só as
+# essenciais, e o passo final do workflow acusa o erro (até 12/2026, `camara"` ou "," virava rodada completa e relia tudo).
 # RETOMAR=true (workflow, "retomar"): o trabalho da coleta veio de uma rodada que não salvou (coleta/retomada.py); só as
 # etapas essenciais rodam (padronizar, site, situacao), e as outras ficam como estavam (com ETAPAS, também as da lista)
-LISTA=" $(echo "${ETAPAS:-}" | tr ',' ' ' | xargs) "
-if [ -z "$ESSENCIAL" ] && [ "$LISTA" != "  " ]; then
+VALIDAS="camara senado atividade executivo municipios renda"
+ENTRADA="${ETAPAS:-}"
+read -r -a NOMES <<< "$(printf '%s' "$ENTRADA" | tr ',\t\r\n' '    ')"
+LISTA=" ${NOMES[*]:-} "
+if [ -z "$ESSENCIAL" ] && [ -n "${ENTRADA//[[:space:]]/}" ]; then
+  INVALIDAS=""
+  for nome in ${NOMES[@]+"${NOMES[@]}"}; do  # (o bash 3.2 do Mac, com set -u, não aceita a lista vazia)
+    [[ " $VALIDAS " == *" $nome "* ]] || INVALIDAS="$INVALIDAS $nome"
+  done
+  if [ "${#NOMES[@]}" -eq 0 ] || [ -n "$INVALIDAS" ]; then
+    AVISADA="${RUNNER_TEMP:-/tmp}/entrada-invalida.txt"
+    if [ ! -e "$AVISADA" ]; then
+      echo "::error::Entrada etapas inválida (${ENTRADA}): aceita só $VALIDAS, separadas por espaço ou vírgula. Nenhuma etapa de coleta roda nesta execução, só as essenciais."
+      echo "$ETAPA entrada-etapas-invalida 0" >> "$ANOTACOES"
+      touch "$AVISADA"
+    else
+      echo "Etapa $ETAPA não roda: a entrada etapas é inválida (o erro está no primeiro passo da coleta)."
+    fi
+    exit 0
+  fi
   REPETIDAS="${RUNNER_TEMP:-/tmp}/repetidas.txt"
   if [[ "$LISTA" == *" $ETAPA "* ]]; then
     if ! python -m coleta.onde repetir "$ETAPA"; then

@@ -210,9 +210,10 @@ armadilhas que não estão escritas em outro lugar.
   duas etapas ao mesmo tempo na mesma pasta (a gravação do cache e `coletas_*.json` não é segura para isso).
 - Arquivo de dados (em `dados/` ou `site/dados/`) só se grava com `gravar_csv`, `gravar_json` ou `gravar_linhas`
   (`coleta/util.py`), que ficam com o anterior e marcam a falha quando o novo vem vazio ou perde muita cobertura (README,
-  "Gravação segura"; redução legítima só com `motivo=` no código de quem grava). Teste de gravação: rodadas em sequência
-  na mesma pasta, cada data sobre o arquivo da anterior, nunca uma pasta vazia por data (em 12/2026, a saída do bloco
-  `el` dos bens só era recusada na rodada seguinte à troca).
+  "Gravação segura"; redução legítima só com `motivo=` no código de quem grava). JSON com NaN ou Infinity (valor que falta
+  numa conta do pandas) não abre no navegador e é recusado, nem com `motivo`: troque o NaN por null antes. Teste de
+  gravação: rodadas em sequência na mesma pasta, cada data sobre o arquivo da anterior, nunca uma pasta vazia por data (em
+  12/2026, a saída do bloco `el` dos bens só era recusada na rodada seguinte à troca).
 - "Ler de novo?" pela data de um arquivo do Git (`dados/`): no GitHub Actions, todo arquivo tem a data do checkout e parece
   recém-gravado. Use `util.dado_velho(arq, dias)`, nunca `st_mtime` direto (até 12/2026, a verba da Alepa ficou parada em
   01/10/2026 e a da Alepi não foi relida desde 18/11/2026; o site foi até ago/2026 nos dois). Lá vale a anotação de

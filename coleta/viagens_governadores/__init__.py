@@ -54,6 +54,7 @@ def coletar(ufs=None):
         if onde.pular("viagens", uf):
             continue
         try:
+            comum._anteriores.clear()  # as consultas com a leitura anterior contam por estado (comum.gravar)
             with onde.registrar("viagens", uf):
                 n = m.coletar(nomes(uf, curado[uf]))
             log(f"  Viagens {uf}: {n} viagens do governador e do vice desde {comum.INICIO % 100:02d}/{comum.INICIO // 100}")

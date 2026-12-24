@@ -134,14 +134,16 @@ jobs:
       - name: Avisar se a legislatura terminou
         run: |
           # depois do fim da legislatura de coleta/config.py, o coletar.py deixa paradas, com aviso, as etapas que dependem
-          # dela (Câmara, Senado, governo federal, presença e projetos) e roda o resto (Judiciário, municípios, Assembleias...).
-          # Até 18/12/2026, este passo parava a rodada inteira (código 5)
+          # dela (coletar.DA_LEGISLATURA: Câmara, Senado, presença e projetos) e roda o resto (governo federal, que tem período
+          # próprio, config.meses_do_executivo; Judiciário, municípios, Assembleias...). Até 18/12/2026, este passo parava a
+          # rodada inteira (código 5)
           python - <<'PYEOF'
           import os
           from coleta.config import FIM_LEGISLATURA, LEGISLATURA, LEGISLATURA_ENCERRADA
           if LEGISLATURA_ENCERRADA:
-              msg = (f"A legislatura {LEGISLATURA} terminou em {FIM_LEGISLATURA[1]:02d}/{FIM_LEGISLATURA[0]}: Câmara, Senado, "
-                     "governo federal e presença e projetos ficam parados até coleta/config.py ter a nova legislatura.")
+              msg = (f"A legislatura {LEGISLATURA} terminou em {FIM_LEGISLATURA[1]:02d}/{FIM_LEGISLATURA[0]}: Câmara, Senado e "
+                     "presença e projetos ficam parados até coleta/config.py ter a nova legislatura; o governo federal segue "
+                     "(o mandato do Presidente tem período próprio).")
               print(f"::warning::{msg}")
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
                   f.write(f"**Aviso:** {msg}\n\n")

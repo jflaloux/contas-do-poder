@@ -24,7 +24,7 @@ def coletar(nomes):
             pagina = 1
             while True:
                 d = comum.obter(f"{API}?ano={a}&mes={m}&nomeCredor={quote(busca)}&per_page=100&page={pagina}",
-                                comum.C / "pb" / f"{am}_{busca.replace(' ', '_')}_{pagina}.json", dias)
+                                comum.C / "pb" / f"{am}_{busca.replace(' ', '_')}_{pagina}.json", dias, mes=am)
                 for x in d.get("dados") or []:
                     if comum.normalizar_nome(x.get("nomeCredor")) not in nomes:
                         continue

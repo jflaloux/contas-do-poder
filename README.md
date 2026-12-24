@@ -156,14 +156,28 @@ conferência fica anexado em cada execução.
   situação), a conferência e o salvar; o resto fica como está. Pela linha de comando:
   `gh workflow run "Atualizar dados" -f etapas="camara senado atividade"`. Cada etapa da lista passa por
   `python -m coleta.onde repetir <etapa>` (`onde.repetir`), que só a deixa rodar se for federal (uma fonte só: a de
-  várias fontes, como vereadores, releria na mesma semana as que deram certo), se a última tentativa de fora falhou e se a
-  falha foi falta de resposta (prazo da conexão ou da resposta, site fora do ar, 5xx, disjuntor). Bloqueio (403, conexão
-  cortada ou recusada, `onde.bloqueio`) não se tenta de novo, nem de outro servidor, e a etapa que deu certo na terça não é
-  lida de novo na mesma semana. Uma tentativa só por falha: a falha da segunda tentativa fica marcada em
-  `coletas_exterior.json` (`segunda_tentativa`), e a etapa só volta a ser repetível depois de uma falha da rodada normal.
-  Com a Câmara ou o Senado, o governo federal roda junto quando um dos dois rodou: a base unificada precisa das três
-  partes lidas na mesma rodada (`dados/brutos` não vai para o Git; sem os arquivos, a parte do governo federal ficaria como
-  "base anterior" e a situação diria que falhou). A parte que a segunda tentativa não releu porque deu certo na terça fica
+  várias fontes, como vereadores, releria na mesma semana as que deram certo), se a última tentativa de fora falhou e se o
+  erro anotado mostra só falta de resposta (`onde.sem_resposta`: prazo da conexão ou da resposta, DNS, 5xx, e o disjuntor
+  ou o robots.txt quando o tipo das falhas é um desses). Todo o resto não libera: bloqueio (403, conexão cortada ou
+  recusada, `onde.bloqueio`, que não se tenta de novo, nem de outro servidor), 4xx, TLS, erro de código, o fim do tempo da
+  rodada, erro sem o tipo (o texto de 22/12/2026, "site fora do ar ou bloqueado", de antes de o erro do robots.txt trazer o
+  tipo) e qualquer bloqueio no meio de várias falhas: a Câmara e a presença contam os erros por tipo na mensagem
+  (`util.resumo_dos_tipos`, que começa com "não só falta de resposta" quando um dos tipos é outro), e o disjuntor diz o
+  tipo das falhas que o abriram. O fim do tempo da rodada guarda o erro anterior no texto ("; antes: ..."). A etapa que deu
+  certo na terça não é lida de novo na mesma semana. A entrada só aceita os nomes de `onde.ETAPAS_REPETIVEIS` (camara,
+  senado, atividade, executivo, municipios, renda), separados por espaço ou vírgula: qualquer outra coisa (aspa sem par,
+  só uma vírgula, nome errado) é erro, nenhuma etapa de coleta roda, só as essenciais, e a execução termina com erro (até
+  24/12/2026, `camara"` ou "," virava rodada completa). Uma tentativa só por falha: a falha da segunda tentativa (e o fim
+  do tempo nela) fica marcada em `coletas_exterior.json` (`segunda_tentativa`), e a etapa só volta a ser repetível depois de
+  uma falha da rodada normal. Essa marca só existe se a segunda tentativa salvar: se ela não salvar (conferência acima do
+  limite, por exemplo), `coletas_exterior.json` fica como estava e a regra deixaria repetir de novo; não repita sem ver o
+  motivo no resumo da execução. Com a Câmara ou o Senado, o governo federal roda junto quando um dos dois rodou: a base
+  unificada precisa das três partes lidas na mesma rodada (`dados/brutos` não vai para o Git; sem os arquivos, a parte do
+  governo federal ficaria como "base anterior", e o site perderia o número de viagens dos ministros, que `coleta/site.py`
+  lê dos brutos). Ele não baixa nada de novo: na segunda tentativa, o que outra execução gravou dentro da janela de
+  `util.dado_velho` e continua igual vale como lido (o arquivo de viagens do ano, ~150 MB, é relido a cada 6 dias, e até
+  24/12/2026 a segunda tentativa o baixava de novo); só um mês que o Portal ainda não tinha publicado é pedido, como em
+  toda rodada. A parte que a segunda tentativa não releu porque deu certo na terça fica
   como na base de terça e não aparece como falha na situação (`situacao.parte_anterior_em_dia`: a base de onde ela veio foi
   montada depois do último sucesso). Se a rodada de terça não salvou, a segunda tentativa vai junto com a retomada
   (`-f retomar=true -f run_id=<número> -f etapas="camara senado atividade"`): o pacote traz o governo federal, que não roda
@@ -241,22 +255,37 @@ situação, e o que já estava gravado continua.
 Senado porque os sites não responderam ao GitHub, a leitura se faz no Mac, que está no Brasil. Antes: a falha foi falta de
 resposta (a situação e o resumo da execução dizem o tipo do erro); depois de um bloqueio (403, conexão cortada ou
 recusada), nada se lê sem decisão de quem cuida do projeto. A árvore precisa estar limpa (o plano roda o código da
-árvore, e um arquivo mudado pela metade entraria na base), e cada site é lido uma vez na semana. Na pasta do projeto:
+árvore, e um arquivo mudado pela metade entraria na base), e cada site é lido uma vez na semana. Os brutos que já estão no
+Mac (`dados/brutos`, fora do Git) são de outras leituras (em 12/2026, a Câmara de 30/09 e de 11/12, o governo federal de
+29/09): o primeiro passo os move para `dados/brutos/antes/` (nada se apaga), para que uma parte que não for lida agora
+fique como na base anterior, com a marca, em vez de entrar com arquivos velhos. Os comandos vão encadeados com `&&`: o
+que falhar para a cadeia (rode de novo a partir dele; a Câmara continua de onde parou). Antes, `git status --short` tem
+de sair vazio (nada mudado à mão); o `git pull` traz a última rodada do GitHub. A Câmara leva de 15 a 30 min (~4.000
+páginas); o governo federal entra porque a base precisa das três partes lidas agora; a conferência que passa de 8 alertas
+sai com o código 4, e a cadeia para antes do commit. O bloco não tem comentários: o zsh do Mac, sem a opção
+`interactivecomments`, não os aceita na linha de comando. Na pasta do projeto:
 
 ```bash
-git status --short                                  # vazio: nada mudado à mão
-git pull --ff-only                                  # a última rodada do GitHub já na main
-.venv/bin/python coletar.py camara                  # ~4.000 páginas, 15 a 30 min; se parar, rode de novo: continua
-.venv/bin/python coletar.py senado
-.venv/bin/python coletar.py executivo               # a base precisa das três partes lidas agora (dados/brutos do Mac é antigo)
-.venv/bin/python coletar.py padronizar
-.venv/bin/python coletar.py site
-.venv/bin/python coletar.py situacao
-.venv/bin/python coletar.py conferir --max-alertas 8   # código 4: passou do limite, não faça o commit
-bash rotina/lastmod.sh 180
-git add dados/processados dados/portal_transparencia dados/camara dados/senado dados/referencia site/dados publicacao/lastmod.json
+git pull --ff-only &&
+mkdir -p dados/brutos/antes &&
+find dados/brutos -maxdepth 1 -type f \( -name 'camara_*' -o -name 'senado_*' -o -name 'executivo_*' \) \
+  -exec mv {} dados/brutos/antes/ \; &&
+.venv/bin/python coletar.py camara &&
+.venv/bin/python coletar.py senado &&
+.venv/bin/python coletar.py executivo &&
+.venv/bin/python coletar.py padronizar &&
+.venv/bin/python coletar.py site &&
+.venv/bin/python coletar.py situacao &&
+.venv/bin/python coletar.py conferir --max-alertas 8 &&
+bash rotina/lastmod.sh 180 &&
+git add dados/processados dados/portal_transparencia dados/camara dados/senado dados/referencia site/dados publicacao/lastmod.json &&
 git commit -m "Atualização dos dados (Câmara e Senado lidos do Brasil): $(date +%d/%m/%Y)"
 ```
+
+O `padronizar` também se protege (`padronizar.conferir_leitura`, desde 24/12/2026): a parte cujos brutos foram gravados
+com mais de 36 horas entre o mais velho e o mais novo (a lista de deputados fica 1 dia no cache), ou antes da data da
+mesma parte na base anterior (com 1 dia de folga, porque a base do GitHub tem a hora em UTC), fica como na base anterior,
+com o motivo (`BrutosDeOutraLeitura`) em `metadados.json`, na situação e no aviso do fim da rodada.
 
 O `git push` publica. A presença e os projetos (`coletar.py atividade`, também na Câmara e no Senado) podem esperar a
 rodada da terça seguinte; se forem lidos no mesmo dia, uma hora depois da Câmara (ela para de responder depois de ~6.000
@@ -268,8 +297,9 @@ podem mudar em centavos na rodada seguinte. O cache de downloads do GitHub some 
 rodada no GitHub faz a seguinte começar com o cache vazio (ver acima).
 
 A legislatura atual termina em janeiro de 2027. A partir de fevereiro de 2027, as etapas que dependem dela (`camara`,
-`senado`, `executivo` e `atividade`) ficam paradas, com um aviso, até `coleta/config.py` ser atualizado para a nova
-legislatura; as outras seguem (até 18/12/2026, a rodada inteira parava).
+`senado` e `atividade`, `coletar.DA_LEGISLATURA`) ficam paradas, com um aviso, até `coleta/config.py` ser atualizado para a
+nova legislatura; as outras seguem, inclusive o governo federal, que tem período próprio (`config.meses_do_executivo`; o
+mandato do Presidente troca em 05/01/2027). Até 18/12/2026, a rodada inteira parava.
 
 ### Duas rodadas: nos EUA e no Brasil
 
@@ -315,7 +345,9 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
   municípios; com pelo menos 3 a menos) ou mais da metade das linhas (com pelo menos 10 a menos), e quando uma coluna de
   valor (CSV) ou um campo (JSON: a série `t`, o `per`) que tinha valor fica vazio ou zero em todos (ou perde mais da
   metade, com pelo menos 10 a menos). O novo que não se lê (JSON inválido, gzip quebrado) é recusado mesmo sem anterior
-  ou com o anterior também quebrado. Dados e o arquivo de controle que diz o que já foi lido ("meses lidos", "resumo")
+  ou com o anterior também quebrado. JSON com NaN ou Infinity (o `json.dumps` do Python os escreve quando falta um valor
+  numa conta do pandas) conta como inválido, porque o navegador não abre o arquivo (desde 24/12/2026); JSON inválido não
+  entra nem com `motivo`. Dados e o arquivo de controle que diz o que já foi lido ("meses lidos", "resumo")
   vão juntos por `gravar_varios`: todos ou nenhum, com o controle por último. A recusa não para a rodada: vai para o log, para `dados/processados/recusas_<lugar>.json` e para a situação
   ("falhando", com "recusado por perda de cobertura, N para M"), e a fonte em coleta é marcada como falha. A recusa
   repetida guarda o dia em que começou (`desde` no evento, `util.desde_da_recusa`; `quando` é o da última): a situação, o
@@ -1299,7 +1331,11 @@ favorecidos vier sem os nomes, a coleta falha e o arquivo e o mês lido ficam co
 - No site (`site/dados/governadores.json`), em cada estado com robô: `e.vg = [[aaaamm, índice em e.oc, diárias,
   passagens, outros, devoluções, número de viagens], ...]` e `e.vgf = {"u", "nota", "desde", "ate"}`. O mês é o do
   início da viagem; a viagem é da pessoa no cargo que ela ocupava naquele dia (quem foi vice e depois governador tem as
-  duas partes). `ate` é o último mês lido na última coleta que deu certo (`dados/governadores/viagens/lidos.json`).
+  duas partes). `ate` é o último mês lido na última coleta que deu certo (`dados/governadores/viagens/lidos.json`). Uma
+  consulta de mês já lido que não responde fica com a leitura anterior (`comum.obter`, com aviso na situação); se ela cobre
+  o último mês fechado (a consulta por mês, ou a do ano corrente em SP e no DF), o `ate` não avança (até 24/12/2026, com a
+  API parada, a coleta "dava certo" com as leituras antigas e o site dizia que leu até o mês novo). 403 e conexão cortada
+  ou recusada não se repetem nem usam a leitura anterior.
 - Os nomes procurados são os do arquivo curado (`folha_nome`, `civil`) e, onde a fonte escreve o nome inteiro, os de
   `NOMES_FONTE` (`coleta/viagens_governadores/__init__.py`): ao mudar o governador, acrescentar o nome novo.
 - `python3 -m coleta.viagens_governadores [UF ...]` coleta e anexa ao `governadores.json`; `--so-anexar` só anexa ao

@@ -139,7 +139,8 @@ def coletar(nomes):
             for pagina in range(20):  # limite fixo; cada pessoa tem poucos empenhos por ano
                 q = {"anoNotaEmpenho": ano, "nomeCredor": nome, "page": pagina, "size": 50}
                 d = comum.obter(f"{API}/nota-empenho?{urlencode(q)}",
-                                comum.C / "df" / f"ne_{ano}_{nome.replace(' ', '_')}_{pagina}.json", dias, headers=CAB)
+                                comum.C / "df" / f"ne_{ano}_{nome.replace(' ', '_')}_{pagina}.json", dias, headers=CAB,
+                                mes=ano * 100 + 12)
                 for ne in d.get("content") or []:
                     if normalizar_nome(ne.get("nomeCredor")) in nomes and "DIARIA" in normalizar_nome(ne.get("nomeElementoDespesa")):
                         empenhos.append({k: ne.get(k) for k in ("numeroNotaEmpenho", "codigoUnidadeGestora", "anoNotaEmpenho",
@@ -155,9 +156,11 @@ def coletar(nomes):
         vistos.add(k)
         arq = f"{ne['anoNotaEmpenho']}_{ne['codigoUnidadeGestora']}_{ne['numeroNotaEmpenho']}"
         recente = ne["anoNotaEmpenho"] >= atual - 1
-        desc = comum.obter(f"{API}/descricao?{urlencode(_chave(ne))}", comum.C / "df" / f"desc_{arq}.json", 30, headers=CAB)
+        fim = int(ne["anoNotaEmpenho"]) * 100 + 12  # o último mês que a consulta cobre (comum.obter)
+        desc = comum.obter(f"{API}/descricao?{urlencode(_chave(ne))}", comum.C / "df" / f"desc_{arq}.json", 30, headers=CAB,
+                           mes=fim)
         obs = comum.obter(f"{API}/nota-empenho/ordem-bancaria?{urlencode(_chave(ne))}", comum.C / "df" / f"ob_{arq}.json",
-                          3 if recente else 30, headers=CAB)
+                          3 if recente else 30, headers=CAB, mes=fim)
         lidos.append({"ne": ne, "descricao": desc or [], "obs": obs or []})
     inicio = f"{comum.INICIO // 100}-{comum.INICIO % 100:02d}-01"
     return comum.gravar(UF, [v for v in montar_viagens(lidos) if v["inicio"] >= inicio])
