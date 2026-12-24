@@ -2490,8 +2490,8 @@
           h("thead", null, h("tr", null, h("th", null, nomePeriodo(k, true)), h("th", null, p.n), h("th", null, o.n), h("th", null, "Diferença"))),
           h("tbody", null, linhas.filter(([, f]) => f(r1) || f(r2)).map(([nome, f, fmt]) => {
             // a diferença e a porcentagem saem dos valores como estão escritos na linha (inteiros): a conta feita na tela tem de bater
-            const a = f(r1), b = f(r2), dif = b - a, pct = a ? Math.round((dif / a) * 100) : null;
-            const igual = fmt === reais ? Math.abs(dif) < 1 : Math.abs(dif) < 0.5;
+            const a = f(r1), b = f(r2), va = Math.round(a), vb = Math.round(b), dif = vb - va, pct = va ? Math.round((dif / va) * 100) : null;
+            const igual = dif === 0;
             // vereador de Câmara sem a verba na fonte que lemos: nas linhas de gastos e de custo, "não publicados" (ou "não há", onde a Câmara não tem verba) e sem
             // diferença, para ninguém parecer mais barato por falta de dado
             const doGasto = nome === "Gastos do mandato ou do cargo" || nome.startsWith("Verba do gabinete"), doCusto = nome === "Custo por mês";

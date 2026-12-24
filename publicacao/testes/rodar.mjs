@@ -634,6 +634,28 @@ const PAGINAS = [
       if (!ops.some((o) => /^Custo por mês/.test(o))) f.push("o ranking de Vitória devia ter o custo por mês (sem verba, ele é completo): " + ops.join(" | "));
       if (!/não instituiu cota parlamentar[^]*Por isso não há ranking de verba/.test(document.querySelector("#ranking").innerText)) f.push("o ranking não tem a nota de que não há verba");
       return f; })()` },
+  // a diferença e a porcentagem do Comparar saem dos valores escritos na linha: 13 e 22 pessoas dão "+9 (+69%)", não os "+8 (+61%)" das médias com decimais
+  { nome: "comparar-diferenca-bate", acao: true, url: ENDERECOS["dep-204536"] ? `/${ENDERECOS["dep-204536"]}` : null,
+    simular: (c) => { if (c !== "/dados/indice/dados.json" && c !== "/dados/dados.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8"));
+      for (const [id, pm, g] of [["dep-204536", 134, 120004.8], ["dep-204534", 216, 240007.2]]) Object.assign(d.p.find((x) => x.id === id).per["2025"], { mp: 10, pm, mg: 12, g, gf: 0 });
+      return JSON.stringify(d); },
+    depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      const campo = document.querySelector("#busca-comparar"); if (!campo) return ["sem o campo Comparar"];
+      campo.focus(); await esp(2500); campo.value = "Tabata Amaral"; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(500);
+      const b = document.querySelector("#comparar .sugestoes button"); if (!b) return ["a busca do Comparar não achou Tabata Amaral"];
+      b.click(); await esp(800);
+      const n = (t) => Number(t.replace(/[^0-9,]/g, "").replace(",", "."));
+      const linhas = [...document.querySelectorAll("#comparar .comp-tabela tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent));
+      const pessoas = linhas.find((l) => l[0] === "Pessoas na equipe");
+      if (!pessoas || pessoas[3] !== "+9 (+69%)") f.push("Pessoas na equipe devia dar +9 (+69%): " + JSON.stringify(pessoas));
+      for (const l of linhas) {
+        const m = /^([+−])(.*?)(?: \\(([^)]*)%\\))?$/.exec(l[3]); if (!m) { if (l[3] === "igual" && n(l[1]) !== n(l[2])) f.push("igual com valores diferentes: " + l.join(" | ")); continue; }
+        const va = n(l[1]), vb = n(l[2]), dif = (m[1] === "+" ? 1 : -1) * n(m[2]);
+        if (dif !== vb - va) f.push("a diferença não bate com a linha: " + l.join(" | "));
+        if (m[3] !== undefined && Number(m[3].replace("−", "-")) !== Math.round(((vb - va) / va) * 100)) f.push("a porcentagem não bate com a linha: " + l.join(" | "));
+      }
+      return f; })()` },
   // o salário mínimo do governador é o do ano de hoje (Brasília): com o de 2027 já nos dados, dezembro segue com R$ 1.621 e janeiro usa R$ 1.743
   ...[["2026-12-31T23:30:00-03:00", "1.621"], ["2027-01-01T00:30:00-03:00", "1.743"]].map(([relogio, v]) => ({ nome: `governador-salario-minimo-${relogio.slice(0, 10)}`, url: "/governador/sp", relogio,
     simular: (c) => { if (c !== "/dados/indice/dados.json" && c !== "/dados/dados.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")); d.meta.salario_minimo["2027"] = 1743; return JSON.stringify(d); },
