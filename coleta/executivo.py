@@ -12,6 +12,8 @@ Os arquivos são grandes, mas só interessam ~40 pessoas. Guardamos só as linha
 dados/portal_transparencia/ (poucos KB por mês). Essa pasta vai para o Git: assim o robô semanal só
 baixa os meses novos, sem pedir ao Portal os 40 meses de novo. O arquivo baixado é descartado.
 O Portal publica os salários com uns 2 meses de atraso; mês ainda não publicado é pulado.
+O período não é o da legislatura: o mandato do Presidente troca em 05/01/2027, e a coleta segue depois de janeiro, com a
+Câmara e o Senado parados ou não (config.meses_do_executivo).
 
 Educação com o Portal: no máximo um download a cada 30 s. Se o Portal pedir verificação
 humana (bloqueio temporário, resposta 405/429), o robô NÃO tenta contornar: para de baixar e usa o
@@ -25,7 +27,7 @@ import zipfile
 import pandas as pd
 import requests
 
-from .config import ANOS, BRUTOS, DADOS, meses_da_legislatura
+from .config import BRUTOS, DADOS, meses_do_executivo
 from .util import _sessao, dado_velho, gravar_json, ler_json, log, normalizar_nome, numero_br, salvar_json, verificar_prazo
 
 BASE = "https://portaldatransparencia.gov.br/download-de-dados"
@@ -254,7 +256,7 @@ def coletar():
     C.mkdir(parents=True, exist_ok=True)
     log("Executivo: presidente, vice e ministros (Portal da Transparência)")
     meses, pessoas = [], {}
-    for ano, mes in meses_da_legislatura():
+    for ano, mes in meses_do_executivo():
         d = _mes(ano, mes)
         if not d:
             log(f"  {mes:02d}/{ano}: ainda não publicado")
@@ -279,7 +281,7 @@ def coletar():
 
     quem = {(p["cpf"], normalizar_nome(p["nome"])): id_ for id_, p in pessoas.items()}
     via = []
-    for ano in ANOS:
+    for ano in sorted({a for a, _ in meses_do_executivo()}):
         do_ano = {f"{p['cpf']}|{normalizar_nome(p['nome'])}" for p in pessoas.values() if any(m // 100 == ano for m in p["meses"])}
         via += _viagens(ano, quem, do_ano)
     for p in pessoas.values():

@@ -26,18 +26,18 @@ import numpy as np
 import pandas as pd
 
 from .config import BRUTOS, CACHE, INICIO_LEGISLATURA, LEGISLATURA, PROCESSADOS, REFERENCIA, ULTIMO_MES
-from .util import gravar_csv, gravar_json, ler_json, log, normalizar_nome
+from .util import gravar_csv, gravar_json, hoje_brasil, ler_json, log, normalizar_nome
 
 # Salário mínimo de cada ano, pelo ato oficial (2023: o valor desde maio; de janeiro a abril foi R$ 1.302,00). Ano sem o
 # decreto publicado fica de fora: a conta em salários mínimos desse ano sai vazia (None) e o site mostra só o valor em reais.
-# O de 2027 sai em dezembro de 2026 (o de 2026 saiu no DOU de 24/12/2025): quando sair, o valor aqui e o link em
-# SALARIO_MINIMO_FONTES.
-SALARIO_MINIMO = {2023: 1320.00, 2024: 1412.00, 2025: 1518.00, 2026: 1621.00}
+# O de cada ano sai no DOU no fim de dezembro do ano anterior: quando sair, o valor aqui e o link em SALARIO_MINIMO_FONTES.
+SALARIO_MINIMO = {2023: 1320.00, 2024: 1412.00, 2025: 1518.00, 2026: 1621.00, 2027: 1743.00}
 SALARIO_MINIMO_FONTES = {
     2023: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14663.htm",  # Lei nº 14.663/2023
     2024: "https://www2.camara.leg.br/legin/fed/decret/2023/decreto-11864-27-dezembro-2023-795185-publicacaooriginal-170676-pe.html",
     2025: "https://www2.camara.leg.br/legin/fed/decret/2024/decreto-12342-30-dezembro-2024-796842-publicacaooriginal-173987-pe.html",
     2026: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12797.htm",  # Decreto nº 12.797/2025
+    2027: "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2026/decreto/d13219.htm",  # Decreto nº 13.219/2026 (DOU de 23/12/2026, extra)
 }
 
 CATEGORIAS = {
@@ -383,6 +383,36 @@ def _nome_cargo(c, feminino):
     return ("Ministra" if feminino else "Ministro") + " de Estado"
 
 
+def _pasta(c):
+    """A pasta de um ministro, para saber quem ocupa a mesma. Pasta que PASTAS ainda não conhece (ministério novo): o próprio
+    nome do órgão, para duas pastas novas não virarem a mesma ("Ministro de Estado") e quem foi nomeado antes numa delas não
+    sair do cargo por causa da outra."""
+    nome = _nome_cargo(c, False)
+    if nome != "Ministro de Estado":
+        return nome
+    return normalizar_nome(str(c.get("uorg") or c.get("orgao") or "")) or nome
+
+
+SAIDAS_EXECUTIVO = REFERENCIA / "executivo_saidas.json"
+
+
+def _saidas_executivo(arq=None):
+    """{nome no Portal: último dia de saída (AAAA-MM-DD)} de quem deixou de ser ministro, pelo ato
+    publicado no Diário Oficial da União. O Portal da Transparência leva ~2 meses para mostrar a troca e, se a pasta acaba ou
+    fica sem titular, quem saiu continua no cadastro durante a quarentena: sem isto, apareceria no cargo até lá. Mantido à mão
+    em dados/referencia/executivo_saidas.json; linha incompleta é ignorada, com aviso; saída marcada para depois de hoje
+    (Brasília) espera o dia."""
+    arq = arq or SAIDAS_EXECUTIVO
+    saidas = {}
+    for s in ler_json(arq) if arq.exists() else []:
+        if not (s.get("nome") and re.match(r"^\d{4}-\d{2}-\d{2}$", str(s.get("saida") or "")) and str(s.get("fonte") or "").startswith("http")):
+            log(f"  Executivo: linha incompleta em {arq.name}, ignorada (nome, saida e fonte): {s}")
+        elif s["saida"] <= hoje_brasil().isoformat():
+            n = normalizar_nome(s["nome"])
+            saidas[n] = max(s["saida"], saidas.get(n, ""))
+    return saidas
+
+
 def _executivo(politicos_congresso, lanc_congresso):
     # sem os arquivos, a parte do governo federal fica a da base anterior (executar): nunca sai da base
     _exigir(BRUTOS_EXECUTIVO)
@@ -416,19 +446,21 @@ def _executivo(politicos_congresso, lanc_congresso):
     ganha_congresso = lanc_congresso[(lanc_congresso.grupo == "ganha") & (~lanc_congresso.rateado)] if len(lanc_congresso) else lanc_congresso
 
     # Depois de sair: quem deixa o cargo pode receber por até 6 meses ("quarentena") e segue no cadastro
-    # como "ministro de Estado". Nesses meses, outra pessoa nomeada depois ocupa a mesma pasta. Só olhamos
-    # os últimos meses de cada um (os primeiros meses de 2023 têm nomes de órgãos antigos e confundiriam).
-    cargos = cargos.assign(data=nomeacao.reindex(cargos.index),
-                           pasta=[_nome_cargo(c, False) for c in cargos.to_dict("records")])
+    # como "ministro de Estado". Nesses meses, outra pessoa nomeada depois ocupa a mesma pasta. Do último mês de cada um
+    # para trás, até o último em que estava no cargo (alguns recebem acertos soltos meses depois: mais de 7 linhas).
+    # Quem saiu por ato já publicado no DOU (_saidas_executivo) fica fora desde o mês seguinte, com ou sem sucessor.
+    cargos = cargos.assign(data=nomeacao.reindex(cargos.index), pasta=[_pasta(c) for c in cargos.to_dict("records")])
+    saidas = _saidas_executivo()
+    saiu_em = {p["id"]: pd.Timestamp(saidas[normalizar_nome(p["nome"])]) for p in pessoas if normalizar_nome(p["nome"]) in saidas}
     mi = cargos[cargos.cargo == "ministro"]
     ult_nomeacao = mi.groupby(["pasta", "ano", "mes"])["data"].max()
     fora = set()
-    for _, g in mi.groupby("id_portal"):
-        minha = g["data"].max()
-        meses_p = sorted(set(zip(g.ano, g.mes)))
-        for a, m in reversed(meses_p[-7:]):  # até 6 meses de quarentena + o mês da troca
+    for id_, g in mi.groupby("id_portal"):
+        minha, saida = g["data"].max(), saiu_em.get(id_)
+        for a, m in sorted(set(zip(g.ano, g.mes)), reverse=True):
             linhas = g[(g.ano == a) & (g.mes == m)]
-            if all(ult_nomeacao.get((r.pasta, a, m), r.data) > minha for r in linhas.itertuples()):
+            pelo_ato = saida is not None and minha < saida and (a, m) > (saida.year, saida.month)
+            if pelo_ato or all(ult_nomeacao.get((r.pasta, a, m), r.data) > minha for r in linhas.itertuples()):
                 fora |= set(linhas.index)
             else:
                 break
@@ -490,6 +522,8 @@ def _executivo(politicos_congresso, lanc_congresso):
                 if (int(x.ano), int(x.mes)) in chave_meses:
                     L.append(_linha(pid, x.ano, x.mes, x.categoria, f"{x.descricao} — pago pelo {casa}", x.valor, x.fonte))
         ultimo_cargo = cc[(cc.ano * 100 + cc.mes) == (cc.ano * 100 + cc.mes).max()]
+        # ministro que saiu por ato publicado, e o Portal ainda não mostra (nomeação do dia da saída em diante é de outro cargo)
+        saiu = p["id"] in saiu_em and set(ultimo_cargo.cargo) == {"ministro"} and cc["data"].max() < saiu_em[p["id"]]
         tipos = set(ultimo_cargo.cargo)
         nomes_cargo = [_nome_cargo(c, feminino) for c in ultimo_cargo.to_dict("records")]
         if "vice" in tipos and len(nomes_cargo) > 1:
@@ -502,13 +536,16 @@ def _executivo(politicos_congresso, lanc_congresso):
             "tipo": "presidente" if "presidente" in tipos else "vice" if "vice" in tipos else "ministro",
             "cargo": cargo, "nome": nome, "nome_civil": p["nome"].title(), "sexo": sexo,
             "partido": par.get("partido") if par else None, "uf": None, "foto": None,
-            "em_exercicio": (ultimo // 100, ultimo % 100) in chave_meses,
+            "em_exercicio": (ultimo // 100, ultimo % 100) in chave_meses and not saiu,
             "pagina_oficial": f"https://portaldatransparencia.gov.br/servidores/{p['id']}",
             "meses_no_cargo": [a * 100 + m for a, m in sorted(chave_meses)],
             "relacionado": par["id"] if par is not None else None,
             "ultimo_mes_publicado": ultimo,
             "quarentena": {"meses": len(rem_q), "total": round(total_q, 2)} if total_q >= 1 else None,
         })
+    novas = sorted(set(mi[(mi.ano * 100 + mi.mes == ultimo) & (~mi.index.isin(fora))].pasta) - {_nome_cargo({"cargo": "ministro", "uorg": t}, False) for t, _ in PASTAS})
+    if novas:
+        log(f"  Executivo: pasta sem nome próprio, aparece como \"Ministro de Estado\" (complete PASTAS): {', '.join(novas)}")
     if sem_nome:
         log(f"  Executivo: {len(sem_nome)} nomes sem apelido conhecido (complete dados/referencia/executivo.csv): {', '.join(sem_nome)}")
     log(f"  Executivo: {len(politicos)} pessoas, {len(L)} lançamentos")

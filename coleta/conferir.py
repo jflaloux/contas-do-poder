@@ -31,6 +31,19 @@ POUCO_GASTO_NA_FONTE = {
 }
 
 
+def falta_dos_bens(hoje=None, saida=None, curado=None):
+    """Aviso (1 alerta, sem travar) quando nenhum governador ou vice que toma posse, na semana antes e no mês depois da troca, está
+    com a declaração de bens da candidatura do mandato novo: o arquivo do TSE não foi lido (bens.falta_na_posse). None se há
+    ligados ou fora desse tempo."""
+    from . import bens
+    f = bens.falta_na_posse(hoje, saida, curado)
+    if not f or f[0]:
+        return None
+    return (f"**ATENÇÃO: bens declarados.** Nenhum dos {f[1]} governadores e vices da posse de {f[3][8:]}/{f[3][5:7]}/{f[3][:4]} está com a "
+            f"declaração da candidatura de {f[2]}: o arquivo do TSE não foi lido. Rodar de novo a etapa `bens` e a `site` num computador em "
+            "que o TSE responde.")
+
+
 def bruto_velho(arq, dias=8):
     """Data (dd/mm/aaaa) do arquivo bruto se ele é mais velho que `dias` dias; None se é desta semana. Os brutos do Senado e
     da Câmara (fora do Git) vêm da rodada do GitHub: no Mac, que não coleta essas fontes, o arquivo é o da última vez que
@@ -634,6 +647,10 @@ def executar():
         rel += ["Lugares que ficaram com a parte anterior na montagem (o publicado é a parte que já tinha passado; o motivo "
                 "também está na situação; as duas últimas checagens da tabela contam os lugares segurados):", "",
                 *[f"- {a} (desde {desde_da_recusa(ev)[:10]}): {ev.get('texto', '')}" for a, ev in presas], ""]
+    bens = falta_dos_bens()
+    if bens:
+        problemas += 1
+        rel += [bens, ""]
     if notas_prefeituras:
         rel += ["Prefeituras com regra própria:", "", *[f"- {n}" for n in notas_prefeituras], ""]
     if notas_capitais:

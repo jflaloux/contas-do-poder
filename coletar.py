@@ -45,8 +45,8 @@ Uso:
                                        # pega (coleta/onde.py), e depois os arquivos do site que dependem delas
 
     No GitHub Actions (CONTAS_ONDE=exterior), "tudo" pula as fontes que só abrem do Brasil (coleta/onde.py).
-    Depois do fim da legislatura de coleta/config.py, camara, senado, executivo e atividade ficam paradas, com aviso (saem
-    com 0), até o config ter a nova legislatura; o resto da coleta segue.
+    Depois do fim da legislatura de coleta/config.py, camara, senado e atividade ficam paradas, com aviso (saem com 0), até
+    o config ter a nova legislatura; o resto da coleta segue (o governo federal inclusive: o mandato dele é outro).
 
     --tempo-max 160   para parar sozinho depois de 160 s (rode de novo para continuar)
     --max-alertas 8   (com "conferir") termina com erro se a conferência passar desse número;
@@ -95,7 +95,7 @@ FEDERAIS = {"camara", "senado", "executivo", "atividade", "municipios", "renda"}
 # etapas que dependem da legislatura de coleta/config.py (a lista de deputados e senadores, os meses do mandato): quando
 # ela termina, ficam paradas, com aviso, até o config ter a nova legislatura; o resto da rodada (Judiciário, municípios,
 # Assembleias...) segue. Antes de 18/12/2026, o coletar.py saía com código 5 e a rodada do GitHub parava inteira.
-DA_LEGISLATURA = ("camara", "senado", "executivo", "atividade")
+DA_LEGISLATURA = ("camara", "senado", "atividade")
 
 
 def parada_pela_legislatura(etapa, encerrada=None):

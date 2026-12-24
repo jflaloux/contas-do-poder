@@ -275,6 +275,12 @@ armadilhas que não estão escritas em outro lugar.
 - Posse: desde 2027 (EC 111/2021), o Presidente toma posse em 05/01 e os governadores e vices em 06/01 (não mais em 01/01).
   Em `dados/governadores/governadores.json`, quem sai tem `ate` e quem entra tem `de` nesse dia, e "no cargo" é pela data
   (`governadores.no_cargo`: `de` conta, `ate` não); a troca já marcada vai para o site no bloco `el` (README, "Governadores").
+  O valor da lei também vale pelo dia (`desde` com `AAAA-MM-DD`, como em MS). O período do governo federal não é o da
+  legislatura (`config.meses_do_executivo`), e o ministro que sai por ato no Diário Oficial vai, à mão, em
+  `dados/referencia/executivo_saidas.json`, porque o Portal só mostra a troca ~2 meses depois.
+- Coleta que lê várias fontes para muita gente (`coleta/bens.py`: Senado e TSE): a fonte que não responde não pode derrubar as
+  outras pessoas nem passar em silêncio. Cada pessoa fica com o que já tinha, e a conferência avisa (até 12/2026, um senador
+  sem resposta ou um 403 do TSE deixaria os 54 eleitos sem a declaração na posse, só com uma linha no log).
 
 ## Regras internas (só no computador do projeto)
 

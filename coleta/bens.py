@@ -31,7 +31,12 @@ pela folha da própria fonte (_prova_fora_do_cargo); sem a prova, só ela fica c
 Troca já marcada (a posse dos governadores de 06/01/2027): na semana antes dela, bens.json traz também o bloco "el":
 {"de": dia, "p": {id: registro ou null}}. A partir do dia (em Brasília), o site usa o registro de "el.p" no lugar do de
 "p" (o eleito e o reeleito, com a declaração de 2026) e null tira o bloco (quem sai, ou o reeleito sem a declaração de
-2026 ligada). A rodada depois da posse já grava "p" assim, sem "el".
+2026 ligada). A rodada depois da posse já grava "p" assim, sem "el". Os arquivos do TSE da eleição de quem entra vão para o
+cache (fora do Git) desde ADIANTAR dias antes: se o TSE não responder no dia da rodada da posse, já estão lá.
+
+Fonte que não responde não derruba as outras pessoas: sem o mandato no Senado ou sem o arquivo do TSE de um ano, cada pessoa
+fica com a linha que já tinha em declaracoes.csv para a mesma candidatura (_anteriores), nunca com a de outra, e quem não
+tinha fica sem, com o motivo em resumo.json e no log.
 """
 import csv
 import io
@@ -40,8 +45,11 @@ import zipfile
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 
+import requests
+
 from .config import CACHE, DADOS, RAIZ
-from .util import arquivo_eleitoral, gravar_json, gravar_json_por_chave, gravar_linhas, hoje_brasil, log, normalizar_nome, zip_abre
+from .util import (ArquivoIndisponivel, SiteParado, arquivo_eleitoral, gravar_json, gravar_json_por_chave, gravar_linhas,
+                   hoje_brasil, log, normalizar_nome, zip_abre)
 
 TSE = "https://cdn.tse.jus.br/estatistica/sead/odsele"
 C = CACHE / "bens"
@@ -68,6 +76,10 @@ POSSE_ASSEMBLEIAS = {2022: "2023-02-01", 2026: "2027-02-01"}
 # o bloco "el" (troca já marcada) só entra na semana antes da troca: antes disso, a declaração de 2026 de quem ainda não
 # tomou posse não vai para o arquivo do site
 EL_DIAS = 7
+# os zips do TSE da eleição de quem entra (até 04/01/2027, nenhuma rodada lia os de 2026) são baixados para o cache desde
+# estes dias antes da troca, uma rodada antes da que os usa: em 22/12/2026, o TSE respondeu 403 ao GitHub, e um 403 em
+# 05/01 deixaria os 54 eleitos sem a declaração na posse
+ADIANTAR = 21
 
 
 def ano_eleicao(legislatura):
@@ -219,18 +231,42 @@ def _slug(nome):
     return slug(nome)
 
 
-def _mandato_senador(cod, legislatura=None):
+def _anteriores(saida):
+    """{chave: [linha]} de declaracoes.csv como está em `saida` (a rodada anterior): o que fica quando a fonte não
+    responde."""
+    antes = defaultdict(list)
+    try:
+        with open(saida / "declaracoes.csv", encoding="utf-8", newline="") as f:
+            for l in csv.DictReader(f):
+                antes[l["chave"]].append(l)
+    except OSError:
+        pass
+    return antes
+
+
+def _mandato_senador(cod, legislatura=None, antes=()):
     """(ano da eleição, cargos no TSE) do mandato atual do senador, pelos mandatos do Senado (dados/cache/senado): se a
     legislatura dos dados (`legislatura`; sem ela, a de coleta/config.py) é a 1ª do mandato, eleito no ano dela (2022
     na 57ª, 2026 na 58ª); se é a 2ª, quatro anos antes; titular = cargo 5, 1º suplente = 9, 2º suplente = 10. Sem o
-    mandato, (None, ...): fica sem."""
+    mandato, (None, ...): fica sem. Se o Senado não responde (e o mandato não está no cache), vale a candidatura que já
+    estava ligada (`antes`: as linhas do senador em declaracoes.csv), se for de uma das duas eleições desta legislatura; até
+    12/2026, um senador sem resposta derrubava a coleta dos bens de todo mundo."""
     from .config import LEGISLATURA as LEG_CONFIG
     from .senado import C as CS, _como_lista
     LEGISLATURA = legislatura or LEG_CONFIG
     arq = CS / "mandatos" / f"{cod}.json"
     if not arq.exists():
         from .senado import _exercicios
-        _exercicios(cod)
+        try:
+            _exercicios(cod)
+        except (requests.RequestException, SiteParado) as e:
+            anos = {ano_eleicao(LEGISLATURA), ano_eleicao(LEGISLATURA) - 4}
+            for l in antes:
+                if int(l["ano"]) in anos:
+                    log(f"  Bens declarados: o mandato do senador {cod} não abriu ({e}); fica a candidatura de {l['ano']}, já ligada")
+                    return int(l["ano"]), {l["cargo_tse"]}
+            log(f"  Bens declarados: o mandato do senador {cod} não abriu ({e}); fica sem")
+            return None, set()
     try:
         d = json.loads(arq.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -316,11 +352,11 @@ def _na_troca(uf, cargos, pessoa, novo, anterior):
 SEM_SENADO = "sem o mandato no Senado para saber o ano da eleição"
 
 
-def _pessoas(hoje=None, curado=None):
+def _pessoas(hoje=None, curado=None, antes=None):
     """([(grupo, chave, uf, cidade ou None, ano(s), cargos, {n, nc}, de, ate)] de quem está no cargo, pelos arquivos do
     site (e, nos governadores, pelo arquivo curado e pela data), e as outras páginas dos governadores e vices: {"hoje":
     ids das outras páginas de quem está no cargo hoje, "troca": {id: dia} das de quem entra numa troca já marcada}.
-    "de" e "ate": só nos governadores, a troca já marcada."""
+    "de" e "ate": só nos governadores, a troca já marcada. `antes`: as linhas da rodada anterior (_anteriores)."""
     hoje = hoje or hoje_brasil()
     from .config import LEGISLATURA
     ler = lambda n: json.loads((SITE / n).read_text(encoding="utf-8")) if (SITE / n).exists() else {}
@@ -337,7 +373,7 @@ def _pessoas(hoje=None, curado=None):
             saida.append(("deputados federais", p["id"], p["uf"], None, (ano_eleicao(leg.get("d") or LEGISLATURA),),
                           CARGOS["dep"], p, "", ""))
         elif p["k"] == "s":
-            ano, cargos = _mandato_senador(p["id"].split("-", 1)[1], leg.get("s"))
+            ano, cargos = _mandato_senador(p["id"].split("-", 1)[1], leg.get("s"), (antes or {}).get(p["id"], ()))
             saida.append(("senadores", p["id"], p["uf"], None, (ano,) if ano else (), cargos, p, "", ""))
     if curado is None:
         curado = json.loads((DADOS / "governadores" / "governadores.json").read_text(encoding="utf-8"))
@@ -389,13 +425,57 @@ def coletar():
         return 0
 
 
+def _adiantar(hoje, curado):
+    """Baixa para o cache (30 dias, fora do Git) os zips do TSE da eleição de quem toma posse numa troca já marcada nos
+    próximos ADIANTAR dias. Nada do que está neles é lido aqui. Se o TSE não responder, o log diz, com uma rodada de folga."""
+    dia, ate = hoje.isoformat(), (hoje + timedelta(days=ADIANTAR)).isoformat()
+    trocas = {o["de"] for e in curado for o in e["ocupantes"] if o["cargo"] in ("gov", "vice") and dia < o["de"] <= ate}
+    for ano in sorted({_ano_do_mandato(POSSE_GOVERNADORES, d) for d in trocas}):
+        for tipo in ("consulta_cand", "bem_candidato"):
+            try:
+                _arquivo(tipo, ano)
+            except ArquivoIndisponivel as e:
+                log(f"  AVISO: Bens declarados: falta {tipo}_{ano}.zip para a troca de {min(trocas)}: sem ele, quem toma posse fica "
+                    f"sem a declaração ({e})")
+
+
+def falta_na_posse(hoje=None, saida=None, curado=None):
+    """(quantos ligados, quantas pessoas, ano, dia) da troca de governadores e vices: na semana antes dela, quem entra (as
+    linhas com "de"); no mês depois, quem está no cargo. None fora desse tempo. Para a conferência: nenhum ligado quer dizer
+    que o arquivo do TSE não foi lido, e as páginas ficam sem o bloco dos bens na posse."""
+    hoje = hoje or hoje_brasil()
+    if curado is None:
+        curado = json.loads((DADOS / "governadores" / "governadores.json").read_text(encoding="utf-8"))
+    cedo, tarde = (hoje - timedelta(days=30)).isoformat(), (hoje + timedelta(days=EL_DIAS)).isoformat()
+    posse = next((d for d in sorted(POSSE_GOVERNADORES.values(), reverse=True) if cedo <= d <= tarde), None)
+    if not posse:
+        return None
+    ano = _ano_do_mandato(POSSE_GOVERNADORES, posse)
+    quem = {chave for chave, _, a, _, de, _, _ in _governadores(curado, hoje) if a == ano and (de or posse <= hoje.isoformat())}
+    antes = _anteriores(saida or SAIDA)
+    return sum(any(int(l["ano"]) == ano for l in antes.get(c, ())) for c in quem), len(quem), ano, posse
+
+
 def _coletar(hoje=None, saida=None, curado=None):
     """`hoje`, `saida` (outra pasta para declaracoes.csv e resumo.json) e `curado` (os governadores): para os testes
     simularem um dia."""
     saida = saida or SAIDA
-    pessoas, outras = _pessoas(hoje, curado)
+    if curado is None:
+        curado = json.loads((DADOS / "governadores" / "governadores.json").read_text(encoding="utf-8"))
+    _adiantar(hoje or hoje_brasil(), curado)
+    antes = _anteriores(saida)
+    pessoas, outras = _pessoas(hoje, curado, antes)
     contagem = defaultdict(Counter)
     linhas, casados = [], []
+    fora = {}  # {ano: por que o arquivo do TSE não abriu}
+
+    def sem_arquivo(grupo, chave, ano, de, ate, sq=None):
+        """O arquivo do TSE do ano não abriu: fica a linha da rodada anterior da mesma candidatura (o mesmo ano; o mesmo SQ,
+        se já se sabe), ou nada. Na troca de legislatura (`ano` é uma tupla), nada: não se sabe qual das duas vale."""
+        l = next((l for l in antes.get(chave, ()) if not isinstance(ano, tuple) and l["ano"] == str(ano) and sq in (None, l["sq"])), None)
+        contagem[grupo]["o arquivo do TSE não abriu: " + ("fica a declaração já lida" if l else "sem a declaração")] += 1
+        if l:
+            linhas.append({**l, "de": de, "ate": ate})
     # a chave e o começo: o reeleito tem duas linhas (o mandato de hoje e o que começa na posse)
     vistos = Counter((x[1], x[7]) for x in pessoas)
     for grupo, chave, uf, cidade, anos, cargos, p, de, ate in pessoas:
@@ -413,14 +493,19 @@ def _coletar(hoje=None, saida=None, curado=None):
             ate = outras["troca"][chave]
             contagem[grupo]["até a posse como governador ou vice"] += 1
         sq, motivo, ano = None, SEM_SENADO, None
-        for ano in anos:
-            pessoa = {**p, "nc": ALIAS_CIVIL.get(chave, p.get("nc"))}
-            if isinstance(ano, tuple):  # deputado estadual na troca de legislatura
-                ano, sq, motivo = _na_troca(uf, cargos, pessoa, *ano[1:])
-            else:
-                sq, motivo = _casar(ano, uf, cargos, pessoa, cidade)
-            if sq:
-                break
+        try:
+            for ano in anos:
+                pessoa = {**p, "nc": ALIAS_CIVIL.get(chave, p.get("nc"))}
+                if isinstance(ano, tuple):  # deputado estadual na troca de legislatura
+                    ano, sq, motivo = _na_troca(uf, cargos, pessoa, *ano[1:])
+                else:
+                    sq, motivo = _casar(ano, uf, cargos, pessoa, cidade)
+                if sq:
+                    break
+        except ArquivoIndisponivel as e:
+            fora[ano[1] if isinstance(ano, tuple) else ano] = str(e)
+            sem_arquivo(grupo, chave, ano, de, ate)
+            continue
         if not sq:
             contagem[grupo][f"sem: {motivo}"] += 1
             continue
@@ -428,11 +513,18 @@ def _coletar(hoje=None, saida=None, curado=None):
     por_ano_uf = defaultdict(set)
     for _, _, uf, ano, sq, _, _ in casados:
         por_ano_uf[(ano, uf)].add(sq)
-    decl = {}
+    decl, sem_bens = {}, set()
     for (ano, uf), sqs in por_ano_uf.items():
-        for sq, d in _declaracoes(ano, uf, sqs).items():
-            decl[(ano, sq)] = d
+        try:
+            for sq, d in _declaracoes(ano, uf, sqs).items():
+                decl[(ano, sq)] = d
+        except ArquivoIndisponivel as e:
+            fora[ano] = str(e)
+            sem_bens.add((ano, uf))
     for grupo, chave, uf, ano, sq, de, ate in casados:
+        if (ano, uf) in sem_bens:  # nunca "0 itens": o arquivo das declarações não foi lido
+            sem_arquivo(grupo, chave, ano, de, ate, sq)
+            continue
         _, info = _candidatos(ano, uf)
         ue, nm_ue, cargo = info[sq][:3]
         d = decl.get((ano, sq)) or {"itens": 0, "total": 0.0, **{g: 0.0 for g in GRUPOS}}
@@ -443,6 +535,9 @@ def _coletar(hoje=None, saida=None, curado=None):
                        **{g: round(d[g], 2) for g in GRUPOS},
                        "link": LINK.format(regiao=REGIOES[uf], uf=uf, eleicao=DIVULGA[ano], sq=sq, ano=ano, ue=ue) if ano in DIVULGA else "",
                        "de": de, "ate": ate})
+    for ano, e in sorted(fora.items()):
+        log(f"  AVISO: Bens declarados: o arquivo do TSE de {ano} não abriu ({e}): fica a declaração já lida de cada pessoa, e "
+            "quem não tinha fica sem")
     saida.mkdir(parents=True, exist_ok=True)
     campos = ["chave", "grupo", "uf", "ano", "sq", "cargo_tse", "ue", "municipio", "itens", "total", *GRUPOS, "link", "de", "ate"]
     if not gravar_linhas(saida / "declaracoes.csv", campos, sorted(linhas, key=lambda l: (l["grupo"], l["chave"], l["de"]))):
@@ -451,12 +546,15 @@ def _coletar(hoje=None, saida=None, curado=None):
               "grupos": {g: dict(c) for g, c in sorted(contagem.items())}}
     # as contagens da troca ("entra numa troca já marcada", "até a posse...") somem depois dela: só então, com o motivo
     try:
-        antes = json.dumps(json.loads((saida / "resumo.json").read_text(encoding="utf-8")).get("grupos"), ensure_ascii=False)
+        resumo_antes = json.dumps(json.loads((saida / "resumo.json").read_text(encoding="utf-8")).get("grupos"), ensure_ascii=False)
     except (OSError, ValueError):
-        antes = ""
-    troca = lambda texto: "troca já marcada" in texto or "até a posse" in texto
-    motivo = "a troca de cargos já passou: as contagens dela saem" if troca(antes) and not troca(json.dumps(
-        resumo["grupos"], ensure_ascii=False)) else None
+        resumo_antes = ""
+    agora = json.dumps(resumo["grupos"], ensure_ascii=False)
+    saiu = lambda *textos: any(x in resumo_antes for x in textos) and not any(x in agora for x in textos)
+    motivos = [m for m, textos in (("a troca de cargos já passou: as contagens dela saem", ("troca já marcada", "até a posse")),
+                                   ("os arquivos do TSE abriram de novo: a contagem dos que não abriram sai", ("o arquivo do TSE não abriu",)))
+               if saiu(*textos)]
+    motivo = "; ".join(motivos) or None
     gravar_json(saida / "resumo.json", resumo, compacto=False, indent=1, motivo=motivo)
     for g, c in sorted(contagem.items()):
         log(f"Bens declarados, {g}: {c['no cargo']} no cargo, {c['com declaração']} com declaração")

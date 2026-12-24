@@ -1,10 +1,12 @@
 """Testes da troca de mandatos: o fim da legislatura (as etapas que param e as que seguem) e a posse dos governadores
-(quem está no cargo pela data, o bloco "el" dos eleitos, as marcas da folha no mês da posse, a folha estadual sem quem
-ainda não tomou posse, os endereços, o critério da lei do índice e o que quem entra não herda de quem sai). Não coleta nada nem abre a internet.
+(quem está no cargo pela data, o valor da lei que vale desde o dia da posse, o bloco "el" dos eleitos, as marcas da folha no mês da posse, a folha estadual sem quem
+ainda não tomou posse, os endereços, o critério da lei do índice e o que quem entra não herda de quem sai) e a troca de mandato do governo federal em 05/01. Não coleta nada nem abre a internet.
 
     python3 -m coleta.testes_posse
 """
+import contextlib
 import copy
+import io
 import json
 import re
 import sys
@@ -18,10 +20,11 @@ ANTES, DEPOIS = date(2026, 12, 18), date(2027, 1, 6)
 
 def _legislatura(caso):
     import coletar
-    for etapa in ("camara", "senado", "executivo", "atividade"):
+    for etapa in ("camara", "senado", "atividade"):
         caso(f"legislatura encerrada: {etapa} fica parada", coletar.parada_pela_legislatura(etapa, encerrada=True))
         caso(f"legislatura em curso: {etapa} roda", not coletar.parada_pela_legislatura(etapa, encerrada=False))
-    for etapa in ("municipios", "vereadores", "prefeituras", "governadores", "assembleias", "tce", "judiciario", "indice",
+    # o governo federal segue: o mandato do Presidente troca em 05/01/2027 e não para no fim da legislatura
+    for etapa in ("executivo", "municipios", "vereadores", "prefeituras", "governadores", "assembleias", "tce", "judiciario", "indice",
                   "renda", "padronizar", "fotos", "bens", "site", "situacao", "conferir"):
         caso(f"legislatura encerrada: {etapa} segue", not coletar.parada_pela_legislatura(etapa, encerrada=True))
     # coletar.py camara depois do fim: a etapa não roda, e a saída é 0 (sem SystemExit)
@@ -124,6 +127,19 @@ def _posse_serie(caso):
     caso("vice reeleito: dezembro com o 13º no salário não vira mês da saída", marca(depois, 202612, "Vice Reeleito") == "")
     caso("vice reeleito: o mês da posse fica sem marca", marca(depois, 202701, "Vice Reeleito") == "")
     caso("antes da posse, ninguém tem marca de saída", all("s" not in r[-1] for r in antes))
+    # a folha de janeiro sem uma parte que os meses anteriores tinham (célula vazia só em alguns meses)
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "xx.csv"
+        arq.write_text("aaaamm,tp,nome,cargo,salario,decimo,ferias,beneficios,outros,redutor,bruto\n"
+                       "202612,gov,QUEM SAI,X,30000,0,0,0,0,0,30000\n202701,gov,QUEM ENTRA,X,30000,,,,,0,30000\n", encoding="utf-8")
+        FC.arquivo = lambda uf: arq if uf == "XX" else orig(uf)
+        try:
+            vazia = G._serie(e, date(2027, 2, 10))
+        finally:
+            FC.arquivo = orig
+    caso("parte vazia só em janeiro: null, nunca NaN (o navegador recusaria o arquivo inteiro)",
+         next(r for r in vazia if r[0] == 202701)[4:9] == [30000.0, None, None, None, None] and "NaN" not in json.dumps(vazia))
+    caso("parte vazia só em janeiro: quem recebeu o mês inteiro fica sem marca", marca(vazia, 202701, "Quem Entra") == "")
 
 
 def _posse_folha_estadual(caso):
@@ -178,6 +194,31 @@ def _posse_indice(caso):
                       {"cargo": "gov", "desde": "2027-01", "valor": 30000.0, "confianca": "lei", "norma": "Lei nº 1/2026", "fonte": "y"}]}
     caso("índice: antes de 2027, vale a tabela de hoje", indice._lei(e, ANTES)[0] == 0)
     caso("índice: em 2027, vale a lei nova", indice._lei(e, DEPOIS)[0] == 1)
+    e["subsidio"][1]["desde"] = "2027-01-06"  # a lei que vale desde o dia da posse
+    caso("índice: a lei que vale desde 06/01 não conta em 05/01", indice._lei(e, date(2027, 1, 5))[0] == 0)
+    caso("índice: a lei que vale desde 06/01 conta em 06/01", indice._lei(e, DEPOIS)[0] == 1)
+
+
+def _posse_valor(caso):
+    """O valor que só vale desde o dia da posse (MS: Lei nº 6.684/2026, a partir de 06/01/2027) não aparece de 1º a 5 de
+    janeiro para quem está no cargo; no bloco "el" e desde o dia 6, sim. O mês da folha usa o último valor do mês."""
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    v = {}
+    for dia in (date(2026, 12, 29), date(2027, 1, 1), date(2027, 1, 5), DEPOIS):
+        v[dia] = next(e for e in G.montar(est, dia) if e["uf"] == "MS")
+    antes = [v[d] for d in (date(2026, 12, 29), date(2027, 1, 1), date(2027, 1, 5))]
+    caso("MS até 05/01: o valor da lei de antes", all([e["v"][0], e["vv"][0], e["vs"][0]] == [35462.27, 35462.27, 34398.40] for e in antes))
+    caso("MS até 05/01: o valor novo só no bloco da posse",
+         all([e["el"]["v"][0], e["el"]["vv"][0], e["el"]["vs"][0]] == [41845.48, 41845.48, 40590.11] for e in antes))
+    caso("MS desde 06/01: o valor da lei nova", [v[DEPOIS][k][0] for k in ("v", "vv", "vs")] == [41845.48, 41845.48, 40590.11])
+    caso("MS: o mês em que o valor passou a valer vai como AAAAMM para o site", v[DEPOIS]["v"][1] == 202701)
+    sub = [{"cargo": "gov", "desde": "2023-01", "valor": 1.0}, {"cargo": "gov", "desde": "2027-01-06", "valor": 2.0}]
+    caso("valor em vigor: por dia", [G._vigente(sub, "gov", d)["valor"] for d in ("2026-12-31", "2027-01-05", "2027-01-06")] == [1.0, 1.0, 2.0])
+    caso("valor em vigor: por mês, o último do mês", [G._vigente(sub, "gov", m)["valor"] for m in (202612, 202701, 202702)] == [1.0, 2.0, 2.0])
+    ruim = copy.deepcopy(est)
+    ruim[0]["subsidio"][0]["desde"] = "2027-1-6"
+    caso("arquivo com a data do valor malfeita: erro", any("data ou valor estranhos" in x for x in G._conferir(ruim, ANTES)))
 
 
 def _posse_outro_orgao(caso):
@@ -516,6 +557,117 @@ def _posse_bens_troca(caso):
          res["depois"] == {"est-novo": 2026, "est-reeleito": 2026, "est-perdeu": 2026})
 
 
+def _posse_bens_sem_fonte(caso):
+    """A rodada de 05/01/2027 com fontes que não respondem (em 22/12/2026, o Senado não abriu e o TSE respondeu 403 ao
+    GitHub): os zips da eleição de 2026 vão para o cache uma rodada antes; sem eles ou sem o Senado, cada pessoa fica com a
+    declaração que já tinha, da mesma candidatura; nunca "0 itens" sem ler o arquivo; e a conferência avisa quando ninguém da
+    posse tem a de 2026. Rodadas em sequência, na mesma pasta."""
+    import csv
+    import zipfile
+    from . import bens as B, conferir as C, senado as S, util
+    from .util import ArquivoIndisponivel, RobotsInacessivel
+    cab = "CD_ELEICAO;SQ_CANDIDATO;NM_UE;SG_UE;CD_CARGO;NM_CANDIDATO;NM_URNA_CANDIDATO;DS_SIT_TOT_TURNO\n"
+    cand = {2018: [("297", "18005", "5", "SENADORA UM DE TESTE", "ELEITO")],
+            2022: [("546", "22003", "3", "REELEITO UM DE TESTE", "ELEITO"), ("546", "22004", "3", "SAI UM DE TESTE", "ELEITO"),
+                   ("546", "22005", "5", "SENADOR DOIS DE TESTE", "ELEITO"),
+                   *[("546", f"2210{i}", "6", f"DEPUTADO {n} DE TESTE", "ELEITO POR QP") for i, n in enumerate(("UM", "DOIS", "TRES"))]],
+            2026: [("6259", "26003", "3", "REELEITO UM DE TESTE", "ELEITO"), ("6259", "26004", "4", "ENTRA UM DE TESTE", "ELEITO")]}
+    oc = lambda nome, cargo, de, ate=None: {"nome": nome, "cargo": cargo, "de": de, "ate": ate, "folha_nome": nome.upper()}
+    curado = [{"uf": "RJ", "ocupantes": [oc("Reeleito Um de Teste", "gov", "2023-01-01", POSSE), oc("Reeleito Um de Teste", "gov", POSSE),
+                                         oc("Sai Um de Teste", "vice", "2023-01-01", POSSE), oc("Entra Um de Teste", "vice", POSSE)]}]
+    pessoas = [{"id": "sen-901", "k": "s", "uf": "RJ", "x": 1, "n": "SENADORA UM DE TESTE"},
+               {"id": "sen-902", "k": "s", "uf": "RJ", "x": 1, "n": "SENADOR DOIS DE TESTE"},
+               *[{"id": f"dep-90{i}", "k": "d", "uf": "RJ", "x": 1, "n": f"DEPUTADO {n} DE TESTE"} for i, n in enumerate(("UM", "DOIS", "TRES"))]]
+    chaves = [(a, "RJ") for a in (2018, 2022, 2026)]
+    guardado = {nome: {k: getattr(B, nome).pop(k) for k in chaves if k in getattr(B, nome)} for nome in ("_cand", "_bens", "_sem_resultado")}
+    limpar = lambda: [getattr(B, nome).pop(k, None) for nome in ("_cand", "_bens", "_sem_resultado") for k in chaves]
+    orig, site_orig, exe, cs = B._arquivo, B.SITE, S._exercicios, S.C
+    arquivo_eventos, eventos, recusas = util._arquivo_eventos, util._eventos, len(util._recusas)
+    res, erros, avisos, pedidos, estado = {}, {}, {}, [], {"fechado": set(), "senado": True}
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        zips = {}
+        for ano, linhas in cand.items():
+            zips[("consulta_cand", ano)], zips[("bem_candidato", ano)] = tmp / f"c{ano}.zip", tmp / f"b{ano}.zip"
+            with zipfile.ZipFile(zips[("consulta_cand", ano)], "w") as z:
+                z.writestr(f"consulta_cand_{ano}_RJ.csv", (cab + "".join(f"{e};{sq};RIO DE JANEIRO;RJ;{c};{n};{n};{s}\n"
+                                                                         for e, sq, c, n, s in linhas)).encode("latin1"))
+            with zipfile.ZipFile(zips[("bem_candidato", ano)], "w") as z:
+                z.writestr(f"bem_candidato_{ano}_RJ.csv", ("CD_ELEICAO;SQ_CANDIDATO;CD_TIPO_BEM_CANDIDATO;VR_BEM_CANDIDATO\n"
+                                                           + "".join(f"{e};{sq};1;{ano},00\n" for e, sq, _, _, _ in linhas)).encode("latin1"))
+
+        def arquivo(tipo, ano):
+            pedidos.append((tipo, ano))
+            if (tipo, ano) in estado["fechado"]:
+                raise ArquivoIndisponivel(f"{tipo}_{ano}: 403 (de mentira)")
+            return zips[(tipo, ano)]
+
+        def exercicios(cod):
+            if not estado["senado"]:
+                raise RobotsInacessivel("o robots.txt de legis.senado.leg.br não abriu (de mentira)", "legis.senado.leg.br")
+            (tmp / "senado" / "mandatos").mkdir(parents=True, exist_ok=True)
+            m = {"DescricaoParticipacao": "Titular", "PrimeiraLegislaturaDoMandato": {"NumeroLegislatura": "56" if cod == "901" else "57"},
+                 "SegundaLegislaturaDoMandato": {"NumeroLegislatura": "57" if cod == "901" else "58"}}
+            (tmp / "senado" / "mandatos" / f"{cod}.json").write_text(json.dumps(
+                {"MandatoParlamentar": {"Parlamentar": {"Mandatos": {"Mandato": m}}}}), encoding="utf-8")
+
+        B._arquivo, B.SITE, S._exercicios, S.C = arquivo, tmp / "site", exercicios, tmp / "senado"
+        B.SITE.mkdir()
+        (B.SITE / "dados.json").write_text(json.dumps({"meta": {"legislatura": {"d": 57, "s": 57}}, "p": pessoas}), encoding="utf-8")
+        util._arquivo_eventos = lambda lugar_: tmp / f"recusas_{lugar_}.json"
+        util._eventos = None
+        z26 = {("consulta_cand", 2026), ("bem_candidato", 2026)}
+        try:
+            for nome, dia, fechado, senado in (
+                    ("10/12", date(2026, 12, 10), set(), True), ("29/12", date(2026, 12, 29), z26, True),
+                    ("05/01 sem o TSE de 2026 e sem o Senado", date(2027, 1, 5), z26, False),
+                    ("05/01", date(2027, 1, 5), set(), True),
+                    ("05/01 sem as declarações de 2026", date(2027, 1, 5), {("bem_candidato", 2026)}, True),
+                    ("12/01 sem o TSE de 2026", date(2027, 1, 12), z26, True), ("19/01", date(2027, 1, 19), set(), True)):
+                estado.update(fechado=fechado, senado=senado)
+                limpar()
+                pedidos.clear()
+                for a in (tmp / "senado").glob("mandatos/*.json"):
+                    a.unlink()
+                try:
+                    B._coletar(dia, tmp, curado=curado)
+                except Exception as e:  # noqa: BLE001 (o código antigo cai aqui)
+                    erros[nome] = f"{type(e).__name__}: {e}"
+                with open(tmp / "declaracoes.csv", encoding="utf-8", newline="") as f:
+                    res[nome] = {(l["chave"], int(l["ano"])): (int(l["itens"]), float(l["total"]), l["de"], l["ate"]) for l in csv.DictReader(f)}
+                res[nome, "pedidos"] = {x for x in pedidos if x[1] == 2026}
+                avisos[nome] = C.falta_dos_bens(dia, tmp, curado)
+        finally:
+            B._arquivo, B.SITE, S._exercicios, S.C = orig, site_orig, exe, cs
+            util._arquivo_eventos, util._eventos = arquivo_eventos, eventos
+            recusados = [r["arquivo"] for r in util._recusas[recusas:]]
+            del util._recusas[recusas:]
+            limpar()
+            for nome in guardado:
+                getattr(B, nome).update(guardado[nome])
+    fixos = {("sen-901", 2018): (1, 2018.0, "", ""), ("sen-902", 2022): (1, 2022.0, "", ""),
+             **{(f"dep-90{i}", 2022): (1, 2022.0, "", "") for i in range(3)}}
+    re_, sai, entra = "gov-rj-reeleito-um-de-teste", "gov-rj-sai-um-de-teste", "gov-rj-entra-um-de-teste"
+    hoje_ = {(re_, 2022): (1, 2022.0, "", POSSE), (sai, 2022): (1, 2022.0, "", POSSE)}
+    posse = {(re_, 2026): (1, 2026.0, POSSE, ""), (entra, 2026): (1, 2026.0, POSSE, "")}
+    depois = {(re_, 2026): (1, 2026.0, "", ""), (entra, 2026): (1, 2026.0, "", "")}
+    caso("bens sem a fonte: nenhuma rodada cai inteira, nenhuma recusa", (erros, recusados) == ({}, []))
+    caso("bens: os zips de 2026 só são pedidos perto da posse, uma rodada antes da que os usa",
+         res["10/12", "pedidos"] == set() and res["29/12", "pedidos"] == z26)
+    caso("bens: em 29/12, com o TSE sem responder pelos de 2026, tudo o mais entra e nada de 2026", res["29/12"] == {**fixos, **hoje_})
+    caso("bens: em 05/01, sem o TSE de 2026 e sem o Senado, os senadores ficam com a candidatura já ligada e nada se perde",
+         res["05/01 sem o TSE de 2026 e sem o Senado"] == {**fixos, **hoje_})
+    caso("bens: a conferência avisa em 05/01 que ninguém da posse tem a declaração de 2026",
+         "Nenhum dos 2 governadores e vices da posse de 06/01/2027" in (avisos["05/01 sem o TSE de 2026 e sem o Senado"] or ""))
+    caso("bens: com o TSE respondendo, a de 2026 entra na mesma pasta", res["05/01"] == {**fixos, **hoje_, **posse})
+    caso("bens: sem o arquivo das declarações, fica a linha já lida, nunca \"0 itens\"",
+         res["05/01 sem as declarações de 2026"] == {**fixos, **hoje_, **posse})
+    caso("bens: em 12/01, sem o TSE de 2026, quem tomou posse fica com a já lida, e a de 2022 sai",
+         res["12/01 sem o TSE de 2026"] == {**fixos, **depois} == res["19/01"])
+    caso("bens: a conferência não avisa fora do tempo da posse nem com alguém ligado",
+         [n for n, a in avisos.items() if a] == ["05/01 sem o TSE de 2026 e sem o Senado"])
+
+
 def _posse_fuso(caso):
     """O dia que decide a posse é o de Brasília, não o da máquina: o GitHub roda em UTC, e 06/01 01:00 (UTC) ainda é 05/01 no
     Brasil (22:00). Sem dia dado, montar, a conferência, a folha estadual, o e.ot e o índice usam util.hoje_brasil()."""
@@ -579,6 +731,7 @@ def _periodos_2027(caso):
     caso("2027 sem o salário mínimo: sem a conta em salários mínimos", (r.get("2027") or {}).get("salarios_minimos_ganha_por_mes", 0) is None)
     caso("2026: a conta em salários mínimos continua (tolerância de 0,1)",
          abs(((r.get("2026") or {}).get("salarios_minimos_ganha_por_mes") or 0) - 46366.19 / sm[2026]) < 0.1)
+    caso("salário mínimo de 2027: Decreto nº 13.219/2026", padronizar.SALARIO_MINIMO.get(2027) == 1743.00)
     caso("todo salário mínimo tem o link do ato oficial", set(padronizar.SALARIO_MINIMO) == set(padronizar.SALARIO_MINIMO_FONTES))
     orig = util._agora
     try:
@@ -592,6 +745,111 @@ def _periodos_2027(caso):
     caso("anos do site: em 31/12/2026 (Brasília), até 2026", antes == ["2023", "2024", "2025", "2026"])
     caso("anos do site: em 01/01/2027 (Brasília), 2027 entra antes do primeiro mês do Congresso", depois == ["2023", "2024", "2025", "2026", "2027"])
     caso("anos do site: sem ano repetido", com_jan == depois)
+
+
+def _governo_federal(caso):
+    """O governo federal na troca de mandato de 05/01/2027, com meses do Portal da Transparência de mentira, numa pasta
+    temporária e sem rede: a coleta segue depois de janeiro; o Presidente reeleito é uma pessoa só, sem buraco; ministro que
+    sai, que entra, que troca de pasta e que fica; pastas novas; e quem saiu por ato publicado, antes de o Portal mostrar."""
+    import pandas as pd
+    from datetime import datetime, timezone
+    from . import config, executivo, padronizar, util
+    ANO1 = "01/01/2023"
+    salario = {k: 0.0 for k in executivo.REMUNERACAO.values()} | {"bruta": 46366.19}
+
+    def pessoa(nome, *cargos):  # cargos: (cargo, unidade, nomeação)
+        return {"nome": nome, "cpf": "***.000.000-**", "remuneracao": dict(salario),
+                "cargos": [{"cargo": c, "cod_orgao": "1", "orgao": u, "uorg": u, "nomeacao": n} for c, u, n in cargos]}
+    lula = lambda n: pessoa("LUIZ INACIO LULA DA SILVA", ("presidente", "GAB PESSOAL PRESIDENTE REPUBLICA", n))
+    vice = lambda n: pessoa("GERALDO JOSE RODRIGUES ALCKMIN FILHO", ("vice", "VICE-PRESIDENCIA DA REPUBLICA", n))
+    S, C, T, X = "MINISTERIO DA SAUDE", "MINISTERIO DA CULTURA", "MINISTERIO DO TURISMO", "MINISTERIO DO ESPORTE"
+    N1, N2 = "MINISTERIO NOVO UM", "MINISTERIO NOVO DOIS"  # pastas que PASTAS não conhece
+    antes = {"1": lula(ANO1), "2": vice(ANO1), "3": pessoa("SAI DA SAUDE", ("ministro", S, ANO1)),
+             "4": pessoa("FICA NA CULTURA", ("ministro", C, ANO1)), "5": pessoa("PASTA QUE ACABA", ("ministro", T, ANO1)),
+             "7": pessoa("NOVA UM", ("ministro", N1, "01/04/2026")), "8": pessoa("NOVA DOIS", ("ministro", N2, "02/04/2026")),
+             "9": pessoa("BENTO QUE TROCA DE PASTA", ("ministro", X, ANO1))}
+    # janeiro no Portal: os reeleitos com nomeação nova; quem saiu da Saúde e da pasta extinta segue no cadastro (quarentena)
+    depois = {**antes, "1": lula("05/01/2027"), "2": vice("05/01/2027"), "6": pessoa("ENTRA NA SAUDE", ("ministro", S, "05/01/2027")),
+              "9": pessoa("BENTO QUE TROCA DE PASTA", ("ministro", "MINISTERIO DOS TRANSPORTES", "05/01/2027"))}
+    saidas = [{"nome": "Sai da Saúde", "saida": "2027-01-05", "fonte": "https://www.in.gov.br/a"},
+              {"nome": "PASTA QUE ACABA", "saida": "2027-01-05", "fonte": "https://www.in.gov.br/b"},
+              {"nome": "BENTO QUE TROCA DE PASTA", "saida": "2027-01-05", "fonte": "https://www.in.gov.br/c"},
+              {"nome": "FICA NA CULTURA", "saida": "2027-01-05"}]  # sem a fonte: a linha não vale
+
+    def montar(meses, agora, com_saidas=True):
+        """{id: pessoa} da parte do governo federal da base, com o Portal até o último de `meses` e o relógio em `agora`."""
+        guarda = {(m, a): getattr(m, a, None) for m, a in (
+            (executivo, "C"), (executivo, "BRUTOS"), (padronizar, "BRUTOS"), (executivo, "_baixar_zip"), (config, "HOJE"),
+            (config, "ULTIMO_MES"), (padronizar, "SAIDAS_EXECUTIVO"), (util, "_agora"))}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            try:
+                executivo.C, executivo.BRUTOS, padronizar.BRUTOS = tmp / "portal", tmp, tmp
+                executivo.C.mkdir()
+                config.HOJE = agora.date()
+                config.ULTIMO_MES = min((agora.year, agora.month), config.FIM_LEGISLATURA)
+                util._agora = lambda: agora
+                padronizar.SAIDAS_EXECUTIVO = tmp / "saidas.json"
+                padronizar.SAIDAS_EXECUTIVO.write_text(json.dumps(saidas if com_saidas else []), encoding="utf-8")
+
+                def fora_do_ar(caminho, tentativas=3):
+                    raise executivo.NaoPublicado(caminho)
+                executivo._baixar_zip = fora_do_ar
+                for (a, m), pessoas in meses.items():
+                    (executivo.C / f"{a}{m:02d}.json").write_text(json.dumps({"ano": a, "mes": m, "pessoas": pessoas}), encoding="utf-8")
+                with contextlib.redirect_stdout(io.StringIO()):  # o log de cada mês não interessa aqui
+                    executivo.coletar()
+                    politicos, _ = padronizar._executivo([], pd.DataFrame(columns=["grupo", "rateado", "id_politico"]))
+                return {p["id"][4:]: p for p in politicos}
+            except Exception as e:  # noqa: BLE001
+                return {"erro": repr(e)}
+            finally:
+                for (m, a), x in guarda.items():
+                    if x is not None:
+                        setattr(m, a, x)
+                    elif hasattr(m, a):
+                        delattr(m, a)
+    x = lambda r, i: bool((r.get(i) or {}).get("em_exercicio"))
+    ate = lambda r, i: max((r.get(i) or {}).get("meses_no_cargo") or [0])
+    portal_nov = {(2026, m): antes for m in (9, 10, 11)}
+    portal_jan = {**portal_nov, (2026, 12): antes, (2027, 1): depois}
+
+    r = montar(portal_nov, datetime(2027, 1, 4, 12, 0, tzinfo=timezone.utc))
+    caso("governo, 04/01: todos os ministros de novembro no cargo", all(x(r, i) for i in "12345789"))
+    r = montar(portal_nov, datetime(2027, 1, 5, 2, 0, tzinfo=timezone.utc))
+    caso("governo, 05/01 02:00 UTC (ainda dia 4 em Brasília): a saída do dia 5 espera", x(r, "3"))
+    r = montar(portal_nov, datetime(2027, 1, 6, 1, 30, tzinfo=timezone.utc))
+    caso("governo, noite de 05/01: Presidente e vice reeleitos seguem no cargo", x(r, "1") and x(r, "2"))
+    caso("governo, noite de 05/01: quem saiu por ato publicado não está no cargo, com o Portal ainda em novembro",
+         not x(r, "3") and not x(r, "5"))
+    caso("governo, noite de 05/01: quem ficou está no cargo (linha sem a fonte não vale)", x(r, "4"))
+
+    r = montar(portal_jan, datetime(2027, 3, 9, 12, 0, tzinfo=timezone.utc))
+    caso("governo, Portal até janeiro: Presidente é uma pessoa só, sem buraco",
+         r.get("1", {}).get("meses_no_cargo") == [202609, 202610, 202611, 202612, 202701] and x(r, "1") and r["1"]["tipo"] == "presidente")
+    caso("governo, Portal até janeiro: o vice também", ate(r, "2") == 202701 and x(r, "2") and r["2"]["tipo"] == "vice")
+    caso("governo, Portal até janeiro: quem saiu da Saúde até dezembro, quem entrou em janeiro",
+         (ate(r, "3"), x(r, "3"), ate(r, "6"), x(r, "6")) == (202612, False, 202701, True))
+    caso("governo, Portal até janeiro: quem trocou de pasta segue no cargo, na pasta nova",
+         x(r, "9") and r["9"]["cargo"] == "Ministro dos Transportes")
+    caso("governo, Portal até janeiro: duas pastas novas não se confundem", x(r, "7") and x(r, "8") and ate(r, "7") == 202701)
+
+    # a coleta não para com a legislatura: em abril, fevereiro publicado entra
+    portal_fev = {**portal_jan, (2027, 2): depois}
+    r = montar(portal_fev, datetime(2027, 4, 6, 12, 0, tzinfo=timezone.utc))
+    caso("governo, abril de 2027: fevereiro entra (a coleta não para no fim da legislatura)", ate(r, "1") == 202702 and r["1"]["ultimo_mes_publicado"] == 202702)
+    caso("governo, abril de 2027: ministro de pasta que acabou fica em janeiro, o mês em que saiu", ate(r, "5") == 202701 and not x(r, "5"))
+    # quem ainda aparece no cadastro mais de 7 meses depois de sair (acertos) não volta ao cargo
+    trocou = {**antes, "6": pessoa("ENTRA NA SAUDE", ("ministro", S, "01/02/2026"))}
+    longa = {(2026, 1): antes, **{(2026, m): trocou for m in range(2, 12)}}
+    r = montar(longa, datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc), com_saidas=False)
+    caso("governo: 10 meses no cadastro depois da troca, e o último mês no cargo continua o de antes dela", ate(r, "3") == 202601 and not x(r, "3"))
+
+    arq = Path(padronizar.REFERENCIA) / "executivo_saidas.json"
+    linhas = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else None
+    caso("saídas de ministros: o arquivo existe, e toda linha tem nome, dia e o link do Diário Oficial",
+         linhas is not None and all(s.get("nome") and re.fullmatch(r"\d{4}-\d{2}-\d{2}", s.get("saida") or "")
+                                    and re.match(r"https://(www\.)?in\.gov\.br/|https://www\.planalto\.gov\.br/", s.get("fonte") or "") for s in linhas))
 
 
 def executar():
@@ -609,12 +867,15 @@ def executar():
     _posse_folha_estadual(caso)
     _posse_enderecos(caso)
     _posse_indice(caso)
+    _posse_valor(caso)
     _posse_outro_orgao(caso)
     _posse_notas(caso)
     _posse_bens(caso)
     _posse_bens_troca(caso)
+    _posse_bens_sem_fonte(caso)
     _posse_fuso(caso)
     _periodos_2027(caso)
+    _governo_federal(caso)
     for f in falhas:
         print(f"FALHOU: {f}")
     print(f"Testes da troca de mandatos: {total - len(falhas)} de {total} certos")

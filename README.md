@@ -64,8 +64,9 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    que já pegou e a rodada segue (o resto é lido na próxima; os robôs retomam de onde pararam). Há também um prazo
    geral (`PRAZO_FIM`, 5h25 depois do início) que deixa 70 minutos para padronizar (30 no máximo), montar o site (15),
    a situação (5), conferir e salvar: a coleta propriamente dita tem até 4h15, e a etapa que não cabe mais é pulada. O
-   limite do job é de 5h55. Depois do fim da legislatura de `coleta/config.py`, a Câmara, o Senado, o governo federal
-   e a presença e os projetos ficam parados, com um aviso na execução, e o resto da rodada segue.
+   limite do job é de 5h55. Depois do fim da legislatura de `coleta/config.py`, a Câmara, o Senado e a presença e os
+   projetos ficam parados, com um aviso na execução, e o resto da rodada segue (o governo federal inclusive: o mandato do
+   Presidente é outro, `config.meses_do_executivo`).
 2. Monta a base e o arquivo do site. Uma parte da base federal (Câmara, Senado ou governo federal) que não pode ser
    montada, porque a coleta dela falhou e falta um arquivo bruto ou por qualquer erro, fica como estava na base anterior
    (no Git), e o resto segue (`coleta/padronizar.py`; em 20/10/2026, sem isso, a Câmara derrubou a rodada inteira). Isso
@@ -624,6 +625,14 @@ Robô `coleta/executivo.py`, com os arquivos de download do Portal da Transparê
   salário pago pela Câmara ou pelo Senado. As duas páginas têm link uma para a outra.
 - **Depois de sair**: quem deixa o cargo pode receber por até 6 meses ("quarentena") e continua no cadastro.
   Esses meses não contam como meses no cargo; o valor fica registrado à parte (`quarentena` em `politicos.json`).
+- **Período**: de fev/2023 até o último mês publicado. O mandato do Presidente acaba em 05/01/2027 e o seguinte começa no
+  mesmo dia: a coleta não para com a legislatura, e quem é reeleito ou reconduzido continua na mesma página, sem buraco.
+- **Quem saiu e o Portal ainda não mostra**: a troca de ministros só aparece no Portal ~2 meses depois. Até lá, quem saiu por
+  ato publicado no Diário Oficial da União vai, à mão, em `dados/referencia/executivo_saidas.json`:
+  `{"nome": como no Portal, "saida": "AAAA-MM-DD", "fonte": link do ato no DOU}`. Desde esse dia (em Brasília), a pessoa deixa
+  de aparecer no cargo, e os meses seguintes no cadastro contam como quarentena, também quando a pasta acaba e ninguém entra
+  no lugar. Uma nomeação do mesmo dia ou de depois vale (quem troca de pasta continua no cargo). Quem entra só aparece quando o
+  Portal publicar o mês. Pasta nova sem nome em `PASTAS` (`coleta/padronizar.py`) sai como "Ministro de Estado", com aviso no log.
 - **Educação com o Portal**: no máximo um download a cada 30 s. Se o Portal pedir verificação humana, o robô
   para de baixar (não tenta contornar) e usa o que já tem; continua na semana seguinte.
 - **O que é lido de novo**: os 4 meses mais recentes do cadastro e da remuneração, a cada 30 dias (no máximo 2 por coleta;
@@ -722,9 +731,15 @@ PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas
   quem sai, ou do reeleito sem a de 2026 ligada). Antes dessa semana, nada de 2026 de quem ainda não está no cargo, nem no
   Git. Depois da troca, o bloco sai com `motivo=` (a gravação segura recusaria o arquivo sem ele); sem o bloco antes da
   troca, a recusa continua. O teste (`_posse_bens` em `coleta/testes_posse.py`) grava as rodadas de 18/12, 05/01, 06/01,
-  12/01 e 01/02 em sequência, na mesma pasta. Na de 2026, o link da página do candidato no DivulgaCandContas fica vazio (o código da eleição de 2026 nesse
+  12/01 e 01/02 em sequência, na mesma pasta. Os zips do TSE de 2026 vão para o cache (fora do Git) desde `ADIANTAR` dias
+  (21) antes da posse, uma rodada antes da que os usa. Na de 2026, o link da página do candidato no DivulgaCandContas fica vazio (o código da eleição de 2026 nesse
   sistema não é conhecido, e ele responde 403 a robôs); a fonte é a página do conjunto de dados de 2026 do TSE.
 
+- **Fonte que não responde não derruba as outras**: sem o mandato no Senado ou sem o zip do TSE de um ano, cada pessoa fica com
+  a linha que já tinha em `declaracoes.csv` para a mesma candidatura; quem não tinha fica sem, com aviso no log e o motivo em
+  `resumo.json` (nunca "0 itens" sem ler o arquivo). Se, na semana antes da posse ou no mês depois, nenhum governador ou vice
+  que toma posse está com a declaração de 2026, a conferência avisa (`bens.falta_na_posse`, 1 alerta, sem travar): rodar
+  `coletar.py bens` e a etapa `site` num computador em que o TSE responde.
 - **Ligação com a pessoa**: o mesmo critério das fotos do TSE: o nome civil exatamente igual ao de um único candidato
   do mesmo cargo e lugar (UF; em 2024, também a cidade) ou, sem ele, o nome de urna exatamente igual ao de um único
   candidato. Nos governadores, o nome civil vem do arquivo curado (`civil` ou `folha_nome`). Homônimo ou dúvida fica sem.
@@ -1145,7 +1160,8 @@ Robô `coleta/governadores.py` (`python3 coletar.py governadores`). Não há fon
 governador e do vice é fixado por lei em cada estado, e cada Estado publica a folha do seu jeito. A base é um arquivo
 mantido à mão, `dados/governadores/governadores.json`, montado estado por estado, com o link de cada valor:
 
-- `subsidio`: uma linha por valor (cargo `gov`, `vice` ou `sec`, mês em que passou a valer, valor bruto, norma,
+- `subsidio`: uma linha por valor (cargo `gov`, `vice` ou `sec`, mês em que passou a valer, ou o dia, `"2027-01-06"`,
+  quando a lei vale a partir do meio do mês: até a véspera, o site mostra o valor anterior; valor bruto, norma,
   link e **confiança**: `lei`, `folha` = conferido na folha do Estado, `tabela` = tabela oficial de remuneração,
   `calculado` = conta nossa a partir da lei, `imprensa` = só a imprensa).
   No site (`fonteImprensa` no `app.js`), valor com confiança `imprensa` mostra a fonte como "notícia (veículo); a norma,
@@ -1176,7 +1192,7 @@ GitHub Actions roda em UTC, e entre 0h e 3h de 06/01 (UTC) ainda é 05/01 no Bra
 quem sai, com `ate` 2027-01-06; quem segue no cargo (reeleito, ou eleito depois de assumir em 2026) tem uma linha até a
 posse e outra depois, com o mesmo id (a folha estadual lê as duas como uma só). Até a posse, `site/dados/governadores.json`
 traz quem está no cargo hoje em `gov`, `vice`, `v` e `oc` (com `ate` vazio para quem ainda não saiu) e os eleitos no bloco
-`el`: `de`, `gov`, `vice`, `v`, `vv` e `vs` do mês da posse e `oc` como fica no dia da posse (`oc` é o começo de
+`el`: `de`, `gov`, `vice`, `v`, `vv` e `vs` do dia da posse e `oc` como fica no dia da posse (`oc` é o começo de
 `el.oc`, e os índices de `m` valem para os dois), mais `notas` e `recebe` como ficam nesse dia. Quem entra não herda o
 que é de quem sai: nota no presente sobre quem está no cargo ("governa em exercício", "o cargo de vice está vago", "o
 governador tem um segundo vínculo") tem prazo (`{"texto", "ate"}`, com a versão no passado em `{"texto", "de"}` no dia da

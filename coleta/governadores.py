@@ -5,8 +5,9 @@ Não há uma fonte nacional com o salário dos governadores: cada Assembleia Leg
 (ou decreto legislativo), e cada Estado publica a folha de pagamento no seu portal, cada um de um jeito. Por isso a
 base é um arquivo mantido à mão, dados/governadores/governadores.json, com a fonte de cada valor:
 
-- "subsidio": uma linha por valor, com o cargo (gov, vice, sec), o mês em que passou a valer (desde), o valor bruto, a
-  norma e o link da fonte, e a confiança:
+- "subsidio": uma linha por valor, com o cargo (gov, vice, sec), o mês em que passou a valer (desde: "AAAA-MM", ou
+  "AAAA-MM-DD" quando a lei vale a partir de um dia no meio do mês, como a da posse), o valor bruto, a norma e o link da
+  fonte, e a confiança:
     lei        o valor está no texto da lei ou do decreto legislativo;
     folha      o valor foi conferido na folha de pagamento do Estado;
     tabela     o valor está na tabela oficial de remuneração dos cargos (sem a lei);
@@ -124,7 +125,7 @@ def _conferir(estados, hoje=None):
         for s in e["subsidio"]:
             if s["cargo"] not in ("gov", "vice", "sec") or s["confianca"] not in CONFIANCAS:
                 erros.append(f"{uf}: cargo ou confiança inválidos em {s}")
-            if not re.match(r"^\d{4}-\d{2}$", s["desde"]) or not 8000 <= s["valor"] <= 50000:
+            if not re.match(r"^\d{4}-\d{2}(-\d{2})?$", s["desde"]) or not 8000 <= s["valor"] <= 50000:
                 erros.append(f"{uf}: data ou valor estranhos em {s}")
             if not str(s.get("fonte") or "").startswith("http"):
                 erros.append(f"{uf}: sem link da fonte em {s}")
@@ -157,7 +158,11 @@ def _conferir(estados, hoje=None):
 
 
 def _vigente(subsidio, cargo, ate):
-    xs = sorted((s for s in subsidio if s["cargo"] == cargo and _mes(s["desde"]) <= ate), key=lambda s: s["desde"])
+    """A linha de "subsidio" em vigor em `ate`: um dia ("AAAA-MM-DD") ou um mês (AAAAMM, até o último dia dele, para as contas
+    da folha). "desde" é o mês ("2027-01") ou, quando a lei vale a partir de um dia no meio do mês (a posse), o dia
+    ("2027-01-06"): antes dele, vale o valor anterior."""
+    dia = ate if isinstance(ate, str) else f"{ate // 100}-{ate % 100:02d}-31"
+    xs = sorted((s for s in subsidio if s["cargo"] == cargo and (s["desde"] + "-01")[:10] <= dia), key=lambda s: s["desde"])
     return xs[-1] if xs else None
 
 
@@ -344,9 +349,12 @@ def _serie(e, hoje=None):
     agg = {k: (lambda s: None if s.isna().all() else float(s.fillna(0).sum())) for k in partes}
     g = df.groupby(["aaaamm", "tp", "nome"], as_index=False).agg({**agg, "redutor": "sum", "bruto": "sum"})
     linhas = []
+    # parte vazia só em alguns meses (a folha que passa a separar o 13º, por exemplo): o pandas devolve NaN, que não é JSON
+    # válido (o navegador recusaria governadores.json inteiro) nem entra em conta nenhuma
+    vazio = lambda v: None if pd.isna(v) else v
     for r in g.itertuples(index=False):
         i = _quem(e, r.tp, int(r.aaaamm), r.nome)
-        linhas.append({"am": int(r.aaaamm), "tp": r.tp, "i": i, "nome": r.nome, **{k: getattr(r, k) for k in partes},
+        linhas.append({"am": int(r.aaaamm), "tp": r.tp, "i": i, "nome": r.nome, **{k: vazio(getattr(r, k)) for k in partes},
                        "redutor": float(r.redutor), "bruto": float(r.bruto), "marca": ""})
     # 13º: quando dezembro traz o 13º inteiro e parte dele já tinha sido paga antes no ano (o adiantamento), a folha
     # desconta o adiantamento em dezembro; tiramos também aqui, para o 13º não contar duas vezes
@@ -412,7 +420,6 @@ def montar(estados, hoje=None):
     no futuro, o bloco "el" com o estado como fica no dia da posse."""
     hoje = hoje or hoje_brasil()  # o dia em Brasília (util.hoje_brasil), não o da máquina
     dia = hoje.isoformat()
-    agora = hoje.year * 100 + hoje.month
     saida = []
     for e in sorted(estados, key=lambda x: x["uf"]):
         uf = e["uf"]
@@ -431,8 +438,9 @@ def montar(estados, hoje=None):
                                  **({"rel": r} if (r := _relacionados(uf, o)) else {})}
         chefe = _no_dia(e["ocupantes"], dia, ("gov", "exercicio"))[0]
         vice = next(iter(_no_dia(e["ocupantes"], dia, ("vice",))), None)
-        g, v = _vigente(e["subsidio"], "gov", agora), _vigente(e["subsidio"], "vice", agora)
-        s = _vigente(e["subsidio"], "sec", agora)
+        # pelo dia, não pelo mês: a lei de Mato Grosso do Sul que vale desde 06/01/2027 não aparece de 1º a 5 de janeiro
+        g, v = _vigente(e["subsidio"], "gov", dia), _vigente(e["subsidio"], "vice", dia)
+        s = _vigente(e["subsidio"], "sec", dia)
         saida.append({
             "uf": uf,
             "gov": pessoa(chefe),
@@ -453,16 +461,15 @@ def montar(estados, hoje=None):
         if futuros:
             # a próxima troca já marcada (a posse dos eleitos): o estado como fica nesse dia
             posse = futuros[0]
-            am = _mes(posse)
             chefe2 = _no_dia(e["ocupantes"], posse, ("gov", "exercicio"))[0]
             vice2 = next(iter(_no_dia(e["ocupantes"], posse, ("vice",))), None)
             saida[-1]["el"] = {
                 "de": posse,
                 "gov": pessoa(chefe2),
                 "vice": pessoa(vice2) if vice2 else None,
-                "v": _linha_valor(_vigente(e["subsidio"], "gov", am)),
-                "vv": _linha_valor(_vigente(e["subsidio"], "vice", am)),
-                "vs": _linha_valor(_vigente(e["subsidio"], "sec", am)),
+                "v": _linha_valor(_vigente(e["subsidio"], "gov", posse)),
+                "vv": _linha_valor(_vigente(e["subsidio"], "vice", posse)),
+                "vs": _linha_valor(_vigente(e["subsidio"], "sec", posse)),
                 "oc": [linha_oc(o, posse) for o in e["ocupantes"] if o["de"] <= posse],
                 # as notas e o "recebe" como ficam no dia da posse (quem entra não herda o "recebe" de quem sai)
                 "notas": _notas(e, posse),
