@@ -319,12 +319,10 @@ def _saiu_no_presente(ocs, *linhas):
 
 
 # notas da folha (folhas_estaduais.NOTAS) que citam o cargo no presente, conferidas em 24/12/2026 (mudou o texto, a nota sai
-# daqui e tem de ser conferida de novo): em AL, a coluna em que a folha paga o governador, seja quem for; no AM, o cargo de
-# carreira de quem deixou de ser vice em 04/04/2026
+# daqui e tem de ser conferida de novo): em AL, a coluna em que a folha paga o governador, seja quem for
 _FOLHA_CONFERIDA = {
     "AL": "A folha de Alagoas separa a remuneração base, a comissão (é por ela que o governador recebe), os benefícios, as verbas "
           "eventuais e o abate-teto;",
-    "AM": "O vice Tadeu de Souza é procurador do Estado e recebia como vice pelo cargo de origem.",
 }
 
 
