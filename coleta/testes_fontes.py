@@ -1553,6 +1553,8 @@ def executar():
     _retrato_dos_cargos(caso)
     _lista_do_tce_pe(caso)
     _executivo_do_tse(caso)
+    _segunda_tentativa(caso)
+    _viagens_sem_resposta(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -2092,6 +2094,137 @@ def _executivo_do_tse(caso):
     from . import prefeituras
     caso("prefeituras: toda cidade tem a pasta da cópia do TSE",
          all(pc._copia_executivo(m.CFG.get("cod")) is not None for m in prefeituras.CIDADES))
+
+
+
+def _segunda_tentativa(caso):
+    """24/12/2026: segunda tentativa no GitHub (onde.repetir, ETAPAS) e as fontes federais que nunca passam para a rodada do
+    Brasil (onde.pular); a parte da base anterior que já tem a última leitura (situacao.parte_anterior_em_dia)."""
+    import os
+    from unittest import mock
+    from . import onde, situacao
+    for erro, bloq in (("HTTPError: 403 Client Error: Forbidden for url: https://cdn.tse.jus.br/x.zip", True),
+                       ("ConnectionError: o robots.txt de x.leg.br não abriu (conexão cortada pelo servidor)", True),
+                       ("ConnectionError: o robots.txt de x.leg.br não abriu (conexão recusada)", True),
+                       ("ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))", True),
+                       ("ConnectionError: o robots.txt de x.leg.br não abriu (HTTP 403)", True),
+                       ("ConnectionError: o robots.txt de x.leg.br não abriu (prazo da conexão esgotado (o servidor não respondeu))", False),
+                       ("ReadTimeout: HTTPSConnectionPool(host='x', port=443): Read timed out. (read timeout=120)", False),
+                       ("HTTPError: 503 Server Error: Service Unavailable for url: https://x", False),
+                       ("ConnectionError: o robots.txt de x.leg.br não abriu (site fora do ar ou bloqueado)", False),
+                       ("HostIndisponivel: https://x não responde (várias falhas seguidas)", False),
+                       ("RuntimeError: 4030 páginas com erro", False), ("", False)):
+        caso(f"segunda tentativa: bloqueio({erro[:60]!r}) = {bloq}", onde.bloqueio(erro) == bloq)
+    sem_resposta = "ConnectionError: o robots.txt de x não abriu (prazo da conexão esgotado (o servidor não respondeu))"
+    base = {"ultima_tentativa": "2026-12-29T15:00:07", "ultima_falha": "2026-12-29T15:00:07", "falhas": 2,
+            "ultimo_sucesso": "2026-12-12T20:07:13", "ultimo_erro": sem_resposta}
+    coletas = lambda item: (lambda lugar: {"federal/camara": item} if lugar == "exterior" and item is not None else {})
+    for nome, item, etapa, pode in (
+            ("falta de resposta na terça: roda", base, "camara", True),
+            ("bloqueio na terça: não roda", {**base, "ultimo_erro": "HTTPError: 403 Client Error: Forbidden"}, "camara", False),
+            ("deu certo na terça: não roda (uma leitura por semana)", {**base, "falhas": 0, "ultimo_sucesso": base["ultima_tentativa"]}, "camara", False),
+            ("a segunda tentativa já falhou: não roda de novo", {**base, "segunda_tentativa": base["ultima_falha"]}, "camara", False),
+            ("a marca é de uma falha anterior: roda", {**base, "segunda_tentativa": "2026-12-22T18:00:07"}, "camara", True),
+            ("sem tentativa anotada: não roda", None, "camara", False),
+            ("etapa de várias fontes: não roda", base, "vereadores", False)):
+        with mock.patch.object(onde, "ler", coletas(item)):
+            caso(f"segunda tentativa: {nome}", onde.repetir(etapa)[0] == pode)
+    # a falha da segunda tentativa fica marcada; a da rodada normal tira a marca; o sucesso também
+    with mock.patch.dict(os.environ, {"ETAPAS": "camara senado"}):
+        item = {"ultima_tentativa": "2026-12-30T10:00:00", "falhas": 2}
+        onde._falhou(item, sem_resposta)
+    caso("segunda tentativa: a falha dela fica marcada com a data", item.get("segunda_tentativa") == "2026-12-30T10:00:00"
+         and item["ultima_falha"] == "2026-12-30T10:00:00" and item["falhas"] == 3)
+    with mock.patch.dict(os.environ, {"ETAPAS": ""}):
+        item2 = {**item, "ultima_tentativa": "2027-01-05T15:00:00"}
+        onde._falhou(item2, sem_resposta)
+    caso("segunda tentativa: a falha da rodada normal tira a marca (a falha nova pode ser repetida)", "segunda_tentativa" not in item2)
+    gravado = {}
+    with mock.patch.object(onde, "ler", lambda lugar: {"federal/camara": {**item}}), \
+            mock.patch.object(onde, "_gravar", lambda lugar, dados: gravado.update(dados)), mock.patch.object(onde, "LUGAR", "exterior"):
+        with onde.registrar("federal", "camara"):
+            pass
+    caso("segunda tentativa: o sucesso tira a marca", gravado["federal/camara"]["falhas"] == 0
+         and "segunda_tentativa" not in gravado["federal/camara"])
+    # pular: só as fontes dos grupos da rodada do Brasil passam para ela; as federais nunca (a rodada do Brasil não as lê)
+    fora = {"falhas": 3, "ultima_tentativa": "2026-12-29T15:00:00", "ultimo_erro": sem_resposta}
+    br = {"falhas": 0, "ultimo_sucesso": "2026-12-30T10:00:00", "ultima_tentativa": "2026-12-30T10:00:00"}
+    tudo = {"exterior": {"federal/camara": fora, "assembleias/zz": fora}, "brasil": {"federal/camara": br, "assembleias/zz": br}}
+    with mock.patch.object(onde, "ler", lambda lugar: tudo[lugar]), mock.patch.object(onde, "LUGAR", "exterior"), \
+            mock.patch.object(onde, "log", lambda *a: None), mock.patch.object(onde, "_agora", lambda: "2026-12-31T10:00:00"), \
+            mock.patch.object(onde, "datetime", mock.Mock(now=lambda: __import__("datetime").datetime(2026, 12, 31, 10),
+                                                         fromisoformat=__import__("datetime").datetime.fromisoformat)):
+        caso("pular: a Câmara lida do Mac depois de 2 falhas de fora continua no GitHub (a rodada do Brasil não lê a Câmara)",
+             onde.pular("federal", "camara") is False)
+        caso("pular: a fonte de Assembleia nas mesmas condições passa para a rodada do Brasil", onde.pular("assembleias", "zz") is True)
+    # a parte da base anterior que já tem a última leitura (a segunda tentativa que releu só o Senado) não é falha
+    ba = {"motivo": "faltam camara_deputados.json", "dados_de": "2026-12-29T18:40:00"}
+    caso("situação: a parte anterior montada depois do último sucesso, sem falha, está em dia",
+         situacao.parte_anterior_em_dia(ba, "2026-12-29T15:02:04", False))
+    caso("situação: a parte anterior com a coleta falhando não está em dia", not situacao.parte_anterior_em_dia(ba, "2026-12-29T15:02:04", True))
+    caso("situação: a parte anterior de antes do último sucesso (erro ao montar) não está em dia",
+         not situacao.parte_anterior_em_dia({**ba, "dados_de": "2026-12-22T19:00:00"}, "2026-12-29T15:02:04", False))
+    caso("situação: sem sucesso anotado, a parte anterior não está em dia", not situacao.parte_anterior_em_dia(ba, None, False))
+
+
+def _viagens_sem_resposta(caso):
+    """24/12/2026: a consulta de um mês já lido que não responde fica com a leitura anterior (com aviso); o mês nunca lido que
+    não responde é falha; o 403 não se repete nem usa a leitura anterior (viagens_governadores.comum.obter)."""
+    import json as json_mod
+    import os
+    import tempfile
+    import requests
+    from pathlib import Path
+    from unittest import mock
+    from .viagens_governadores import comum as vc
+
+    class Sessao:
+        def __init__(self, respostas):
+            self.respostas, self.pedidos = list(respostas), 0
+
+        def request(self, metodo, url, **kw):
+            self.pedidos += 1
+            r = self.respostas.pop(0)
+            if isinstance(r, Exception):
+                raise r
+            return r
+
+    def resposta(status, corpo=None):
+        r = requests.Response()
+        r.status_code, r._content, r.url = status, json_mod.dumps(corpo or {}).encode(), "https://x/api"
+        return r
+
+    lento = lambda: requests.exceptions.ReadTimeout("Read timed out. (read timeout=120)")
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "202609_131011_1.json"
+
+        def obter(respostas, com_copia=True):
+            arq.unlink(missing_ok=True)
+            if com_copia:
+                arq.write_text(json_mod.dumps({"data": [{"id": 1}], "totalPages": 1}), encoding="utf-8")
+                velho = 1763300000  # 16/11/2025: passou do prazo de 5 dias
+                os.utime(arq, (velho, velho))
+            s, avisos = Sessao(respostas), []
+            with mock.patch.object(vc, "_sessao", lambda: s), mock.patch.object(vc, "dormir", lambda x: None), \
+                    mock.patch.object(vc, "log", lambda *a: None, create=True), mock.patch("coleta.onde.avisar", avisos.append):
+                try:
+                    return vc.obter("https://x/api?mes=9", arq, 5), s.pedidos, avisos, None
+                except Exception as e:  # noqa: BLE001
+                    return None, s.pedidos, avisos, e
+
+        d, n, avisos, erro = obter([lento(), lento(), lento()])
+        caso("viagens: mês já lido sem resposta fica com a leitura anterior, com aviso na situação",
+             d == {"data": [{"id": 1}], "totalPages": 1} and n == 3 and erro is None and len(avisos) == 1
+             and "fica a leitura de" in avisos[0])
+        d, n, avisos, erro = obter([lento(), lento(), lento()], com_copia=False)
+        caso("viagens: mês nunca lido sem resposta é falha", d is None and n == 3 and isinstance(erro, requests.exceptions.ReadTimeout))
+        d, n, avisos, erro = obter([resposta(403)])
+        caso("viagens: 403 não se repete e não usa a leitura anterior", d is None and n == 1 and isinstance(erro, requests.HTTPError)
+             and not avisos)
+        d, n, avisos, erro = obter([lento(), resposta(200, {"data": [{"id": 2}], "totalPages": 1})])
+        caso("viagens: a resposta que vem na segunda tentativa vale e vai para o cache",
+             d == {"data": [{"id": 2}], "totalPages": 1} and n == 2 and not avisos and erro is None
+             and json_mod.loads(arq.read_text(encoding="utf-8"))["data"] == [{"id": 2}])
 
 
 if __name__ == "__main__":

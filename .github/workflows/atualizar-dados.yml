@@ -31,6 +31,10 @@ on:
         description: "Com retomar: o número da rodada que não salvou (está no resumo dela e na URL da execução)"
         type: string
         default: ""
+      etapas:
+        description: "Segunda tentativa: só estas etapas federais (ex.: camara senado atividade), numa rodada nova, quando a de terça não as leu porque o site não respondeu. Nunca depois de bloqueio (403, conexão cortada). README, Plano B"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -43,6 +47,8 @@ concurrency:
 env:
   CONTAS_ONDE: exterior
   RETOMAR: ${{ inputs.retomar && 'true' || 'false' }}
+  # segunda tentativa só de algumas etapas (rotina/etapa-github.sh; vazio na rodada agendada)
+  ETAPAS: ${{ inputs.etapas }}
 
 jobs:
   atualizar:

@@ -24,6 +24,7 @@ O lugar vem da variável CONTAS_ONDE ("exterior" ou "brasil"); sem ela, é "exte
 """
 import json
 import os
+import re
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 
@@ -173,6 +174,14 @@ def conta_no_aviso(ch):
     return not _so_brasil(ch) and not congelada(ch)
 
 
+# Os grupos que a rodada do Brasil roda (coletar.py rodada_brasil: capitais, Prefeituras, Assembleias, governadores, com as
+# folhas e as viagens, Tribunais de Contas e Judiciário). Só uma fonte deles passa para a rodada do Brasil quando falha 2
+# vezes de fora (pular). As federais (Câmara, Senado, governo federal, presença e projetos, municípios, renda) não estão
+# lá: puladas de fora, ficariam 28 dias sem coleta nenhuma. Até 12/2026 a regra valia para todas, e uma leitura da Câmara
+# feita do Mac (o plano B do README) depois de 2 falhas de fora faria o GitHub deixar a Câmara para uma rodada que não a lê.
+GRUPOS_DA_RODADA_BRASIL = {"vereadores", "prefeituras", "assembleias", "folhas", "viagens", "tce", "judiciario"}
+
+
 def pular(grupo, fonte):
     """True se esta rodada deve pular a fonte (e diz por quê no log)."""
     ch = chave(grupo, fonte)
@@ -193,7 +202,7 @@ def pular(grupo, fonte):
         log(f"  {ch}: só abre do Brasil, fica para a rodada do Brasil")
         return True
     fora, br = ler("exterior").get(ch, {}), ler("brasil").get(ch, {})
-    if fora.get("falhas", 0) >= 2 and br.get("ultimo_sucesso"):
+    if grupo in GRUPOS_DA_RODADA_BRASIL and fora.get("falhas", 0) >= 2 and br.get("ultimo_sucesso"):
         ultima = datetime.fromisoformat(fora.get("ultima_tentativa", "2000-01-01T00:00:00"))
         if datetime.now() - ultima < timedelta(days=28):
             log(f"  {ch}: falhou {fora['falhas']} vezes de fora e funciona do Brasil, fica para a rodada do Brasil")
@@ -207,6 +216,58 @@ def _falhou(item, erro):
     item["falhas"] = item.get("falhas", 0) + 1
     item["ultimo_erro"] = erro[:300]
     item["ultima_falha"] = item["ultima_tentativa"]
+    # a falha da segunda tentativa fica marcada (repetir: uma só por falha); a da rodada normal tira a marca
+    if segunda_tentativa():
+        item["segunda_tentativa"] = item["ultima_tentativa"]
+    else:
+        item.pop("segunda_tentativa", None)
+
+
+# ---------------------------------------------------------------- segunda tentativa no GitHub (README, "Plano B")
+# A rodada de terça que não leu a Câmara ou o Senado porque o site não respondeu ao servidor do GitHub (22/12/2026: SYN sem
+# resposta do servidor da AWS em us-east-1, também a 13 outros sites do governo, durante a rodada inteira) pode ser repetida
+# só nessas etapas, numa rodada nova (outro servidor), pelo botão "Run workflow" com a entrada "etapas"
+# (rotina/etapa-github.sh, variável ETAPAS). Regras (CLAUDE.md): falta de resposta admite uma outra tentativa normal;
+# bloqueio (403, conexão cortada ou recusada) não se tenta de novo, nem de outro servidor; e uma tentativa só por falha
+# (trocar de servidor até um passar não é saída).
+ETAPAS_REPETIVEIS = {"camara", "senado", "atividade", "executivo", "municipios", "renda"}  # as federais: uma fonte por etapa
+_BLOQUEIO = re.compile(r"\b403\b|Forbidden|conexão cortada|conexão recusada|Connection reset|ConnectionReset|Connection refused|"
+                       r"ConnectionRefused|RemoteDisconnected|Remote end closed|Connection aborted", re.I)
+
+
+def segunda_tentativa():
+    """True numa rodada de segunda tentativa (o workflow põe a entrada "etapas" em ETAPAS)."""
+    return bool(os.environ.get("ETAPAS", "").strip())
+
+
+def bloqueio(erro):
+    """O erro anotado é de bloqueio (403, conexão cortada ou recusada)? Prazo esgotado, site fora do ar, DNS e 5xx não são."""
+    return bool(_BLOQUEIO.search(erro or ""))
+
+
+def repetir(etapa, lugar="exterior"):
+    """(pode, motivo): a segunda tentativa pode rodar esta etapa? Só etapa federal (uma fonte só: as de várias fontes, como
+    vereadores, releriam na mesma semana as que deram certo) cuja última tentativa de fora falhou por falta de resposta, e
+    ainda sem segunda tentativa para essa falha."""
+    if etapa not in ETAPAS_REPETIVEIS:
+        return False, ("etapa de várias fontes: a segunda tentativa só repete as federais (cada uma é uma fonte só); "
+                       "as outras voltam na rodada da semana que vem")
+    item = ler(lugar).get(chave("federal", etapa))
+    if not item:
+        return False, "sem tentativa de fora anotada: nada a repetir"
+    dia = lambda iso: f"{iso[8:10]}/{iso[5:7]}" if iso else "?"
+    if not item.get("falhas"):
+        return False, (f"deu certo na última tentativa de fora ({dia(item.get('ultimo_sucesso'))}): a próxima leitura é a "
+                       "da semana que vem (no máximo uma por semana)")
+    erro = item.get("ultimo_erro") or ""
+    if bloqueio(erro):
+        return False, (f"a última falha ({dia(item.get('ultima_falha'))}) foi bloqueio ({erro[:120]}): não se tenta de novo, "
+                       "nem de outro servidor (CLAUDE.md)")
+    if item.get("segunda_tentativa") and item.get("segunda_tentativa") == item.get("ultima_falha"):
+        return False, (f"a segunda tentativa já foi feita ({dia(item['segunda_tentativa'])}) e também falhou: a próxima é a "
+                       "rodada de terça ou o plano B do Mac (README)")
+    return True, (f"a última falha ({dia(item.get('ultima_falha'))}) foi falta de resposta ({erro[:120]}): uma segunda "
+                  "tentativa normal")
 
 
 _avisos = {}  # fonte -> aviso da coleta em andamento (não é falha: o dado anterior fica e a situação mostra o aviso)
@@ -255,6 +316,7 @@ def registrar(grupo, fonte):
     else:
         item["falhas"] = 0
         item.pop("primeira_falha", None)
+        item.pop("segunda_tentativa", None)
         item["ultimo_sucesso"] = item["ultima_tentativa"]
     _gravar(LUGAR, dados)
 
@@ -355,3 +417,13 @@ def anotar_servidor():
         except OSError:
             pass
     return linha
+
+
+if __name__ == "__main__":
+    # rotina/etapa-github.sh, na segunda tentativa: python -m coleta.onde repetir <etapa> (sai com 0 se pode rodar)
+    import sys
+    if len(sys.argv) != 3 or sys.argv[1] != "repetir":
+        sys.exit("uso: python -m coleta.onde repetir <etapa>")
+    pode, motivo = repetir(sys.argv[2])
+    print(f"Etapa {sys.argv[2]} {'roda' if pode else 'não roda'} na segunda tentativa: {motivo}", flush=True)
+    sys.exit(0 if pode else 1)

@@ -149,6 +149,24 @@ conferência fica anexado em cada execução.
   alertas). Com erro na montagem, nada é salvo (como padronizar e site). As etapas de coleta são puladas; roda padronizar,
   site, situação, conferência e salvar, com a mesma conferência final. Leva minutos. Pela linha de comando:
   `gh workflow run "Atualizar dados" -f retomar=true -f run_id=<número>`.
+- **Segunda tentativa** (desde 24/12/2026): quando a rodada de terça não leu a Câmara, o Senado ou a presença e os
+  projetos porque o site não respondeu ao servidor do GitHub, Run workflow com a entrada `etapas` (por exemplo
+  `camara senado atividade`) faz uma rodada nova (outro servidor) só dessas etapas, mais as essenciais (padronizar, site,
+  situação), a conferência e o salvar; o resto fica como está. Pela linha de comando:
+  `gh workflow run "Atualizar dados" -f etapas="camara senado atividade"`. Cada etapa da lista passa por
+  `python -m coleta.onde repetir <etapa>` (`onde.repetir`), que só a deixa rodar se for federal (uma fonte só: a de
+  várias fontes, como vereadores, releria na mesma semana as que deram certo), se a última tentativa de fora falhou e se a
+  falha foi falta de resposta (prazo da conexão ou da resposta, site fora do ar, 5xx, disjuntor). Bloqueio (403, conexão
+  cortada ou recusada, `onde.bloqueio`) não se tenta de novo, nem de outro servidor, e a etapa que deu certo na terça não é
+  lida de novo na mesma semana. Uma tentativa só por falha: a falha da segunda tentativa fica marcada em
+  `coletas_exterior.json` (`segunda_tentativa`), e a etapa só volta a ser repetível depois de uma falha da rodada normal.
+  Com a Câmara ou o Senado, o governo federal roda junto quando um dos dois rodou: a base unificada precisa das três
+  partes lidas na mesma rodada (`dados/brutos` não vai para o Git; sem os arquivos, a parte do governo federal ficaria como
+  "base anterior" e a situação diria que falhou). A parte que a segunda tentativa não releu porque deu certo na terça fica
+  como na base de terça e não aparece como falha na situação (`situacao.parte_anterior_em_dia`: a base de onde ela veio foi
+  montada depois do último sucesso). Se a rodada de terça não salvou, a segunda tentativa vai junto com a retomada
+  (`-f retomar=true -f run_id=<número> -f etapas="camara senado atividade"`): o pacote traz o governo federal, que não roda
+  de novo. Se a segunda tentativa também falhar, fica o plano B (abaixo).
 - **Salvar:** só o `git push` publica, e ele só roda depois da conferência, que é repetida sobre a árvore final (depois
   do rebase e do `montar`); o relatório dessa conferência vai para `conferencia-final.md` fora da árvore (senão o
   `pull --rebase` seguinte falharia por árvore suja); o push tenta até 3 vezes; conferir e salvar têm 20 minutos cada.
@@ -217,6 +235,36 @@ tentativas cada) e 18 capitais ficaram sem montar (a gravação segura manteve a
 Os outros usos do zip do TSE (Assembleias, Tribunais de Contas, municípios, bens) não têm cópia no Git: sem zip que abra,
 a parte que precisa dele fica com o que já estava gravado (os vereadores eleitos, em `municipios`) ou falha, com o erro na
 situação, e o que já estava gravado continua.
+
+**Plano B: a Câmara e o Senado lidos do Mac.** Se a rodada de terça e a segunda tentativa (acima) não leram a Câmara e o
+Senado porque os sites não responderam ao GitHub, a leitura se faz no Mac, que está no Brasil. Antes: a falha foi falta de
+resposta (a situação e o resumo da execução dizem o tipo do erro); depois de um bloqueio (403, conexão cortada ou
+recusada), nada se lê sem decisão de quem cuida do projeto. A árvore precisa estar limpa (o plano roda o código da
+árvore, e um arquivo mudado pela metade entraria na base), e cada site é lido uma vez na semana. Na pasta do projeto:
+
+```bash
+git status --short                                  # vazio: nada mudado à mão
+git pull --ff-only                                  # a rodada de terça (e a do Brasil) já na main
+.venv/bin/python coletar.py camara                  # ~4.000 páginas, 15 a 30 min; se parar, rode de novo: continua
+.venv/bin/python coletar.py senado
+.venv/bin/python coletar.py executivo               # a base precisa das três partes lidas agora (dados/brutos do Mac é antigo)
+.venv/bin/python coletar.py padronizar
+.venv/bin/python coletar.py site
+.venv/bin/python coletar.py situacao
+.venv/bin/python coletar.py conferir --max-alertas 8   # código 4: passou do limite, não faça o commit
+bash rotina/lastmod.sh 180
+git add dados/processados dados/portal_transparencia dados/camara dados/senado dados/referencia site/dados publicacao/lastmod.json
+git commit -m "Atualização dos dados (Câmara e Senado lidos do Brasil): $(date +%d/%m/%Y)"
+```
+
+O `git push` publica. A presença e os projetos (`coletar.py atividade`, também na Câmara e no Senado) podem esperar a
+rodada da terça seguinte; se forem lidos no mesmo dia, uma hora depois da Câmara (ela para de responder depois de ~6.000
+pedidos em ~40 min) e com `dados/atividade` no `git add`. A leitura do Mac fica em `coletas_brasil.json`, e a situação
+mostra o sucesso de lá. As fontes federais nunca passam para a rodada do Brasil (`onde.GRUPOS_DA_RODADA_BRASIL`): até
+12/2026, duas falhas de fora com um sucesso do Mac faziam o GitHub deixar a fonte para a rodada do Brasil, que não lê a
+Câmara nem o Senado, e ela ficaria 28 dias sem coleta. O Mac usa o Python 3.12 e o GitHub, o 3.11: alguns valores do site
+podem mudar em centavos na rodada seguinte. O cache de downloads do GitHub some depois de 7 dias sem uso: uma semana sem
+rodada no GitHub faz a seguinte começar com o cache vazio (ver acima).
 
 A legislatura atual termina em janeiro de 2027. A partir de fevereiro de 2027, as etapas que dependem dela (`camara`,
 `senado`, `executivo` e `atividade`) ficam paradas, com um aviso, até `coleta/config.py` ser atualizado para a nova

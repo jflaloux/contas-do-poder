@@ -30,21 +30,28 @@ def executar():
         tmp = Path(tmp)
         (tmp / "bin").mkdir()
         # python de mentira: grava os argumentos e sai com STUB_RC; timeout de mentira: tira as opções e roda o resto
-        (tmp / "bin" / "python").write_text('#!/bin/bash\necho "$@" >> "$RUNNER_TEMP/chamadas.txt"\nexit "${STUB_RC:-0}"\n')
+        # (na segunda tentativa, `python -m coleta.onde repetir <etapa>` sai com STUB_REPETIR: 0 roda, 1 não roda)
+        (tmp / "bin" / "python").write_text('#!/bin/bash\necho "$@" >> "$RUNNER_TEMP/chamadas.txt"\n'
+                                            '[ "$1 $2 $3" = "-m coleta.onde repetir" ] && exit "${STUB_REPETIR:-0}"\n'
+                                            'exit "${STUB_RC:-0}"\n')
         (tmp / "bin" / "timeout").write_text('#!/bin/bash\n[ "$1" = "-k" ] && shift 2\nshift\nexec "$@"\n')
         for f in (tmp / "bin").iterdir():
             f.chmod(0o755)
 
-        def rodar(etapa, minutos, rc=0, essencial="", prazo_em=None, retomar=None):
-            for f in ("etapas.txt", "chamadas.txt"):
+        def rodar(etapa, minutos, rc=0, essencial="", prazo_em=None, retomar=None, etapas=None, repetir=0, limpar=True):
+            for f in ("etapas.txt", "chamadas.txt", *(("repetidas.txt",) if limpar else ())):
                 (tmp / f).unlink(missing_ok=True)
-            env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp), "STUB_RC": str(rc)}
+            env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp), "STUB_RC": str(rc),
+                   "STUB_REPETIR": str(repetir)}
             env.pop("PRAZO_FIM", None)
-            # o workflow põe RETOMAR no ambiente de todos os passos (inclusive o dos testes): o teste escolhe o seu (em 22/10/2026,
-            # a retomada caiu aqui porque os casos herdaram RETOMAR=true e as etapas normais não rodaram)
+            # o workflow põe RETOMAR e ETAPAS no ambiente de todos os passos (inclusive o dos testes): o teste escolhe o seu (em
+            # 22/10/2026, a retomada caiu aqui porque os casos herdaram RETOMAR=true e as etapas normais não rodaram)
             env.pop("RETOMAR", None)
+            env.pop("ETAPAS", None)
             if retomar is not None:
                 env["RETOMAR"] = retomar
+            if etapas is not None:
+                env["ETAPAS"] = etapas
             if prazo_em is not None:
                 env["PRAZO_FIM"] = str(int(time.time()) + prazo_em)
             r = subprocess.run(["bash", str(SCRIPT), etapa, str(minutos), essencial], cwd=RAIZ, env=env, capture_output=True, text=True)
@@ -78,6 +85,38 @@ def executar():
         # a montagem da retomada (coletar.py montar) é essencial: roda na retomada e é anotada
         _, etapas, chamadas, _ = rodar("montar", 20, essencial="essencial", retomar="true")
         caso("retomada: a montagem roda", chamadas == "coletar.py montar --tempo-max 1200" and etapas.startswith("montar 0"))
+
+        # segunda tentativa (ETAPAS, README "Plano B"): só as etapas da lista, cada uma depois de `coleta.onde repetir`
+        repetidas = lambda: (tmp / "repetidas.txt").read_text().split() if (tmp / "repetidas.txt").exists() else []
+        sai, etapas, chamadas, _ = rodar("camara", 130, etapas="camara senado atividade")
+        caso("segunda tentativa: a etapa da lista passa pela regra e roda",
+             sai == 0 and chamadas.splitlines() == ["-m coleta.onde repetir camara", "coletar.py camara --tempo-max 7800"]
+             and etapas.startswith("camara 0") and repetidas() == ["camara"])
+        sai, etapas, chamadas, _ = rodar("tce", 120, etapas="camara senado atividade")
+        caso("segunda tentativa: a etapa fora da lista não roda nem é anotada", sai == 0 and chamadas == "" and etapas == "")
+        _, etapas, chamadas, _ = rodar("camara", 130, etapas="camara, senado")
+        caso("segunda tentativa: a lista aceita vírgula", "coletar.py camara --tempo-max 7800" in chamadas)
+        _, etapas, chamadas, _ = rodar("executivo", 15, etapas="camara senado", limpar=False)
+        caso("segunda tentativa: o governo federal roda junto com a Câmara (sem a regra: deu certo na terça)",
+             chamadas == "coletar.py executivo --tempo-max 900" and etapas.startswith("executivo 0"))
+        _, etapas, chamadas, _ = rodar("executivo", 15, etapas="atividade")
+        caso("segunda tentativa: sem a Câmara e o Senado, o governo federal não roda", chamadas == "" and etapas == "")
+        sai, etapas, chamadas, out = rodar("camara", 130, etapas="camara senado", repetir=1)
+        caso("segunda tentativa: a etapa que a regra recusa (bloqueio, já repetida, deu certo) não roda",
+             sai == 0 and chamadas == "-m coleta.onde repetir camara" and etapas == "" and repetidas() == []
+             and "não roda na segunda tentativa" in out)
+        _, etapas, chamadas, _ = rodar("executivo", 15, etapas="camara senado", limpar=False)
+        caso("segunda tentativa: com a Câmara e o Senado recusados, o governo federal não roda", chamadas == "")
+        _, etapas, chamadas, _ = rodar("padronizar", 30, essencial="essencial", etapas="camara")
+        caso("segunda tentativa: a essencial roda", chamadas == "coletar.py padronizar --tempo-max 1800")
+        _, _, chamadas, _ = rodar("camara", 130, retomar="true", etapas="camara")
+        caso("retomada com segunda tentativa: a etapa da lista roda", chamadas.endswith("coletar.py camara --tempo-max 7800"))
+        _, _, chamadas, _ = rodar("executivo", 15, retomar="true", etapas="camara", limpar=False)
+        caso("retomada com segunda tentativa: o governo federal vem do pacote, não roda", chamadas == "")
+        _, _, chamadas, _ = rodar("senado", 15, retomar="true", etapas="camara")
+        caso("retomada com segunda tentativa: a etapa fora da lista não roda", chamadas == "")
+        _, etapas, chamadas, _ = rodar("camara", 130, etapas="")
+        caso("ETAPAS vazia (rodada agendada): tudo roda, sem a regra", chamadas == "coletar.py camara --tempo-max 7800")
 
     # o orçamento do workflow cabe no job (conta do pior caso do cabeçalho de etapa-github.sh)
     texto = WORKFLOW.read_text(encoding="utf-8")
@@ -721,6 +760,9 @@ def _servidor_do_github(caso):
             caso("servidor: o erro na leitura não para a rodada", "não deu para ler" in onde.anotar_servidor())
     wf = (config.RAIZ / ".github" / "workflows" / "atualizar-dados.yml").read_text(encoding="utf-8")
     passo = wf.find("- name: Anotar o servidor do GitHub")
+    caso("segunda tentativa: o workflow tem a entrada etapas e a passa a todos os passos em ETAPAS",
+         re.search(r"\n      etapas:\n        description: [^\n]+\n        type: string\n", wf) is not None
+         and re.search(r"\nenv:\n(?:  [^\n]*\n)*  ETAPAS: \$\{\{ inputs\.etapas \}\}\n", wf) is not None)
     caso("servidor: o workflow anota o servidor antes dos testes rápidos, sem parar a rodada se falhar",
          0 < passo < wf.find("- name: Testes rápidos") and "continue-on-error: true" in wf[passo:wf.find("- name: Testes rápidos")]
          and "onde.anotar_servidor()" in wf[passo:wf.find("- name: Testes rápidos")])

@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 from ..config import CACHE, DADOS
-from ..util import _sessao, dormir, gravar_linhas, normalizar_nome, verificar_prazo
+from ..util import TempoEsgotado, _e_403, _sessao, dormir, gravar_linhas, log, normalizar_nome, tipo_do_erro, verificar_prazo
 
 PASTA = DADOS / "governadores" / "viagens"
 C = CACHE / "viagens"
@@ -49,7 +49,12 @@ def recente(am, n=3):
 
 
 def obter(url, arq, dias, metodo="GET", **kw):
-    """JSON da fonte, com cache em `arq` (refeito depois de `dias`; None = nunca)."""
+    """JSON da fonte, com cache em `arq` (refeito depois de `dias`; None = nunca). Se a consulta de um mês já lido não
+    responde (3 tentativas), fica a leitura anterior do cache, com aviso na situação (onde.avisar): o mês recente é relido
+    só porque a fonte ainda pode mudar, e uma consulta lenta não pode segurar o estado inteiro. Mês nunca lido que não
+    responde é falha. 403 é bloqueio (CLAUDE.md): não se repete e não usa a leitura anterior. Em 12/2026, a API de diárias
+    de Sergipe passou a levar 27 s numa consulta e mais de 120 s (3 vezes seguidas) na de 09/2026, que em 17/11 levava 1 s;
+    a releitura de set e out derrubava a coleta, e nov/2026 não entrava."""
     arq = Path(arq)
     if arq.exists() and (dias is None or time.time() - arq.stat().st_mtime < dias * 86400):
         return json.loads(arq.read_text(encoding="utf-8"))
@@ -60,11 +65,24 @@ def obter(url, arq, dias, metodo="GET", **kw):
             r = _sessao().request(metodo, url, timeout=120, **kw)
             r.raise_for_status()
             d = r.json()
+            ultimo = None
             break
+        except TempoEsgotado:
+            raise
         except Exception as e:  # noqa: BLE001 — erro temporário da fonte: tenta de novo, depois desiste
             ultimo = e
-            dormir(10 * (tentativa + 1))
-    else:
+            if _e_403(e):
+                break
+            if tentativa < 2:
+                dormir(10 * (tentativa + 1))
+    if ultimo is not None:
+        if arq.exists() and not _e_403(ultimo):
+            from .. import onde
+            quando = time.strftime("%d/%m/%Y", time.localtime(arq.stat().st_mtime))
+            aviso = f"a consulta não respondeu ({tipo_do_erro(ultimo)}); fica a leitura de {quando} ({url})"
+            log(f"  Viagens: {aviso}")
+            onde.avisar(aviso)
+            return json.loads(arq.read_text(encoding="utf-8"))
         raise ultimo
     arq.parent.mkdir(parents=True, exist_ok=True)
     arq.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")

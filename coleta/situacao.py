@@ -195,6 +195,15 @@ def recusas_ativas():
     return por_fonte, sem_fonte
 
 
+def parte_anterior_em_dia(ba, ultimo_sucesso, falhando):
+    """A parte da base federal que veio da base anterior (metadados.json, "base_anterior") já tem a última leitura que deu
+    certo? Sim quando a coleta da fonte não está falhando e a base de onde a parte veio (dados_de) foi montada depois do
+    último sucesso: é a segunda tentativa no GitHub (rotina/etapa-github.sh, ETAPAS) que releu o Senado e não a Câmara, lida
+    na rodada de terça; aí não é falha. A coleta que deu certo com a parte que não entrou na base (erro ao montar) continua
+    falha: a base anterior é de antes do sucesso."""
+    return bool(ultimo_sucesso) and not falhando and (ba.get("dados_de") or "") >= ultimo_sucesso
+
+
 def executar():
     from .vereadores.comum import ultimo_mes_fechado
     fechado = ultimo_mes_fechado()
@@ -235,6 +244,8 @@ def executar():
         if fora_do_site and not erro:
             erro = "não entrou no arquivo do site (a montagem falhou: ver o log da rodada)"
         ba = base_anterior.get(ch.split("/", 1)[1]) if ch.startswith("federal/") else None
+        if ba and parte_anterior_em_dia(ba, ultimo_ok and ultimo_ok[0], falhando):
+            ba = None
         if ba:  # a parte nova não entrou na base: fica a anterior (falha, mesmo que a coleta tenha dado certo)
             falhando = True
             situacao = "falhando" if situacao != "congelada" else situacao

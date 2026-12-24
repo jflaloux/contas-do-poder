@@ -28,9 +28,31 @@ ESSENCIAL="${3:-}"
 RESERVA_MIN="${RESERVA_MIN:-70}"
 ANOTACOES="${RUNNER_TEMP:-/tmp}/etapas.txt"
 
+# ETAPAS (workflow, entrada "etapas"; README, "Plano B"): segunda tentativa, numa rodada nova, só das etapas federais que
+# falharam na rodada de terça porque o site não respondeu ao servidor do GitHub. Cada etapa da lista passa por
+# `python -m coleta.onde repetir` (falta de resposta, sim; bloqueio, não; uma tentativa só por falha); as outras não rodam,
+# menos as essenciais. Com a Câmara ou o Senado, o governo federal (executivo) roda junto quando um dos dois rodou: a base
+# unificada (padronizar) precisa das três partes lidas na mesma rodada (dados/brutos não vai para o Git; sem os arquivos, a
+# parte do governo federal ficaria como "base anterior" e a situação diria que falhou). Numa retomada (RETOMAR=true), o
+# pacote já traz os do governo federal e ele não roda de novo.
 # RETOMAR=true (workflow, "retomar"): o trabalho da coleta veio de uma rodada que não salvou (coleta/retomada.py); só as
-# etapas essenciais rodam (padronizar, site, situacao), e as outras ficam como estavam
-if [ "${RETOMAR:-false}" = "true" ] && [ -z "$ESSENCIAL" ]; then
+# etapas essenciais rodam (padronizar, site, situacao), e as outras ficam como estavam (com ETAPAS, também as da lista)
+LISTA=" $(echo "${ETAPAS:-}" | tr ',' ' ' | xargs) "
+if [ -z "$ESSENCIAL" ] && [ "$LISTA" != "  " ]; then
+  REPETIDAS="${RUNNER_TEMP:-/tmp}/repetidas.txt"
+  if [[ "$LISTA" == *" $ETAPA "* ]]; then
+    if ! python -m coleta.onde repetir "$ETAPA"; then
+      echo "::warning::Etapa $ETAPA não roda na segunda tentativa (o motivo está na linha acima)."
+      exit 0
+    fi
+    echo "$ETAPA" >> "$REPETIDAS"
+  elif [ "$ETAPA" = "executivo" ] && [ "${RETOMAR:-false}" != "true" ] && grep -qxE "camara|senado" "$REPETIDAS" 2>/dev/null; then
+    echo "Etapa executivo roda junto: a base unificada precisa do governo federal lido na mesma rodada que a Câmara e o Senado."
+  else
+    echo "Etapa $ETAPA não roda: segunda tentativa só de:$LISTA"
+    exit 0
+  fi
+elif [ "${RETOMAR:-false}" = "true" ] && [ -z "$ESSENCIAL" ]; then
   echo "Etapa $ETAPA não roda: rodada retomada (o trabalho da coleta já está aqui)."
   exit 0
 fi
