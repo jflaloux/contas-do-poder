@@ -48,16 +48,35 @@ def recente(am, n=3):
     return am >= meses()[-n]
 
 
+_sem_resposta = {}  # {site: tipo do erro} dos sites que não responderam neste processo (obter)
+
+
+def _leitura_anterior(arq, url, tipo):
+    """A leitura anterior do cache, com aviso no log e na situação (onde.avisar), quando a consulta não respondeu."""
+    from .. import onde
+    quando = time.strftime("%d/%m/%Y", time.localtime(arq.stat().st_mtime))
+    aviso = f"a consulta não respondeu ({tipo}); fica a leitura de {quando} ({url})"
+    log(f"  Viagens: {aviso}")
+    onde.avisar(aviso)
+    return json.loads(arq.read_text(encoding="utf-8"))
+
+
 def obter(url, arq, dias, metodo="GET", **kw):
     """JSON da fonte, com cache em `arq` (refeito depois de `dias`; None = nunca). Se a consulta de um mês já lido não
     responde (3 tentativas), fica a leitura anterior do cache, com aviso na situação (onde.avisar): o mês recente é relido
     só porque a fonte ainda pode mudar, e uma consulta lenta não pode segurar o estado inteiro. Mês nunca lido que não
     responde é falha. 403 é bloqueio (CLAUDE.md): não se repete e não usa a leitura anterior. Em 12/2026, a API de diárias
     de Sergipe passou a levar 27 s numa consulta e mais de 120 s (3 vezes seguidas) na de 09/2026, que em 17/11 levava 1 s;
-    a releitura de set e out derrubava a coleta, e nov/2026 não entrava."""
+    a releitura de set e out derrubava a coleta, e nov/2026 não entrava. Depois de um site que não respondeu, os outros meses
+    já lidos dele ficam com a leitura anterior sem novo pedido no mesmo processo (_sem_resposta; cada consulta que não
+    responde leva 6 min); o mês nunca lido é pedido, e a resposta que vem tira o site da lista."""
+    from urllib.parse import urlsplit
     arq = Path(arq)
     if arq.exists() and (dias is None or time.time() - arq.stat().st_mtime < dias * 86400):
         return json.loads(arq.read_text(encoding="utf-8"))
+    host = urlsplit(url).netloc
+    if arq.exists() and host in _sem_resposta:
+        return _leitura_anterior(arq, url, _sem_resposta[host])
     verificar_prazo()
     ultimo = None
     for tentativa in range(3):
@@ -76,14 +95,13 @@ def obter(url, arq, dias, metodo="GET", **kw):
             if tentativa < 2:
                 dormir(10 * (tentativa + 1))
     if ultimo is not None:
-        if arq.exists() and not _e_403(ultimo):
-            from .. import onde
-            quando = time.strftime("%d/%m/%Y", time.localtime(arq.stat().st_mtime))
-            aviso = f"a consulta não respondeu ({tipo_do_erro(ultimo)}); fica a leitura de {quando} ({url})"
-            log(f"  Viagens: {aviso}")
-            onde.avisar(aviso)
-            return json.loads(arq.read_text(encoding="utf-8"))
+        if _e_403(ultimo):
+            raise ultimo
+        _sem_resposta[host] = tipo_do_erro(ultimo)
+        if arq.exists():
+            return _leitura_anterior(arq, url, _sem_resposta[host])
         raise ultimo
+    _sem_resposta.pop(host, None)
     arq.parent.mkdir(parents=True, exist_ok=True)
     arq.write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
     dormir(1)

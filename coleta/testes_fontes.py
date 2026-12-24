@@ -2198,7 +2198,9 @@ def _viagens_sem_resposta(caso):
     with tempfile.TemporaryDirectory() as tmp:
         arq = Path(tmp) / "202609_131011_1.json"
 
-        def obter(respostas, com_copia=True):
+        def obter(respostas, com_copia=True, limpar=True):
+            if limpar:
+                vc._sem_resposta.clear()
             arq.unlink(missing_ok=True)
             if com_copia:
                 arq.write_text(json_mod.dumps({"data": [{"id": 1}], "totalPages": 1}), encoding="utf-8")
@@ -2225,6 +2227,15 @@ def _viagens_sem_resposta(caso):
         caso("viagens: a resposta que vem na segunda tentativa vale e vai para o cache",
              d == {"data": [{"id": 2}], "totalPages": 1} and n == 2 and not avisos and erro is None
              and json_mod.loads(arq.read_text(encoding="utf-8"))["data"] == [{"id": 2}])
+        # depois de um mês sem resposta, o outro mês já lido do mesmo site fica com a leitura anterior sem pedido; o mês nunca
+        # lido é pedido, e a resposta tira o site da lista
+        obter([lento(), lento(), lento()])
+        d, n, avisos, erro = obter([], limpar=False)
+        caso("viagens: o site que não respondeu não é pedido de novo para outro mês já lido", n == 0 and d is not None and len(avisos) == 1)
+        d, n, avisos, erro = obter([resposta(200, {"data": [], "totalPages": 1})], com_copia=False, limpar=False)
+        caso("viagens: o mês nunca lido é pedido mesmo assim, e a resposta tira o site da lista",
+             n == 1 and d == {"data": [], "totalPages": 1} and "x" not in vc._sem_resposta)
+        vc._sem_resposta.clear()
 
 
 if __name__ == "__main__":
