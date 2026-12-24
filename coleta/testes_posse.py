@@ -300,6 +300,54 @@ def _notas_soltas_no_presente(e):
     return achadas
 
 
+# a observação de quem saiu: nada no presente, e o exercício interino com a data em que acabou
+_OBS_PRESENTE = re.compile(rf"{_PRESENTE.pattern}|(?<!{_LETRA})(?:aguarda|aguardam|ocupa)(?!{_LETRA})", re.I)
+_INTERINO = re.compile(r"em exercício|interin[oa]", re.I)
+_ATE_O_DIA = re.compile(r"\ba(?:té)?\b[^.;]*?\d{2}/\d{2}/\d{4}", re.I)
+
+
+def _saiu_no_presente(ocs, *linhas):
+    """As observações no presente de quem já saiu ("oc" ou "el.oc" do site) e as normas (linhas "v", "vv" e "vs") que dizem
+    que o cargo está vago."""
+    achadas = []
+    for o in ocs:
+        obs = o.get("obs") or ""
+        interino = _INTERINO.search(obs)
+        if o["ate"] and (_OBS_PRESENTE.search(obs) or interino and not _ATE_O_DIA.search(obs[interino.end():])):
+            achadas.append(f"{o['n']}: {obs}")
+    return achadas + [x[3] for x in linhas if x and _SITUACAO.search(x[3])]
+
+
+def _posse_obs(caso):
+    """O que se lê de quem saiu, na tabela de quem governou, fica no passado no dia da posse; até a véspera, é o de hoje."""
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    por_dia = {d: {e["uf"]: e for e in G.montar(est, d)} for d in (ANTES, date(2027, 1, 5), date(2027, 1, 6), date(2027, 1, 12))}
+    antes, vespera, posse, depois = por_dia.values()
+    achadas = [f"{uf}: {x}" for uf, e in antes.items() if e.get("el")
+               for x in _saiu_no_presente(e["el"]["oc"], e["el"]["v"], e["el"]["vv"], e["el"]["vs"])]
+    caso(f"observações: no bloco dos eleitos, nenhuma no presente sobre quem saiu ({'; '.join(achadas)})", not achadas)
+    achadas = [f"{uf}: {x}" for d in (posse, depois) for uf, e in d.items() for x in _saiu_no_presente(e["oc"], e["v"], e["vv"], e["vs"])]
+    caso(f"observações: em 06 e 12/01, nenhuma no presente sobre quem saiu ({'; '.join(achadas)})", not achadas)
+    curado = {e["uf"]: e for e in est}
+    obs = lambda ocs, nome: next(o.get("obs") for o in ocs if o["n"] == nome)
+    for uf, nome in (("RR", "Soldado Sampaio"), ("RJ", "Ricardo Couto")):
+        de_hoje = next(o["obs"] for o in curado[uf]["ocupantes"] if o["nome"] == nome)
+        caso(f"observações: {uf}, até 05/01 a de hoje, também na ficha do governador",
+             all(obs(d[uf]["oc"], nome) == de_hoje == d[uf]["gov"]["obs"] for d in (antes, vespera)))
+        caso(f"observações: {uf}, o bloco dos eleitos traz a de 06/01, com a data da saída",
+             obs(antes[uf]["el"]["oc"], nome) == obs(posse[uf]["oc"], nome) != de_hoje and "06/01/2027" in obs(posse[uf]["oc"], nome))
+        # sem a versão no passado (como era até 24/12/2026), a conferência acusa
+        sem = [{k: v for k, v in o.items() if k != "obs_depois"} for o in curado[uf]["ocupantes"]]
+        velho = next(e for e in G.montar([{**curado[uf], "ocupantes": sem}], ANTES))
+        caso(f"observações: {uf}, a conferência pega a antiga", any(x.startswith(nome) for x in _saiu_no_presente(velho["el"]["oc"])))
+    caso("observações: a conferência pega a norma que diz que o cargo está vago",
+         _saiu_no_presente([], [1, 202607, "lei", "Lei nº 1 (o cargo está vago desde 02/04/2026)", ""]) != [])
+    sem_ate = copy.deepcopy(est)
+    next(o for o in sem_ate[0]["ocupantes"] if o["de"] == POSSE)["obs_depois"] = "x"
+    caso("observações: \"obs_depois\" de quem não tem data de saída é erro", any("obs_depois" in x for x in G._conferir(sem_ate, ANTES)))
+
+
 def _posse_notas(caso):
     """Nenhuma nota no presente sobre quem está no cargo passa para quem entra: ou tem prazo, ou fica presa à pessoa."""
     from . import governadores as G
@@ -959,6 +1007,7 @@ def executar():
     _posse_valor(caso)
     _posse_outro_orgao(caso)
     _posse_notas(caso)
+    _posse_obs(caso)
     _posse_bens(caso)
     _posse_bens_troca(caso)
     _posse_bens_sem_fonte(caso)

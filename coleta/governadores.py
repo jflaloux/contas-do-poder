@@ -82,6 +82,14 @@ def _notas(e, dia):
     return [n if isinstance(n, str) else n["texto"] for n in e.get("notas") or [] if vale(n)]
 
 
+def _obs(o, dia):
+    """{"obs": ...} de uma linha de ocupantes no dia (ou nada). Observação no presente ("segue no cargo", "governador em
+    exercício") tem a versão no passado em "obs_depois", que vale do dia da saída ("ate") em diante."""
+    saiu = bool(o.get("ate") and o["ate"] <= dia)
+    texto = (o.get("obs_depois") if saiu else None) or o.get("obs")
+    return {"obs": texto} if texto else {}
+
+
 def _mandato(ocupantes, o):
     """Início do tempo seguido no cargo de quem ocupa a linha `o` (linhas seguidas da mesma pessoa no mesmo cargo, como
     a do reeleito, contam juntas)."""
@@ -134,6 +142,8 @@ def _conferir(estados, hoje=None):
                 erros.append(f"{uf}: ocupante com cargo ou data inválidos: {o}")
             elif o.get("ate") and (not re.match(r"^\d{4}-\d{2}-\d{2}$", o["ate"]) or o["ate"] < o["de"]):
                 erros.append(f"{uf}: ocupante com data de saída inválida: {o}")
+            elif o.get("obs_depois") and not (o.get("ate") and o.get("obs")):
+                erros.append(f"{uf}: ocupante com \"obs_depois\" sem \"obs\" ou sem \"ate\": {o['nome']}")
         if any(e2 for e2 in erros if e2.startswith(f"{uf}: ocupante")):
             continue
         for dia in _dias_a_conferir(e["ocupantes"], hoje):
@@ -429,12 +439,12 @@ def montar(estados, hoje=None):
         pid = lambda o: f"gov-{uf.lower()}-{_slug(o['nome'])}"
         pessoa = lambda o: {"id": pid(o), "n": o["nome"], "nc": o.get("civil"), "pt": o.get("partido"), "de": o["de"],
                             "ex": 1 if o["cargo"] == "exercicio" else 0, **({"fem": 1} if o.get("fem") else {}),
-                            **({"obs": o["obs"]} if o.get("obs") else {}), **({"rel": r} if (r := _relacionados(uf, o)) else {})}
+                            **_obs(o, o["de"]), **({"rel": r} if (r := _relacionados(uf, o)) else {})}
         # uma linha por pessoa e cargo; "id" é da pessoa (o mesmo nas duas linhas de quem foi vice e depois governador),
         # "rel" são as outras páginas dela no site; "ate" só depois de passado (antes, a pessoa ainda está no cargo)
         linha_oc = lambda o, d: {"n": o["nome"], "pt": o.get("partido"), "c": o["cargo"], "de": o["de"],
                                  "ate": o["ate"] if o.get("ate") and o["ate"] <= d else None, **({"fem": 1} if o.get("fem") else {}),
-                                 **({"obs": o["obs"]} if o.get("obs") else {}), "id": pid(o), **({"nc": o["civil"]} if o.get("civil") else {}),
+                                 **_obs(o, d), "id": pid(o), **({"nc": o["civil"]} if o.get("civil") else {}),
                                  **({"rel": r} if (r := _relacionados(uf, o)) else {})}
         chefe = _no_dia(e["ocupantes"], dia, ("gov", "exercicio"))[0]
         vice = next(iter(_no_dia(e["ocupantes"], dia, ("vice",))), None)

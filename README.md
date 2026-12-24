@@ -1204,6 +1204,7 @@ mantido à mão, `dados/governadores/governadores.json`, montado estado por esta
   Link de órgão público (`.gov.br`, `.leg.br`, `.jus.br`) não é notícia: fica o texto da fonte como está.
 - `ocupantes`: quem foi governador, vice ou governador em exercício desde 2023, com datas, partido e observações
   (em 2026, 11 governadores deixaram o cargo para disputar a eleição; o Rio e Roraima têm governadores interinos).
+  Observação (`obs`) no presente leva também `obs_depois`, a versão no passado, que vale desde o dia da saída (`ate`).
 - `folha`: se a folha nominal do Estado abriu para o nosso robô (`aberta`, `painel` Power BI, `token`, `bloqueada`,
   `suspensa` pelo período eleitoral) e o que ela mostrou; `recebe`: quem recebe outra coisa no lugar do subsídio
   (a governadora de Pernambuco recebe como procuradora do Estado).
