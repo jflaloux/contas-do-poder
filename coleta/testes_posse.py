@@ -318,6 +318,41 @@ def _saiu_no_presente(ocs, *linhas):
     return achadas + [x[3] for x in linhas if x and _SITUACAO.search(x[3])]
 
 
+# notas da folha (folhas_estaduais.NOTAS) que citam o cargo no presente, conferidas em 24/12/2026 (mudou o texto, a nota sai
+# daqui e tem de ser conferida de novo): em AL, a coluna em que a folha paga o governador, seja quem for; no AM, o cargo de
+# carreira de quem deixou de ser vice em 04/04/2026
+_FOLHA_CONFERIDA = {
+    "AL": "A folha de Alagoas separa a remuneração base, a comissão (é por ela que o governador recebe), os benefícios, as verbas "
+          "eventuais e o abate-teto;",
+    "AM": "O vice Tadeu de Souza é procurador do Estado e recebia como vice pelo cargo de origem.",
+}
+
+
+def _folha_no_presente(uf, nota):
+    """As frases da nota da folha que falam no presente de quem está no cargo. A nota não tem versão por data (vale para a
+    série inteira): o que é de uma pessoa leva o nome e as datas, e o exercício interino, o dia em que acaba."""
+    achadas = []
+    for frase in re.split(r"(?<=[.;])\s+", nota):
+        interino = _INTERINO.search(frase)
+        if frase != _FOLHA_CONFERIDA.get(uf) and (_PAPEL.search(frase) and _OBS_PRESENTE.search(frase)
+                                                  or interino and not _ATE_O_DIA.search(frase[interino.end():])):
+            achadas.append(f"{uf}: {frase}")
+    return achadas
+
+
+def _posse_folha(caso):
+    """As notas da folha servem antes e depois da posse."""
+    from .folhas_estaduais import NOTAS
+    achadas = [x for uf, n in NOTAS.items() for x in _folha_no_presente(uf, n)]
+    caso(f"notas da folha: nenhuma no presente sobre quem está no cargo ({'; '.join(achadas)})", not achadas)
+    # a conferência pega as notas como eram até 24/12/2026
+    antigas = {"MA": "O governador e o vice (este, em 2025) também recebem R$ 8.850 por mês como conselheiros, que entram em \"outros\".",
+               "PA": "Desde abril de 2026 ninguém em mandato eletivo aparece mais na consulta pública: nem a governadora Hana Ghassan, nem o vice.",
+               "RJ": "O governador em exercício desde março de 2026, presidente do Tribunal de Justiça, é pago pelo Tribunal e não aparece nesta folha."}
+    for uf, texto in antigas.items():
+        caso(f"notas da folha: a conferência pega a antiga de {uf}", _folha_no_presente(uf, texto) != [])
+
+
 def _posse_obs(caso):
     """O que se lê de quem saiu, na tabela de quem governou, fica no passado no dia da posse; até a véspera, é o de hoje."""
     from . import governadores as G
@@ -1008,6 +1043,7 @@ def executar():
     _posse_outro_orgao(caso)
     _posse_notas(caso)
     _posse_obs(caso)
+    _posse_folha(caso)
     _posse_bens(caso)
     _posse_bens_troca(caso)
     _posse_bens_sem_fonte(caso)
