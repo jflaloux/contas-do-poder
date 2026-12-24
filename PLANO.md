@@ -53,7 +53,11 @@ claras e encontradas na busca.
    (`coleta/config.py` e o que mais quebrar). Levantamento em `dados/referencia/posse-2027.md`.
 3. [ ] **Visitas e busca.** Leitura do Search Console depois das mudanças de 01/12 (no fim de dezembro). Feito: "O Brasil em
    números" (/brasil e o bloco da inicial, no ar em 19/12); o motivo do dado atrasado na própria página e o valor do
-   vereador no topo da página das capitais (no ar em 20/12). Em estudo: filtro nas listas longas.
+   vereador no topo da página das capitais (no ar em 20/12).
+4. [ ] **O site no celular** (a partir de 07/01/2027, depois da posse). Tabelas em que o valor em reais aparece sem arrastar
+   para o lado; na página de deputado e senador, "Custo por mês, sem a equipe", com o valor da equipe logo abaixo, à parte;
+   a fonte e o mês dos dados junto do número; nas cidades do interior, o teto do salário do vereador no topo; filtro nas
+   listas longas. Nenhum número nem endereço muda.
 
 Feito em dezembro: consulta nova da cota da Câmara (11/12); páginas de governador, pessoa e cidade com o conteúdo já no
 HTML e páginas `/cidades/<uf>` (01/12); fontes consertadas em 17/12 (Assembleia de SP com o arquivo novo, folhas do
