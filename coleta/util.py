@@ -456,7 +456,7 @@ class SessaoEducada(requests.Session):
         regras = _robots_de(origem, self)
         if regras.get("inacessivel"):  # o site não respondeu nem ao robots.txt: sem pedidos por um tempo
             raise RobotsInacessivel(f"o robots.txt de {u.netloc} não abriu ({regras.get('tipo') or 'tipo desconhecido'})",
-                                    host=u.netloc)
+                                    host=u.netloc, tipo=regras.get("tipo"))
         pausa = pausa_do_endereco(url)
         if pausa is not None:  # pausa própria do endereço (e o Crawl-delay, se for maior)
             _esperar_vez(origem, max(pausa, regras["atraso"] or 0))

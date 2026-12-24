@@ -125,6 +125,12 @@ def executar():
             sai, etapas, chamadas, out = rodar("camara", 130, etapas=entrada)
             caso(f"entrada etapas inválida ({entrada!r}): nada roda, erro claro e anotado para o passo final",
                  sai == 0 and chamadas == "" and etapas == "camara entrada-etapas-invalida 0" and "::error::Entrada etapas inválida" in out)
+        sai, etapas, chamadas, out = rodar("camara", 130, etapas="camara\n::warning::linha injetada\r\n%0A::error::outra")
+        caso("entrada etapas com quebra de linha: o erro sai numa linha só, sem comando do workflow vindo da entrada",
+             chamadas == "" and [l for l in out.splitlines() if l.startswith("::")] == [l for l in out.splitlines()
+                                                                                         if l.startswith("::error::Entrada")]
+             and len([l for l in out.splitlines() if l.startswith("::")]) == 1 and "%250A" in out
+             and "::warning::linha injetada" in out.splitlines()[[l.startswith("::error::") for l in out.splitlines()].index(True)])
         sai, etapas, chamadas, out = rodar("senado", 15, etapas=",", limpar=False)
         caso("entrada etapas inválida: a etapa seguinte também não roda, sem repetir o erro",
              chamadas == "" and etapas == "" and "::error::" not in out and "não roda" in out)

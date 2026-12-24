@@ -55,6 +55,12 @@ JSON = {"Accept": "application/json"}
 PAUSA_WS = 0.5  # segundos entre os pedidos ao serviço de presença da Câmara
 _FALHAS = []  # (o quê, exceção) dos pedidos que falharam nesta rodada: os números saem com o que já estava gravado, e a etapa
 # termina com erro, com os tipos contados na mensagem (onde.repetir lê o tipo de cada falha)
+
+
+def erro_das_falhas():
+    """O erro com que a etapa termina quando houve pedidos que falharam (_FALHAS), com os tipos contados."""
+    return RuntimeError(f"{len(_FALHAS)} pedidos falharam ({resumo_dos_tipos(e for _, e in _FALHAS)}; o site ficou com o que "
+                        f"já estava gravado), ex.: {_FALHAS[0][0]}")
 REVER_DIAS = 45  # a justificativa de uma ausência pode entrar depois: os últimos 45 dias são lidos de novo a cada semana
 
 
@@ -513,5 +519,4 @@ def coletar():
         f"senadores em {SITE.relative_to(RAIZ)}")
     if _FALHAS:
         log(f"Atividade: pedidos com erro, ex.: {'; '.join(f'{o}: {e}' for o, e in _FALHAS[:2])}")
-        raise RuntimeError(f"{len(_FALHAS)} pedidos falharam ({resumo_dos_tipos(e for _, e in _FALHAS)}; o site ficou com o que "
-                           f"já estava gravado), ex.: {_FALHAS[0][0]}")
+        raise erro_das_falhas()

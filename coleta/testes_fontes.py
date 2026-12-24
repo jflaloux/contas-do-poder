@@ -2262,6 +2262,60 @@ def _segunda_tentativa(caso):
          erros_camara["só prazo"] == f"RuntimeError: 2 páginas de teste falharam (2 {prazo}); rode de novo."
          and onde.sem_resposta(erros_camara["só prazo"]) and not onde.sem_resposta(erros_camara["com 403"])
          and "não só falta de resposta: 1 HTTP 403" in erros_camara["com 403"])
+    # o caminho inteiro de 22/12/2026: o robots.txt não responde (prazo da conexão), as páginas da Câmara, a lista do Senado e
+    # a presença falham com RobotsInacessivel, a etapa anota o erro, e a segunda tentativa pode repetir (até a revisão de
+    # 24/12, o erro do robots.txt saía sem o tipo, e a Câmara anotava "não só falta de resposta: ... tipo desconhecido")
+    import tempfile
+    from datetime import date
+    from pathlib import Path
+    from . import atividade, senado
+    sem_robots = lambda: requests.exceptions.ConnectTimeout("HTTPSConnectionPool: Max retries exceeded (Caused by "
+                                                           "ConnectTimeoutError(..., 'Connection to x timed out. (connect timeout=20)'))")
+    pedidos = []
+
+    def rede(self, metodo, url, *a, **kw):
+        pedidos.append(url)
+        if str(url).endswith("/robots.txt"):
+            raise sem_robots()
+        raise AssertionError(f"pedido que não devia sair: {url}")
+
+    origens = {"https://www.camara.leg.br", "https://legis.senado.leg.br"}
+    limpar_origens = lambda: [d.pop(o, None) for o in origens for d in (util._robots, util._robots_falhou, util._disjuntor)]
+    caminho = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        limpar_origens()
+        try:
+            with mock.patch.object(requests.Session, "request", rede), mock.patch.object(util, "log", lambda *a: None), \
+                    mock.patch.object(camara, "log", lambda *a: None), mock.patch.object(senado, "C", Path(tmp) / "senado"), \
+                    mock.patch.object(senado, "log", lambda *a: None), mock.patch.object(atividade, "C", Path(tmp) / "atividade"), \
+                    mock.patch.object(atividade, "SAIDA", Path(tmp) / "saida"), mock.patch.object(atividade, "log", lambda *a: None), \
+                    mock.patch.object(atividade, "dormir", lambda *a: None), \
+                    mock.patch.object(atividade, "dias_de_sessao", lambda: [date(2026, 12, 15), date(2026, 12, 16)]):
+                for etapa, rodar_etapa in (
+                        ("camara", lambda: camara._em_paralelo(lambda t: camara._pagina(t, "verba-gabinete"), [1, 2, 3], "verba")),
+                        ("senado", senado.senadores),
+                        ("atividade", lambda: (atividade._FALHAS.clear(), atividade.camara_presenca(),
+                                               atividade._FALHAS and (_ for _ in ()).throw(atividade.erro_das_falhas())))):
+                    gravado = {}
+                    with mock.patch.object(onde, "ler", lambda lugar: {}), mock.patch.object(onde, "LUGAR", "exterior"), \
+                            mock.patch.object(onde, "_gravar", lambda lugar, dados: gravado.update(dados)), \
+                            mock.patch.dict(os.environ, {"ETAPAS": ""}):
+                        try:
+                            with onde.registrar("federal", etapa):
+                                rodar_etapa()
+                        except Exception:  # noqa: BLE001 - a etapa falha, como em 22/12
+                            pass
+                    item = gravado.get(f"federal/{etapa}") or {}
+                    with mock.patch.object(onde, "ler", lambda lugar, item=item: {f"federal/{etapa}": item}):
+                        caminho[etapa] = (item.get("ultimo_erro", ""), onde.repetir(etapa)[0])
+        finally:
+            limpar_origens()
+            atividade._FALHAS.clear()
+    for etapa in ("camara", "senado", "atividade"):
+        erro, pode = caminho.get(etapa, ("", None))
+        caso(f"robots.txt sem resposta, {etapa}: o erro anotado traz o tipo e a segunda tentativa pode repetir ({erro[:90]!r})",
+             pode is True and "prazo da conexão esgotado" in erro and "tipo desconhecido" not in erro)
+    caso("robots.txt sem resposta: só os robots.txt foram pedidos", bool(pedidos) and all(u.endswith("/robots.txt") for u in pedidos))
     # a falha da segunda tentativa fica marcada; a da rodada normal tira a marca; o sucesso também
     with mock.patch.dict(os.environ, {"ETAPAS": "camara senado"}):
         item = {"ultima_tentativa": "2026-12-30T10:00:00", "falhas": 2}

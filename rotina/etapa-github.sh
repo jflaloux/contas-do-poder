@@ -52,7 +52,10 @@ if [ -z "$ESSENCIAL" ] && [ -n "${ENTRADA//[[:space:]]/}" ]; then
   if [ "${#NOMES[@]}" -eq 0 ] || [ -n "$INVALIDAS" ]; then
     AVISADA="${RUNNER_TEMP:-/tmp}/entrada-invalida.txt"
     if [ ! -e "$AVISADA" ]; then
-      echo "::error::Entrada etapas inválida (${ENTRADA}): aceita só $VALIDAS, separadas por espaço ou vírgula. Nenhuma etapa de coleta roda nesta execução, só as essenciais."
+      # a entrada vai para o log numa linha só: uma quebra de linha nela faria a linha seguinte valer como comando do
+      # workflow (::...::); o % vira %25, como pede a sintaxe dos comandos
+      MOSTRA=$(printf '%s' "$ENTRADA" | tr '\r\n\t' '   ' | cut -c1-200 | sed 's/%/%25/g')
+      echo "::error::Entrada etapas inválida (${MOSTRA}): aceita só $VALIDAS, separadas por espaço ou vírgula. Nenhuma etapa de coleta roda nesta execução, só as essenciais."
       echo "$ETAPA entrada-etapas-invalida 0" >> "$ANOTACOES"
       touch "$AVISADA"
     else
