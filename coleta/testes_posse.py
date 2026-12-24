@@ -349,7 +349,7 @@ def _bens_no_site(d, chave, dia):
 def _posse_bens(caso):
     """Bens declarados (decisão de 18/12/2026, a de 2026 liberada): o governador e o vice mostram a declaração da
     candidatura do mandato que exercem, a de 2022 até a posse e a de 2026 desde 06/01/2027 (dia de Brasília); o reeleito
-    nunca as duas; quem entra só aparece no arquivo na semana da posse; os deputados pelo ano da legislatura."""
+    nunca as duas; quem entra só aparece no arquivo na véspera da posse; os deputados pelo ano da legislatura."""
     import csv
     import zipfile
     from . import bens as B, util
@@ -557,14 +557,14 @@ def _posse_bens_troca(caso):
          res["depois"] == {"est-novo": 2026, "est-reeleito": 2026, "est-perdeu": 2026})
 
 
-def _posse_bens_sem_fonte(caso):
-    """A rodada de 05/01/2027 com fontes que não respondem (em 22/12/2026, o Senado não abriu e o TSE respondeu 403 ao
-    GitHub): os zips da eleição de 2026 vão para o cache uma rodada antes; sem eles ou sem o Senado, cada pessoa fica com a
-    declaração que já tinha, da mesma candidatura; nunca "0 itens" sem ler o arquivo; e a conferência avisa quando ninguém da
-    posse tem a de 2026. Rodadas em sequência, na mesma pasta."""
+@contextlib.contextmanager
+def _bens_de_mentira():
+    """A coleta dos bens com zips do TSE, Senado e pessoas de mentira, numa pasta só: devolve o que os testes usam (rodar uma
+    data, os zips pedidos, o que está fechado). Repõe tudo no fim."""
     import csv
     import zipfile
-    from . import bens as B, conferir as C, senado as S, util
+    from types import SimpleNamespace
+    from . import bens as B, senado as S, util
     from .util import ArquivoIndisponivel, RobotsInacessivel
     cab = "CD_ELEICAO;SQ_CANDIDATO;NM_UE;SG_UE;CD_CARGO;NM_CANDIDATO;NM_URNA_CANDIDATO;DS_SIT_TOT_TURNO\n"
     cand = {2018: [("297", "18005", "5", "SENADORA UM DE TESTE", "ELEITO")],
@@ -583,9 +583,9 @@ def _posse_bens_sem_fonte(caso):
     limpar = lambda: [getattr(B, nome).pop(k, None) for nome in ("_cand", "_bens", "_sem_resultado") for k in chaves]
     orig, site_orig, exe, cs = B._arquivo, B.SITE, S._exercicios, S.C
     arquivo_eventos, eventos, recusas = util._arquivo_eventos, util._eventos, len(util._recusas)
-    res, erros, avisos, pedidos, estado = {}, {}, {}, [], {"fechado": set(), "senado": True}
+    f = SimpleNamespace(curado=curado, pedidos=[], fechado=set(), senado=True, z26={("consulta_cand", 2026), ("bem_candidato", 2026)})
     with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
+        tmp = f.tmp = Path(tmp)
         zips = {}
         for ano, linhas in cand.items():
             zips[("consulta_cand", ano)], zips[("bem_candidato", ano)] = tmp / f"c{ano}.zip", tmp / f"b{ano}.zip"
@@ -597,13 +597,13 @@ def _posse_bens_sem_fonte(caso):
                                                            + "".join(f"{e};{sq};1;{ano},00\n" for e, sq, _, _, _ in linhas)).encode("latin1"))
 
         def arquivo(tipo, ano):
-            pedidos.append((tipo, ano))
-            if (tipo, ano) in estado["fechado"]:
+            f.pedidos.append((tipo, ano))
+            if (tipo, ano) in f.fechado:
                 raise ArquivoIndisponivel(f"{tipo}_{ano}: 403 (de mentira)")
             return zips[(tipo, ano)]
 
         def exercicios(cod):
-            if not estado["senado"]:
+            if not f.senado:
                 raise RobotsInacessivel("o robots.txt de legis.senado.leg.br não abriu (de mentira)", "legis.senado.leg.br")
             (tmp / "senado" / "mandatos").mkdir(parents=True, exist_ok=True)
             m = {"DescricaoParticipacao": "Titular", "PrimeiraLegislaturaDoMandato": {"NumeroLegislatura": "56" if cod == "901" else "57"},
@@ -611,61 +611,150 @@ def _posse_bens_sem_fonte(caso):
             (tmp / "senado" / "mandatos" / f"{cod}.json").write_text(json.dumps(
                 {"MandatoParlamentar": {"Parlamentar": {"Mandatos": {"Mandato": m}}}}), encoding="utf-8")
 
+        def rodar(dia=None, pasta=None, fechado=(), senado=True):
+            """Uma coleta (sem `dia`, a de util.hoje_brasil()), com os caches de memória e os mandatos zerados: as linhas de
+            declaracoes.csv depois dela."""
+            f.fechado, f.senado = set(fechado), senado
+            limpar()
+            f.pedidos.clear()
+            for a in (tmp / "senado").glob("mandatos/*.json"):
+                a.unlink()
+            pasta = pasta or tmp
+            try:
+                B._coletar(dia, pasta, curado=curado)
+            finally:
+                with open(pasta / "declaracoes.csv", encoding="utf-8", newline="") as arq:
+                    f.linhas = {(l["chave"], int(l["ano"])): (int(l["itens"]), float(l["total"]), l["de"], l["ate"])
+                                for l in csv.DictReader(arq)}
+            return f.linhas
+
+        f.rodar = rodar
+        f.recusados = lambda: [r["arquivo"] for r in util._recusas[recusas:]]
         B._arquivo, B.SITE, S._exercicios, S.C = arquivo, tmp / "site", exercicios, tmp / "senado"
         B.SITE.mkdir()
         (B.SITE / "dados.json").write_text(json.dumps({"meta": {"legislatura": {"d": 57, "s": 57}}, "p": pessoas}), encoding="utf-8")
         util._arquivo_eventos = lambda lugar_: tmp / f"recusas_{lugar_}.json"
         util._eventos = None
-        z26 = {("consulta_cand", 2026), ("bem_candidato", 2026)}
         try:
-            for nome, dia, fechado, senado in (
-                    ("10/12", date(2026, 12, 10), set(), True), ("29/12", date(2026, 12, 29), z26, True),
-                    ("05/01 sem o TSE de 2026 e sem o Senado", date(2027, 1, 5), z26, False),
-                    ("05/01", date(2027, 1, 5), set(), True),
-                    ("05/01 sem as declarações de 2026", date(2027, 1, 5), {("bem_candidato", 2026)}, True),
-                    ("12/01 sem o TSE de 2026", date(2027, 1, 12), z26, True), ("19/01", date(2027, 1, 19), set(), True)):
-                estado.update(fechado=fechado, senado=senado)
-                limpar()
-                pedidos.clear()
-                for a in (tmp / "senado").glob("mandatos/*.json"):
-                    a.unlink()
-                try:
-                    B._coletar(dia, tmp, curado=curado)
-                except Exception as e:  # noqa: BLE001 (o código antigo cai aqui)
-                    erros[nome] = f"{type(e).__name__}: {e}"
-                with open(tmp / "declaracoes.csv", encoding="utf-8", newline="") as f:
-                    res[nome] = {(l["chave"], int(l["ano"])): (int(l["itens"]), float(l["total"]), l["de"], l["ate"]) for l in csv.DictReader(f)}
-                res[nome, "pedidos"] = {x for x in pedidos if x[1] == 2026}
-                avisos[nome] = C.falta_dos_bens(dia, tmp, curado)
+            yield f
         finally:
             B._arquivo, B.SITE, S._exercicios, S.C = orig, site_orig, exe, cs
             util._arquivo_eventos, util._eventos = arquivo_eventos, eventos
-            recusados = [r["arquivo"] for r in util._recusas[recusas:]]
             del util._recusas[recusas:]
             limpar()
             for nome in guardado:
                 getattr(B, nome).update(guardado[nome])
-    fixos = {("sen-901", 2018): (1, 2018.0, "", ""), ("sen-902", 2022): (1, 2022.0, "", ""),
-             **{(f"dep-90{i}", 2022): (1, 2022.0, "", "") for i in range(3)}}
-    re_, sai, entra = "gov-rj-reeleito-um-de-teste", "gov-rj-sai-um-de-teste", "gov-rj-entra-um-de-teste"
-    hoje_ = {(re_, 2022): (1, 2022.0, "", POSSE), (sai, 2022): (1, 2022.0, "", POSSE)}
-    posse = {(re_, 2026): (1, 2026.0, POSSE, ""), (entra, 2026): (1, 2026.0, POSSE, "")}
-    depois = {(re_, 2026): (1, 2026.0, "", ""), (entra, 2026): (1, 2026.0, "", "")}
+
+
+# as linhas de declaracoes.csv de _bens_de_mentira: quem não muda, os governadores de hoje, a posse e depois dela
+_BENS_RE, _BENS_SAI, _BENS_ENTRA = "gov-rj-reeleito-um-de-teste", "gov-rj-sai-um-de-teste", "gov-rj-entra-um-de-teste"
+_BENS_FIXOS = {("sen-901", 2018): (1, 2018.0, "", ""), ("sen-902", 2022): (1, 2022.0, "", ""),
+               **{(f"dep-90{i}", 2022): (1, 2022.0, "", "") for i in range(3)}}
+_BENS_HOJE = {**_BENS_FIXOS, (_BENS_RE, 2022): (1, 2022.0, "", POSSE), (_BENS_SAI, 2022): (1, 2022.0, "", POSSE)}
+_BENS_VESPERA = {**_BENS_HOJE, (_BENS_RE, 2026): (1, 2026.0, POSSE, ""), (_BENS_ENTRA, 2026): (1, 2026.0, POSSE, "")}
+_BENS_DEPOIS = {**_BENS_FIXOS, (_BENS_RE, 2026): (1, 2026.0, "", ""), (_BENS_ENTRA, 2026): (1, 2026.0, "", "")}
+
+
+def _posse_bens_sem_fonte(caso):
+    """A rodada de 05/01/2027 com fontes que não respondem (em 22/12/2026, o Senado não abriu e o TSE respondeu 403 ao
+    GitHub): os zips da eleição de 2026 vão para o cache uma rodada antes; sem eles ou sem o Senado, cada pessoa fica com a
+    declaração que já tinha, da mesma candidatura; nunca "0 itens" sem ler o arquivo; e a conferência avisa quando ninguém da
+    posse tem a de 2026. Rodadas em sequência, na mesma pasta."""
+    from . import conferir as C
+    res, erros, avisos = {}, {}, {}
+    with _bens_de_mentira() as f:
+        for nome, dia, fechado, senado in (
+                ("10/12", date(2026, 12, 10), (), True), ("29/12", date(2026, 12, 29), f.z26, True),
+                ("05/01 sem o TSE de 2026 e sem o Senado", date(2027, 1, 5), f.z26, False),
+                ("05/01", date(2027, 1, 5), (), True),
+                ("05/01 sem as declarações de 2026", date(2027, 1, 5), {("bem_candidato", 2026)}, True),
+                ("12/01 sem o TSE de 2026", date(2027, 1, 12), f.z26, True), ("19/01", date(2027, 1, 19), (), True)):
+            try:
+                f.rodar(dia, fechado=fechado, senado=senado)
+            except Exception as e:  # noqa: BLE001 (o código de antes de 24/12/2026 cai aqui)
+                erros[nome] = f"{type(e).__name__}: {e}"
+            res[nome] = f.linhas
+            res[nome, "pedidos"] = {x for x in f.pedidos if x[1] == 2026}
+            avisos[nome] = C.falta_dos_bens(dia, f.tmp, f.curado)
+        recusados = f.recusados()
     caso("bens sem a fonte: nenhuma rodada cai inteira, nenhuma recusa", (erros, recusados) == ({}, []))
     caso("bens: os zips de 2026 só são pedidos perto da posse, uma rodada antes da que os usa",
-         res["10/12", "pedidos"] == set() and res["29/12", "pedidos"] == z26)
-    caso("bens: em 29/12, com o TSE sem responder pelos de 2026, tudo o mais entra e nada de 2026", res["29/12"] == {**fixos, **hoje_})
+         res["10/12", "pedidos"] == set() and res["29/12", "pedidos"] == {("consulta_cand", 2026), ("bem_candidato", 2026)})
+    caso("bens: em 29/12, com o TSE sem responder pelos de 2026, tudo o mais entra e nada de 2026", res["29/12"] == _BENS_HOJE)
     caso("bens: em 05/01, sem o TSE de 2026 e sem o Senado, os senadores ficam com a candidatura já ligada e nada se perde",
-         res["05/01 sem o TSE de 2026 e sem o Senado"] == {**fixos, **hoje_})
+         res["05/01 sem o TSE de 2026 e sem o Senado"] == _BENS_HOJE)
     caso("bens: a conferência avisa em 05/01 que ninguém da posse tem a declaração de 2026",
          "Nenhum dos 2 governadores e vices da posse de 06/01/2027" in (avisos["05/01 sem o TSE de 2026 e sem o Senado"] or ""))
-    caso("bens: com o TSE respondendo, a de 2026 entra na mesma pasta", res["05/01"] == {**fixos, **hoje_, **posse})
+    caso("bens: com o TSE respondendo, a de 2026 entra na mesma pasta", res["05/01"] == _BENS_VESPERA)
     caso("bens: sem o arquivo das declarações, fica a linha já lida, nunca \"0 itens\"",
-         res["05/01 sem as declarações de 2026"] == {**fixos, **hoje_, **posse})
+         res["05/01 sem as declarações de 2026"] == _BENS_VESPERA)
     caso("bens: em 12/01, sem o TSE de 2026, quem tomou posse fica com a já lida, e a de 2022 sai",
-         res["12/01 sem o TSE de 2026"] == {**fixos, **depois} == res["19/01"])
+         res["12/01 sem o TSE de 2026"] == _BENS_DEPOIS == res["19/01"])
     caso("bens: a conferência não avisa fora do tempo da posse nem com alguém ligado",
          [n for n, a in avisos.items() if a] == ["05/01 sem o TSE de 2026 e sem o Senado"])
+
+
+def _posse_bens_prazo(caso):
+    """O dia em que as declarações de 2026 de quem toma posse entram nos arquivos públicos (declaracoes.csv, no Git, e
+    bens.json): só em 05/01/2027, no dia de Brasília, pelo relógio (o GitHub roda em UTC e começa com horas de atraso), e
+    não uma semana antes. Duas sequências, cada uma na sua pasta: a rodada de 05/01 no dia e a que só começa em 06/01."""
+    from datetime import datetime, timezone
+    from . import bens as B, conferir as C, util
+    utc = lambda *a: datetime(*a, tzinfo=timezone.utc)
+    quando = {"29/12": utc(2026, 12, 29, 16), "30/12 às 2h": utc(2026, 12, 30, 5), "04/01 às 23h": utc(2027, 1, 5, 2),
+              "05/01 à 0h": utc(2027, 1, 5, 3), "05/01 às 23h59": utc(2027, 1, 6, 2, 59), "06/01 à 0h": utc(2027, 1, 6, 3),
+              "06/01 às 5h": utc(2027, 1, 6, 8)}
+    sequencias = (["29/12", "30/12 às 2h", "04/01 às 23h", "05/01 à 0h", "05/01 às 23h59", "06/01 à 0h"],
+                  ["29/12", "30/12 às 2h", "06/01 às 5h"])
+    res, publico, pedidos, avisos, gravou = {}, {}, {}, {}, {}
+    agora = util._agora
+    with _bens_de_mentira() as f:
+        try:
+            for i, seq in enumerate(sequencias):
+                pasta, site = f.tmp / f"seq{i}", f.tmp / f"site{i}"
+                pasta.mkdir()
+                for nome in seq:
+                    util._agora = lambda nome=nome: quando[nome]
+                    res[i, nome] = f.rodar(pasta=pasta)
+                    pedidos[i, nome] = {x for x in f.pedidos if x[1] == 2026}
+                    gravou[i, nome] = B.exportar_site(saida=pasta, site=site)
+                    b = json.loads((site / "bens.json").read_text(encoding="utf-8"))
+                    # o que fica público: as linhas de 2026 do CSV, os registros de 2026 do site e quem ainda não tomou posse
+                    publico[i, nome] = (sorted(k for k, ano in res[i, nome] if ano == 2026), b,
+                                        _BENS_ENTRA in (site / "bens.json").read_text(encoding="utf-8")
+                                        or "troca já marcada" in (pasta / "resumo.json").read_text(encoding="utf-8"))
+                    avisos[i, nome] = C.falta_dos_bens(None, pasta, f.curado)
+            # fevereiro não usa o prazo: quem está no cargo pelos deputados e senadores, com qualquer valor dele
+            prazo, fev = B.EL_DIAS, []
+            for dias in (1, 7, 40):
+                B.EL_DIAS = dias
+                fev.append([[x for x in B._pessoas(d, f.curado)[0] if x[0] != "governadores e vices"]
+                            for d in (date(2027, 1, 26), date(2027, 1, 31), date(2027, 2, 1), date(2027, 2, 2))])
+            B.EL_DIAS = prazo
+        finally:
+            util._agora = agora
+        recusados = f.recusados()
+    antes = [(0, "29/12"), (0, "30/12 às 2h"), (0, "04/01 às 23h"), (1, "29/12"), (1, "30/12 às 2h")]
+    nada = lambda n: publico[n][0] == [] and not publico[n][2] and "el" not in publico[n][1] and all(r[0] != 2026 for r in publico[n][1]["p"].values())
+    caso("bens, prazo: a rodada de 29/12 que começa em 30/12 às 2h de Brasília não grava nada dos eleitos",
+         nada((0, "30/12 às 2h")) and res[0, "30/12 às 2h"] == _BENS_HOJE)
+    caso("bens, prazo: a rodada à mão de 04/01 às 23h de Brasília (já 05/01 em UTC) não grava nada dos eleitos",
+         nada((0, "04/01 às 23h")) and res[0, "04/01 às 23h"] == _BENS_HOJE)
+    caso("bens, prazo: até 04/01, os zips de 2026 vão para o cache e a conferência não reclama",
+         all(pedidos[n] == {("consulta_cand", 2026), ("bem_candidato", 2026)} and not avisos[n] for n in antes))
+    caso("bens, prazo: em 05/01, da 0h às 23h59 de Brasília, entram no CSV e no bloco \"el\", e p continua com a de 2022",
+         all(res[0, n] == _BENS_VESPERA and publico[0, n][1]["el"]["de"] == POSSE
+             and {k: r and r[0] for k, r in publico[0, n][1]["el"]["p"].items()} == {_BENS_RE: 2026, _BENS_ENTRA: 2026, _BENS_SAI: None}
+             and all(r[0] != 2026 for r in publico[0, n][1]["p"].values()) for n in ("05/01 à 0h", "05/01 às 23h59")))
+    caso("bens, prazo: as páginas só trocam em 06/01 com o arquivo de 05/01",
+         _bens_no_site(publico[0, "05/01 à 0h"][1], _BENS_RE, "2027-01-05")[0] == 2022
+         and _bens_no_site(publico[0, "05/01 à 0h"][1], _BENS_ENTRA, "2027-01-05") is None
+         and _bens_no_site(publico[0, "05/01 à 0h"][1], _BENS_ENTRA, POSSE)[0] == 2026)
+    caso("bens, prazo: a rodada de 05/01 que só começa em 06/01 (sem o bloco antes) grava direto só a de 2026",
+         res[1, "06/01 às 5h"] == _BENS_DEPOIS and "el" not in publico[1, "06/01 às 5h"][1]
+         and publico[1, "06/01 às 5h"][1]["p"] == publico[0, "06/01 à 0h"][1]["p"] and not avisos[1, "06/01 às 5h"])
+    caso("bens, prazo: nenhuma recusa nas duas sequências", recusados == [] and all(gravou.values()))
+    caso("bens, prazo: deputados e senadores não dependem dele (fevereiro)", fev[0] == fev[1] == fev[2] and all(fev[0]))
 
 
 def _posse_fuso(caso):
@@ -873,6 +962,7 @@ def executar():
     _posse_bens(caso)
     _posse_bens_troca(caso)
     _posse_bens_sem_fonte(caso)
+    _posse_bens_prazo(caso)
     _posse_fuso(caso)
     _periodos_2027(caso)
     _governo_federal(caso)

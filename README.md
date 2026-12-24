@@ -757,11 +757,12 @@ PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas
   federal e estadual com a situação "#NULO" (arquivo de 18/12/2026, 11:35 GMT). Cargo sem nenhum resultado no estado
   não liga ninguém (motivo em `resumo.json`), sem deduzir a situação; conferir de novo quando os deputados passarem a
   2026 (fev/2027).
-- **A posse sem esperar a rodada**: na semana antes dela (`EL_DIAS`), `declaracoes.csv` ganha as linhas de quem entra
+- **A posse sem esperar a rodada**: só na véspera dela, no dia de Brasília (`EL_DIAS` = 1: em 05/01/2027), `declaracoes.csv` ganha as linhas de quem entra
   (colunas `de` e `ate`: o reeleito tem a de 2022 até a posse e a de 2026 desde ela) e `bens.json` ganha o bloco
   `el` (`{"de", "p": {id: registro ou null}}`): a partir do dia, o site usa o registro de `el.p` (null tira o bloco de
-  quem sai, ou do reeleito sem a de 2026 ligada). Antes dessa semana, nada de 2026 de quem ainda não está no cargo, nem no
-  Git. Depois da troca, o bloco sai com `motivo=` (a gravação segura recusaria o arquivo sem ele); sem o bloco antes da
+  quem sai, ou do reeleito sem a de 2026 ligada). Antes desse dia, em qualquer rodada (a de 29/12 que começar depois da
+  meia-noite, uma à mão), nada de 2026 de quem ainda não está no cargo, nem no Git. A rodada que só começar em 06/01 grava
+  direto a de 2026, sem o bloco. Depois da troca, o bloco sai com `motivo=` (a gravação segura recusaria o arquivo sem ele); sem o bloco antes da
   troca, a recusa continua. O teste (`_posse_bens` em `coleta/testes_posse.py`) grava as rodadas de 18/12, 05/01, 06/01,
   12/01 e 01/02 em sequência, na mesma pasta. Os zips do TSE de 2026 vão para o cache (fora do Git) desde `ADIANTAR` dias
   (21) antes da posse, uma rodada antes da que os usa. Na de 2026, o link da página do candidato no DivulgaCandContas fica vazio (o código da eleição de 2026 nesse
@@ -769,7 +770,7 @@ PB, ES e PE) e 2026 (liberada em 18/12/2026; de 2026 em diante, só candidaturas
 
 - **Fonte que não responde não derruba as outras**: sem o mandato no Senado ou sem o zip do TSE de um ano, cada pessoa fica com
   a linha que já tinha em `declaracoes.csv` para a mesma candidatura; quem não tinha fica sem, com aviso no log e o motivo em
-  `resumo.json` (nunca "0 itens" sem ler o arquivo). Se, na semana antes da posse ou no mês depois, nenhum governador ou vice
+  `resumo.json` (nunca "0 itens" sem ler o arquivo). Se, na véspera da posse ou no mês depois, nenhum governador ou vice
   que toma posse está com a declaração de 2026, a conferência avisa (`bens.falta_na_posse`, 1 alerta, sem travar): rodar
   `coletar.py bens` e a etapa `site` num computador em que o TSE responde.
 - **Ligação com a pessoa**: o mesmo critério das fotos do TSE: o nome civil exatamente igual ao de um único candidato

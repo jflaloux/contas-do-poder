@@ -93,6 +93,7 @@ R$ 1.743,00 desde 01/01/2027: [Decreto nº 13.219, de 23/12/2026](https://www.pl
 
 - **29/12/2026**: no log da etapa `bens`, os zips do TSE de 2026 (`consulta_cand_2026`, `bem_candidato_2026`) baixados para o
   cache. Nenhuma rodada do GitHub os tinha lido até aqui, e em 22/12/2026 o TSE respondeu 403 ao GitHub.
+- **De 30/12/2026 a 04/01/2027**, em qualquer rodada: nada das declarações de 2026 nos arquivos (`bens.EL_DIAS`; só em 05/01).
 - **05/01/2027** (terça, dia da posse do Presidente; a rodada roda antes da dos governadores): `governadores.json` e
   `bens.json` com o bloco `el`, e a conferência sem o aviso dos bens declarados. Com o aviso (o TSE não respondeu), rodar
   `python3 coletar.py bens` e a etapa `site` num computador em que o TSE responde, antes de 06/01.

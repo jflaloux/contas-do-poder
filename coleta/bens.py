@@ -28,7 +28,7 @@ site/dados/bens.json e site/dados/bens-interior/<uf>.json a partir dessa data. O
 (util.gravar_json_por_chave): a cidade que perde nomes só entra com a redução quando quem saiu não está mais no cargo
 pela folha da própria fonte (_prova_fora_do_cargo); sem a prova, só ela fica com a parte anterior.
 
-Troca já marcada (a posse dos governadores de 06/01/2027): na semana antes dela, bens.json traz também o bloco "el":
+Troca já marcada (a posse dos governadores de 06/01/2027): na véspera dela (EL_DIAS), bens.json traz também o bloco "el":
 {"de": dia, "p": {id: registro ou null}}. A partir do dia (em Brasília), o site usa o registro de "el.p" no lugar do de
 "p" (o eleito e o reeleito, com a declaração de 2026) e null tira o bloco (quem sai, ou o reeleito sem a declaração de
 2026 ligada). A rodada depois da posse já grava "p" assim, sem "el". Os arquivos do TSE da eleição de quem entra vão para o
@@ -73,9 +73,12 @@ ELEITOS = {"ELEITO", "ELEITO POR QP", "ELEITO POR MÉDIA"}
 # Assembleias (1º de fevereiro)
 POSSE_GOVERNADORES = {2022: "2023-01-01", 2026: "2027-01-06"}
 POSSE_ASSEMBLEIAS = {2022: "2023-02-01", 2026: "2027-02-01"}
-# o bloco "el" (troca já marcada) só entra na semana antes da troca: antes disso, a declaração de 2026 de quem ainda não
-# tomou posse não vai para o arquivo do site
-EL_DIAS = 7
+# a declaração de quem ainda não tomou posse só entra nos arquivos públicos (declaracoes.csv, no Git, e o bloco "el" de
+# bens.json) na véspera da troca, no dia de Brasília, qualquer que seja o motivo da rodada: 05/01/2027, o dia da
+# rodada semanal (decisão do Jean-François). Com 7 dias, a rodada de 29/12 que começasse depois da meia-noite (a de
+# 15/12/2026 começou às 5h02 UTC do dia seguinte) já gravaria tudo uma semana antes. Só vale para governadores e vices:
+# em fevereiro, os deputados e os senadores trocam pela legislatura dos dados (_ano_assembleia, meta.legislatura)
+EL_DIAS = 1
 # os zips do TSE da eleição de quem entra (até 04/01/2027, nenhuma rodada lia os de 2026) são baixados para o cache desde
 # estes dias antes da troca, uma rodada antes da que os usa: em 22/12/2026, o TSE respondeu 403 ao GitHub, e um 403 em
 # 05/01 deixaria os 54 eleitos sem a declaração na posse
@@ -290,7 +293,7 @@ def _governadores(curado, hoje):
     já marcado da linha (o reeleito tem duas linhas: a de 2022 até a posse e a de 2026 desde ela)."""
     from .governadores import _ordem, no_cargo
     dia = hoje.isoformat()
-    # quem entra só na semana antes da troca (EL_DIAS): antes disso, nada de 2026 de quem ainda não está no cargo, nem
+    # quem entra só na véspera da troca (EL_DIAS): antes disso, nada de 2026 de quem ainda não está no cargo, nem
     # em dados/bens/declaracoes.csv (que vai para o Git)
     ate_quando = (hoje + timedelta(days=EL_DIAS)).isoformat()
     saida = []
@@ -440,7 +443,7 @@ def _adiantar(hoje, curado):
 
 
 def falta_na_posse(hoje=None, saida=None, curado=None):
-    """(quantos ligados, quantas pessoas, ano, dia) da troca de governadores e vices: na semana antes dela, quem entra (as
+    """(quantos ligados, quantas pessoas, ano, dia) da troca de governadores e vices: na véspera dela, quem entra (as
     linhas com "de"); no mês depois, quem está no cargo. None fora desse tempo. Para a conferência: nenhum ligado quer dizer
     que o arquivo do TSE não foi lido, e as páginas ficam sem o bloco dos bens na posse."""
     hoje = hoje or hoje_brasil()

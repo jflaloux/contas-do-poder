@@ -32,7 +32,7 @@ POUCO_GASTO_NA_FONTE = {
 
 
 def falta_dos_bens(hoje=None, saida=None, curado=None):
-    """Aviso (1 alerta, sem travar) quando nenhum governador ou vice que toma posse, na semana antes e no mês depois da troca, está
+    """Aviso (1 alerta, sem travar) quando nenhum governador ou vice que toma posse, na véspera e no mês depois da troca, está
     com a declaração de bens da candidatura do mandato novo: o arquivo do TSE não foi lido (bens.falta_na_posse). None se há
     ligados ou fora desse tempo."""
     from . import bens
