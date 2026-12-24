@@ -244,7 +244,7 @@ recusada), nada se lê sem decisão de quem cuida do projeto. A árvore precisa 
 
 ```bash
 git status --short                                  # vazio: nada mudado à mão
-git pull --ff-only                                  # a rodada de terça (e a do Brasil) já na main
+git pull --ff-only                                  # a última rodada do GitHub já na main
 .venv/bin/python coletar.py camara                  # ~4.000 páginas, 15 a 30 min; se parar, rode de novo: continua
 .venv/bin/python coletar.py senado
 .venv/bin/python coletar.py executivo               # a base precisa das três partes lidas agora (dados/brutos do Mac é antigo)
