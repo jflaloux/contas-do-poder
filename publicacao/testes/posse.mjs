@@ -34,6 +34,10 @@ assert.match(h, new RegExp(`id="gov-eleito"><strong>Eleito para 2027–2030: ${n
 assert.ok(!fs.existsSync(path.join(antes, "jhc.html")), "véspera: o eleito não ganha página");
 assert.doesNotMatch(ler(antes, "governadores"), /<tr><td><a href="\/governador\/al">Alagoas<\/a><small class="tabela-gov__obs">JHC/, "véspera: a lista não troca o governador");
 assert.match(ler(antes, "governadores"), new RegExp(`Alagoas</a><small class="tabela-gov__obs">${velho}[^<]*Eleito para 2027–2030: ${novo}`), "véspera: a lista traz o eleito ao lado");
+assert.match(ler(antes, "governador/pe"), /A lei do mandato novo fixa o subsídio do cargo em R\$\s35\.000 por mês, a partir de jan\/2027/, "véspera: a lei nova no futuro");
+const MIN = /Quem tomou posse em janeiro de 2027 aparece quando o Portal da Transparência publicar o mês/;
+assert.match(ler(antes, "ministros"), MIN, "05/01: /ministros avisa que quem tomou posse ainda não aparece");
+assert.equal(titulo(ler(antes, "ministros")), "Salário de ministro: quanto ganha cada um do governo federal | Contas do Poder", "05/01: título sem o número");
 assert.match(ler(antes, "governador/ac"), /Reeleita? para 2027–2030|Eleita para 2027–2030/, "véspera: a linha vale também onde o eleito é quem já governa");
 
 // 06/01/2027, pelo arquivo de hoje (com "el")
@@ -83,6 +87,22 @@ assert.doesNotMatch(ler(depois, "governador/rj"), /não recebe esse valor/, "RJ:
   assert.ok(!pede(pagina(posBens, idsAl.saiu)), "posse: quem saiu (null em el.p) não pede mais o arquivo");
   assert.ok(pede(ler(posBens, "jhc")), "posse: o eleito, que só está em el.p, pede o arquivo");
   assert.ok(pede(pagina(posBens, ac2.fica)), "posse: o reeleito pede o arquivo (a de 2026)");
+}
+// quem entra: o "por mês" é o subsídio inteiro do cargo (a posse é no dia 6: o proporcional de janeiro não é o salário), nas 27 páginas de estado
+const ENDERECOS = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "enderecos.json"), "utf8")).p;
+{
+  const pessoas = JSON.parse(fs.readFileSync(path.join(depois, "dados", "indice", "governadores-pessoas.json"), "utf8")).p;
+  for (const e of GOV.filter((x) => x.el)) for (const [q, v] of [[e.el.gov, e.el.v], [e.el.vice, e.el.vv]]) {
+    if (!q || !v || (e.oc || []).some((o) => o.id === q.id)) continue;
+    const r = pessoas.find((x) => x.id === q.id).per["2027"];
+    assert.ok(Math.abs(r.g / r.mg - v[0]) < 0.05, `${e.uf}: ${q.n} devia ter ${v[0]} por mês e tem ${r.g / r.mg}`);
+    assert.ok(descricao(ler(depois, ENDERECOS[q.id])).includes(`R$ ${Math.round(v[0]).toLocaleString("pt-BR")} por mês`), `${e.uf}: a descrição de ${q.n} devia dizer o subsídio inteiro`);
+  }
+  // o nome do Distrito Federal no título (e não "Distrito federal do Distrito Federal")
+  assert.equal(titulo(ler(depois, ENDERECOS["gov-df-celina-leao"])), "Celina Leão (governadora do Distrito Federal): quanto recebe | Contas do Poder");
+  // o governador em exercício do Rio, depois que sai: a descrição no passado
+  const couto = descricao(ler(depois, ENDERECOS["gov-rj-ricardo-couto"]));
+  assert.match(couto, /Ricardo Couto governou o Rio de Janeiro em exercício de 2026 a 2027\./, "RJ: a descrição de quem saiu fica no passado");
 }
 // os dois caminhos: o robô no dia da posse (sem "el") dá o mesmo título e as mesmas páginas
 const py = path.join(RAIZ, ".venv", "bin", "python");

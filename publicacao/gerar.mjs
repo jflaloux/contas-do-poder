@@ -342,7 +342,11 @@ function pessoasGovernadores() {
           for (let m = Math.max(ini, mesDe(o.de)); m <= ate; m = proxMes(m)) {
             const lei = e.h.filter((x) => x[0] === o.c && x[1] <= m).sort((a, b) => a[1] - b[1]).pop();
             const [d, n] = diasNoCargo(o.de, o.ate, m);
-            if (lei && d > 0) somar(m, o.c, { salario: (lei[2] * d) / n });
+            if (lei && d > 0) {
+              somar(m, o.c, { salario: (lei[2] * d) / n });
+              // desde jan/2027 (a posse no dia 6), o mês partido entra no divisor só com a parte no cargo: o "por mês" é o subsídio inteiro, não o proporcional
+              if (m >= 202701) meses.get(m).parte = (meses.get(m).parte || 0) + d / n;
+            }
           }
         }
       }
@@ -354,7 +358,7 @@ function pessoasGovernadores() {
         const cargo = Object.entries(x.cargos).sort((a, b) => b[1] - a[1])[0][0]; // no mês da troca, o de maior valor
         for (const k of [String(Math.floor(m / 100)), "leg"]) {
           const r = per[k] || (per[k] = vazio());
-          r.m++; r.mg++; r.g += x.v;
+          r.m++; r.mg += x.parte && x.parte < 0.999 ? x.parte : 1; r.g += x.v;
           for (const [c, v] of Object.entries(x.cats)) r.cats[c] = (r.cats[c] || 0) + v;
           (papel[k] || (papel[k] = new Set())).add(cargo === "vice" ? "gv" : "g");
         }
@@ -363,7 +367,7 @@ function pessoasGovernadores() {
         if (tr && tr[2] === cargo && proxMes(tr[1]) === m) tr[1] = m; else trechos.push([m, m, cargo]);
       }
       for (const r of Object.values(per)) {
-        r.g = Math.round(r.g);
+        r.g = Number.isInteger(r.mg) ? Math.round(r.g) : Math.round(r.g * 100) / 100; // com mês partido, os centavos ficam (g ÷ mg é o subsídio)
         r.cats = Object.fromEntries(Object.entries(r.cats).map(([c, v]) => [c, Math.round(v)]).filter(([, v]) => v));
       }
       const atual = (e.gov && e.gov.id === id) || (e.vice && e.vice.id === id);
@@ -716,7 +720,7 @@ function previaPessoa(p, k, r, texto) {
     + detalhePessoaHTML(p, k, r);
 }
 // Título da página de cada pessoa: o nome, o cargo e o lugar (as palavras que se digitam na busca). A mesma regra do app.js (tituloPessoa).
-const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1).replace(/\b(Municipal|Geral|Chefe|Especial|Estadual|Federal|Distrital)\b/g, (m) => m.toLowerCase());
+const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1).replace(/(?<!Distrito )\b(Municipal|Geral|Chefe|Especial|Estadual|Federal|Distrital)\b/g, (m) => m.toLowerCase());
 // o cargo já traz o lugar ("Governador de Mato Grosso", "Prefeito do Recife"): não repete
 const comLugar = (g, lugarTxt, nome) => (nome && g.includes(nome) ? g : `${g} ${lugarTxt}`.trim());
 // o período de quem já deixou o cargo ("de 2023 a 2027"), para o título e a descrição não dizerem no presente que a pessoa governa
@@ -735,6 +739,7 @@ function tituloPessoa(p) {
 }
 function descricaoPessoa(p, k, r, texto, rotulo) {
   const MAX = 155;
+  if (!r && p.k === "g" && !p.x && texto.length > MAX) return `${p.n} governou ${aUF(p.uf)} em exercício ${periodoG(p)}. Quanto recebeu, com números oficiais e a fonte de cada valor.`; // quem saiu: no passado
   if (!r) return texto.length <= MAX ? texto : `Veja quanto ${p.n} recebe e quanto custa por mês, com números oficiais e a fonte de cada valor.`;
   const gm = r.mg ? (r.g - (r.gf || 0) - somaUnicos(p, k, r)) / r.mg : 0, cm = r.mc ? (r.c - (r.cf || 0)) / r.mc : 0, quando_ = nomeK(k, p);
   const fonte = p.k === "v" ? `da ${casaDoVereador(p)}` : p.k === "a" ? `da ${(estados[p.uf] || {}).casa || "Assembleia Legislativa"}`
@@ -942,7 +947,7 @@ function governadorHTML(e) {
   const partes = [];
   if (e.el && e.el.gov) { // até a posse: o eleito, só numa linha (não ganha página nem entra nas comparações antes de tomar posse)
     const el = e.el, mudou = el.v && e.v && el.v[0] !== e.v[0] && el.v[1] >= mesDe(el.de);
-    partes.push(`<p class="caixa-nota" id="gov-eleito"><strong>${esc(textoEleito(e, false))}</strong>${mudou ? ` ${esc(`A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês, desde ${mesNum(el.v[1])}`)}${el.v[3] ? ` (${esc(String(el.v[3]).replace(/\.$/, ""))})` : ""}. ${el.v[4] ? linkExt(el.v[4], "Lei ou fonte") : ""}` : ""}</p>`);
+    partes.push(`<p class="caixa-nota" id="gov-eleito"><strong>${esc(textoEleito(e, false))}</strong>${mudou ? ` ${esc(`A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês, a partir de ${mesNum(el.v[1])}`)}${el.v[3] ? ` (${esc(String(el.v[3]).replace(/\.$/, ""))})` : ""}. ${el.v[4] ? linkExt(el.v[4], "Lei ou fonte") : ""}` : ""}</p>`);
   }
   const fonteTxt = (v) => { const f = fonteImprensaG(v[2], v[3], v[4]); return f ? `${linkExt(v[4], "Ver a notícia")}<small class="tabela-gov__obs">${esc(f)}</small>` : linkExt(v[4], v[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte"); };
   const linhaCargo = (nome, v, quem) => `<tr><td>${esc(nome)}${quem ? `<small class="tabela-gov__obs">${esc(quem)}</small>` : ""}</td><td class="num">${esc(brl(v[0]))}<small class="tabela-gov__obs">${v[2] === "imprensa" ? "valor de" : "desde"} ${esc(mesNum(v[1]))}</small></td><td>${esc(CONF_G[v[2]] || v[2])}</td><td>${fonteTxt(v)}</td></tr>`;
@@ -1262,12 +1267,16 @@ if (BRASIL.ok) {
       `<strong>Assessores:</strong> são pagos direto pela folha do Senado. O custo e o número de pessoas por senador são uma estimativa nossa, feita a partir da folha, e ficam fora dos valores abaixo.`],
     resumo: `Mediana de ${ANO_LISTA}: ${reais(med(sen))} por mês de custo, entre ${sen.length} dos ${nSen} senadores no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LCs)} Dados do Senado até ${mesAno(ultimoMes)}.`,
     tabela: tabelaCargo("Senadores: custo por mês", sen) + tabelaExtra("Senadores sem 2025 completo", LCs.extra), nota: esc(NOTA_CUSTO), trilha: [["Senadores", null]] });
+  // entre a posse de 05/01/2027 e o mês de janeiro no Portal, o número de ministros no cargo cai sem o ministério ter diminuído: título sem número e a
+  // mesma frase do app.js (avisoMinistros)
+  const faltamMinistros = HOJE >= "2027-01-05" && (D.meta.ultimo_mes_executivo || 0) < 202701;
   if (mins.length) paginaCargo({ caminho: "ministros", rotulo: "Governo federal", h1: "Quanto ganham o presidente, o vice e os ministros",
-    titulo: `Salário de ministro: quanto ganha cada um dos ${nMin} do governo federal | Contas do Poder`,
+    titulo: faltamMinistros ? "Salário de ministro: quanto ganha cada um do governo federal | Contas do Poder" : `Salário de ministro: quanto ganha cada um dos ${nMin} do governo federal | Contas do Poder`,
     descricao: `Mediana de ${reais(med(mins))} por mês em ${ANO_LISTA}. Salário, jetons e viagens do presidente, do vice e dos ministros, com a fonte oficial.`,
     intro: [`<strong>Salário:</strong> ${SUBSIDIO_TXT} por mês em 2025, bruto, o mesmo dos parlamentares. Fonte: ${fonteLink("Portal da Transparência", "https://portaldatransparencia.gov.br/download-de-dados")}.`,
       "<strong>Jetons:</strong> pagos a quem participa de conselhos de estatais e de outras entidades; entram no que vai para o bolso. Os de Itaipu, que é binacional, não aparecem no Portal.",
-      "<strong>Gastos do cargo:</strong> as viagens oficiais (diárias e passagens compradas). Ministros não têm cota parlamentar nem verba de gabinete. Voos da FAB e do avião presidencial não têm custo publicado."],
+      "<strong>Gastos do cargo:</strong> as viagens oficiais (diárias e passagens compradas). Ministros não têm cota parlamentar nem verba de gabinete. Voos da FAB e do avião presidencial não têm custo publicado.",
+      ...(faltamMinistros ? ["Quem tomou posse em janeiro de 2027 aparece quando o Portal da Transparência publicar o mês (cerca de 2 meses depois)."] : [])],
     resumo: `Mediana de ${ANO_LISTA}: ${reais(med(mins))} por mês de custo, entre ${mins.length} dos ${nMin} integrantes do governo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LCm)} Dados do Portal da Transparência até ${mesAno(D.meta.ultimo_mes_executivo || ultimoMes)}.`,
     tabela: tabelaCargo("Presidente, vice e ministros: custo por mês", mins, { sub: (p) => p.g, gastos: "Gastos do cargo" }) + tabelaExtra("Presidente, vice e ministros sem 2025 completo", LCm.extra, { sub: (p) => p.g }), nota: esc(NOTA_CUSTO), trilha: [["Ministros", null]] });
   // governadores: a lista dos 27 estados (o salário do cargo, fixado em lei; o vice ao lado)

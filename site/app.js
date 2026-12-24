@@ -226,7 +226,8 @@
     const [ini, fim] = q && q.k === "g" ? [q.ini, q.um] : limitesGrupo(g);
     if (k === "leg" && (tipoG(g) === "g" || tipoG(g) === "t")) return curto ? `Desde ${MESES[(ini % 100) - 1]}/${Math.floor(ini / 100)}` : `de ${MESES[(ini % 100) - 1]}/${Math.floor(ini / 100)} a ${MESES[(fim % 100) - 1]}/${Math.floor(fim / 100)}`;
     const aIni = String(Math.floor(ini / 100)), mIni = ini % 100, aFim = String(Math.floor(fim / 100)), mFim = fim % 100;
-    if (k === "leg") return curto ? "Mandato todo" : `de ${MESES[mIni - 1]}/${aIni} a ${MESES[mFim - 1]}/${aFim}`;
+    // o governo federal (e) e quem teve os dois cargos (j) passam por dois mandatos a partir de jan/2027: o rótulo diz desde quando
+    if (k === "leg") return curto ? (g === "e" || g === "j" ? `Desde ${MESES[mIni - 1]}/${aIni}` : "Mandato todo") : `de ${MESES[mIni - 1]}/${aIni} a ${MESES[mFim - 1]}/${aFim}`;
     if (k === aFim) return curto ? `${k} (até ${MESES[mFim - 1]})` : `em ${k} (até ${MESES[mFim - 1]})`;
     if (k === aIni && mIni > 1) return curto ? k : `em ${k} (desde ${MESES_LONGOS[mIni - 1]})`;
     return curto ? k : `em ${k}`;
@@ -1301,12 +1302,15 @@
     });
   }
 
+  // o salário mínimo para o valor em vigor hoje (o do governador): o do ano de hoje em Brasília; sem ele, o último que houver (não o anoAtual(), que
+  // vem do último mês dos dados e só vira quando a Câmara e o Senado publicam janeiro)
+  const smDeHoje = () => { const s = meta().salario_minimo; return s[hojeBR().slice(0, 4)] || s[Object.keys(s).sort().pop()]; };
   // ---------------------------------------------------------------- imagem de um governador
   async function imagemGov(e) {
     return comFolga(async (t) => {
     const { g, M, H, C } = t;
     const fem = govFem(e), p = posGov(e), R = rankingGov("v"), med = mediana(GOV.e.map((x) => x.v[0]));
-    const smAtual = meta().salario_minimo["2026"] || meta().salario_minimo[anoAtual()];
+    const smAtual = smDeHoje();
     const cab = await cabecaImagem(t, { foto: e.gov.f, nome: e.gov.n, rotulo: `GOVERNO ${deUF(e.uf).toUpperCase()}`, sub: `${tituloGov(e)} ${deUF(e.uf)}${e.gov.pt ? ` · ${e.gov.pt}` : ""}` });
     let y = valorImagem(t, cab.y + respiro(t), `SALÁRIO ${fem ? "DA GOVERNADORA" : "DO GOVERNADOR"} · BRUTO, ${e.v[2] === "imprensa" ? `VALOR DE ${fmtMes(e.v[1])}` : `DESDE ${fmtMes(e.v[1])}`}`.toUpperCase(), reaisC(e.v[0]));
     const frase = p.pos === 1 ? "O maior salário de governador do país" : p.pos === p.n ? "O menor salário de governador do país" : `O ${p.pos}º maior salário de governador entre os 27 estados`;
@@ -2485,6 +2489,7 @@
         add(card, rolagem("Comparação", h("table", { class: "comp-tabela" },
           h("thead", null, h("tr", null, h("th", null, nomePeriodo(k, true)), h("th", null, p.n), h("th", null, o.n), h("th", null, "Diferença"))),
           h("tbody", null, linhas.filter(([, f]) => f(r1) || f(r2)).map(([nome, f, fmt]) => {
+            // a diferença e a porcentagem saem dos valores como estão escritos na linha (inteiros): a conta feita na tela tem de bater
             const a = f(r1), b = f(r2), dif = b - a, pct = a ? Math.round((dif / a) * 100) : null;
             const igual = fmt === reais ? Math.abs(dif) < 1 : Math.abs(dif) < 0.5;
             // vereador de Câmara sem a verba na fonte que lemos: nas linhas de gastos e de custo, "não publicados" (ou "não há", onde a Câmara não tem verba) e sem
@@ -3310,6 +3315,10 @@
     fechar(resto.length > 0);
     return [grade, botao];
   }
+  // Entre a posse do Presidente (05/01/2027) e o mês de janeiro no Portal (uns 2 meses depois), os ministros novos ainda não aparecem. A mesma frase
+  // está no gerar.mjs (/ministros)
+  const avisoMinistros = () => (hojeBR() >= "2027-01-05" && (meta().ultimo_mes_executivo || 0) < 202701
+    ? h("p", { class: "nota aviso-ministros" }, "Quem tomou posse em janeiro de 2027 aparece quando o Portal da Transparência publicar o mês (cerca de 2 meses depois).") : null);
   function secGoverno() {
     const ordem = { pr: 0, vp: 1, mi: 2 };
     const atuais = S.D.p.filter((p) => p.k === "e" && p.x).sort((a, b) => ordem[a.tp] - ordem[b.tp] || a.n.localeCompare(b.n, "pt-BR"));
@@ -3323,6 +3332,7 @@
       h("p", { class: "rotulo" }, "Governo federal"),
       h("h2", null, "Presidente, vice e ministros"),
       h("p", { class: "discreto" }, `Toque num nome para ver quanto ganha e quanto custa por mês. Dados do Portal da Transparência até ${MESES[(ate % 100) - 1]}/${Math.floor(ate / 100)}.`),
+      avisoMinistros(),
       h("div", { class: "cartao" }, grade, botao));
   }
   // ================================================================== governadores (dados/governadores.json)
@@ -3402,7 +3412,7 @@
     h("li", null, h("a", { href: "/" }, "Início")),
     itens.map(([n, u], i) => h("li", u ? null : { "aria-current": i === itens.length - 1 ? "page" : null }, u ? h("a", { href: u }, n) : n)))) : null);
   const TITULO_INICIAL = "Quanto ganha cada deputado, senador e governador | Contas do Poder";
-  const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1).replace(/\b(Municipal|Geral|Chefe|Especial|Estadual|Federal|Distrital)\b/g, (m) => m.toLowerCase());
+  const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1).replace(/(?<!Distrito )\b(Municipal|Geral|Chefe|Especial|Estadual|Federal|Distrital)\b/g, (m) => m.toLowerCase());
   // o cargo já traz o lugar ("Governador de Mato Grosso", "Prefeito do Recife"): não repete (a mesma regra do gerar.mjs)
   const comLugar = (g, lugarTxt, nome) => (nome && g.includes(nome) ? g : `${g} ${lugarTxt}`.trim());
   // Assembleia cuja verba não foi lida (nenhum deputado com gasto na fonte): a mesma regra do gerar.mjs (ASSEMBLEIA_SEM_VERBA)
@@ -3446,7 +3456,7 @@
     const p = posGov(e), link = endereco() ? `${origem()}${urlGov(e.uf)}` : "";
     return [
       `*${tituloGov(e)} ${deUF(e.uf)}: ${e.gov.n}*`,
-      `Salário (subsídio) do cargo: *${reaisC(e.v[0])} por mês*, bruto${frasePop(e.v[0] / (meta().salario_minimo["2026"] || meta().salario_minimo[anoAtual()]), ", mais que ")}. É o ${p.pos}º maior entre os 27 estados.`,
+      `Salário (subsídio) do cargo: *${reaisC(e.v[0])} por mês*, bruto${frasePop(e.v[0] / smDeHoje(), ", mais que ")}. É o ${p.pos}º maior entre os 27 estados.`,
       e.recebe ? e.recebe.texto + (e.recebe.bruto ? ` (${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}).` : ".") : null,
       "",
       `Fonte: ${e.v[3].split(";")[0]}.`,
@@ -3616,7 +3626,7 @@
   }
   function secGovernador(e) {
     const p = posGov(e), med = mediana(GOV.e.map((x) => x.v[0]));
-    const sm = meta().salario_minimo["2026"] || meta().salario_minimo[anoAtual()];
+    const sm = smDeHoje();
     const fem = govFem(e), R = rankingGov("v"), maior = R[0], menor = R[R.length - 1];
     const spec = specGov(e);
     const cargoTxt = (c, f) => ({ gov: f ? "Governadora" : "Governador", vice: f ? "Vice-governadora" : "Vice-governador", exercicio: f ? "Governadora em exercício" : "Governador em exercício", sec: "Secretário de Estado" })[c];
@@ -3652,7 +3662,7 @@
           otVigente(e) ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
         botaoCompartilhar(spec, "cartao"),
         e.el && e.el.gov ? (() => { const el = e.el, mudou = el.v && e.v && el.v[0] !== e.v[0] && el.v[1] >= Number(el.de.slice(0, 4)) * 100 + Number(el.de.slice(5, 7));
-          return h("p", { class: "caixa-nota", id: "gov-eleito" }, h("strong", null, textoEleito(e, false)), mudou ? [` A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês, desde ${fmtMes(el.v[1])}${el.v[3] ? ` (${String(el.v[3]).replace(/\.$/, "")})` : ""}. `, el.v[4] ? h("a", { href: el.v[4], target: "_blank", rel: "noopener" }, "Lei\u00a0ou\u00a0fonte\u00a0↗") : null] : null); })() : null,
+          return h("p", { class: "caixa-nota", id: "gov-eleito" }, h("strong", null, textoEleito(e, false)), mudou ? [` A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês, a partir de ${fmtMes(el.v[1])}${el.v[3] ? ` (${String(el.v[3]).replace(/\.$/, "")})` : ""}. `, el.v[4] ? h("a", { href: el.v[4], target: "_blank", rel: "noopener" }, "Lei\u00a0ou\u00a0fonte\u00a0↗") : null] : null); })() : null,
         otVigente(e) ? blocoTJ(e) : null,
         e.recebe && !otVigente(e) ? h("p", { class: "caixa-nota" }, h("strong", null, `${e.recebe.texto}${e.recebe.bruto ? `: ${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}` : ""}. `),
           e.recebe.bruto ? "Quem é servidor de carreira pode escolher entre o salário do cargo de origem e o subsídio do cargo político. O valor da folha já tem o desconto do teto." : "") : null,
@@ -4414,6 +4424,7 @@
       add(corpo, topo(2, 2),
         h("h2", { id: "guia-titulo" }, "Governo federal"),
         h("p", { class: "discreto" }, "Presidente, vice e ministros no cargo hoje. Toque num nome para ver quanto ganha e quanto custa."),
+        avisoMinistros(),
         h("input", { type: "search", id: "guia-filtro", placeholder: "Filtrar por nome ou ministério", "aria-label": "Filtrar por nome ou ministério", autocomplete: "off", oninput: (e) => pintar(e.target.value) }),
         lista,
         h("div", { class: "guia__rodape" },

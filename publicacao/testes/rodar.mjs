@@ -211,14 +211,15 @@ const pessoaDeFora = (f) => {
   return [];
 };
 const slugTxtT = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const idFonteT = (id) => id.replace(/[^A-Za-z0-9]+/g, "-"); // o mesmo id que o gerar.mjs e o app.js põem na linha ("porto_velho" vira "porto-velho")
 const TESTES_FORA = FORA_T.flatMap((f) => pessoaDeFora(f).filter(Boolean).map((url, i) => ({ nome: `fora-de-dia-${f.id.replace("/", "-")}-${i}`, url, acao: true,
-  depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)); await esp(2500); const f = [], a = document.querySelector('a[href="/atualizacao#fonte-${f.id.replace("/", "-")}"]');
-    if (!a) return ["sem a linha com o link para /atualizacao#fonte-${f.id.replace("/", "-")}"]; const t = a.closest("p, li").textContent.replace(/\\u00a0/g, " ");
+  depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)); await esp(2500); const f = [], a = document.querySelector('a[href="/atualizacao#fonte-${idFonteT(f.id)}"]');
+    if (!a) return ["sem a linha com o link para /atualizacao#fonte-${idFonteT(f.id)}"]; const t = a.closest("p, li").textContent.replace(/\\u00a0/g, " ");
     if (!t.includes("Dados até ${mesT(f.ultimo_mes)}")) f.push("a linha não diz Dados até ${mesT(f.ultimo_mes)}: " + t);
     if (!/Ver Atualização dos dados/.test(t)) f.push("sem o texto do link: " + t);
     const motivo = ${JSON.stringify(f.texto)}.slice(-30).toLowerCase(); if (/:[^.]*:/.test(t.replace(/Dados até[^.]*\\./, ""))) f.push("dois dois-pontos na mesma frase: " + t); if (!${JSON.stringify(["assembleias/pr", "vereadores/recife", "folhas/SP"].includes(f.id))} && !t.toLowerCase().includes(motivo)) f.push("a linha não traz o motivo do situacao.json: " + t);
-    if (${f.id.startsWith("viagens/") ? "false" : "true"}) { const html = await (await fetch(location.pathname)).text(); if (!html.includes('href="/atualizacao#fonte-${f.id.replace("/", "-")}"')) f.push("a linha não está no HTML entregue"); }
-    const r = await fetch("/atualizacao"); const h = await r.text(); if (!h.includes('id="fonte-${f.id.replace("/", "-")}"')) f.push("/atualizacao não tem a linha fonte-${f.id.replace("/", "-")}"); return f; })()` })));
+    if (${f.id.startsWith("viagens/") ? "false" : "true"}) { const html = await (await fetch(location.pathname)).text(); if (!html.includes('href="/atualizacao#fonte-${idFonteT(f.id)}"')) f.push("a linha não está no HTML entregue"); }
+    const r = await fetch("/atualizacao"); const h = await r.text(); if (!h.includes('id="fonte-${idFonteT(f.id)}"')) f.push("/atualizacao não tem a linha fonte-${idFonteT(f.id)}"); return f; })()` })));
 // e a fonte em dia não ganha nada: nem Assembleia de SP (lista nem pessoa)
 // C-022: nas capitais com a folha da Câmara, "Um vereador recebe R$ X por mês" é a mediana da coluna "Vai para o bolso" da lista; o mesmo número no cartão do topo, no primeiro parágrafo e na descrição.
 // Cidade acima do teto da faixa só leva o número com a explicação (Cuiabá, com a conta da nota da cidade); Goiânia e as cidades sem folha (Campinas) ficam sem ele.
@@ -633,6 +634,26 @@ const PAGINAS = [
       if (!ops.some((o) => /^Custo por mês/.test(o))) f.push("o ranking de Vitória devia ter o custo por mês (sem verba, ele é completo): " + ops.join(" | "));
       if (!/não instituiu cota parlamentar[^]*Por isso não há ranking de verba/.test(document.querySelector("#ranking").innerText)) f.push("o ranking não tem a nota de que não há verba");
       return f; })()` },
+  // o salário mínimo do governador é o do ano de hoje (Brasília): com o de 2027 já nos dados, dezembro segue com R$ 1.621 e janeiro usa R$ 1.743
+  ...[["2026-12-31T23:30:00-03:00", "1.621"], ["2027-01-01T00:30:00-03:00", "1.743"]].map(([relogio, v]) => ({ nome: `governador-salario-minimo-${relogio.slice(0, 10)}`, url: "/governador/sp", relogio,
+    simular: (c) => { if (c !== "/dados/indice/dados.json" && c !== "/dados/dados.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")); d.meta.salario_minimo["2027"] = 1743; return JSON.stringify(d); },
+    pagina: [new RegExp(`salários mínimos de R\\$\\s${v.replace(".", "\\.")}`)] })),
+  // entre 05/01/2027 e o mês de janeiro no Portal, a inicial e o guia avisam que quem tomou posse ainda não aparece; antes e depois, não
+  ...[["0401", "2027-01-04T12:00:00-03:00", 202611, false], ["0501", "2027-01-05T00:30:00-03:00", 202611, true], ["portal-jan", "2027-03-02T12:00:00-03:00", 202701, false]].map(([n, relogio, mes, tem]) => ({ nome: `ministros-aviso-${n}`, acao: true, url: "/", relogio,
+    simular: (c) => { if (c !== "/dados/indice/dados.json" && c !== "/dados/dados.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")); d.meta.ultimo_mes_executivo = mes; return JSON.stringify(d); },
+    depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), re = /Quem tomou posse em janeiro de 2027 aparece quando o Portal/;
+      await esp(1500);
+      const s = document.querySelector("#governo"); if (!s) return ["sem a seção Governo federal"];
+      if (re.test(s.textContent) !== ${tem}) f.push("a seção Governo federal " + (${tem} ? "devia ter" : "não devia ter") + " o aviso");
+      document.querySelector("#abrir-guia").click(); await esp(600);
+      const op = [...document.querySelectorAll("#guia button")].find((b) => /Governo federal/.test(b.textContent)); if (!op) return f.concat("sem a opção Governo federal no guia");
+      op.click(); await esp(600);
+      if (re.test(document.querySelector("#guia").textContent) !== ${tem}) f.push("o guia " + (${tem} ? "devia ter" : "não devia ter") + " o aviso");
+      return f; })()` })),
+  // o período inteiro do governo federal passa por dois mandatos a partir de jan/2027: o rótulo diz desde quando (Câmara e Senado continuam "Mandato todo")
+  { nome: "periodo-governo-federal", url: ENDERECOS["dep-204536"] && "/lula", pagina: [/Desde fev\/2023/], semPagina: [/Mandato todo/] },
+  { nome: "periodo-deputado", url: ENDERECOS["dep-204536"] ? `/${ENDERECOS["dep-204536"]}` : null, pagina: [/Mandato todo/] },
   { nome: "comparar-sao-luis-com-sp", acao: true, url: primeiro("ver-2111300-"), depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
       const campo = document.querySelector("#busca-comparar"); if (!campo) return ["sem o campo Comparar"];
