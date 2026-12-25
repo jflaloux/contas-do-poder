@@ -1766,7 +1766,7 @@
         class: "cargo-opcao", href: urlDe(x.id), "aria-current": x.id === p.id ? "page" : null,
         onclick: () => { S.origem = "cargos"; evento("trocar_cargo", { para: x.id.split("-")[0], parlamentar: p.n }); },
       }, h("strong", null, x.k === "v" ? `${x.g} ${deCid(x.cid)}` : x.g), h("span", { class: "cargo-opcao__valor" }, custo(x)), h("small", null, quando(x))))),
-      h("p", { class: "pequeno discreto", style: "margin:0" }, "Não se somam: para ficar na Prefeitura, o vereador se licencia da Câmara, e um suplente assume a cadeira. Cada página mostra só os meses daquele cargo."));
+      h("p", { class: "pequeno discreto", style: "margin:0" }, "Não se somam: para ficar na Prefeitura, o vereador se licencia da Câmara, e um suplente assume a cadeira. Cada página mostra só os meses daquele cargo. O custo como vereador inclui os gastos do mandato, quando publicados; o da Prefeitura só tem o que a pessoa recebe."));
   }
   // vereador e deputado estadual: períodos no cargo (suplente, licença), a data da equipe e o limite da verba
   const dataTxt = (s) => `${s.slice(6, 8)}/${s.slice(4, 6)}/${s.slice(0, 4)}`;
@@ -2477,6 +2477,18 @@
   }
   // no Comparar: os gastos do cargo ou do mandato não são publicados (ou só as diárias, nos tribunais, que ficam fora do total)
   const semGastos = (x) => soBolso(x) || verbaNaoLida(x);
+  // sem cota, verba nem equipe de gabinete na fonte: quem só tem o que recebe e o governo federal (presidente, vice e ministros)
+  const semGabinete = (x) => soBolso(x) || x.k === "e";
+  // governo federal ao lado de quem tem outros gastos publicados (as viagens de um, a cota do outro): a diferença fica, e a nota diz o que entra em cada um
+  const GASTOS_NOTA = { cota_parlamentar: "a cota parlamentar", diarias: "as diárias", outros_gastos_mandato: "outros gastos do mandato", viagens_oficiais: "as viagens oficiais", verba_gabinete: "a verba do gabinete" };
+  function notaGastosDiferentes(p, o, r1, r2) {
+    if (semGastos(p) || semGastos(o) || ![p, o].some((x) => x.k === "e" || x.k === "j")) return null;
+    const entra = (r) => ORDEM_CUSTA.filter((c) => Math.round(porMes({ ...r, cats: r.catsMes }, c))).map((c) => GASTOS_NOTA[c]);
+    const a = entra(r1), b = entra(r2);
+    if (a.join() === b.join()) return null;
+    const de = (x, l) => (l.length ? `de ${x.n}, ${listaE(l)}` : `de ${x.n}, nenhum gasto publicado no período`);
+    return h("p", { class: "nota" }, `O que entra nos gastos e no custo por mês não é o mesmo: ${de(p, a)}; ${de(o, b)}.`);
+  }
   // a nota embaixo da comparação, com o nome de quem não tem os gastos
   function notaSemGastos(p, o, r1, r2) {
     const pares = [[p, r1], [o, r2]].filter(([x]) => semGastos(x));
@@ -2517,12 +2529,12 @@
             // na fonte que lemos: "não publicados" (ou "não há", onde a Câmara não tem verba) e sem diferença, para ninguém parecer mais barato por isso.
             // As diárias de viagem dos tribunais são publicadas: aparecem, e só se comparam com outras diárias
             const doGasto = nome === "Gastos do mandato ou do cargo", doCusto = nome === "Custo por mês", daVerba = nome === "Cota parlamentar" || nome.startsWith("Verba do gabinete"),
-              daEquipe = nome === "Equipe do gabinete" || nome === "Pessoas na equipe" || nome === "Por pessoa da equipe" || nome === "Jetons";
+              daEquipe = nome === "Equipe do gabinete" || nome === "Pessoas na equipe" || nome === "Por pessoa da equipe", jetons = nome === "Jetons";
             const celula = (x, v) => {
               if (doGasto && x.k === "t" && Math.round(v)) return `${fmt(v)} em diárias`;
               if (doGasto && semGastos(x)) return "não publicados";
-              if (daVerba && soBolso(x)) return "não se aplica";
-              if (daEquipe && soBolso(x) && !Math.round(v)) return "não publicados";
+              if (daVerba && semGabinete(x) && !Math.round(v)) return "não se aplica";
+              if ((daEquipe && semGabinete(x) || jetons && soBolso(x)) && !Math.round(v)) return "não publicados";
               if (nome.startsWith("Verba do gabinete") && verbaNaoLida(x)) return "não publicados";
               return (doGasto || nome.startsWith("Verba do gabinete")) && semVerbaCasa(x) ? "não há" : fmt(v);
             };
@@ -2530,11 +2542,12 @@
             const semComparar = doGasto ? (semGastos(p) || semGastos(o)) && !soDiarias
               : doCusto ? semGastos(p) !== semGastos(o)
               : nome.startsWith("Verba do gabinete") ? semGastos(p) || semGastos(o)
-              : (daVerba || daEquipe) && (soBolso(p) || soBolso(o));
+              : (daVerba || daEquipe) ? semGabinete(p) || semGabinete(o) : jetons && (soBolso(p) || soBolso(o));
             return h("tr", null, h("td", null, nome), h("td", { class: "num" }, celula(p, a)), h("td", { class: "num" }, celula(o, b)),
               h("td", { class: semComparar ? "" : igual ? "" : dif > 0 ? "dif-mais" : "dif-menos" }, semComparar ? "não se compara" : igual ? "igual" : `${dif > 0 ? "+" : "−"}${fmt(Math.abs(dif))}${pct !== null ? ` (${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct)}%)` : ""}`));
           })))),
           notaSemGastos(p, o, r1, r2),
+          notaGastosDiferentes(p, o, r1, r2),
           h("div", { class: "acoes" },
             h("a", { href: urlDe(o.id), class: "pequeno", onclick: () => { S.origem = "comparar"; } }, `Ver o contracheque de ${o.n}`),
             h("button", { type: "button", class: "link-botao pequeno", onclick: () => { S.outro = null; render(); irPara("comparar"); } }, "Tirar da comparação")),

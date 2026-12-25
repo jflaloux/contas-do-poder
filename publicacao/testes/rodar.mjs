@@ -66,7 +66,8 @@ const SEM_PAGINA = Object.entries(ENDERECOS).filter(([id, c]) => id.startsWith("
 const IDS_COMP = (() => {
   const D = lerDados("dados.json"), J = lerDados("judiciario.json");
   const de = (f) => ((J.p || []).filter((p) => ENDERECOS[p.id] && p.per["2025"] && p.per["2025"].m >= 3 && f(p)).sort((a, b) => a.n.localeCompare(b.n))[0] || {}).n || "";
-  return { senador: D.p.filter((p) => p.k === "s" && p.x && p.per["2025"] && p.per["2025"].m === 12 && ENDERECOS[p.id]).map((p) => p.id).sort()[0], prefeito: (lerDados("prefeituras.json").p.find((p) => p.n === "Ricardo Nunes") || {}).id, stf: de((p) => p.org === "STF" && !p.per["2025"].c), diarias: de((p) => p.per["2025"].c > 0) };
+  const sen = D.p.filter((p) => p.k === "s" && p.x && p.per["2025"] && p.per["2025"].m === 12 && ENDERECOS[p.id]).sort((a, b) => (a.id < b.id ? -1 : 1))[0] || {};
+  return { senador: sen.id, nomeSenador: sen.n, prefeito: (lerDados("prefeituras.json").p.find((p) => p.n === "Ricardo Nunes") || {}).id, stf: de((p) => p.org === "STF" && !p.per["2025"].c), diarias: de((p) => p.per["2025"].c > 0) };
 })();
 function comparar(nome, id, outro, q) {
   return { nome, acao: true, url: ENDERECOS[id] && outro ? `/${ENDERECOS[id]}?periodo=2025` : null, depois: `(async () => {
@@ -79,7 +80,19 @@ function comparar(nome, id, outro, q) {
       if (!linhas.length) return ["sem a tabela"];
       const de = (n) => linhas.find((l) => l[0] === n), g = de("Gastos do mandato ou do cargo"), c = de("Custo por mês");
       const gastos = ${JSON.stringify(q.gastos)};
-      if (!gastos) { if (g) f.push("a linha dos gastos não devia aparecer: " + JSON.stringify(g)); }
+      // lado: a coluna de quem é do governo federal; publicado: a de quem teve os dois cargos (nada dele pode virar "não publicados")
+      const lado = ${q.lado || 0}, pub = ${q.publicado || 0};
+      if (lado) {
+        if (g && (g[1] === "não publicados" || g[2] === "não publicados" || g[3] === "não se compara")) f.push("os gastos publicados se comparam: " + JSON.stringify(g));
+        for (const l of linhas) {
+          if (/^(Cota|Verba|Equipe|Pessoas na|Por pessoa)/.test(l[0])) {
+            const quer = /^(Cota|Verba)/.test(l[0]) ? "não se aplica" : "não publicados";
+            if (l[lado] !== quer || l[3] !== "não se compara") f.push("devia dizer " + quer + " e não se compara: " + JSON.stringify(l));
+            if (pub && /não (publicados|se aplica)/.test(l[pub])) f.push("o publicado de quem teve os dois cargos sumiu: " + JSON.stringify(l));
+          }
+        }
+        if (!linhas.some((l) => /^Cota/.test(l[0]))) f.push("sem a linha da cota");
+      } else if (!gastos) { if (g) f.push("a linha dos gastos não devia aparecer: " + JSON.stringify(g)); }
       else if (!g || !g[2].endsWith(gastos[1]) || g[3] !== gastos[2]) f.push("a linha dos gastos devia dizer " + gastos[1] + " e " + gastos[2] + ": " + JSON.stringify(g));
       if (!c || (c[3] === "não se compara") !== ${q.custo === "não se compara"}) f.push("o custo por mês: " + JSON.stringify(c));
       const semDado = linhas.filter((l) => /Gastos|Equipe|Pessoas|Por pessoa|Cota|Verba/.test(l[0]) && (l[2] === "R$ 0" || l[2] === "0"));
@@ -772,6 +785,15 @@ const PAGINAS = [
   comparar("comparar-senador-prefeito", IDS_COMP.senador, "Ricardo Nunes", { gastos: ["", "não publicados", "não se compara"], custo: "não se compara", nota: /Os gastos do cargo de Ricardo Nunes não são publicados por pessoa/ }),
   comparar("comparar-deputado-ministro-stf", "dep-204536", IDS_COMP.stf, { gastos: ["", "não publicados", "não se compara"], custo: "não se compara", nota: /não são publicados por pessoa/ }),
   comparar("comparar-deputado-ministro-diarias", "dep-204536", IDS_COMP.diarias, { gastos: ["", "em diárias", "não se compara"], custo: "não se compara", nota: /a fonte traz só as diárias de viagem, que ficam à parte/ }),
+  // o governo federal não tem cota nem equipe de gabinete na fonte; as viagens são publicadas e se comparam, com a nota do que entra em cada um
+  comparar("comparar-ministro-deputado", "exe-1041155", "Tabata Amaral", { gastos: ["", "", null], custo: "compara", lado: 1, nota: /de Luiz Marinho, as viagens oficiais; de Tabata Amaral, a cota parlamentar/ }),
+  comparar("comparar-presidente-senador", "exe-3116237", IDS_COMP.nomeSenador, { gastos: ["", "", null], custo: "compara", lado: 1, nota: /de Lula, as viagens oficiais; de .*a cota parlamentar/ }),
+  // quem teve os dois cargos: o que é publicado dele continua na tabela
+  comparar("comparar-dois-cargos-ministro", "jun-215400", "Geraldo Alckmin", { gastos: ["", "", null], custo: "compara", lado: 2, publicado: 1, nota: /de André Fufuca, .*viagens oficiais.*; de Geraldo Alckmin, as viagens oficiais/ }),
+  { nome: "faixa-prefeitura-vereador", url: ENDERECOS["pre-3550308-paulo-jesus-frange"] ? `/${ENDERECOS["pre-3550308-paulo-jesus-frange"]}` : null, acao: true, depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const t = (document.querySelector("nav.cargos") || {}).textContent || "";
+      return t.includes("O custo como vereador inclui os gastos do mandato, quando publicados; o da Prefeitura só tem o que a pessoa recebe.") ? [] : ["a faixa dos dois cargos não diz o que o custo inclui: " + t]; })()` },
   comparar("comparar-prefeito-governador", IDS_COMP.prefeito, "Tarcísio de Freitas", { gastos: null, custo: "compara", nota: /O custo por mês dos dois só tem o que vai para o bolso/ }),
   { nome: "comparar-sao-luis-com-sp", acao: true, url: primeiro("ver-2111300-"), depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
