@@ -378,6 +378,11 @@ a.fonte:hover { border-color: var(--accent); }
 .destaque { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; font-weight: 600; }
 .compartilhar { padding: 16px 22px 20px; display: grid; gap: 12px; }
 .nota { font-size: .9rem; color: var(--ink-2); max-width: 42.4em; }
+/* inicial: listas por cargo e os 27 estados (C-030). O preenchimento nos links dá área de toque de 24 px ou mais sem afastar as linhas além do que a altura delas já dá */
+.atalhos { display: grid; gap: 14px; font-size: .9rem; color: var(--ink-2); max-width: 60em; }
+.atalhos p { margin: 0; line-height: 2.2; }
+.atalhos__rotulo { display: block; font-weight: 600; color: var(--ink); }
+.atalhos a { padding: 5px 0; }
 /* rosa só para dado que falta ou que a fonte não publica; explicação e fato vão na caixa neutra */
 .aviso { font-size: .9rem; background: var(--alerta-soft); color: var(--alerta-ink); border-radius: 10px; padding: 10px 12px; }
 /* link dentro do aviso (rosa): o verde dos links não tem contraste sobre ele; usa a cor do texto, sublinhada */

@@ -4285,8 +4285,7 @@
       h("h2", null, "Um parlamentar e um ministro típicos"),
       h("div", { class: "grade-cartoes grade-cartoes--3" }, bloco("d", "Deputado federal"), bloco("s", "Senador"), bloco("e", "Ministro de Estado")),
       h("p", { class: "nota" }, "Custo total: o que vai para o bolso (salário, 13º e auxílios, em valor bruto) mais os gastos do mandato pagos com dinheiro público (cota parlamentar, diárias e outros gastos). A equipe do gabinete fica à parte, porque é dinheiro que paga outras pessoas. Para os ministros, o bolso inclui os jetons de conselhos e os gastos do cargo são as viagens oficiais."),
-      h("div", { class: "acoes" }, h("button", { type: "button", class: "botao", onclick: abrirGuia }, "Descobrir os meus representantes")),
-      h("p", { class: "nota" }, "Listas por cargo: ", h("a", { href: "/deputados-federais" }, "deputados federais"), " · ", h("a", { href: "/senadores" }, "senadores"), " · ", h("a", { href: "/ministros" }, "ministros"), " · ", h("a", { href: "/governadores" }, "governadores"), " · ", h("a", { href: "/cidades" }, "cidades por estado"), document.querySelector('meta[name="dado-brasil"]') ? [" · ", h("a", { href: "/brasil" }, "o Brasil em números")] : null, "."));
+      h("div", { class: "acoes" }, h("button", { type: "button", class: "botao", onclick: abrirGuia }, "Descobrir os meus representantes")));
   }
   // "No Brasil" na inicial: os três quadros vêm prontos do build (<meta name="dado-brasil">, feita a partir dos arquivos de dados), sem baixar municipios.json nem balanco.json
   function secBrasil() {
@@ -4301,6 +4300,14 @@
         estatistica(c.r, c.v, c.s)))),
       h("p", { class: "nota" }, "Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte." + (((document.querySelector('meta[name="dado-brasil-leitura"]') || {}).content) ? ` ${document.querySelector('meta[name="dado-brasil-leitura"]').content}` : "")),
       h("p", null, h("a", { class: "botao botao--leve", href: "/brasil", onclick: () => { S.origem = "inicio"; evento("abrir_brasil", { origem: "inicio" }); } }, "Ver todos os números do Brasil\u00a0→")));
+  }
+  // C-030: as listas por cargo e a página do governador de cada estado, abaixo do "No Brasil" (o mesmo que o gerar.mjs põe no HTML, em atalhosHTML)
+  function secAtalhos() {
+    const linha = (rotulo, links) => h("p", null, h("span", { class: "atalhos__rotulo" }, rotulo), " ", links.map(([t, u], i) => [i ? "\u00a0· " : null, h("a", { href: u }, t)]));
+    const ufs = (GOV.e || []).map((e) => e.uf).filter((uf) => ESTADOS[uf]).sort((a, b) => ESTADOS[a].localeCompare(ESTADOS[b], "pt-BR"));
+    return h("nav", { class: "atalhos", "aria-label": "Listas por cargo e por estado" },
+      linha("Listas por cargo:", [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice"], ["Cidades por estado", "/cidades"]]),
+      ufs.length ? linha("Salário do governador em cada estado:", ufs.map((uf) => [ESTADOS[uf], `/governador/${uf.toLowerCase()}`])) : null);
   }
   const METRICAS = {
     custo: { nome: "Custo por mês", nomeP: "Quanto recebe por mês", v: (r) => r.tm, cls: "barra__fill--neutra", fmt: reais },
@@ -4521,10 +4528,10 @@
     }
     ligarBusca(campo, sug, (p) => { S.origem = "busca_topo"; escolher(p.id); }, null, true, "busca_topo");
   }
-  // Os números da abertura levam ao grupo: o ranking já no grupo (deputados, deputados estaduais do estado escolhido ou
-  // de SP, vereadores, prefeituras), a lista do governo federal aberta, os 27 governadores, a página do Judiciário
+  // Os números da abertura (os mesmos endereços do gerar.mjs, que o Google lê): deputados e senadores, governo federal, governadores e Judiciário levam à
+  // página do grupo. Deputados estaduais, vereadores e prefeituras não têm uma lista nacional: o toque abre o ranking já no grupo (abrirNumero)
   // O 8º quadro ("x": o último mês dos dados e quando foram atualizados) leva à página /atualizacao
-  const ALVO_NUMERO = { d: "/#ranking", e: "/#governo", g: "/#governadores", t: "/judiciario", a: "/#ranking", v: "/#ranking", p: "/#ranking", x: "/atualizacao" };
+  const ALVO_NUMERO = { d: "/deputados-federais", e: "/ministros", g: "/governadores", t: "/judiciario", a: "/#ranking", v: "/#ranking", p: "/#ranking", x: "/atualizacao" };
   const NOME_NUMERO = { d: "deputados_senadores", e: "governo", g: "governadores", t: "judiciario", a: "deputados_estaduais", v: "vereadores", p: "prefeituras", x: "atualizacao" };
   // Quando os dados foram gerados pela última vez, "DD/MM/AAAA": o publicacao/gerar.mjs põe a data mais recente entre os
   // arquivos de dados em <meta name="dados-atualizados">; sem ele (site sem o build), a data do dados.json
@@ -4533,18 +4540,9 @@
     return m && /^\d{4}-\d{2}-\d{2}$/.test(m.content) ? dataBR(m.content) : D_atualizado();
   }
   const D_atualizado = () => String((S.D && S.D.meta && S.D.meta.atualizado) || "");
+  // o ranking, já no grupo (deputados estaduais do estado escolhido ou de SP; vereadores e prefeituras de SP): refaz só a seção
   function abrirNumero(grupo) {
-    evento("abrir_numero", { grupo: NOME_NUMERO[grupo] });
-    if (grupo === "t" || grupo === "x") { S.origem = "numeros"; navegar(ALVO_NUMERO[grupo]); return; }
     if (S.sel || S.gov || S.cidade || S.extra) { navegar(ALVO_NUMERO[grupo]); return; } // os números só aparecem na página inicial
-    if (grupo === "e") { const l = $("#lista-governo"); if (l && l.abrir) l.abrir(); irPara("governo"); return; }
-    if (grupo === "g") {
-      const b = [...document.querySelectorAll("#governadores button")].find((x) => /^Ver os \d+ governadores/.test(x.textContent));
-      if (b) b.click();
-      irPara("governadores");
-      return;
-    }
-    // o ranking, já no grupo: refaz só a seção
     const R = S.rank;
     if (R.casa !== grupo) {
       Object.assign(R, { casa: grupo, metrica: "custo", uf: "", completo: false });
@@ -4561,10 +4559,11 @@
     const D = S.D;
     const chips = $("#chips-info");
     chips.textContent = "";
-    // cada número leva ao grupo dele (abrirNumero); o href serve a quem abre em outra aba
+    // no grupo com página, o link a abre (ligarLinksInternos) e aqui só se anota o clique; no que vai ao ranking, o toque rola até ele
     const numero = (n, texto, grupo) => h("a", { class: "numero", href: ALVO_NUMERO[grupo], onclick: (ev) => {
       if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button) return;
-      ev.preventDefault(); abrirNumero(grupo);
+      evento("abrir_numero", { grupo: NOME_NUMERO[grupo] });
+      if (ALVO_NUMERO[grupo] === "/#ranking") { ev.preventDefault(); abrirNumero(grupo); } else S.origem = "numeros";
     } }, h("strong", null, n.toLocaleString("pt-BR")), h("span", null, texto)); // 1.064
     const nVer = D.p.filter((p) => p.x && p.k === "v").length, nPref = D.p.filter((p) => p.x && p.k === "p").length;
     const nEst = D.p.filter((p) => p.x && p.k === "a").length, ests = estadosAssembleia().length;
@@ -6192,7 +6191,7 @@
       document.title = TITULO_INICIAL;
       if (S.naoAchada) app.append(h("p", { class: "aviso" }, "Não achamos esta página. Procure pelo nome acima ou veja os destaques abaixo."));
       // no celular, as seções longas da inicial ficam com o título e um "Ver ..." (no computador, abertas); a busca de cidade e os três números ficam à vista
-      app.append(...[chamadaBalanco(), secTipicos(), secBrasil(), recolherNoCelular(secGoverno(), "governo", "Ver o presidente, o vice e os ministros"), recolherNoCelular(secGovernadores(null), "governadores", "Ver os governadores"),
+      app.append(...[chamadaBalanco(), secTipicos(), secBrasil(), secAtalhos(), recolherNoCelular(secGoverno(), "governo", "Ver o presidente, o vice e os ministros"), recolherNoCelular(secGovernadores(null), "governadores", "Ver os governadores"),
         recolherNoCelular(secJudiciarioInicio(), "judiciario-inicio", "Ver os tribunais superiores"), secCamaras(null), rankingInicio(), recolherNoCelular(secResumoGeral(), "resumo", "Ver o resumo para compartilhar")].filter(Boolean));
       navSecoes(["tipico", "governo", "governadores", "judiciario-inicio", "cidades", "ranking", "resumo", "entenda", "fontes"]);
     }

@@ -231,6 +231,16 @@ function brasilInicialHTML() {
     + `<p class="nota">Cada número tem um período e um conceito próprios: não se somam. A equipe do gabinete da Câmara é dado publicado e entra no total dos deputados; a do Senado é estimativa e fica à parte. ${BRASIL.leitura.texto ? ` ${BRASIL.leitura.texto}` : ""}</p>`
     + `<p><a class="botao botao--leve" href="/brasil">Ver todos os números do Brasil\u00a0→</a></p></section>`;
 }
+// C-030: abaixo do "No Brasil", os links para as listas por cargo e para a página do governador de cada estado, no HTML que o Google lê (o app.js desenha o
+// mesmo em secAtalhos: mudando aqui, mude lá). "Deputados estaduais" vai para /indice, a página que tem o link das 27 Assembleias (não há lista nacional).
+function atalhosHTML() {
+  const linha = (rotulo, links) => `<p><span class="atalhos__rotulo">${rotulo}</span> ${links.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("\u00a0· ")}</p>`;
+  const ufs = GOV.e.map((e) => e.uf).filter((uf) => ESTADOS[uf]).sort((a, b) => ESTADOS[a].localeCompare(ESTADOS[b], "pt-BR"));
+  return `<nav class="atalhos" aria-label="Listas por cargo e por estado">`
+    + linha("Listas por cargo:", [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice"], ["Cidades por estado", "/cidades"]])
+    + (ufs.length ? linha("Salário do governador em cada estado:", ufs.map((uf) => [ESTADOS[uf], `/governador/${uf.toLowerCase()}`])) : "")
+    + `</nav>`;
+}
 const semAcento = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const slugTxt = (t) => semAcento(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 const fmt = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
@@ -425,16 +435,16 @@ const DATA_ATUALIZADA = (() => {
 // Os mesmos blocos que o app.js põe em #chips-info (montarCabecalho), já no HTML: assim a abertura tem a altura certa
 // desde o começo e não cresce quando o app.js chega (a página não pula). Mudando o texto lá, mude aqui.
 function numerosHTML() {
-  // cada número leva ao grupo dele (como no app.js: ALVO_NUMERO)
+  // cada número leva à página ou ao ranking do grupo dele (como no app.js: ALVO_NUMERO)
   const numero = (n, texto, href) => `<a class="numero" href="${href}"><strong>${n.toLocaleString("pt-BR")}</strong><span>${esc(texto)}</span></a>`; // 1.064
   const noCargo = (xs, f) => xs.filter((p) => p.x && f(p)).length;
   const camaras = Object.entries(CAM.meta.cidades || {}), prefs = Object.entries(PRE.meta.cidades || {});
   const ests = [...new Set(deputadosEstaduais.map((p) => p.uf))].filter((uf) => ((ASS.meta || {}).estados || {})[uf]);
   const nomeCid = ([cod, c]) => deCidade(cod, c.n);
   return [
-    numero(noCargo(D.p, (p) => p.k === "d" || p.k === "s"), "deputados e senadores no cargo", "/#ranking"),
-    numero(noCargo(D.p, (p) => p.k === "e"), "no governo federal", "/#governo"),
-    GOV.e.length ? numero(GOV.e.length, "governadores", "/#governadores") : "",
+    numero(noCargo(D.p, (p) => p.k === "d" || p.k === "s"), "deputados e senadores no cargo", "/deputados-federais"),
+    numero(noCargo(D.p, (p) => p.k === "e"), "no governo federal", "/ministros"),
+    GOV.e.length ? numero(GOV.e.length, "governadores", "/governadores") : "",
     judiciario.length ? numero(noCargo(judiciario, () => true), "nos tribunais superiores, no CNJ e na PGR", "/judiciario") : "",
     ests.length ? numero(noCargo(deputadosEstaduais, () => true), ests.length === 1 ? `deputados estaduais ${deUF(ests[0])}` : `deputados estaduais em ${ests.length} estados`, "/#ranking") : "",
     camaras.length ? numero(noCargo(CAM.p, () => true), camaras.length === 1 ? `vereadores ${nomeCid(camaras[0])}` : `vereadores em ${camaras.length} capitais`, "/#ranking") : "",
@@ -484,7 +494,7 @@ MODELO = MODELO.replace(/<\/head>/, `<meta name="correcoes-paginas" content="${e
 {
   const espera = '<main id="app" tabindex="-1">\n    <p class="carregando">Carregando os números oficiais…</p>\n  </main>';
   if (!MODELO.includes(espera)) throw new Error("index.html mudou: não achei o <main> da inicial com o Carregando");
-  MODELO = MODELO.replace(espera, `<main id="app" tabindex="-1">\n    ${brasilInicialHTML()}\n    <p class="carregando">Carregando os números oficiais…</p>\n  </main>`);
+  MODELO = MODELO.replace(espera, `<main id="app" tabindex="-1">\n    ${brasilInicialHTML()}\n    ${atalhosHTML()}\n    <p class="carregando">Carregando os números oficiais…</p>\n  </main>`);
 }
 
 // ------------------------------------------------------------------ a página pronta

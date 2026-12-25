@@ -363,7 +363,36 @@ const leiT = (url, cod) => { const cc = lerDados("camaras.json").meta.cidades[co
 const TESTES_CAPITAL = [bolsoCapitalT("/cidade/sao-luis-ma"), bolsoCapitalT("/cidade/cuiaba-mt", { expl: true }), bolsoCapitalT("/cidade/recife-pe"), leiT("/cidade/sao-paulo-sp", "3550308"), leiT("/cidade/belo-horizonte-mg", "3106200"), leiT("/cidade/porto-alegre-rs", "4314902"), leiT("/cidade/boa-vista-rr", "1400100"), leiT("/cidade/fortaleza-ce", "2304400"), leiT("/cidade/rio-de-janeiro-rj", "3304557"), semBolsoT("/cidade/goiania-go"), semBolsoT("/cidade/rio-branco-ac"), semBolsoT("/cidade/campinas-sp")];
 const TESTE_FORA_EM_DIA = { nome: "fora-de-dia-sp-nada", url: "/deputados-estaduais/sp", acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2000)); return document.querySelector('a[href^="/atualizacao#fonte-"]') ? ["a página da Assembleia de SP (em dia) ganhou a linha de dado fora de dia"] : []; })()` };
 
+// C-030: os contadores da abertura e as duas linhas de links da inicial. A mesma conferência no HTML entregue (o que o Google lê) e na página já desenhada
+const ESTADOS_ORDEM = ["Acre", "Alagoas", "Amapá", "Amazonas", "Bahia", "Ceará", "Distrito Federal", "Espírito Santo", "Goiás", "Maranhão", "Mato Grosso", "Mato Grosso do Sul", "Minas Gerais", "Pará", "Paraíba", "Paraná", "Pernambuco", "Piauí", "Rio de Janeiro", "Rio Grande do Norte", "Rio Grande do Sul", "Rondônia", "Roraima", "Santa Catarina", "São Paulo", "Sergipe", "Tocantins"];
+const UFS_ORDEM = ["ac", "al", "ap", "am", "ba", "ce", "df", "es", "go", "ma", "mt", "ms", "mg", "pa", "pb", "pr", "pe", "pi", "rj", "rn", "rs", "ro", "rr", "sc", "sp", "se", "to"];
+const ATALHOS = [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice"], ["Cidades por estado", "/cidades"]];
+const CONTADORES = ["/deputados-federais", "/ministros", "/governadores", "/judiciario", "/#ranking", "/#ranking", "/#ranking", "/atualizacao"];
+const CONFERE_ATALHOS = `(doc) => { const f = [], quer = ${JSON.stringify([ATALHOS, UFS_ORDEM.map((uf, i) => [ESTADOS_ORDEM[i], `/governador/${uf}`])])}, contadores = ${JSON.stringify(CONTADORES)};
+  const hrefs = [...doc.querySelectorAll("#chips-info a.numero")].map((a) => a.getAttribute("href")); if (hrefs.join() !== contadores.join()) f.push("contadores: " + hrefs.join(" "));
+  const ps = [...doc.querySelectorAll("#app > nav.atalhos > p")]; if (ps.length !== 2) return f.concat("deviam ser 2 linhas de links: " + ps.length);
+  ps.forEach((p, i) => { const links = [...p.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]); if (JSON.stringify(links) !== JSON.stringify(quer[i])) f.push("linha " + (i + 1) + ": " + JSON.stringify(links));
+    const txt = p.textContent.replace(/\\u00a0/g, " ").replace(/\\s+/g, " ").trim(), esperado = ["Listas por cargo:", "Salário do governador em cada estado:"][i] + " " + quer[i].map((x) => x[0]).join(" · "); if (txt !== esperado) f.push("texto da linha " + (i + 1) + ": " + txt); });
+  const nav = doc.querySelector("#app > nav.atalhos"); if (!nav.previousElementSibling || nav.previousElementSibling.id !== "brasil") f.push("as linhas deviam vir logo abaixo do bloco No Brasil");
+  if ((doc.querySelector("#app").textContent.match(/Listas por cargo:/g) || []).length !== 1) f.push("'Listas por cargo:' devia aparecer uma vez só no miolo");
+  return f; }`;
 const PAGINAS = [
+  { nome: "inicio-links-no-html", url: "/", depois: `(async () => { const doc = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html"), f = (${CONFERE_ATALHOS})(doc);
+      for (const u of new Set([...doc.querySelectorAll("#chips-info a, #app > nav.atalhos a")].map((a) => a.getAttribute("href")))) { const r = await fetch(u); if (r.status !== 200) f.push(u + ": " + r.status); }
+      return f; })()` },
+  { nome: "inicio-links-na-pagina", url: "/", depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const f = (${CONFERE_ATALHOS})(document);
+      if (!document.querySelector("#tipico")) f.push("o aplicativo não desenhou a inicial");
+      for (const a of document.querySelectorAll("#app > nav.atalhos a")) for (const r of a.getClientRects()) if (r.height < 24 || r.width < 24) { f.push("área de toque menor que 24 px: " + a.textContent + " " + Math.round(r.width) + "x" + Math.round(r.height)); break; }
+      if (document.documentElement.scrollWidth > innerWidth + 1) f.push("rolagem horizontal: " + document.documentElement.scrollWidth);
+      return f; })()` },
+  { nome: "inicio-links-320", url: "/", largura: 320, depois: `(() => document.documentElement.scrollWidth > innerWidth + 1 ? ["rolagem horizontal: " + document.documentElement.scrollWidth] : [])()` },
+  // o toque: nos estaduais (como nos vereadores e prefeituras), o ranking já no grupo, sem sair da inicial; no Judiciário, a página do grupo
+  { nome: "inicio-contador-toque", acao: true, url: "/", depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)), f = []; await esp(1500);
+      const chip = (re) => [...document.querySelectorAll("#chips-info a.numero")].find((x) => re.test(x.textContent));
+      const a = chip(/deputados estaduais/); if (!a) return ["sem o contador dos deputados estaduais"]; a.click(); await esp(1500);
+      const ativo = document.querySelector("#ranking .grupo-pilulas button[aria-pressed='true']"); if (location.pathname !== "/" || !ativo || ativo.textContent !== "Deputados estaduais") f.push("o contador dos estaduais devia abrir o ranking deles na inicial: " + location.pathname + " " + (ativo && ativo.textContent));
+      const t = chip(/tribunais superiores/); if (!t) return f.concat("sem o contador do Judiciário"); t.click(); await esp(1500); if (location.pathname !== "/judiciario" || !document.querySelector("#judiciario")) f.push("o contador devia abrir /judiciario: " + location.pathname);
+      return f; })()` },
   ...TESTES_FORA, TESTE_FORA_EM_DIA, ...TESTES_CAPITAL,
   { nome: "inicio", url: "/", ter: [["#chips-info", 1]] },
   // o "Descobrir", passo 2 (SP) aberto: nada rola para o lado, a única rolagem é a do popup, os rótulos existem e "Ver todos" abre o grupo

@@ -1965,8 +1965,11 @@ do deputado não cabe. Se acrescentar uma seção ou alongar um rótulo, conferi
   desde 03/10/2026, `atualizacao`: o 8º quadro, "último mês dos dados · atualizado em DD/MM", que leva a `/atualizacao`;
   a data é a mais recente entre os arquivos de dados e a `situacao.json`, posta pelo `gerar.mjs` em
   `<meta name="dados-atualizados">`, e é a mesma do "Gerado em" do rodapé):
-  o ranking já no grupo (deputados estaduais do estado escolhido ou de SP; vereadores e prefeituras de SP), a lista do
-  governo aberta, os 27 governadores ou a página `/judiciario`. Na página inicial, o Judiciário mostra os presidentes
+  desde 25/12/2026, os de deputados e senadores, governo federal e governadores são links para a página do grupo
+  (`/deputados-federais`, `/ministros`, `/governadores`), como o do Judiciário (`/judiciario`); os de deputados estaduais,
+  vereadores e prefeituras, sem lista nacional, abrem o ranking já no grupo (os do estado escolhido ou de SP). Abaixo do "No Brasil" ficam as listas por cargo e a
+  página do governador de cada estado (`atalhosHTML` no `gerar.mjs`, `secAtalhos` no `app.js`). Na página inicial, o
+  Judiciário mostra os presidentes
   dos tribunais e o PGR e, apagados, os outros ministros do STF (`abrir_lista` com `judiciario_stf`).
   Judiciário (desde 02/10/2026): `ver_judiciario` (abriu `/judiciario`, com a origem); `ver_parlamentar`, `trocar_periodo`
   e `compartilhar` com `casa: judiciario`; `abrir_detalhe` com `categoria: mes_judiciario` (abriu um mês do contracheque);
