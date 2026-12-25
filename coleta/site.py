@@ -323,6 +323,19 @@ def em_curso_do_periodo(mm, fechado, cats_do_mes):
     return em_curso, extra
 
 
+def dia_da_leitura(meta, casa, hoje):
+    """O dia em que os dados da Casa ("camara" ou "senado") foram lidos: o da base anterior, se a parte ficou dela
+    (meta.base_anterior), ou o da base (meta.gerado_em); nunca depois de hoje. O prazo de 90 dias da cota (_fechado_90) conta
+    desse dia, não do dia da montagem: uma parte que deixou de ser lida (uma rodada que falhou; a 57ª legislatura, se a coleta
+    dela parar em fevereiro de 2027) não fecha um mês só porque o tempo passou, sem as notas que chegaram depois."""
+    from datetime import date
+    d = ((meta.get("base_anterior") or {}).get(casa) or {}).get("dados_de") or meta.get("gerado_em")
+    try:
+        return min(hoje, date.fromisoformat(str(d)[:10]))
+    except ValueError:
+        return hoje
+
+
 def meses_fechados(mensal, cota, outros, hoje, cota_fecha=None):
     """O último mês fechado de cada parte, numa Casa do Congresso (25/12/2026): {"g": salário, "c": gastos do mandato, "e":
     equipe}. Os meses depois dele estão em curso (a Câmara e o Senado ainda lançam valores do mês: cota, folha da equipe,
@@ -333,7 +346,8 @@ def meses_fechados(mensal, cota, outros, hoje, cota_fecha=None):
     - cota: o menor entre o último completo pela contagem e o último com os 90 dias do prazo de apresentação das notas
       (_fechado_90): pelo total, os meses da eleição puxam a referência para baixo e um mês ainda incompleto passava;
     - outros gastos do mandato (Senado): pela contagem e pelo total; os gastos do mandato fecham no menor dos dois.
-    mensal: [ano, mes, ganha, equipe] por pessoa e mês da Casa; cota e outros: [ano, mes, valor] por pessoa e mês."""
+    mensal: [ano, mes, ganha, equipe] por pessoa e mês da Casa; cota e outros: [ano, mes, valor] por pessoa e mês; hoje: o dia
+    em que a cota foi lida (dia_da_leitura)."""
     def por_mes(df, col):
         am = df.ano.astype(int) * 100 + df.mes.astype(int)
         v = df.assign(am=am)[df[col].abs() >= 0.5]
@@ -475,7 +489,8 @@ def executar():
         mm_k = mensal[mensal.id_politico.isin(ids)]
         lk = lanc[lanc.id_politico.isin(ids) & lanc.mes.notna()]
         pm = lambda cat: lk[lk.categoria == cat].groupby(["id_politico", "ano", "mes"], as_index=False).valor.sum()
-        fechados[k] = meses_fechados(mm_k, pm("cota_parlamentar"), pm("outros_gastos_mandato") if k == "s" else pm("_nenhuma_"), hoje)
+        fechados[k] = meses_fechados(mm_k, pm("cota_parlamentar"), pm("outros_gastos_mandato") if k == "s" else pm("_nenhuma_"),
+                                     dia_da_leitura(meta, "camara" if k == "d" else "senado", hoje))
         log(f"Site: último mês fechado ({'Câmara' if k == 'd' else 'Senado'}): " +
             ", ".join(f"{n} {v % 100:02d}/{v // 100}" if v else f"{n} —" for n, v in
                       (("salário", fechados[k]["g"]), ("gastos", fechados[k]["c"]), ("equipe", fechados[k]["e"]))))

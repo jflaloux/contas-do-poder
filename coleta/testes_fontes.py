@@ -3301,6 +3301,21 @@ def _mes_em_curso(caso):
     except TypeError:
         ok_v = False
     caso("mês em curso: a cota pelo total fecha em out/2026 (nov com 6 de 10); pelo prazo, em ago/2026", ok_v)
+    # o prazo de 90 dias conta do dia em que a cota foi lida, não do dia da montagem: a parte que deixou de ser lida não fecha
+    # mês só porque o tempo passou (a 57ª, lida até 31/01/2027 e montada em junho, fica fechada em out/2026)
+    try:
+        dia = site.dia_da_leitura({"gerado_em": "2027-06-02T10:00:00",
+                                   "base_anterior": {"camara": {"dados_de": "2027-01-31T22:00:00"}}}, "camara", date(2027, 6, 2))
+        ok_d = (dia == date(2027, 1, 31)
+                and site.dia_da_leitura({"gerado_em": "2026-12-29T15:00:00"}, "senado", date(2026, 12, 29)) == date(2026, 12, 29)
+                and site.dia_da_leitura({"gerado_em": "2027-01-05T03:00:00"}, "camara", date(2027, 1, 4)) == date(2027, 1, 4)
+                and site.dia_da_leitura({}, "camara", date(2027, 1, 4)) == date(2027, 1, 4)
+                and site._fechado_90([202610, 202611, 202612, 202701], dia) == 202610
+                and site._fechado_90([202610, 202611, 202612, 202701], date(2027, 6, 2)) == 202701)
+    except AttributeError:
+        ok_d = False
+    caso("mês em curso: o prazo da cota conta do dia em que ela foi lida (a parte da base anterior não fecha mês só pela data)",
+         ok_d)
     # virada do ano: em 20/01/2027, janeiro só com o salário de 4 de 10 não fecha
     jan = pd.concat([mensal, pd.DataFrame([(f"p{i}", 2027, 1, 1000.0, 0.0) for i in range(4)], columns=mensal.columns)])
     f3 = site.meses_fechados(jan, cota, vazio, date(2027, 1, 20))

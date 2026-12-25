@@ -301,7 +301,10 @@ rodada no GitHub faz a seguinte começar com o cache vazio (ver acima).
 A legislatura atual termina em janeiro de 2027. A partir de fevereiro de 2027, as etapas que dependem dela (`camara`,
 `senado` e `atividade`, `coletar.DA_LEGISLATURA`) ficam paradas, com um aviso, até `coleta/config.py` ser atualizado para a
 nova legislatura; as outras seguem, inclusive o governo federal, que tem período próprio (`config.meses_do_executivo`; o
-mandato do Presidente troca em 05/01/2027). Até 18/12/2026, a rodada inteira parava.
+mandato do Presidente troca em 05/01/2027). Até 18/12/2026, a rodada inteira parava. A 57ª ainda muda depois de janeiro: a
+cota de nov/2026 só fecha em 01/03/2027, a de dez/2026 em 01/04 e a de jan/2027 em 02/05/2027 (90 dias; ver "Mês em
+curso"), e os contracheques de jan/2027 saem em fevereiro. Até lá, a coleta da 57ª precisa continuar nessas partes
+(`dados/referencia/posse-2027.md`, item 4); se parar antes, esses meses ficam no total e fora da média de quem saiu.
 
 ### Duas rodadas: nos EUA e no Brasil
 
@@ -628,8 +631,9 @@ Para dar para comparar, o site mostra tudo **por mês**:
   depois do fim do mês, pelo art. 3º do Ato da Comissão Diretora 3/2003; a folha da equipe e o 13º saem depois). O último
   mês fechado de cada parte (`site.meses_fechados`, em `meta.media_ate`: `g` salário, `c` gastos do mandato, `e` equipe) é
   o último mês completo pela contagem de pessoas e pelo total (a regra de `comum.ultimo_mes_completo`); na cota, com
-  `site.COTA_FECHA = "prazo"`, também só até o último mês com os 90 dias passados (com `"total"`, só pela contagem e pelo
-  total); no Senado, os gastos do mandato fecham no menor entre a cota e os outros gastos. Os meses depois dele ficam no
+  `site.COTA_FECHA = "prazo"`, também só até o último mês com os 90 dias passados, contados do dia em que a cota foi lida
+  (`site.dia_da_leitura`: o da base anterior, se a parte ficou dela), não do dia da montagem (com `"total"`, só pela contagem
+  e pelo total); no Senado, os gastos do mandato fecham no menor entre a cota e os outros gastos. Os meses depois dele ficam no
   total, fora da média por mês (`gf`, `cf`, `ef` e `catsf` de cada período), e o balanço usa o mesmo corte
   (`balanco.calcular(..., fechados=)`). Até 12/2026, o mês em curso contava como um mês inteiro (em 23/12, a cota de
   nov/2026 tinha 478 dos ~510 deputados, e a folha de dez/2026 do Senado, só o 13º). A cota da Câmara ainda cresce depois

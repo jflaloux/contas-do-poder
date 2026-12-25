@@ -112,8 +112,19 @@ R$ 1.743,00 desde 01/01/2027: [Decreto nº 13.219, de 23/12/2026](https://www.pl
 3. **02/02 (terça), rodada do GitHub**: desde 18/12/2026 a rodada não para mais no fim da legislatura; `camara`, `senado` e
    `atividade` ficam parados, com aviso, e o resto segue, até `coleta/config.py` ter a 58ª.
 4. **`coleta/config.py`**: uma legislatura só (57, fev/2023 a jan/2027), `ULTIMO_MES` limitado a jan/2027. A 57ª ainda
-   recebe dados depois de 01/02 (contracheques de jan/2027, notas da cota até ~mar/2027): o código precisa das duas
-   legislaturas ao mesmo tempo.
+   recebe dados depois de 01/02: os contracheques de jan/2027 e as notas da cota. Pelo prazo de 90 dias (Câmara: Ato da Mesa
+   43/2009, art. 4º; Senado: Ato da Comissão Diretora 3/2003, art. 3º), a cota de nov/2026 só fecha em 01/03/2027, a de
+   dez/2026 em 01/04 e a de jan/2027 em 02/05/2027 (`site._fechado_90`); a da Câmara ainda cresce depois de 2 meses (a de
+   ago/2026 subiu 12% entre 84 e 102 dias depois do fim do mês). O código precisa das duas legislaturas ao mesmo tempo.
+   Proposta (25/12/2026, a decidir): `config.FECHAMENTO_57 = (2027, 5)`; até o fim de maio de 2027, `coletar.
+   parada_pela_legislatura` deixa `camara` e `senado` rodarem para a 57ª num modo de fechamento, só no que ainda muda:
+   Câmara, os arquivos `Ano-2026` e `Ano-2027` da cota (`codLegislatura == 57`) e os contracheques de jan/2027; Senado, a
+   CEAPS de 2026 e 2027 de quem teve mandato na 57ª e a folha de jan/2027; sem lista nova, sem histórico e sem as páginas
+   de cada deputado já lidas. Grava na base da 57ª; a 58ª roda à parte. Depois de maio, a 57ª fica congelada. Se a coleta
+   da 57ª parar antes, os meses de nov/2026 a jan/2027 ficam no total e fora da média por mês (desde 25/12/2026, o prazo
+   conta do dia em que a cota foi lida, `site.dia_da_leitura`: a parte que não é mais lida não fecha mês só porque o tempo
+   passou). Na 58ª, nos 3 primeiros meses nenhum mês da cota tem os 90 dias: hoje, `meses_fechados` devolve None e a média
+   conta todos os meses (None = sem corte); para a 58ª, "nenhum mês fechado" precisa valer "todos em curso".
 5. **Câmara** (`coleta/camara.py`): lista por `idLegislatura`, cota por `dados-legislatura/{LEGISLATURA}` e pela consulta
    com `legislatura`, `meses_em_exercicio(..., legislatura)`, limites da cota e teto da verba de gabinete de 2027
    (`dados/referencia/limites_cota_camara.csv`, `teto_verba_gabinete_camara.csv`); mais deputados para ler (os da 57ª e
