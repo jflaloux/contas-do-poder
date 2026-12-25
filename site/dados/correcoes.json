@@ -2,6 +2,15 @@
   "intro": "Quando um número do site está errado por falha nossa (uma conta errada, uma leitura errada da fonte, um valor desatualizado), corrigimos e registramos aqui o que estava errado, o que mudou e quais páginas foram afetadas. A lista começa no lançamento do site, em 29 de setembro de 2026.",
   "c": [
     {
+      "data": "2026-12-25",
+      "titulo": "Presidente, vice e ministros: o último mês no rótulo do ano e em \"Dados até\"",
+      "texto": [
+        "Até 25 de dezembro de 2026, nas páginas do presidente, do vice-presidente e dos ministros, o rótulo do ano, o período inteiro e a linha \"Dados até\" iam um mês ou mais além do que o Portal da Transparência tinha publicado: por exemplo, dezembro em vez de novembro de 2026. O site usava o último mês dos dados da Câmara e do Senado. O erro foi nosso.",
+        "Os valores, as médias e a contagem de meses já usavam só os meses publicados e não mudaram."
+      ],
+      "paginas": ["exe-2458750","exe-688218","exe-574148","exe-1810792","exe-215400","exe-2082680","exe-2275732","exe-1547434","exe-1693709","exe-299246","exe-1317896","exe-1979646","exe-2133228","exe-2684170","exe-3482346","exe-96103","exe-3857363","exe-3534935","exe-1123135","exe-194827","exe-593253","exe-1656328","exe-3447356","exe-767332","exe-559168","exe-2304266","exe-4154185","exe-4162993","exe-999653","exe-1079045","exe-1198450","exe-3741863","exe-2416911","exe-2415765","exe-4253827","exe-2400786","exe-3035730","exe-3933204","exe-1506628","exe-1570631","exe-1965666","exe-3116237","exe-1041155","exe-1457456","exe-1050424","exe-797817","exe-3170974","exe-791886","exe-1493342","exe-1158715","exe-2318094","exe-3659914","exe-2104535","exe-404488","exe-2009207","exe-1725847","exe-3699144","exe-3317179","exe-1017321","exe-3660362","exe-1096103","exe-2511344","exe-4000583","exe-905489","exe-1152749","exe-634301","exe-189396","exe-3854511","exe-1078915","exe-2961013","exe-526346","jun-2458750","jun-2684170","jun-593253","jun-4154185","jun-2416911","jun-4253827","jun-1041155","jun-2104535","jun-1017321","jun-1152749"]
+    },
+    {
       "data": "2026-12-19",
       "titulo": "Deputados estaduais do Ceará: licenciados contados no cargo e o dia de cada troca",
       "texto": [
