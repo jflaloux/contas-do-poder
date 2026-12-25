@@ -548,7 +548,7 @@ function parciais(p, k) {
   }
   return out;
 }
-const mediaAteHTML = (p, i, x) => (i[x] === 1 ? `<small style="display:block">média até ${mesAno(mediaAte(p)[x])}</small>` : "");
+const mediaAteHTML = (p, i, x) => (i[x] === 1 ? `<small>média até ${mesAno(mediaAte(p)[x])}</small>` : "");
 // vereador de Câmara sem a verba na fonte que lemos (verba_nome nulo e sem sem_verba): "não publicados", e não R$ 0 (a mesma regra do app.js, verbaNaoLida). Só o meta das Câmaras: o das Prefeituras, de mesmo código, não tem verba_nome
 const semVerbaLida = (p) => { const c = p.k === "v" ? (CAM.meta.cidades || {})[p.cid] : null; return !!c && !c.verba_nome && !c.sem_verba; };
 const estados = (ASS.meta && ASS.meta.estados) || {};

@@ -1878,7 +1878,7 @@
         h("ul", { class: "resumo-partes resumo-partes--um" }, h("li", { class: "resumo-parte--ganha resumo-parte--texto" }, h("strong", null, "—"), h("span", null, "para o bolso"))),
         h("p", { class: "discreto pequeno" }, fraseSemBolso(p, k)),
         botaoCompartilhar(specPessoa(p, k), "cartao")));
-    const parteAte = (q, x, parte) => (mediaAteTxt(q, x, parte) ? h("small", { class: "discreto", style: "display:block" }, mediaAteTxt(q, x, parte)) : null);
+    const parteAte = (q, x, parte) => (mediaAteTxt(q, x, parte) ? h("small", null, mediaAteTxt(q, x, parte)) : null);
     const recebe = soBolso(p), xsmT = r.inc.g === 2 ? null : emSalariosMinimos(p, k, "t"), smT = xsmT === null ? null : sm(xsmT);
     // a barra dividida (bolso e gastos) e, embaixo de cada pedaço, o valor dele (estilo.css: --parte)
     const parte = `${(r.tm > 0 ? (r.gm / r.tm) * 100 : 100).toFixed(1)}%`;
