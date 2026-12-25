@@ -2321,7 +2321,8 @@
         p.k === "e" ? h("li", null, "As viagens entram no mês em que começaram. Os salários saem no Portal com uns 2 meses de atraso.")
           : legisl(p) ? h("li", null, notaMensalVereador(p))
           : p.k === "t" ? h("li", null, "O que entra em cada mês, parcela por parcela, e o link da fonte de cada mês estão em \"Contracheque de cada mês\", abaixo.")
-          : h("li", null, "Os 3 últimos meses ainda podem receber notas da cota.")));
+          // no Congresso com meta.media_ate, quem diz até onde vai a cota é a nota dos meses parciais (notasParciais), só no período que os contém
+          : mediaAte(p) ? null : h("li", null, "Os 3 últimos meses ainda podem receber notas da cota.")));
     graficoColunas(caixa, pontos,
       [{ k: "g", cls: "seg-ganha" }, { k: "c", cls: "seg-custa" }],
       (q) => [linhaDica("ganha", `${reais(q.g)}${marcaParcial(p, q, "g")}`, "para o bolso"), q.sv ? h("div", { class: "pequeno" }, `${gastosNome(p)}: ${svTxt(q.sv)}`) : linhaDica("custa", `${reais(q.c)}${marcaParcial(p, q, "c")}`, `em ${gastosNome(p).toLowerCase()}`),

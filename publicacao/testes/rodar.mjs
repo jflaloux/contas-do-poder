@@ -998,7 +998,10 @@ const PAGINAS = [
       return f; })()` })),
   ...[
     ["parcial-deputado", "dep-220715", "2026", simularParcial("dep-220715"),
-      [["#contracheque", /média até ago\/2026/], ["#mes-a-mes", /\(parcial\)/], ["#mes-a-mes", /A média da cota vai até agosto de 2026: a Câmara aceita notas por 90 dias, e os meses seguintes ainda estão incompletos\. Eles entram no total, mas não na média\./]], [["#contracheque", /ainda incompleto/]], [/média até ago\/2026/]],
+      [["#contracheque", /média até ago\/2026/], ["#mes-a-mes", /\(parcial\)/], ["#mes-a-mes", /A média da cota vai até agosto de 2026: a Câmara aceita notas por 90 dias, e os meses seguintes ainda estão incompletos\. Eles entram no total, mas não na média\./]], [["#contracheque", /ainda incompleto/], ["#mes-a-mes", /3 últimos meses/]], [/média até ago\/2026/]],
+    // período fechado: nada sobre meses que ainda recebem notas
+    ["parcial-deputado-ano-fechado", "dep-220715", "2025", simularParcial("dep-220715"),
+      [["#mes-a-mes", /Custo mês a mês/]], [["#mes-a-mes", /últimos meses|ainda podem receber|incompletos|\(parcial\)/]], []],
     ["parcial-assumiu-em-dezembro", "dep-220715", "2026", simularParcial("dep-220715", soUmMes(202612), tUmMes(202612)),
       [["#contracheque", /ainda incompleto/]], [["#contracheque .resumo-partes", /R\$ 0(?![,.\d])/], ["#contracheque .resumo-valor", /R\$/]], [/ainda incompleto/]],
     ["parcial-saiu-em-setembro", "dep-220715", "2026", simularParcial("dep-220715", () => {}, (t) => t.filter((x) => x[0] <= 202609)),
