@@ -78,6 +78,18 @@ function simularEspera(q) {
     return JSON.stringify(d);
   };
 }
+// campos que o dados acrescenta depois do código: o arquivo publicado com o campo, antes de ele existir. mudaPessoa(p, meses, meta) mexe na pessoa da lista
+// leve e na meta; os meses de semVerba ficam com c = 0 no mês a mês
+function simularCampo(id, indice, mudaPessoa, semVerba = () => false) {
+  return (c) => {
+    if (c !== `/dados/indice/${indice}` && c !== `/dados/pessoa/${id}.json`) return null;
+    const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8"));
+    if (c.startsWith("/dados/pessoa/")) { for (const t of d.t) if (semVerba(t[0])) t[2] = 0; return JSON.stringify(d); }
+    mudaPessoa(d.p.find((x) => x.id === id), d.meta);
+    return JSON.stringify(d);
+  };
+}
+const RS_VN = "est-43-210001620198", CUIABA = "ver-5103403-110002017762", RIO = "ver-3304557-390", RECIFE = "ver-2611606-145";
 const IDS_COMP = (() => {
   const D = lerDados("dados.json"), J = lerDados("judiciario.json");
   const de = (f) => ((J.p || []).filter((p) => ENDERECOS[p.id] && p.per["2025"] && p.per["2025"].m >= 3 && f(p)).sort((a, b) => a.n.localeCompare(b.n))[0] || {}).n || "";
@@ -929,6 +941,29 @@ const PAGINAS = [
       await new Promise((r) => setTimeout(r, 1500));
       const n = (((document.querySelector("#balanco") || document.querySelector("main")).innerText || "").match(/Estamos revendo a estimativa da equipe dos senadores/g) || []).length;
       return ${avisa} ? (n >= 2 ? [] : ["o aviso devia estar no quadro da casa e junto da tabela: " + n]) : n ? ["o aviso não é da Câmara"] : []; })()` })),
+  ...[
+    ["verba-fora-da-lista", RS_VN, "2025", simularCampo(RS_VN, "assembleias.json", (p) => {
+      p.vn = [202501, 202502, 202503, 202504, 202505, 202506, 202507, 202508, 202509, 202510, 202511, 202512];
+      Object.assign(p.per["2025"], { mc: 0, c: 0 });
+    }, (m) => m < 202601), [[".resumo-partes", /não publicados/], ["#mes-a-mes", /não publicados”, e não R\$ 0/]], [["#contracheque .resumo-partes", /R\$ 0/]], [/: não publicados na fonte que lemos/]],
+    ["verba-a-espera-da-casa", ESPERA, "2026", (() => { const ve = simularEspera([202603]); return (c) => { const t = ve(c);
+      if (!t || c.startsWith("/dados/pessoa/")) return t; const d = JSON.parse(t); d.meta.estados.SE.verba_completo = 202602; return JSON.stringify(d); }; })(),
+      [["#mes-a-mes", /Em mar\/2026, a fonte ainda não tem a verba de boa parte dos deputados; o mês fica fora da média até sair\./]], [["#mes-a-mes", /mas ainda não a de/]], []],
+    ["verba-sem-mes-do-meio", CUIABA, "2026", simularCampo(CUIABA, "camaras.json", (p, meta) => { meta.cidades["5103403"].verba_sem = [202603]; }, (m) => m === 202603),
+      [["#mes-a-mes", /A fonte que lemos da Câmara Municipal de Cuiabá não tem a verba de mar\/2026/]], [["#mes-a-mes", /não publicou a verba de mar/]], []],
+    ["bolso-ate", RIO, "2026", simularCampo(RIO, "camaras.json", (p, meta) => Object.assign(meta.cidades["3304557"], { ganha_ate: 202608, ganha_falta: "o vale-alimentação" })),
+      [["#mes-a-mes", /A média por mês do que vai para o bolso vai até ago\/2026\. Os meses seguintes estão sem o vale-alimentação e ficam fora dessa média\./]], [], []],
+    ["parte-do-mandato-media-lida", RECIFE, "leg", simularCampo(RECIFE, "camaras.json", (p) => { p.per.leg.mc = 12; }),
+      [[".resumo-partes", /só parte do período/], ["", /O custo total usa a média dos meses lidos, R\$ [\d.]+ por mês\./]], [], [/só parte do período/]],
+  ].map(([nome, id, k, simular, tem, semTem, zapTem]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, simular, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const de = (sel) => limpo([...document.querySelectorAll(sel ? (sel.startsWith("#contracheque") ? sel : "#contracheque " + sel + ", " + sel) : "main, #contracheque")].map((e) => e.textContent).join(" "));
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
+      for (const [sel, re] of [${tem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (!re.test(de(sel))) f.push((sel || "a página") + " devia ter " + re + ": " + de(sel).slice(0, 400));
+      for (const [sel, re] of [${semTem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (re.test(de(sel))) f.push((sel || "a página") + " não devia ter " + re);
+      for (const re of [${zapTem.map(String)}]) if (!re.test(zap)) f.push("o texto de compartilhar devia ter " + re + ": " + zap);
+      return f; })()` })),
   // sem o dado dos gastos, nunca R$ 0: na página, no texto de compartilhar (nenhum mês de gasto; Assembleia sem os gastos lidos)
   ...[["gastos-sem-mes", "ver-2507507-150001924061", "2026"], ["gastos-nao-lidos-texto", "est-27-20001653517", "2025"]].map(([nome, id, k]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");

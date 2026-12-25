@@ -965,6 +965,9 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   em `p.ap` os períodos todos por sair.
 - Verba à espera (`p[].ve`, meses em que a fonte ainda não tem a verba da pessoa; já fora de `mc`): o mês mostra “ainda não publicados”,
   com a nota embaixo do gráfico; o período todo à espera (`aEspera`) fica fora das medianas e rankings de gastos.
+- Outros campos que mudam a página: `p[].vn` (meses em que a fonte não mostra a verba da pessoa: “não publicados”, fora de medianas e rankings de
+  gastos); `meta…verba_completo` (mês do `ve` depois dele: falta a verba de boa parte da Casa); `meta…ganha_ate` e `ganha_falta` (até que mês vai a média
+  do que vai para o bolso). Sem os campos, a página fica como antes.
 - Pagamento único de vereador (`pagamento_unico` em camaras.json, com `aj` e `un`: o mês, o valor, a nota e o link; hoje Vitória e 15
   vereadores de Cuiabá): `UNICOS` (`app.js` e `gerar.mjs`) ganhou `v`, e o valor sai do por mês, da mediana, da posição, do ranking e do
   Comparar, como a ajuda de custo de deputado e senador. A página mostra o bloco “Pago de uma vez” com a nota do mês e o link

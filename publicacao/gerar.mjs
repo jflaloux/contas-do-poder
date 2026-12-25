@@ -543,8 +543,10 @@ const aEspera = (p, k) => { const r = (p.per || {})[k]; return (p.k === "v" || p
 // nenhum mês de gasto de quem não estava em exercício (a mesma regra do app.js, semMesDeGasto)
 const semMesDeGasto = (p, k) => { const r = (p.per || {})[k]; return !!r && !r.mc && !r.c && !((p.k === "d" || p.k === "s") && !!r.mg && r.me >= r.m / 2); };
 const gastosTxt = (p, k) => (aEspera(p, k) ? "ainda não publicados" : ((p.per || {})[k] || {}).c ? "só parte do período" : "não publicados");
+// a fonte não mostra a verba da pessoa (campo vn) e não há mês de gasto no período (a mesma regra do app.js, naoListada)
+const naoListada = (p, k) => { const r = (p.per || {})[k]; return !!r && !r.mc && !r.c && (p.vn || []).some((m) => k === "leg" || String(Math.floor(m / 100)) === k); };
 const gastosNaoLidos = (p, k) => {
-  if (semVerbaLida(p) || aEspera(p, k)) return true;
+  if (semVerbaLida(p) || aEspera(p, k) || naoListada(p, k)) return true;
   if (p.k === "a") return ASSEMBLEIA_SEM_VERBA.has(p.uf);
   const c = p.k === "v" ? (CAM.meta.cidades || {})[p.cid] : null;
   return !!c && !c.sem_verba && (c.verba_fora || []).some((x) => k === "leg" || x === k);
@@ -632,7 +634,7 @@ function detalhePessoaHTML(p, k, r) {
   else if (p.k === "t") custa = r.cats.diarias ? linha("diarias", r.mc) : sem(nomes.diarias ? nomes.diarias.nome : "Diárias", "nenhuma", "nenhuma diária no período");
   else if (p.k === "g") custa = sem("Residência oficial, carro, segurança e viagens", "não publicados", "O Estado não informa esses gastos por pessoa.");
   else if (semVerbaDaCasa(p)) custa = sem("Verba de gabinete", "não há", semVerbaDaCasa(p));
-  else if (gastosNaoLidos(p, k)) custa = sem(maiuscula(gastosNome(p)), gastosTxt(p, k), aEspera(p, k) ? "A fonte ainda não publicou." : r.c ? "A fonte não traz a verba de todo o período." : "Não aparecem na fonte que lemos.");
+  else if (gastosNaoLidos(p, k)) custa = sem(maiuscula(gastosNome(p)), gastosTxt(p, k), aEspera(p, k) ? "A fonte ainda não publicou." : r.c ? `A fonte não traz a verba de todo o período.${r.mc < r.mg ? ` O custo total usa a média dos meses lidos, ${reais(cm)} por mês.` : ""}` : "Não aparecem na fonte que lemos.");
   else if (!soBolso(p) && semMesDeGasto(p, k)) custa = sem(maiuscula(gastosNome(p)), "—", "Sem mês de gasto neste período na fonte.");
   else custa = ORDEM_CUSTA_P.map((c) => linha(c, r.mc)).join("");
   const tituloCusta = p.k === "t" ? "Diárias de viagem (à parte, fora do total)" : `${maiuscula(gastosNome(p))}, pagos com dinheiro público`;
@@ -1337,7 +1339,9 @@ if (BRASIL.ok) {
     const a = estados[uf], LC = listaCargo(deputadosEstaduais.filter((p) => p.uf === uf)), ls = LC.main, semV = ASSEMBLEIA_SEM_VERBA.has(uf);
     if (!ls.length) continue;
     const sub = (a.subsidio || [])[(a.subsidio || []).length - 1];
-    const m = medianaN(ls.map(valorLista)), nomeDep = depUF(uf), de = deUF(uf), nUF = LC.total;
+    // na mediana, fora quem não tem a verba do ano (à espera da fonte ou fora da lista dela), como no app.js
+    const lm = ls.filter((x) => !aEspera(x.p, ANO_LISTA) && !naoListada(x.p, ANO_LISTA));
+    const m = medianaN(lm.map(valorLista)), nomeDep = depUF(uf), de = deUF(uf), nUF = LC.total;
     const intro = [
       `<strong>Salário:</strong> ${a.subsidio_folha ? `vem da folha de pagamento da ${esc(a.casa)}` : sub ? `${esc(reais(sub[1]))} por mês, bruto, fixado em lei, desde ${esc(mesAno(sub[0]))}` : "a fonte não informa o valor"}.${a.fontes && a.fontes.subsidio ? ` Fonte: ${fonteLink(a.casa, a.fontes.subsidio)}.` : ""}`,
       semV ? `<strong>Verba do gabinete (${esc(a.verba_nome || "verba")}):</strong> ${esc(ponto((a.verba_notas || [])[0] || `a ${a.casa} não publica a verba de cada deputado na fonte que lemos`))} Por isso a página mostra só o que vai para o bolso, e não o custo.`
@@ -1345,7 +1349,7 @@ if (BRASIL.ok) {
     paginaCargo({ caminho: `deputados-estaduais/${uf.toLowerCase()}`, rotulo: a.casa, h1: `${semV ? "Quanto ganha" : "Quanto ganha e quanto custa"} cada um dos ${nUF} ${nomeDep} ${de}`,
       titulo: `Salário de ${uf === "DF" ? "deputado distrital" : "deputado estadual"} ${de}: ${semV ? "quanto ganha" : "quanto ganha e quanto custa"} cada um dos ${nUF} | Contas do Poder`,
       descricao: semV ? `Mediana de ${reais(m)} por mês em ${ANO_LISTA}: o que vai para o bolso de cada um dos ${nUF} ${nomeDep} ${de}, com a fonte oficial.` : `Mediana de ${reais(m)} por mês em ${ANO_LISTA}. Salário e verba do gabinete de cada um dos ${nUF} ${nomeDep} ${de}, com a fonte oficial.`,
-      intro: [...intro, ...(FORA_DE_DIA[`assembleias/${uf.toLowerCase()}`] ? [foraDeDiaHTML(`assembleias/${uf.toLowerCase()}`)] : [])], resumo: `Mediana de ${ANO_LISTA}: ${reais(m)} por mês${semV ? ", o que vai para o bolso" : " de custo"}, entre ${ls.length} dos ${nUF} ${nomeDep} no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}).${fimRes(LC)} Dados da ${a.casa} até ${mesAno(a.ultimo_mes)}.`,
+      intro: [...intro, ...(FORA_DE_DIA[`assembleias/${uf.toLowerCase()}`] ? [foraDeDiaHTML(`assembleias/${uf.toLowerCase()}`)] : [])], resumo: `Mediana de ${ANO_LISTA}: ${reais(m)} por mês${semV ? ", o que vai para o bolso" : " de custo"}, entre ${lm.length} dos ${nUF} ${nomeDep} no cargo (os que tiveram pelo menos 3 meses em ${ANO_LISTA}${lm.length < ls.length ? " e têm a verba na fonte que lemos" : ""}).${fimRes(LC)} Dados da ${a.casa} até ${mesAno(a.ultimo_mes)}.`,
       tabela: tabelaCargo(`${maiuscula(nomeDep)} ${de}: custo por mês`, ls, { sub: (p) => p.pt || "partido não informado", gastos: a.verba_nome || "Verba do gabinete" }) + tabelaExtra(`${maiuscula(nomeDep)} ${de} sem ${ANO_LISTA} completo`, LC.extra, { sub: (p) => p.pt || "partido não informado" }), nota: esc(semV ? NOTA_BOLSO : NOTA_CUSTO), trilha: [[`${maiuscula(nomeDep)} ${de}`, null]] });
   }
 }

@@ -428,7 +428,7 @@
     const lista = S.D.p.filter((p) => grupoEm(p, k) === casa && (casa !== "e" || p.tp === "mi") && !p.ced && !leiG(p)).map((p) => ({ p, r: resumo(p, k) })).filter((x) => x.r && x.r.m >= 3);
     const rs = lista.map((x) => x.r);
     // quem está à espera da verba (aEspera) fica fora das medianas de gastos e de custo
-    const comGastos = lista.filter((x) => !aEspera(x.p, k)).map((x) => x.r);
+    const comGastos = lista.filter((x) => !foraDosGastos(x.p, k)).map((x) => x.r);
     const comEquipe = rs.filter((r) => r.me > 0);
     const out = {
       g: casa, lista, n: rs.length, gm: mediana(rs.map((r) => r.gm)), cm: mediana(comGastos.map((r) => r.cm)), tm: mediana(comGastos.map((r) => r.tm)),
@@ -490,7 +490,7 @@
     const g = grupoEm(p, k);
     if (!g || SEM_COMPARACAO.has(g)) return null;
     const C = colegas(g, k);
-    const L = C.lista.filter((x) => !aEspera(x.p, k)), n = L.length;
+    const L = C.lista.filter((x) => !foraDosGastos(x.p, k)), n = L.length;
     const eu = L.find((x) => x.p.id === p.id);
     if (!eu || n < POUCOS) return null;
     const acima = L.filter((x) => x.r.tm > eu.r.tm).length;
@@ -1987,7 +1987,7 @@
           : p.k === "g" ? h("div", { class: "item" }, h("span", { class: "item__nome" }, temViagensG(p) ? "Residência oficial, carro e segurança" : "Residência oficial, carro, segurança e viagens"), h("span", { class: "item__valor" }, "não publicados"),
             h("span", { class: "item__detalhe" }, temViagensG(p) ? "O Estado não informa esses gastos por pessoa. As viagens (diárias e passagens) estão na seção Viagens, abaixo, à parte." : "O Estado não informa esses gastos por pessoa. As diárias e passagens ainda não entram: estão sendo coletadas, estado por estado."))
           : semVerbaCasa(p) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, "Verba de gabinete"), h("span", { class: "item__valor" }, "não há"), h("span", { class: "item__detalhe" }, semVerbaCasa(p)))
-          : gastosTxt(p, k) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, gastosNome(p)), h("span", { class: "item__valor" }, gastosTxt(p, k)), h("span", { class: "item__detalhe" }, aEspera(p, k) ? "A fonte ainda não publicou." : gastosNaoLidos(p, k) ? (r.c ? "A fonte não traz a verba de todo o período." : "Não aparecem na fonte que lemos.") : "Sem mês de gasto neste período na fonte."))
+          : gastosTxt(p, k) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, gastosNome(p)), h("span", { class: "item__valor" }, gastosTxt(p, k)), h("span", { class: "item__detalhe" }, aEspera(p, k) ? "A fonte ainda não publicou." : gastosNaoLidos(p, k) ? (r.c ? `A fonte não traz a verba de todo o período.${r.mc < r.mg ? ` O custo total usa a média dos meses lidos, ${reais(r.cm)} por mês.` : ""}` : "Não aparecem na fonte que lemos.") : "Sem mês de gasto neste período na fonte."))
           : linhas(ORDEM_CUSTA),
         rateados.length ? h("p", { class: "nota", style: "padding:10px 22px 0" },
           `≈ ${rateados.map((c) => meta().rateio[c]).join(" ")} Dividimos o total do ano pelos meses com salário: é uma aproximação.`) : null,
@@ -2026,14 +2026,14 @@
   }
   // Mês de vereador em que a verba não está publicada: a página diz isso em vez de mostrar R$ 0 (a média por mês já não os conta).
   // "atraso": depois de verba_ate (camaras.json; a Câmara publica a verba com mais atraso que a folha, como João Pessoa e Cuiabá);
-  // "falta": mês de verba_sem (no meio da série, a Câmara não publicou a verba daquele mês, como fev e abr/2026 em Cuiabá).
+  // "falta": mês de verba_sem (no meio da série, a fonte que lemos não tem a verba daquele mês, como fev e abr/2026 em Cuiabá).
   // "nao": a Câmara não tem a verba na fonte que lemos (verba_nome nulo e sem sem_verba: São Luís e Aracaju); todos os meses.
   const verbaPendente = (p, aaaamm) => {
     const c = legisl(p) ? casaDe(p) : null;
     if (!c) return null;
     if ((p.va || []).includes(aaaamm)) return "analise"; // Alerj: o gabinete ainda não teve o mês publicado (a prestação de contas está em análise): em exercício, com o salário, e sem verba lida
     if ((p.ve || []).includes(aaaamm)) return "espera"; // a fonte ainda não tem a verba desta pessoa neste mês (campo ve): já fora da média (mc)
-    if (!c.verba_nome && !c.sem_verba) return "nao";
+    if ((p.vn || []).includes(aaaamm) || !c.verba_nome && !c.sem_verba) return "nao";
     if ((c.verba_sem || []).includes(aaaamm)) return "falta";
     return c.verba_ate && aaaamm > c.verba_ate ? "atraso" : null;
   };
@@ -2042,6 +2042,10 @@
   // em que nenhum deputado tem gasto na fonte; o ano que a verba deixou de fora (camaras.json, verba_fora: Maceió em 2025 e 2026, Recife em 2026; no mandato todo,
   // qualquer ano de fora). A mesma regra do gerar.mjs (gastosNaoLidos).
   // todos os meses com verba do período ainda não saíram na fonte (ve): "ainda não publicados", e não R$ 0
+  // a fonte não mostra a verba da pessoa (campo vn: RS, gabinete que não aparece na lista) e não há nenhum mês de gasto no período: "não publicados"
+  const naoListada = (p, k) => { const r = (p.per || {})[k]; return !!r && !r.mc && !r.c && (p.vn || []).some((m) => k === "leg" || String(Math.floor(m / 100)) === k); };
+  // fica fora das medianas e rankings de gastos e de custo no período: à espera da fonte ou sem a verba na lista dela
+  const foraDosGastos = (p, k) => aEspera(p, k) || naoListada(p, k);
   // nenhum gasto da pessoa no período e todos os meses dela no cargo ainda não saíram na fonte. A lista leve vem sem o mês a mês (p.t): o gerar.mjs
   // deixa em p.ap os períodos em que isto vale, pela mesma regra
   const tudoPorSair = (p, k) => {
@@ -2067,7 +2071,7 @@
   // o número do topo é só o que a pessoa recebe: não há os gastos dela (onde a Câmara não tem verba, o custo está completo)
   const soRecebe = (p, k, r) => soBolso(p) || (!semVerbaCasa(p) && !!gastosTxt(p, k) && !r.cm);
   const gastosNaoLidos = (p, k) => {
-    if (verbaNaoLida(p) || aEspera(p, k)) return true;
+    if (verbaNaoLida(p) || foraDosGastos(p, k)) return true;
     if (p.k === "a") return assembleiaSemVerba(p.uf);
     const c = p.k === "v" ? casaDe(p) : null;
     return !!c && !c.sem_verba && (c.verba_fora || []).some((x) => k === "leg" || x === k);
@@ -2092,8 +2096,16 @@
   }
   const svTxt = (sv) => (sv === "sem" ? "—" : ["atraso", "analise", "espera"].includes(sv) ? "ainda não publicados" : "não publicados");
   function notaEspera(p, meses) {
-    const um = meses.length === 1;
-    return `Em ${listaE(meses.map(nomeMes))}, a fonte já tem a verba de outros ${p.k === "a" ? "deputados" : "vereadores"}, mas ainda não a de ${p.n}; ${um ? "o mês fica" : "os meses ficam"} fora da média até sair.`;
+    const um = meses.length === 1, quem = p.k === "a" ? "deputados" : "vereadores", completo = (casaDe(p) || {}).verba_completo;
+    const fim = `${um ? "o mês fica" : "os meses ficam"} fora da média até sair.`;
+    // depois do último mês com a verba de quase todos (verba_completo), falta a de boa parte da Casa; até ele, só a desta pessoa
+    return completo && meses[0].aaaamm > completo ? `Em ${listaE(meses.map(nomeMes))}, a fonte ainda não tem a verba de boa parte dos ${quem}; ${fim}`
+      : `Em ${listaE(meses.map(nomeMes))}, a fonte já tem a verba de outros ${quem}, mas ainda não a de ${p.n}; ${fim}`;
+  }
+  // os meses à espera, separados pelos dois motivos (uma pessoa pode ter os dois)
+  function notasEspera(p, meses) {
+    const completo = (casaDe(p) || {}).verba_completo, depois = (q) => !!completo && q.aaaamm > completo;
+    return [meses.filter((q) => !depois(q)), meses.filter(depois)].filter((l) => l.length).map((l) => h("li", null, notaEspera(p, l)));
   }
   function notaMensalVereador(p) {
     if (p.k === "v" && p.cid === SP) return "A verba do gabinete entra no mês da nota. O que não é usado num mês pode ser usado nos meses seguintes do mesmo ano, então há meses acima da média. Os últimos meses ainda podem receber notas.";
@@ -2213,9 +2225,11 @@
         pontos.some((q) => q.sv === "nao") ? h("li", null, `Os gastos do mandato não aparecem na fonte que lemos da ${(casaDe(p) || {}).casa || "Câmara"}: a coluna mostra “não publicados”, e não R$ 0.`) : null,
         pontos.some((q) => q.sv === "atraso") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Câmara"} publica a verba com atraso em relação à folha: os meses mais recentes mostram “ainda não publicados”, e não R$ 0. A média por mês não conta esses meses.`) : null,
         pontos.some((q) => q.sv === "analise") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Assembleia"} ainda não publicou a prestação de contas da verba de gabinete de ${listaE(pontos.filter((q) => q.sv === "analise").map(nomeMes))}: ${pontos.filter((q) => q.sv === "analise").length === 1 ? "esse mês mostra" : "esses meses mostram"} “ainda não publicados”, e não R$ 0. O salário aparece e a média por mês da verba não conta ${pontos.filter((q) => q.sv === "analise").length === 1 ? "esse mês" : "esses meses"}.`) : null,
-        pontos.some((q) => q.sv === "espera") ? h("li", null, notaEspera(p, pontos.filter((q) => q.sv === "espera"))) : null,
+        notasEspera(p, pontos.filter((q) => q.sv === "espera")),
+        // ganha_ate: a parte do que vai para o bolso publicada depois da folha (no Rio, o vale-alimentação). Os meses depois dele já saem da média
+        p.k === "v" && (casaDe(p) || {}).ganha_ate && pontos.some((q) => q.aaaamm > casaDe(p).ganha_ate) ? h("li", null, `A média por mês do que vai para o bolso vai até ${fmtMes(casaDe(p).ganha_ate)}. Os meses seguintes estão sem ${casaDe(p).ganha_falta || "uma das partes"} e ficam fora dessa média.`) : null,
         pontos.some((q) => q.sv === "sem") ? h("li", null, `“—”: nesses meses a fonte não traz gasto em nome de ${p.n}.`) : null,
-        pontos.some((q) => q.sv === "falta") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Câmara"} não publicou a verba de ${listaE(pontos.filter((q) => q.sv === "falta").map(nomeMes))}: ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês mostra" : "esses meses mostram"} “não publicados”, e não R$ 0. A média por mês não conta ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês" : "esses meses"}.`) : null,
+        pontos.some((q) => q.sv === "falta") ? h("li", null, `A fonte que lemos da ${(casaDe(p) || {}).casa || "Câmara"} não tem a verba de ${listaE(pontos.filter((q) => q.sv === "falta").map(nomeMes))}: ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês mostra" : "esses meses mostram"} “não publicados”, e não R$ 0. A média por mês não conta ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês" : "esses meses"}.`) : null,
         p.k === "j" ? h("li", null, "A faixa embaixo das colunas mostra em qual cargo a pessoa estava em cada mês.") : null,
         p.k === "e" ? h("li", null, "As viagens entram no mês em que começaram. Os salários saem no Portal com uns 2 meses de atraso.")
           : legisl(p) ? h("li", null, notaMensalVereador(p))
@@ -4178,7 +4192,7 @@
   const porLugar = (casa) => casa === "v" || casa === "p" || casa === "a";
   // Colegas e ranking numa seção só: filtros, posição, gráfico de pontos e os maiores/menores.
   // fora das listas de custo e de gastos: a verba que ainda não saiu e quem não tem nenhum mês de gasto ("—"): o salário sozinho não é o custo
-  const semCustoNoRanking = (q, k) => aEspera(q, k) || gastosTxt(q, k) === "—";
+  const semCustoNoRanking = (q, k) => foraDosGastos(q, k) || gastosTxt(q, k) === "—";
   function secRanking(p, k, comoCargo, dobra) {
     const R = S.rank;
     if (!R.casa) { R.casa = p ? p.k : "d"; if (p && porLugar(p.k)) R.cid = p.cid; }
@@ -4223,7 +4237,7 @@
         eu >= 0 ? h("div", { class: "estatisticas" },
           estatistica(nomeMetrica(R.metrica, G()), M.fmt(lista[eu].v), med !== null ? `Mediana: ${M.fmt(med)}` : null),
           estatistica("Posição", `${eu + 1}º`, `de ${num(lista.length)} ${grupoTxt}${R.uf && !semUF() ? ` de ${R.uf}` : ""}${R.noCargo ? ", só quem está no cargo hoje" : ""}`)) : null,
-        p && eu < 0 ? h("p", { class: "discreto pequeno" }, semContagem ? `${p.n} não entra nesta lista: não há a contagem de pessoas da equipe neste período.` : ["custo", "despesas"].includes(R.metrica) && aEspera(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte ainda não publicou a verba deste período.` : ["custo", "despesas"].includes(R.metrica) && semCustoNoRanking(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte não traz gasto em nome desta pessoa neste período.` : `${p.n} não entra nesta lista (menos de ${minimo} meses ${R.casa === "e" || R.casa === "p" ? "no cargo" : "de mandato"} no período, valor zero ou outro grupo).`) : null,
+        p && eu < 0 ? h("p", { class: "discreto pequeno" }, semContagem ? `${p.n} não entra nesta lista: não há a contagem de pessoas da equipe neste período.` : ["custo", "despesas"].includes(R.metrica) && naoListada(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte que lemos não tem a verba deste período.` : ["custo", "despesas"].includes(R.metrica) && aEspera(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte ainda não publicou a verba deste período.` : ["custo", "despesas"].includes(R.metrica) && semCustoNoRanking(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte não traz gasto em nome desta pessoa neste período.` : `${p.n} não entra nesta lista (menos de ${minimo} meses ${R.casa === "e" || R.casa === "p" ? "no cargo" : "de mandato"} no período, valor zero ou outro grupo).`) : null,
         lista.length ? h("div", null,
           h("p", { class: "discreto pequeno", style: "margin:0 0 4px" }, `Cada ponto é um dos ${lista.length} ${ptxt} · ${nomeMetrica(R.metrica, G()).toLowerCase()} · ${nomePeriodo(R.periodo, false, G())}${R.uf && !semUF() ? ` · ${ESTADOS[R.uf]}` : ""}. Passe o mouse ou toque num ponto para ver quem é.`),
           caixa) : h("p", { class: "discreto" }, "Ninguém com dados neste filtro."),
