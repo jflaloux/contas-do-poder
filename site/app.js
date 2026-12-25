@@ -2079,7 +2079,9 @@
     const ano = k === "leg" ? null : Number(k);
     // pagamento único do mês (vereador): o valor continua no mês, como a fonte mostra, e a página marca quanto dele fica fora da média
     const un = (mes) => ((UNICOS[p.k] && p.un) || []).filter((x) => x[0] === mes).reduce((s, x) => s + x[1], 0);
-    return p.t.filter((t) => ano === null || Math.floor(t[0] / 100) === ano).map((t) => ({ aaaamm: t[0], g: t[1], c: t[2], e: t[3], pes: t[4], ra: t[5] || 0, sv: verbaPendente(p, t[0]) || (!t[2] && semMesDeGasto(p, String(Math.floor(t[0] / 100))) ? "sem" : null), un: un(t[0]) }));
+    // mês sem valor de gasto: não lido (Assembleia sem os gastos lidos, ano fora da verba) ou sem gasto em nome da pessoa; nunca R$ 0
+    const semValor = (ano) => (gastosNaoLidos(p, ano) ? "nao" : semMesDeGasto(p, ano) ? "sem" : null);
+    return p.t.filter((t) => ano === null || Math.floor(t[0] / 100) === ano).map((t) => ({ aaaamm: t[0], g: t[1], c: t[2], e: t[3], pes: t[4], ra: t[5] || 0, sv: verbaPendente(p, t[0]) || (t[2] ? null : semValor(String(Math.floor(t[0] / 100)))), un: un(t[0]) }));
   }
   const nomeMes = (q) => `${MESES[(q.aaaamm % 100) - 1]}/${Math.floor(q.aaaamm / 100)}`;
   function tabela(cabecalho, linhas, rotulo) {

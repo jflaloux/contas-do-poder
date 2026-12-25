@@ -851,7 +851,7 @@ const PAGINAS = [
       const linha = [...document.querySelectorAll("details.tabela tbody tr")].map((tr) => [...tr.cells].map((c) => limpo(c.textContent))).find((l) => l[0] === "mar/2026");
       if (!linha || linha[2] !== "ainda não publicados") f.push("março devia dizer ainda não publicados: " + JSON.stringify(linha));
       const t = limpo(document.querySelector("#app").textContent);
-      if (!/Em mar\/2026, a fonte já tem a verba de outros deputados, mas ainda não a de Marcelo Sobral; o mês fica fora da média até sair\./.test(t)) f.push("sem a nota do mês à espera");
+      if (!/Em mar\\/2026, a fonte já tem a verba de outros deputados, mas ainda não a de Marcelo Sobral; o mês fica fora da média até sair\\./.test(t)) f.push("sem a nota do mês à espera");
       return f; })()` },
   { nome: "verba-a-espera-periodo", acao: true, url: ENDERECOS[ESPERA] ? `/${ENDERECOS[ESPERA]}?periodo=2026` : null, simular: simularEspera("2026"), depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
