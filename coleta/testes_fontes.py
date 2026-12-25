@@ -1066,6 +1066,13 @@ def executar():
         ok6 = False
     caso("Balanço: a % do limite da cota conta só os anos fechados (por pessoa e na Casa); quem só tem o ano em curso fica sem %", ok6)
     try:
+        mc4 = balanco.meta_cota(faixas4)
+        ok7 = (not isinstance(mc4.get("acima_100"), (int, float)) and mc4.get("acima_100") == "alguns"
+               and mc4.get("limite_ate") == 202412)
+    except AttributeError:
+        ok7 = False
+    caso("Balanço: meta.acima_100 nunca é número (a página antiga conta sozinha se faltar) e meta.limite_ate vem das faixas", ok7)
+    try:
         res4 = balanco._ressalvas(faixas4, {}, [(202302, 133170.54)],
                                   {"d": {"r": [202501, 202505], "c": [202501, 202505], "e": [202501, 202506]},
                                    "s": {"r": [202501, 202506], "c": [202501, 202506], "e": [202501, 202506]}})[0]

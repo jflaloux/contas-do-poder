@@ -763,7 +763,8 @@ cada parte e a verba de gabinete disponível (`*_media_mensal`, `*_meses`, `equi
   cargo o mandato todo, passavam de 100% em agosto e terminaram o ano em 100% ou menos 24 de 95 em 2023, 50 de 118 em 2024 e
   57 de 175 em 2025), e cortar no meio
   do ano muda a %. Quem só tem meses do ano em curso fica sem %. Até 12/2026, a % ia até o último mês publicado, e o arquivo
-  dizia quantos deputados passavam de 100% (`acima_100`, que saiu). Do Senado não há tabela aberta por estado: sem %. **Valor da
+  dizia quantos deputados passavam de 100% (`acima_100`; agora só o texto "alguns", nunca número, para a página aberta
+  com o código anterior não contar sozinha: `balanco.ACIMA_100_COMPAT`, sai no próximo push do Congresso). Do Senado não há tabela aberta por estado: sem %. **Valor da
   verba de gabinete da Câmara** (`e.p`): `dados/referencia/teto_verba_gabinete_camara.csv`, estimado pela página de
   cada deputado.
 - **Outros gastos do Senado** de quem não está em exercício: a API responde 404; `coleta/senado.py` lê o mesmo quadro da

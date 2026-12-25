@@ -522,6 +522,18 @@ def _limite_ate_txt(faixas):
             "dele depois. O que passa do saldo da cota no ano é descontado da remuneração do deputado (art. 13, § 2º).")
 
 
+# Página aberta com o app.js anterior ao push do Congresso (12/2026): sem meta.acima_100, ela contava sozinha pelos c.p quantos
+# deputados passam de 100% do limite e escrevia "hoje, N deputados". O texto "alguns" (nunca número) deixa as duas frases
+# antigas verdadeiras com a % dos anos fechados; o código novo do site só usa o campo se for número. Sai no próximo push do
+# Congresso ou no quarto push.
+ACIMA_100_COMPAT = "alguns"
+
+
+def meta_cota(faixas):
+    """meta.limite_ate (o último mês da conta da % do limite da cota) e meta.acima_100 (só o texto de ACIMA_100_COMPAT)."""
+    return {"limite_ate": limite_ate((faixas.get("d", {}).get("c") or [0, 0])[1]), "acima_100": ACIMA_100_COMPAT}
+
+
 def faixas_do_meta(publicados, faixas):
     """meta.faixas (os meses publicados de cada parte, o sentido de antes do corte: as páginas leem até onde a fonte
     publicou) e meta.faixas_media (os meses da média, até o último mês fechado)."""
@@ -751,8 +763,8 @@ def executar(lanc, politicos, meta, fechados=None):
             "partes_do_total": {k: list(v) for k, v in PARTES_DO_TOTAL.items()},
             "meses_minimos_mediana": MESES_MINIMOS,
             # o último mês da conta da % do limite da cota (só anos fechados). Sem a contagem de quem passa de 100% (acima_100,
-            # até 12/2026): com os anos em curso, ela misturava meses com notas por chegar
-            "limite_ate": limite_ate((faixas.get("d", {}).get("c") or [0, 0])[1]),
+            # número até 12/2026): com os anos em curso, ela misturava meses com notas por chegar; ver ACIMA_100_COMPAT
+            **meta_cota(faixas),
             "limites_cota_camara": [{"desde": n["desde"], "norma": n["norma"], "url": n["url_norma"], "valores": n["url_valores"]} for n in normas],
             "teto_verba_gabinete": [{"desde": a, "valor": v} for a, v in teto], "teto_verba_gabinete_fonte": TETO_FONTE,
             "fontes": FONTES, "ressalvas": [x for x in _ressalvas(faixas, lacunas, teto, faixas_pub) if x],
