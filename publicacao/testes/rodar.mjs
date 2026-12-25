@@ -712,6 +712,12 @@ const PAGINAS = [
       const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
       if (!zap.includes("(o subsídio oficial do cargo") || !zap.includes("o mês a mês conta só os dias no cargo")) f.push("o texto de compartilhar não tem o aviso novo");
       return f; })()` },
+  // a folha que ainda não saiu, no texto de compartilhar de uma mulher: "a folha dela" (hoje ninguém está assim: a pessoa é simulada)
+  { nome: "salario-da-lei-mulher", acao: true, url: ENDERECOS["gov-ap-clecio-luis"] ? `/${ENDERECOS["gov-ap-clecio-luis"]}` : null,
+    simular: (c) => { if (c !== "/dados/indice/governadores-pessoas.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")); Object.assign(d.p.find((p) => p.id === "gov-ap-clecio-luis"), { af: 1, fem: 1 }); return JSON.stringify(d); },
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 1500));
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => decodeURIComponent(a.href.split("text=")[1])).join("\\n");
+      return /a folha dela ainda não foi publicada/.test(zap) && !/a folha dele/.test(zap) ? [] : ["o texto de compartilhar devia dizer a folha dela: " + (zap.match(/.{0,20}a folha .{0,30}/) || [zap.slice(0, 200)])[0]]; })()` },
   { nome: "comparar-sao-luis-com-sp", acao: true, url: primeiro("ver-2111300-"), depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
       const campo = document.querySelector("#busca-comparar"); if (!campo) return ["sem o campo Comparar"];

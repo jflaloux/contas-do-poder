@@ -1022,7 +1022,7 @@
       emSalariosMinimos(p, k, "g") === null ? `• Vai para o bolso: ${reais(r.gm)} por mês` : `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})`,
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
       p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : verbaNaoLida(p) ? `• ${gastosNome(p)}: não publicados na fonte que lemos` : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
-      leiG(p) ? (p.af ? "(o subsídio oficial do cargo: a folha dele ainda não foi publicada; o mês a mês conta só os dias no cargo)" : "(o subsídio oficial do cargo: o Estado não publica a folha em dados abertos; o mês a mês conta só os dias no cargo)") : null,
+      leiG(p) ? (p.af ? `(o subsídio oficial do cargo: a folha ${p.fem ? "dela" : "dele"} ainda não foi publicada; o mês a mês conta só os dias no cargo)` : "(o subsídio oficial do cargo: o Estado não publica a folha em dados abertos; o mês a mês conta só os dias no cargo)") : null,
       r.em ? `À parte, a equipe do gabinete: ${pessoasTxt(r.pessoas)}, ${reais(r.em)} por mês` : null,
       !r.em && legisl(p) && p.eq ? `À parte, a equipe do gabinete: ${pessoasTxt(p.eq.n)} (a ${nomeCasa(p)} não publica o custo)` : null,
       pos ? fraseposicao(p, pos) : null,

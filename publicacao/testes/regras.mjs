@@ -399,6 +399,31 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   confere(`llms.txt: menos de 40 linhas, com os endereços por tipo e a licença; os ${caminhos.length} caminhos citados existem`, llms.split("\n").length <= 40 && /CC BY 4\.0/.test(llms) && /\/governador\/<uf>/.test(llms) && /\/cidade\//.test(llms) && mortos.length === 0 && caminhos.length >= 10, `mortos: ${mortos.join(", ")}`);
 }
 
+// ------------------------------------------------------------------ 1g) salário pela lei (sem folha): num período com um subsídio só, o "por mês" é o subsídio
+{
+  const pessoas = JSON.parse(fs.readFileSync(path.join(PUBLICAR, "dados", "indice", "governadores-pessoas.json"), "utf8")).p.filter((p) => p.fonte === "lei");
+  const estados = lerDados("governadores.json").e, dia = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
+  let n = 0; const erradas = [];
+  for (const p of pessoas) {
+    const e = estados.find((x) => x.uf === p.uf), ocs = [...e.oc, ...((e.el || {}).oc || [])].filter((o) => o.id === p.id && o.c !== "exercicio");
+    const meses = JSON.parse(fs.readFileSync(path.join(PUBLICAR, "dados", "pessoa", `${p.id}.json`), "utf8")).t.map((x) => x[0]);
+    for (const [k, r] of Object.entries(p.per)) {
+      const subsidios = new Set();
+      for (const m of meses.filter((x) => k === "leg" || String(Math.floor(x / 100)) === k)) for (const o of ocs) {
+        const ini = Date.UTC(Math.floor(m / 100), (m % 100) - 1, 1), fim = Date.UTC(Math.floor(m / 100), m % 100, 1);
+        if (Math.min(fim, o.ate ? dia(o.ate) : fim) <= Math.max(ini, dia(o.de))) continue;
+        const lei = e.h.filter((x) => x[0] === o.c && x[1] <= m).sort((a, b) => a[1] - b[1]).pop();
+        if (lei) subsidios.add(lei[2]);
+      }
+      if (subsidios.size !== 1) continue;
+      n++;
+      const [v] = subsidios;
+      if (Math.abs(r.g / r.mg - v) > 0.05) erradas.push(`${p.id} ${k}: ${(r.g / r.mg).toFixed(2)} x subsídio ${v}`);
+    }
+  }
+  confere(`salário pela lei: o "por mês" é o subsídio nos ${n} períodos com um subsídio só (${pessoas.length} pessoas)`, erradas.length === 0 && n >= 10, erradas.join("; ") || `só ${n} períodos`);
+}
+
 // ------------------------------------------------------------------ 2) casos inventados, num build à parte
 console.log("\n-- Casos inventados (build à parte, sem tocar em publicar/)");
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), "regras-"));

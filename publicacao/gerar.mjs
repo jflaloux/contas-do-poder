@@ -346,8 +346,8 @@ function pessoasGovernadores() {
             const [d, n] = diasNoCargo(o.de, o.ate, m);
             if (lei && d > 0) {
               somar(m, o.c, { salario: (lei[2] * d) / n });
-              // desde jan/2027 (a posse no dia 6), o mês partido entra no divisor só com a parte no cargo: o "por mês" é o subsídio inteiro, não o proporcional
-              if (m >= 202701) meses.get(m).parte = (meses.get(m).parte || 0) + d / n;
+              // o mês partido (a saída em março de 2026, a posse em 06/01/2027) entra no divisor só com a parte no cargo: o "por mês" é o subsídio, não o proporcional
+              meses.get(m).parte = (meses.get(m).parte || 0) + d / n;
             }
           }
         }
