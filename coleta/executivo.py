@@ -21,6 +21,7 @@ que já está no cache. Na semana seguinte continua de onde parou.
 """
 import csv
 import io
+import re
 import time
 import zipfile
 
@@ -189,8 +190,126 @@ def _mes(ano, mes):
 
 
 # ---------------------------------------------------------------- viagens
-def _viagens(ano, quem, do_ano=None):
+# Viagens que vêm sem CPF no arquivo do Portal e com o nome diferente do cadastro (SIAPE), conferidas à mão em 25/12/2026, nos
+# zips de 2023 a 2026: id do Portal -> [(nome exato na viagem, órgão da viagem)]. Só casa a viagem sem CPF com esse nome, nesse
+# órgão (solicitante ou superior) e num mês no cargo. A regra geral do nome parecido (_casar_sem_cpf) só avisa na situação, para
+# alguém conferir e pôr o caso aqui: sozinha, ela ligaria a um ministro o homônimo do mesmo órgão (13 pessoas na Presidência).
+VIAGENS_SEM_CPF = {
+    "634301": [("SIMONE NASSAR TEBET", "Ministério do Planejamento e Orçamento")],               # SIAPE: ... TEBET ROCHA
+    "3659914": [("MARGARETH MENEZES DA PURIFICACAO COSTA", "Ministério da Cultura")],             # SIAPE: sem COSTA
+    "4253827": [("JOSE NOBRE GUIMARAES", "Presidência da República")],                            # o nome igual, sem CPF
+}
+_LIGACAO = {"DA", "DE", "DO", "DOS", "DAS", "E"}
+_GENERICAS = {"MINISTERIO", "MIN", "UNIDADES", "UNIDADE", "COM", "VINCULO", "DIRETO", "GABINETE"}
+
+
+def _nome_parecido(nome_viagem, nome_siape):
+    """O mesmo nome com um sobrenome a mais ou a menos ("SIMONE NASSAR TEBET" e "SIMONE NASSAR TEBET ROCHA"): o mesmo primeiro
+    nome, as palavras de um contidas nas do outro e pelo menos 3 palavras em comum, sem contar "da", "de", "dos"..."""
+    a = [x for x in normalizar_nome(nome_viagem).split() if x not in _LIGACAO]
+    b = [x for x in normalizar_nome(nome_siape).split() if x not in _LIGACAO]
+    if not a or not b or a[0] != b[0]:
+        return False
+    return (set(a) <= set(b) or set(b) <= set(a)) and len(set(a) & set(b)) >= 3
+
+
+def _palavras_orgao(nome):
+    """As palavras que distinguem o órgão, sem as genéricas e sem o plural ("INOVACOES" e "INOVACAO" -> "INOVAC")."""
+    return [re.sub(r"(OES|AES|AO|S)$", "", x) for x in re.split(r"[^A-Z]+", normalizar_nome(nome))
+            if len(x) >= 3 and x not in _LIGACAO | _GENERICAS]
+
+
+def _mesmo_orgao(orgaos_viagem, orgaos_pessoa):
+    """O órgão da viagem (solicitante ou superior, "Ministério do Desenvolvimento, Indústria, Comércio e Serviços - Unidades com
+    vínculo direto") é um dos órgãos da pessoa no cadastro ("MIN DESENVOLV IND COMERCIO E SERVICOS"): palavra por palavra, com a
+    abreviação do cadastro valendo pelo começo da palavra, as mesmas palavras nos dois ou as de um no começo do outro
+    ("MINISTERIO DO MEIO AMBIENTE" e "Ministério do Meio Ambiente e Mudança do Clima"). "Vice-Presidência da República" não é
+    "Presidência da República". Os códigos não servem: o cadastro e as viagens usam tabelas diferentes (17300 e 47000 para o
+    Planejamento)."""
+    igual = lambda x, y: x.startswith(y) or y.startswith(x)
+
+    def cobre(a, b):
+        return all(any(igual(x, y) for y in b) for x in a)
+
+    def comeca(a, b):
+        return len(a) <= len(b) and all(igual(x, y) for x, y in zip(a, b))
+    for v in orgaos_viagem:
+        pv = _palavras_orgao(v)
+        for o in orgaos_pessoa:
+            po = _palavras_orgao(o)
+            if pv and po and ((cobre(po, pv) and cobre(pv, po)) or comeca(po, pv) or comeca(pv, po)):
+                return True
+    return False
+
+
+def _da_lista_sem_cpf(nome, aaaamm, orgaos_viagem, quem, pessoas):
+    """A viagem sem CPF de VIAGENS_SEM_CPF: o nome exato, o órgão e um mês no cargo (id ou None)."""
+    ids = set(quem.values())
+    for id_, casos in VIAGENS_SEM_CPF.items():
+        if id_ in ids and id_ in pessoas and aaaamm in pessoas[id_]["meses"]:
+            if any(nome == normalizar_nome(n) and _mesmo_orgao(orgaos_viagem, [o]) for n, o in casos):
+                return id_
+    return None
+
+
+def _casar_sem_cpf(nome, aaaamm, orgaos_viagem, quem, pessoas):
+    """O candidato a dono de uma viagem sem CPF que não está em VIAGENS_SEM_CPF: nome parecido (_nome_parecido), num mês em que
+    ele estava no cargo e no órgão do cargo, só com um candidato. Não casa: vira aviso na situação, para conferir."""
+    cands = {id_ for (_, n), id_ in quem.items() if _nome_parecido(nome, n)}
+    cands = {id_ for id_ in cands if id_ in pessoas and aaaamm in pessoas[id_]["meses"]
+             and _mesmo_orgao(orgaos_viagem, pessoas[id_]["orgaos"])}
+    return next(iter(cands)) if len(cands) == 1 else None
+
+
+def _chaves_do_filtro(quem):
+    """O que a linha do arquivo de viagens precisa conter para ser lida: o nome inteiro de alguém ou as duas primeiras palavras
+    (para o nome com um sobrenome a menos), nas duas codificações."""
+    nomes = {n for _, n in quem} | {" ".join(n.split()[:2]) for _, n in quem if len(n.split()) >= 3}
+    return {n.encode("latin1", "ignore") for n in nomes} | {n.encode() for n in nomes}
+
+
+def _avisar_parecidos(ano, parecidos, nomes):
+    """Viagens sem CPF com o nome parecido com o de alguém da lista, no mês no cargo e no órgão dele, fora de VIAGENS_SEM_CPF:
+    não entram. A situação (aviso, sem travar) diz só quem é do governo, o órgão e quantas viagens; o nome da viagem fica só no
+    log, porque pode ser o de um servidor que não tem nada com isso. Quem confere lê o log e, se for a mesma pessoa, põe o caso
+    em VIAGENS_SEM_CPF."""
+    from . import onde
+    log("  viagens sem CPF com nome parecido (não entram; conferir e, se for a mesma pessoa, pôr em VIAGENS_SEM_CPF): " + "; ".join(
+        f"{nomes.get(id_, id_).title()}: {k} viagem(ns) de \"{n}\" ({o})" for (id_, n, o), k in sorted(parecidos.items())))
+    por_orgao = {}
+    for (id_, _, o), k in parecidos.items():
+        por_orgao[(nomes.get(id_, id_).title(), o)] = por_orgao.get((nomes.get(id_, id_).title(), o), 0) + k
+    onde.avisar(f"Viagens de {ano} sem CPF, com o nome parecido com o de alguém do governo, no mês no cargo e no órgão dele (não "
+                "entram; o nome da viagem está no log da coleta, para conferir e, se for a mesma pessoa, pôr em "
+                "executivo.VIAGENS_SEM_CPF): " + "; ".join(f"{q}, {o}: {k} viagem(ns)" for (q, o), k in sorted(por_orgao.items())))
+
+
+def com_linha(ano):
+    """Os ids com alguma linha (realizada ou não) no arquivo de viagens do ano, ou None se o ano foi lido antes de 12/2026, quando
+    isso não era anotado."""
+    arq = C / f"viagens_{ano}.json"
+    if not arq.exists():
+        return None
+    d = ler_json(arq)
+    return set(d["com_linha"]) if "com_linha" in d else None
+
+
+def viagens_sem_registro(id_portal, meses_no_cargo):
+    """Os anos com mês no cargo em que o arquivo de viagens do Portal não tem nenhuma linha em nome da pessoa: o site diz que o
+    Portal não traz viagens em nome dela no ano, em vez de R$ 0 (Lula em 2023, 2024 e 2026, por exemplo)."""
+    saida = []
+    for ano in sorted({int(m) // 100 for m in meses_no_cargo}):
+        com = com_linha(ano)
+        if com is not None and str(id_portal) not in com:
+            saida.append(str(ano))
+    return saida
+
+
+def _viagens(ano, quem, do_ano=None, pessoas=None):
     """Viagens do ano feitas pelas pessoas em `quem` ({(cpf, nome_normalizado): id}). Soma por pessoa e mês de início.
+    A viagem sem CPF casa só pela lista conferida (VIAGENS_SEM_CPF), num mês no cargo (`pessoas`: {id: {"meses", "orgaos"}});
+    a de nome parecido fora dela vira aviso (_casar_sem_cpf). Anota também quem tem alguma linha no ano ("com_linha"), para o site não dizer R$ 0 a quem o Portal não
+    traz nenhuma viagem.
     Arquivo anual de ~150 MB. Lido de novo (util.dado_velho; até 12/2026, parado no GitHub desde 29/09/2026):
     - o ano corrente (e o anterior até março), a cada 6 dias, e quando muda quem é buscado;
     - o ano anterior, depois de março, a cada 30 dias: de 29/09 a 19/12/2026, as viagens de 2025 ganharam 4 viagens e
@@ -228,13 +347,28 @@ def _viagens(ano, quem, do_ano=None):
             raise
         _releitura_falhou(f"viagens de {ano}", e)
         return ler_json(arq)["linhas"]
-    nomes = {n.encode("latin1", "ignore") for _, n in quem} | {n.encode() for _, n in quem}
+    nomes = _chaves_do_filtro(quem)
     cab, linhas = _linhas(z, "_Viagem.csv", lambda l: any(n in l.upper() for n in nomes))
     del z
     i = {normalizar_nome(c): k for k, c in enumerate(cab)}
-    soma = {}
+    soma, achados, pelo_nome, parecidos = {}, set(), {}, {}
     for r in linhas:
-        id_ = quem.get((r[i["CPF VIAJANTE"]], normalizar_nome(r[i["NOME"]])))
+        nome = normalizar_nome(r[i["NOME"]])
+        id_ = quem.get((r[i["CPF VIAJANTE"]], nome))
+        inicio = re.fullmatch(r"\d{2}/(\d{2})/(\d{4})", r[i["PERIODO - DATA DE INICIO"]].strip())
+        if not id_ and pessoas and inicio and not re.sub(r"\D", "", r[i["CPF VIAJANTE"]]):
+            orgaos_v = [r[k] for c, k in i.items() if c in ("NOME ORGAO SOLICITANTE", "NOME DO ORGAO SOLICITANTE", "NOME DO ORGAO SUPERIOR")]
+            am = int(inicio.group(2)) * 100 + int(inicio.group(1))
+            id_ = _da_lista_sem_cpf(nome, am, orgaos_v, quem, pessoas)
+            if id_:
+                pelo_nome[nome] = pelo_nome.get(nome, 0) + 1
+            else:
+                cand = _casar_sem_cpf(nome, am, orgaos_v, quem, pessoas)
+                if cand:
+                    k = (cand, nome, orgaos_v[0] if orgaos_v else "")
+                    parecidos[k] = parecidos.get(k, 0) + 1
+        if id_:
+            achados.add(id_)
         if not id_ or normalizar_nome(r[i["SITUACAO"]]) != "REALIZADA":
             continue
         d, m, a = r[i["PERIODO - DATA DE INICIO"]].split("/")
@@ -246,12 +380,49 @@ def _viagens(ano, quem, do_ano=None):
         s["devolucao"] += numero_br(r[i["VALOR DEVOLUCAO"]]) or 0.0
     saida = [{"id": k[0], "ano": k[1], "mes": k[2], **{c: round(v, 2) if isinstance(v, float) else v for c, v in s.items()}}
              for k, s in sorted(soma.items())]
-    if not gravar_json(arq, {"quem": chave_quem, "linhas": saida}, compacto=False, indent=1):  # vai para o Git
+    if pelo_nome:
+        log(f"  viagens de {ano} sem CPF, casadas pela lista conferida (VIAGENS_SEM_CPF): "
+            + ", ".join(f"{n} ({k})" for n, k in sorted(pelo_nome.items())))
+    if parecidos:
+        _avisar_parecidos(ano, parecidos, {id_: n for (_, n), id_ in quem.items()})
+    if not gravar_json(arq, {"quem": chave_quem, "linhas": saida, "com_linha": sorted(achados)}, compacto=False, indent=1):  # vai para o Git
         return ler_json(arq)["linhas"]
     return saida
 
 
 # ---------------------------------------------------------------- principal
+def _info_viagens(pessoas, cargos, ultimo):
+    """Para casar a viagem sem CPF: os meses no cargo de cada um (e, para quem segue no cargo no último mês publicado, os meses
+    depois dele, que o Portal ainda não publicou) e os nomes dos órgãos do cargo no SIAPE."""
+    hoje = time.localtime()
+    depois = [a * 100 + m for a in range(ultimo // 100, hoje.tm_year + 1) for m in range(1, 13)
+              if ultimo < a * 100 + m <= hoje.tm_year * 100 + hoje.tm_mon]
+    orgaos = {}
+    for c in cargos:
+        orgaos.setdefault(c["id_portal"], set()).add(normalizar_nome(c.get("orgao")))
+    return {id_: {"meses": set(p["meses"]) | (set(depois) if ultimo in p["meses"] else set()), "orgaos": orgaos.get(id_, set())}
+            for id_, p in pessoas.items()}
+
+
+def _avisar_sem_viagem(pessoas, anos):
+    """Quem tem 6 meses ou mais no cargo num ano e nenhuma linha no arquivo de viagens desse ano: aviso na situação, sem travar
+    (o site diz que o Portal não traz viagens em nome dele no ano)."""
+    from . import onde
+    sem = []
+    for ano in anos:
+        com = com_linha(ano)
+        if com is None:
+            continue
+        for id_, p in sorted(pessoas.items(), key=lambda x: x[1]["nome"]):
+            n = sum(1 for m in p["meses"] if m // 100 == ano)
+            if n >= 6 and str(id_) not in com:
+                sem.append(f"{p['nome'].title()} em {ano} ({n} meses no cargo)")
+    if sem:
+        log("  viagens: nenhuma linha no Portal para " + "; ".join(sem))
+        onde.avisar("Viagens: o arquivo do Portal da Transparência não traz nenhuma viagem em nome de " + "; ".join(sem)
+                    + ". O site diz isso no ano, em vez de R$ 0.")
+
+
 def coletar():
     C.mkdir(parents=True, exist_ok=True)
     log("Executivo: presidente, vice e ministros (Portal da Transparência)")
@@ -280,10 +451,13 @@ def coletar():
                 jet.append({"id_portal": id_, "ano": d["ano"], "mes": d["mes"], **j})
 
     quem = {(p["cpf"], normalizar_nome(p["nome"])): id_ for id_, p in pessoas.items()}
+    info = _info_viagens(pessoas, cargos, ultimo)
     via = []
-    for ano in sorted({a for a, _ in meses_do_executivo()}):
+    anos = sorted({a for a, _ in meses_do_executivo()})
+    for ano in anos:
         do_ano = {f"{p['cpf']}|{normalizar_nome(p['nome'])}" for p in pessoas.values() if any(m // 100 == ano for m in p["meses"])}
-        via += _viagens(ano, quem, do_ano)
+        via += _viagens(ano, quem, do_ano, info)
+    _avisar_sem_viagem(pessoas, anos)
     for p in pessoas.values():
         p["em_exercicio"] = ultimo in p["meses"]
         p["ultimo_mes_publicado"] = ultimo

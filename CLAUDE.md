@@ -291,6 +291,12 @@ armadilhas que não estão escritas em outro lugar.
   O valor da lei também vale pelo dia (`desde` com `AAAA-MM-DD`, como em MS). O período do governo federal não é o da
   legislatura (`config.meses_do_executivo`), e o ministro que sai por ato no Diário Oficial vai, à mão, em
   `dados/referencia/executivo_saidas.json`, porque o Portal só mostra a troca ~2 meses depois.
+- Viagens do Portal da Transparência (`coleta/executivo.py`): o CPF do viajante pode vir vazio e o nome, com um sobrenome a mais
+  ou a menos que o do SIAPE ("SIMONE NASSAR TEBET" e "... TEBET ROCHA"). Até 12/2026, o casamento só por CPF e nome iguais
+  deixava três ministros com R$ 0 de viagens de 2023 a 2026 (ver /correcoes). Viagem sem CPF só casa pela lista conferida
+  (`VIAGENS_SEM_CPF`); o nome parecido sozinho pega homônimo do mesmo órgão (13 pessoas na Presidência) e só vira aviso. Os
+  códigos de órgão do SIAPE e das viagens são de tabelas diferentes, e o SIAPE abrevia nomes ("MIN DESENVOLV IND COMERCIO E
+  SERVICOS"): comparar pelas palavras do nome (`_mesmo_orgao`). Ano sem nenhuma linha não é R$ 0: o site diz que o Portal não traz.
 - Coleta que lê várias fontes para muita gente (`coleta/bens.py`: Senado e TSE): a fonte que não responde não pode derrubar as
   outras pessoas nem passar em silêncio. Cada pessoa fica com o que já tinha, e a conferência avisa (até 12/2026, um senador
   sem resposta ou um 403 do TSE deixaria os 54 eleitos sem a declaração na posse, só com uma linha no log).

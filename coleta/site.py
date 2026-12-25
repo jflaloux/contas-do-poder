@@ -20,6 +20,8 @@ Formato (chaves curtas para o arquivo ficar pequeno):
      dt: {"2025": {"cota_parlamentar": [[índice_do_tipo, valor], ...], "viagens_oficiais": [...], ...}, ..., "leg": {...}}
          detalhe de algumas categorias (até 8 tipos cada, total do período; o site divide pelos meses)
      nv: {"2025": viagens, ...} (só governo: número de viagens oficiais no período)
+     vsr: ["2023", ...] (só governo: anos no cargo em que o arquivo de viagens do Portal não tem nenhuma linha em nome da
+          pessoa; o site diz "O Portal da Transparência não traz viagens em nome de {nome} em {ano}.", e não R$ 0)
      im: imóvel funcional
 """
 import json
@@ -28,7 +30,7 @@ from datetime import datetime
 
 import pandas as pd
 
-from . import balanco, enderecos, padronizar
+from . import balanco, enderecos, executivo, padronizar
 from .config import BRUTOS, PROCESSADOS, RAIZ
 from .util import gravar_json, hoje_brasil, ler_json, log, normalizar_nome
 
@@ -408,9 +410,12 @@ def executar():
             nv = {str(a): int(n) for a, n in v.groupby("ano")["viagens"].sum().items()}
             if nv:
                 nv["leg"] = sum(nv.values())
+        vsr = executivo.viagens_sem_registro(pid.split("-")[1], no_cargo.get(pid, set())) if (exe or p["casa"] == "junto") else []
 
         if p["casa"] == "junto":
             saida.append(_item_junto(p, per, serie, dt, nv, mm))
+            if vsr:
+                saida[-1]["vsr"] = vsr
             if aj.get(pid):
                 saida[-1]["aj"] = aj[pid]
             continue
@@ -421,6 +426,8 @@ def executar():
                 "per": per, "t": serie, "dt": dt}
         if nv:
             item["nv"] = nv
+        if vsr:
+            item["vsr"] = vsr
         if exe:
             item["tp"] = {"presidente": "pr", "vice": "vp"}.get(p.get("tipo"), "mi")
             credito = creditos.get(pid)

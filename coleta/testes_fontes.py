@@ -1581,6 +1581,7 @@ def executar():
     _porto_velho_janeiro(caso)
     _equipe_senado_segurada(caso)
     _lista_vista(caso)
+    _viagens_sem_cpf(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3051,6 +3052,107 @@ def _lista_vista(caso):
     usam = all("vistos_fora_da_lista" in inspect.getsource(m.montar) and "guardar_lista_vista" in inspect.getsource(m)
                for m in (belo_horizonte, goiania, joao_pessoa, natal, teresina))
     caso("lista vista: BH, Goiânia, João Pessoa, Natal e Teresina gravam a lista vista e usam o último partido de quem saiu", usam)
+
+
+def _viagens_sem_cpf(caso):
+    """25/12/2026: no arquivo de viagens do Portal, as de Simone Tebet ("SIMONE NASSAR TEBET"; no SIAPE, "... TEBET ROCHA"),
+    Margareth Menezes e José Guimarães vêm sem CPF, e ficavam sem nenhuma viagem. A viagem sem CPF casa só pela lista conferida
+    (VIAGENS_SEM_CPF: nome exato, órgão e mês no cargo); a de nome parecido fora dela vira aviso, com o nome e o órgão; com CPF,
+    só o CPF e o nome iguais. O órgão abreviado do cadastro casa com o da viagem. O ano anota quem tem linha ("com_linha"), e o
+    site diz que o Portal não traz viagens em nome de quem não tem (vsr), em vez de R$ 0."""
+    import io as io_v
+    import json as json_v
+    import tempfile
+    import zipfile as zipfile_v
+    from pathlib import Path as P_v
+    from unittest import mock
+    from . import executivo as ex_v, util as util_v
+    cab = ["IDENTIFICADOR DO PROCESSO DE VIAGEM", "SITUACAO", "NOME DO ORGAO SUPERIOR", "NOME ORGAO SOLICITANTE", "CPF VIAJANTE",
+           "NOME", "CARGO", "PERIODO - DATA DE INICIO", "VALOR DIARIAS", "VALOR PASSAGENS", "VALOR DEVOLUCAO", "VALOR OUTROS GASTOS"]
+    plan, unid = "Ministério do Planejamento e Orçamento", "Ministério do Planejamento e Orçamento - Unidades com vínculo direto"
+    saude = "Ministério da Saúde - Unidades com vínculo direto"
+
+    def linha(i, nome, cpf, orgao, data, diarias, situacao="Realizada", superior=plan):
+        return [str(i), situacao, superior, orgao, cpf, nome, "", data, f"{diarias:.2f}".replace(".", ","), "100,00", "0,00", "0,00"]
+    linhas = [
+        linha(1, "SIMONE NASSAR TEBET", "", unid, "10/03/2026", 1000.0),                      # da lista: casa
+        linha(2, "SIMONE NASSAR TEBET", "", unid, "10/04/2026", 500.0, "Não realizada"),      # casa, mas não conta
+        linha(3, "SIMONE NASSAR TEBET", "", saude, "10/03/2026", 700.0, superior="Ministério da Saúde"),  # outro órgão
+        linha(4, "SIMONE NASSAR TEBET", "", unid, "10/03/2027", 800.0),                       # fora do cargo
+        linha(5, "SIMONE NASSAR TEBET ROCHA", "***.999.888-**", unid, "10/03/2026", 900.0),   # outro CPF
+        linha(6, "MARIA SIMONE NASSAR TEBET", "", unid, "10/03/2026", 600.0),                 # outro nome
+        linha(7, "JOAO DA SILVA", "", unid, "10/03/2026", 400.0),                             # dois candidatos
+        linha(8, "FULANO DE TAL", "***.111.222-**", "Presidência da República", "05/05/2026", 300.0, superior="Presidência da República"),
+        linha(9, "CICRANO PEREIRA LIMA", "", saude, "10/06/2026", 250.0, superior="Ministério da Saúde"),  # parecido, fora da lista
+    ]
+    buf = io_v.BytesIO()
+    with zipfile_v.ZipFile(buf, "w") as z:
+        z.writestr("2026_Viagem.csv", "\n".join(";".join(f'"{c}"' for c in l) for l in [cab] + linhas).encode("latin1"))
+    quem = {("***.123.456-**", "SIMONE NASSAR TEBET ROCHA"): "10", ("***.111.222-**", "FULANO DE TAL"): "20",
+            ("***.333.444-**", "JOAO DA SILVA SANTOS"): "30", ("***.555.666-**", "JOAO DA SILVA SOUZA"): "40",
+            ("***.777.888-**", "BELTRANO DE SOUZA"): "50", ("***.999.000-**", "CICRANO PEREIRA LIMA ALVES"): "60"}
+    plan_siape = "MINISTERIO DO PLANEJAMENTO E ORCAMENTO"
+    pessoas = {"10": {"meses": {202601, 202602, 202603, 202604, 202605, 202606}, "orgaos": {plan_siape}},
+               "20": {"meses": {202605}, "orgaos": {"PRESIDENCIA DA REPUBLICA"}},
+               "30": {"meses": {202603}, "orgaos": {plan_siape}}, "40": {"meses": {202603}, "orgaos": {plan_siape}},
+               "50": {"meses": set(range(202601, 202613)), "orgaos": {"MINISTERIO DA SAUDE"}},
+               "60": {"meses": {202606}, "orgaos": {"MINISTERIO DA SAUDE"}}}
+    lista = {"10": [("SIMONE NASSAR TEBET", plan)]}
+    gravados_antes = dict(util_v._gravados)
+    avisos_parecidos, logs_v = [], []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = P_v(tmp)
+        try:
+            with mock.patch.object(ex_v, "C", tmp), mock.patch.object(ex_v, "_baixar_zip", lambda c, tentativas=3: zipfile_v.ZipFile(io_v.BytesIO(buf.getvalue()))), \
+                    mock.patch.object(ex_v, "log", lambda *a: logs_v.append(" ".join(map(str, a)))), \
+                    mock.patch("coleta.util._arquivo_gravados", lambda: tmp / "gravados.json"), mock.patch.object(ex_v, "VIAGENS_SEM_CPF", lista, create=True), mock.patch("coleta.onde.avisar", avisos_parecidos.append):
+                import inspect as inspect_v
+                extra = (pessoas,) if "pessoas" in inspect_v.signature(ex_v._viagens).parameters else ()
+                saida = ex_v._viagens(2026, quem, set(f"{c}|{n}" for c, n in quem), *extra)
+                gravado = json_v.loads((tmp / "viagens_2026.json").read_text(encoding="utf-8"))
+                (tmp / "viagens_2025.json").write_text(json_v.dumps({"quem": [], "linhas": [], "com_linha": ["20"]}), encoding="utf-8")
+                (tmp / "viagens_2024.json").write_text(json_v.dumps({"quem": [], "linhas": []}), encoding="utf-8")
+                fn_sr, fn_av = getattr(ex_v, "viagens_sem_registro", None), getattr(ex_v, "_avisar_sem_viagem", None)
+                sem_reg = {i: fn_sr(i, {202401, 202503, 202603}) for i in ("10", "20", "50")} if fn_sr else None
+                avisos = []
+                with mock.patch("coleta.onde.avisar", avisos.append):
+                    if fn_av:
+                        fn_av({i: {"nome": f"PESSOA {i}", "meses": sorted(pessoas[i]["meses"])} for i in pessoas}, [2026])
+        except Exception as e:
+            print("   erro:", type(e).__name__, e)
+            caso("Viagens sem CPF: a regra nova roda", False)
+            return
+        finally:
+            util_v._gravados.clear()
+            util_v._gravados.update(gravados_antes)
+    por_id = {}
+    for l in saida:
+        t = por_id.setdefault(l["id"], [0, 0.0])
+        t[0] += l["viagens"]
+        t[1] += l["diarias"] + l["passagens"]
+    caso("Viagens sem CPF: a da lista conferida (nome exato, órgão, mês no cargo) casa (Tebet: 1 viagem realizada, R$ 1.100); "
+         "outro órgão, fora do cargo, outro CPF, outro nome, dois candidatos e o nome parecido fora da lista, não; com CPF, como antes",
+         set(por_id) == {"10", "20"} and por_id["10"][0] == 1 and abs(por_id["10"][1] - 1100.0) < 0.01
+         and por_id["20"][0] == 1 and abs(por_id["20"][1] - 400.0) < 0.01)
+    caso("Viagens: o nome parecido fora da lista, no mês no cargo e no órgão, vira aviso só com quem é do governo, o órgão e o "
+         "número de viagens; o nome da viagem (talvez de um servidor) fica só no log",
+         len(avisos_parecidos) == 1 and "Cicrano Pereira Lima Alves, Ministério da Saúde" in avisos_parecidos[0]
+         and "1 viagem" in avisos_parecidos[0] and '"CICRANO PEREIRA LIMA"' not in avisos_parecidos[0]
+         and any('"CICRANO PEREIRA LIMA"' in l for l in logs_v))
+    caso("Viagens: o ano anota quem tem alguma linha, realizada ou não (com_linha)", gravado.get("com_linha") == ["10", "20"])
+    caso("Viagens: os anos no cargo sem nenhuma linha no arquivo vão para o site (vsr); o ano lido antes da anotação, não",
+         sem_reg == {"10": ["2025"], "20": [], "50": ["2025", "2026"]})
+    caso("Viagens: aviso na situação para quem tem 6 meses ou mais no cargo no ano e nenhuma linha (só Beltrano, 12 meses; os "
+         "candidatos de 1 mês não)", len(avisos) == 1 and "Pessoa 50 em 2026 (12 meses no cargo)" in avisos[0]
+         and "Pessoa 30" not in avisos[0])
+    orgao = getattr(ex_v, "_mesmo_orgao", None)
+    pares = [("Ministério do Desenvolvimento, Indústria, Comércio e Serviços - Unidades com vínculo direto", "MIN DESENVOLV IND COMERCIO E SERVICOS", True),
+             ("Gabinete da Vice-Presidência da República", "VICE PRESIDENCIA DA REPUBLICA", True),
+             ("Gabinete da Vice-Presidência da República", "PRESIDENCIA DA REPUBLICA", False),
+             ("Ministério da Agricultura e Pecuária - Unidades com vínculo direto", "MIN DO DESENV AGR E AGRIC FAMILIAR", False),
+             ("Ministério do Desenvolvimento Agrário e Agricultura Familiar", "MIN DO DESENV AGR E AGRIC FAMILIAR", True)]
+    caso("Viagens: o órgão abreviado do cadastro casa com o da viagem; Vice-Presidência não é Presidência",
+         orgao is not None and all(orgao([v], [o]) == e for v, o, e in pares))
 
 
 if __name__ == "__main__":

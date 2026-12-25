@@ -654,7 +654,12 @@ Robô `coleta/executivo.py`, com os arquivos de download do Portal da Transparê
   Portal como adiantamento e, no fim do ano, inteiro; contamos uma vez só.
 - **Gastos do cargo**: viagens a serviço (diárias + passagens + outros gastos − devoluções), no mês em que a
   viagem começou. As viagens são casadas pelo nome e pelo CPF mascarado que o próprio Portal publica (para não
-  confundir homônimos); é o único CPF mascarado guardado no projeto, e só de agentes públicos. Voos da FAB e do avião presidencial não têm custo publicado.
+  confundir homônimos); é o único CPF mascarado guardado no projeto, e só de agentes públicos. Algumas viagens vêm sem
+  CPF e com o nome um pouco diferente do cadastro (Simone Tebet, Margareth Menezes e José Guimarães, de 2023 a 2026):
+  essas casam por uma lista conferida à mão (`VIAGENS_SEM_CPF` em `coleta/executivo.py`: o nome exato da viagem e o
+  órgão), num mês no cargo. Outra viagem sem CPF com o nome parecido com o de alguém do governo, no mês no cargo e no
+  órgão dele, não entra: vira aviso na situação, para ser conferida e, se for o caso, ir para a lista. Ano no cargo sem nenhuma viagem no arquivo do Portal: o site diz que o Portal não traz viagens em nome da pessoa
+  naquele ano, em vez de R$ 0 (com 6 meses ou mais no cargo, vai também um aviso na situação). Voos da FAB e do avião presidencial não têm custo publicado.
 - **Ministro que é deputado ou senador licenciado** (ligação pelo nome civil): nos meses no cargo, entra o
   salário pago pela Câmara ou pelo Senado. As duas páginas têm link uma para a outra.
 - **Depois de sair**: quem deixa o cargo pode receber por até 6 meses ("quarentena") e continua no cadastro.
