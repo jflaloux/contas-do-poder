@@ -634,8 +634,14 @@ Para dar para comparar, o site mostra tudo **por mês**:
   `site.COTA_FECHA = "prazo"`, também só até o último mês com os 90 dias passados, contados do dia em que a cota foi lida
   (`site.dia_da_leitura`: o da base anterior, se a parte ficou dela), não do dia da montagem (com `"total"`, só pela contagem
   e pelo total); no Senado, os gastos do mandato fecham no menor entre a cota e os outros gastos. Os meses depois dele ficam no
-  total, fora da média por mês (`gf`, `cf`, `ef` e `catsf` de cada período), e o balanço usa o mesmo corte
-  (`balanco.calcular(..., fechados=)`). Até 12/2026, o mês em curso contava como um mês inteiro (em 23/12, a cota de
+  total, fora da média por mês, e o balanço usa o mesmo corte só na média (`balanco.calcular(..., fechados=)`; os totais, os
+  dias no cargo e a equipe estimada do Senado vão até o último mês publicado, e a ajuda de custo sai da média só a paga num
+  mês da média). No `dados.json`, os campos de antes não mudam de valor (`mg`, `mc`, `me`, `pm`, `mp` e `ep` continuam com
+  os meses em curso, para a página aberta com o código anterior mostrar os mesmos números): a parte em curso vai à parte,
+  só quando há, em `mgf`, `mcf`, `mef` (quantos meses), `gfv`, `cfv`, `efv` e `catsfv` (o valor) e `pmf`, `mpf`, `epf`, e o
+  site desconta (`(g - gfv) / (mg - mgf)`). Os nomes não são `gf`, `cf` e `catsf` porque, nas Câmaras e Assembleias, esses
+  meses já ficam fora de `mg` e `mc`, e o código anterior os desconta. O mês como ministro, na página dos dois cargos, nunca
+  fica em curso (a página de ministro o conta). Até 12/2026, o mês em curso contava como um mês inteiro (em 23/12, a cota de
   nov/2026 tinha 478 dos ~510 deputados, e a folha de dez/2026 do Senado, só o 13º). A cota da Câmara ainda cresce depois
   de 2 meses: entre as leituras de 24/11 e 12/12/2026, a de agosto subiu 12% (de 84 para 102 dias depois do fim do mês), a de
   setembro, 16%, e a de outubro, 31%.

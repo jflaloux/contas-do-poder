@@ -1020,6 +1020,44 @@ def executar():
         ok3 = False
     caso("Balanço: com o último mês fechado de cada parte (meta.media_ate), os meses seguintes ficam no total e fora da média",
          ok3)
+    # revisão de 25/12/2026: o corte é só da média; os dias no cargo, a equipe estimada do Senado e os totais vão até o último mês
+    # publicado (antes, o último mês da folha saía das faixas já cortadas, e dezembro sumia dos dias e da equipe do Senado), e a
+    # ajuda de custo paga num mês em curso não sai da média (ela não está nos meses da média)
+    L4 = L + [lin("sen-8", 202500 + m, "ganha", "salario", 46366.19) for m in range(1, 7)]
+    L4 += [lin("sen-8", 202500 + m, "equipe", "assessores_gabinete", 100000 + m) for m in range(1, 7)]
+    L4.append(lin("sen-8", 202506, "ganha", "ajuda_de_custo", 46366.19))
+    pol4 = pol + [{"id": "sen-8", "casa": "senado", "nome": "E", "uf": "RJ",
+                   "exercicios": [{"inicio": "2025-01-01", "fim": "2025-12-31"}]}]
+    corte4 = {"d": {"g": 202505, "c": 202503, "e": 202505}, "s": {"g": 202505, "c": 202505, "e": 202505}}
+    try:
+        sem4 = balanco.calcular(pd.DataFrame(L4), pol4, hist, hoje=date(2025, 6, 30))[0].set_index("id")
+        com4, faixas4 = balanco.calcular(pd.DataFrame(L4), pol4, hist, hoje=date(2025, 6, 30), fechados=corte4)[:2]
+        com4 = com4.set_index("id")
+        tot_iguais = all(abs(com4.loc[i, c] - sem4.loc[i, c]) < 0.005 for i in sem4.index for c in ("r", "c", "e", "o", "mc"))
+        ok4 = (tot_iguais and faixas4["s"]["r"][1] == 202505 and abs(com4.loc["sen-8", "e"] - sum(100000 + m for m in range(1, 7))) < 0.01
+               and abs(com4.loc["sen-8", "r_m"] - 46366.19) < 0.01 and abs(sem4.loc["sen-8", "r_m"] - 46366.19) < 0.01)
+    except TypeError:
+        ok4 = False
+    caso("Balanço: com o corte da média, os totais, os meses no cargo e a equipe do Senado ficam iguais aos de sem corte", ok4)
+    # a % do limite da cota de cada Casa e UF: o gasto dos mesmos meses do limite (antes, o total, com os meses em curso, sobre o
+    # limite só dos meses da média, e a % subia de 88,5 para 95,4 na Câmara)
+    try:
+        df5 = com4.reset_index()
+        bl = balanco._bloco(df5, "c", lim=True)
+        d5 = df5[df5.c_lim.notna() & (df5.c_lim > 0)]
+        ok5 = abs(bl["pct"] - round(float((d5.c - d5.c_fora).sum() / d5.c_lim.sum() * 100), 1)) < 0.05 and bl["pct"] <= 100.05
+    except (TypeError, NameError, KeyError):
+        ok5 = False
+    caso("Balanço: a % do limite da cota da Casa conta o gasto só dos meses do limite", ok5)
+    try:
+        res4 = balanco._ressalvas(faixas4, {}, [(202302, 133170.54)],
+                                  {"d": {"r": [202501, 202505], "c": [202501, 202505], "e": [202501, 202506]},
+                                   "s": {"r": [202501, 202506], "c": [202501, 202506], "e": [202501, 202506]}})[0]
+        ok_r = ("de fev/2023 a jun/2025" in res4 and "Senado: folha até jun/2025" in res4
+                and "A média por mês vai até o último mês fechado de cada parte (Câmara: folha até mai/2025, cota até mar/2025" in res4)
+    except TypeError:
+        ok_r = False
+    caso("Balanço: a ressalva diz até onde vai o total (o último mês publicado) e até onde vai a média (o último fechado)", ok_r)
     from .site import _salario_repetido
     caso("Site: no mês seguinte à saída, sai o salário igual (±R$ 1) ao de um mês que já sai",
          _salario_repetido({202605: 29144.46, 202608: 5000.0}, [29144.46, 29144.0]) == {202605})
@@ -3329,12 +3367,23 @@ def _mes_em_curso(caso):
         cats[(2026, m, "custa")] = {"cota_parlamentar": 40000.0 + m}
         cats[(2026, m, "equipe")] = {"assessores_gabinete": 100000.0 + m}
     em, extra = site.em_curso_do_periodo(mm, {"g": 202611, "c": 202608, "e": 202610}, lambda a, m, g: cats.get((a, m, g), {}))
-    caso("mês em curso: gf, cf e ef são o valor dos meses depois do último fechado de cada parte, sem a ajuda de custo",
-         abs(extra.get("gf", 0) - 46366) < 0.01 and abs(extra.get("cf", 0) - (160000 + 9 + 10 + 11 + 12)) < 0.01
-         and abs(extra.get("ef", 0) - (200000 + 11 + 12)) < 0.01 and "ajuda_de_custo" not in extra.get("catsf", {})
-         and abs(extra["catsf"].get("salario", 0) - 46366) < 0.01
-         and abs(extra["catsf"].get("assessores_gabinete", 0) - (200000 + 11 + 12)) < 0.01
+    caso("mês em curso: gfv, cfv e efv são o valor dos meses depois do último fechado de cada parte, sem a ajuda de custo",
+         abs(extra.get("gfv", 0) - 46366) < 0.01 and abs(extra.get("cfv", 0) - (160000 + 9 + 10 + 11 + 12)) < 0.01
+         and abs(extra.get("efv", 0) - (200000 + 11 + 12)) < 0.01 and "ajuda_de_custo" not in extra.get("catsfv", {})
+         and abs(extra.get("catsfv", {}).get("salario", 0) - 46366) < 0.01
+         and abs(extra.get("catsfv", {}).get("assessores_gabinete", 0) - (200000 + 11 + 12)) < 0.01
          and list(em["g"]) == [False, False, False, True] and list(em["e"]) == [False, False, True, True] and em["c"].all())
+    # revisão de 25/12/2026: os nomes não podem ser gf, cf e catsf (o app.js anterior os desconta de g e c e divide por mg e mc,
+    # que continuam com os meses em curso); e o mês como ministro ("tudo junto") nunca fica em curso
+    caso("mês em curso: os campos não usam os nomes gf, cf, ef e catsf", not {"gf", "cf", "ef", "catsf"} & set(extra))
+    try:
+        emm, extram = site.em_curso_do_periodo(mm, {"g": 202611, "c": 202608, "e": 202610},
+                                               lambda a, m, g: cats.get((a, m, g), {}), forcar={202609, 202610})
+        ok_m = (list(emm["c"]) == [False, False, True, True]
+                and abs(extram.get("cfv", 0) - (80000 + 11 + 12)) < 0.01 and list(emm["e"]) == [False, False, True, True])
+    except TypeError:
+        ok_m = False
+    caso("mês em curso: os meses como ministro (forcar) não ficam em curso no \"tudo junto\"", ok_m)
     em0, extra0 = site.em_curso_do_periodo(mm, None, lambda a, m, g: cats.get((a, m, g), {}))
     caso("mês em curso: sem os meses fechados (governo federal), nada fica de fora", extra0 == {} and not any(v.any() for v in em0.values()))
 

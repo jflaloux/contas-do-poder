@@ -287,7 +287,8 @@ def _mediana(xs):
 # ---------------------------------------------------------------- montagem
 def calcular(lanc, politicos, historicos, hoje=None, fechados=None):
     """(pessoas, faixas, mensal, publicados): uma linha por deputado/senador com os totais e as médias, a faixa de meses
-    de cada componente em cada casa, o valor de cada pessoa, mês e componente (para a conferência) e os meses publicados.
+    da média de cada componente em cada casa (até o último mês fechado, `fechados`), o valor de cada pessoa, mês e
+    componente (para a conferência) e os meses publicados (sem o corte dos fechados).
 
     Meses publicados de cada componente em cada casa: os meses com pelo menos metade das pessoas do mês mais cheio
     (a Câmara não publica a verba de gabinete de dez/2024: o mês fica fora da média da equipe). "Outros" segue a folha.
@@ -318,7 +319,7 @@ def calcular(lanc, politicos, historicos, hoje=None, fechados=None):
     mensal = mensal.reset_index()
     sal = l[l.categoria == "salario"].groupby(["id_politico", "am"]).valor.sum()
 
-    publicados, faixas = {}, {}
+    publicados, faixas, media = {}, {}, {}
     for k, g in mensal[mensal.am > 0].groupby("k"):
         pub = {}
         for c in ("r", "c", "e"):
@@ -329,24 +330,25 @@ def calcular(lanc, politicos, historicos, hoje=None, fechados=None):
         if pub["r"]:
             pub["c"] = {m for m in pub["c"] if m <= max(pub["r"])}
         pub["o"] = pub["r"]
-        # o mesmo corte das páginas (site.meses_fechados, meta.media_ate): os meses depois do último fechado de cada parte ficam
-        # no total, fora da média (o recebido pelo salário; a cota e os outros gastos pelos gastos do mandato; a equipe)
-        corte = (fechados or {}).get(k) or {}
-        for c_, parte in (("r", "g"), ("c", "c"), ("o", "c"), ("e", "e")):
-            if corte.get(parte):
-                pub[c_] = {m for m in pub[c_] if m <= corte[parte]}
         publicados[k] = pub
-        faixas[k] = {c: [min(v), max(v)] if v else None for c, v in pub.items()}
+        # o mesmo corte das páginas (site.meses_fechados, meta.media_ate): os meses depois do último fechado de cada parte ficam
+        # no total, fora da média (o recebido pelo salário; a cota e os outros gastos pelos gastos do mandato; a equipe). Só a
+        # média: os dias no cargo, a equipe estimada do Senado e os totais vão até o último mês publicado, como sem o corte
+        corte = (fechados or {}).get(k) or {}
+        media[k] = {c_: {m for m in pub[c_] if not corte.get(parte) or m <= corte[parte]}
+                    for c_, parte in (("r", "g"), ("c", "c"), ("o", "c"), ("e", "e"))}
+        faixas[k] = {c: [min(v), max(v)] if v else None for c, v in media[k].items()}
 
     vig, _ = _vigencias()
     teto = _teto_verba()
     lidos_senado = _outros_lidos()
     pessoas = []
-    ult_folha = max(f["r"][1] for f in faixas.values())
+    ult_folha = max(max(pub["r"]) for pub in publicados.values() if pub["r"])
     ate_dia = min(hoje, date(ult_folha // 100, ult_folha % 100, calendar.monthrange(ult_folha // 100, ult_folha % 100)[1]))
     por_id = {pid: g.set_index("am") for pid, g in mensal.groupby("id_politico")}
     totais = l.groupby(["id_politico", "comp"]).valor.sum()
     unico = l[l.categoria == "ajuda_de_custo"].groupby("id_politico").valor.sum()
+    unico_mes = l[l.categoria == "ajuda_de_custo"].groupby(["id_politico", "am"]).valor.sum()
     rateado = l[l.rateado.fillna(False).astype(bool)].groupby(["id_politico", "comp"]).valor.sum()
     for p in politicos:
         if p["casa"] not in ("camara", "senado"):
@@ -369,7 +371,7 @@ def calcular(lanc, politicos, historicos, hoje=None, fechados=None):
         tot = {c: float(totais.get((pid, c), 0.0)) for c in COMPONENTES}
         if not fr and not any(abs(v) >= 1 for v in tot.values()):
             continue
-        pub = publicados[k]
+        pub = media[k]
         u = float(unico.get(pid, 0.0))
         linha = {"id": pid, "k": k, "nome": p["nome"], "uf": p.get("uf"), "partido": p.get("partido"),
                  "x": bool(p.get("em_exercicio")),
@@ -415,7 +417,9 @@ def calcular(lanc, politicos, historicos, hoje=None, fechados=None):
             n = sum(peso.values())
             linha[c] = tot[c]
             linha[c + "_n"] = n
-            linha[c + "_m"] = (no_periodo - (u if c == "r" else 0.0)) / n if n >= 1 else None
+            # a ajuda de custo sai da média só a dos meses da média (a paga num mês em curso não está em no_periodo)
+            u_media = sum(float(unico_mes.get((pid, m), 0.0)) for m in meses) if c == "r" else 0.0
+            linha[c + "_m"] = (no_periodo - u_media) / n if n >= 1 else None
             linha[c + "_fora"] = tot[c] - no_periodo  # fora dos meses publicados (ou sem mês): só no total
             linha[c + "_rat"] = float(rateado.get((pid, c), 0.0))
         linha["r_sem_pagamento"] = sem_pagamento
@@ -482,17 +486,28 @@ def _lacunas(publicados, faixas):
     return saida
 
 
-def _ressalvas(faixas, lacunas, teto):
+def _ate_cada_fonte(faixas):
     fd, fs = faixas.get("d", {}), faixas.get("s", {})
+    return (f"Câmara: folha até {_mes_txt((fd.get('r') or [0, 0])[1])}, cota até {_mes_txt((fd.get('c') or [0, 0])[1])}, "
+            f"verba de gabinete até {_mes_txt((fd.get('e') or [0, 0])[1])}; Senado: folha até {_mes_txt((fs.get('r') or [0, 0])[1])}, "
+            f"CEAPS até {_mes_txt((fs.get('c') or [0, 0])[1])}")
+
+
+def _ressalvas(faixas, lacunas, teto, faixas_pub=None):
+    """faixas: os meses da média (até o último mês fechado de cada parte); faixas_pub: os meses publicados (o total vai até
+    eles; sem faixas_pub, os mesmos)."""
+    faixas_pub = faixas_pub or faixas
     falta_e = ", ".join(_mes_txt(m) for m in lacunas.get("d", {}).get("e", []))
     tetos = "; ".join(f"R$ {v:,.0f} desde {_mes_txt(a)}".replace(",", ".") for a, v in teto)
+    media = _ate_cada_fonte(faixas)
     return [
-        f"Período: mandato 2023–2026, de fev/2023 a {_mes_txt(_ultimo(faixas))}. "
+        f"Período: mandato 2023–2026, de fev/2023 a {_mes_txt(_ultimo(faixas_pub))}. "
         "Os senadores eleitos em 2022 têm mandato até 2031: o balanço conta só o que cada um exerceu desde 1º/2/2023. "
         "Os dados são parciais: vão até o último mês "
-        f"que cada fonte publicou (Câmara: folha até {_mes_txt((fd.get('r') or [0, 0])[1])}, cota até {_mes_txt((fd.get('c') or [0, 0])[1])}, "
-        f"verba de gabinete até {_mes_txt((fd.get('e') or [0, 0])[1])}; Senado: folha até {_mes_txt((fs.get('r') or [0, 0])[1])}, "
-        f"CEAPS até {_mes_txt((fs.get('c') or [0, 0])[1])}). O balanço é refeito a cada atualização semanal.",
+        f"que cada fonte publicou ({_ate_cada_fonte(faixas_pub)}). "
+        + (f"A média por mês vai até o último mês fechado de cada parte ({media}): os meses seguintes, que a Câmara e o "
+           "Senado ainda estão lançando, ficam só no total. " if media != _ate_cada_fonte(faixas_pub) else "")
+        + "O balanço é refeito a cada atualização semanal.",
         "Valores brutos, como as fontes publicam. Não entram o imposto de renda, a previdência nem o valor líquido de ninguém.",
         "Meses no cargo: pelos dias em exercício, das datas oficiais da Câmara (histórico de cada deputado, a partir da posse) "
         "e do Senado (exercícios de cada senador). Um mês com metade dos dias no cargo conta meio mês.",
@@ -551,7 +566,8 @@ def _bloco(df, c, lim=False):
     b = {"s": _r(df[c].sum()), "md": _r(_mediana(com_meses[c + "_m"].tolist()) or 0), "n": int(len(com_meses))}
     if lim and df.c_lim.notna().any():
         tem = df[df.c_lim.notna() & (df.c_lim > 0)]
-        b["pct"] = round(float(tem.c.sum() / tem.c_lim.sum() * 100), 1) if len(tem) else None
+        # o gasto dos mesmos meses do limite (os meses da média; o de depois do último mês fechado fica só no total)
+        b["pct"] = round(float((tem.c - tem.c_fora).sum() / tem.c_lim.sum() * 100), 1) if len(tem) else None
         b["pmd"] = round(float(_mediana(com_meses.c_pct.tolist()) or 0), 1)
     if c == "e" and df.e_pct.notna().any():
         b["pmd"] = round(float(_mediana(com_meses.e_pct.tolist()) or 0), 1)
@@ -689,19 +705,20 @@ def executar(lanc, politicos, meta, fechados=None):
     _, normas = _vigencias()
     teto = _teto_verba()
     lacunas = _lacunas(publicados, faixas)
+    faixas_pub = {k: {c: [min(v), max(v)] if v else None for c, v in pub.items()} for k, pub in publicados.items()}
     gerado = meta.get("gerado_em") or datetime.now().isoformat(timespec="seconds")
     dep = df[df.k == "d"]
     dados = {
         "meta": {
             "gerado_em": gerado, "atualizado": datetime.fromisoformat(gerado).strftime("%d/%m/%Y"),
-            "periodo": [202302, _ultimo(faixas)], "faixas": faixas, "lacunas": lacunas, "componentes": COMPONENTES,
+            "periodo": [202302, _ultimo(faixas_pub)], "faixas": faixas, "lacunas": lacunas, "componentes": COMPONENTES,
             "partes_do_total": {k: list(v) for k, v in PARTES_DO_TOTAL.items()},
             "meses_minimos_mediana": MESES_MINIMOS,
             # pela % arredondada que a página mostra (com a conta exata, 100,0% mostrado contava como acima)
             "acima_100": int(((dep.c_n >= MESES_MINIMOS) & (dep.c_pct.round(1) > 100)).sum()),
             "limites_cota_camara": [{"desde": n["desde"], "norma": n["norma"], "url": n["url_norma"], "valores": n["url_valores"]} for n in normas],
             "teto_verba_gabinete": [{"desde": a, "valor": v} for a, v in teto], "teto_verba_gabinete_fonte": TETO_FONTE,
-            "fontes": FONTES, "ressalvas": [x for x in _ressalvas(faixas, lacunas, teto) if x],
+            "fontes": FONTES, "ressalvas": [x for x in _ressalvas(faixas, lacunas, teto, faixas_pub) if x],
             "csv": "dados/balanco.csv", "licenca": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.pt-br), citando \"Contas do Poder\" e as fontes originais",
         },
         "p": [_pessoa_json(pd.Series(r), enderecos) for r in df.sort_values(["k", "nome"]).to_dict("records")],
