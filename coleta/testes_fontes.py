@@ -1582,6 +1582,7 @@ def executar():
     _equipe_senado_segurada(caso)
     _lista_vista(caso)
     _viagens_sem_cpf(caso)
+    _rio_combustivel_fora_do_cargo(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3153,6 +3154,61 @@ def _viagens_sem_cpf(caso):
              ("Ministério do Desenvolvimento Agrário e Agricultura Familiar", "MIN DO DESENV AGR E AGRIC FAMILIAR", True)]
     caso("Viagens: o órgão abreviado do cadastro casa com o da viagem; Vice-Presidência não é Presidência",
          orgao is not None and all(orgao([v], [o]) == e for v, o, e in pares))
+
+
+def _rio_combustivel_fora_do_cargo(caso):
+    """25/12/2026: a tabela de combustível da Câmara do Rio é por nome do vereador e lança valor em meses em que ele não
+    esteve no cargo nem um dia (pelos períodos da página de mandatos). Esse combustível fica fora da página dele, como o mês
+    fora do mandato na Câmara dos Deputados; o mês com um dia no cargo fica. O log e a conferência (seção 6e, que vai para o
+    Git) mostram só o número de pessoas, de meses e o total, sem nome nem código; a lista por pessoa fica no cache."""
+    import inspect
+    import json as _json
+    import tempfile
+    from datetime import date
+    from pathlib import Path as _P
+    from unittest import mock
+    from . import conferir
+    from .vereadores import rio_de_janeiro as rj
+    faltam = [f for f in ("separar_fora_do_cargo", "combustivel_fora_do_cargo", "lista_fora", "resumo_fora", "registrar_fora")
+              if not hasattr(rj, f)] + ([] if hasattr(conferir, "secao_combustivel_rio") else ["secao_combustivel_rio"])
+    if faltam:
+        caso(f"Rio: combustível em mês sem nenhum dia no cargo fica fora do site, sem nome no log (faltam {faltam})", False)
+        return
+    periodos = {1: [(date(2025, 1, 2), date(2026, 3, 30))], 2: [(date(2026, 3, 30), None)]}
+    comb = pd.DataFrame([(1, 2026, 3, 5000.0), (1, 2026, 4, 5100.0), (1, 2026, 5, 5200.0), (2, 2026, 3, 10.0), (2, 2026, 4, 6000.0),
+                         (2, 2026, 2, 7.0)], columns=["codigo", "ano", "mes", "valor"])
+    dentro, fora = rj.separar_fora_do_cargo(comb, periodos)
+    caso("Rio: o mês com um dia no cargo fica; o mês sem nenhum dia vai para fora (de quem saiu e de quem ainda não tinha entrado)",
+         sorted(zip(dentro.codigo, dentro.mes)) == [(1, 3), (2, 3), (2, 4)] and sorted(zip(fora.codigo, fora.mes)) == [(1, 4), (1, 5), (2, 2)])
+    arquivos = {"combustivel.csv": pd.DataFrame([(2026, 3, "Fulano Silva", 5000.0), (2026, 4, "Fulano Silva", 5100.0),
+                                                 (2026, 5, "Fulano Silva", 5200.0), (2026, 4, "Beltrana Souza", 6000.0),
+                                                 (2026, 2, "Beltrana Souza", 0.0)], columns=["ano", "mes", "nome", "valor"]),
+                "mandatos.csv": pd.DataFrame([("1", "2025-01-02", "2026-03-30"), ("2", "2026-03-30", "")], columns=["codigo", "inicio", "fim"]),
+                "vereadores.csv": pd.DataFrame([("1", "Fulano Silva"), ("2", "Beltrana Souza")], columns=["codigo", "nome"])}
+    with mock.patch.object(rj, "_ler", lambda nome, **k: arquivos.get(nome).copy() if nome in arquivos else None):
+        lista = rj.combustivel_fora_do_cargo()
+    caso("Rio: a lista de quem teve combustível fora do cargo traz os meses e o total (R$ 0 não conta)",
+         len(lista) == 1 and lista[0][0] == "Fulano Silva" and lista[0][2] == [202604, 202605] and abs(lista[0][3] - 10300.0) < 0.01)
+    lista2 = lista + [("Beltrana Souza", 2, [202602], 7.0)]
+    texto = rj.resumo_fora(lista2)
+    caso("Rio: o texto da contagem diz pessoas, meses e total, sem nome nem código",
+         texto.startswith("2 pessoa(s), 3 mês(es), R$ 10.307,00") and "Fulano" not in texto and "Beltrana" not in texto)
+    logs = []
+    with tempfile.TemporaryDirectory() as d, mock.patch.object(rj, "log", logs.append):
+        arq = _P(d) / "cmrj" / "fora.json"
+        rj.registrar_fora(lista2, arq)
+        guardado = _json.loads(arq.read_text(encoding="utf-8"))
+    caso("Rio: o log da montagem só conta (sem nome); a lista por pessoa vai para o arquivo do cache",
+         len(logs) == 1 and "Fulano" not in logs[0] and "Beltrana" not in logs[0] and "2 pessoa(s)" in logs[0]
+         and [x["nome"] for x in guardado["pessoas"]] == ["Fulano Silva", "Beltrana Souza"])
+    caso("Rio: a lista por pessoa fica no cache, fora do Git", "cache" in rj.ARQ_FORA.parts)
+    with mock.patch.object(rj, "combustivel_fora_do_cargo", lambda: lista2):
+        secao = "\n".join(conferir.secao_combustivel_rio())
+    caso("Rio: a seção 6e da conferência (no Git) só conta, sem nome",
+         "6e." in secao and "2 pessoa(s)" in secao and "Fulano" not in secao and "Beltrana" not in secao)
+    fonte = inspect.getsource(rj.montar)
+    caso("Rio: a montagem tira do site o combustível fora do cargo e registra só a contagem",
+         "separar_fora_do_cargo" in fonte and "registrar_fora" in fonte and "nomes_f" not in fonte)
 
 
 if __name__ == "__main__":

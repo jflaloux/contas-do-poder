@@ -44,7 +44,7 @@ import pandas as pd
 import requests
 
 from ..config import CACHE, DADOS, HOJE, USER_AGENT
-from ..util import SessaoEducada, TempoEsgotado, _sessao, cache_valido, gravar_csv, log, normalizar_nome, verificar_prazo
+from ..util import SessaoEducada, TempoEsgotado, _sessao, cache_valido, gravar_csv, log, normalizar_nome, salvar_json, verificar_prazo
 from . import comum
 
 COD = 3304557
@@ -776,6 +776,11 @@ def montar(tipos):
         if sem:
             log(f"  Rio de Janeiro: no combustível e não na legislatura: {', '.join(sem)}")
         comb = comb[comb.codigo.notna() & (comb.valor > 0)]
+        # combustível lançado em nome de quem não esteve no cargo nem um dia no mês: fica fora da página (como o mês fora do
+        # mandato na Câmara dos Deputados); o log e a conferência só contam (pessoas, meses, total), sem nome; a lista por
+        # pessoa fica no cache (fora do Git), regravada a cada montagem
+        comb, fora = separar_fora_do_cargo(comb, periodos)
+        registrar_fora(lista_fora(fora, dict(zip(ver.codigo.astype(int), ver.nome))))
         despesas = comb.assign(codigo=comb.codigo.astype(int), tipo="Combustível e manutenção de veículos", fornecedor="", cnpj_cpf="")[
             ["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]]
 
@@ -831,6 +836,60 @@ _CATEGORIA_RUBRICA = {"subsidio": "salario", "decimo_terceiro": "decimo_terceiro
 
 def _br(v):
     return "R$ " + f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def separar_fora_do_cargo(comb, periodos):
+    """(no cargo, fora) das linhas de combustível (codigo, ano, mes): fora é o mês sem nenhum dia no cargo do vereador."""
+    no_cargo = [bool(comum.dias_no_mes(periodos.get(int(c), []), int(a), int(m))) for c, a, m in zip(comb.codigo, comb.ano, comb.mes)]
+    return comb[no_cargo], comb[[not x for x in no_cargo]]
+
+
+ARQ_FORA = C / "combustivel_fora_do_cargo.json"  # no cache (fora do Git): a lista por pessoa não vai para arquivo público
+
+
+def lista_fora(fora, nome_de):
+    """[(nome, código, [AAAAMM], total)] das linhas fora do cargo, do maior total para o menor."""
+    out = {}
+    for c, a, m, v in zip(fora.codigo, fora.ano, fora.mes, fora.valor):
+        meses, total = out.get(int(c), ([], 0.0))
+        out[int(c)] = (meses + [int(a) * 100 + int(m)], total + float(v))
+    return [(nome_de.get(c, str(c)), c, sorted(ms), round(t, 2)) for c, (ms, t) in sorted(out.items(), key=lambda x: -x[1][1])]
+
+
+def resumo_fora(lista):
+    """O texto do log e da conferência: só o número de pessoas, de meses e o total, sem nome nem código."""
+    meses = sum(len(ms) for _, _, ms, _ in lista)
+    return f"{len(lista)} pessoa(s), {meses} mês(es), {_br(sum(t for *_, t in lista))}"
+
+
+def registrar_fora(lista, arq=None):
+    """Regrava a lista por pessoa no cache (fora do Git) e põe no log só a contagem."""
+    arq = arq or ARQ_FORA
+    arq.parent.mkdir(parents=True, exist_ok=True)
+    salvar_json(arq, {"gerado_em": HOJE.isoformat(), "pessoas": [{"nome": n, "codigo": c, "meses": ms, "total": t} for n, c, ms, t in lista]})
+    if lista:
+        log(f"  Rio de Janeiro: combustível em mês sem nenhum dia no cargo, fora do site: {resumo_fora(lista)} (lista por pessoa no "
+            "cache, fora do Git)")
+
+
+def combustivel_fora_do_cargo():
+    """[(nome, código, [AAAAMM], total)] do combustível lançado em nome de um vereador num mês em que ele não esteve no cargo
+    nem um dia (pelos períodos da página de mandatos): a montagem deixa esses meses fora do site; a conferência mostra só a
+    contagem (resumo_fora)."""
+    comb, mand, vdf = _ler("combustivel.csv"), _ler("mandatos.csv", dtype=str), _ler("vereadores.csv", dtype=str)
+    if comb is None or mand is None or vdf is None or not len(comb):
+        return []
+    mand, vdf = mand.fillna(""), vdf.fillna("")
+    periodos = {}
+    for r in mand.itertuples():
+        periodos.setdefault(int(r.codigo), []).append((date.fromisoformat(r.inicio), date.fromisoformat(r.fim) if r.fim else None))
+    por_nome = {comum.chave_nome(n): int(c) for n, c in zip(vdf.nome, vdf.codigo)}
+    opcoes = [(n, int(c)) for n, c in zip(vdf.nome, vdf.codigo)]
+    nome_de = dict(zip(vdf.codigo.astype(int), vdf.nome))
+    comb = comb[comb.valor > 0]
+    comb = comb.assign(codigo=[por_nome.get(comum.chave_nome(n)) or comum.achar_parecido(n, opcoes) for n in comb.nome])
+    _, fora = separar_fora_do_cargo(comb[comb.codigo.notna()], periodos)
+    return lista_fora(fora, nome_de)
 
 
 def _folha():

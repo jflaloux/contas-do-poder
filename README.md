@@ -914,6 +914,11 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   hoje): o último que a lista mostrou, guardado em `dados/municipios/<cidade>/lista_vista.csv` (chave, nome, nome completo e
   partido; `comum.guardar_lista_vista`, antes de gravar a lista de hoje); só sem ele, o da eleição. Esse arquivo não decide
   quem está no cargo nem a foto. Começou em 25/12/2026 com as versões de `site_vereadores.csv` no Git.
+- Rio de Janeiro: a tabela de combustível da Câmara é por nome do vereador. O combustível lançado em nome de um vereador
+  num mês em que ele não esteve no cargo nem um dia (pelos períodos da página de mandatos) fica fora da página dele, como
+  o mês fora do mandato na Câmara dos Deputados. O log e a conferência (seção 6e) mostram só o número de pessoas, de meses
+  e o total; a lista por pessoa fica no computador que roda a montagem, fora do Git. A tabela lida da Câmara
+  (`combustivel.csv`) fica como a fonte publica.
 - O CPF dos assessores não é guardado, e os descontos da folha (como empréstimos) não são lidos.
 - João Pessoa (`joao_pessoa.py`, desde 08/10/2026): a folha da página de Recursos Humanos da transparência
   (joaopessoa.pb.leg.br, POST com o mês) traz nome, cargo, regime, admissão e o valor do mês, sem CPF e sem lotação;

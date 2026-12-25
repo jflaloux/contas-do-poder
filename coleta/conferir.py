@@ -418,6 +418,20 @@ def _governadores():
     return len(es), sum(1 for e in es if e["v"][2] in ("lei", "folha", "tabela")), sum(1 for e in es if e.get("m"))
 
 
+def secao_combustivel_rio():
+    """Seção 6e: o combustível do Rio lançado em mês sem nenhum dia no cargo (fora do site, sem alerta). Só a contagem, sem
+    nome nem código (o relatório vai para o Git); a lista por pessoa fica no cache (rio_de_janeiro.ARQ_FORA)."""
+    try:
+        from .vereadores import rio_de_janeiro
+        fora = rio_de_janeiro.combustivel_fora_do_cargo()
+        texto = rio_de_janeiro.resumo_fora(fora)
+    except Exception as e:  # noqa: BLE001 — a conferência não para por isso
+        log(f"Conferência: combustível do Rio fora do cargo não conferido ({type(e).__name__})")
+        return []
+    return ["## 6e. Vereadores do Rio: combustível em mês sem nenhum dia no cargo (fora do site)", "",
+            f"- {texto}; a lista por pessoa fica no computador que roda a montagem, fora do Git", ""]
+
+
 def executar():
     random.seed(42)
     rel = [f"# Conferência dos dados — {datetime.now():%d/%m/%Y %H:%M}", ""]
@@ -669,6 +683,7 @@ def executar():
     rel += ["## 6b. Fornecedor pessoa física pelo nome no site", "",
             f"- Nomes de fornecedor pessoa física (CPF ou sem CNPJ) em camaras.json e assembleias.json: {len(pessoas)} (tem de ser 0)",
             *[f"- {n}" for n in pessoas[:20]], ""]
+    rel += secao_combustivel_rio()
     rel += ["## 7. Sanidade (trava a publicação automática)", "", "| Checagem | Valor | Mínimo | |", "|---|---:|---:|---|"]
     alertas, linhas, trocas = contar_checagens(checagens)
     problemas += alertas
