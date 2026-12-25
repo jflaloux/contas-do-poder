@@ -896,6 +896,13 @@ const PAGINAS = [
       const sel = document.querySelector("#ranking #metrica"); sel.value = "${m}"; sel.dispatchEvent(new Event("change", { bubbles: true })); await esp(800);
       const aviso = [...document.querySelectorAll("#ranking p.aviso")].find((x) => /Estamos revendo a estimativa da equipe dos senadores/.test(x.textContent)), lista = document.querySelector("#ranking .rank-lista");
       return aviso && lista && aviso.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING ? [] : ["o aviso devia vir antes da lista: " + !!aviso + " " + !!lista]; })()` })),
+  // quem não tem nenhum mês de gasto não entra no ranking de custo só com o salário
+  { nome: "ranking-custo-sem-gasto", acao: true, url: ENDERECOS["dep-154178"] ? `/${ENDERECOS["dep-154178"]}?periodo=2025` : null, depois: `(async () => {
+      const esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      await esp(1500);
+      const abrir = [...document.querySelectorAll("button")].find((b) => /^Ver o ranking|^Comparar com os colegas/.test(b.textContent)); if (abrir) { abrir.click(); await esp(800); }
+      const t = ((document.querySelector("#ranking") || {}).textContent || "").replace(/\\u00a0/g, " ");
+      return /não entra nesta lista: a fonte não traz gasto em nome desta pessoa neste período\./.test(t) ? [] : ["o ranking devia deixar de fora: " + t.slice(0, 500)]; })()` },
   // vereador que começou depois do último mês da verba: o mês sem gasto é "—" e o que falta sair é "ainda não publicados"; a página não diz que a Câmara não publica
   { nome: "gastos-mes-antes-do-cargo", acao: true, url: ENDERECOS["ver-5103403-110002120646"] ? `/${ENDERECOS["ver-5103403-110002120646"]}?periodo=2026` : null, depois: `(async () => {
       await new Promise((r) => setTimeout(r, 1500));
@@ -1309,7 +1316,7 @@ const PAGINAS = [
   { nome: "balanco-chamada-inicial", url: "/", ter: [[".chamada-balanco[href='/balanco']", 1]] },
   { nome: "correcoes", url: "/correcoes", ter: [["ol.correcoes > li", 1], ["ol.correcoes a[href='/cidade/sao-paulo-sp']", 1]] },
   // correções que apontam para uma página: o aviso "esta página já foi corrigida" no fim da página (cidade pelo código IBGE, pessoa pelo id) e nenhum aviso onde não há
-  { nome: "cidade-com-correcao", url: "/cidade/sao-paulo-sp", pagina: [/Esta página já foi corrigida\./, /Vereadores de São Paulo: a verba do gabinete por mês em 2026/, /04\/10\/2026/], ter: [["#correcoes-desta-pagina:not([hidden]) li", 1]] },
+  { nome: "cidade-com-correcao", url: "/cidade/sao-paulo-sp", pagina: [/Esta página já foi corrigida 2 vezes\./, /Vereadores de São Paulo: a verba do gabinete por mês em 2026/, /04\/10\/2026/], ter: [["#correcoes-desta-pagina:not([hidden]) li", 1]] },
   { nome: "senador-com-correcao", url: ENDERECOS["sen-4605"] ? `/${ENDERECOS["sen-4605"]}` : null, pagina: [/Esta página já foi corrigida( [0-9]+ vezes)?\./, /Ajuda de custo: o mês do pagamento na página de senador de Flávio Dino/] },
   { nome: "cidade-sem-correcao", url: "/cidade/curitiba-pr", semPagina: [/Esta página já foi corrigida/], ter: [["#erro", 1]] },
   { nome: "sobre", url: "/sobre", ter: [["#sobre h2", 5], ["#sobre a[href^='mailto:']", 1], ["#sobre a[href='/imprensa']", 1]] },
@@ -1516,8 +1523,11 @@ const PAGINAS = [
       return f; })()` })),
   { nome: "cargo-deputados-federais", url: "/deputados-federais", ter: [["#cargo tbody tr", 400]], pagina: [/Quanto ganha e quanto custa cada um dos \d+ deputados federais/, /Salário \(subsídio\): R\$ 46\.366,19/, /Cota parlamentar:/, /Verba de gabinete:/, /Mediana de 2025/],
     semPagina: [/Carregando/, /(?<![0-9])1º de /], depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")];
+      // a ordem é a da primeira tabela (a segunda é de quem não teve o ano completo); quem não tem o custo ("—") vem no fim
+      const principal = [...document.querySelector("#cargo table tbody").rows].map((r) => /R/.test(r.cells[1].textContent) ? Number(r.cells[1].textContent.replace(/[^0-9]/g, "")) : -1);
+      if (principal.includes(-1) && !/Quem não tem o custo publicado vem no fim da lista/.test(document.querySelector("#cargo").textContent)) f.push("sem a nota de quem não tem o custo");
       if (!/Deputados federais/.test((document.querySelector(".trilha") || {}).textContent || "")) f.push("sem a trilha");
-      const v = l.map((r) => Number(r.cells[1].textContent.replace(/[^0-9]/g, ""))); for (let i = 1; i < v.length; i++) if (v[i] > v[i - 1]) { f.push("fora de ordem na linha " + i); break; }
+      for (let i = 1; i < principal.length; i++) if (principal[i] > principal[i - 1]) { f.push("fora de ordem na linha " + i); break; }
       if (l.some((r) => !/^\\/[a-z0-9/-]+$/.test((r.querySelector("a") || {}).getAttribute("href") || ""))) f.push("linha sem link para a pessoa");
       if (!/^Salário de deputado federal/.test(document.title)) f.push("o título mudou depois do JavaScript: " + document.title);
       return f; })()` },

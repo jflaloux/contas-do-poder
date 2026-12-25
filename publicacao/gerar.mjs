@@ -816,10 +816,12 @@ function custoMes(p, k) {
 // Câmara sem a verba na fonte que lemos: só o que vai para o bolso (como no ranking do site)
 const naoVerba = (p) => (p.k === "v" ? semVerbaLida(p) : p.k === "a" ? ASSEMBLEIA_SEM_VERBA.has(p.uf) : false);
 const valorLista = (x) => (naoVerba(x.p) ? x.c.gm : x.c.tm);
+// a linha sem os gastos (não lidos, ou nenhum mês deles): sem o número dos gastos e sem o "custo", nunca R$ 0; na lista, ela vem depois de quem tem o custo
+const semCustoTxt = (p) => (gastosNaoLidos(p, ANO_LISTA) ? gastosTxt(p, ANO_LISTA) : !semVerbaDaCasa(p) && semMesDeGasto(p, ANO_LISTA) ? "—" : "");
 function listaCargo(doCargo) {
   const todos = doCargo.filter((p) => p.x && !p.ced);
   const main = todos.map((p) => ({ p, c: custoMes(p, ANO_LISTA) })).filter((x) => x.c && x.c.m >= 3 && valorLista(x) > 0)
-    .sort((a, b) => valorLista(b) - valorLista(a) || a.p.n.localeCompare(b.p.n, "pt-BR"));
+    .sort((a, b) => !!semCustoTxt(a.p) - !!semCustoTxt(b.p) || valorLista(b) - valorLista(a) || a.p.n.localeCompare(b.p.n, "pt-BR"));
   const ids = new Set(main.map((x) => x.p.id));
   // quem está no cargo e não teve 3 meses em ANO_LISTA (entrou depois): vem à parte, com o período mais recente que o site tem
   const extra = todos.filter((p) => !ids.has(p.id)).map((p) => {
@@ -852,13 +854,12 @@ const BOLSO_CAPITAL = (() => {
 MODELO = MODELO.replace(/<\/head>/, `<meta name="dado-capitais-bolso" content="${JSON.stringify(Object.fromEntries(Object.entries(BOLSO_CAPITAL).map(([k, v]) => [k, [v.m, v.n, v.expl ? 1 : 0, v.lei || 0]]))).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n</head>`);
 const ponto = (t) => (/[.!?]$/.test(String(t).trim()) ? String(t).trim() : `${String(t).trim()}.`);
 function tabelaCargo(rotulo, linhas, { sub = (p) => partidoUF(p), gastos = "Gastos do mandato" } = {}) {
-  // a linha sem os gastos (não lidos, ou nenhum mês deles): sem o número dos gastos e sem o "custo", nunca R$ 0
-  const falta = (p, c) => (gastosNaoLidos(p, ANO_LISTA) ? gastosTxt(p, ANO_LISTA) : !semVerbaDaCasa(p) && semMesDeGasto(p, ANO_LISTA) ? "—" : "");
   const semV = linhas.length > 0 && linhas.every((x) => naoVerba(x.p)); // verba não lida: sem coluna de verba e sem "custo" (ausência de dado não é zero)
   const corpo = linhas.map(({ p, c }) => `<tr><td><a href="${esc(urlPessoaCargo(p))}">${esc(p.n)}</a><small class="tabela-gov__obs">${esc(sub(p))}</small></td>`
-    + (semV ? `<td class="num">${esc(reais(c.gm))}</td></tr>` : `<td class="num">${falta(p, c) ? "—" : esc(reais(c.tm))}</td><td class="num">${esc(reais(c.gm))}</td><td class="num">${falta(p, c) || (semVerbaDaCasa(p) ? "não há" : esc(reais(c.cm)))}</td></tr>`)).join("");
+    + (semV ? `<td class="num">${esc(reais(c.gm))}</td></tr>` : `<td class="num">${semCustoTxt(p) ? "—" : esc(reais(c.tm))}</td><td class="num">${esc(reais(c.gm))}</td><td class="num">${semCustoTxt(p) || (semVerbaDaCasa(p) ? "não há" : esc(reais(c.cm)))}</td></tr>`)).join("");
   const cab = semV ? '<th class="num">Vai para o bolso (por mês)</th>' : `<th class="num">Custo por mês</th><th class="num">Vai para o bolso</th><th class="num">${esc(gastos)}</th>`;
-  return `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rotulo)}"><table class="tabela-gov"><thead><tr><th>Nome</th>${cab}</tr></thead><tbody>${corpo}</tbody></table></div>`;
+  return `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rotulo)}"><table class="tabela-gov"><thead><tr><th>Nome</th>${cab}</tr></thead><tbody>${corpo}</tbody></table></div>`
+    + (!semV && linhas.some((x) => semCustoTxt(x.p)) && !linhas.every((x) => semCustoTxt(x.p)) ? `<p class="nota">Quem não tem o custo publicado vem no fim da lista, em ordem do que vai para o bolso.</p>` : "");
 }
 // quem está no cargo e não teve 3 meses no ano: nome, período e valor por mês desse período (ou "sem pagamentos registrados")
 function tabelaExtra(rotulo, extra, { sub = (p) => partidoUF(p) } = {}) {

@@ -4177,6 +4177,8 @@
   // grupos que se escolhem por cidade (vereadores e prefeituras) ou por estado (deputados estaduais)
   const porLugar = (casa) => casa === "v" || casa === "p" || casa === "a";
   // Colegas e ranking numa seção só: filtros, posição, gráfico de pontos e os maiores/menores.
+  // fora das listas de custo e de gastos: a verba que ainda não saiu e quem não tem nenhum mês de gasto ("—"): o salário sozinho não é o custo
+  const semCustoNoRanking = (q, k) => aEspera(q, k) || gastosTxt(q, k) === "—";
   function secRanking(p, k, comoCargo, dobra) {
     const R = S.rank;
     if (!R.casa) { R.casa = p ? p.k : "d"; if (p && porLugar(p.k)) R.cid = p.cid; }
@@ -4197,7 +4199,7 @@
       const M = METRICAS[R.metrica];
       const minimo = R.periodo === "leg" ? 6 : 3;
       const lista = S.D.p.filter((q) => grupo(q) === G() && !q.ced && (!R.uf || semUF() || q.uf === R.uf) && (!R.noCargo || q.x || (p && q.id === p.id)))
-        .map((q) => { const r = resumo(q, R.periodo); return r && r.m >= minimo && !(["custo", "despesas"].includes(R.metrica) && aEspera(q, R.periodo)) ? { p: q, v: M.v(r) } : null; })
+        .map((q) => { const r = resumo(q, R.periodo); return r && r.m >= minimo && !(["custo", "despesas"].includes(R.metrica) && semCustoNoRanking(q, R.periodo)) ? { p: q, v: M.v(r) } : null; })
         .filter((x) => x && x.v > 0).sort((a, b) => b.v - a.v);
       const max = Math.max(1, ...lista.map((x) => x.v));
       const sub = (q) => (q.k === "e" ? pastaCurta(q.g) : q.k === "v" ? q.pt || "sem partido" : q.k === "a" ? q.pt || q.uf : q.k === "p" ? pastaCurtaP(q) : partidoUF(q));
@@ -4221,7 +4223,7 @@
         eu >= 0 ? h("div", { class: "estatisticas" },
           estatistica(nomeMetrica(R.metrica, G()), M.fmt(lista[eu].v), med !== null ? `Mediana: ${M.fmt(med)}` : null),
           estatistica("Posição", `${eu + 1}º`, `de ${num(lista.length)} ${grupoTxt}${R.uf && !semUF() ? ` de ${R.uf}` : ""}${R.noCargo ? ", só quem está no cargo hoje" : ""}`)) : null,
-        p && eu < 0 ? h("p", { class: "discreto pequeno" }, semContagem ? `${p.n} não entra nesta lista: não há a contagem de pessoas da equipe neste período.` : ["custo", "despesas"].includes(R.metrica) && aEspera(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte ainda não publicou a verba deste período.` : `${p.n} não entra nesta lista (menos de ${minimo} meses ${R.casa === "e" || R.casa === "p" ? "no cargo" : "de mandato"} no período, valor zero ou outro grupo).`) : null,
+        p && eu < 0 ? h("p", { class: "discreto pequeno" }, semContagem ? `${p.n} não entra nesta lista: não há a contagem de pessoas da equipe neste período.` : ["custo", "despesas"].includes(R.metrica) && aEspera(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte ainda não publicou a verba deste período.` : ["custo", "despesas"].includes(R.metrica) && semCustoNoRanking(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte não traz gasto em nome desta pessoa neste período.` : `${p.n} não entra nesta lista (menos de ${minimo} meses ${R.casa === "e" || R.casa === "p" ? "no cargo" : "de mandato"} no período, valor zero ou outro grupo).`) : null,
         lista.length ? h("div", null,
           h("p", { class: "discreto pequeno", style: "margin:0 0 4px" }, `Cada ponto é um dos ${lista.length} ${ptxt} · ${nomeMetrica(R.metrica, G()).toLowerCase()} · ${nomePeriodo(R.periodo, false, G())}${R.uf && !semUF() ? ` · ${ESTADOS[R.uf]}` : ""}. Passe o mouse ou toque num ponto para ver quem é.`),
           caixa) : h("p", { class: "discreto" }, "Ninguém com dados neste filtro."),
