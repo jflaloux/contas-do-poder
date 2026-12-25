@@ -232,12 +232,12 @@ function brasilInicialHTML() {
     + `<p><a class="botao botao--leve" href="/brasil">Ver todos os números do Brasil\u00a0→</a></p></section>`;
 }
 // C-030: abaixo do "No Brasil", os links para as listas por cargo e para a página do governador de cada estado, no HTML que o Google lê (o app.js desenha o
-// mesmo em secAtalhos: mudando aqui, mude lá). "Deputados estaduais" vai para /indice, a página que tem o link das 27 Assembleias (não há lista nacional).
+// mesmo em secAtalhos: mudando aqui, mude lá). "Deputados estaduais" vai para o bloco das 27 Assembleias no /indice (não há lista nacional).
 function atalhosHTML() {
   const linha = (rotulo, links) => `<p><span class="atalhos__rotulo">${rotulo}</span> ${links.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join("\u00a0· ")}</p>`;
   const ufs = GOV.e.map((e) => e.uf).filter((uf) => ESTADOS[uf]).sort((a, b) => ESTADOS[a].localeCompare(ESTADOS[b], "pt-BR"));
   return `<nav class="atalhos" aria-label="Listas por cargo e por estado">`
-    + linha("Listas por cargo:", [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice"], ["Cidades por estado", "/cidades"]])
+    + linha("Listas por cargo:", [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice#assembleias"], ["Cidades por estado", "/cidades"]])
     + (ufs.length ? linha("Salário do governador em cada estado:", ufs.map((uf) => [ESTADOS[uf], `/governador/${uf.toLowerCase()}`])) : "")
     + `</nav>`;
 }
@@ -1517,12 +1517,16 @@ if (IDX && Array.isArray(IDX.estados) && IDX.estados.length) {
       : `índice parcial ${n2(e.indice_parcial)}, com ${e.blocos_com_nota} de ${e.blocos_que_valem} blocos`)
     + (BL.length ? `; ${BL.map((b) => blocoTxt(e, b)).join("; ")}` : "") + "</li>";
   const listaSem = sem.length ? `<h2 class="h3">Com algum bloco a conferir</h2><p class="discreto">Fora da ordem acima. O índice parcial é a média só dos blocos que já têm nota; o índice geral sai quando todos tiverem.</p><ul class="indice-previa">${sem.map(item).join("")}</ul>` : "";
+  // no fim da lista, o link da página dos deputados de cada estado (o destino de "Deputados estaduais" na inicial); o app.js desenha o mesmo em secIndice
+  const ufsAss = [...ESTADOS_COM_PAGINA].sort((a, b) => ESTADOS[a].localeCompare(ESTADOS[b], "pt-BR"));
+  const assembleias = ufsAss.length ? `<nav class="atalhos" id="assembleias" aria-labelledby="t-assembleias"><h2 class="h3" id="t-assembleias">Deputados estaduais e distritais, por estado</h2>`
+    + `<p>${ufsAss.map((uf) => `<a href="/deputados-estaduais/${uf.toLowerCase()}">${esc(ESTADOS[uf])}</a>`).join("\u00a0· ")}</p></nav>` : "";
   const titulo = M.titulo || "Índice de Transparência dos estados";
   const corpo = `<section class="bloco" id="indice"><div class="indice-topo"><p class="rotulo">Estados</p><h1 class="titulo-pagina">${esc(titulo)}</h1>`
     + (M.pergunta ? `<p class="lide">${esc(M.pergunta)}</p>` : "")
     + `<p class="indice-topo__contexto">${esc(contexto)}</p>`
     + `<p class="pequeno">Conferido em ${esc(dataBR(M.conferido_em))}. ${com.length} estados com índice geral${sem.length ? `; em ${sem.length === 1 ? esc(sem[0].nome) : `${sem.length} (${esc(listaE(sem.map((e) => e.nome)))})`}, algum bloco ainda está a conferir` : ""}.</p></div>`
-    + `<ol class="indice-previa">${com.map(item).join("")}</ol>${listaSem}`
+    + `<ol class="indice-previa">${com.map(item).join("")}</ol>${listaSem}${assembleias}`
     + (M.como || []).map((c) => `<p class="discreto">${esc(c)}</p>`).join("") + "</section>";
   const texto = `${M.pergunta || titulo} Não existe uma base nacional: são ${nFontes} fontes oficiais, cada uma publicada do seu jeito. A nota de cada uma, critério por critério, com a prova. Conferido em ${dataBR(M.conferido_em)}.`;
   paginas.push(["indice", pagina("indice", `${titulo} | Contas do Poder`, texto, corpo, { extras: ["/dados/indice_transparencia.json"] })]);

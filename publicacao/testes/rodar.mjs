@@ -366,7 +366,7 @@ const TESTE_FORA_EM_DIA = { nome: "fora-de-dia-sp-nada", url: "/deputados-estadu
 // C-030: os contadores da abertura e as duas linhas de links da inicial. A mesma conferência no HTML entregue (o que o Google lê) e na página já desenhada
 const ESTADOS_ORDEM = ["Acre", "Alagoas", "Amapá", "Amazonas", "Bahia", "Ceará", "Distrito Federal", "Espírito Santo", "Goiás", "Maranhão", "Mato Grosso", "Mato Grosso do Sul", "Minas Gerais", "Pará", "Paraíba", "Paraná", "Pernambuco", "Piauí", "Rio de Janeiro", "Rio Grande do Norte", "Rio Grande do Sul", "Rondônia", "Roraima", "Santa Catarina", "São Paulo", "Sergipe", "Tocantins"];
 const UFS_ORDEM = ["ac", "al", "ap", "am", "ba", "ce", "df", "es", "go", "ma", "mt", "ms", "mg", "pa", "pb", "pr", "pe", "pi", "rj", "rn", "rs", "ro", "rr", "sc", "sp", "se", "to"];
-const ATALHOS = [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice"], ["Cidades por estado", "/cidades"]];
+const ATALHOS = [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice#assembleias"], ["Cidades por estado", "/cidades"]];
 const CONTADORES = ["/deputados-federais", "/ministros", "/governadores", "/judiciario", "/#ranking", "/#ranking", "/#ranking", "/atualizacao"];
 const CONFERE_ATALHOS = `(doc) => { const f = [], quer = ${JSON.stringify([ATALHOS, UFS_ORDEM.map((uf, i) => [ESTADOS_ORDEM[i], `/governador/${uf}`])])}, contadores = ${JSON.stringify(CONTADORES)};
   const hrefs = [...doc.querySelectorAll("#chips-info a.numero")].map((a) => a.getAttribute("href")); if (hrefs.join() !== contadores.join()) f.push("contadores: " + hrefs.join(" "));
@@ -384,6 +384,28 @@ const PAGINAS = [
       if (!document.querySelector("#tipico")) f.push("o aplicativo não desenhou a inicial");
       for (const a of document.querySelectorAll("#app > nav.atalhos a")) for (const r of a.getClientRects()) if (r.height < 24 || r.width < 24) { f.push("área de toque menor que 24 px: " + a.textContent + " " + Math.round(r.width) + "x" + Math.round(r.height)); break; }
       if (document.documentElement.scrollWidth > innerWidth + 1) f.push("rolagem horizontal: " + document.documentElement.scrollWidth);
+      return f; })()` },
+  { nome: "indice-assembleias", url: "/indice", depois: `(async () => { await new Promise((r) => setTimeout(r, 2000)); const nomes = ${JSON.stringify(UFS_ORDEM.map((uf, i) => [ESTADOS_ORDEM[i], `/deputados-estaduais/${uf}`]))}, f = [];
+      const confere = (doc, onde) => { const n = doc.querySelector("#indice > nav#assembleias"); if (!n) return f.push(onde + ": sem o bloco no fim da seção da lista");
+        const h2 = n.querySelector("h2"); if (!h2 || h2.textContent !== "Deputados estaduais e distritais, por estado") f.push(onde + ": título " + (h2 && h2.textContent));
+        const links = [...n.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]); if (JSON.stringify(links) !== JSON.stringify(nomes)) f.push(onde + ": links " + JSON.stringify(links));
+        if (!n.previousElementSibling || !n.previousElementSibling.querySelector(".indice-lista, li") && !n.previousElementSibling.matches(".indice-previa, .indice-cartao")) f.push(onde + ": o bloco devia vir depois da lista"); };
+      confere(new DOMParser().parseFromString(await (await fetch("/indice")).text(), "text/html"), "HTML"); confere(document, "página");
+      if (!document.querySelector(".indice-cartao")) f.push("o aplicativo não desenhou o índice");
+      if (document.querySelector("#indice-como") && !(document.querySelector("#assembleias").compareDocumentPosition(document.querySelector("#indice-como")) & 4)) f.push("o bloco devia vir antes de Como funciona");
+      for (const [, u] of nomes) { const r = await fetch(u); if (r.status !== 200) f.push(u + ": " + r.status); }
+      for (const a of document.querySelectorAll("#assembleias a")) for (const r of a.getClientRects()) if (r.height < 24 || r.width < 24) { f.push("área de toque menor que 24 px: " + a.textContent); break; }
+      if (document.documentElement.scrollWidth > innerWidth + 1) f.push("rolagem horizontal");
+      return f; })()` },
+  // a âncora: o título à vista, abaixo do cabeçalho fixo, chegando pelo endereço e pelo toque na inicial; o voltar leva de novo à inicial
+  { nome: "indice-assembleias-ancora", url: "/indice#assembleias", semRolar: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const h2 = document.querySelector("#t-assembleias"); if (!h2 || !document.querySelector(".indice-cartao")) return ["sem o bloco"];
+      const topo = h2.getBoundingClientRect().top, cab = document.querySelector("#cabecalho").getBoundingClientRect().bottom; return topo >= cab - 1 && topo < innerHeight / 2 ? [] : ["o título devia estar à vista, abaixo do cabeçalho: topo " + Math.round(topo) + ", cabeçalho " + Math.round(cab)]; })()` },
+  { nome: "inicio-assembleias-toque", acao: true, url: "/", depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)), f = []; await esp(1500);
+      const a = document.querySelector("#app > nav.atalhos a[href='/indice#assembleias']"); if (!a) return ["sem o link"]; a.scrollIntoView({ block: "center" }); await esp(300); a.click(); await esp(2500);
+      if (location.pathname !== "/indice" || location.hash !== "#assembleias") f.push("devia abrir /indice#assembleias: " + location.pathname + location.hash);
+      const h2 = document.querySelector("#t-assembleias"); if (!h2) return f.concat("sem o título");
+      const topo = h2.getBoundingClientRect().top, cab = document.querySelector("#cabecalho").getBoundingClientRect().bottom; if (topo < cab - 1 || topo > innerHeight / 2) f.push("título fora da vista: topo " + Math.round(topo) + ", cabeçalho " + Math.round(cab));
+      history.back(); await esp(2000); if (location.pathname !== "/" || !document.querySelector("#tipico")) f.push("o voltar devia levar à inicial: " + location.pathname);
       return f; })()` },
   { nome: "inicio-links-320", url: "/", largura: 320, depois: `(() => document.documentElement.scrollWidth > innerWidth + 1 ? ["rolagem horizontal: " + document.documentElement.scrollWidth] : [])()` },
   // o toque: nos estaduais (como nos vereadores e prefeituras), o ranking já no grupo, sem sair da inicial; no Judiciário, a página do grupo

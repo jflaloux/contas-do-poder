@@ -4306,7 +4306,7 @@
     const linha = (rotulo, links) => h("p", null, h("span", { class: "atalhos__rotulo" }, rotulo), " ", links.map(([t, u], i) => [i ? "\u00a0· " : null, h("a", { href: u }, t)]));
     const ufs = (GOV.e || []).map((e) => e.uf).filter((uf) => ESTADOS[uf]).sort((a, b) => ESTADOS[a].localeCompare(ESTADOS[b], "pt-BR"));
     return h("nav", { class: "atalhos", "aria-label": "Listas por cargo e por estado" },
-      linha("Listas por cargo:", [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice"], ["Cidades por estado", "/cidades"]]),
+      linha("Listas por cargo:", [["Deputados federais", "/deputados-federais"], ["Senadores", "/senadores"], ["Ministros", "/ministros"], ["Governadores", "/governadores"], ["Deputados estaduais", "/indice#assembleias"], ["Cidades por estado", "/cidades"]]),
       ufs.length ? linha("Salário do governador em cada estado:", ufs.map((uf) => [ESTADOS[uf], `/governador/${uf.toLowerCase()}`])) : null);
   }
   const METRICAS = {
@@ -5876,6 +5876,11 @@
         corpo));
     };
     const como = M.como || [];
+    // o link da página dos deputados de cada estado, no fim da lista (o mesmo que o gerar.mjs põe no HTML)
+    const ufsAss = Object.keys(ESTADOS).filter((uf) => (assembleiaUF(uf) || {}).cod).sort((a, b) => ESTADOS[a].localeCompare(ESTADOS[b], "pt-BR"));
+    const assembleias = ufsAss.length ? h("nav", { class: "atalhos", id: "assembleias", "aria-labelledby": "t-assembleias" },
+      h("h2", { class: "h3", id: "t-assembleias" }, "Deputados estaduais e distritais, por estado"),
+      h("p", null, ufsAss.map((uf, i) => [i ? "\u00a0· " : null, h("a", { href: `/deputados-estaduais/${uf.toLowerCase()}`, onclick: () => { S.origem = "indice"; } }, ESTADOS[uf])]))) : null;
     // quantas fontes o índice olha: um bloco por fonte de cada estado, menos os que não se aplicam (no DF)
     const nFontes = I.estados.reduce((a, e) => a + BL.filter((b) => { const x = (e.blocos || {})[b.id]; return x && !x.nao_se_aplica; }).length, 0);
     return [
@@ -5902,7 +5907,8 @@
           semNota.length ? [
             h("h2", { class: "h3 indice-parciais" }, "Com algum bloco a conferir"),
             h("p", { class: "pequeno discreto" }, "Fora da ordem acima. O índice parcial é a média só dos blocos que já têm nota; o índice geral sai quando todos tiverem."),
-            h("ul", { class: "indice-lista" }, semNota.map(linha))] : null)),
+            h("ul", { class: "indice-lista" }, semNota.map(linha))] : null),
+        assembleias),
       h("section", { class: "bloco", id: "indice-como", "aria-labelledby": "t-indice-como" },
         h("h2", { id: "t-indice-como" }, "Como funciona"),
         h("div", { class: "cartao" },
