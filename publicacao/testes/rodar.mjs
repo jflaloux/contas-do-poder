@@ -1611,7 +1611,7 @@ const PAGINAS = [
       const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join(" ");
       if (/não houve salário/.test(c)) f.push("ainda diz que não houve salário");
       if (/R\\$ 0(?![,.\\d])|0,0 salários/.test(c + " " + zap)) f.push("R$ 0 na página: " + (c + zap).slice(0, 500));
-      if (${JSON.stringify(nome)} === "rio-sem-contracheque-alguns-meses") { if (!/Em 2 meses, ela ficou só alguns dias no cargo, e não achamos o contracheque: esses meses ficam fora do total e da média\./.test(c)) f.push("falta a frase: " + c.slice(0, 600)); return f; }
+      if (${JSON.stringify(nome)} === "rio-sem-contracheque-alguns-meses") { if (!/Em 2 meses, ela ficou só parte do mês no cargo, e não achamos o contracheque: esses meses ficam fora do total e da média\./.test(c)) f.push("falta a frase: " + c.slice(0, 600)); return f; }
       if (${per.m === 0}) return f;
       const v = (document.querySelector("#contracheque .resumo-valor") || {}).textContent || "";
       if (!new RegExp("^" + ${JSON.stringify(valor || "—")}).test(limpo(v))) f.push("o número do topo: " + v);
@@ -1629,6 +1629,30 @@ const PAGINAS = [
       for (const re of [${semTem.join(", ")}]) if (re.test(c)) f.push("não podia ter " + re + ": " + c.slice(0, 500));
       for (const re of [${zapTem.join(", ")}]) if (!re.test(zap)) f.push("o texto de compartilhar sem " + re + ": " + zap);
       return f; })()` })),
+  // o mês que só espera o vale não é mês sem contracheque: a frase conta os meses com salário 0 na série
+  ...[["rio-ano-inteiro", "ver-3304557-390", "2026", null], ["rio-taina-um-mes", (lerDados("camaras.json").p.find((p) => p.n === "Tainá de Paula" && p.cid === 3304557) || {}).id, "2026", /Em 1 mês, ela ficou só parte do mês no cargo, e não achamos o contracheque: esse mês fica fora do total e da média\./],
+    ["rio-marcelo-martins", "ver-3304557-391", "2026", null]].map(([nome, id, k, frase]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const f = [], t = document.querySelector("#app").textContent.replace(/\\u00a0/g, " "), c = (document.querySelector("#contracheque") || {}).textContent.replace(/\\u00a0/g, " ");
+      if (/Custo (total )?por mês[^R]{0,40}R\\$ 0(?![,.\\d])/.test(c)) f.push("custo R$ 0: " + c.slice(0, 500));
+      if (${frase ? `!${frase}.test(t)` : "/não achamos o contracheque/.test(c)"}) f.push("a frase do contracheque: " + c.slice(0, 700));
+      return f; })()` })),
+  // nenhum mês na média, com pagamento na folha: travessão e o que falta publicar
+  { nome: "bolso-a-espera", acao: true, url: ENDERECOS["ver-3304557-390"] ? `/${ENDERECOS["ver-3304557-390"]}?periodo=2026` : null,
+    simular: simularCampo("ver-3304557-390", "camaras.json", (p) => Object.assign(p.per["2026"], { m: 1, mg: 0, mc: 1, g: 4347, c: 0, gf: 4347, cats: { salario: 4347 }, catsf: { salario: 4347 } })),
+    depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const f = [], limpo = (s) => (s || "").replace(/\\u00a0/g, " "), c = limpo((document.querySelector("#contracheque") || {}).textContent);
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join(" ");
+      if (/R\\$ 0(?![,.\\d])|0,0 salários|não achamos o contracheque|Custo total/.test(c + " " + zap)) f.push("R$ 0 ou frase errada: " + (c + zap).match(/.{0,200}(R\\$ 0(?![,.\\d])|0,0 salários|não achamos o contracheque|Custo total).{0,100}/)[0]);
+      if (!/ainda está sem o vale-alimentação: por isso não há a média por mês\\./.test(c)) f.push("falta o que se espera: " + c.slice(0, 600));
+      if (!/ainda está sem o vale-alimentação/.test(zap)) f.push("o texto de compartilhar: " + zap);
+      return f; })()` },
+  // verba ou equipe num mês sem salário (Douglas Viegas e Ribamar Silva, cota; Dra. Eudócia, equipe): a lista não diz que não exerceu
+  ...[["ranking-sem-salario-com-cota", "dep-227433", "2023"], ["ranking-sem-salario-com-equipe", "sen-5906", "2024"]].map(([nome, id, k]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const t = (document.querySelector("#ranking") || {}).textContent || "";
+      return /não entra nesta lista \\(menos de/.test(t) && !/não exerceu o mandato/.test(t) ? [] : ["mensagem do ranking: " + t.slice(-400)]; })()` })),
   { nome: "cargo-deputados-federais", url: "/deputados-federais", ter: [["#cargo tbody tr", 400]], pagina: [/Quanto ganha e quanto custa cada um dos \d+ deputados federais/, /Salário \(subsídio\): R\$ 46\.366,19/, /Cota parlamentar:/, /Verba de gabinete:/, /Mediana de 2025/],
     semPagina: [/Carregando/, /(?<![0-9])1º de /], depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")];
       // a ordem é a da primeira tabela (a segunda é de quem não teve o ano completo); quem não tem o custo ("—") vem no fim
