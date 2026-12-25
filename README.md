@@ -646,7 +646,8 @@ Para dar para comparar, o site mostra tudo **por mês**:
   de 2 meses: entre as leituras de 24/11 e 12/12/2026, a de agosto subiu 12% (de 84 para 102 dias depois do fim do mês), a de
   setembro, 16%, e a de outubro, 31%.
 - O 13º salário (e, no Judiciário, as férias) é pago de uma vez ou em parcelas, mas na lista "item por item, por mês" todo
-  valor é a média por mês do período: o total do período dividido pelos meses do período com pagamento (`mg`; num ano
+  valor é a média por mês do período: o total do período dividido pelos meses do período com pagamento (`mg`; no
+  Congresso, sem os meses em curso, `catsfv` e `mg - mgf`; num ano
   inteiro, o 13º do ano ÷ 12; no ano em curso ou num mandato que começou no meio do ano, ÷ os meses que há). Por isso a
   linha se chama "13º salário (média por mês)" e traz embaixo a conta ("R$ 46.366 de 13º pagos em 2025, divididos pelos 12
   meses com pagamento do período") e quando o órgão paga (Câmara: junho e dezembro; Senado e governo federal: o que os
@@ -730,15 +731,23 @@ do limite na Câmara), os **outros gastos do mandato** (diárias; no Senado, pas
 impulsionamento), a **equipe** e o total, cada um com a média por mês; e a soma e a mediana por estado e por casa (sem nada
 por partido). Os lançamentos são os mesmos dos perfis, depois dos ajustes de `coleta/site.py`: o total de cada pessoa é o
 do perfil em "Mandato todo", menos a equipe estimada do Senado, que conta pelos dias no cargo (o perfil fica em `e.eb`).
-O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o endereço da página.
+O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o endereço da página. Os totais (`*_total`,
+`recebeu_ajuda_de_custo`, `total`) vão até o último mês publicado, com os meses ainda em lançamento; a média, os meses de
+cada parte, o limite e a % (`*_media_mensal`, `*_meses`, `cota_limite_no_periodo`, `cota_pct_do_limite`,
+`equipe_gabinete_valor_disponivel_no_periodo`, `equipe_gabinete_pct_do_disponivel`) só até o último mês fechado de cada
+parte (`meta.faixas_media`). Por isso `cota_total` ÷ `cota_limite_no_periodo` não dá `cota_pct_do_limite` quando há mês
+em lançamento.
 
 - **Meses no cargo** pelos dias em exercício: Câmara, o histórico de cada deputado na API de dados abertos
   (`/deputados/{id}/historico`, guardado em `dados/referencia/camara_historico.json`; o robô relê quem falta, quem
   mudou de situação e, até 150 por rodada, quem está no cargo e foi lido há mais de 28 dias). No mesmo dia vale a ordem
   da API; conta da posse ("Exercício"), e "CONVOCADO" só quando não vem posse depois (e, sem posse, só se passar de 2 dias
   ou houver pagamento ou cota no período). Senado: os exercícios de cada senador.
-- **Média por mês**: o total da parte nos meses que a fonte publicou ÷ os meses no cargo nesses meses (`meta.faixas`;
-  mês da faixa que ninguém tem fica de fora, `meta.lacunas`: dez/2024 da verba de gabinete da Câmara). Recebeu: mês sem
+- **Média por mês**: a soma da parte até o último mês fechado (o mesmo corte das páginas, `meta.media_ate` do
+  `dados.json`; ver "Mês em curso") ÷ os meses no cargo até esse mês, dentro dos meses que a fonte publicou (`meta.faixas`
+  são os meses publicados, até onde vai o total; `meta.faixas_media`, os da média; mês da faixa que ninguém tem fica de
+  fora, `meta.lacunas`: dez/2024 da verba de gabinete da Câmara). A % do limite da cota e a % do valor da verba de gabinete
+  usam os mesmos meses da média. Recebeu: mês sem
   nenhum pagamento não entra (`r.sp`); com pagamento, pesa a fração no cargo ou, se maior, o salário ÷ o subsídio
   (licenciado que ficou com o salário do mandato); a ajuda de custo fica fora da média. Cota: a fração no cargo (num mês
   sem exercício, a nota fica no gasto e o mês só conta se for de licença na Câmara). Equipe da Câmara: a fração no cargo

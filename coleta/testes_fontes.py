@@ -1058,6 +1058,33 @@ def executar():
     except TypeError:
         ok_r = False
     caso("Balanço: a ressalva diz até onde vai o total (o último mês publicado) e até onde vai a média (o último fechado)", ok_r)
+    # segunda revisão (25/12/2026): meta.faixas continua sendo os meses publicados (as páginas leem "até onde a fonte publicou"),
+    # e os da média vão em meta.faixas_media; a ressalva da média e a da % do limite dizem que a conta para no último mês fechado,
+    # com o mês tirado das faixas da média
+    try:
+        pub4 = balanco.calcular(pd.DataFrame(L4), pol4, hist, hoje=date(2025, 6, 30), fechados=corte4)[3]
+        fm = balanco.faixas_do_meta(pub4, faixas4)
+        ok_f = (fm["faixas"]["d"]["c"] == [202501, 202505] and fm["faixas"]["s"]["r"] == [202501, 202506]
+                and fm["faixas_media"] == faixas4 and fm["faixas_media"]["d"]["c"] == [202501, 202503])
+    except (AttributeError, TypeError, KeyError):
+        ok_f = False
+    caso("Balanço: meta.faixas são os meses publicados (como antes do corte) e meta.faixas_media, os da média", ok_f)
+    try:
+        pub_f = {"d": {"r": [202501, 202506], "c": [202501, 202506], "e": [202501, 202506]},
+                 "s": {"r": [202501, 202506], "c": [202501, 202506], "e": [202501, 202506]}}
+        r_a = [x for x in balanco._ressalvas(faixas4, {}, [(202302, 133170.54)], pub_f) if x]
+        f_b = {"d": {**faixas4["d"], "c": [202501, 202504]}, "s": faixas4["s"]}
+        r_b = [x for x in balanco._ressalvas(f_b, {}, [(202302, 133170.54)], pub_f) if x]
+        r_c = [x for x in balanco._ressalvas(pub_f, {}, [(202302, 133170.54)], pub_f) if x]
+        media = "Média por mês: a soma de cada parte até o último mês fechado, dividida pelos meses no cargo até esse mês."
+        lim_a = ("A conta vai até o último mês fechado da cota (hoje, mar/2025); os meses seguintes, que ainda recebem notas, "
+                 "ficam fora da % e entram só no total.")
+        ok_t = (any(media in x for x in r_a) and not any("dentro dos meses que a fonte já publicou" in x for x in r_a)
+                and any(lim_a in x for x in r_a) and any("(hoje, abr/2025); os meses seguintes" in x for x in r_b)
+                and any("A conta vai até o último mês fechado da cota (hoje, jun/2025)." in x for x in r_c))
+    except (AttributeError, TypeError, KeyError):
+        ok_t = False
+    caso("Balanço: as ressalvas da média e da % do limite dizem que a conta para no último mês fechado (o mês sai das faixas)", ok_t)
     from .site import _salario_repetido
     caso("Site: no mês seguinte à saída, sai o salário igual (±R$ 1) ao de um mês que já sai",
          _salario_repetido({202605: 29144.46, 202608: 5000.0}, [29144.46, 29144.0]) == {202605})

@@ -17,9 +17,11 @@ Componentes, como a base já agrupa (dados/processados/metadados.json, "categori
      balanço conta pelos dias no cargo e fica fora da ordem e das comparações).
 
 Meses no cargo: pelos dias em exercício, das datas oficiais (Câmara: histórico do deputado nos dados abertos; Senado:
-os exercícios do senador). Um mês com 15 dias no cargo conta 0,5. A média por mês de cada componente é o total dele
-dividido pelos meses no cargo dentro da faixa de meses que a fonte já publicou (a verba de gabinete da Câmara, por
-exemplo, sai com meses de atraso).
+os exercícios do senador). Um mês com 15 dias no cargo conta 0,5. A média por mês de cada componente é a soma dele até o
+último mês fechado (`fechados`, o mesmo corte das páginas) dividida pelos meses no cargo até esse mês, dentro dos meses
+que a fonte já publicou (a verba de gabinete da Câmara, por exemplo, sai com meses de atraso); o total vai até o último
+mês publicado. No balanco.json, `meta.faixas` são os meses publicados (como antes do corte) e `meta.faixas_media`, os da
+média.
 """
 import calendar
 import statistics
@@ -493,6 +495,22 @@ def _ate_cada_fonte(faixas):
             f"CEAPS até {_mes_txt((fs.get('c') or [0, 0])[1])}")
 
 
+def _limite_ate(faixas, faixas_pub):
+    """A frase da % do limite sobre o último mês da conta (o mês sai das faixas da média, nunca fixo no texto)."""
+    media, pub = (faixas.get("d", {}).get("c") or [0, 0])[1], (faixas_pub.get("d", {}).get("c") or [0, 0])[1]
+    if not media:
+        return ""
+    return (f" A conta vai até o último mês fechado da cota (hoje, {_mes_txt(media)})"
+            + ("; os meses seguintes, que ainda recebem notas, ficam fora da % e entram só no total." if pub > media else "."))
+
+
+def faixas_do_meta(publicados, faixas):
+    """meta.faixas (os meses publicados de cada parte, o sentido de antes do corte: as páginas leem até onde a fonte
+    publicou) e meta.faixas_media (os meses da média, até o último mês fechado)."""
+    pub = {k: {c: [min(v), max(v)] if v else None for c, v in p.items()} for k, p in publicados.items()}
+    return {"faixas": pub, "faixas_media": faixas}
+
+
 def _ressalvas(faixas, lacunas, teto, faixas_pub=None):
     """faixas: os meses da média (até o último mês fechado de cada parte); faixas_pub: os meses publicados (o total vai até
     eles; sem faixas_pub, os mesmos)."""
@@ -511,7 +529,7 @@ def _ressalvas(faixas, lacunas, teto, faixas_pub=None):
         "Valores brutos, como as fontes publicam. Não entram o imposto de renda, a previdência nem o valor líquido de ninguém.",
         "Meses no cargo: pelos dias em exercício, das datas oficiais da Câmara (histórico de cada deputado, a partir da posse) "
         "e do Senado (exercícios de cada senador). Um mês com metade dos dias no cargo conta meio mês.",
-        "Média por mês: o total de cada parte dividido pelos meses no cargo dentro dos meses que a fonte já publicou. "
+        "Média por mês: a soma de cada parte até o último mês fechado, dividida pelos meses no cargo até esse mês. "
         "Quem teve mandato curto se compara pela média por mês, não pelo total, e só entra nas comparações quem tem 3 meses "
         "ou mais em cada parte que forma o total; com menos de 1 mês não há média. Nos meses de licença (médica ou para ser "
         "secretário de Estado, por exemplo), entra na conta o que a fonte mostra: o salário, quando a pessoa ficou com o "
@@ -529,7 +547,7 @@ def _ressalvas(faixas, lacunas, teto, faixas_pub=None):
         "Câmara: % do limite da cota = o que foi usado ÷ a soma dos limites do estado nos dias em exercício (Ato da Mesa nº "
         "270/2023 até 19/2/2026; Ato da Mesa nº 244/2026 desde 20/2/2026). O saldo de um mês passa para o seguinte dentro do "
         "mesmo ano (Ato da Mesa nº 43/2009, art. 13). A cota de quem entra ou sai no meio do mês é proporcional aos dias "
-        "(art. 11), e o limite também.",
+        "(art. 11), e o limite também." + _limite_ate(faixas, faixas_pub),
         "Câmara: % do valor da verba de gabinete = o que a equipe custou ÷ o valor mensal disponível nos meses no cargo. O "
         "valor disponível é estimado pela própria página de cada deputado (gasto do mês e percentual do disponível).",
         (f"Câmara: a página de cada deputado não traz a verba de gabinete de {falta_e}; esse mês fica fora da média da equipe."
@@ -705,13 +723,14 @@ def executar(lanc, politicos, meta, fechados=None):
     _, normas = _vigencias()
     teto = _teto_verba()
     lacunas = _lacunas(publicados, faixas)
-    faixas_pub = {k: {c: [min(v), max(v)] if v else None for c, v in pub.items()} for k, pub in publicados.items()}
+    fm = faixas_do_meta(publicados, faixas)
+    faixas_pub = fm["faixas"]
     gerado = meta.get("gerado_em") or datetime.now().isoformat(timespec="seconds")
     dep = df[df.k == "d"]
     dados = {
         "meta": {
             "gerado_em": gerado, "atualizado": datetime.fromisoformat(gerado).strftime("%d/%m/%Y"),
-            "periodo": [202302, _ultimo(faixas_pub)], "faixas": faixas, "lacunas": lacunas, "componentes": COMPONENTES,
+            "periodo": [202302, _ultimo(faixas_pub)], **fm, "lacunas": lacunas, "componentes": COMPONENTES,
             "partes_do_total": {k: list(v) for k, v in PARTES_DO_TOTAL.items()},
             "meses_minimos_mediana": MESES_MINIMOS,
             # pela % arredondada que a página mostra (com a conta exata, 100,0% mostrado contava como acima)
