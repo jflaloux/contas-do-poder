@@ -1019,7 +1019,7 @@ const PAGINAS = [
     ["parcial-ministerio-sem-corte", "jun-3035730", "2026", simularParcial("jun-3035730"),
       [["#mes-a-mes", /set\/2026/]], [["#mes-a-mes", /\(parcial\)/]], []],
     ["parcial-dois-cargos", "jun-1317896", "2026", simularParcial("jun-1317896"),
-      [["#mes-a-mes", /A média dos gastos vai até agosto de 2026: os meses seguintes ainda recebem notas/]], [["#contracheque", /em fechamento/]], []],
+      [["#mes-a-mes", /A média dos gastos vai até agosto de 2026: os meses seguintes ainda recebem notas/]], [["#contracheque .conta__resumo", /em fechamento/]], []],
     ["parcial-virada-do-ano", "dep-220715", "2027", simularParcial("dep-220715", soUmMes(202701), (t) => [...t, ...tUmMes(202701)()]),
       [["#contracheque .resumo-valor", /em fechamento/]], [["#contracheque", /R\$ 0(?![,.\d])/]], [/Custo total: \*em fechamento\*/]],
   ].map(([nome, id, k, simular, tem, semTem, zapTem]) => ({ nome, acao: true, semSalarioMinimo: ["parcial-assumiu-em-dezembro", "parcial-so-dezembro", "parcial-virada-do-ano"].includes(nome), url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, simular, depois: `(async () => {
