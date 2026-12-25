@@ -98,14 +98,17 @@ function simularParcial(id, mudaPer = () => {}, mudaT = (t) => t) {
     const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8"));
     if (c.startsWith("/dados/pessoa/")) { d.t = mudaT(d.t); return JSON.stringify(d); }
     d.meta.media_ate = { d: ATE, s: ATE };
-    mudaPer(d.p.find((x) => x.id === id).per);
+    const per = d.p.find((x) => x.id === id).per, serie = JSON.parse(fs.readFileSync(path.join(PUBLICAR, "dados", "pessoa", `${id}.json`), "utf8")).t;
+    // os meses em curso (mgf, mcf, mef), quando os dados do build ainda não os trazem
+    for (const [k, r] of Object.entries(per)) for (const x of ["g", "c", "e"]) if (!(`m${x}f` in r)) r[`m${x}f`] = Math.min(r[`m${x}`], serie.filter((t) => (k === "leg" || String(Math.floor(t[0] / 100)) === k) && t[0] > ATE[x]).length);
+    mudaPer(per);
     return JSON.stringify(d);
   };
 }
 // só um mês em 2026 (ou 2027), todo parcial: sem média de nenhuma parte
 const soUmMes = (mes) => (per) => {
   const k = String(Math.floor(mes / 100));
-  per[k] = { m: 1, mg: 0, mc: 0, me: 0, g: 10000, gf: 10000, c: 500, cf: 500, e: 90000, ef: 90000, pm: 0, mp: 0, pu: 10, cats: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 }, catsf: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 } };
+  per[k] = { m: 1, mg: 1, mc: 1, me: 1, mgf: 1, mcf: 1, mef: 1, g: 10000, gf: 10000, c: 500, cf: 500, e: 90000, ef: 90000, pm: 0, mp: 0, pu: 10, cats: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 }, catsf: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 } };
 };
 const tUmMes = (mes) => () => [[mes, 10000, 500, 90000, 10, 0]];
 const IDS_COMP = (() => {
@@ -998,20 +1001,27 @@ const PAGINAS = [
       return f; })()` })),
   ...[
     ["parcial-deputado", "dep-220715", "2026", simularParcial("dep-220715"),
-      [["#contracheque", /média até ago\/2026/], ["#mes-a-mes", /\(parcial\)/], ["#mes-a-mes", /A média da cota vai até agosto de 2026: a Câmara aceita notas por 90 dias, e os meses seguintes ainda estão incompletos\. Eles entram no total, mas não na média\./]], [["#contracheque", /ainda incompleto/], ["#mes-a-mes", /3 últimos meses/]], [/média até ago\/2026/]],
+      [["#contracheque", /média até ago\/2026/], ["#mes-a-mes", /\(parcial\)/], ["#mes-a-mes", /A média da cota vai até agosto de 2026: a Câmara aceita notas por 90 dias, e os meses seguintes ainda estão incompletos\. Eles entram no total, mas não na média\./]], [["#contracheque", /em fechamento/], ["#mes-a-mes", /3 últimos meses/]], [/média até ago\/2026/]],
     // período fechado: nada sobre meses que ainda recebem notas
     ["parcial-deputado-ano-fechado", "dep-220715", "2025", simularParcial("dep-220715"),
       [["#mes-a-mes", /Custo mês a mês/]], [["#mes-a-mes", /últimos meses|ainda podem receber|incompletos|\(parcial\)/]], []],
     ["parcial-assumiu-em-dezembro", "dep-220715", "2026", simularParcial("dep-220715", soUmMes(202612), tUmMes(202612)),
-      [["#contracheque", /ainda incompleto/]], [["#contracheque .resumo-partes", /R\$ 0(?![,.\d])/], ["#contracheque .resumo-valor", /R\$/]], [/ainda incompleto/]],
+      [["#contracheque", /em fechamento/]], [["#contracheque .resumo-partes", /R\$ 0(?![,.\d])/], ["#contracheque .resumo-valor", /R\$/]], [/em fechamento/]],
     ["parcial-saiu-em-setembro", "dep-220715", "2026", simularParcial("dep-220715", () => {}, (t) => t.filter((x) => x[0] <= 202609)),
-      [["#mes-a-mes", /\(parcial\)/]], [["#contracheque", /ainda incompleto/]], []],
-    ["parcial-senador-licenciado", "sen-6336", "2026", simularParcial("sen-6336", (per) => Object.assign(per["2026"], { mg: 0, mc: 0, g: 0, c: 0 }), (t) => t.map((x) => [x[0], 0, 0, ...x.slice(3)])),
-      [["#contracheque .resumo-partes", /—/]], [["#contracheque .resumo-partes", /ainda incompleto/]], []],
+      [["#mes-a-mes", /\(parcial\)/]], [["#contracheque", /em fechamento/]], []],
+    ["parcial-senador-licenciado", "sen-6336", "2026", simularParcial("sen-6336", (per) => Object.assign(per["2026"], { mg: 0, mc: 0, mgf: 0, mcf: 0, g: 0, c: 0 }), (t) => t.map((x) => [x[0], 0, 0, ...x.slice(3)])),
+      [["#contracheque .resumo-partes", /—/]], [["#contracheque .resumo-partes", /em fechamento/]], []],
+    // único pagamento do período: a parcela do 13º de dezembro
+    ["parcial-so-dezembro", "sen-5016", "2026", simularParcial("sen-5016", (per) => { for (const k of ["2026", "leg"]) Object.assign(per[k], { mg: 1, mgf: 1, gf: per[k].g }); }),
+      [["#contracheque", /Sem média do que vai para o bolso em 2026: o único pagamento é o de dezembro de 2026, a parcela do 13º, que ainda está em fechamento\./]],
+      [["#contracheque .resumo-partes", /R\$ 0(?![,.\d])/]], []],
+    // no cargo somado, os meses no ministério não são cortados
+    ["parcial-ministerio-sem-corte", "jun-3035730", "2026", simularParcial("jun-3035730"),
+      [["#mes-a-mes", /set\/2026/]], [["#mes-a-mes", /\(parcial\)/]], []],
     ["parcial-dois-cargos", "jun-1317896", "2026", simularParcial("jun-1317896"),
-      [["#mes-a-mes", /A média dos gastos vai até agosto de 2026: os meses seguintes ainda recebem notas/]], [["#contracheque", /ainda incompleto/]], []],
+      [["#mes-a-mes", /A média dos gastos vai até agosto de 2026: os meses seguintes ainda recebem notas/]], [["#contracheque", /em fechamento/]], []],
     ["parcial-virada-do-ano", "dep-220715", "2027", simularParcial("dep-220715", soUmMes(202701), (t) => [...t, ...tUmMes(202701)()]),
-      [["#contracheque .resumo-valor", /ainda incompleto/]], [["#contracheque", /R\$ 0(?![,.\d])/]], [/Custo total: \*ainda incompleto\*/]],
+      [["#contracheque .resumo-valor", /em fechamento/]], [["#contracheque", /R\$ 0(?![,.\d])/]], [/Custo total: \*em fechamento\*/]],
   ].map(([nome, id, k, simular, tem, semTem, zapTem]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, simular, depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
       await esp(1500);
@@ -1533,7 +1543,7 @@ const PAGINAS = [
       bt.click(); await esp(200);
       if (!guardados.length) return ["o clique não gerou arquivo"];
       const t = await guardados[0].text(), ls = t.replace(/^\\ufeff/, "").split("\\r\\n").filter(Boolean);
-      if (!/^pessoa,cargo,mes,vai_para_o_bolso_reais,gastos_do_mandato_reais,equipe_do_gabinete_reais,pessoas_na_equipe,parte_rateada_do_ano_reais,fonte$/.test(ls[0])) f.push("cabeçalho do CSV: " + ls[0]);
+      if (!/^pessoa,cargo,mes,vai_para_o_bolso_reais,gastos_do_mandato_reais,equipe_do_gabinete_reais,pessoas_na_equipe,parte_rateada_do_ano_reais,(?:parcial,)?fonte$/.test(ls[0])) f.push("cabeçalho do CSV: " + ls[0]);
       if (ls.length < 13) f.push("o CSV tem poucas linhas: " + ls.length);
       if (!/,https?:\\/\\//.test(ls[1] || "")) f.push("a linha do CSV não traz o link da fonte: " + ls[1]);
       if (!/,\\d{4}-\\d{2},\\d+\\.\\d{2},/.test(ls[1] || "")) f.push("a linha do CSV não tem mês e valor com 2 casas: " + ls[1]);

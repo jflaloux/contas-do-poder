@@ -35,7 +35,8 @@ function unicoDe(p, k, porId) {
   const cats = q && q.per[k] ? q.per[k].cats || {} : {};
   return q && UNICO_DE[q.k] ? UNICO_DE[q.k].reduce((s, c) => s + (cats[c] || 0), 0) : 0;
 }
-const custoMes = (p, k, porId) => { const r = p.per[k]; return (r.mg ? (r.g - unicoDe(p, k, porId)) / r.mg : 0) + (r.mc ? r.c / r.mc : 0); };
+// meses que o Congresso ainda lança (mgf, mcf) e o valor deles (gf, cf): ficam no total e fora da média
+const custoMes = (p, k, porId) => { const r = p.per[k], mg = r.mg - (r.mgf || 0), mc = r.mc - (r.mcf || 0); return (mg ? (r.g - (r.gf || 0) - unicoDe(p, k, porId)) / mg : 0) + (mc ? (r.c - (r.cf || 0)) / mc : 0); };
 
 // ------------------------------------------------------------------ 1) o HTML pronto do site de verdade
 console.log("-- O HTML pronto (gerar.mjs) segue a regra em todas as páginas de deputado, senador e \"tudo junto\"");
