@@ -90,6 +90,24 @@ function simularCampo(id, indice, mudaPessoa, semVerba = () => false) {
   };
 }
 const RS_VN = "est-43-210001620198", CUIABA = "ver-5103403-110002017762", RIO = "ver-3304557-390", RECIFE = "ver-2611606-145";
+// o mês parcial do Congresso (meta.media_ate), antes de o dados publicar o campo. mudaPer(per) mexe nos períodos da lista leve; mudaT(t), no mês a mês
+const ATE = { g: 202611, c: 202608, e: 202607 };
+function simularParcial(id, mudaPer = () => {}, mudaT = (t) => t) {
+  return (c) => {
+    if (c !== "/dados/indice/dados.json" && c !== `/dados/pessoa/${id}.json`) return null;
+    const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8"));
+    if (c.startsWith("/dados/pessoa/")) { d.t = mudaT(d.t); return JSON.stringify(d); }
+    d.meta.media_ate = { d: ATE, s: ATE };
+    mudaPer(d.p.find((x) => x.id === id).per);
+    return JSON.stringify(d);
+  };
+}
+// só um mês em 2026 (ou 2027), todo parcial: sem média de nenhuma parte
+const soUmMes = (mes) => (per) => {
+  const k = String(Math.floor(mes / 100));
+  per[k] = { m: 1, mg: 0, mc: 0, me: 0, g: 10000, gf: 10000, c: 500, cf: 500, e: 90000, ef: 90000, pm: 0, mp: 0, pu: 10, cats: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 }, catsf: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 } };
+};
+const tUmMes = (mes) => () => [[mes, 10000, 500, 90000, 10, 0]];
 const IDS_COMP = (() => {
   const D = lerDados("dados.json"), J = lerDados("judiciario.json");
   const de = (f) => ((J.p || []).filter((p) => ENDERECOS[p.id] && p.per["2025"] && p.per["2025"].m >= 3 && f(p)).sort((a, b) => a.n.localeCompare(b.n))[0] || {}).n || "";
@@ -976,6 +994,28 @@ const PAGINAS = [
       const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
       for (const [sel, re] of [${tem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (!re.test(de(sel))) f.push((sel || "a página") + " devia ter " + re + ": " + de(sel).slice(0, 400));
       for (const [sel, re] of [${semTem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (re.test(de(sel))) f.push((sel || "a página") + " não devia ter " + re);
+      for (const re of [${zapTem.map(String)}]) if (!re.test(zap)) f.push("o texto de compartilhar devia ter " + re + ": " + zap);
+      return f; })()` })),
+  ...[
+    ["parcial-deputado", "dep-220715", "2026", simularParcial("dep-220715"),
+      [["#contracheque", /média até ago\/2026/], ["#mes-a-mes", /\(parcial\)/], ["#mes-a-mes", /A média da cota vai até agosto de 2026: a Câmara aceita notas por 90 dias, e os meses seguintes ainda estão incompletos\. Eles entram no total, mas não na média\./]], [["#contracheque", /ainda incompleto/]], [/média até ago\/2026/]],
+    ["parcial-assumiu-em-dezembro", "dep-220715", "2026", simularParcial("dep-220715", soUmMes(202612), tUmMes(202612)),
+      [["#contracheque", /ainda incompleto/]], [["#contracheque .resumo-partes", /R\$ 0(?![,.\d])/], ["#contracheque .resumo-valor", /R\$/]], [/ainda incompleto/]],
+    ["parcial-saiu-em-setembro", "dep-220715", "2026", simularParcial("dep-220715", () => {}, (t) => t.filter((x) => x[0] <= 202609)),
+      [["#mes-a-mes", /\(parcial\)/]], [["#contracheque", /ainda incompleto/]], []],
+    ["parcial-senador-licenciado", "sen-6336", "2026", simularParcial("sen-6336", (per) => Object.assign(per["2026"], { mg: 0, mc: 0, g: 0, c: 0 }), (t) => t.map((x) => [x[0], 0, 0, ...x.slice(3)])),
+      [["#contracheque .resumo-partes", /—/]], [["#contracheque .resumo-partes", /ainda incompleto/]], []],
+    ["parcial-dois-cargos", "jun-1317896", "2026", simularParcial("jun-1317896"),
+      [["#mes-a-mes", /A média dos gastos vai até agosto de 2026: os meses seguintes ainda recebem notas/]], [["#contracheque", /ainda incompleto/]], []],
+    ["parcial-virada-do-ano", "dep-220715", "2027", simularParcial("dep-220715", soUmMes(202701), (t) => [...t, ...tUmMes(202701)()]),
+      [["#contracheque .resumo-valor", /ainda incompleto/]], [["#contracheque", /R\$ 0(?![,.\d])/]], [/Custo total: \*ainda incompleto\*/]],
+  ].map(([nome, id, k, simular, tem, semTem, zapTem]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, simular, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const de = (sel) => limpo([...document.querySelectorAll(sel)].map((e) => e.textContent).join(" "));
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
+      for (const [sel, re] of [${tem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (!re.test(de(sel))) f.push(sel + " devia ter " + re + ": " + de(sel).slice(0, 400));
+      for (const [sel, re] of [${semTem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (re.test(de(sel))) f.push(sel + " não devia ter " + re + ": " + de(sel).slice(0, 400));
       for (const re of [${zapTem.map(String)}]) if (!re.test(zap)) f.push("o texto de compartilhar devia ter " + re + ": " + zap);
       return f; })()` })),
   // sem o dado dos gastos, nunca R$ 0: na página, no texto de compartilhar (nenhum mês de gasto; Assembleia sem os gastos lidos)

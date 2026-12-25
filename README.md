@@ -972,6 +972,9 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   em `p.ap` os períodos todos por sair.
 - Verba à espera (`p[].ve`, meses em que a fonte ainda não tem a verba da pessoa; já fora de `mc`): o mês mostra “ainda não publicados”,
   com a nota embaixo do gráfico; o período todo à espera (`aEspera`) fica fora das medianas e rankings de gastos.
+- Congresso, meses parciais (`meta.media_ate`, `ef`, `catsf`): o mês depois de `media_ate` da parte entra no total e não na média, com a marca
+  “parcial” na tabela, na dica e no CSV; a página diz até que mês vai cada média; período só com meses parciais diz “ainda incompleto” e fica fora de
+  rankings e medianas (`parciais`, no `app.js` e no `gerar.mjs`; na lista leve, `p.par`). Sem o campo, nada muda. O balanço não usa este corte.
 - Outros campos que mudam a página: `p[].vn` (meses em que a fonte não mostra a verba da pessoa: “não publicados”, fora de medianas e rankings de
   gastos); `meta…verba_completo` (mês do `ve` depois dele: falta a verba de boa parte da Casa); `meta…ganha_ate` e `ganha_falta` (até que mês vai a média
   do que vai para o bolso). Sem os campos, a página fica como antes.
