@@ -264,6 +264,9 @@ def ajudas_de_custo(lanc):
     return saida
 
 
+# a cota fecha (meses_fechados): "total", no último mês completo pela contagem e pelo total; "prazo", também só até o último
+# mês com os 90 dias do prazo das notas
+COTA_FECHA = "prazo"
 PRAZO_COTA_DIAS = 90  # Ato da Mesa 43/2009, art. 4º: a nota da cota se apresenta "no prazo máximo de noventa dias"
 
 
@@ -320,7 +323,7 @@ def em_curso_do_periodo(mm, fechado, cats_do_mes):
     return em_curso, extra
 
 
-def meses_fechados(mensal, cota, outros, hoje):
+def meses_fechados(mensal, cota, outros, hoje, cota_fecha=None):
     """O último mês fechado de cada parte, numa Casa do Congresso (25/12/2026): {"g": salário, "c": gastos do mandato, "e":
     equipe}. Os meses depois dele estão em curso (a Câmara e o Senado ainda lançam valores do mês: cota, folha da equipe,
     13º) e ficam fora da média por mês, com o valor no total (gf, cf, ef). Até 12/2026, o mês em curso contava na média
@@ -339,10 +342,11 @@ def meses_fechados(mensal, cota, outros, hoje):
     for k, col in (("g", "ganha"), ("e", "equipe")):
         cont, tot = por_mes(mensal, col)
         saida[k] = _completo(cont, tot)
-    cont, _ = por_mes(cota, "valor") if len(cota) else ({}, {})
-    c = _completo(cont)
-    f90 = _fechado_90(sorted(cont), hoje)
-    c = min(c, f90) if c and f90 else None
+    cont, tot_c = por_mes(cota, "valor") if len(cota) else ({}, {})
+    c = _completo(cont, tot_c)
+    if (cota_fecha or COTA_FECHA) == "prazo":
+        f90 = _fechado_90(sorted(cont), hoje)
+        c = min(c, f90) if c and f90 else None
     if len(outros):
         cont_o, tot_o = por_mes(outros, "valor")
         o = _completo(cont_o, tot_o)
@@ -592,7 +596,7 @@ def executar():
     # balanço do mandato de deputados e senadores (site/dados/balanco.json e .csv), com os mesmos lançamentos dos perfis;
     # se falhar, fica o arquivo anterior e a etapa segue
     try:
-        balanco.executar(lanc, politicos, meta)
+        balanco.executar(lanc, politicos, meta, fechados=fechados)
     except Exception as e:  # noqa: BLE001
         log(f"Balanço: falhou ({type(e).__name__}: {e}); fica o arquivo anterior")
 

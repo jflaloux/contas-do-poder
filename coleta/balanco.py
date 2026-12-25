@@ -285,7 +285,7 @@ def _mediana(xs):
 
 
 # ---------------------------------------------------------------- montagem
-def calcular(lanc, politicos, historicos, hoje=None):
+def calcular(lanc, politicos, historicos, hoje=None, fechados=None):
     """(pessoas, faixas, mensal, publicados): uma linha por deputado/senador com os totais e as médias, a faixa de meses
     de cada componente em cada casa, o valor de cada pessoa, mês e componente (para a conferência) e os meses publicados.
 
@@ -329,6 +329,12 @@ def calcular(lanc, politicos, historicos, hoje=None):
         if pub["r"]:
             pub["c"] = {m for m in pub["c"] if m <= max(pub["r"])}
         pub["o"] = pub["r"]
+        # o mesmo corte das páginas (site.meses_fechados, meta.media_ate): os meses depois do último fechado de cada parte ficam
+        # no total, fora da média (o recebido pelo salário; a cota e os outros gastos pelos gastos do mandato; a equipe)
+        corte = (fechados or {}).get(k) or {}
+        for c_, parte in (("r", "g"), ("c", "c"), ("o", "c"), ("e", "e")):
+            if corte.get(parte):
+                pub[c_] = {m for m in pub[c_] if m <= corte[parte]}
         publicados[k] = pub
         faixas[k] = {c: [min(v), max(v)] if v else None for c, v in pub.items()}
 
@@ -670,12 +676,12 @@ def _csv(df, enderecos):
     return d[[a for a, _ in COLUNAS_CSV]].rename(columns=dict(COLUNAS_CSV))
 
 
-def executar(lanc, politicos, meta):
+def executar(lanc, politicos, meta, fechados=None):
     """Grava site/dados/balanco.json e site/dados/balanco.csv. Chamado no fim de coleta/site.py, com os lançamentos já
     ajustados como nos perfis."""
     deputados = [p for p in politicos if p["casa"] == "camara"]
     historicos = atualizar_historicos(deputados)
-    df, faixas, _, publicados = calcular(lanc, politicos, historicos)
+    df, faixas, _, publicados = calcular(lanc, politicos, historicos, fechados=fechados)
     if df.empty:
         log("Balanço: nenhuma pessoa; fica o arquivo anterior")
         return None

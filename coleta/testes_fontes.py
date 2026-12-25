@@ -1009,6 +1009,17 @@ def executar():
          and df2.loc["dep-1", "c"] == df.loc["dep-1", "c"] + 9000)
     caso("Balanço: meses sem pagamento e de licença com subsídio em fração, sem passar dos meses no cargo",
          (df.r_sem_pagamento <= df.mc + 1e-9).all() and (df.r_n <= df.mc + df.r_licenca + 1e-6).all())
+    # 25/12/2026: o balanço com o mesmo corte das páginas (site.meses_fechados): a cota depois do último mês fechado fica no total
+    try:
+        df3, faixas3 = balanco.calcular(pd.DataFrame(L), pol, hist, hoje=date(2025, 6, 30),
+                                        fechados={"d": {"g": 202505, "c": 202503, "e": 202505}})[:2]
+        df3 = df3.set_index("id")
+        ok3 = (faixas3["d"]["c"][1] == 202503 and faixas3["d"]["o"][1] == 202503 and faixas3["d"]["r"][1] == 202505
+               and df3.loc["dep-1", "c"] == df.loc["dep-1", "c"] and df3.loc["dep-1", "c_n"] < df.loc["dep-1", "c_n"])
+    except TypeError:
+        ok3 = False
+    caso("Balanço: com o último mês fechado de cada parte (meta.media_ate), os meses seguintes ficam no total e fora da média",
+         ok3)
     from .site import _salario_repetido
     caso("Site: no mês seguinte à saída, sai o salário igual (±R$ 1) ao de um mês que já sai",
          _salario_repetido({202605: 29144.46, 202608: 5000.0}, [29144.46, 29144.0]) == {202605})
@@ -3282,6 +3293,14 @@ def _mes_em_curso(caso):
                           columns=["id_politico", "ano", "mes", "valor"])
     f2 = site.meses_fechados(mensal, cota, outros, date(2026, 12, 23))
     caso("mês em curso: no Senado, os gastos do mandato fecham no menor entre a cota e os outros gastos", f2["c"] == 202606)
+    # as duas versões da cota: pelo total (o último completo pela contagem e pelo total) e pelo prazo (também só até os 90 dias)
+    try:
+        ft = site.meses_fechados(mensal, cota, vazio, date(2026, 12, 23), cota_fecha="total")
+        fp = site.meses_fechados(mensal, cota, vazio, date(2026, 12, 23), cota_fecha="prazo")
+        ok_v = ft["c"] == 202610 and fp["c"] == 202608 and ft["g"] == fp["g"] == 202612
+    except TypeError:
+        ok_v = False
+    caso("mês em curso: a cota pelo total fecha em out/2026 (nov com 6 de 10); pelo prazo, em ago/2026", ok_v)
     # virada do ano: em 20/01/2027, janeiro só com o salário de 4 de 10 não fecha
     jan = pd.concat([mensal, pd.DataFrame([(f"p{i}", 2027, 1, 1000.0, 0.0) for i in range(4)], columns=mensal.columns)])
     f3 = site.meses_fechados(jan, cota, vazio, date(2027, 1, 20))
