@@ -2832,6 +2832,27 @@ def _verba_do_fim(caso):
          b["mg"] == 2 and abs((b["g"] - b.get("gf", 0)) / b["mg"] - 3500) < 0.01 and abs(b["g"] - 13000) < 0.01
          and meta.get("ganha_ate") == 202602 and meta.get("ganha_falta") == "o vale-alimentação"
          and abs(b.get("catsf", {}).get("salario", 0) - 6000) < 0.01 and abs(b.get("cf", 0)) < 0.01)
+    # quem tomou posse depois do último vale publicado (Professor Marcelo Martins, Rio, 26/11/2026): sem nenhum mês na média, a
+    # página diria R$ 0; ganha_ate não tira os meses dele (entram com o salário achado, sem o vale). No mandato, quem tem meses
+    # antes de ganha_ate continua com os seguintes fora.
+    try:
+        cols_g = ["ano", "mes", "codigo", "categoria", "valor"]
+        ganha2 = pd.DataFrame([(a, m, 1, "salario", 3000.0) for a, m in vc.meses(202601, 202604)]
+                              + [(a, m, 1, "auxilio_alimentacao", 500.0) for a, m in vc.meses(202601, 202602)]
+                              + [(2026, 4, 2, "salario", 1200.0)], columns=cols_g)
+        mand_b = mand.iloc[:2].copy()
+        mand_b.loc[mand_b.codigo == 2, "inicio"] = "2026-04-20"
+        _, ps2 = vc.montar(dict(cfg, inicio=202601, ultimo_mes=202604, ganha_ate=202602, ganha_falta="o vale-alimentação"), vc.Tipos(),
+                           ver.iloc[:2], mand_b, ganha=ganha2)
+        novo = next(p_ for p_ in ps2 if str(p_["id"]).endswith("-2"))["per"]
+        velho = next(p_ for p_ in ps2 if str(p_["id"]).endswith("-1"))["per"]["2026"]
+        ok = (novo["2026"]["mg"] == 1 and not novo["2026"].get("gf") and abs(novo["2026"]["g"] - 1200) < 0.01
+              and novo["leg"]["mg"] == 1 and velho["mg"] == 2)
+    except Exception as e:  # noqa: BLE001
+        print("   erro:", type(e).__name__, e)
+        ok = False
+    caso("verba do fim: quem só tem meses depois de ganha_ate fica com eles na média do bolso (sem o vale), e não sem média nenhuma; "
+         "quem tem meses antes continua com os seguintes fora", ok)
 
 
 def _cota_nao_listada(caso):

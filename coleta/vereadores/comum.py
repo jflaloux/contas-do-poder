@@ -923,8 +923,12 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             s = [x for x in serie if filtro(x[0])]
             if not s:
                 return None
+            # ganha_ate não tira meses quando a pessoa ficaria sem nenhum mês na média do período (a posse depois do último vale
+            # publicado): os meses entram com o salário achado, sem a parte que falta
+            com_g = [x[0] for x in s if abs(x[1]) >= 0.5 and x[0] not in fora_m]
+            fora_g_p = set() if com_g and all(am in fora_g for am in com_g) else fora_g
             m = sum(1 for x in s if x[5] or abs(x[1]) >= 0.5)
-            mg = sum(1 for x in s if abs(x[1]) >= 0.5 and x[0] not in fora_m and x[0] not in fora_g)
+            mg = sum(1 for x in s if abs(x[1]) >= 0.5 and x[0] not in fora_m and x[0] not in fora_g_p)
             # verba_ate: último mês com a verba publicada (a verba sai depois da folha); os meses seguintes não contam
             mc = sum(1 for x in s if (x[5] or abs(x[2]) >= 0.5) and x[0] <= verba_ate and x[0] not in verba_sem
                      and x[0] not in verba_pendente.get(codigo, ()) and x[0] not in fora_m and x[0] not in aguarda and x[0] not in nao_lida
@@ -947,7 +951,7 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             if fora:
                 catsf["verba_gabinete"] = sum(x[2] for x in fora)
             # os meses depois de ganha_ate: só o que vai para o bolso fica fora da média (gf e as categorias dele em catsf)
-            so_g = [x for x in s if x[0] in fora_g]
+            so_g = [x for x in s if x[0] in fora_g_p]
             for x in so_g:
                 for c_, v in cats_mes.get(x[0], {}).items():
                     catsf[c_] = catsf.get(c_, 0.0) + v
