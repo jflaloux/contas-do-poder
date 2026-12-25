@@ -1584,6 +1584,7 @@ def executar():
     _viagens_sem_cpf(caso)
     _rio_combustivel_fora_do_cargo(caso)
     _rio_nunca_achado(caso)
+    _mes_em_curso(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3253,6 +3254,38 @@ def _rio_combustivel_fora_do_cargo(caso):
     fonte = inspect.getsource(rj.montar)
     caso("Rio: a montagem tira do site o combustível fora do cargo e registra só a contagem",
          "separar_fora_do_cargo" in fonte and "registrar_fora" in fonte and "nomes_f" not in fonte)
+
+
+def _mes_em_curso(caso):
+    """25/12/2026: o último mês fechado de cada parte no Congresso (site.meses_fechados): os meses seguintes ficam fora da
+    média por mês (até 12/2026, o mês em curso contava como um mês inteiro)."""
+    from datetime import date
+    from . import site
+    meses = [a * 100 + m for a in (2025, 2026) for m in range(1, 13)]
+    caso("mês em curso: com 23/12/2026, o último mês com os 90 dias do prazo da cota é ago/2026 (setembro, só em 30/12)",
+         site._fechado_90(meses, date(2026, 12, 23)) == 202608 and site._fechado_90(meses, date(2026, 12, 29)) == 202608
+         and site._fechado_90(meses, date(2026, 12, 30)) == 202609)
+    caso("mês em curso: na virada do ano (20/01/2027), o último com os 90 dias é set/2026",
+         site._fechado_90(meses + [202701], date(2027, 1, 20)) == 202609)
+    # 10 pessoas com salário, cota e equipe de jan/2025 a nov/2026; em dez/2026, salário de 10 e equipe de 3 (um terço do mês);
+    # em nov/2026, a cota de só 6
+    ms = [m for m in meses if m <= 202612]
+    linhas = [(f"p{i}", m // 100, m % 100, 1000.0, (1000.0 if m < 202612 or i < 3 else 0.0)) for i in range(10) for m in ms]
+    mensal = pd.DataFrame(linhas, columns=["id_politico", "ano", "mes", "ganha", "equipe"])
+    cota = pd.DataFrame([(f"p{i}", m // 100, m % 100, 500.0) for i in range(10) for m in ms if m < 202611 or (m == 202611 and i < 6)],
+                        columns=["id_politico", "ano", "mes", "valor"])
+    vazio = pd.DataFrame(columns=["id_politico", "ano", "mes", "valor"])
+    f = site.meses_fechados(mensal, cota, vazio, date(2026, 12, 23))
+    caso("mês em curso: salário completo em dez/2026 fecha; a equipe de dez com 3 de 10 não; a cota fecha pelos 90 dias (ago)",
+         f == {"g": 202612, "e": 202611, "c": 202608})
+    outros = pd.DataFrame([(f"p{i}", m // 100, m % 100, 200.0) for i in range(10) for m in ms if m < 202607],
+                          columns=["id_politico", "ano", "mes", "valor"])
+    f2 = site.meses_fechados(mensal, cota, outros, date(2026, 12, 23))
+    caso("mês em curso: no Senado, os gastos do mandato fecham no menor entre a cota e os outros gastos", f2["c"] == 202606)
+    # virada do ano: em 20/01/2027, janeiro só com o salário de 4 de 10 não fecha
+    jan = pd.concat([mensal, pd.DataFrame([(f"p{i}", 2027, 1, 1000.0, 0.0) for i in range(4)], columns=mensal.columns)])
+    f3 = site.meses_fechados(jan, cota, vazio, date(2027, 1, 20))
+    caso("mês em curso: na virada do ano, janeiro em curso não fecha (fica o de dezembro)", f3["g"] == 202612)
 
 
 if __name__ == "__main__":

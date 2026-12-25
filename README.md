@@ -623,6 +623,14 @@ Para dar para comparar, o site mostra tudo **por mês**:
 - A cota por tipo (passagens, aluguel de carros, combustível...) aparece como média por mês: o total de cada
   tipo no período dividido pelos mesmos meses da cota no contracheque, com a parte (%) de cada tipo.
   Exemplo: cota de R$ 38.920 por mês, dos quais R$ 12.798 (33%) com aluguel de carros.
+- **Mês em curso (Câmara e Senado, desde 12/2026):** a Câmara e o Senado ainda lançam valores dos meses recentes (a cota
+  tem 90 dias para a nota chegar, pelo Ato da Mesa 43/2009; a folha da equipe e o 13º saem depois). O último mês fechado de
+  cada parte (`site.meses_fechados`, em `meta.media_ate`: `g` salário, `c` gastos do mandato, `e` equipe) é o último mês
+  completo pela contagem de pessoas e pelo total (a regra de `comum.ultimo_mes_completo`); na cota, o menor entre o
+  completo pela contagem e o último com os 90 dias passados; no Senado, os gastos do mandato fecham no menor entre a cota
+  e os outros gastos. Os meses depois dele ficam no total, fora da média por mês (`gf`, `cf`, `ef` e `catsf` de cada
+  período). Até 12/2026, o mês em curso contava como um mês inteiro (em 23/12, a cota de nov/2026 tinha 478 dos ~510
+  deputados, e a equipe de dez/2026 do Senado, um terço do mês).
 - O 13º salário (e, no Judiciário, as férias) é pago de uma vez ou em parcelas, mas na lista "item por item, por mês" todo
   valor é a média por mês do período: o total do período dividido pelos meses do período com pagamento (`mg`; num ano
   inteiro, o 13º do ano ÷ 12; no ano em curso ou num mandato que começou no meio do ano, ÷ os meses que há). Por isso a

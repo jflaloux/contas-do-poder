@@ -264,6 +264,63 @@ def ajudas_de_custo(lanc):
     return saida
 
 
+PRAZO_COTA_DIAS = 90  # Ato da Mesa 43/2009, art. 4º: a nota da cota se apresenta "no prazo máximo de noventa dias"
+
+
+def _fechado_90(meses, hoje, prazo=PRAZO_COTA_DIAS):
+    """O último mês cujo fim (o dia 1º do mês seguinte) foi há `prazo` dias ou mais: até ele, as notas da cota já tiveram o
+    prazo inteiro para chegar (Câmara: Ato da Mesa 43/2009, https://www2.camara.leg.br/legin/int/atomes/2009/atodamesa-43-
+    21-maio-2009-588364-publicacaooriginal-112820-cd-mesa.html, art. 4º)."""
+    from datetime import date
+    ok = [m for m in meses if (hoje - date(m // 100 + (m % 100 == 12), m % 100 % 12 + 1, 1)).days >= prazo]
+    return max(ok) if ok else None
+
+
+def _completo(cont, tot=None):
+    """O último mês completo pela contagem de pessoas com valor no mês e, se dado, também pelo total (o menor dos dois):
+    vereadores.comum.ultimo_mes_completo (80% da mediana dos 6 meses anteriores ou do mesmo mês do ano anterior)."""
+    from .vereadores.comum import ultimo_mes_completo
+    meses = sorted(set(cont) | set(tot or {}))
+    if not meses:
+        return None
+    c = ultimo_mes_completo(cont, meses)
+    if tot is not None:
+        t_ = ultimo_mes_completo(tot, meses)
+        c = min(c, t_) if c and t_ else None
+    return c
+
+
+def meses_fechados(mensal, cota, outros, hoje):
+    """O último mês fechado de cada parte, numa Casa do Congresso (25/12/2026): {"g": salário, "c": gastos do mandato, "e":
+    equipe}. Os meses depois dele estão em curso (a Câmara e o Senado ainda lançam valores do mês: cota, folha da equipe,
+    13º) e ficam fora da média por mês, com o valor no total (gf, cf, ef). Até 12/2026, o mês em curso contava na média
+    como um mês inteiro (em 23/12, a cota de nov/2026 tinha 478 dos ~510 deputados, e a equipe de dezembro do Senado, um
+    terço do mês).
+    - salário e equipe: o último mês completo pela contagem e pelo total (_completo);
+    - cota: o menor entre o último completo pela contagem e o último com os 90 dias do prazo de apresentação das notas
+      (_fechado_90): pelo total, os meses da eleição puxam a referência para baixo e um mês ainda incompleto passava;
+    - outros gastos do mandato (Senado): pela contagem e pelo total; os gastos do mandato fecham no menor dos dois.
+    mensal: [ano, mes, ganha, equipe] por pessoa e mês da Casa; cota e outros: [ano, mes, valor] por pessoa e mês."""
+    def por_mes(df, col):
+        am = df.ano.astype(int) * 100 + df.mes.astype(int)
+        v = df.assign(am=am)[df[col].abs() >= 0.5]
+        return v.groupby("am").size().to_dict(), v.groupby("am")[col].sum().to_dict()
+    saida = {}
+    for k, col in (("g", "ganha"), ("e", "equipe")):
+        cont, tot = por_mes(mensal, col)
+        saida[k] = _completo(cont, tot)
+    cont, _ = por_mes(cota, "valor") if len(cota) else ({}, {})
+    c = _completo(cont)
+    f90 = _fechado_90(sorted(cont), hoje)
+    c = min(c, f90) if c and f90 else None
+    if len(outros):
+        cont_o, tot_o = por_mes(outros, "valor")
+        o = _completo(cont_o, tot_o)
+        c = min(c, o) if c and o else c or o
+    saida["c"] = c
+    return saida
+
+
 def anos_do_site(anos):
     """Os anos de meta.anos: os da Câmara, do Senado e do governo federal e, além deles, até o ano de hoje em Brasília. Os
     outros grupos (governadores, Câmaras, Assembleias) podem chegar a um ano novo antes do primeiro mês dele no Congresso,
@@ -343,12 +400,17 @@ def executar():
     totais = lanc.groupby(["id_politico", "ano", "grupo"])["valor"].sum()
     cats = lanc.groupby(["id_politico", "ano", "categoria"])["valor"].sum()
 
-    def bloco(pid, mm, anos, exe=False, forcar=None):
+    def bloco(pid, mm, anos, exe=False, forcar=None, fechado=None):
         """Resumo de um período: meses, totais por grupo, pessoas da equipe e categorias.
-        Governo federal: as viagens não acontecem todo mês, então a média dos gastos usa todos os meses no cargo."""
+        Governo federal: as viagens não acontecem todo mês, então a média dos gastos usa todos os meses no cargo.
+        fechado ({"g", "c", "e"}: AAAAMM, meses_fechados): os meses depois do último fechado de cada parte ficam fora da
+        média dela (mg, mc, me) e o valor deles vai também em gf, cf, ef e catsf, que o site desconta antes de dividir."""
         g = sum(totais.get((pid, a, "ganha"), 0.0) for a in anos)
         c = sum(totais.get((pid, a, "custa"), 0.0) for a in anos)
         e = sum(totais.get((pid, a, "equipe"), 0.0) for a in anos)
+        am = mm.ano.astype(int) * 100 + mm.mes.astype(int)
+        corte = {k: (fechado or {}).get(k) or 999999 for k in ("g", "c", "e")}
+        em_curso = {k: am > corte[k] for k in corte}
         # média por pessoa: só meses que têm o custo da equipe E a contagem de pessoas
         com_equipe = mm[(mm.pessoas > 0) & (mm.equipe > 0)].sort_values(["ano", "mes"])
         com_pessoas = mm[mm.pessoas > 0].sort_values(["ano", "mes"])
@@ -358,17 +420,49 @@ def executar():
                 for k, v in cats.loc[pid, a].items():
                     cat[k] = cat.get(k, 0.0) + v
         m = int(((mm.ganha > 0) | (mm.custa > 0) | (mm.equipe > 0)).sum())
+        # os meses em curso de cada parte: fora da contagem da média, com o valor em gf, cf, ef e nas categorias de catsf
+        extra, catsf = {}, {}
+        for k, col in (("g", "ganha"), ("c", "custa"), ("e", "equipe")):
+            fora = mm[em_curso[k]]
+            if len(fora) and abs(fora[col].sum()) >= 0.005:
+                extra[k + "f"] = _r(fora[col].sum())
+                for (a_, m_) in zip(fora.ano.astype(int), fora.mes.astype(int)):
+                    for cat_, v in cats_em_curso.get((pid, a_, m_, col), {}).items():
+                        catsf[cat_] = catsf.get(cat_, 0.0) + v
+        if catsf:
+            extra["catsf"] = {k: _r(v) for k, v in catsf.items() if abs(v) >= 1}
+        # com o mês em curso fora, só os meses com equipe fechada contam para a média por pessoa
+        com_equipe = com_equipe[~em_curso["e"].reindex(com_equipe.index, fill_value=False)]
         return {
             "m": m,
-            "mg": int((mm.ganha > 0).sum()), "me": int((mm.equipe > 0).sum()),
-            "mc": m if exe else int(((mm.custa > 0) | (mm.ano * 100 + mm.mes).isin(forcar or set())).sum()),
+            "mg": int(((mm.ganha > 0) & ~em_curso["g"]).sum()), "me": int(((mm.equipe > 0) & ~em_curso["e"]).sum()),
+            "mc": m if exe else int((((mm.custa > 0) | (mm.ano * 100 + mm.mes).isin(forcar or set())) & ~em_curso["c"]).sum()),
             "g": _r(g), "c": _r(c), "e": _r(e),
             "pm": int(com_equipe.pessoas.sum()), "mp": int(len(com_equipe)),
             "pu": int(com_pessoas.pessoas.iloc[-1]) if len(com_pessoas) else 0,
             "ep": _r(com_equipe.equipe.sum()),
             "cats": {k: _r(v) for k, v in cat.items() if abs(v) >= 1},
+            **extra,
         }
 
+    # o último mês fechado de cada parte, na Câmara e no Senado (meses_fechados); os meses depois dele ficam fora da média
+    casa_de = {p["id"]: {"camara": "d", "senado": "s"}.get(p["casa"]) for p in politicos}
+    hoje = hoje_brasil()
+    fechados = {}
+    for k in ("d", "s"):
+        ids = {i for i, c in casa_de.items() if c == k}
+        mm_k = mensal[mensal.id_politico.isin(ids)]
+        lk = lanc[lanc.id_politico.isin(ids) & lanc.mes.notna()]
+        pm = lambda cat: lk[lk.categoria == cat].groupby(["id_politico", "ano", "mes"], as_index=False).valor.sum()
+        fechados[k] = meses_fechados(mm_k, pm("cota_parlamentar"), pm("outros_gastos_mandato") if k == "s" else pm("_nenhuma_"), hoje)
+        log(f"Site: último mês fechado ({'Câmara' if k == 'd' else 'Senado'}): " +
+            ", ".join(f"{n} {v % 100:02d}/{v // 100}" if v else f"{n} —" for n, v in
+                      (("salário", fechados[k]["g"]), ("gastos", fechados[k]["c"]), ("equipe", fechados[k]["e"]))))
+    primeiro_em_curso = min([v for f in fechados.values() for v in f.values() if v] or [999999])
+    lc = lanc[lanc.mes.notna() & (lanc.ano * 100 + lanc.mes > primeiro_em_curso)]
+    cats_em_curso = {}
+    for (pid_, a_, m_, g_, cat_), v in lc.groupby(["id_politico", "ano", "mes", "grupo", "categoria"]).valor.sum().items():
+        cats_em_curso.setdefault((pid_, int(a_), int(m_), g_), {})[cat_] = float(v)
     aj = ajudas_de_custo(lanc)
     cats_idx = set(cats.index.droplevel(2))
     anos = sorted(int(a) for a in lanc["ano"].unique())
@@ -379,12 +473,14 @@ def executar():
         mm = por_pol.get(pid, mensal.iloc[0:0])
         exe = p["casa"] == "executivo"
         forcar = no_cargo.get(pid) if p["casa"] == "junto" else None  # meses como ministro contam para a média dos gastos
+        # os meses fechados da Casa (o "tudo junto", os da Casa do deputado ou senador); governo federal, sem corte
+        fechado = fechados.get(casa_de.get(p["par"]["id"]) if p["casa"] == "junto" else casa_de.get(pid))
         per = {}
         for ano in anos:
-            b = bloco(pid, mm[mm.ano == ano], [ano], exe, forcar)
+            b = bloco(pid, mm[mm.ano == ano], [ano], exe, forcar, fechado)
             if b["m"] or b["g"] or b["c"] or b["e"]:
                 per[str(ano)] = b
-        per["leg"] = bloco(pid, mm, anos, exe, forcar)
+        per["leg"] = bloco(pid, mm, anos, exe, forcar, fechado)
         serie = [[int(r.ano) * 100 + int(r.mes), _r(r.ganha), _r(r.custa), _r(r.equipe), int(r.pessoas), _r(r.rateado)]
                  for r in mm.sort_values(["ano", "mes"]).itertuples()]
 
@@ -458,6 +554,9 @@ def executar():
                             for k, casa in (("d", "camara"), ("s", "senado"))},
             "ultimo_mes": int(lanc[lanc.mes.notna()].eval("ano*100+mes").max()),
             "ultimo_mes_executivo": max((p.get("ultimo_mes_publicado") or 0) for p in politicos),
+            # o último mês fechado de cada parte (g: salário, c: gastos do mandato, e: equipe) na Câmara (d) e no Senado (s):
+            # os meses seguintes ainda recebem lançamentos e ficam fora da média por mês (gf, cf, ef em cada período)
+            "media_ate": {k: {n: v for n, v in f.items() if v} for k, f in fechados.items()},
             "salario_minimo": {str(k): v for k, v in meta["salario_minimo"].items()},
             "renda": _renda(),
             "categorias": meta["categorias"],
