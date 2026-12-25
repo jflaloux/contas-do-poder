@@ -346,7 +346,10 @@ rodada no GitHub faz a seguinte começar com o cache vazio (ver acima).
 A legislatura atual termina em janeiro de 2027. A partir de fevereiro de 2027, as etapas que dependem dela (`camara`,
 `senado` e `atividade`, `coletar.DA_LEGISLATURA`) ficam paradas, com um aviso, até `coleta/config.py` ser atualizado para a
 nova legislatura; as outras seguem, inclusive o governo federal, que tem período próprio (`config.meses_do_executivo`; o
-mandato do Presidente troca em 05/01/2027). Até 18/12/2026, a rodada inteira parava.
+mandato do Presidente troca em 05/01/2027). Até 18/12/2026, a rodada inteira parava. A 57ª ainda muda depois de janeiro: a
+cota de nov/2026 só fecha em 01/03/2027, a de dez/2026 em 01/04 e a de jan/2027 em 02/05/2027 (90 dias; ver "Mês em
+curso"), e os contracheques de jan/2027 saem em fevereiro. Até lá, a coleta da 57ª precisa continuar nessas partes
+(`dados/referencia/posse-2027.md`, item 4); se parar antes, esses meses ficam no total e fora da média de quem saiu.
 
 ### Duas rodadas: nos EUA e no Brasil
 
@@ -668,8 +671,28 @@ Para dar para comparar, o site mostra tudo **por mês**:
 - A cota por tipo (passagens, aluguel de carros, combustível...) aparece como média por mês: o total de cada
   tipo no período dividido pelos mesmos meses da cota no contracheque, com a parte (%) de cada tipo.
   Exemplo: cota de R$ 38.920 por mês, dos quais R$ 12.798 (33%) com aluguel de carros.
+- **Mês em curso (Câmara e Senado, desde 12/2026):** a Câmara e o Senado ainda lançam valores dos meses recentes (a cota
+  tem 90 dias para a nota chegar, pelo Ato da Mesa 43/2009 na Câmara; no Senado, o balanço mensal da cota sai em até 90 dias
+  depois do fim do mês, pelo art. 3º do Ato da Comissão Diretora 3/2003; a folha da equipe e o 13º saem depois). O último
+  mês fechado de cada parte (`site.meses_fechados`, em `meta.media_ate`: `g` salário, `c` gastos do mandato, `e` equipe) é
+  o último mês completo pela contagem de pessoas e pelo total (a regra de `comum.ultimo_mes_completo`); na cota, com
+  `site.COTA_FECHA = "prazo"`, também só até o último mês com os 90 dias passados, contados do dia em que a cota foi lida
+  (`site.dia_da_leitura`: o da base anterior, se a parte ficou dela), não do dia da montagem (com `"total"`, só pela contagem
+  e pelo total); no Senado, os gastos do mandato fecham no menor entre a cota e os outros gastos. Os meses depois dele ficam no
+  total, fora da média por mês, e o balanço usa o mesmo corte só na média (`balanco.calcular(..., fechados=)`; os totais, os
+  dias no cargo e a equipe estimada do Senado vão até o último mês publicado, e a ajuda de custo sai da média só a paga num
+  mês da média). No `dados.json`, os campos de antes não mudam de valor (`mg`, `mc`, `me`, `pm`, `mp` e `ep` continuam com
+  os meses em curso, para a página aberta com o código anterior mostrar os mesmos números): a parte em curso vai à parte,
+  só quando há, em `mgf`, `mcf`, `mef` (quantos meses), `gfv`, `cfv`, `efv` e `catsfv` (o valor) e `pmf`, `mpf`, `epf`, e o
+  site desconta (`(g - gfv) / (mg - mgf)`). Os nomes não são `gf`, `cf` e `catsf` porque, nas Câmaras e Assembleias, esses
+  meses já ficam fora de `mg` e `mc`, e o código anterior os desconta. O mês como ministro, na página dos dois cargos, nunca
+  fica em curso (a página de ministro o conta). Até 12/2026, o mês em curso contava como um mês inteiro (em 23/12, a cota de
+  nov/2026 tinha 478 dos ~510 deputados, e a folha de dez/2026 do Senado, só o 13º). A cota da Câmara ainda cresce depois
+  de 2 meses: entre as leituras de 24/11 e 12/12/2026, a de agosto subiu 12% (de 84 para 102 dias depois do fim do mês), a de
+  setembro, 16%, e a de outubro, 31%.
 - O 13º salário (e, no Judiciário, as férias) é pago de uma vez ou em parcelas, mas na lista "item por item, por mês" todo
-  valor é a média por mês do período: o total do período dividido pelos meses do período com pagamento (`mg`; num ano
+  valor é a média por mês do período: o total do período dividido pelos meses do período com pagamento (`mg`; no
+  Congresso, sem os meses em curso, `catsfv` e `mg - mgf`; num ano
   inteiro, o 13º do ano ÷ 12; no ano em curso ou num mandato que começou no meio do ano, ÷ os meses que há). Por isso a
   linha se chama "13º salário (média por mês)" e traz embaixo a conta ("R$ 46.366 de 13º pagos em 2025, divididos pelos 12
   meses com pagamento do período") e quando o órgão paga (Câmara: junho e dezembro; Senado e governo federal: o que os
@@ -753,15 +776,24 @@ do limite na Câmara), os **outros gastos do mandato** (diárias; no Senado, pas
 impulsionamento), a **equipe** e o total, cada um com a média por mês; e a soma e a mediana por estado e por casa (sem nada
 por partido). Os lançamentos são os mesmos dos perfis, depois dos ajustes de `coleta/site.py`: o total de cada pessoa é o
 do perfil em "Mandato todo", menos a equipe estimada do Senado, que conta pelos dias no cargo (o perfil fica em `e.eb`).
-O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o endereço da página.
+O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o endereço da página. Os totais (`*_total`,
+`recebeu_ajuda_de_custo`, `total`) vão até o último mês publicado, com os meses ainda em lançamento; a média, os meses de
+cada parte e a verba de gabinete disponível (`*_media_mensal`, `*_meses`, `equipe_gabinete_valor_disponivel_no_periodo`,
+`equipe_gabinete_pct_do_disponivel`), só até o último mês fechado de cada parte (`meta.faixas_media`); o limite da cota e a
+% (`cota_limite_no_periodo`, `cota_pct_do_limite`), só os anos fechados (até `meta.limite_ate`; a %, só com 3 meses no cargo
+nesse período, e o limite vazio sem nenhum mês no cargo nele). Por isso `cota_total` ÷ `cota_limite_no_periodo` não dá
+`cota_pct_do_limite`.
 
 - **Meses no cargo** pelos dias em exercício: Câmara, o histórico de cada deputado na API de dados abertos
   (`/deputados/{id}/historico`, guardado em `dados/referencia/camara_historico.json`; o robô relê quem falta, quem
   mudou de situação e, até 150 por rodada, quem está no cargo e foi lido há mais de 28 dias). No mesmo dia vale a ordem
   da API; conta da posse ("Exercício"), e "CONVOCADO" só quando não vem posse depois (e, sem posse, só se passar de 2 dias
   ou houver pagamento ou cota no período). Senado: os exercícios de cada senador.
-- **Média por mês**: o total da parte nos meses que a fonte publicou ÷ os meses no cargo nesses meses (`meta.faixas`;
-  mês da faixa que ninguém tem fica de fora, `meta.lacunas`: dez/2024 da verba de gabinete da Câmara). Recebeu: mês sem
+- **Média por mês**: a soma da parte até o último mês fechado (o mesmo corte das páginas, `meta.media_ate` do
+  `dados.json`; ver "Mês em curso") ÷ os meses no cargo até esse mês, dentro dos meses que a fonte publicou (`meta.faixas`
+  são os meses publicados, até onde vai o total; `meta.faixas_media`, os da média; mês da faixa que ninguém tem fica de
+  fora, `meta.lacunas`: dez/2024 da verba de gabinete da Câmara). A % do valor da verba de gabinete usa os mesmos meses da
+  média; a % do limite da cota, só os anos fechados (abaixo). Recebeu: mês sem
   nenhum pagamento não entra (`r.sp`); com pagamento, pesa a fração no cargo ou, se maior, o salário ÷ o subsídio
   (licenciado que ficou com o salário do mandato); a ajuda de custo fica fora da média. Cota: a fração no cargo (num mês
   sem exercício, a nota fica no gasto e o mês só conta se for de licença na Câmara). Equipe da Câmara: a fração no cargo
@@ -769,8 +801,21 @@ O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o e
   diária sem dia no cargo). Equipe do Senado: a estimativa de cada mês × a fração no cargo. Com menos de 1 mês no divisor, não há média; nas comparações, só quem tem 3 meses ou mais em
   cada parte do total (`t.ok`; Senado: sem a equipe estimada, `t.ts`/`t.ms`).
 - **Limite da cota da Câmara**: `dados/referencia/limites_cota_camara_historico.csv` (Ato da Mesa nº 270/2023 até
-  19/2/2026; Ato da Mesa nº 244/2026 depois), dia a dia nos dias em exercício (Ato da Mesa nº 43/2009, art. 11); nota de
-  um mês sem exercício entra no gasto sem criar limite. Do Senado não há tabela aberta por estado: sem %. **Valor da
+  19/2/2026; Ato da Mesa nº 244/2026 depois), dia a dia nos dias em exercício (Ato da Mesa nº 43/2009, art. 11). A % conta
+  só os anos fechados, até o último dezembro fechado da cota: no gasto, tudo o que foi lançado neles, com os estornos,
+  também em meses fora do cargo (antes da posse, na licença ou depois da saída), como no total; no limite, só os dias no
+  cargo. Quem tem menos de 3 meses no cargo nesse período (`meta.meses_minimos_mediana`, contados como na média da cota)
+  fica sem % própria, mas o gasto e o limite dele entram na % da Câmara e do estado; sem nenhum mês no cargo nele, o
+  limite fica vazio no CSV. O último mês da conta sai de `balanco.limite_da_cota`, sobre os meses da média
+  (`balanco.meses_da_media`), no `meta.limite_ate` do `balanco.json` e no do `dados.json` (`site.limite_da_cota`, com os
+  mesmos lançamentos e meses fechados), com ou sem o corte dos fechados. O ano entra quando o dezembro dele fechar, com os
+  90 dias das notas: cortar no meio do ano muda a % (dos 387 deputados no cargo o mandato todo, passavam de 100% do limite
+  acumulado em agosto e terminaram o ano em 100% ou menos 24 de 95 em 2023, 50 de 118 em 2024 e 57 de 175 em 2025). A %
+  é sobre o limite-base do estado; a regra paga, além dele, até quatro trechos aéreos por mês (art. 2º, § 3º), um
+  adicional para alguns cargos (art. 1º, § 1º) e as missões do Parlasul (art. 1º, § 3º), e por isso a % pode passar de
+  100%. Até 12/2026, a % ia até o último mês publicado, e o arquivo
+  dizia quantos deputados passavam de 100% (`acima_100`; agora só o texto "alguns", nunca número, para a página aberta
+  com o código anterior não contar sozinha: `balanco.ACIMA_100_COMPAT`, sai no próximo push do Congresso). Do Senado não há tabela aberta por estado: sem %. **Valor da
   verba de gabinete da Câmara** (`e.p`): `dados/referencia/teto_verba_gabinete_camara.csv`, estimado pela página de
   cada deputado.
 - **Outros gastos do Senado** de quem não está em exercício: a API responde 404; `coleta/senado.py` lê o mesmo quadro da

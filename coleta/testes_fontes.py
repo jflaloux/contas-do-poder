@@ -1005,10 +1005,158 @@ def executar():
     df2, faixas2 = balanco.calcular(pd.DataFrame(L2), pol, hist, hoje=date(2025, 6, 30))[:2]
     df2 = df2.set_index("id")
     caso("Balanço: cota só até o último mês da folha (o mês em curso fica fora da % do limite e da média)",
-         faixas2["d"]["c"][1] == 202505 and abs(df2.loc["dep-1", "c_pct"] - df.loc["dep-1", "c_pct"]) < 1e-9
+         faixas2["d"]["c"][1] == 202505 and abs(df2.loc["dep-1", "c_m"] - df.loc["dep-1", "c_m"]) < 1e-9
          and df2.loc["dep-1", "c"] == df.loc["dep-1", "c"] + 9000)
     caso("Balanço: meses sem pagamento e de licença com subsídio em fração, sem passar dos meses no cargo",
          (df.r_sem_pagamento <= df.mc + 1e-9).all() and (df.r_n <= df.mc + df.r_licenca + 1e-6).all())
+    # 25/12/2026: o balanço com o mesmo corte das páginas (site.meses_fechados): a cota depois do último mês fechado fica no total
+    try:
+        df3, faixas3 = balanco.calcular(pd.DataFrame(L), pol, hist, hoje=date(2025, 6, 30),
+                                        fechados={"d": {"g": 202505, "c": 202503, "e": 202505}})[:2]
+        df3 = df3.set_index("id")
+        ok3 = (faixas3["d"]["c"][1] == 202503 and faixas3["d"]["o"][1] == 202503 and faixas3["d"]["r"][1] == 202505
+               and df3.loc["dep-1", "c"] == df.loc["dep-1", "c"] and df3.loc["dep-1", "c_n"] < df.loc["dep-1", "c_n"])
+    except TypeError:
+        ok3 = False
+    caso("Balanço: com o último mês fechado de cada parte (meta.media_ate), os meses seguintes ficam no total e fora da média",
+         ok3)
+    # revisão de 25/12/2026: o corte é só da média; os dias no cargo, a equipe estimada do Senado e os totais vão até o último mês
+    # publicado (antes, o último mês da folha saía das faixas já cortadas, e dezembro sumia dos dias e da equipe do Senado), e a
+    # ajuda de custo paga num mês em curso não sai da média (ela não está nos meses da média)
+    L4 = L + [lin("sen-8", 202500 + m, "ganha", "salario", 46366.19) for m in range(1, 7)]
+    L4 += [lin("sen-8", 202500 + m, "equipe", "assessores_gabinete", 100000 + m) for m in range(1, 7)]
+    L4.append(lin("sen-8", 202506, "ganha", "ajuda_de_custo", 46366.19))
+    pol4 = pol + [{"id": "sen-8", "casa": "senado", "nome": "E", "uf": "RJ",
+                   "exercicios": [{"inicio": "2025-01-01", "fim": "2025-12-31"}]}]
+    corte4 = {"d": {"g": 202505, "c": 202503, "e": 202505}, "s": {"g": 202505, "c": 202505, "e": 202505}}
+    try:
+        sem4 = balanco.calcular(pd.DataFrame(L4), pol4, hist, hoje=date(2025, 6, 30))[0].set_index("id")
+        com4, faixas4 = balanco.calcular(pd.DataFrame(L4), pol4, hist, hoje=date(2025, 6, 30), fechados=corte4)[:2]
+        com4 = com4.set_index("id")
+        tot_iguais = all(abs(com4.loc[i, c] - sem4.loc[i, c]) < 0.005 for i in sem4.index for c in ("r", "c", "e", "o", "mc"))
+        ok4 = (tot_iguais and faixas4["s"]["r"][1] == 202505 and abs(com4.loc["sen-8", "e"] - sum(100000 + m for m in range(1, 7))) < 0.01
+               and abs(com4.loc["sen-8", "r_m"] - 46366.19) < 0.01 and abs(sem4.loc["sen-8", "r_m"] - 46366.19) < 0.01)
+    except TypeError:
+        ok4 = False
+    caso("Balanço: com o corte da média, os totais, os meses no cargo e a equipe do Senado ficam iguais aos de sem corte", ok4)
+    # a % do limite da cota (25/12/2026): só os anos fechados, com o gasto e o limite dos mesmos meses (cortar no meio do ano
+    # muda a %: o gasto acumulado passa do limite acumulado num mês e fica abaixo dele depois); o ano entra quando o dezembro
+    # fechar, pela data, e a contagem de quem passa de 100% não vai mais no arquivo
+    caso("Balanço: o último mês da % do limite é o último dezembro fechado (a virada pela data)",
+         getattr(balanco, "limite_ate", lambda x: 0)(202608) == 202512 and balanco.limite_ate(202611) == 202512
+         and balanco.limite_ate(202612) == 202612 and balanco.limite_ate(202701) == 202612 and balanco.limite_ate(None) is None)
+    L6 = [lin("dep-7", 202400 + m, "custa", "cota_parlamentar", 40000) for m in range(1, 13)]
+    L6 += [lin("dep-7", 202500 + m, "custa", "cota_parlamentar", 90000) for m in range(1, 6)]
+    L6 += [lin("dep-8", 202500 + m, "custa", "cota_parlamentar", 30000) for m in range(2, 6)]
+    L6 += [lin(i, am, "ganha", "salario", 46366.19) for i, ms in (("dep-7", [202400 + m for m in range(1, 13)] + [202500 + m for m in range(1, 6)]),
+                                                                    ("dep-8", [202500 + m for m in range(2, 6)])) for am in ms]
+    pol6 = [{"id": "dep-7", "casa": "camara", "nome": "F", "uf": "SP"}, {"id": "dep-8", "casa": "camara", "nome": "G", "uf": "SP"}]
+    hist6 = {"7": [["2024-01-01", 57, "Exercício"]], "8": [["2025-02-01", 57, "Exercício"]]}
+    try:
+        vig6 = balanco._vigencias()[0]["SP"]
+        lim24 = sum(balanco.limite_do_mes(vig6, 202400 + m) for m in range(1, 13))
+        df6 = balanco.calcular(pd.DataFrame(L6), pol6, hist6, hoje=date(2025, 6, 30),
+                               fechados={"d": {"g": 202505, "c": 202505, "e": 202505}})[0]
+        d6 = df6.set_index("id")
+        bl6 = balanco._bloco(df6, "c", lim=True)
+        ok6 = (abs(d6.loc["dep-7", "c_lim"] - lim24) < 0.01 and abs(d6.loc["dep-7", "c_pct"] - 480000 / lim24 * 100) < 1e-6
+               and pd.isna(d6.loc["dep-8", "c_pct"]) and abs(bl6["pct"] - round(480000 / lim24 * 100, 1)) < 0.05
+               and abs(d6.loc["dep-7", "c"] - (480000 + 450000)) < 0.01)
+    except (AttributeError, TypeError, KeyError):
+        ok6 = False
+    caso("Balanço: a % do limite da cota conta só os anos fechados (por pessoa e na Casa); quem só tem o ano em curso fica sem %", ok6)
+    # terceira revisão (25/12/2026): com menos de 3 meses no cargo nos anos fechados, sem % própria (a de quem ficou poucos dias
+    # saía 0,0% ou negativa por um estorno de antes da posse), mas o gasto e o limite entram na % da Casa; o estorno de um mês
+    # fora do cargo entra no gasto; sem mês no cargo nos anos fechados, o limite fica vazio no CSV
+    L8 = L6 + [lin("dep-9", 202405, "custa", "cota_parlamentar", -2000), lin("dep-9", 202411, "custa", "cota_parlamentar", 10000),
+               lin("dep-9", 202412, "custa", "cota_parlamentar", 20000), lin("dep-10", 202402, "custa", "cota_parlamentar", -5000)]
+    L8 += [lin("dep-10", 202400 + m, "custa", "cota_parlamentar", 30000) for m in range(3, 13)]
+    L8 += [lin("dep-9", am, "ganha", "salario", 46366.19) for am in (202411, 202412, 202501)]
+    L8 += [lin("dep-10", 202400 + m, "ganha", "salario", 46366.19) for m in range(3, 13)]
+    pol8 = pol6 + [{"id": "dep-9", "casa": "camara", "nome": "H", "uf": "SP"}, {"id": "dep-10", "casa": "camara", "nome": "I", "uf": "SP"}]
+    hist8 = {**hist6, "9": [["2024-11-15", 57, "Exercício"], ["2025-01-10", 57, "SUPLENCIA"]],
+             "10": [["2024-03-01", 57, "Exercício"], ["2025-01-01", 57, "SUPLENCIA"]]}
+    try:
+        df8 = balanco.calcular(pd.DataFrame(L8), pol8, hist8, hoje=date(2025, 6, 30),
+                               fechados={"d": {"g": 202505, "c": 202505, "e": 202505}})[0]
+        d8 = df8.set_index("id")
+        from datetime import timedelta
+        lim9 = balanco.limite_dos_dias(vig6, [date(2024, 11, 15) + timedelta(days=i) for i in range(47)])
+        lim10 = sum(balanco.limite_do_mes(vig6, 202400 + m) for m in range(3, 13))
+        bl8 = balanco._bloco(df8, "c", lim=True)
+        csv8 = balanco._csv(df8, {}).set_index("nome")
+        ok8 = (pd.isna(d8.loc["dep-9", "c_pct"]) and abs(d8.loc["dep-9", "c_lim"] - lim9) < 0.01
+               and abs(d8.loc["dep-9", "c_gasto_lim"] - 28000) < 0.01
+               and abs(d8.loc["dep-10", "c_gasto_lim"] - 295000) < 0.01 and abs(d8.loc["dep-10", "c_pct"] - 295000 / lim10 * 100) < 1e-6
+               and abs(bl8["pct"] - round((480000 + 28000 + 295000) / (lim24 + lim9 + lim10) * 100, 1)) < 0.05
+               and abs(bl8["pmd"] - round((480000 / lim24 + 295000 / lim10) / 2 * 100, 1)) < 0.05
+               and csv8.loc["G", "cota_limite_no_periodo"] == "" and csv8.loc["H", "cota_pct_do_limite"] == ""
+               and csv8.loc["H", "cota_limite_no_periodo"] != "")
+    except (AttributeError, TypeError, KeyError):
+        ok8 = False
+    caso("Balanço: a % do limite só com 3 meses no cargo nos anos fechados; o estorno fora do cargo entra no gasto; a Casa soma todos", ok8)
+    # o meta.limite_ate do dados.json e o do balanco.json: a mesma conta, com e sem o corte dos fechados (sem corte, a 58ª
+    # legislatura dizia None num arquivo e 202512 no outro)
+    try:
+        from . import site as site_mod
+        lim_site = getattr(site_mod, "limite_da_cota",
+                           lambda lanc, f: balanco.limite_ate(((f or {}).get("d") or {}).get("c")))
+        iguais = []
+        for f8 in (None, {"d": {"g": 202505, "c": 202505, "e": 202505}}, {"d": {"g": 202505, "c": 202412, "e": 202505}}):
+            fx = balanco.calcular(pd.DataFrame(L8), pol8, hist8, hoje=date(2025, 6, 30), fechados=f8)[1]
+            iguais.append((lim_site(pd.DataFrame(L8), f8 or {}), balanco.meta_cota(fx)["limite_ate"]))
+        ok9 = all(a == b for a, b in iguais) and [b for _, b in iguais] == [202412, 202412, 202412]
+    except (AttributeError, TypeError, KeyError):
+        ok9 = False
+    caso("Balanço e site: meta.limite_ate sai da mesma função e da mesma entrada nos dois arquivos, com e sem o corte", ok9)
+    try:
+        mc4 = balanco.meta_cota(faixas4)
+        ok7 = (not isinstance(mc4.get("acima_100"), (int, float)) and mc4.get("acima_100") == "alguns"
+               and mc4.get("limite_ate") == 202412)
+    except AttributeError:
+        ok7 = False
+    caso("Balanço: meta.acima_100 nunca é número (a página antiga conta sozinha se faltar) e meta.limite_ate vem das faixas", ok7)
+    try:
+        res4 = balanco._ressalvas(faixas4, {}, [(202302, 133170.54)],
+                                  {"d": {"r": [202501, 202505], "c": [202501, 202505], "e": [202501, 202506]},
+                                   "s": {"r": [202501, 202506], "c": [202501, 202506], "e": [202501, 202506]}})[0]
+        ok_r = ("de fev/2023 a jun/2025" in res4 and "Senado: folha até jun/2025" in res4
+                and "A média por mês vai até o último mês fechado de cada parte (Câmara: folha até mai/2025, cota até mar/2025" in res4)
+    except TypeError:
+        ok_r = False
+    caso("Balanço: a ressalva diz até onde vai o total (o último mês publicado) e até onde vai a média (o último fechado)", ok_r)
+    # segunda revisão (25/12/2026): meta.faixas continua sendo os meses publicados (as páginas leem "até onde a fonte publicou"),
+    # e os da média vão em meta.faixas_media; a ressalva da média e a da % do limite dizem que a conta para no último mês fechado,
+    # com o mês tirado das faixas da média
+    try:
+        pub4 = balanco.calcular(pd.DataFrame(L4), pol4, hist, hoje=date(2025, 6, 30), fechados=corte4)[3]
+        fm = balanco.faixas_do_meta(pub4, faixas4)
+        ok_f = (fm["faixas"]["d"]["c"] == [202501, 202505] and fm["faixas"]["s"]["r"] == [202501, 202506]
+                and fm["faixas_media"] == faixas4 and fm["faixas_media"]["d"]["c"] == [202501, 202503])
+    except (AttributeError, TypeError, KeyError):
+        ok_f = False
+    caso("Balanço: meta.faixas são os meses publicados (como antes do corte) e meta.faixas_media, os da média", ok_f)
+    try:
+        pub_f = {"d": {"r": [202501, 202506], "c": [202501, 202506], "e": [202501, 202506]},
+                 "s": {"r": [202501, 202506], "c": [202501, 202506], "e": [202501, 202506]}}
+        r_a = [x for x in balanco._ressalvas(faixas4, {}, [(202302, 133170.54)], pub_f) if x]
+        media = "Média por mês: a soma de cada parte até o último mês fechado, dividida pelos meses no cargo até esse mês."
+        lim_a = ("A % conta só os anos fechados (hoje, de fev/2023 a dez/2024): no gasto, tudo o que foi lançado neles, com os "
+                 "estornos, também em meses fora do cargo (antes da posse, na licença ou depois da saída); no limite, só os dias "
+                 "no cargo. Quem tem menos de 3 meses no cargo nesse período fica sem ela. A % é sobre o limite-base do estado; a "
+                 "regra paga, além dele, até quatro trechos aéreos por mês entre Brasília e o estado (art. 2º, § 3º), um adicional "
+                 "para alguns cargos (art. 1º, § 1º) e as missões do Parlasul (art. 1º, § 3º), e o que passa do saldo do ano é "
+                 "descontado da remuneração (art. 13, § 2º). Por isso a % pode passar de 100%. Ela é do período todo, não de um "
+                 "ano, e a fonte não diz o motivo em cada caso.")
+        f_d = {"d": {**faixas4["d"], "c": [202501, 202612]}, "s": faixas4["s"]}
+        r_d = [x for x in balanco._ressalvas(f_d, {}, [(202302, 133170.54)], pub_f) if x]
+        ok_t = (any(media in x for x in r_a) and not any("dentro dos meses que a fonte já publicou" in x for x in r_a)
+                and any(lim_a in x for x in r_a) and any("(hoje, de fev/2023 a dez/2026)" in x for x in r_d)
+                and not any("passa para o seguinte" in x for x in r_a) and not any("Dentro do ano" in x for x in r_a)
+                and any("O saldo não usado se acumula ao longo do ano e não passa para o ano seguinte (art. 13)." in x for x in r_a))
+    except (AttributeError, TypeError, KeyError):
+        ok_t = False
+    caso("Balanço: a ressalva da média para no último mês fechado, e a da % do limite, no último ano fechado (pelas faixas)", ok_t)
     from .site import _salario_repetido
     caso("Site: no mês seguinte à saída, sai o salário igual (±R$ 1) ao de um mês que já sai",
          _salario_repetido({202605: 29144.46, 202608: 5000.0}, [29144.46, 29144.0]) == {202605})
@@ -1584,6 +1732,7 @@ def executar():
     _viagens_sem_cpf(caso)
     _rio_combustivel_fora_do_cargo(caso)
     _rio_nunca_achado(caso)
+    _mes_em_curso(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3253,6 +3402,89 @@ def _rio_combustivel_fora_do_cargo(caso):
     fonte = inspect.getsource(rj.montar)
     caso("Rio: a montagem tira do site o combustível fora do cargo e registra só a contagem",
          "separar_fora_do_cargo" in fonte and "registrar_fora" in fonte and "nomes_f" not in fonte)
+
+
+def _mes_em_curso(caso):
+    """25/12/2026: o último mês fechado de cada parte no Congresso (site.meses_fechados): os meses seguintes ficam fora da
+    média por mês (até 12/2026, o mês em curso contava como um mês inteiro)."""
+    from datetime import date
+    from . import site
+    meses = [a * 100 + m for a in (2025, 2026) for m in range(1, 13)]
+    caso("mês em curso: com 23/12/2026, o último mês com os 90 dias do prazo da cota é ago/2026 (setembro, só em 30/12)",
+         site._fechado_90(meses, date(2026, 12, 23)) == 202608 and site._fechado_90(meses, date(2026, 12, 29)) == 202608
+         and site._fechado_90(meses, date(2026, 12, 30)) == 202609)
+    caso("mês em curso: na virada do ano (20/01/2027), o último com os 90 dias é set/2026",
+         site._fechado_90(meses + [202701], date(2027, 1, 20)) == 202609)
+    # 10 pessoas com salário, cota e equipe de jan/2025 a nov/2026; em dez/2026, salário de 10 e equipe de 3 (um terço do mês);
+    # em nov/2026, a cota de só 6
+    ms = [m for m in meses if m <= 202612]
+    linhas = [(f"p{i}", m // 100, m % 100, 1000.0, (1000.0 if m < 202612 or i < 3 else 0.0)) for i in range(10) for m in ms]
+    mensal = pd.DataFrame(linhas, columns=["id_politico", "ano", "mes", "ganha", "equipe"])
+    cota = pd.DataFrame([(f"p{i}", m // 100, m % 100, 500.0) for i in range(10) for m in ms if m < 202611 or (m == 202611 and i < 6)],
+                        columns=["id_politico", "ano", "mes", "valor"])
+    vazio = pd.DataFrame(columns=["id_politico", "ano", "mes", "valor"])
+    f = site.meses_fechados(mensal, cota, vazio, date(2026, 12, 23))
+    caso("mês em curso: salário completo em dez/2026 fecha; a equipe de dez com 3 de 10 não; a cota fecha pelos 90 dias (ago)",
+         f == {"g": 202612, "e": 202611, "c": 202608})
+    outros = pd.DataFrame([(f"p{i}", m // 100, m % 100, 200.0) for i in range(10) for m in ms if m < 202607],
+                          columns=["id_politico", "ano", "mes", "valor"])
+    f2 = site.meses_fechados(mensal, cota, outros, date(2026, 12, 23))
+    caso("mês em curso: no Senado, os gastos do mandato fecham no menor entre a cota e os outros gastos", f2["c"] == 202606)
+    # as duas versões da cota: pelo total (o último completo pela contagem e pelo total) e pelo prazo (também só até os 90 dias)
+    try:
+        ft = site.meses_fechados(mensal, cota, vazio, date(2026, 12, 23), cota_fecha="total")
+        fp = site.meses_fechados(mensal, cota, vazio, date(2026, 12, 23), cota_fecha="prazo")
+        ok_v = ft["c"] == 202610 and fp["c"] == 202608 and ft["g"] == fp["g"] == 202612
+    except TypeError:
+        ok_v = False
+    caso("mês em curso: a cota pelo total fecha em out/2026 (nov com 6 de 10); pelo prazo, em ago/2026", ok_v)
+    # o prazo de 90 dias conta do dia em que a cota foi lida, não do dia da montagem: a parte que deixou de ser lida não fecha
+    # mês só porque o tempo passou (a 57ª, lida até 31/01/2027 e montada em junho, fica fechada em out/2026)
+    try:
+        dia = site.dia_da_leitura({"gerado_em": "2027-06-02T10:00:00",
+                                   "base_anterior": {"camara": {"dados_de": "2027-01-31T22:00:00"}}}, "camara", date(2027, 6, 2))
+        ok_d = (dia == date(2027, 1, 31)
+                and site.dia_da_leitura({"gerado_em": "2026-12-29T15:00:00"}, "senado", date(2026, 12, 29)) == date(2026, 12, 29)
+                and site.dia_da_leitura({"gerado_em": "2027-01-05T03:00:00"}, "camara", date(2027, 1, 4)) == date(2027, 1, 4)
+                and site.dia_da_leitura({}, "camara", date(2027, 1, 4)) == date(2027, 1, 4)
+                and site._fechado_90([202610, 202611, 202612, 202701], dia) == 202610
+                and site._fechado_90([202610, 202611, 202612, 202701], date(2027, 6, 2)) == 202701)
+    except AttributeError:
+        ok_d = False
+    caso("mês em curso: o prazo da cota conta do dia em que ela foi lida (a parte da base anterior não fecha mês só pela data)",
+         ok_d)
+    # virada do ano: em 20/01/2027, janeiro só com o salário de 4 de 10 não fecha
+    jan = pd.concat([mensal, pd.DataFrame([(f"p{i}", 2027, 1, 1000.0, 0.0) for i in range(4)], columns=mensal.columns)])
+    f3 = site.meses_fechados(jan, cota, vazio, date(2027, 1, 20))
+    caso("mês em curso: na virada do ano, janeiro em curso não fecha (fica o de dezembro)", f3["g"] == 202612)
+    # o período de uma pessoa: set a dez/2026, com salário fechado até nov, cota até ago e equipe até out; em dez, a ajuda de
+    # custo (pagamento único, que o site já tira do "por mês") não entra em gf nem em catsf
+    mm = pd.DataFrame([(2026, m, 46366.0 * (2 if m == 12 else 1), 40000.0 + m, 100000.0 + m) for m in (9, 10, 11, 12)],
+                      columns=["ano", "mes", "ganha", "custa", "equipe"])
+    cats = {(2026, 12, "ganha"): {"salario": 46366.0, "ajuda_de_custo": 46366.0}}
+    for m in (9, 10, 11, 12):
+        cats[(2026, m, "custa")] = {"cota_parlamentar": 40000.0 + m}
+        cats[(2026, m, "equipe")] = {"assessores_gabinete": 100000.0 + m}
+    em, extra = site.em_curso_do_periodo(mm, {"g": 202611, "c": 202608, "e": 202610}, lambda a, m, g: cats.get((a, m, g), {}))
+    caso("mês em curso: gfv, cfv e efv são o valor dos meses depois do último fechado de cada parte, sem a ajuda de custo",
+         abs(extra.get("gfv", 0) - 46366) < 0.01 and abs(extra.get("cfv", 0) - (160000 + 9 + 10 + 11 + 12)) < 0.01
+         and abs(extra.get("efv", 0) - (200000 + 11 + 12)) < 0.01 and "ajuda_de_custo" not in extra.get("catsfv", {})
+         and abs(extra.get("catsfv", {}).get("salario", 0) - 46366) < 0.01
+         and abs(extra.get("catsfv", {}).get("assessores_gabinete", 0) - (200000 + 11 + 12)) < 0.01
+         and list(em["g"]) == [False, False, False, True] and list(em["e"]) == [False, False, True, True] and em["c"].all())
+    # revisão de 25/12/2026: os nomes não podem ser gf, cf e catsf (o app.js anterior os desconta de g e c e divide por mg e mc,
+    # que continuam com os meses em curso); e o mês como ministro ("tudo junto") nunca fica em curso
+    caso("mês em curso: os campos não usam os nomes gf, cf, ef e catsf", not {"gf", "cf", "ef", "catsf"} & set(extra))
+    try:
+        emm, extram = site.em_curso_do_periodo(mm, {"g": 202611, "c": 202608, "e": 202610},
+                                               lambda a, m, g: cats.get((a, m, g), {}), forcar={202609, 202610})
+        ok_m = (list(emm["c"]) == [False, False, True, True]
+                and abs(extram.get("cfv", 0) - (80000 + 11 + 12)) < 0.01 and list(emm["e"]) == [False, False, True, True])
+    except TypeError:
+        ok_m = False
+    caso("mês em curso: os meses como ministro (forcar) não ficam em curso no \"tudo junto\"", ok_m)
+    em0, extra0 = site.em_curso_do_periodo(mm, None, lambda a, m, g: cats.get((a, m, g), {}))
+    caso("mês em curso: sem os meses fechados (governo federal), nada fica de fora", extra0 == {} and not any(v.any() for v in em0.values()))
 
 
 if __name__ == "__main__":
