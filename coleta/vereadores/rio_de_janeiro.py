@@ -665,6 +665,24 @@ def _ler(nome, **kw):
     return pd.read_csv(arq, **kw) if arq.exists() else None
 
 
+def ultimo_mes_da_tabela(bruto):
+    """Último mês da tabela de combustível com algum valor acima de R$ 0. A tabela traz uma linha de R$ 0 para quem não usou
+    a cota, e um mês publicado só com zeros (de antemão, ou com os valores ainda por lançar) não pode avançar verba_ate: os
+    meses até ele contariam como R$ 0 para todos."""
+    if bruto is None or not len(bruto):
+        return None
+    com_valor = bruto[pd.to_numeric(bruto.valor, errors="coerce").fillna(0) > 0]
+    return int((com_valor.ano * 100 + com_valor.mes).max()) if len(com_valor) else None
+
+
+def verba_ate_da_tabela(ult_comb, ultimo):
+    """Os meses depois do último da tabela de combustível lida ainda não têm o combustível: não contam na média da verba
+    (verba_ate; o site diz "não publicada", e não R$ 0). Até 12/2026, sem isso, a tabela lida em 02/10/2026 (a coleta ficou
+    parada até 25/12/2026) ia até 03/2026, e a média de 2026 era dividida pelos meses até 11/2026, os da folha. Na leitura de
+    25/12/2026, a tabela ia até 11/2026, o mesmo mês da folha."""
+    return {"verba_ate": ult_comb} if ult_comb and ult_comb < ultimo else {}
+
+
 def montar(tipos):
     if not (PASTA / "vereadores.csv").exists():
         return None
@@ -773,7 +791,7 @@ def montar(tipos):
         equipe_em = f"{d.month:02d}/{d.year}"
 
     notas = []
-    ult_comb = int((comb.ano * 100 + comb.mes).max()) if comb is not None and len(comb) else None
+    ult_comb = ultimo_mes_da_tabela(_ler("combustivel.csv"))
     if ult_comb and ult_comb < ate:
         notas.append(f"A tabela de combustível publicada pela Câmara vai até {ult_comb % 100:02d}/{ult_comb // 100}: "
                      "os meses seguintes ainda não têm o combustível.")
@@ -793,7 +811,8 @@ def montar(tipos):
                 notas.append(f"Em {int(m):02d}/{int(a)}, a tabela de combustível da Câmara traz a cota cheia ({_br(cheia)}) para todos os "
                              f"{len(g)} vereadores listados, inclusive quem ficou só um dia no cargo naquele mês: é o valor publicado.")
     ultimo = ate
-    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=equipe_em, notas=CFG.get("notas", []) + notas, verba_mes=verba_mes)
+    cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=equipe_em, notas=CFG.get("notas", []) + notas, verba_mes=verba_mes,
+               **verba_ate_da_tabela(ult_comb, ultimo))
     meta, pessoas = comum.montar(cfg, tipos, ver, mandatos_df, ganha=ganha, despesas=despesas, cargos=cargos)
     # o salário é o subsídio, igual para todos (só os meses de troca vêm do contracheque do mês): o site mostra
     # "salário igual para todos" e o subsídio de cada período, e não "salário pela folha de pagamento"

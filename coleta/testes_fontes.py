@@ -1572,6 +1572,7 @@ def executar():
     _segunda_tentativa(caso)
     _viagens_sem_resposta(caso)
     _verba_sp(caso)
+    _verba_rio(caso)
     _verba_se(caso)
     _verba_do_fim(caso)
     _cota_nao_listada(caso)
@@ -2622,6 +2623,33 @@ def _verba_sp(caso):
     caso("SP: a conferência avisa o gasto sem dono (peso 3) e a trava da montagem fica com a parte anterior",
          len(ch) == 1 and ch[0][1] < ch[0][2] and ch[0][3] == 3 and any("não casam" in m for m in fora_dos_limites("cid", "3550308", meta_sd, []))
          and not conferir.checagem_verba_sem_dono("cid", "3550308", {"n": "São Paulo"}))
+
+
+def _verba_rio(caso):
+    """25/12/2026: os meses depois do último da tabela de combustível do Rio contavam como R$ 0 na média."""
+    from .vereadores import comum as vc
+    from .vereadores import rio_de_janeiro as rio
+
+    # Rio: a tabela de combustível vai até um mês antes da folha; os meses seguintes não contam na média da verba
+    tabela = pd.DataFrame([(2026, m, "Fulano", 0.0 if m == 3 else 6000.0) for m in (1, 2, 3)] + [(2026, 3, "Beltrano", 900.0)],
+                          columns=["ano", "mes", "nome", "valor"])
+    caso("Rio: o último mês da tabela de combustível é o último com algum valor (a linha de R$ 0 de quem não usou não atrapalha)",
+         rio.ultimo_mes_da_tabela(tabela) == 202603)
+    so_zeros = pd.concat([tabela, pd.DataFrame([(2026, 4, n, 0.0) for n in ("Fulano", "Beltrano")], columns=tabela.columns)])
+    caso("Rio: um mês publicado só com R$ 0 não avança o último mês da tabela",
+         rio.ultimo_mes_da_tabela(so_zeros) == 202603 and rio.ultimo_mes_da_tabela(so_zeros[so_zeros.valor == 0]) is None)
+    caso("Rio: verba_ate quando a tabela acaba antes do último mês, e nada quando chega até ele",
+         rio.verba_ate_da_tabela(202603, 202611) == {"verba_ate": 202603} and rio.verba_ate_da_tabela(202611, 202611) == {}
+         and rio.verba_ate_da_tabela(None, 202611) == {})
+    ver1 = pd.DataFrame([{"codigo": 1, "nome": "Ver A", "nome_civil": "", "partido": "", "genero": "M", "eleito": "eleito", "pagina": ""}])
+    mand1 = pd.DataFrame([{"codigo": 1, "inicio": "2026-01-01", "fim": ""}])
+    desp1 = pd.DataFrame([(2026, m, 1, "Combustível", "", "", 6000.0) for m in (1, 2, 3)],
+                         columns=["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"])
+    cfg1 = {"cod": 1, "n": "Teste", "uf": "XX", "casa": "Câmara", "inicio": 202601, "ultimo_mes": 202611, "subsidio": [[202601, 3100.0]]}
+    meta1, ps1 = vc.montar(dict(cfg1, **rio.verba_ate_da_tabela(202603, 202611)), vc.Tipos(), ver1, mand1, despesas=desp1)
+    b = ps1[0]["per"]["2026"]
+    caso("Rio: com verba_ate, a média de 2026 é 6.000 por mês (3 meses), não 18.000/11",
+         b["mc"] == 3 and abs(b["c"] / b["mc"] - 6000) < 0.01 and meta1.get("verba_ate") == 202603)
 
 
 def _verba_se(caso):
