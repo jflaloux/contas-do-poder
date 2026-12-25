@@ -116,7 +116,8 @@ R$ 1.743,00 desde 01/01/2027: [Decreto nº 13.219, de 23/12/2026](https://www.pl
    43/2009, art. 4º; Senado: Ato da Comissão Diretora 3/2003, art. 3º), a cota de nov/2026 só fecha em 01/03/2027, a de
    dez/2026 em 01/04 e a de jan/2027 em 02/05/2027 (`site._fechado_90`); a da Câmara ainda cresce depois de 2 meses (a de
    ago/2026 subiu 12% entre 84 e 102 dias depois do fim do mês). O código precisa das duas legislaturas ao mesmo tempo.
-   Proposta (25/12/2026, a decidir): `config.FECHAMENTO_57 = (2027, 5)`; até o fim de maio de 2027, `coletar.
+   Decidido em 25/12/2026 (fazer depois da posse dos governadores, com testes, no ar antes de 01/02/2027, junto com o
+   "todos em curso" da 58ª, abaixo): `config.FECHAMENTO_57 = (2027, 5)`; até o fim de maio de 2027, `coletar.
    parada_pela_legislatura` deixa `camara` e `senado` rodarem para a 57ª num modo de fechamento, só no que ainda muda:
    Câmara, os arquivos `Ano-2026` e `Ano-2027` da cota (`codLegislatura == 57`) e os contracheques de jan/2027; Senado, a
    CEAPS de 2026 e 2027 de quem teve mandato na 57ª e a folha de jan/2027; sem lista nova, sem histórico e sem as páginas
@@ -124,7 +125,7 @@ R$ 1.743,00 desde 01/01/2027: [Decreto nº 13.219, de 23/12/2026](https://www.pl
    da 57ª parar antes, os meses de nov/2026 a jan/2027 ficam no total e fora da média por mês (desde 25/12/2026, o prazo
    conta do dia em que a cota foi lida, `site.dia_da_leitura`: a parte que não é mais lida não fecha mês só porque o tempo
    passou). Na 58ª, nos 3 primeiros meses nenhum mês da cota tem os 90 dias: hoje, `meses_fechados` devolve None e a média
-   conta todos os meses (None = sem corte); para a 58ª, "nenhum mês fechado" precisa valer "todos em curso".
+   conta todos os meses (None = sem corte); na 58ª, "nenhum mês fechado" passa a valer "todos em curso", nunca "sem corte".
 5. **Câmara** (`coleta/camara.py`): lista por `idLegislatura`, cota por `dados-legislatura/{LEGISLATURA}` e pela consulta
    com `legislatura`, `meses_em_exercicio(..., legislatura)`, limites da cota e teto da verba de gabinete de 2027
    (`dados/referencia/limites_cota_camara.csv`, `teto_verba_gabinete_camara.csv`); mais deputados para ler (os da 57ª e
