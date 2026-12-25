@@ -699,7 +699,7 @@ function detalhePessoaHTML(p, k, r) {
   const total = soBolso(p) ? gm : gm + cm;
   const tab = (rot, linhas) => `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rot)}"><table class="tabela-gov"><tbody>${linhas}</tbody></table></div>`;
   const partes = [`<section class="bloco" id="itens-previa"><h2 class="h3">Item por item, por mês, ${esc(nomeK(k, p))}</h2>`
-    + `<p class="discreto pequeno">Cada valor é a média por mês do período (o total ÷ os meses com pagamento), em valor bruto.</p>`
+    + `<p class="discreto pequeno">Cada valor é a média por mês do período (o total ÷ os meses com pagamento${parciais(p, k).g || parciais(p, k).c ? ", sem os meses em fechamento" : ""}), em valor bruto.</p>`
     + tab("Vai para o bolso, por mês", `<tr><th colspan="2">Vai para o bolso</th></tr>${ganha}`)
     + tab(tituloCusta, `<tr><th colspan="2">${esc(tituloCusta)}</th></tr>${custa}`)
     + `<p class="nota">${semBolso(p, k) ? "" : inc.g === 2 ? `<strong>Custo por mês: ${INC}.</strong>` : total > 0 ? `<strong>${soRecebeHTML(p, k, r) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>` : ""}${parciais(p, k).e === 2 ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${INC}.` : r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais((r.e - fora(r).e) / naMedia(r, "e")))} por mês${r.pm - (r.pmf || 0) > 0 ? `, em média ${esc(num((r.pm - (r.pmf || 0)) / (r.mp - (r.mpf || 0)), (r.pm - (r.pmf || 0)) / (r.mp - (r.mpf || 0)) < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
@@ -1683,22 +1683,31 @@ if (BAL && (BAL.p || []).length) {
   const reaisB = (v) => (v === null || v === undefined ? "—" : `R$\u00a0${Math.round(v).toLocaleString("pt-BR")}`);
   const periodo = `mandato 2023–2026, de fev/2023 a ${mes(ultimo)}`;
   const f = BAL.meta.faixas, minimo = BAL.meta.meses_minimos_mediana || 3;
-  const acima = BAL.meta.acima_100 !== undefined ? BAL.meta.acima_100 : BAL.p.filter((x) => x.k === "d" && x.c.p > 100 && x.mc >= minimo).length;
+  const acima = BAL.meta.acima_100;
+  const lim = BAL.meta.limite_ate ? `fev/2023 a ${mes(BAL.meta.limite_ate)}` : "";
+  const mediasAte = (k) => {
+    const fm = (BAL.meta.faixas_media || {})[k], g = new Map();
+    if (!fm) return "";
+    for (const c of ["r", "c", "o", "e"]) if (fm[c] && BAL.meta.faixas[k][c] && fm[c][1] < BAL.meta.faixas[k][c][1]) g.set(fm[c][1], [...(g.get(fm[c][1]) || []), PARTE[c]]);
+    return [...g].sort((a, b) => b[0] - a[0]).map(([m, nomes]) => `${listaE(nomes)} até ${mes(m)}`).join("; ");
+  };
+  const notaMedias = mediasAte("d") || mediasAte("s") ? `As médias por mês param antes do total: ${[mediasAte("d") ? `na Câmara, ${mediasAte("d")}` : "", mediasAte("s") ? `no Senado, ${mediasAte("s")}` : ""].filter(Boolean).join("; ")}. Os meses seguintes estão em fechamento: entram no total e ficam fora da média.` : "";
   const lacunas = Object.entries(BAL.meta.lacunas || {}).flatMap(([k, partes]) => Object.entries(partes).map(([c, ms]) => ` ${k === "d" ? "Câmara" : "Senado"}, ${PARTE[c]}: ${listaE(ms.map(mes))} não ${ms.length === 1 ? "foi publicado" : "foram publicados"} pela fonte e ${ms.length === 1 ? "fica" : "ficam"} fora das médias.`)).join("");
   const pontos = [
     `Dados parciais: vão até o último mês que cada fonte publicou. Câmara: ${faixas("d")}. Senado: ${faixas("s")}.${f.d.e[1] < f.d.r[1] ? " A verba de gabinete da Câmara (a equipe) é publicada com atraso." : ""}${lacunas}`,
     `Base de ${BAL.meta.atualizado}, com as correções de 09 e 10/11/2026. O balanço é refeito a cada rodada; está prevista uma atualização em fev/2027, com o fim do mandato dos deputados, e os meses que as fontes publicam com atraso entram depois.`,
+    ...(notaMedias ? [notaMedias] : []),
     "Valores brutos, como as fontes publicam: sem imposto de renda, previdência nem valor líquido.",
     `Compare com cuidado a média por mês: quem ficou menos tempo no cargo (um suplente, por exemplo) acumula menos no total, e a média favorece quem entrou depois dos reajustes. Cada média diz por quantos meses foi dividida; com menos de ${minimo} meses numa parte, a pessoa fica depois das demais na ordem por média e fora das medianas.`,
     "Câmara e Senado têm regras diferentes e aparecem à parte: o site não compara os totais das duas casas. No Senado, a equipe é uma estimativa e fica fora do total e da ordem; a cota não tem % do limite (o Senado não publica a tabela por estado em formato aberto).",
-    `Câmara, % do limite da cota: o que foi usado ÷ a soma dos limites do estado nos meses no cargo. A % pode passar de 100% porque o total que a Câmara publica inclui trechos de avião além da cota (até quatro por mês) e, para líderes e presidentes de comissão, um adicional; o percentual é sobre o limite-base do estado. ${acima} ${acima === 1 ? "deputado com" : "deputados com"} ${minimo} meses ou mais passam de 100%.`,
+    `Câmara, % do limite da cota${lim ? ` (${lim})` : ""}: o que foi usado ÷ a soma dos limites do estado nos meses no cargo. A % pode passar de 100% porque o total que a Câmara publica inclui trechos de avião além da cota (até quatro por mês) e, para líderes e presidentes de comissão, um adicional; o percentual é sobre o limite-base do estado.${acima === undefined ? "" : ` ${acima} ${acima === 1 ? "deputado com" : "deputados com"} ${minimo} meses ou mais passam de 100%.`}`,
   ];
-  const casa = (k, nome, plural) => { const a = BAL.casa[k], s = k === "s"; return `<li><strong>${nome}:</strong> ${a.n} ${plural} no período, ${a.x} no cargo hoje. Mediana da média por mês: recebeu ${reaisB(a.r.md)}, cota ${reaisB(a.c.md)}${a.c.pmd !== undefined ? ` (${String(a.c.pmd.toFixed(1)).replace(".", ",")}% do limite)` : ""}, outros gastos ${reaisB(a.o.md)}, equipe ${reaisB(a.e.md)}${s ? " (estimativa, fora do total)" : `, total ${reaisB(a.t.md)}`}.${s && AVISO_EQUIPE_SENADO ? ` ${AVISO_EQUIPE_SENADO}` : ""}</li>`; };
+  const casa = (k, nome, plural) => { const a = BAL.casa[k], s = k === "s"; return `<li><strong>${nome}:</strong> ${a.n} ${plural} no período, ${a.x} no cargo hoje. Mediana da média por mês: recebeu ${reaisB(a.r.md)}, cota ${reaisB(a.c.md)}${a.c.pmd !== undefined ? ` (${String(a.c.pmd.toFixed(1)).replace(".", ",")}% do limite${lim ? `, ${lim}` : ""})` : ""}, outros gastos ${reaisB(a.o.md)}, equipe ${reaisB(a.e.md)}${s ? " (estimativa, fora do total)" : `, total ${reaisB(a.t.md)}`}.${s && AVISO_EQUIPE_SENADO ? ` ${AVISO_EQUIPE_SENADO}` : ""}</li>`; };
   const lide = `O ${periodo}: o que cada deputado federal e senador recebeu e o que o mandato usou (a cota parlamentar, outros gastos e a equipe do gabinete), com a média por mês e as fontes oficiais de cada parte. Tudo com dados públicos oficiais.`;
   // a frase com o número vem primeiro (a mesma do app.js, para a Câmara); as ressalvas, recolhidas, com o resumo à vista
   const dC = BAL.casa.d;
   const fe = BAL.meta.faixas.d.e[1];
-  const frase = `Na mediana, um deputado federal recebeu e usou ${reaisB(dC.t.md)} por mês no mandato 2023–2026 (fev/2023 a ${mes(ultimo)}${fe < ultimo ? `; a equipe, até ${mes(fe)}` : ""}). A mediana de cada parte: ${reaisB(dC.r.md)} recebidos, ${reaisB(dC.c.md)} de cota parlamentar e ${reaisB(dC.e.md)} de equipe do gabinete. Cada mediana é calculada à parte; por isso as partes não somam o total.`;
+  const frase = `Na mediana, um deputado federal recebeu e usou ${reaisB(dC.t.md)} por mês no mandato 2023–2026 (fev/2023 a ${mes(ultimo)}${fe < ultimo ? `; a equipe, até ${mes(fe)}` : ""}). A mediana de cada parte: ${reaisB(dC.r.md)} recebidos, ${reaisB(dC.c.md)} de cota parlamentar e ${reaisB(dC.e.md)} de equipe do gabinete. ${mediasAte("d") ? `As médias por mês param antes do total: ${mediasAte("d")}. ` : ""}Cada mediana é calculada à parte; por isso as partes não somam o total.`;
   const corpo = '<section class="bloco" id="balanco" aria-labelledby="t-balanco"><p class="rotulo">Deputados federais e senadores</p>'
     + '<h1 id="t-balanco" class="titulo-pagina">Balanço 2023–2026</h1>'
     + `<p class="lide balanco-frase">${esc(frase)}</p>`

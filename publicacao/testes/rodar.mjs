@@ -1309,6 +1309,29 @@ const PAGINAS = [
       if (!zap.includes(${JSON.stringify(BAL_PESSOA ? BAL_PESSOA.n : "")}) || !/Veja o balanço completo: .*\\/balanco\\?pessoa=/.test(zap)) f.push("o texto do WhatsApp está sem o nome ou sem o link: " + zap.slice(0, 120));
       if (!zap.includes(num(${BAL_PESSOA ? BAL_PESSOA.t.m : 0}) + " por mês")) f.push("o texto do WhatsApp não tem o total por mês");
       return f; })()` },
+  // % do limite da cota: sem meta.acima_100 não há a ordem pela %, nem o número dos que passam de 100%, e o período da conta aparece; um link salvo com
+  // a ordem abre na padrão. Com o campo, a ordem volta, com a explicação junto da lista
+  ...[false, true].map((tem) => ({ nome: `balanco-limite-${tem ? "com" : "sem"}-acima`, acao: true, url: BAL ? "/balanco?casa=d&ordem=p" : null,
+    simular: (c) => { if (c !== "/dados/balanco.json") return null;
+      const d = lerDados("balanco.json"); d.meta.limite_ate = 202512; if (tem) d.meta.acima_100 = 7; else delete d.meta.acima_100;
+      delete d.p.filter((x) => x.k === "d").sort((x, y) => x.n.localeCompare(y.n, "pt-BR"))[0].c.p; return JSON.stringify(d); },
+    depois: `(async () => {
+      const f = [], tem = ${tem}, b = document.querySelector("#balanco"), tx = b.textContent.replace(/\u00a0/g, " "), sel = document.querySelector("#bal-ordem");
+      const opcoes = [...sel.options].map((o) => o.value);
+      if (opcoes.includes("p") !== tem || sel.value !== (tem ? "p" : "n")) f.push("ordem pela % do limite: opções " + opcoes + ", escolhida " + sel.value);
+      if (!!document.querySelector("#bal-limite-explica") !== tem) f.push("a explicação junto da lista devia " + (tem ? "" : "não ") + "aparecer");
+      if (/passam de 100%/.test(tx) !== tem) f.push("o número dos que passam de 100% devia " + (tem ? "" : "não ") + "aparecer");
+      if (tem && !/7 deputados com/.test(tx)) f.push("o número tem de ser o do arquivo");
+      if (!/A % do limite da cota é de fev\/2023 a dez\/2025\./.test(tx) || !/% do limite da cota \(fev\/2023 a dez\/2025\)/.test(tx)) f.push("falta o período da % do limite");
+      if (!/pode passar de 100%/.test(tx)) f.push("falta a explicação de por que a % passa de 100%");
+      if (!tem && !/sem % do limite no período/.test(tx)) f.push("o deputado sem % no período devia dizer isso");
+      return f; })()` })),
+  // com meses em fechamento, os meses ditos ao lado do total são os da média, e a página diz isso
+  { nome: "parcial-meses-da-media", url: ENDERECOS["dep-220715"] ? `/${ENDERECOS["dep-220715"]}?periodo=2026` : null, simular: simularParcial("dep-220715"),
+    pagina: [/\d+ na média dos gastos/, /dividido pelos meses\. Os meses ainda em fechamento ficam fora dos dois\./] },
+  ...[202512, null].map((ate) => ({ nome: `deputado-limite-ano-${ate ? "fechado" : "em-curso"}`, url: ENDERECOS["dep-220715"] ? `/${ENDERECOS["dep-220715"]}?periodo=2026` : null,
+    simular: simularCampo("dep-220715", "dados.json", (p, meta) => { if (ate) meta.limite_ate = ate; else delete meta.limite_ate; }),
+    [ate ? "semPagina" : "pagina"]: [/% do limite de R\$/] })),
   // as entradas: link no perfil, chamada na página inicial e o link do cabeçalho; e o CSV traz uma linha por pessoa
   { nome: "balanco-entradas", acao: true, url: BAL_PESSOA ? `/${ENDERECOS[BAL_PESSOA.id]}` : null, depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
