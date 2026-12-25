@@ -551,6 +551,15 @@ const folhaRio = (p) => p.k === "v" && String(p.cid) === "3304557";
 const semContracheque = (p, k) => { const r = folhaRio(p) && (p.per || {})[k]; return !!r && !!r.m && !r.mg && !r.g; };
 const fraseSemContracheque = (p, r) => { const n = r.m - r.mg, um = n === 1;
   return `Em ${n} ${um ? "mês" : "meses"}, ${/^Vereadora/.test(p.g) ? "ela" : "ele"} ficou só alguns dias no cargo, e não achamos o contracheque: ${um ? "esse mês fica" : "esses meses ficam"} fora do total e da média.`; };
+// o número do período só tem o salário (a mesma regra do app.js, soRecebe): "recebe", nunca "custo total"
+const soRecebeHTML = (p, k, r) => soBolso(p) || (!semVerbaDaCasa(p) && (gastosNaoLidos(p, k) || semMesDeGasto(p, k)) && !(r.mc ? r.c : 0));
+// no mandato, a verba de parte dos anos fora: até quando vai a média (a mesma frase do app.js, verbaAteAno)
+const verbaAteAno = (p, k) => {
+  const c = k === "leg" && p.k === "v" ? (CAM.meta.cidades || {})[p.cid] : null, r = (p.per || {}).leg, fora = ((c || {}).verba_fora || []).map(Number);
+  if (!fora.length || !r || !r.c || r.mc >= r.mg) return "";
+  const anos = Object.keys(p.per).filter((a) => /^\d{4}$/.test(a) && (p.per[a] || {}).c && +a < Math.min(...fora)).map(Number);
+  return anos.length ? `A média da verba vai até dezembro de ${Math.max(...anos)}.` : "";
+};
 const semExercicio = (p, k) => semContracheque(p, k) || (p.k === "d" || p.k === "s") && !(((p.per || {})[k] || {}).mg);
 const gastosTxt = (p, k) => (semViagem(p, k) ? "sem viagens no Portal" : aEspera(p, k) ? "ainda não publicados" : ((p.per || {})[k] || {}).c ? "só parte do período" : "não publicados");
 // a fonte não mostra a verba da pessoa (campo vn) e não há mês de gasto no período (a mesma regra do app.js, naoListada)
@@ -654,7 +663,7 @@ function detalhePessoaHTML(p, k, r) {
     + `<p class="discreto pequeno">Cada valor é a média por mês do período (o total ÷ os meses com pagamento), em valor bruto.</p>`
     + tab("Vai para o bolso, por mês", `<tr><th colspan="2">Vai para o bolso</th></tr>${ganha}`)
     + tab(tituloCusta, `<tr><th colspan="2">${esc(tituloCusta)}</th></tr>${custa}`)
-    + `<p class="nota">${total > 0 && !semContracheque(p, k) ? `<strong>${soBolso(p) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>` : ""}${r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais(r.e / r.me))} por mês${r.pm ? `, em média ${esc(num(r.pm / r.mp, r.pm / r.mp < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
+    + `<p class="nota">${total > 0 && !semContracheque(p, k) ? `<strong>${soRecebeHTML(p, k, r) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>` : ""}${r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais(r.e / r.me))} por mês${r.pm ? `, em média ${esc(num(r.pm / r.mp, r.pm / r.mp < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
     + (!semViagem(p, k) && notaViagens(p, k) ? `<p class="nota">${esc(notaViagens(p, k))}</p>` : "")
     + (r.me && p.k === "s" && AVISO_EQUIPE_SENADO ? `<p class="aviso">${AVISO_EQUIPE_SENADO}</p>` : "")
     + (Object.keys(unicos).length ? `<p class="nota">Pago de uma vez, fora da média por mês: ${Object.entries(unicos).map(([c, v]) => `${esc((nomes[c] || { nome: c }).nome.toLowerCase())}, ${esc(reais(v))}`).join("; ")}.</p>` : "")
@@ -737,11 +746,11 @@ function previaPessoa(p, k, r, texto) {
     // a mesma estrutura do app.js (resumoTopo, proposta B): à esquerda o número e a divisão que o explica; à direita (a partir de 980 px) o
     // contexto, que aqui só tem os salários mínimos (a mediana e a posição vêm com os dados do app)
     // a frase antes do número (mesma regra do app.js, fraseRecebe): o que recebe e o que usa em gastos, ou só o que existe
-    const frase = soBolso(p) ? "" : naoLida && gm > 0 ? `Recebe ${reais(gm)} por mês, bruto. ${aEspera(p, k) ? `A fonte ainda não publicou os ${gastosNome(p)} deste período.` : (p.per[k] || {}).c ? `A fonte traz os ${gastosNome(p)} só de parte do período.` : `Os ${gastosNome(p)} não aparecem na fonte que lemos.`}` : gm > 0 && cm > 0 ? `Recebe ${reais(gm)} por mês, bruto, e usa mais ${reais(cm)} em ${gastosNome(p)}.` : gm > 0 ? `Recebe ${reais(gm)} por mês, bruto.`
+    const frase = soBolso(p) ? "" : naoLida && gm > 0 ? `Recebe ${reais(gm)} por mês, bruto. ${aEspera(p, k) ? `A fonte ainda não publicou os ${gastosNome(p)} deste período.` : (p.per[k] || {}).c ? `A fonte traz os ${gastosNome(p)} só de parte do período.${verbaAteAno(p, k) ? ` ${verbaAteAno(p, k)}` : ""}` : `Os ${gastosNome(p)} não aparecem na fonte que lemos.`}` : gm > 0 && cm > 0 ? `Recebe ${reais(gm)} por mês, bruto, e usa mais ${reais(cm)} em ${gastosNome(p)}.` : gm > 0 ? `Recebe ${reais(gm)} por mês, bruto.`
       : cm > 0 ? `Usa ${reais(cm)} por mês em ${gastosNome(p)}. A fonte não traz salário neste período.` : "";
     resumo = semContracheque(p, k) ? `<div class="conta__resumo"><div class="conta__resumo-principal"><p class="rotulo">${cm ? `${maiuscula(gastosNome(p))} por mês` : "Vai para o bolso por mês"} ${esc(nomeK(k, p))}</p><p class="resumo-valor">${cm ? esc(reais(cm)) : "—"}</p>`
         + '<ul class="resumo-partes resumo-partes--um"><li class="resumo-parte--ganha resumo-parte--texto"><strong>—</strong><span>para o bolso</span></li></ul></div></div>'
-      : `<div class="conta__resumo conta__resumo--duas"><div class="conta__resumo-numero">${frase ? `<p class="resumo-frase">${esc(frase)}</p>` : ""}<p class="rotulo">${soBolso(p) ? rotuloValor(p) : "Custo total por mês"} ${esc(nomeK(k, p))}${esc(como)}</p>`
+      : `<div class="conta__resumo conta__resumo--duas"><div class="conta__resumo-numero">${frase ? `<p class="resumo-frase">${esc(frase)}</p>` : ""}<p class="rotulo">${soBolso(p) ? rotuloValor(p) : soRecebeHTML(p, k, r) ? "Vai para o bolso por mês" : "Custo total por mês"} ${esc(nomeK(k, p))}${esc(como)}</p>`
       + `<p class="resumo-valor">${esc(reais(p.k === "t" ? gm : gm + cm))}</p><div class="conta__resumo-origem">${partes}</div></div>`
       + `<div class="conta__resumo-contexto">${salMin ? `<div class="resumo-linha"><p class="resumo-sm">Equivale a ${smTxt((p.k === "t" ? gm : gm + cm) / salMin)} salários mínimos por mês</p></div>` : ""}</div></div>`;
   }

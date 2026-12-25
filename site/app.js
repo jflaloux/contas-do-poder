@@ -452,12 +452,19 @@
   // "mais que X%" enganaria, porque o lugar no ranking vira sorteio entre os empatados
   const empatado = (pos) => pos.n > 2 && pos.iguais >= (pos.n - 1) / 2;
   // quem só tem o que vai para o bolso (Prefeitura, governador, Judiciário) ou cuja Câmara não tem a verba na fonte que lemos: "recebe", não "custa"
-  const recebeSo = (p) => soBolso(p) || verbaNaoLida(p);
-  const fraseposicao = (p, pos) => {
-    const g = plural(pos.g || grupo(p)), verbo = recebeSo(p) ? "Recebe" : "Custa";
+  const recebeSo = (p, k) => { const r = k && resumo(p, k); return soBolso(p) || verbaNaoLida(p) || (!!r && soRecebe(p, k, r)); };
+  // no mandato, a verba de parte dos anos fora (Câmara que parou de responder, por exemplo): até quando vai a média que aparece
+  const verbaAteAno = (p, k) => {
+    const c = k === "leg" && p.k === "v" ? casaDe(p) : null, r = (p.per || {}).leg, fora = ((c || {}).verba_fora || []).map(Number);
+    if (!fora.length || !r || !r.c || r.mc >= r.mg) return "";
+    const anos = Object.keys(p.per).filter((a) => /^\d{4}$/.test(a) && (p.per[a] || {}).c && +a < Math.min(...fora)).map(Number);
+    return anos.length ? `A média da verba vai até dezembro de ${Math.max(...anos)}.` : "";
+  };
+  const fraseposicao = (p, k, pos) => {
+    const g = plural(pos.g || grupo(p)), verbo = recebeSo(p, k) ? "Recebe" : "Custa";
     if (empatado(pos)) return `${verbo} o mesmo que ${pos.iguais} dos outros ${pos.n - 1} ${g}`;
-    if (pos.pos === 1) return recebeSo(p) ? `É quem mais recebe entre os ${g}` : `É o maior custo entre os ${g}`;
-    if (pos.pos === pos.n) return recebeSo(p) ? `É quem menos recebe entre os ${g}` : `É o menor custo entre os ${g}`;
+    if (pos.pos === 1) return recebeSo(p, k) ? `É quem mais recebe entre os ${g}` : `É o maior custo entre os ${g}`;
+    if (pos.pos === pos.n) return recebeSo(p, k) ? `É quem menos recebe entre os ${g}` : `É o menor custo entre os ${g}`;
     return acimaDaMediana(pos) ? `${verbo} mais que ${pos.pct}% dos ${g}` : `${verbo} menos que ${pos.pctMais}% dos ${g}`;
   };
   // a posição em uma faixa, sem caixa: "212º de 554 · custa mais que 61% dos deputados em 2025" e, embaixo, a régua dos quatro quartos com o
@@ -468,9 +475,9 @@
     // no empate, a marca fica no meio do grupo dos empatados
     const lugar = pos.n > 1 ? (1 - (pos.pos - 1 + (igual ? pos.iguais / 2 : 0)) / (pos.n - 1)) * 100 : 50;
     const quarto = Math.min(3, Math.floor(lugar / 25));
-    const verbo = recebeSo(p) ? ["menos recebem", "mais recebem"] : ["menos custam", "mais custam"];
+    const verbo = recebeSo(p, k) ? ["menos recebem", "mais recebem"] : ["menos custam", "mais custam"];
     const faixa = [`entre os 25% que ${verbo[0]}`, "abaixo da mediana", "acima da mediana", `entre os 25% que ${verbo[1]}`][quarto];
-    const frase = fraseposicao(p, pos), minus = frase.charAt(0).toLowerCase() + frase.slice(1);
+    const frase = fraseposicao(p, k, pos), minus = frase.charAt(0).toLowerCase() + frase.slice(1);
     // a posição de cima conta todos que tiveram mandato no período; o ranking, mais abaixo, pode ter só quem está no cargo hoje:
     // quando o grupo tem gente que já saiu, a frase diz a base (senão, "421º de 572" e "376º de 480" na mesma página parecem erro)
     const comSaidos = !igual && S.D.p.some((q) => !q.x && !q.ced && grupo(q) === (pos.g || grupo(p)));
@@ -1041,12 +1048,12 @@
       semContracheque(p, k) ? "Não achamos o contracheque deste período." : `${leiG(p) ? "Salário do cargo" : soRecebe(p, k, r) ? "Recebe" : "Custo total"}: *${reais(r.tm)} por mês*`,
       semContracheque(p, k) ? "• Vai para o bolso: —" : emSalariosMinimos(p, k, "g") === null ? `• Vai para o bolso: ${reais(r.gm)} por mês` : `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})`,
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
-      p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : semViagem(p, k) ? `• ${notaViagens(p, k)}` : semContracheque(p, k) && !r.cm ? null : gastosNaoLidos(p, k) ? `• ${gastosNome(p)}: ${gastosTxt(p, k)}${gastosTxt(p, k) === "não publicados" ? " na fonte que lemos" : ""}` : semMesDeGasto(p, k) ? null : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
+      p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : semViagem(p, k) ? `• ${notaViagens(p, k)}` : semContracheque(p, k) && !r.cm ? null : gastosNaoLidos(p, k) ? `• ${gastosNome(p)}: ${gastosTxt(p, k)}${verbaAteAno(p, k) ? `. ${verbaAteAno(p, k).replace(/\.$/, "")}` : ""}${gastosTxt(p, k) === "não publicados" ? " na fonte que lemos" : ""}` : semMesDeGasto(p, k) ? null : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
       leiG(p) ? `(${mediaLei(p, k) ? "a média dos subsídios oficiais do cargo" : "o subsídio oficial do cargo"}: ${p.af ? `a folha ${p.fem ? "dela" : "dele"} ainda não foi publicada` : "o Estado não publica a folha em dados abertos"}; o mês a mês conta só os dias no cargo)` : null,
       !semViagem(p, k) && notaViagens(p, k) ? `• ${notaViagens(p, k)}` : null,
       r.em && !equipeEmRevisao(p) ? `À parte, a equipe do gabinete: ${r.pessoas ? `${pessoasTxt(r.pessoas)}, ` : ""}${reais(r.em)} por mês` : null,
       !r.em && legisl(p) && p.eq ? `À parte, a equipe do gabinete: ${pessoasTxt(p.eq.n)} (a ${nomeCasa(p)} não publica o custo)` : null,
-      pos ? fraseposicao(p, pos) : null,
+      pos ? fraseposicao(p, k, pos) : null,
       "",
       `Tudo com dados abertos oficiais ${fonteDados(p)}.`,
       `${p.k === "v" ? "Veja também os outros vereadores, os deputados e os senadores" : p.k === "a" ? "Veja também os outros deputados estaduais, os deputados federais e os senadores" : p.k === "p" ? "Veja também os vereadores, os deputados e os senadores" : p.k === "g" ? "Veja também os outros governadores, os deputados e os senadores" : p.k === "t" ? "Veja também os outros ministros, os deputados e os senadores" : "Veja também o seu deputado, os senadores e os ministros"}: ${link || "Contas do Poder"}`,
@@ -1254,7 +1261,7 @@
       foto: p.f, nome: p.n, sub: `${p.g} · ${partidoUF(p)}`, linhasSub: p.k === "e" || p.k === "j" || soBolso(p) ? 3 : 2,
       rotulo: { e: "CONTRACHEQUE DO CARGO", j: "DOIS CARGOS, SOMADOS", p: "CONTRACHEQUE DO CARGO", g: "CONTRACHEQUE DO CARGO" }[p.k] || "CONTRACHEQUE DO MANDATO",
     });
-    let y = valorImagem(t, cab.y + respiro(t), `${semContracheque(p, k) ? (r.cm ? `${gastosNome(p).toUpperCase()} POR MÊS` : "VAI PARA O BOLSO POR MÊS") : leiG(p) ? "SALÁRIO DO CARGO POR MÊS" : soBolso(p) ? "QUANTO RECEBE POR MÊS" : "CUSTO POR MÊS"} · ${nomePeriodo(k, true).toUpperCase()}`, semContracheque(p, k) && !r.cm ? "—" : reais(r.tm));
+    let y = valorImagem(t, cab.y + respiro(t), `${semContracheque(p, k) ? (r.cm ? `${gastosNome(p).toUpperCase()} POR MÊS` : "VAI PARA O BOLSO POR MÊS") : leiG(p) ? "SALÁRIO DO CARGO POR MÊS" : soRecebe(p, k, r) ? "QUANTO RECEBE POR MÊS" : "CUSTO POR MÊS"} · ${nomePeriodo(k, true).toUpperCase()}`, semContracheque(p, k) && !r.cm ? "—" : reais(r.tm));
     // a barra dividida: o que vai para o bolso e os gastos, como no topo da página
     if (!soBolso(p) && r.tm > 0) {
       const larg = W - 2 * M, wg = r.cm > 0 ? Math.max(12, Math.min(larg - 12, (larg * r.gm) / r.tm)) : larg;
@@ -1265,13 +1272,13 @@
     if (pos) {
       const igual = empatado(pos);
       const gp = plural(pos.g || grupo(p));
-      const frase = igual ? `${recebeSo(p) ? "Recebe" : "Custa"} o mesmo que ${pos.iguais} dos outros ${pos.n - 1} ${gp}`
+      const frase = igual ? `${recebeSo(p, k) ? "Recebe" : "Custa"} o mesmo que ${pos.iguais} dos outros ${pos.n - 1} ${gp}`
         : p.k === "p" ? (pos.pos === 1 ? "Quem mais recebe na Prefeitura" : acimaDaMediana(pos) ? `Recebe mais que ${pos.pct}% da Prefeitura` : `Recebe menos que ${pos.pctMais}% da Prefeitura`)
-        : p.k === "g" || verbaNaoLida(p) ? (pos.pos === 1 ? `Quem mais recebe entre os ${gp}` : pos.pos === pos.n ? `Quem menos recebe entre os ${gp}` : acimaDaMediana(pos) ? `Recebe mais que ${pos.pct}% dos ${gp}` : `Recebe menos que ${pos.pctMais}% dos ${gp}`)
+        : p.k === "g" || recebeSo(p, k) ? (pos.pos === 1 ? `Quem mais recebe entre os ${gp}` : pos.pos === pos.n ? `Quem menos recebe entre os ${gp}` : acimaDaMediana(pos) ? `Recebe mais que ${pos.pct}% dos ${gp}` : `Recebe menos que ${pos.pctMais}% dos ${gp}`)
         : pos.pos === 1 ? `O maior custo entre os ${gp}` : pos.pos === pos.n ? `O menor custo entre os ${gp}`
         : acimaDaMediana(pos) ? `Custa mais que ${pos.pct}% dos ${gp}` : `Custa menos que ${pos.pctMais}% dos ${gp}`;
       const lugar = pos.n > 1 ? (1 - (pos.pos - 1 + (igual ? pos.iguais / 2 : 0)) / (pos.n - 1)) * 100 : 50;
-      y = reguaImagem(t, y + respiro(t), frase, lugar, recebeSo(p) ? ["menos recebem", "mais recebem"] : ["menos custam", "mais custam"]);
+      y = reguaImagem(t, y + respiro(t), frase, lugar, recebeSo(p, k) ? ["menos recebem", "mais recebem"] : ["menos custam", "mais custam"]);
     } else y += 4;
     // as duas partes do custo dele; vereador de Câmara que não publica a verba (ou publicou incompleta, e ela ficou de
     // fora): "não publicados", não R$ 0
@@ -1280,7 +1287,7 @@
     y = cartoesImagem(t, y + respiro(t), [
       [C.ganha, "VAI PARA O BOLSO", semContracheque(p, k) ? { texto: "—" } : reais(r.gm), semContracheque(p, k) ? "sem o contracheque" : emSalariosMinimos(p, k, "g") === null ? "" : `${sm(emSalariosMinimos(p, k, "g"))} salários mínimos`],
       [C.custa, gastosNome(p).toUpperCase(), (soBolso(p) && p.k !== "t") ? null : semViagem(p, k) ? { texto: "—" } : semVerba ? (cid.sem_verba ? { texto: "sem verba" } : aEspera(p, k) || r.c ? { texto: gastosTxt(p, k) } : null) : semMes || semContracheque(p, k) && !r.cm ? { texto: "—" } : reais(r.cm),
-        notaViagens(p, k) ? `sem viagens no Portal em ${listaE((p.vsr || []).filter((a) => k === "leg" || a === k))}` : p.k === "p" ? "carro oficial, viagens, equipe" : p.k === "g" ? (temViagensG(p) ? "residência, carro" : "residência, carro, viagens") : p.k === "t" ? "à parte, fora do total" : semVerba ? (cid.sem_verba ? "a Câmara não tem verba de gabinete" : aEspera(p, k) ? "a fonte ainda não publicou" : (cid.verba_fora || []).length ? "publicação incompleta" : "não estão na fonte que lemos") : semMes ? "sem mês de gasto no período" : gastosDetalhe(p)]]);
+        notaViagens(p, k) ? `sem viagens no Portal em ${listaE((p.vsr || []).filter((a) => k === "leg" || a === k))}` : p.k === "p" ? "carro oficial, viagens, equipe" : p.k === "g" ? (temViagensG(p) ? "residência, carro" : "residência, carro, viagens") : p.k === "t" ? "à parte, fora do total" : semVerba ? (cid.sem_verba ? "a Câmara não tem verba de gabinete" : aEspera(p, k) ? "a fonte ainda não publicou" : (cid.verba_fora || []).length ? "publicação incompleta" : "não estão na fonte que lemos") : verbaAteAno(p, k) ? verbaAteAno(p, k).replace(/^A média da verba vai/, "média").replace(/\.$/, "") : semMes ? "sem mês de gasto no período" : gastosDetalhe(p)]]);
     // onde mais gasta: os 3 maiores tipos de gasto, por mês (menos, se não couber: a equipe e o aviso vêm embaixo, e o
     // rodapé começa em H - 176)
     const altEquipe = r.em && !equipeEmRevisao(p) ? 110 : legisl(p) && p.eq ? 92 : 0;
@@ -1859,12 +1866,12 @@
     // a frase antes do número (proposta B, escolhida em 07/10/2026): o que recebe e o que usa em gastos, ou só o que existe; quem só recebe
     // (Prefeitura, governador, Judiciário) fica como era. Sempre bruto, e os valores são os mesmos da divisão logo abaixo. A mesma regra no gerar.mjs.
     const g = gastosNome(p).toLowerCase();
-    const frase = recebe ? "" : gastosNaoLidos(p, k) && r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto. ${aEspera(p, k) ? `A fonte ainda não publicou os ${g} deste período.` : semViagem(p, k) ? notaViagens(p, k) : r.c ? `A fonte traz os ${g} só de parte do período.` : `Os ${g} não aparecem na fonte que lemos.`}` : r.gm > 0 && r.cm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto, e usa mais ${reais(r.cm)} em ${g}.` : r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto.`
+    const frase = recebe ? "" : gastosNaoLidos(p, k) && r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto. ${aEspera(p, k) ? `A fonte ainda não publicou os ${g} deste período.` : semViagem(p, k) ? notaViagens(p, k) : r.c ? `A fonte traz os ${g} só de parte do período.${verbaAteAno(p, k) ? ` ${verbaAteAno(p, k)}` : ""}` : `Os ${g} não aparecem na fonte que lemos.`}` : r.gm > 0 && r.cm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto, e usa mais ${reais(r.cm)} em ${g}.` : r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto.`
       : r.cm > 0 ? `Usa ${reais(r.cm)} por mês em ${g}. A fonte não traz salário neste período.` : "";
     return h("div", { class: "conta__resumo conta__resumo--duas" }, pil,
       h("div", { class: "conta__resumo-numero" },
         frase ? h("p", { class: "resumo-frase" }, frase) : null,
-        h("p", { class: "rotulo" }, `${recebe ? rotuloValor(p) : "Custo total por mês"} ${nomePeriodo(k, false)}${comoG(p, k)}`),
+        h("p", { class: "rotulo" }, `${recebe ? rotuloValor(p) : soRecebe(p, k, r) ? "Vai para o bolso por mês" : "Custo total por mês"} ${nomePeriodo(k, false)}${comoG(p, k)}`),
         h("p", { class: "resumo-valor" }, reais(r.tm), sinal),
         origem,
         botaoCompartilhar(specPessoa(p, k), "cartao")),
@@ -2008,7 +2015,7 @@
           `≈ ${rateados.map((c) => meta().rateio[c]).join(" ")} Dividimos o total do ano pelos meses com salário: é uma aproximação.`) : null,
         // a soma no fim da lista, como num contracheque (o resumo e a posição estão no topo do cartão)
         semContracheque(p, k) ? null : h("div", { class: "total" },
-          h("strong", null, soBolso(p) ? "Total por mês" : "Custo por mês"),
+          h("strong", null, soRecebe(p, k, r) ? "Total por mês" : "Custo por mês"),
           h("span", { class: "total__valor" }, reais(r.tm)),
           h("span", { class: "item__detalhe" }, leiG(p) ? "o salário oficial do cargo" : p.k === "t" ? "bruto, antes do abate-teto; as diárias ficam à parte" : soBolso(p) ? "tudo para o bolso" : gastosTxt(p, k) ? `${reais(r.gm)} para o bolso; ${gastosNome(p).toLowerCase()}: ${gastosTxt(p, k)}` : `${reais(r.gm)} para o bolso + ${reais(r.cm)} em ${gastosNome(p).toLowerCase()}`)),
         r.unico ? h("div", { class: "unico" },
@@ -2632,7 +2639,7 @@
     const naoLidos = pares.filter(([x, , c]) => legisl(x) && c === "salario"), emParte = pares.filter(([, , c]) => c === "parcial"), semMes = pares.filter(([x, , c]) => c === "sem" && !aEspera(x, k)), espera = pares.filter(([x]) => aEspera(x, k));
     const cargo = pares.filter(([x, r]) => soBolso(x) && !diarias(x, r)), comDiarias = pares.filter(([x, r]) => diarias(x, r));
     if (naoLidos.length) frases.push(`Os gastos do mandato ${de(naoLidos)} não foram lidos.`);
-    if (emParte.length) frases.push(`Os gastos do mandato ${de(emParte)} aparecem como “só parte do período”: a fonte não traz a verba de todo o período.`);
+    if (emParte.length) frases.push(`Os gastos do mandato ${de(emParte)} aparecem como “só parte do período”: a fonte não traz a verba de todo o período.${[...new Set(emParte.map(([x]) => verbaAteAno(x, k)).filter(Boolean))].map((t) => ` ${t}`).join("")}`);
     if (semMes.length) frases.push(`“—” nos gastos: a fonte não traz nenhum mês de gasto em nome ${de(semMes)} neste período.`);
     if (espera.length) frases.push(`A fonte ainda não publicou a verba ${de(espera)} neste período.`);
     if (cargo.length) frases.push(`Os gastos do cargo ${de(cargo)} não são publicados por pessoa.`);
@@ -2667,9 +2674,9 @@
             // Falta de dado não é zero (dadoComparar). A diferença só sai entre dois valores publicados; a do custo, entre dois completos ou entre dois
             // que só têm o salário
             const s1 = dadoComparar(p, k, r1, linha, a), s2 = dadoComparar(o, k, r2, linha, b);
-            const celula = (estado, v) => (estado === "ok" ? fmt(v) : estado === "diarias" ? `${fmt(v)} em diárias` : DADO_TXT[estado]);
+            const so = (x, r) => (linha === "custo" && gastosNaoLidos(x, k) && !r.cm ? " (sem os gastos)" : ""), celula = (estado, v) => (estado === "ok" ? fmt(v) : estado === "diarias" ? `${fmt(v)} em diárias` : DADO_TXT[estado]);
             const semComparar = linha === "custo" ? !custoCompara(classeCusto(p, k, r1), classeCusto(o, k, r2)) : !(s1 === s2 && (s1 === "ok" || s1 === "diarias"));
-            return h("tr", null, h("td", null, nome), h("td", { class: "num" }, celula(s1, a)), h("td", { class: "num" }, celula(s2, b)),
+            return h("tr", null, h("td", null, nome), h("td", { class: "num" }, celula(s1, a), so(p, r1)), h("td", { class: "num" }, celula(s2, b), so(o, r2)),
               h("td", { class: semComparar ? "" : igual ? "" : dif > 0 ? "dif-mais" : "dif-menos" }, semComparar ? "não se compara" : igual ? "igual" : `${dif > 0 ? "+" : "−"}${fmt(Math.abs(dif))}${pct !== null ? ` (${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct)}%)` : ""}`));
           })))),
           (equipeSemDado(p, r1) || equipeSemDado(o, r2)) && (r1.em || r2.em) ? h("p", { class: "nota" }, NOTA_EQUIPE) : null,

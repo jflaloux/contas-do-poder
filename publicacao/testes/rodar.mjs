@@ -1618,6 +1618,17 @@ const PAGINAS = [
       if (/Custo total|salários mínimos/.test(c)) f.push("custo total ou salários mínimos no período sem contracheque");
       if (!/não achamos o contracheque/i.test(zap)) f.push("o texto de compartilhar: " + zap);
       return f; })()` })),
+  // Recife com a verba de 2026 parada: o salário não passa por custo; no mandato, a frase diz até quando vai a média. Manaus: meses sem a verba fora da média
+  ...[["recife-2026-sem-verba", "ver-2611606-174", "2026", [/Vai para o bolso por mês em 2026/, /não publicados/, /Recebe o mesmo que|Recebe (mais|menos) que|É quem (mais|menos) recebe/], [/Custo total por mês|R\$ 0(?![,.\d])|Custa o mesmo/], [/Recebe: \*/]],
+    ["recife-mandato-verba-ate", "ver-2611606-174", "leg", [/A média da verba vai até dezembro de 2025\./], [/R\$ 0(?![,.\d])/], [/A média da verba vai até dezembro de 2025/]],
+    ["manaus-verba-ate-outubro", "ver-1302603-17", "2026", [/Custo total por mês em 2026/, /ga|R\$ 34\.999/], [/R\$ 0(?![,.\d])/], [/Custo total: \*R\$/]]].map(([nome, id, k, tem, semTem, zapTem]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const f = [], limpo = (s) => (s || "").replace(/\u00a0/g, " "), c = limpo((document.querySelector("#contracheque") || {}).textContent);
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join(" ");
+      for (const re of [${tem.join(", ")}]) if (!re.test(c)) f.push("falta " + re + ": " + c.slice(0, 500));
+      for (const re of [${semTem.join(", ")}]) if (re.test(c)) f.push("não podia ter " + re + ": " + c.slice(0, 500));
+      for (const re of [${zapTem.join(", ")}]) if (!re.test(zap)) f.push("o texto de compartilhar sem " + re + ": " + zap);
+      return f; })()` })),
   { nome: "cargo-deputados-federais", url: "/deputados-federais", ter: [["#cargo tbody tr", 400]], pagina: [/Quanto ganha e quanto custa cada um dos \d+ deputados federais/, /Salário \(subsídio\): R\$ 46\.366,19/, /Cota parlamentar:/, /Verba de gabinete:/, /Mediana de 2025/],
     semPagina: [/Carregando/, /(?<![0-9])1º de /], depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")];
       // a ordem é a da primeira tabela (a segunda é de quem não teve o ano completo); quem não tem o custo ("—") vem no fim
