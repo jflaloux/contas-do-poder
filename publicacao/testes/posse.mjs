@@ -34,7 +34,7 @@ assert.match(h, new RegExp(`id="gov-eleito"><strong>Eleito para 2027–2030: ${n
 assert.ok(!fs.existsSync(path.join(antes, "jhc.html")), "véspera: o eleito não ganha página");
 assert.doesNotMatch(ler(antes, "governadores"), /<tr><td><a href="\/governador\/al">Alagoas<\/a><small class="tabela-gov__obs">JHC/, "véspera: a lista não troca o governador");
 assert.match(ler(antes, "governadores"), new RegExp(`Alagoas</a><small class="tabela-gov__obs">${velho}[^<]*Eleito para 2027–2030: ${novo}`), "véspera: a lista traz o eleito ao lado");
-assert.match(ler(antes, "governador/pe"), /A lei do mandato novo fixa o subsídio do cargo em R\$\s35\.000 por mês, a partir de jan\/2027/, "véspera: a lei nova no futuro");
+assert.match(ler(antes, "governador/pe"), /A lei do mandato novo fixa o subsídio do cargo em R\$\s35\.000 por mês \(Lei nº 19\.381.{0,120}a partir de 01\/01\/2027\)/, "véspera: a lei nova no futuro, com a data uma vez só");
 const MIN = /Quem tomou posse em janeiro de 2027 aparece quando o Portal da Transparência publicar o mês/;
 assert.match(ler(antes, "ministros"), MIN, "05/01: /ministros avisa que quem tomou posse ainda não aparece");
 assert.equal(titulo(ler(antes, "ministros")), "Salário de ministro: quanto ganha cada um do governo federal | Contas do Poder", "05/01: título sem o número");
@@ -103,6 +103,17 @@ const ENDERECOS = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "e
   // o governador em exercício do Rio, depois que sai: a descrição no passado
   const couto = descricao(ler(depois, ENDERECOS["gov-rj-ricardo-couto"]));
   assert.match(couto, /Ricardo Couto governou o Rio de Janeiro em exercício de 2026 a 2027\./, "RJ: a descrição de quem saiu fica no passado");
+}
+// quem entra com o salário da lei (sem folha, ou antes de ela sair): o texto diz que o valor por mês é o subsídio e o mês a mês conta os dias
+{
+  const pessoas = JSON.parse(fs.readFileSync(path.join(depois, "dados", "indice", "governadores-pessoas.json"), "utf8")).p;
+  const novos = pessoas.filter((p) => p.fonte === "lei" && p.ini >= 202701 && ENDERECOS[p.id]);
+  assert.ok(novos.length, "há quem entre com o salário da lei");
+  for (const p of novos) {
+    const txt = ler(depois, ENDERECOS[p.id]);
+    assert.match(txt, /o salário oficial do cargo \(o subsídio\) foi de R\$\s[\d.]+ por mês, em média \(bruto\); o mês a mês conta só os dias no cargo\./, `${p.id}: o texto da prévia`);
+    assert.doesNotMatch(txt, /pelos dias no cargo\. |proporcional aos dias no cargo/, `${p.id}: sem a frase antiga`);
+  }
 }
 // os dois caminhos: o robô no dia da posse (sem "el") dá o mesmo título e as mesmas páginas
 const py = path.join(RAIZ, ".venv", "bin", "python");

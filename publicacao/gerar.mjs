@@ -238,7 +238,9 @@ const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const ultimoMes = D.meta.ultimo_mes;
 // o último mês com dados: o da Câmara, da Prefeitura ou da Assembleia da pessoa (cada uma publica num ritmo) ou o geral
 const ultimoDe = (p) => ((!p ? null : p.k === "v" ? (CAM.meta.cidades || {})[p.cid] : p.k === "p" ? (PRE.meta.cidades || {})[p.cid]
-  : p.k === "a" ? ((ASS.meta || {}).estados || {})[p.uf] : p.k === "g" ? { ultimo_mes: p.um } : p.k === "t" ? ORGAOS_J[p.org] : null) || {}).ultimo_mes || ultimoMes;
+  : p.k === "a" ? ((ASS.meta || {}).estados || {})[p.uf] : p.k === "g" ? { ultimo_mes: p.um }
+  // o governo federal vai até o mês do Portal; quem teve os dois cargos, até o mais recente entre esse e o da própria pessoa (como o app.js)
+  : p.k === "e" ? { ultimo_mes: D.meta.ultimo_mes_executivo } : p.k === "j" ? { ultimo_mes: Math.max(D.meta.ultimo_mes_executivo || 0, ...(p.t || []).map((t) => t[0])) } : p.k === "t" ? ORGAOS_J[p.org] : null) || {}).ultimo_mes || ultimoMes;
 const quando = (k, p) => { const u = ultimoDe(p); return String(Math.floor(u / 100)) === k ? `Em ${k} (até ${MESES[(u % 100) - 1]})` : `Em ${k}`; };
 const dataBR = (d) => String(d || "").split("-").reverse().join("/"); // "2026-10-01" → "01/10/2026"
 const num = (v, casas = 0) => v.toLocaleString("pt-BR", { maximumFractionDigits: casas, minimumFractionDigits: casas });
@@ -882,7 +884,7 @@ for (const p of pessoas) {
     // governador que era vice no período (ou teve os dois cargos nele): diz em qual cargo
     const gk = p.k === "g" ? (p.gp || {})[k] : null, grupoG = gk === "gv" ? "vice-governadores" : "governadores";
     const como = p.k !== "g" ? "" : gk === null ? " (como vice e como governador)" : (gk === "gv") !== (p.tp === "vice") ? ` (como ${CARGO_G[gk === "gv" ? "vice" : "gov"][p.fem].toLowerCase()})` : "";
-    if (p.k === "g" && p.fonte === "lei") texto = `${rotulo}. ${quando(k, p)}${como}, o salário oficial do cargo foi de ${reais(gm)} por mês, em média (bruto), pelos dias no cargo. ${p.af ? "A folha de pagamento do Estado ainda não traz o mês de posse." : "O Estado não publica a folha de pagamento em dados abertos."} Com a fonte de cada valor.`;
+    if (p.k === "g" && p.fonte === "lei") texto = `${rotulo}. ${quando(k, p)}${como}, o salário oficial do cargo (o subsídio) foi de ${reais(gm)} por mês, em média (bruto); o mês a mês conta só os dias no cargo. ${p.af ? "A folha de pagamento do Estado ainda não traz o mês de posse." : "O Estado não publica a folha de pagamento em dados abertos."} Com a fonte de cada valor.`;
     else if (p.k === "g") texto = `${rotulo}. ${quando(k, p)}${como}, recebeu ${reais(gm)} por mês, em média (bruto), pela folha de pagamento ${deUF(p.uf)}. Veja mês a mês${gk ? ` e compare com os outros ${grupoG}` : ""}.`;
     else if (p.k === "p") texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (bruto), pela folha de pagamento ${fonte}. Veja mês a mês e compare com os colegas.`;
     else if (p.k === "t") texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (bruto, antes do abate-teto), pela folha ${fonteJ(p).replace(/^da folha /, "")}${cm ? `, mais ${reais(cm)} por mês em diárias de viagem` : ""}. Veja o contracheque de cada mês, com o link da fonte.`;
@@ -935,6 +937,11 @@ const CAPITAL_DO_ESTADO = (() => {
   for (const [cod, c] of Object.entries(cidades)) { const uf = String(c.uf || "").toUpperCase(); if (uf && !m[uf]) m[uf] = { n: c.n, cod, caminho: `/cidade/${slugTxt(c.n)}-${uf.toLowerCase()}` }; }
   return m;
 })();
+// o texto da lei (el.v[3]) já diz o dia em que o valor começa a valer ("a partir de 06/01/2027"): a data aparece uma vez só
+function diaNaNorma(v) {
+  const m = String(v[3] || "").match(/a partir de \d{1,2}º?\/(\d{2})\/(\d{4})/);
+  return !!m && Number(m[2]) * 100 + Number(m[1]) === v[1];
+}
 // A linha sobre o eleito, até a posse: "Eleito para 2027–2030: Fulano (PT), com posse em 06/01/2027. Vice: ..." (e o valor de jan/2027, quando a lei do mandato novo muda)
 function textoEleito(e, curto) {
   const el = e.el;
@@ -947,7 +954,7 @@ function governadorHTML(e) {
   const partes = [];
   if (e.el && e.el.gov) { // até a posse: o eleito, só numa linha (não ganha página nem entra nas comparações antes de tomar posse)
     const el = e.el, mudou = el.v && e.v && el.v[0] !== e.v[0] && el.v[1] >= mesDe(el.de);
-    partes.push(`<p class="caixa-nota" id="gov-eleito"><strong>${esc(textoEleito(e, false))}</strong>${mudou ? ` ${esc(`A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês, a partir de ${mesNum(el.v[1])}`)}${el.v[3] ? ` (${esc(String(el.v[3]).replace(/\.$/, ""))})` : ""}. ${el.v[4] ? linkExt(el.v[4], "Lei ou fonte") : ""}` : ""}</p>`);
+    partes.push(`<p class="caixa-nota" id="gov-eleito"><strong>${esc(textoEleito(e, false))}</strong>${mudou ? ` ${esc(`A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês${diaNaNorma(el.v) ? "" : `, a partir de ${mesNum(el.v[1])}`}`)}${el.v[3] ? ` (${esc(String(el.v[3]).replace(/\.$/, ""))})` : ""}. ${el.v[4] ? linkExt(el.v[4], "Lei ou fonte") : ""}` : ""}</p>`);
   }
   const fonteTxt = (v) => { const f = fonteImprensaG(v[2], v[3], v[4]); return f ? `${linkExt(v[4], "Ver a notícia")}<small class="tabela-gov__obs">${esc(f)}</small>` : linkExt(v[4], v[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte"); };
   const linhaCargo = (nome, v, quem) => `<tr><td>${esc(nome)}${quem ? `<small class="tabela-gov__obs">${esc(quem)}</small>` : ""}</td><td class="num">${esc(brl(v[0]))}<small class="tabela-gov__obs">${v[2] === "imprensa" ? "valor de" : "desde"} ${esc(mesNum(v[1]))}</small></td><td>${esc(CONF_G[v[2]] || v[2])}</td><td>${fonteTxt(v)}</td></tr>`;

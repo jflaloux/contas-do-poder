@@ -215,15 +215,19 @@
   // primeiro e último mês com dados de cada grupo (vereadores de SP: mandato desde jan/2025, dados até o último mês fechado)
   function limitesGrupo(g) {
     const c = infoG(g);
-    return c ? [c.inicio, c.ultimo_mes] : [202302, meta().ultimo_mes];
+    return c ? [c.inicio, c.ultimo_mes] : [202302, g === "e" || g === "j" ? fimExecutivo() : meta().ultimo_mes];
   }
+  // o governo federal (e) vai até o último mês do Portal da Transparência, que chega uns 2 meses depois dos da Câmara e do Senado. Quem teve os
+  // dois cargos (j) vai até esse mês ou até o último mês com dados da própria pessoa (no Congresso), o que for mais recente
+  const fimExecutivo = () => meta().ultimo_mes_executivo || meta().ultimo_mes;
   const anosGrupo = (g) => { const [ini, fim] = limitesGrupo(g); return meta().anos.filter((a) => a >= String(Math.floor(ini / 100)) && a <= String(Math.floor(fim / 100))); };
   // g = grupo ("d", "s", "e", "j", "v"); sem g, vale o de quem está escolhido na página
   function nomePeriodo(k, curto, g) {
     let q = null;
     if (g === undefined) { q = S.sel && S.porId.get(S.sel); g = q ? grupo(q) : null; }
     // governador: os meses da folha do estado dele (cada estado publica até um mês)
-    const [ini, fim] = q && q.k === "g" ? [q.ini, q.um] : limitesGrupo(g);
+    let [ini, fim] = q && q.k === "g" ? [q.ini, q.um] : limitesGrupo(g);
+    if (q && q.k === "j") fim = Math.max(fim, ...(q.t || []).map((x) => x[0]));
     if (k === "leg" && (tipoG(g) === "g" || tipoG(g) === "t")) return curto ? `Desde ${MESES[(ini % 100) - 1]}/${Math.floor(ini / 100)}` : `de ${MESES[(ini % 100) - 1]}/${Math.floor(ini / 100)} a ${MESES[(fim % 100) - 1]}/${Math.floor(fim / 100)}`;
     const aIni = String(Math.floor(ini / 100)), mIni = ini % 100, aFim = String(Math.floor(fim / 100)), mFim = fim % 100;
     // o governo federal (e) e quem teve os dois cargos (j) passam por dois mandatos a partir de jan/2027: o rótulo diz desde quando
@@ -1018,7 +1022,7 @@
       emSalariosMinimos(p, k, "g") === null ? `• Vai para o bolso: ${reais(r.gm)} por mês` : `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})`,
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
       p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : verbaNaoLida(p) ? `• ${gastosNome(p)}: não publicados na fonte que lemos` : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
-      leiG(p) ? (p.af ? "(o salário oficial do cargo, pelos dias no cargo: a folha dele ainda não foi publicada)" : "(o salário oficial do cargo, pelos dias no cargo: o Estado não publica a folha em dados abertos)") : null,
+      leiG(p) ? (p.af ? "(o subsídio oficial do cargo: a folha dele ainda não foi publicada; o mês a mês conta só os dias no cargo)" : "(o subsídio oficial do cargo: o Estado não publica a folha em dados abertos; o mês a mês conta só os dias no cargo)") : null,
       r.em ? `À parte, a equipe do gabinete: ${pessoasTxt(r.pessoas)}, ${reais(r.em)} por mês` : null,
       !r.em && legisl(p) && p.eq ? `À parte, a equipe do gabinete: ${pessoasTxt(p.eq.n)} (a ${nomeCasa(p)} não publica o custo)` : null,
       pos ? fraseposicao(p, pos) : null,
@@ -1291,7 +1295,7 @@
     const aviso = legisl(p) ? avisoVereador(p)
       : p.k === "p" ? "A Prefeitura publica só o que cada um recebe, não os gastos por pessoa."
       : p.k === "t" ? "Valores brutos, antes do abate-teto e dos descontos; diárias à parte."
-      : leiG(p) ? (p.af ? "Salário oficial do cargo, pelos dias no cargo: a folha dele ainda não saiu." : "Salário oficial do cargo, pelos dias no cargo: a folha não é aberta.")
+      : leiG(p) ? (p.af ? "O valor por mês é o subsídio; no mês a mês, só os dias no cargo. A folha ainda não saiu." : "O valor por mês é o subsídio; no mês a mês, só os dias no cargo. A folha não é aberta.")
       : p.k === "g" ? "O Estado publica só o que cada um recebe, não os gastos por pessoa."
       : p.k === "j" ? "Soma dos dois cargos, sem contar o salário duas vezes."
       : p.tp === "pr" ? "O avião presidencial e a estrutura da Presidência não entram na conta."
@@ -1718,7 +1722,7 @@
       linhaCongelada(`folhas/${p.uf}`),
       atual && !temAtual && !leiG(p) ? h("p", { class: "nota" }, `A folha ${deUF(p.uf)} não mostra pagamentos a ${p.n} como ${nomeCargoG(atual, p.fem)}: os dados vão até ${fmtMes(p.um)} (veja abaixo por quê).`) : null,
       leiG(p) ? h("p", { class: "aviso aviso--forte" }, h("strong", null, "Não é o que foi pago. "),
-        (p.af ? "A folha de pagamento do Estado ainda não traz o mês de posse (a fonte publica com atraso). Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo), proporcional aos dias no cargo, sem 13º, férias ou auxílios. Quando a folha sair, o valor pago substitui este. Por isso fica fora das comparações com quem tem a folha." : "O Estado não publica a folha de pagamento em dados abertos. Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo), proporcional aos dias no cargo, sem 13º, férias ou auxílios. Por isso fica fora das comparações com quem tem a folha."))
+        (p.af ? "A folha de pagamento do Estado ainda não traz o mês de posse (a fonte publica com atraso). Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo): o valor por mês é o subsídio, e o mês a mês conta só os dias no cargo. Sem 13º, férias ou auxílios. Quando a folha sair, o valor pago substitui este. Por isso fica fora das comparações com quem tem a folha." : "O Estado não publica a folha de pagamento em dados abertos. Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo): o valor por mês é o subsídio, e o mês a mês conta só os dias no cargo. Sem 13º, férias ou auxílios. Por isso fica fora das comparações com quem tem a folha."))
         : h("p", { class: "aviso" }, `O Estado publica na folha de pagamento quanto cada servidor recebe, mês a mês, com o nome. Não publica os gastos por pessoa (residência oficial, carro, segurança${temViagensG(p) ? "" : ", viagens"}): aqui entra só o que vai para o bolso.${temViagensG(p) ? " As viagens estão na seção Viagens, mais abaixo." : ""}`),
       leiG(p) ? (p.af ? null : h("p", { class: "nota" }, FOLHA_GOV[e.folha.s] || "")) : h("p", { class: "nota" }, `Recebeu = o bruto do mês, já sem o abate-teto, antes do imposto de renda e da previdência. ${mf.nota || ""}`),
       leis.length ? h("ul", { class: "lista nota" }, leis.map((x) => h("li", null, `${maiuscula(nomeCargoG(x[0], p.fem))}: ${reaisC(x[2])} por mês desde ${fmtMes(x[1])}. ${x[4]}. `,
@@ -2498,7 +2502,7 @@
             const celula = (x, v) => (doGasto && verbaNaoLida(x) ? "não publicados" : doGasto && semVerbaCasa(x) ? "não há" : fmt(v));
             const semComparar = (doGasto || doCusto) && verbaNaoLida(p) !== verbaNaoLida(o);
             return h("tr", null, h("td", null, nome), h("td", { class: "num" }, celula(p, a)), h("td", { class: "num" }, celula(o, b)),
-              h("td", { class: semComparar ? "" : igual ? "" : dif > 0 ? "dif-mais" : "dif-menos" }, semComparar ? "não se compara" : igual ? "igual" : `${dif > 0 ? "+" : "−"}${fmt(Math.abs(dif))}${pct !== null ? ` (${pct > 0 ? "+" : ""}${pct}%)` : ""}`));
+              h("td", { class: semComparar ? "" : igual ? "" : dif > 0 ? "dif-mais" : "dif-menos" }, semComparar ? "não se compara" : igual ? "igual" : `${dif > 0 ? "+" : "−"}${fmt(Math.abs(dif))}${pct !== null ? ` (${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct)}%)` : ""}`));
           })))),
           verbaNaoLida(p) || verbaNaoLida(o) ? h("p", { class: "nota" }, `Os gastos do mandato ${[p, o].filter(verbaNaoLida).map((x) => `de ${x.n}`).join(" e ")} não são publicados na fonte que lemos: o custo por mês ${[p, o].filter(verbaNaoLida).length > 1 ? "deles" : "dele"} só tem o salário${verbaNaoLida(p) !== verbaNaoLida(o) ? ", e por isso a diferença com o outro não é calculada" : ""}.`) : null,
           h("div", { class: "acoes" },
@@ -3358,6 +3362,11 @@
   }
   // quem tem duas linhas seguidas no mesmo cargo (o reeleito) aparece com uma só
   const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...q, de: r[j].de, obs: [...new Set([r[j].obs, q.obs].filter(Boolean))].join("; ") || undefined }; else r.push(q); return r; }, []);
+  // o texto da lei (el.v[3]) já diz o dia em que o valor começa a valer ("a partir de 06/01/2027"): a data aparece uma vez só
+  function diaNaNorma(v) {
+    const m = String(v[3] || "").match(/a partir de \d{1,2}º?\/(\d{2})\/(\d{4})/);
+    return !!m && Number(m[2]) * 100 + Number(m[1]) === v[1];
+  }
   // a linha sobre o eleito, até a posse (a mesma de textoEleito, no gerar.mjs)
   function textoEleito(e, curto) {
     const el = e.el;
@@ -3662,7 +3671,7 @@
           otVigente(e) ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
         botaoCompartilhar(spec, "cartao"),
         e.el && e.el.gov ? (() => { const el = e.el, mudou = el.v && e.v && el.v[0] !== e.v[0] && el.v[1] >= Number(el.de.slice(0, 4)) * 100 + Number(el.de.slice(5, 7));
-          return h("p", { class: "caixa-nota", id: "gov-eleito" }, h("strong", null, textoEleito(e, false)), mudou ? [` A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês, a partir de ${fmtMes(el.v[1])}${el.v[3] ? ` (${String(el.v[3]).replace(/\.$/, "")})` : ""}. `, el.v[4] ? h("a", { href: el.v[4], target: "_blank", rel: "noopener" }, "Lei\u00a0ou\u00a0fonte\u00a0↗") : null] : null); })() : null,
+          return h("p", { class: "caixa-nota", id: "gov-eleito" }, h("strong", null, textoEleito(e, false)), mudou ? [` A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês${diaNaNorma(el.v) ? "" : `, a partir de ${fmtMes(el.v[1])}`}${el.v[3] ? ` (${String(el.v[3]).replace(/\.$/, "")})` : ""}. `, el.v[4] ? h("a", { href: el.v[4], target: "_blank", rel: "noopener" }, "Lei\u00a0ou\u00a0fonte\u00a0↗") : null] : null); })() : null,
         otVigente(e) ? blocoTJ(e) : null,
         e.recebe && !otVigente(e) ? h("p", { class: "caixa-nota" }, h("strong", null, `${e.recebe.texto}${e.recebe.bruto ? `: ${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}` : ""}. `),
           e.recebe.bruto ? "Quem é servidor de carreira pode escolher entre o salário do cargo de origem e o subsídio do cargo político. O valor da folha já tem o desconto do teto." : "") : null,
@@ -4634,7 +4643,9 @@
       return;
     }
     S.gov = null; S.cidade = null;
-    let id = caminho ? END.porCaminho.get(caminho) || (S.porId.has(caminho) ? caminho : null) : null;
+    // o endereço de quem ainda não tem página (os eleitos, antes da posse) já está em enderecos.json: sem a pessoa, é "não achamos"
+    const doCaminho = caminho ? END.porCaminho.get(caminho) : null;
+    let id = caminho ? (doCaminho && S.porId.has(doCaminho) ? doCaminho : S.porId.has(caminho) ? caminho : null) : null;
     if (!id && caminho && END.antigos[caminho] && S.porId.has(END.antigos[caminho])) {
       id = END.antigos[caminho]; // endereço que mudou: vai para o atual
       trocarEndereco(urlPessoa(S.porId.get(id), per) + location.hash);

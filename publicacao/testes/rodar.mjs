@@ -55,6 +55,13 @@ const lerDados = (arq) => JSON.parse(fs.readFileSync(path.join(SITE, "dados", ar
 const ENDERECOS = lerDados("enderecos.json").p;
 // só ids com página no build (antes da posse de 06/01/2027, o eleito já tem endereço em enderecos.json mas ainda não tem página)
 const primeiro = (prefixo) => { const id = Object.keys(ENDERECOS).filter((k) => k.startsWith(prefixo) && fs.existsSync(path.join(PUBLICAR, `${ENDERECOS[k]}.html`))).sort()[0]; return id ? `/${ENDERECOS[id]}` : null; };
+// o último mês do governo federal (Portal) e o geral (Câmara e Senado), alguém com os dois cargos e dados depois do mês do Portal, e um endereço
+// sem página no build (um eleito antes da posse)
+const EXEC_T = (() => { const D = lerDados("dados.json"), M = D.meta, nome = (m) => ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][(m % 100) - 1];
+  const exec = M.ultimo_mes_executivo || M.ultimo_mes;
+  const j = D.p.find((p) => p.k === "j" && ENDERECOS[p.id] && Math.floor(M.ultimo_mes / 100) === 2026 && (p.t || []).some((t) => t[0] === M.ultimo_mes));
+  return { exec: nome(exec), anoExec: Math.floor(exec / 100), geral: nome(M.ultimo_mes), atrasado: exec < M.ultimo_mes, doisCargos: j && j.id }; })();
+const SEM_PAGINA = Object.entries(ENDERECOS).filter(([id, c]) => id.startsWith("gov-") && !fs.existsSync(path.join(PUBLICAR, `${c}.html`))).map(([, c]) => c).sort()[0] || null;
 // o que cada página tem de ter (seletor e quantidade mínima); sem "ter", só valem as conferências comuns
 // o primeiro (por id) que recebeu 13º em 2025 (dados.json): a linha do 13º só existe para quem recebeu
 const primeiroCom13 = (prefixo) => {
@@ -676,6 +683,35 @@ const PAGINAS = [
   // o período inteiro do governo federal passa por dois mandatos a partir de jan/2027: o rótulo diz desde quando (Câmara e Senado continuam "Mandato todo")
   { nome: "periodo-governo-federal", url: ENDERECOS["dep-204536"] && "/lula", pagina: [/Desde fev\/2023/], semPagina: [/Mandato todo/] },
   { nome: "periodo-deputado", url: ENDERECOS["dep-204536"] ? `/${ENDERECOS["dep-204536"]}` : null, pagina: [/Mandato todo/] },
+  // o governo federal vai até o mês do Portal da Transparência (ultimo_mes_executivo), atrás dos da Câmara e do Senado: o rótulo do ano e o "Dados até"
+  { nome: "executivo-ultimo-mes-rotulo", url: ENDERECOS["dep-204536"] && "/lula?periodo=2026", pagina: [new RegExp(`em 2026 \\(até ${EXEC_T.exec}\\)`, "i")], semPagina: EXEC_T.atrasado ? [new RegExp(`\\(até ${EXEC_T.geral}\\)`)] : [],
+    depois: `(async () => { const h = await (await fetch(location.pathname)).text(); return h.includes("Dados até ${EXEC_T.exec}/${EXEC_T.anoExec}.") ? [] : ["o HTML entregue devia dizer Dados até ${EXEC_T.exec}/${EXEC_T.anoExec}: " + (h.match(/Dados até [^.<]*/) || [])[0]]; })()` },
+  // quem teve os dois cargos e hoje está no Congresso vai até o último mês com dados dele, que pode passar do mês do Portal
+  { nome: "executivo-ultimo-mes-dois-cargos", url: EXEC_T.doisCargos ? `/${ENDERECOS[EXEC_T.doisCargos]}?periodo=2026` : null, pagina: [new RegExp(`em 2026 \\(até ${EXEC_T.geral}\\)`, "i")] },
+  // o endereço de um eleito ainda sem página já está em enderecos.json: é "não achamos esta página", não um erro de carregamento
+  { nome: "eleito-sem-pagina", url: SEM_PAGINA ? `/${SEM_PAGINA}` : null, falhasEsperadas: SEM_PAGINA ? [`/${SEM_PAGINA}`] : [], pagina: [/Não achamos esta página/], semPagina: [/Não foi possível carregar/, /Cannot read/] },
+  // salário pela lei (sem folha): o valor por mês é o subsídio e o mês a mês conta só os dias no cargo, na página, no HTML entregue, no texto de compartilhar e na imagem
+  { nome: "salario-da-lei-textos", acao: true, url: ENDERECOS["gov-ap-clecio-luis"] ? `/${ENDERECOS["gov-ap-clecio-luis"]}` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const tela = limpo(document.querySelector("#app").textContent);
+      if (!tela.includes("o valor por mês é o subsídio, e o mês a mês conta só os dias no cargo")) f.push("a página não diz que o valor por mês é o subsídio");
+      if (/proporcional aos dias no cargo/.test(tela)) f.push("a página ainda diz proporcional aos dias no cargo");
+      const html = limpo(await (await fetch(location.pathname)).text());
+      if (!html.includes("o mês a mês conta só os dias no cargo") || /\\(bruto\\), pelos dias no cargo/.test(html)) f.push("o HTML entregue não tem o texto novo");
+      const textos = [], desenhar = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...r) { textos.push([String(t), x + this.measureText(t).width, this.canvas.width]); return desenhar.call(this, t, x, y, ...r); };
+      // outro período: a imagem é desenhada de novo, já com o fillText espiado
+      const pilula = [...document.querySelectorAll("button")].find((b) => /^Desde /.test(b.textContent.trim())); if (pilula) { pilula.click(); await esp(1500); }
+      const botao = [...document.querySelectorAll("button")].find((b) => /^(Enviar a imagem|Compartilhar imagem)$/.test(b.textContent));
+      if (!botao) return f.concat(["sem o botão da imagem"]);
+      botao.click(); await esp(3500);
+      const aviso = textos.find((t) => t[0].includes("O valor por mês é o subsídio; no mês a mês, só os dias no cargo."));
+      if (!aviso) f.push("a imagem não tem o aviso novo: " + JSON.stringify(textos.map((t) => t[0])).slice(-600));
+      else if (aviso[1] > aviso[2] - 40) f.push("o aviso da imagem passa da margem: " + Math.round(aviso[1]) + " de " + aviso[2]);
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
+      if (!zap.includes("(o subsídio oficial do cargo") || !zap.includes("o mês a mês conta só os dias no cargo")) f.push("o texto de compartilhar não tem o aviso novo");
+      return f; })()` },
   { nome: "comparar-sao-luis-com-sp", acao: true, url: primeiro("ver-2111300-"), depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
       const campo = document.querySelector("#busca-comparar"); if (!campo) return ["sem o campo Comparar"];
