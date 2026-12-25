@@ -3286,6 +3286,23 @@ def _mes_em_curso(caso):
     jan = pd.concat([mensal, pd.DataFrame([(f"p{i}", 2027, 1, 1000.0, 0.0) for i in range(4)], columns=mensal.columns)])
     f3 = site.meses_fechados(jan, cota, vazio, date(2027, 1, 20))
     caso("mês em curso: na virada do ano, janeiro em curso não fecha (fica o de dezembro)", f3["g"] == 202612)
+    # o período de uma pessoa: set a dez/2026, com salário fechado até nov, cota até ago e equipe até out; em dez, a ajuda de
+    # custo (pagamento único, que o site já tira do "por mês") não entra em gf nem em catsf
+    mm = pd.DataFrame([(2026, m, 46366.0 * (2 if m == 12 else 1), 40000.0 + m, 100000.0 + m) for m in (9, 10, 11, 12)],
+                      columns=["ano", "mes", "ganha", "custa", "equipe"])
+    cats = {(2026, 12, "ganha"): {"salario": 46366.0, "ajuda_de_custo": 46366.0}}
+    for m in (9, 10, 11, 12):
+        cats[(2026, m, "custa")] = {"cota_parlamentar": 40000.0 + m}
+        cats[(2026, m, "equipe")] = {"assessores_gabinete": 100000.0 + m}
+    em, extra = site.em_curso_do_periodo(mm, {"g": 202611, "c": 202608, "e": 202610}, lambda a, m, g: cats.get((a, m, g), {}))
+    caso("mês em curso: gf, cf e ef são o valor dos meses depois do último fechado de cada parte, sem a ajuda de custo",
+         abs(extra.get("gf", 0) - 46366) < 0.01 and abs(extra.get("cf", 0) - (160000 + 9 + 10 + 11 + 12)) < 0.01
+         and abs(extra.get("ef", 0) - (200000 + 11 + 12)) < 0.01 and "ajuda_de_custo" not in extra.get("catsf", {})
+         and abs(extra["catsf"].get("salario", 0) - 46366) < 0.01
+         and abs(extra["catsf"].get("assessores_gabinete", 0) - (200000 + 11 + 12)) < 0.01
+         and list(em["g"]) == [False, False, False, True] and list(em["e"]) == [False, False, True, True] and em["c"].all())
+    em0, extra0 = site.em_curso_do_periodo(mm, None, lambda a, m, g: cats.get((a, m, g), {}))
+    caso("mês em curso: sem os meses fechados (governo federal), nada fica de fora", extra0 == {} and not any(v.any() for v in em0.values()))
 
 
 if __name__ == "__main__":

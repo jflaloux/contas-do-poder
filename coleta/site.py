@@ -290,6 +290,36 @@ def _completo(cont, tot=None):
     return c
 
 
+def em_curso_do_periodo(mm, fechado, cats_do_mes):
+    """Os meses em curso de um período de uma pessoa (mm: ano, mes, ganha, custa, equipe), pelos meses fechados da Casa
+    (fechado: {"g", "c", "e"}: AAAAMM, meses_fechados; None = nenhum corte). Devolve ({"g", "c", "e"}: máscara dos meses
+    em curso de cada parte, extra) com extra = gf, cf, ef (o valor desses meses, que o site desconta antes de dividir) e
+    catsf (as categorias deles). cats_do_mes(ano, mes, grupo) dá {categoria: valor}. A ajuda de custo (pagamento único) fica
+    de fora de gf e catsf: o site já a tira do "por mês" em qualquer mês (app.js, unicosDe)."""
+    am = mm.ano.astype(int) * 100 + mm.mes.astype(int)
+    corte = {k: (fechado or {}).get(k) or 999999 for k in ("g", "c", "e")}
+    em_curso = {k: am > corte[k] for k in corte}
+    extra, catsf = {}, {}
+    for k, col in (("g", "ganha"), ("c", "custa"), ("e", "equipe")):
+        fora = mm[em_curso[k]]
+        if not len(fora):
+            continue
+        valor, de_cats = float(fora[col].sum()), {}
+        for a_, m_ in zip(fora.ano.astype(int), fora.mes.astype(int)):
+            for cat_, v in cats_do_mes(a_, m_, col).items():
+                if cat_ == "ajuda_de_custo":
+                    valor -= v
+                else:
+                    de_cats[cat_] = de_cats.get(cat_, 0.0) + v
+        if abs(valor) >= 0.005:
+            extra[k + "f"] = _r(valor)
+            for cat_, v in de_cats.items():
+                catsf[cat_] = catsf.get(cat_, 0.0) + v
+    if catsf:
+        extra["catsf"] = {k: _r(v) for k, v in catsf.items() if abs(v) >= 1}
+    return em_curso, extra
+
+
 def meses_fechados(mensal, cota, outros, hoje):
     """O último mês fechado de cada parte, numa Casa do Congresso (25/12/2026): {"g": salário, "c": gastos do mandato, "e":
     equipe}. Os meses depois dele estão em curso (a Câmara e o Senado ainda lançam valores do mês: cota, folha da equipe,
@@ -408,9 +438,7 @@ def executar():
         g = sum(totais.get((pid, a, "ganha"), 0.0) for a in anos)
         c = sum(totais.get((pid, a, "custa"), 0.0) for a in anos)
         e = sum(totais.get((pid, a, "equipe"), 0.0) for a in anos)
-        am = mm.ano.astype(int) * 100 + mm.mes.astype(int)
-        corte = {k: (fechado or {}).get(k) or 999999 for k in ("g", "c", "e")}
-        em_curso = {k: am > corte[k] for k in corte}
+        em_curso, extra = em_curso_do_periodo(mm, fechado, lambda a_, m_, g_: cats_em_curso.get((pid, a_, m_, g_), {}))
         # média por pessoa: só meses que têm o custo da equipe E a contagem de pessoas
         com_equipe = mm[(mm.pessoas > 0) & (mm.equipe > 0)].sort_values(["ano", "mes"])
         com_pessoas = mm[mm.pessoas > 0].sort_values(["ano", "mes"])
@@ -420,17 +448,6 @@ def executar():
                 for k, v in cats.loc[pid, a].items():
                     cat[k] = cat.get(k, 0.0) + v
         m = int(((mm.ganha > 0) | (mm.custa > 0) | (mm.equipe > 0)).sum())
-        # os meses em curso de cada parte: fora da contagem da média, com o valor em gf, cf, ef e nas categorias de catsf
-        extra, catsf = {}, {}
-        for k, col in (("g", "ganha"), ("c", "custa"), ("e", "equipe")):
-            fora = mm[em_curso[k]]
-            if len(fora) and abs(fora[col].sum()) >= 0.005:
-                extra[k + "f"] = _r(fora[col].sum())
-                for (a_, m_) in zip(fora.ano.astype(int), fora.mes.astype(int)):
-                    for cat_, v in cats_em_curso.get((pid, a_, m_, col), {}).items():
-                        catsf[cat_] = catsf.get(cat_, 0.0) + v
-        if catsf:
-            extra["catsf"] = {k: _r(v) for k, v in catsf.items() if abs(v) >= 1}
         # com o mês em curso fora, só os meses com equipe fechada contam para a média por pessoa
         com_equipe = com_equipe[~em_curso["e"].reindex(com_equipe.index, fill_value=False)]
         return {
