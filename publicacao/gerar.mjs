@@ -468,7 +468,13 @@ const CIDS_RESERVA = [...new Set(Object.values(SITUACAO0.reservas || {}).map((r)
 // as páginas que têm correção registrada (site/dados/correcoes.json, campo `paginas`: id de político, "governador/uf" ou "cidade/<código IBGE>"): o app só baixa o
 // correcoes.json, para mostrar o aviso no fim da página, nas páginas que estão nesta lista
 const REFS_CORRIGIDAS = [...new Set((((ler("correcoes.json", null) || {}).c) || []).flatMap((c) => c.paginas || []))].filter((r) => /^[A-Za-z0-9/_-]+$/.test(r));
-MODELO = MODELO.replace(/<\/head>/, `<meta name="correcoes-paginas" content="${esc(REFS_CORRIGIDAS.join(" "))}">\n<meta name="fontes-congeladas" content="${esc(FONTES_CONGELADAS)}">\n<meta name="fontes-fora-de-dia" content="${esc(JSON.stringify(FORA_DE_DIA))}">\n<meta name="reservas-tce" content="${esc(CIDS_RESERVA)}">\n${DADOS_BENS ? `<meta name="dados-bens" content="${esc(DADOS_BENS)}">\n` : ""}<meta name="dados-interior" content="${UFS_INT.join(" ")}">\n<meta name="dados-interior-cargo" content="${UFS_CARGO.join(" ")}">\n<meta name="dados-atualizados" content="${DATA_ATUALIZADA}">\n</head>`);
+// a lista vai em todas as páginas: os ids com o mesmo começo (até o último "-" ou "/") saem juntos, "ver-3304557-:390,290". O app.js (paginasCorrigidas) desfaz
+const agrupar = (refs) => {
+  const g = new Map();
+  for (const r of refs) { const i = Math.max(r.lastIndexOf("-"), r.lastIndexOf("/")) + 1, ini = r.slice(0, i); if (!g.has(ini)) g.set(ini, []); g.get(ini).push(r.slice(i)); }
+  return [...g].map(([ini, fins]) => (ini ? `${ini}:${fins.join(",")}` : fins.join(" "))).join(" ");
+};
+MODELO = MODELO.replace(/<\/head>/, `<meta name="correcoes-paginas" content="${esc(agrupar(REFS_CORRIGIDAS))}">\n<meta name="fontes-congeladas" content="${esc(FONTES_CONGELADAS)}">\n<meta name="fontes-fora-de-dia" content="${esc(JSON.stringify(FORA_DE_DIA))}">\n<meta name="reservas-tce" content="${esc(CIDS_RESERVA)}">\n${DADOS_BENS ? `<meta name="dados-bens" content="${esc(DADOS_BENS)}">\n` : ""}<meta name="dados-interior" content="${UFS_INT.join(" ")}">\n<meta name="dados-interior-cargo" content="${UFS_CARGO.join(" ")}">\n<meta name="dados-atualizados" content="${DATA_ATUALIZADA}">\n</head>`);
 {
   const vazio = '<div class="numeros" id="chips-info"></div>';
   if (!MODELO.includes(vazio)) throw new Error("index.html mudou: não achei o #chips-info vazio");

@@ -4910,7 +4910,9 @@
   // O aviso "esta página foi corrigida", no começo do bloco do erro de cada página que tem correção registrada (correcoes.json, campo `paginas`: o id do político,
   // "governador/uf" ou "cidade/<código IBGE>"). A lista de quem tem correção vem de <meta name="correcoes-paginas"> (o gerar.mjs): só nessas páginas o app baixa o
   // correcoes.json. Se não carregar, o aviso some em silêncio.
-  const paginasCorrigidas = () => ((document.querySelector('meta[name="correcoes-paginas"]') || {}).content || "").split(/\s+/).filter(Boolean);
+  // cada pedaço é um id inteiro ou o começo comum e os finais, "ver-3304557-:390,290" (gerar.mjs, agrupar)
+  const paginasCorrigidas = () => ((document.querySelector('meta[name="correcoes-paginas"]') || {}).content || "").split(/\s+/).filter(Boolean)
+    .flatMap((t) => { const i = t.indexOf(":"); return i < 0 ? [t] : t.slice(i + 1).split(",").map((fim) => t.slice(0, i) + fim); });
   function avisoCorrecoes(ref) {
     if (!ref || !paginasCorrigidas().includes(ref)) return null;
     const caixa = h("div", { class: "caixa-nota correcao-aviso", id: "correcoes-desta-pagina", hidden: true });
