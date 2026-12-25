@@ -887,6 +887,23 @@ const PAGINAS = [
       await new Promise((r) => setTimeout(r, 1500));
       const com = [...document.querySelectorAll("${cartoes}")].filter((c) => /Estamos revendo a estimativa da equipe dos senadores/.test(c.textContent)).map((c) => c.querySelector("h2, h3").textContent);
       return com.length === 1 && /^Senador/.test(com[0]) ? [] : ["o aviso devia estar só no cartão do Senado: " + JSON.stringify(com)]; })()` })),
+  // no ranking por equipe dos senadores, o aviso vem antes das listas de nomes
+  ...["equipe", "pessoas", "porPessoa"].map((m) => ({ nome: `aviso-equipe-ranking-${m.toLowerCase()}`, url: "/", acao: true, depois: `(async () => {
+      const esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      await esp(1500);
+      const abrir = [...document.querySelectorAll("button")].find((b) => /^Ver o ranking/.test(b.textContent)); if (abrir) { abrir.click(); await esp(800); }
+      const sen = [...document.querySelectorAll("#ranking .grupo-pilulas button")].find((b) => b.textContent === "Senadores"); if (!sen) return ["sem o ranking"]; sen.click(); await esp(800);
+      const sel = document.querySelector("#ranking #metrica"); sel.value = "${m}"; sel.dispatchEvent(new Event("change", { bubbles: true })); await esp(800);
+      const aviso = [...document.querySelectorAll("#ranking p.aviso")].find((x) => /Estamos revendo a estimativa da equipe dos senadores/.test(x.textContent)), lista = document.querySelector("#ranking .rank-lista");
+      return aviso && lista && aviso.compareDocumentPosition(lista) & Node.DOCUMENT_POSITION_FOLLOWING ? [] : ["o aviso devia vir antes da lista: " + !!aviso + " " + !!lista]; })()` })),
+  // vereador que começou depois do último mês da verba: o mês sem gasto é "—" e o que falta sair é "ainda não publicados"; a página não diz que a Câmara não publica
+  { nome: "gastos-mes-antes-do-cargo", acao: true, url: ENDERECOS["ver-5103403-110002120646"] ? `/${ENDERECOS["ver-5103403-110002120646"]}?periodo=2026` : null, depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const f = [], linhas = [...document.querySelectorAll("#mes-a-mes details.tabela tbody tr")].map((tr) => [...tr.cells].map((c) => c.textContent.replace(/\\u00a0/g, " ")));
+      const de = (m) => (linhas.find((l) => l[0] === m) || [])[2];
+      if (de("out/2026") !== "—" || de("nov/2026") !== "ainda não publicados") f.push("meses: " + JSON.stringify(linhas));
+      if (/não aparecem na fonte que lemos/.test((document.querySelector("#app") || document.body).textContent)) f.push("a página diz que a Câmara não publica");
+      return f; })()` },
   // "Como a conta fecha" de quem teve os dois cargos: com a equipe do Senado, sem a linha e sem a frase (a equipe era dos
   // suplentes), com o aviso no lugar; na Câmara a linha continua
   ...[["aviso-equipe-conta-camilo", "jun-1317896", "2024", true], ["aviso-equipe-conta-dias", "jun-3035730", "2026", true],

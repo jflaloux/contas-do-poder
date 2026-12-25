@@ -1694,7 +1694,7 @@
     const cargoPar = j.cg[1].g.toLowerCase(), casaPar = S.porId.get(j.cg[1].id) && S.porId.get(j.cg[1].id).k === "s" ? "o Senado" : "a Câmara";
     const quando = maiuscula(nomePeriodo(k, false));
     const expl = [];
-    if (n.par === 0) expl.push(`${quando}, ${j.n} passou os ${n.e} meses no ministério, licenciado do mandato de ${cargoPar}. O salário desses meses foi pago por ${casaPar}, mas é o salário de ministro: aparece só na coluna do ministério. Como ${cargoPar}, sem exercer o mandato, não recebeu nada a mais.`);
+    if (n.par === 0) expl.push(`${quando}, ${j.n} passou os ${n.e} meses no ministério, licenciado do mandato de ${cargoPar}. O salário desses meses foi pago ${casaPar === "a Câmara" ? "pela Câmara" : "pelo Senado"}, mas é o salário de ministro: aparece só na coluna do ministério. Como ${cargoPar}, sem exercer o mandato, não recebeu nada a mais.`);
     else if (n.e === 0) expl.push(`${quando}, ${j.n} passou os ${n.par} meses exercendo o mandato de ${cargoPar}, fora do ministério.`);
     else expl.push(`${quando}, foram ${n.e} ${n.e === 1 ? "mês" : "meses"} no ministério e ${n.par} ${n.par === 1 ? "mês" : "meses"} exercendo o mandato de ${cargoPar}. Cada coluna tem só os meses daquele cargo: o salário entra uma vez por mês, no cargo em que ele estava; ${rev ? "cota" : "cota e equipe do gabinete"}, nos meses do mandato; jetons e viagens, nos meses do ministério.`);
     if (!rev && n.par === 0 && cols[1].r && cols[1].r.e) expl.push(`${casaPar === "a Câmara" ? "A Câmara" : "O Senado"} ainda registrou ${reais(cols[1].r.e)} com a equipe do gabinete no período, mesmo sem exercer o mandato; como toda equipe, fica à parte.`);
@@ -2080,7 +2080,7 @@
     // pagamento único do mês (vereador): o valor continua no mês, como a fonte mostra, e a página marca quanto dele fica fora da média
     const un = (mes) => ((UNICOS[p.k] && p.un) || []).filter((x) => x[0] === mes).reduce((s, x) => s + x[1], 0);
     // mês sem valor de gasto: não lido (Assembleia sem os gastos lidos, ano fora da verba) ou sem gasto em nome da pessoa; nunca R$ 0
-    const semValor = (ano) => (gastosNaoLidos(p, ano) ? "nao" : semMesDeGasto(p, ano) ? "sem" : null);
+    const semValor = (ano) => (gastosNaoLidos(p, ano) && !aEspera(p, ano) ? "nao" : semMesDeGasto(p, ano) ? "sem" : null);
     return p.t.filter((t) => ano === null || Math.floor(t[0] / 100) === ano).map((t) => ({ aaaamm: t[0], g: t[1], c: t[2], e: t[3], pes: t[4], ra: t[5] || 0, sv: verbaPendente(p, t[0]) || (t[2] ? null : semValor(String(Math.floor(t[0] / 100)))), un: un(t[0]) }));
   }
   const nomeMes = (q) => `${MESES[(q.aaaamm % 100) - 1]}/${Math.floor(q.aaaamm / 100)}`;
@@ -4216,6 +4216,8 @@
       const ptxt = R.casa === "e" ? "integrantes do governo" : grupoTxt;
       const caixa = h("div", { class: "grafico" });
       add(corpo,
+        // a equipe dos senadores está em revisão: o aviso vem antes da lista, que traz nomes com esses valores
+        R.casa === "s" && AVISO_EQUIPE_SENADO && ["equipe", "pessoas", "porPessoa"].includes(R.metrica) ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
         eu >= 0 ? h("div", { class: "estatisticas" },
           estatistica(nomeMetrica(R.metrica, G()), M.fmt(lista[eu].v), med !== null ? `Mediana: ${M.fmt(med)}` : null),
           estatistica("Posição", `${eu + 1}º`, `de ${num(lista.length)} ${grupoTxt}${R.uf && !semUF() ? ` de ${R.uf}` : ""}${R.noCargo ? ", só quem está no cargo hoje" : ""}`)) : null,
@@ -4236,7 +4238,7 @@
         } }, "Baixar esta lista (CSV)")) : null,
         h("ul", { class: "lista nota" },
           R.metrica === "cota" && R.casa === "d" ? h("li", null, "O limite da cota muda por estado, de R$ 41,6 mil (DF) a R$ 58,5 mil (RR) por mês, por causa do preço das passagens.") : null,
-          R.casa === "s" && ["equipe", "pessoas", "porPessoa"].includes(R.metrica) ? h("li", null, `A equipe do Senado é uma estimativa feita a partir da folha de pagamento. ${AVISO_EQUIPE_SENADO}`) : null,
+          R.casa === "s" && ["equipe", "pessoas", "porPessoa"].includes(R.metrica) ? h("li", null, `A equipe do Senado é uma estimativa feita a partir da folha de pagamento.`) : null,
           (R.casa === "d" || R.casa === "s") && ["custo", "ganha"].includes(R.metrica) ? h("li", null, "A ajuda de custo, paga de uma vez (na posse, por exemplo), não entra no valor por mês: dividida por poucos meses, faria parecer mais caro quem teve menos meses no período. Ela aparece à parte, na página de cada pessoa.") : null,
           R.casa === "v" && S.D.p.some((q) => q.k === "v" && q.cid === R.cid && q.un) ? h("li", null, "O pagamento único (retroativos, conversão de férias), pago de uma vez, não entra no valor por mês: aparece à parte, na página de cada vereador.") : null,
           R.casa === "v" && !(infoG(G()) || {}).verba_nome ? h("li", null, (infoG(G()) || {}).sem_verba ? `${infoG(G()).sem_verba} Por isso não há ranking de verba.`
