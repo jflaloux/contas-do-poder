@@ -166,7 +166,8 @@ await caso(TIPOS.dep.id, TIPOS.vereador.id, "2025", { Cota: [null, NA, NC], Verb
 await caso(TIPOS.vereadorVitoria.id, TIPOS.dep.id, "2025", { Gastos: ["não há", null, NC], Custo: [null, null, /%/] });
 
 const NJ = [NA, null, NC];
-const comJetons = um((p, r) => p.k === "e" && r.cats.jetons > 0);
+// quem teve os dois cargos aparece na busca do Comparar pela página conjunta, não pela do ministério: o caso pega quem só foi ministro
+const comJetons = um((p, r) => p.k === "e" && r.cats.jetons > 0 && !porId.has(p.id.replace("exe-", "jun-")));
 await caso(TIPOS.dep.id, comJetons.id, "2025", { Jetons: NJ });
 await caso(EXTRAS.bruno[0].id, TIPOS.vereador.id, "2026", { Gastos: ["ainda não publicados", null, NC], Custo: [null, null, NC] }, /ainda não publicou/);
 await caso(EXTRAS.kajuru[0].id, TIPOS.dep.id, "2025", { Cota: [/^R\$\s0$/, null, null], Custo: [null, null, /%/] });
