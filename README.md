@@ -253,6 +253,42 @@ Os outros usos do zip do TSE (Assembleias, Tribunais de Contas, municípios, ben
 a parte que precisa dele fica com o que já estava gravado (os vereadores eleitos, em `municipios`) ou falha, com o erro na
 situação, e o que já estava gravado continua.
 
+**A virada de 06/01/2027 (temporário: sai do projeto depois da posse).** Os governadores e vices eleitos tomam posse em
+06/01/2027 (EC 111/2021). Os dados já trazem a troca (bloco `el`), e no navegador ela acontece sozinha à 0h; o HTML pronto,
+que os buscadores e as prévias de link leem, só muda num build feito nesse dia, e o build só roda quando chega algo ao
+`main`. O workflow `.github/workflows/posse-2027.yml` faz esse push de madrugada:
+
+- **Como usar:** em 05/01/2027, entre 18h15 e 23h59 (Brasília), aba **Actions** → **Posse de 06/01/2027** → **Run workflow**,
+  sem marcar o ensaio (ou `gh workflow run posse-2027.yml --ref main`). O primeiro job espera até 23h50 e o segundo publica à
+  0h05 (são dois porque um job dura no máximo 6 horas).
+- **O que publica:** o que estiver no `main` à 0h05 (o que chegou durante a espera entra), mais as datas das páginas
+  (`publicacao/lastmod.json`), num commit só. Nenhum robô roda e nenhum dado muda. Depois, espera até 20 minutos e confere no
+  ar se `/governadores` mostra os 27 eleitos.
+- **Uma vez só:** antes de enviar, olha se o site já mostra os eleitos e se já chegou ao `main` algum commit feito depois da 0h
+  (o push dele também faz o build); nos dois casos, só confere. As execuções entram numa fila própria, uma por vez. Se outro
+  push chegar no meio e o GitHub recusar o da tarefa, ela tenta de novo sobre o `main` novo (até 5 vezes) com um commit vazio,
+  sem refazer o build nem as datas, para o pior caso (~80 min) caber no prazo do job (90 min).
+- **Com a rodada semanal em andamento** (05/01 é terça), o commit vai vazio, sem o `lastmod.json`, que a rodada também grava:
+  o Cloudflare Pages faz o build do mesmo jeito, e a rodada salva depois sem conflito.
+- **Trava de data:** fora da janela (05/01/2027, 18h15, a 06/01/2027, 23h59), nada se publica, e a execução termina em
+  vermelho, com o motivo.
+- **Ensaio** (a opção do Run workflow, em qualquer dia): faz tudo com o dia simulado (`GERAR_HOJE`), menos o commit e o push, e
+  confere se a página no ar abre do servidor do GitHub. Nunca publica: é um job à parte, com chave só de leitura
+  (`contents: read`), e o script recusa o commit e o push sem `ENSAIO=nao`. Por isso não prova a permissão de envio, que é a
+  mesma que a rodada semanal usa toda semana. Convém repetir depois de cada mudança no site até 05/01.
+- **Se falhar** (build que não passa, push que não entra, página que não muda), a execução termina em vermelho com a razão. A
+  saída é qualquer push para o `main` em 06/01, com o `git pull --ff-only` antes: o commit da tarefa pode já ter entrado.
+- **Depois, sempre:** o commit da tarefa entra só no GitHub. Antes de qualquer push ou rodada no computador,
+  `git pull --ff-only`; o push seguinte leva o commit também ao Codeberg. Se o pull recusar, porque já há commit
+  local: `git pull --no-rebase` (junta os dois com um merge) e o push. Sem o pull, o GitHub recusa o push e o Codeberg aceita, e os
+  dois ficam diferentes; a saída é a mesma, `git pull --no-rebase` e push. Nunca rebase num commit que já foi ao Codeberg:
+  o `git pull --rebase` (que a rodada do Brasil também faz, em `rotina/semana-brasil.sh`) tira esse commit do ramo local, ou
+  o reescreve, e o Codeberg recusa os pushes seguintes.
+
+A lógica fica em `rotina/posse_2027.py`; os testes, com horas simuladas e um repositório local, em
+`python3 rotina/testes_posse_2027.py` (só a biblioteca padrão). Para tirar do projeto: esses dois arquivos, o workflow e esta
+parte.
+
 **Plano B: a Câmara e o Senado lidos do Mac.** Se a rodada de terça e a segunda tentativa (acima) não leram a Câmara e o
 Senado porque os sites não responderam ao GitHub, a leitura se faz no Mac, que está no Brasil. Antes: a falha foi falta de
 resposta (a situação e o resumo da execução dizem o tipo do erro); depois de um bloqueio (403, conexão cortada ou

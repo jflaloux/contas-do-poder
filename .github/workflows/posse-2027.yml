@@ -1,0 +1,105 @@
+# TEMPORÁRIO: sai do projeto depois da posse de 06/01/2027, com rotina/posse_2027.py, rotina/testes_posse_2027.py e a parte do
+# README ("A virada de 06/01/2027").
+#
+# Os governadores e vices eleitos em 2026 tomam posse em 06/01/2027 (EC 111/2021). Os dados já estão no repositório; o HTML
+# pronto só troca num build feito nesse dia, e o Cloudflare Pages só faz o build quando chega algo ao main. Esta tarefa espera
+# até 0h05 (Brasília), refaz publicacao/lastmod.json, faz um commit, envia ao main e confere no ar se /governadores mostra os
+# eleitos. Publica só o que já está no main: nenhum robô roda e nenhum dado muda. Tudo o que decide está em
+# rotina/posse_2027.py, testado com horas simuladas.
+#
+# Só roda quando alguém aperta o botão: Actions > "Posse de 06/01/2027" > Run workflow, em 05/01/2027 entre 18h15 e 23h59
+# (Brasília), sem marcar o ensaio. Fora da janela (05/01, 18h15, a 06/01, 23h59), nada se publica, e a execução acaba em
+# vermelho, com o motivo.
+#
+# O ensaio nunca publica: é um job à parte, com chave só de leitura; os dois jobs da publicação não rodam nele; e o script
+# recusa o commit e o push sem ENSAIO=nao. Só a opção desmarcada ("false") vale como publicação: qualquer outro valor é ensaio.
+
+name: Posse de 06/01/2027
+run-name: ${{ format('{0}', inputs.ensaio) == 'false' && 'Posse de 06/01/2027' || 'Posse de 06/01/2027 (ensaio, não publica)' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ensaio:
+        description: "Ensaio: faz tudo com o dia simulado, menos o commit e o push (serve em qualquer dia)"
+        type: boolean
+        default: false
+
+# a chave de escrita só existe no job que publica
+permissions:
+  contents: read
+
+# grupo próprio: não espera a rodada semanal (atualizar-dados) nem a segura. Uma execução por vez: o botão apertado de novo fica
+# na fila e, na vez dele, vê que o site já mudou. O ensaio tem fila à parte, para não segurar a publicação.
+concurrency:
+  group: ${{ format('{0}', inputs.ensaio) == 'false' && 'posse-2027' || 'posse-2027-ensaio' }}
+  cancel-in-progress: false
+
+env:
+  ENSAIO: ${{ format('{0}', inputs.ensaio) == 'false' && 'nao' || 'sim' }}
+
+jobs:
+  ensaio:
+    if: github.repository == 'jflaloux/contas-do-poder' && format('{0}', inputs.ensaio) != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Preparar o Node
+        uses: actions/setup-node@v7.1.0
+        continue-on-error: true  # sem ele, fica o Node do servidor (também o 22)
+        with:
+          node-version: "22"
+
+      - name: Testes da tarefa
+        run: python3 rotina/testes_posse_2027.py
+
+      - name: Ensaiar com o dia 06/01/2027 (sem commit e sem push)
+        env:
+          GH_TOKEN: ${{ github.token }}  # só para ver se a rodada semanal está em andamento
+        run: python3 rotina/posse_2027.py ensaiar
+
+  # dois jobs porque cada um pode durar no máximo 6 h: este confere a data e espera até 23h50 (5h35 desde as 18h15)
+  esperar:
+    if: github.repository == 'jflaloux/contas-do-poder' && format('{0}', inputs.ensaio) == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Conferir a data e esperar até 23h50 (Brasília)
+        run: python3 rotina/posse_2027.py esperar
+
+  publicar:
+    needs: esperar  # se o de cima falhar (fora da janela) ou não rodar (ensaio), este não roda
+    if: format('{0}', inputs.ensaio) == 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90  # o pior caso leva ~80 min (há teste)
+    permissions:
+      contents: write
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          ref: main  # o script busca o main de novo à 0h05: o que chegar enquanto espera entra
+
+      - name: Preparar o Node (para o build que confere o site e refaz as datas das páginas)
+        uses: actions/setup-node@v7.1.0
+        continue-on-error: true
+        with:
+          node-version: "22"
+
+      - name: Publicar depois da 0h de 06/01 e conferir no ar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 rotina/posse_2027.py publicar
