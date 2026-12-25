@@ -921,8 +921,12 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   verba nem o “custo por mês” (seria só o salário: fica “vai para o bolso”), com uma nota; em Vitória, só a lista de verba sai. A
   posição entre os colegas diz “recebe”, e o Comparar mostra “não publicados” e “não se compara” onde só um dos lados tem a verba.
   No Comparar, cada linha de cada pessoa sai de uma função só (`dadoComparar`, no `app.js`): valor publicado (inclusive zero), “não
-  publicados”, “não se aplica” ou “não há”. A diferença só é calculada entre dois valores publicados; a do custo, quando não falta gasto de
-  nenhum dos dois ou quando falta dos dois. `publicacao/testes/comparar.mjs` confere todos os tipos de cargo aos pares.
+  publicados”, “não se aplica”, “não há”, “—” (nenhum mês do dado) ou “só parte do período”. A diferença só é calculada entre dois valores
+  publicados; a do custo, entre dois com os gastos completos ou entre dois que só têm o salário. `publicacao/testes/comparar.mjs` confere todos os tipos de cargo aos pares.
+- Sem o número dos gastos (`gastosTxt`, no `app.js` e no `gerar.mjs`): “não há” (a Câmara não tem verba), “ainda não publicados” (todos os meses no
+  cargo ainda por sair), “só parte do período”, “não publicados” ou “—” (nenhum mês de gasto de quem não estava em exercício). Deputado federal e senador em
+  exercício (salário e equipe na maior parte dos meses) sem nota na cota têm R$ 0, que é o dado publicado. Na lista leve, sem o mês a mês, o `gerar.mjs` marca
+  em `p.ap` os períodos todos por sair.
 - Pagamento único de vereador (`pagamento_unico` em camaras.json, com `aj` e `un`: o mês, o valor, a nota e o link; hoje Vitória e 15
   vereadores de Cuiabá): `UNICOS` (`app.js` e `gerar.mjs`) ganhou `v`, e o valor sai do por mês, da mediana, da posição, do ranking e do
   Comparar, como a ajuda de custo de deputado e senador. A página mostra o bloco “Pago de uma vez” com a nota do mês e o link

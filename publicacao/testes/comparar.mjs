@@ -27,6 +27,16 @@ const TIPOS = {
   prefeito: nome("Ricardo Nunes", (p) => p.k === "p"), secretario: um((p) => p.k === "p" && /^Secret/.test(p.g)), subprefeito: um((p) => p.k === "p" && /^Subpref/.test(p.g)),
   governador: porId.get("gov-sp-tarcisio-de-freitas"), ministroDiarias: um((p, r) => p.k === "t" && r.c > 0), ministroSemDiarias: um((p, r) => p.k === "t" && !r.c),
 };
+// quem não é titular de ano cheio: suplentes, sem mês de equipe ou de gasto, gasto só em parte. [pessoa, período]
+const acha = (n, f) => { const p = todos.find((q) => q.n === n && f(q)); if (!p) { console.error("não achei " + n); process.exit(1); } return p; };
+const EXTRAS = {
+  cazeca: [acha("Fabiano Cazeca", (p) => p.per["2025"]), "2025"], augusta: [acha("Augusta Brito", (p) => p.per["2024"]), "2024"],
+  bruno: [acha("Bruno Farias", (p) => p.k === "v"), "2026"], aderaldo: [acha("Aderaldo Pinto", (p) => p.per.leg), "leg"],
+  carlos: [acha("Carlos Gomes", (p) => p.k === "d" && p.per["2024"]), "2024"], simone: [acha("Simone Tebet", (p) => p.per["2025"]), "2025"],
+  // em exercício sem nota na cota (R$ 0 é o dado), estorno sem mês de gasto e verba toda por sair
+  kajuru: [acha("Jorge Kajuru", (p) => p.k === "s"), "2025"], amom: [acha("Amom Mandel", (p) => p.k === "d"), "2023"],
+  milton: [acha("Milton Vieira", (p) => p.k === "d"), "2024"], gahyva: [acha("FRED GAHYVA", (p) => p.k === "v"), "2026"],
+};
 for (const [t, p] of Object.entries(TIPOS)) if (!p) { console.error("sem ninguém para o tipo " + t); process.exit(1); }
 
 // o que o dado tem (independente do app): pode aparecer "R$ 0" ou "0" nesta linha?
@@ -39,15 +49,24 @@ const semGasto = (x, k) => {
   if (x.k === "v" && (!c.verba_nome || (c.verba_fora || []).some((a) => k === "leg" || a === k))) return true;
   return !(x.k === "v" ? daCasaLida(x, k) : todos.some((q) => q.k === "a" && q.uf === x.uf && Object.values(q.per).some((r) => r.c > 0)));
 };
+// deputado federal ou senador em exercício: sem nota na cota, o R$ 0 é o dado publicado
+const emExercicio = (x, r) => (x.k === "d" || x.k === "s") && !!r.mg && r.me >= r.m / 2;
+// só dos dados: equipe exige mês de equipe (me); gastos, cota e verba exigem mês de gasto (mc), valor (estorno) ou exercício
+const temGasto = (x, r) => r.mc > 0 || !!r.c || emExercicio(x, r);
 function podeZero(x, k, linha) {
-  const r = x.per[k] || {}, legis = x.k === "a" || x.k === "v", bolso = ["p", "g", "t"].includes(x.k);
+  const r = x.per[k] || {}, legis = x.k === "a" || x.k === "v", bolso = ["p", "g", "t"].includes(x.k), federal = x.k === "d" || x.k === "s";
   if (linha === "Vai para o bolso" || linha === "Custo por mês") return true;
-  if (linha === "Jetons") return !bolso;
-  if (linha.startsWith("Gastos")) return !semGasto(x, k);
-  if (linha.startsWith("Cota")) return x.k === "d" || x.k === "s" || (x.k === "j" && r.me > 0);
-  if (linha.startsWith("Verba")) return legis && !semGasto(x, k);
-  const tem = x.k === "d" || x.k === "s" || ((legis || x.k === "j") && r.me > 0);
-  return linha === "Equipe do gabinete" ? tem : tem && !(r.e > 0);
+  if (linha === "Jetons") return !bolso && !federal;
+  if (linha.startsWith("Gastos")) return !semGasto(x, k) && temGasto(x, r);
+  if (linha.startsWith("Cota")) return (federal || (x.k === "j" && r.me > 0)) && temGasto(x, r);
+  if (linha.startsWith("Verba")) return legis && !semGasto(x, k) && temGasto(x, r);
+  return r.me > 0 && (linha === "Equipe do gabinete" || !(r.e > 0));
+}
+// o que entra no custo, também pelos dados
+function classe(x, k) {
+  const r = x.per[k] || {}, legis = x.k === "a" || x.k === "v";
+  if (semGasto(x, k)) return legis && r.c > 0 ? "parcial" : "salario";
+  return temGasto(x, r) || (legis && casa(x).sem_verba) ? "completo" : "sem";
 }
 
 const srv = spawn(process.execPath, [path.join(RAIZ, "publicacao", "servir.mjs")], { env: { ...process.env, PORT: "8947", PUBLICAR_DIR: PUB }, stdio: "ignore" });
@@ -89,8 +108,11 @@ async function comparar(p, o, k) {
   for (const [linha, a, b, dif] of r.linhas) {
     linhasVistas++;
     for (const [x, v] of [[p, a], [o, b]]) if ((v === "R$ 0" || v === "0") && !podeZero(x, k, linha)) falhas.push(`${id}: "${v}" sem dado publicado em ${linha} (${x.n})`);
-    const texto = (v) => /^não /.test(v);
-    if (linha === "Custo por mês") { if ((dif === "não se compara") !== (semGasto(p, k) !== semGasto(o, k))) falhas.push(`${id}: custo ${a} | ${b} | ${dif}`); }
+    const texto = (v) => /^não |^ainda não |^—$|^só parte/.test(v);
+    if (linha === "Custo por mês") {
+      const c1 = classe(p, k), c2 = classe(o, k);
+      if ((dif !== "não se compara") !== (c1 === c2 && (c1 === "completo" || c1 === "salario"))) falhas.push(`${id}: custo (${c1} x ${c2}) ${a} | ${b} | ${dif}`);
+    }
     else if ((texto(a) || texto(b) || /diárias/.test(a) !== /diárias/.test(b)) && dif !== "não se compara") falhas.push(`${id}: diferença sem os dois valores em ${linha}: ${a} | ${b} | ${dif}`);
   }
   return r;
@@ -104,6 +126,17 @@ for (const p of lista) {
   if (p.k === "g" || p.k === "t" || !p.per["2025"]) continue;
   await abrir(p, "2025");
   for (const o of lista) if (o.id !== p.id && o.per["2025"] && o.per["2025"].m > 0) await comparar(p, o, "2025");
+}
+// os casos de quem não é titular de ano cheio, nos dois sentidos; e, no Legislativo, 2026 e o mandato inteiro (um tipo de cada, sem repetir os pares de 2025)
+const tem = (p, k) => p.per[k] && p.per[k].m > 0, temSecao = (p) => p.k !== "g" && p.k !== "t";
+const UM_DE_CADA = ["dep", "sen", "estadual", "estadualSemVerba", "vereador", "vereadorFora", "vereadorEquipe2"].map((t) => TIPOS[t]);
+if (!so.length) {
+  for (const [p, k] of Object.values(EXTRAS)) {
+    const outros = [...UM_DE_CADA, TIPOS.ministro].filter((o) => o.id !== p.id && tem(o, k));
+    if (temSecao(p) && tem(p, k)) { await abrir(p, k); for (const o of outros) await comparar(p, o, k); }
+    for (const o of outros.slice(0, 3)) if (temSecao(o)) { await abrir(o, k); await comparar(o, p, k); }
+  }
+  for (const k of ["2026", "leg"]) for (const p of UM_DE_CADA) if (tem(p, k)) { await abrir(p, k); for (const o of UM_DE_CADA) if (o.id !== p.id && tem(o, k)) await comparar(p, o, k); }
 }
 
 // os casos do pedido, célula a célula
@@ -124,7 +157,7 @@ const verbaFederal = { Verba: [NA, /^R\$ [\d.]+$/, NC] };
 await caso(TIPOS.presidente.id, TIPOS.estadual.id, "2025", verbaFederal);
 await caso(TIPOS.vice.id, TIPOS.vereador.id, "2025", verbaFederal);
 await caso(TIPOS.ministro.id, TIPOS.estadualMA.id, "2025", verbaFederal);
-await caso("dep-204549", TIPOS.estadualSemVerba.id, "2025", { Gastos: [null, NP, NC], Custo: [null, null, NC] }, /não são publicados na fonte que lemos/);
+await caso("dep-204549", TIPOS.estadualSemVerba.id, "2025", { Gastos: [null, NP, NC], Custo: [null, null, NC] }, /não foram lidos/);
 await caso("dep-204549", TIPOS.vereadorFora.id, "2025", { Gastos: [null, NP, NC], Custo: [null, null, NC] });
 await caso("jun-2104535", TIPOS.dep.id, "2025", { Cota: [NA, null, NC], "Equipe do": [NP, null, NC], "Pessoas na": [NP, null, NC], "Por pessoa": [NP, null, NC] });
 await caso("jun-2104535", TIPOS.dep.id, "2026", { "Equipe do": [/^R\$ [\d.]+$/, null, null], "Pessoas na": [NP, null, NC], "Por pessoa": [NP, null, NC] });
@@ -132,6 +165,12 @@ await caso("jun-593253", TIPOS.dep.id, "2024", { Gastos: [/^R\$ [1-9]/, null, nu
 await caso(TIPOS.dep.id, TIPOS.vereador.id, "2025", { Cota: [null, NA, NC], Verba: [NA, null, NC], "Equipe do": [null, NP, NC], "Pessoas na": [null, NP, NC] });
 await caso(TIPOS.vereadorVitoria.id, TIPOS.dep.id, "2025", { Gastos: ["não há", null, NC], Custo: [null, null, /%/] });
 
+const NJ = [NA, null, NC];
+const comJetons = um((p, r) => p.k === "e" && r.cats.jetons > 0);
+await caso(TIPOS.dep.id, comJetons.id, "2025", { Jetons: NJ });
+await caso(EXTRAS.bruno[0].id, TIPOS.vereador.id, "2026", { Gastos: ["ainda não publicados", null, NC], Custo: [null, null, NC] }, /ainda não publicou/);
+await caso(EXTRAS.kajuru[0].id, TIPOS.dep.id, "2025", { Cota: [/^R\$\s0$/, null, null], Custo: [null, null, /%/] });
+await caso(TIPOS.vereadorEquipe2.id, TIPOS.vereador.id, "leg", { Gastos: ["só parte do período", null, NC], Custo: [null, null, NC] }, /só parte do período/);
 await nav.fechar(); srv.kill();
 const salvar = process.argv.find((a) => a.startsWith("--salvar="));
 if (salvar) fs.writeFileSync(salvar.slice(9), JSON.stringify({ tipos: Object.fromEntries(Object.entries(TIPOS).map(([t, p]) => [p.id, t])), tabelas }, null, 1));

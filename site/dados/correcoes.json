@@ -5,8 +5,8 @@
       "data": "2026-12-25",
       "titulo": "Comparar: R$ 0 onde o dado não é publicado",
       "texto": [
-        "Desde 29 de setembro de 2026, na seção Comparar, algumas linhas mostravam R$ 0, ou zero pessoas, onde o dado não é publicado ou não se aplica ao cargo, e calculavam a diferença, como “−100%”; a do custo por mês saía mesmo quando faltavam os gastos de só um dos dois. Aconteceu com prefeito, vice-prefeito, secretários e subprefeitos, com vereadores, com presidente, vice-presidente e ministros e, na verba do gabinete e no número de pessoas, com deputados federais e senadores; desde 1º de outubro, também com deputados estaduais; desde 2 de outubro, com governadores, vice-governadores e ministros dos tribunais.",
-        "Agora a linha diz “não publicados”, “não se aplica” ou “não há”, e a diferença só é calculada entre dois valores publicados. A do custo por mês é calculada quando não falta gasto de nenhum dos dois, ou quando falta dos dois. Os valores de cada página não mudaram. O erro foi nosso."
+        "Desde 29 de setembro de 2026, o Comparar podia mostrar R$ 0 onde o dado não é publicado, não foi lido ou não se aplica, e calcular a diferença, como “−100%”. Acontecia com cargos das Prefeituras, vereadores, presidente, vice, ministros, deputados federais e senadores; desde 1º de outubro, também com deputados estaduais; e, desde 2 de outubro, com governadores, vices e ministros dos tribunais. O mesmo R$ 0 podia aparecer no texto de compartilhar, na imagem e em algumas páginas.",
+        "Agora a linha sem valor mostra “—” ou diz o motivo, sem diferença; o texto de compartilhar, a imagem e as páginas também mostram “—” ou o motivo. O custo por mês só é comparado entre duas pessoas com os gastos completos ou entre duas em que o custo só tem o que vai para o bolso. Esta correção não mudou os valores das páginas. O erro foi nosso."
       ]
     },
     {

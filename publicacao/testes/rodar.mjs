@@ -794,6 +794,50 @@ const PAGINAS = [
       await new Promise((r) => setTimeout(r, 1500));
       const t = (document.querySelector("nav.cargos") || {}).textContent || "";
       return t.includes("O custo como vereador inclui os gastos do mandato, quando publicados; o da Prefeitura só tem o que a pessoa recebe.") ? [] : ["a faixa dos dois cargos não diz o que o custo inclui: " + t]; })()` },
+  // equipe com custo e sem a contagem (Marina Silva, deputada, em 2026): "—" na página, só o custo no texto de compartilhar, fora do ranking de
+  // pessoas com a frase certa. Nunca "0 pessoas"
+  // deputada sem nenhum mês de equipe: "—" sem diferença, com a nota (e não "0" nem "não publicados"). O zero de verdade que continua: os gastos com
+  // mês publicado e sem valor, que o comparar.mjs confere pelos dados
+  { nome: "comparar-sem-mes-de-equipe", acao: true, url: ENDERECOS["dep-208297"] ? `/${ENDERECOS["dep-208297"]}?periodo=2025` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      const campo = document.querySelector("#busca-comparar"); if (!campo) return ["sem o campo Comparar"];
+      campo.focus(); await esp(2500); campo.value = "Tabata Amaral"; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(600);
+      const b = document.querySelector("#comparar .sugestoes button"); if (!b) return ["a busca não achou Tabata Amaral"];
+      b.click(); await esp(900);
+      const linhas = [...document.querySelectorAll("#comparar .comp-tabela tbody tr")].map((tr) => [...tr.cells].map((c) => limpo(c.textContent)));
+      for (const nome of ["Equipe do gabinete", "Pessoas na equipe", "Por pessoa da equipe"]) {
+        const l = linhas.find((x) => x[0] === nome);
+        if (!l || l[1] !== "—" || l[3] !== "não se compara") f.push(nome + " devia mostrar — sem diferença: " + JSON.stringify(l));
+      }
+      if (!document.querySelector("#comparar").textContent.includes("a fonte não traz gasto com equipe em nome desta pessoa neste período")) f.push("sem a nota da equipe");
+      return f; })()` },
+  // verba à espera (campo ve, do dados), com o arquivo simulado: um mês de um deputado estadual, e o período inteiro (mc 0). Nunca R$ 0
+  // sem o dado dos gastos, nunca R$ 0: na página, no texto de compartilhar (nenhum mês de gasto; Assembleia sem os gastos lidos)
+  ...[["gastos-sem-mes", "ver-2507507-150001924061", "2026"], ["gastos-nao-lidos-texto", "est-27-20001653517", "2025"]].map(([nome, id, k]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const pagina = limpo(document.querySelector("#contracheque").textContent + [...document.querySelectorAll("#mes-a-mes tbody tr")].map((tr) => tr.textContent).join(" "));
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
+      for (const [onde, t] of [["página", pagina], ["texto de compartilhar", zap]]) { const m = /R\\$ 0(?![,.\\d]).{0,30}/.exec(t); if (m) f.push(onde + " escreve R$ 0: " + m[0]); }
+      if (!zap) f.push("sem o texto de compartilhar");
+      return f; })()` })),
+  // o R$ 0 que é dado publicado continua R$ 0 (deputado e senador em exercício sem nota na cota), e onde falta o dado há um só dizer, na página e no texto de compartilhar
+  ...[["gastos-zero-senador", "sen-5895", "2025", [/R\$ 0/], [/—/], [/\*?Custo total: /]],
+    ["gastos-zero-deputado", "dep-220715", "2023", [/R\$ 0/], [/—/], [/Custo total: /]],
+    ["gastos-camara-sem-verba", "ver-3205309-80002273761", "2025", [/não há/], [/—/], [/Custo total: /]],
+    ["gastos-todos-por-sair", "ver-2507507-150001924061", "2026", [/ainda não publicados/], [/—/], [/Recebe: /, /ainda não publicados/]],
+    ["gastos-estorno", "dep-154178", "2024", [], [/—/], [/Custo total: /]],
+    ["gastos-parte-do-mandato", "ver-2611606-145", "leg", [/só parte do período/], [/não publicados|em parte/], [/só parte do período/]]]
+    .map(([nome, id, k, topo, semTopo, zapTem]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const partes = limpo((document.querySelector("#contracheque .resumo-partes") || {}).textContent || "");
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
+      if (!partes) f.push("sem a divisão do topo");
+      for (const re of [${topo.map(String)}]) if (!re.test(partes)) f.push("o topo devia ter " + re + ": " + partes);
+      for (const re of [${semTopo.map(String)}]) if (re.test(partes)) f.push("o topo não devia ter " + re + ": " + partes);
+      for (const re of [${zapTem.map(String)}]) if (!re.test(zap)) f.push("o texto de compartilhar devia ter " + re + ": " + zap);
+      return f; })()` })),
   comparar("comparar-prefeito-governador", IDS_COMP.prefeito, "Tarcísio de Freitas", { gastos: null, custo: "compara", nota: /O custo por mês dos dois só tem o que vai para o bolso/ }),
   { nome: "comparar-sao-luis-com-sp", acao: true, url: primeiro("ver-2111300-"), depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -807,7 +851,7 @@ const PAGINAS = [
       if (!g || g[1] !== "não publicados" || g[3] !== "não se compara") f.push("a linha dos gastos devia dizer não publicados e não se compara: " + JSON.stringify(g));
       if (!c || c[3] !== "não se compara") f.push("o custo por mês não devia ter diferença: " + JSON.stringify(c));
       if (!bolso || /não se compara|não publicados/.test(bolso.join(" "))) f.push("o que vai para o bolso se compara: " + JSON.stringify(bolso));
-      if (!/não são publicados na fonte que lemos/.test(document.querySelector("#comparar").innerText)) f.push("sem a nota do Comparar");
+      if (!/não foram lidos/.test(document.querySelector("#comparar").innerText)) f.push("sem a nota do Comparar");
       return f; })()` },
   // pagamento único de vereador (08/10/2026): fora da média por mês, com a nota e o link; Vitória (notícia) e Cuiabá (lei)
   { nome: "vereador-vitoria-pagamento-unico", acao: true, url: ENDERECOS["ver-3205309-80002283949"] ? `/${ENDERECOS["ver-3205309-80002283949"]}` : null, depois: `(async () => {

@@ -531,8 +531,20 @@ const semVerbaLida = (p) => { const c = p.k === "v" ? (CAM.meta.cidades || {})[p
 const estados = (ASS.meta && ASS.meta.estados) || {};
 // Os gastos do mandato deste período não foram lidos: "não publicados", nunca R$ 0 (a mesma regra do app.js, gastosNaoLidos). Câmara sem a verba na fonte que lemos,
 // Assembleia em que nenhum deputado tem gasto na fonte, e o ano que a verba deixou de fora (verba_fora: Maceió em 2025 e 2026, Recife em 2026; no mandato todo, qualquer ano)
+// a verba do período ainda não saiu na fonte (a mesma regra do app.js, aEspera e tudoPorSair): todos os meses no cargo por publicar
+const tudoPorSair = (p, k) => {
+  const c = (p.k === "v" ? (CAM.meta.cidades || {})[p.cid] : estados[p.uf]) || {};
+  if (!c.verba_nome || c.sem_verba || (c.verba_fora || []).some((x) => k === "leg" || x === k) || (p.k === "a" && ASSEMBLEIA_SEM_VERBA.has(p.uf))) return false;
+  const oc = p.oc || [], noCargo = (m) => !oc.length || oc.some(([a, b]) => +String(a).slice(0, 6) <= m && (!b || +String(b).slice(0, 6) >= m));
+  const meses = (p.t || []).filter((t) => (k === "leg" || String(Math.floor(t[0] / 100)) === k) && noCargo(t[0]));
+  return meses.length > 0 && meses.every((t) => (p.va || []).includes(t[0]) || (!!c.verba_ate && t[0] > c.verba_ate && !(c.verba_sem || []).includes(t[0])));
+};
+const aEspera = (p, k) => { const r = (p.per || {})[k]; return (p.k === "v" || p.k === "a") && !!r && !r.mc && !r.c && tudoPorSair(p, k); };
+// nenhum mês de gasto de quem não estava em exercício (a mesma regra do app.js, semMesDeGasto)
+const semMesDeGasto = (p, k) => { const r = (p.per || {})[k]; return !!r && !r.mc && !r.c && !((p.k === "d" || p.k === "s") && !!r.mg && r.me >= r.m / 2); };
+const gastosTxt = (p, k) => (aEspera(p, k) ? "ainda não publicados" : ((p.per || {})[k] || {}).c ? "só parte do período" : "não publicados");
 const gastosNaoLidos = (p, k) => {
-  if (semVerbaLida(p)) return true;
+  if (semVerbaLida(p) || aEspera(p, k)) return true;
   if (p.k === "a") return ASSEMBLEIA_SEM_VERBA.has(p.uf);
   const c = p.k === "v" ? (CAM.meta.cidades || {})[p.cid] : null;
   return !!c && !c.sem_verba && (c.verba_fora || []).some((x) => k === "leg" || x === k);
@@ -618,7 +630,8 @@ function detalhePessoaHTML(p, k, r) {
   else if (p.k === "t") custa = r.cats.diarias ? linha("diarias", r.mc) : sem(nomes.diarias ? nomes.diarias.nome : "Diárias", "nenhuma", "nenhuma diária no período");
   else if (p.k === "g") custa = sem("Residência oficial, carro, segurança e viagens", "não publicados", "O Estado não informa esses gastos por pessoa.");
   else if (semVerbaDaCasa(p)) custa = sem("Verba de gabinete", "não há", semVerbaDaCasa(p));
-  else if (gastosNaoLidos(p, k)) custa = sem(maiuscula(gastosNome(p)), "não publicados", "Não aparecem na fonte que lemos.");
+  else if (gastosNaoLidos(p, k)) custa = sem(maiuscula(gastosNome(p)), gastosTxt(p, k), aEspera(p, k) ? "A fonte ainda não publicou." : r.c ? "A fonte não traz a verba de todo o período." : "Não aparecem na fonte que lemos.");
+  else if (!soBolso(p) && semMesDeGasto(p, k)) custa = sem(maiuscula(gastosNome(p)), "—", "Sem mês de gasto neste período na fonte.");
   else custa = ORDEM_CUSTA_P.map((c) => linha(c, r.mc)).join("");
   const tituloCusta = p.k === "t" ? "Diárias de viagem (à parte, fora do total)" : `${maiuscula(gastosNome(p))}, pagos com dinheiro público`;
   const total = soBolso(p) ? gm : gm + cm;
@@ -691,6 +704,8 @@ function previaPessoa(p, k, r, texto) {
     const gm = r.mg ? (r.g - (r.gf || 0) - somaUnicos(p, k, r)) / r.mg : 0, cm = r.mc ? (r.c - (r.cf || 0)) / r.mc : 0, salMin = (D.meta.salario_minimo || {})[k];
     // Câmara sem a verba na fonte que lemos (verba_nome nulo e sem sem_verba): "não publicados", e não R$ 0 (a mesma regra do app.js, verbaNaoLida)
     const naoLida = gastosNaoLidos(p, k);
+    // "não há" (a Câmara não tem a verba) ou "—" (nenhum mês de gasto): nunca R$ 0 (a mesma regra do app.js, gastosTxt)
+    const semNumero = soBolso(p) ? "" : semVerbaDaCasa(p) ? "não há" : semMesDeGasto(p, k) ? "—" : "";
     // a barra dividida (bolso e gastos) e o valor embaixo de cada pedaço, como no app.js (resumoTopo)
     const parte = `${(gm + cm > 0 ? (gm / (gm + cm)) * 100 : 100).toFixed(1)}%`;
     const partes = soBolso(p)
@@ -698,14 +713,15 @@ function previaPessoa(p, k, r, texto) {
         + `<ul class="resumo-partes resumo-partes--um"><li class="resumo-parte--ganha"><strong>${esc(reais(gm))}</strong><span>tudo para o bolso</span></li></ul>`
       : `<div class="resumo-divisao" style="--parte:${parte}" aria-hidden="true"><span class="resumo-divisao__ganha"></span><span class="resumo-divisao__custa"></span></div>`
         + `<ul class="resumo-partes" style="--parte:${parte}" aria-label="De onde vem o custo"><li class="resumo-parte--ganha"><strong>${esc(reais(gm))}</strong><span>para o bolso</span></li>`
-        + (naoLida ? `<li class="resumo-parte--custa resumo-parte--texto"><strong>não publicados</strong><span>${gastosNome(p)}</span></li></ul>`
+        + (naoLida ? `<li class="resumo-parte--custa resumo-parte--texto"><strong>${gastosTxt(p, k)}</strong><span>${gastosNome(p)}</span></li></ul>`
+          : semNumero ? `<li class="resumo-parte--custa resumo-parte--texto"><strong>${semNumero}</strong><span>${gastosNome(p)}</span></li></ul>`
           : `<li class="resumo-parte--custa"><strong>${esc(reais(cm))}</strong><span>em ${gastosNome(p)}</span></li></ul>`);
     const gk = p.k === "g" ? (p.gp || {})[k] : undefined;
     const como = gk === undefined ? "" : gk === null ? ` (como vice e como ${CARGO_G.gov[p.fem].toLowerCase()})` : (gk === "gv") !== (p.tp === "vice") ? ` (como ${CARGO_G[gk === "gv" ? "vice" : "gov"][p.fem].toLowerCase()})` : "";
     // a mesma estrutura do app.js (resumoTopo, proposta B): à esquerda o número e a divisão que o explica; à direita (a partir de 980 px) o
     // contexto, que aqui só tem os salários mínimos (a mediana e a posição vêm com os dados do app)
     // a frase antes do número (mesma regra do app.js, fraseRecebe): o que recebe e o que usa em gastos, ou só o que existe
-    const frase = soBolso(p) ? "" : naoLida && gm > 0 ? `Recebe ${reais(gm)} por mês, bruto. Os ${gastosNome(p)} não aparecem na fonte que lemos.` : gm > 0 && cm > 0 ? `Recebe ${reais(gm)} por mês, bruto, e usa mais ${reais(cm)} em ${gastosNome(p)}.` : gm > 0 ? `Recebe ${reais(gm)} por mês, bruto.`
+    const frase = soBolso(p) ? "" : naoLida && gm > 0 ? `Recebe ${reais(gm)} por mês, bruto. ${aEspera(p, k) ? `A fonte ainda não publicou os ${gastosNome(p)} deste período.` : (p.per[k] || {}).c ? `A fonte traz os ${gastosNome(p)} só de parte do período.` : `Os ${gastosNome(p)} não aparecem na fonte que lemos.`}` : gm > 0 && cm > 0 ? `Recebe ${reais(gm)} por mês, bruto, e usa mais ${reais(cm)} em ${gastosNome(p)}.` : gm > 0 ? `Recebe ${reais(gm)} por mês, bruto.`
       : cm > 0 ? `Usa ${reais(cm)} por mês em ${gastosNome(p)}. A fonte não traz salário neste período.` : "";
     resumo = `<div class="conta__resumo conta__resumo--duas"><div class="conta__resumo-numero">${frase ? `<p class="resumo-frase">${esc(frase)}</p>` : ""}<p class="rotulo">${soBolso(p) ? rotuloValor(p) : "Custo total por mês"} ${esc(nomeK(k, p))}${esc(como)}</p>`
       + `<p class="resumo-valor">${esc(reais(p.k === "t" ? gm : gm + cm))}</p><div class="conta__resumo-origem">${partes}</div></div>`
@@ -791,7 +807,7 @@ function custoMes(p, k) {
   const r = p.per && p.per[k];
   if (!r || !r.m) return null;
   const gm = r.mg ? (r.g - (r.gf || 0) - somaUnicos(p, k, r)) / r.mg : 0, cm = r.mc ? (r.c - (r.cf || 0)) / r.mc : 0;
-  return { m: r.m, gm, cm, tm: p.k === "t" ? gm : gm + cm };
+  return { m: r.m, mc: r.mc, gm, cm, tm: p.k === "t" ? gm : gm + cm };
 }
 // quem entra na lista de um cargo: no cargo hoje, com pelo menos 3 meses no ano e valor positivo; do maior custo ao menor (empate: nome).
 // Câmara sem a verba na fonte que lemos: só o que vai para o bolso (como no ranking do site)
@@ -833,9 +849,11 @@ const BOLSO_CAPITAL = (() => {
 MODELO = MODELO.replace(/<\/head>/, `<meta name="dado-capitais-bolso" content="${JSON.stringify(Object.fromEntries(Object.entries(BOLSO_CAPITAL).map(([k, v]) => [k, [v.m, v.n, v.expl ? 1 : 0, v.lei || 0]]))).replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">\n</head>`);
 const ponto = (t) => (/[.!?]$/.test(String(t).trim()) ? String(t).trim() : `${String(t).trim()}.`);
 function tabelaCargo(rotulo, linhas, { sub = (p) => partidoUF(p), gastos = "Gastos do mandato" } = {}) {
+  // a linha sem os gastos (não lidos, ou nenhum mês deles): sem o número dos gastos e sem o "custo", nunca R$ 0
+  const falta = (p, c) => (gastosNaoLidos(p, ANO_LISTA) ? gastosTxt(p, ANO_LISTA) : !semVerbaDaCasa(p) && semMesDeGasto(p, ANO_LISTA) ? "—" : "");
   const semV = linhas.length > 0 && linhas.every((x) => naoVerba(x.p)); // verba não lida: sem coluna de verba e sem "custo" (ausência de dado não é zero)
   const corpo = linhas.map(({ p, c }) => `<tr><td><a href="${esc(urlPessoaCargo(p))}">${esc(p.n)}</a><small class="tabela-gov__obs">${esc(sub(p))}</small></td>`
-    + (semV ? `<td class="num">${esc(reais(c.gm))}</td></tr>` : `<td class="num">${esc(reais(c.tm))}</td><td class="num">${esc(reais(c.gm))}</td><td class="num">${esc(reais(c.cm))}</td></tr>`)).join("");
+    + (semV ? `<td class="num">${esc(reais(c.gm))}</td></tr>` : `<td class="num">${falta(p, c) ? "—" : esc(reais(c.tm))}</td><td class="num">${esc(reais(c.gm))}</td><td class="num">${falta(p, c) || (semVerbaDaCasa(p) ? "não há" : esc(reais(c.cm)))}</td></tr>`)).join("");
   const cab = semV ? '<th class="num">Vai para o bolso (por mês)</th>' : `<th class="num">Custo por mês</th><th class="num">Vai para o bolso</th><th class="num">${esc(gastos)}</th>`;
   return `<div class="rolagem" tabindex="0" role="region" aria-label="${esc(rotulo)}"><table class="tabela-gov"><thead><tr><th>Nome</th>${cab}</tr></thead><tbody>${corpo}</tbody></table></div>`;
 }
@@ -894,7 +912,7 @@ for (const p of pessoas) {
     else if (p.k === "g") texto = `${rotulo}. ${quando(k, p)}${como}, recebeu ${reais(gm)} por mês, em média (bruto), pela folha de pagamento ${deUF(p.uf)}. Veja mês a mês${gk ? ` e compare com os outros ${grupoG}` : ""}.`;
     else if (p.k === "p") texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (bruto), pela folha de pagamento ${fonte}. Veja mês a mês e compare com os colegas.`;
     else if (p.k === "t") texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (bruto, antes do abate-teto), pela folha ${fonteJ(p).replace(/^da folha /, "")}${cm ? `, mais ${reais(cm)} por mês em diárias de viagem` : ""}. Veja o contracheque de cada mês, com o link da fonte.`;
-    else if (!cm || gastosNaoLidos(p, k)) texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (${bolso}, bruto).${gastosNaoLidos(p, k) ? " Os gastos do mandato não aparecem na fonte que lemos." : ""} Números oficiais ${fonte}, com o link de cada valor.`;
+    else if (!cm || gastosNaoLidos(p, k)) texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (${bolso}, bruto).${aEspera(p, k) ? " A fonte ainda não publicou os gastos do mandato deste período." : gastosNaoLidos(p, k) ? " Os gastos do mandato não aparecem na fonte que lemos." : ""} Números oficiais ${fonte}, com o link de cada valor.`;
     else texto = `${rotulo}. ${quando(k, p)}, custou ${reais(gm + cm)} por mês: ${reais(gm)} para o bolso (${bolso}) e ${reais(cm)} ${GASTOS[p.k]}. Números oficiais ${fonte}, com o link de cada valor.`;
   }
   const titulo = tituloPessoa(p);
@@ -1664,7 +1682,10 @@ for (const [arq, dados] of [["dados.json", D], ["camaras.json", CAM], ["assemble
   // dados.json fica com a lista de tipos (o app junta as outras a ela); nas câmaras e nas Assembleias, ela só serve ao
   // detalhe, que vai com os nomes no arquivo de cada pessoa
   const metaLeve = arq === "dados.json" ? dados.meta : Object.fromEntries(Object.entries(dados.meta || {}).filter(([k]) => k !== "tipos"));
-  fs.writeFileSync(path.join(SAIDA, "dados", "indice", arq), JSON.stringify({ ...dados, meta: metaLeve, p: dados.p.map(({ t, dt, ...resto }) => resto) }));
+  fs.writeFileSync(path.join(SAIDA, "dados", "indice", arq), JSON.stringify({ ...dados, meta: metaLeve, p: dados.p.map(({ t, dt, ...resto }) => {
+    const ap = resto.k === "v" || resto.k === "a" || resto.k === "e" ? Object.keys(resto.per || {}).filter((k) => resto.per[k] && !resto.per[k].mc && !resto.per[k].c && tudoPorSair({ ...resto, t, k: dados === ASS ? "a" : resto.k }, k)) : [];
+    return ap.length ? { ...resto, ap } : resto;
+  }) }));
   for (const p of dados.p) {
     if (!p.t) continue;
     fs.writeFileSync(path.join(SAIDA, "dados", "pessoa", `${p.id}.json`), JSON.stringify({ t: p.t, dt: comNomes(p.dt, tipos), ...(p.va && p.va.length ? { va: p.va } : {}) }));
