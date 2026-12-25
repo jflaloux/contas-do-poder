@@ -796,6 +796,24 @@ const PAGINAS = [
       return t.includes("O custo como vereador inclui os gastos do mandato, quando publicados; o da Prefeitura só tem o que a pessoa recebe.") ? [] : ["a faixa dos dois cargos não diz o que o custo inclui: " + t]; })()` },
   // equipe com custo e sem a contagem (Marina Silva, deputada, em 2026): "—" na página, só o custo no texto de compartilhar, fora do ranking de
   // pessoas com a frase certa. Nunca "0 pessoas"
+  { nome: "equipe-sem-contagem", acao: true, url: ENDERECOS["dep-220637"] ? `/${ENDERECOS["dep-220637"]}?periodo=2026` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const blocos = [...document.querySelectorAll(".estatistica")].map((e) => limpo(e.textContent)).filter((t) => t.startsWith("Pessoas"));
+      if (!blocos.length) f.push("sem o número de pessoas na página");
+      for (const t of blocos) if (!t.startsWith("Pessoas—sem a contagem neste período")) f.push("o número de pessoas devia ser — : " + t);
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
+      if (!/À parte, a equipe do gabinete: R\\$ [\\d.]+ por mês/.test(zap) || /\\b0 pessoas/.test(zap)) f.push("o texto de compartilhar: " + zap);
+      const sec = document.querySelector("#ranking"); if (sec) { const d = sec.closest("details"); if (d) d.open = true; sec.scrollIntoView(); }
+      await esp(2500);
+      const sel = [...document.querySelectorAll("#ranking select")].find((s) => [...s.options].some((o) => o.value === "pessoas"));
+      if (!sel) f.push("sem o ranking de pessoas na equipe");
+      else {
+        sel.value = "pessoas"; sel.dispatchEvent(new Event("change", { bubbles: true })); await esp(1200);
+        const r = limpo(document.querySelector("#ranking").textContent);
+        if (!r.includes("Marina Silva não entra nesta lista: não há a contagem de pessoas da equipe neste período.")) f.push("o ranking não diz por que ela fica fora: " + r.slice(0, 300));
+      }
+      return f; })()` },
   // deputada sem nenhum mês de equipe: "—" sem diferença, com a nota (e não "0" nem "não publicados"). O zero de verdade que continua: os gastos com
   // mês publicado e sem valor, que o comparar.mjs confere pelos dados
   { nome: "comparar-sem-mes-de-equipe", acao: true, url: ENDERECOS["dep-208297"] ? `/${ENDERECOS["dep-208297"]}?periodo=2025` : null, depois: `(async () => {

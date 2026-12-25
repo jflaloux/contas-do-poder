@@ -640,7 +640,7 @@ function detalhePessoaHTML(p, k, r) {
     + `<p class="discreto pequeno">Cada valor é a média por mês do período (o total ÷ os meses com pagamento), em valor bruto.</p>`
     + tab("Vai para o bolso, por mês", `<tr><th colspan="2">Vai para o bolso</th></tr>${ganha}`)
     + tab(tituloCusta, `<tr><th colspan="2">${esc(tituloCusta)}</th></tr>${custa}`)
-    + `<p class="nota">${total > 0 ? `<strong>${soBolso(p) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>` : ""}${r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais(r.e / r.me))} por mês${r.mp ? `, em média ${esc(num(r.pm / r.mp, r.pm / r.mp < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
+    + `<p class="nota">${total > 0 ? `<strong>${soBolso(p) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>` : ""}${r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais(r.e / r.me))} por mês${r.pm ? `, em média ${esc(num(r.pm / r.mp, r.pm / r.mp < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
     + (Object.keys(unicos).length ? `<p class="nota">Pago de uma vez, fora da média por mês: ${Object.entries(unicos).map(([c, v]) => `${esc((nomes[c] || { nome: c }).nome.toLowerCase())}, ${esc(reais(v))}`).join("; ")}.</p>` : "")
     + "</section>"];
     + ((p.un || []).filter((x) => Array.isArray(x) && (k === "leg" || Math.floor(x[0] / 100) === Number(k))).map(([mes, valor, txt, url, origem]) => {

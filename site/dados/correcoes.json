@@ -3,6 +3,23 @@
   "c": [
     {
       "data": "2026-12-25",
+      "titulo": "Equipe do gabinete: “0 pessoas” onde falta a contagem",
+      "texto": [
+        "Na página de cinco deputados federais e no texto de compartilhar, a equipe do gabinete podia aparecer com 0 pessoas ao lado do custo. Com Juscelino Filho (em 2023), desde 29 de setembro de 2026; com Marina Silva, Inácio Arruda, Itamar Paim e Marcelo Nilo (em 2026), desde datas entre 4 de novembro e 12 de dezembro. Nesses quatro casos de 2026, o mandato inteiro também mostrava 0. Nesses períodos há o custo e falta a contagem: não eram zero pessoas.",
+        "Agora a página mostra “—” no número de pessoas, e o texto de compartilhar traz só o custo. Os custos não mudaram. O erro foi nosso."
+      ],
+      "paginas": [
+        "dep-220637",
+        "jun-2104535",
+        "dep-74295",
+        "dep-225846",
+        "dep-204558",
+        "dep-178886",
+        "jun-2416911"
+      ]
+    },
+    {
+      "data": "2026-12-25",
       "titulo": "Comparar: R$ 0 onde o dado não é publicado",
       "texto": [
         "Desde 29 de setembro de 2026, o Comparar podia mostrar R$ 0 onde o dado não é publicado, não foi lido ou não se aplica, e calcular a diferença, como “−100%”. Acontecia com cargos das Prefeituras, vereadores, presidente, vice, ministros, deputados federais e senadores; desde 1º de outubro, também com deputados estaduais; e, desde 2 de outubro, com governadores, vices e ministros dos tribunais. O mesmo R$ 0 podia aparecer no texto de compartilhar, na imagem e em algumas páginas.",

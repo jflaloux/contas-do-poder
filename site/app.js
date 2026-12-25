@@ -301,7 +301,8 @@
     return {
       m: r.m, mg: r.mg, mc: r.mc, me: r.me, g: r.g, c: r.c, e: r.e, cats: r.cats, catsMes, unico, unicos, gf, cf, catsf: r.catsf || {},
       gm, cm, em, tm: aParte ? gm : gm + cm,
-      pessoas: r.mp ? r.pm / r.mp : 0, pessoasHoje: r.pu, porPessoa: r.pm ? (r.ep ?? r.e) / r.pm : 0,
+      // null: há o custo da equipe e falta a contagem (não são zero pessoas). 0: zero de verdade, sem custo
+      pessoas: r.pm ? r.pm / r.mp : r.e > 0 ? null : 0, pessoasHoje: r.pu, porPessoa: r.pm ? (r.ep ?? r.e) / r.pm : r.e > 0 ? null : 0,
     };
   }
   function porMes(r, cat) {
@@ -996,6 +997,9 @@
   // ================================================================== compartilhar
   const endereco = () => (($('meta[name="endereco-do-site"]') || {}).content || "").replace(/#.*$/, "");
   const dominio = () => endereco().replace(/^https?:\/\//, "").replace(/\/$/, "") || "contasdopoder.com";
+  // as estatísticas da equipe sem a contagem (resumo().pessoas null): "—", nunca 0
+  const pessoasNum = (r) => (r.pessoas === null ? "—" : num(r.pessoas, r.pessoas < 10 ? 1 : 0));
+  const SEM_CONTAGEM = "sem a contagem neste período";
   const pessoasTxt = (n) => `${num(n, n < 10 && n % 1 ? 1 : 0)} ${Math.round(n) === 1 ? "pessoa" : "pessoas"}`;
   // endereços das páginas: /guilherme-boulos (site/dados/enderecos.json), /cidade/sao-paulo-sp, /governador/sp. O período
   // vai em ?periodo=2025 (ou ?periodo=mandato) quando não é o padrão da pessoa.
@@ -1028,7 +1032,7 @@
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
       p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : gastosNaoLidos(p, k) ? `• ${gastosNome(p)}: ${gastosTxt(p, k)}${gastosTxt(p, k) === "não publicados" ? " na fonte que lemos" : ""}` : semMesDeGasto(p, k) ? null : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
       leiG(p) ? `(${mediaLei(p, k) ? "a média dos subsídios oficiais do cargo" : "o subsídio oficial do cargo"}: ${p.af ? `a folha ${p.fem ? "dela" : "dele"} ainda não foi publicada` : "o Estado não publica a folha em dados abertos"}; o mês a mês conta só os dias no cargo)` : null,
-      r.em ? `À parte, a equipe do gabinete: ${pessoasTxt(r.pessoas)}, ${reais(r.em)} por mês` : null,
+      r.em ? `À parte, a equipe do gabinete: ${r.pessoas ? `${pessoasTxt(r.pessoas)}, ` : ""}${reais(r.em)} por mês` : null,
       !r.em && legisl(p) && p.eq ? `À parte, a equipe do gabinete: ${pessoasTxt(p.eq.n)} (a ${nomeCasa(p)} não publica o custo)` : null,
       pos ? fraseposicao(p, pos) : null,
       "",
@@ -1994,7 +1998,7 @@
           titulo("À parte: equipe do gabinete (vai para outras pessoas)", "equipe"),
           h("div", { class: "estatisticas", style: "padding:6px 22px 0" },
             estatistica("Custo da equipe", reais(r.em), "por mês"),
-            estatistica("Pessoas", num(r.pessoas, r.pessoas < 10 ? 1 : 0), r.pessoasHoje ? `em média; ${r.pessoasHoje} no último mês` : "em média"),
+            estatistica("Pessoas", pessoasNum(r), r.pessoas === null ? SEM_CONTAGEM : r.pessoasHoje ? `em média; ${r.pessoasHoje} no último mês` : "em média"),
             estatistica("Por pessoa", r.porPessoa ? reais(r.porPessoa) : "—", "por mês, em média")),
           h("p", { class: "nota", style: "padding:8px 22px 0" }, legisl(p) ? ((casaDe(p) || {}).equipe_nota || `Assessores do gabinete, pela folha de pagamento da ${nomeCasa(p)}.`)
             : casaBase(p) === "d"
@@ -2222,7 +2226,7 @@
         h("p", { class: "pequeno discreto" }, `Dinheiro público que paga as pessoas que trabalham para ${p.n}. Não vai para o bolso de ${p.n}.`))),
       h("div", { class: "estatisticas" },
         estatistica("Custo da equipe por mês", reais(r.em), C.em ? `Mediana: ${reais(C.em)}` : null),
-        estatistica("Pessoas", num(r.pessoas, r.pessoas < 10 ? 1 : 0), C.pessoas ? `Mediana: ${num(C.pessoas, 0)}` : null),
+        estatistica("Pessoas", pessoasNum(r), r.pessoas === null ? SEM_CONTAGEM : C.pessoas ? `Mediana: ${num(C.pessoas, 0)}` : null),
         estatistica("Média por pessoa", r.porPessoa ? reais(r.porPessoa) : "—", C.porPessoa ? `Mediana: ${reais(C.porPessoa)}` : null)),
       caixa,
       tabela(["Mês", "Custo da equipe", "Pessoas", "Por pessoa"], pontos.map((q) => [nomeMes(q), reais(q.e), q.pes ? String(q.pes) : "—", q.pes ? reais(q.e / q.pes) : "—"]), "Equipe do gabinete, mês a mês"),
@@ -4185,6 +4189,7 @@
       const n = Math.min(p ? 10 : 5, Math.ceil(lista.length / 2));
       const topo = lista.slice(0, n), fim = lista.slice(-n).reverse();
       const eu = p ? lista.findIndex((x) => x.p.id === p.id) : -1;
+      const rp = p && eu < 0 ? resumo(p, R.periodo) : null, semContagem = !!rp && M.v(rp) === null;
       const med = mediana(lista.map((x) => x.v));
       const grupoTxt = R.casa === "e" ? "no governo federal" : plural(G());
       const ptxt = R.casa === "e" ? "integrantes do governo" : grupoTxt;
@@ -4193,7 +4198,7 @@
         eu >= 0 ? h("div", { class: "estatisticas" },
           estatistica(nomeMetrica(R.metrica, G()), M.fmt(lista[eu].v), med !== null ? `Mediana: ${M.fmt(med)}` : null),
           estatistica("Posição", `${eu + 1}º`, `de ${num(lista.length)} ${grupoTxt}${R.uf && !semUF() ? ` de ${R.uf}` : ""}${R.noCargo ? ", só quem está no cargo hoje" : ""}`)) : null,
-        p && eu < 0 ? h("p", { class: "discreto pequeno" }, ["custo", "despesas"].includes(R.metrica) && aEspera(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte ainda não publicou a verba deste período.` : `${p.n} não entra nesta lista (menos de ${minimo} meses ${R.casa === "e" || R.casa === "p" ? "no cargo" : "de mandato"} no período, valor zero ou outro grupo).`) : null,
+        p && eu < 0 ? h("p", { class: "discreto pequeno" }, semContagem ? `${p.n} não entra nesta lista: não há a contagem de pessoas da equipe neste período.` : ["custo", "despesas"].includes(R.metrica) && aEspera(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte ainda não publicou a verba deste período.` : `${p.n} não entra nesta lista (menos de ${minimo} meses ${R.casa === "e" || R.casa === "p" ? "no cargo" : "de mandato"} no período, valor zero ou outro grupo).`) : null,
         lista.length ? h("div", null,
           h("p", { class: "discreto pequeno", style: "margin:0 0 4px" }, `Cada ponto é um dos ${lista.length} ${ptxt} · ${nomeMetrica(R.metrica, G()).toLowerCase()} · ${nomePeriodo(R.periodo, false, G())}${R.uf && !semUF() ? ` · ${ESTADOS[R.uf]}` : ""}. Passe o mouse ou toque num ponto para ver quem é.`),
           caixa) : h("p", { class: "discreto" }, "Ninguém com dados neste filtro."),
