@@ -1314,7 +1314,7 @@ const PAGINAS = [
       // a lista das páginas com correção cresce com o registro, não com a página: tem o limite dela, e a página é medida sem ela
       const meta = (html.match(/<meta name="correcoes-paginas"[^>]*>/) || [""])[0];
       if (html.length - meta.length > 40000) f.push("o HTML pronto da página de pessoa passou de 40.000 caracteres, sem a lista das correções: " + (html.length - meta.length));
-      if (meta.length > 25000) f.push("a <meta> das páginas com correção passou de 25.000 caracteres: " + meta.length);
+      if (meta.length > 15000) f.push("a <meta> das páginas com correção passou de 15.000 caracteres: " + meta.length);
       const erro = document.querySelector("#erro"); if (!erro || !erro.querySelector("a[href='/entenda']") || !erro.querySelector("a[href='/fontes']") || !erro.querySelector("a[href='/como-calculamos']")) f.push("falta a linha 'Como os números são feitos' com os links de /entenda, /fontes e /como-calculamos");
       if (!document.querySelector(".erro-aviso__fontes a[href^='http']")) f.push("as fontes principais da página sumiram");
       const como = [...document.querySelectorAll("button")].find((b) => b.textContent === "(como?)");
