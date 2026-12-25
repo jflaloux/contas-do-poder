@@ -156,15 +156,24 @@ def congelada(ch):
 _meses_no_site = None
 
 
+EM_DIA_MAX_DIAS = 25  # em_dia: depois disso sem coleta certa, a fonte se lê de novo, mesmo com o último mês no site
+
+
 def em_dia(ch):
-    """True se o último mês fechado já está no site para esta fonte (até o mês seguinte fechar, não há nada novo)."""
+    """True se o último mês fechado já está no site para esta fonte (até o mês seguinte fechar, não há nada novo) e a última
+    coleta certa (de qualquer lugar) tem menos de EM_DIA_MAX_DIAS dias. O último mês no site nem sempre é o da parte que
+    atrasa: na Câmara de BH e na do Rio, ele é o do subsídio da lei, que chega sozinho ao último mês fechado, e as duas
+    ficaram sem coleta de 02/10 a 12/2026 (o custeio de BH, o combustível e o vale-alimentação do Rio parados)."""
     global _meses_no_site
     if _meses_no_site is None:
         from .situacao import _ultimos_meses
         from .vereadores.comum import ultimo_mes_fechado
         _meses_no_site = (_ultimos_meses(), ultimo_mes_fechado())
     meses, fechado = _meses_no_site
-    return bool(meses.get(ch)) and meses[ch] >= fechado
+    if not (bool(meses.get(ch)) and meses[ch] >= fechado):
+        return False
+    certas = [c.get("ultimo_sucesso") for c in (ler(lugar).get(ch, {}) for lugar in LUGARES) if c.get("ultimo_sucesso")]
+    return bool(certas) and datetime.now() - datetime.fromisoformat(max(certas)) < timedelta(days=EM_DIA_MAX_DIAS)
 
 
 def conta_no_aviso(ch):

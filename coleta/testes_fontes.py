@@ -2353,6 +2353,20 @@ def _segunda_tentativa(caso):
         caso("pular: a Câmara lida do Mac depois de 2 falhas de fora continua no GitHub (a rodada do Brasil não lê a Câmara)",
              onde.pular("federal", "camara") is False)
         caso("pular: a fonte de Assembleia nas mesmas condições passa para a rodada do Brasil", onde.pular("assembleias", "zz") is True)
+    # em dia: o último mês no site não basta; a fonte sem coleta certa há mais de 25 dias se lê de novo (Câmaras de BH e do Rio,
+    # paradas de 02/10 a 12/2026 porque o último mês do site é o do subsídio da lei)
+    velha = {"vereadores/bh": {"falhas": 0, "ultimo_sucesso": "2026-10-02T14:45:56"}, "vereadores/poa": {"falhas": 0, "ultimo_sucesso": "2026-12-15T13:25:49"}}
+    with mock.patch.object(onde, "ler", lambda lugar: velha if lugar == "brasil" else {}), \
+            mock.patch.object(onde, "_meses_no_site", ({"vereadores/bh": 202611, "vereadores/poa": 202611, "vereadores/rec": 202610}, 202611)), \
+            mock.patch.object(onde, "datetime", mock.Mock(now=lambda: __import__("datetime").datetime(2026, 12, 29, 10),
+                                                         fromisoformat=__import__("datetime").datetime.fromisoformat)):
+        caso("em dia: com o último mês no site e coleta certa há 14 dias, a rodada do Brasil pula a fonte", onde.em_dia("vereadores/poa"))
+        caso("em dia: com o último mês no site, mas sem coleta certa desde 02/10, a fonte se lê de novo", not onde.em_dia("vereadores/bh"))
+        caso("em dia: sem o último mês no site, a fonte se lê", not onde.em_dia("vereadores/rec"))
+    agora = __import__("datetime").datetime(2026, 12, 25, 8)
+    caso("situação: fonte sem coleta certa há mais de 40 dias não aparece como ok (BH, desde 02/10)",
+         "sem coleta certa desde 02/10/2026" in (situacao.sem_coleta_recente("2026-10-02T14:45:56", agora) or "")
+         and situacao.sem_coleta_recente("2026-12-15T13:25:49", agora) is None and situacao.sem_coleta_recente(None, agora) is None)
     # a parte da base anterior que já tem a última leitura (a segunda tentativa que releu só o Senado) não é falha
     ba = {"motivo": "faltam camara_deputados.json", "dados_de": "2026-12-29T18:40:00"}
     caso("situação: a parte anterior montada depois do último sucesso, sem falha, está em dia",

@@ -269,6 +269,12 @@ armadilhas que não estão escritas em outro lugar.
   congelamento só da verba (`"so_a_verba"` em `onde.CONGELADAS`): a folha e a lista de vereadores seguem; `recife.coletar()` não
   chama `verba()`, e a montagem usa só a verba até dez/2025 (lida inteira antes), ignorando `verba_erros.csv`. Sem isto, o
   `montar` recusava o `camaras.json` em cada rodada (o ano com erro sai para todos). Não reativar sem o OK dele.
+- "Já está em dia" (`onde.em_dia`, a rodada do Brasil pula a fonte): o último mês no site não prova que a fonte foi lida.
+  Onde ele sai de um valor calculado (o subsídio da lei chega sozinho ao último mês fechado: Câmaras de BH e do Rio,
+  Assembleias do AC e do RN), a parte que depende da coleta para. Por isso `em_dia` também exige uma coleta certa há menos de
+  25 dias, e a situação marca "atrasada" a fonte sem coleta certa há mais de 40 (`situacao.sem_coleta_recente`). Em
+  12/2026, BH e Rio estavam "ok" sem coleta desde 02/10/2026. Regra nova que pula uma leitura: pela data da última coleta
+  certa, nunca só por um mês do site.
 - Rodada do Brasil (launchd): a pasta do projeto fica num disco externo, e o `/bin/bash` aberto direto pelo launchd não tem a
   permissão de "volumes removíveis" (sai com 126, "Operation not permitted" no `launchd.log`); o agendamento chama o `zsh`,
   que chama o `bash` (`rotina/instalar-mac.sh`). Um limpador do Mac apagou `~/Library/Logs/ContasDoPoder` em 21/10/2026:

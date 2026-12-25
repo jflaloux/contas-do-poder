@@ -3,7 +3,8 @@ ou Brasil) e a última falha. Sai em dados/processados/situacao.md (e .json), no
 
 - "falhando": a última tentativa falhou em todos os lugares que tentaram (o site continua com o que já tinha);
 - "atrasada": o último mês no site está 3 meses ou mais atrás do último mês fechado (pode ser só o atraso da própria
-  fonte: Minas e São Paulo, por exemplo, publicam a folha com alguns meses de atraso);
+  fonte: Minas e São Paulo, por exemplo, publicam a folha com alguns meses de atraso), ou a última coleta certa tem mais de
+  40 dias (sem_coleta_recente);
 - "ok".
 Na rodada do GitHub, o relatório aparece no resumo da execução; na do Brasil, as fontes com problema viram um aviso.
 
@@ -204,6 +205,22 @@ def parte_anterior_em_dia(ba, ultimo_sucesso, falhando):
     return bool(ultimo_sucesso) and not falhando and (ba.get("dados_de") or "") >= ultimo_sucesso
 
 
+SEM_COLETA_DIAS = 40  # sem_coleta_recente: a rodada do Brasil é mensal (de 4 a 5 semanas entre uma e outra)
+
+
+def sem_coleta_recente(ultimo_sucesso, agora):
+    """O texto do motivo, se a última coleta certa da fonte (de qualquer lugar) tem mais de SEM_COLETA_DIAS dias: a fonte não
+    está "ok" só porque o último mês do site é o último fechado (nas Câmaras de BH e do Rio, esse mês é o do subsídio da lei, e
+    elas ficaram "ok" sem coleta de 02/10 a 12/2026). None se está em dia (ou se nunca houve coleta certa)."""
+    if not ultimo_sucesso:
+        return None
+    dias = (agora - datetime.fromisoformat(ultimo_sucesso)).days
+    if dias <= SEM_COLETA_DIAS:
+        return None
+    return (f"sem coleta certa desde {_dia(ultimo_sucesso)} ({dias} dias): o último mês no site pode ser só o do valor da lei "
+            "ou de uma parte que não depende da coleta")
+
+
 def executar():
     from .vereadores.comum import ultimo_mes_fechado
     fechado = ultimo_mes_fechado()
@@ -234,6 +251,10 @@ def executar():
         erro = next((c.get("ultimo_erro") for lugar, c in tent.items() if c.get("falhas", 0) > 0), None)
         if not erro:  # aviso da última coleta (não é falha)
             erro = next((f"Aviso: {c['aviso']}" for lugar, c in tent.items() if c.get("aviso")), None)
+        parada = sem_coleta_recente(ultimo_ok and ultimo_ok[0], datetime.now())
+        if situacao == "ok" and parada:
+            situacao = "atrasada"
+            erro = parada + (f". {erro}" if erro else "")
         if situacao == "congelada":
             cg = onde.CONGELADAS[ch]
             erro = cg["motivo"] + (f" (ATENÇÃO: a última coleta trouxe mês depois de {cg['ate']}: a fonte pode ter voltado; "
@@ -520,6 +541,8 @@ def publicar(linhas, fechado, resumo=None):
             else:
                 sit, texto = "congelada", (f"Congelada: dados até {fmt_mes(cg['ate'])}. {cg['motivo'][0].upper() + cg['motivo'][1:]}. "
                                            "O site mostra o último dado publicado; a coleta tenta de novo a cada três meses.")
+        elif s == "atrasada" and (l.get("meses_atras") or 0) < 3:  # sem coleta recente (sem_coleta_recente), com o último mês no site
+            sit, texto = "atrasada", f"A última coleta que deu certo foi em {fmt_dia(l['ultimo_sucesso'])}."
         elif s == "atrasada":
             sit, texto = "atrasada", f"Os dados vão até {fmt_mes(l['ultimo_mes'])}, {l['meses_atras']} meses antes do último mês fechado."
         else:
