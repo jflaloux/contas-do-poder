@@ -2542,6 +2542,34 @@ def _verba_sp(caso):
     caso("SP: a verba de 2025 com o nome antigo entra na montagem (não fica R$ 0)",
          silvia is not None and abs(silvia["per"]["2025"]["c"] - 1000) < 0.01 and abs(silvia["per"]["2026"]["c"] - 500) < 0.01)
 
+    # SP: com o nome novo, vereadores.csv ficou sem o TSE (gênero, nome civil e eleição vazios): a montagem acha a candidatura
+    # pelo nome anterior do mesmo código (NOMES_ANTIGOS), e a página volta a dizer "Vereadora" com o nome civil (e os bens)
+    tse_sp = pd.DataFrame([("SILVIA DA BANCADA FEMINISTA", "SILVIA ANDREA FERRARO", "PSOL", "F", "ELEITO POR QP"),
+                           ("BELTRANA", "BELTRANA DE TAL", "X", "F", "ELEITO POR QP")],
+                          columns=["nome_urna", "nome", "partido", "genero", "situacao"])
+    with mock.patch.object(sp, "log", lambda *a: None):
+        por_urna = {vc.normalizar_nome(r.nome_urna): r for r in tse_sp.itertuples()}
+        t_novo = sp._no_tse_pelo_codigo(2206, "PROFESSORA SILVIA FERRARO", por_urna, tse_sp) if hasattr(sp, "_no_tse_pelo_codigo") else None
+        t_outro = sp._no_tse_pelo_codigo(10, "PROFESSORA SILVIA FERRARO", por_urna, tse_sp) if hasattr(sp, "_no_tse_pelo_codigo") else "x"
+    caso("SP: sem o nome de hoje no TSE, a candidatura sai pelo nome anterior do mesmo código, e só dele",
+         t_novo is not None and t_novo.nome == "SILVIA ANDREA FERRARO" and t_outro is None)
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp)
+        gab.to_csv(pasta / "gabinetes.csv", index=False)
+        ver.assign(nome_civil=["", ""], genero=["", ""], eleito=["", ""]).to_csv(pasta / "vereadores.csv", index=False)
+        tse_sp.to_csv(pasta / "candidatos_tse.csv", index=False)
+        pd.DataFrame(columns=["ano", "mes", "vereador", "despesa", "cnpj_cpf", "fornecedor", "valor"]).to_csv(pasta / "despesas.csv", index=False)
+        pd.DataFrame([(2026, 8, "PROFESSORA SILVIA FERRARO", "credito", 36018.75)],
+                     columns=["ano", "mes", "vereador", "movimento", "valor"]).to_csv(pasta / "verba.csv", index=False)
+        with mock.patch.object(sp, "PASTA", pasta), mock.patch.object(sp, "log", lambda *a: None):
+            _, ps2 = sp.montar(vc.Tipos())
+    s2 = next((x for x in ps2 if x["id"].endswith("-2206")), {})
+    f2 = next((x for x in ps2 if x["id"].endswith("-10")), {})
+    caso("SP (montagem): a vereadora renomeada volta a ter o cargo no feminino e o nome civil do TSE",
+         s2.get("g") == "Vereadora" and s2.get("nc") == "SILVIA ANDREA FERRARO")
+    caso("SP (montagem): quem não está no TSE com nenhum nome continua sem o nome civil do TSE (o nome da Câmara)",
+         f2.get("nc") == "FULANO DE TAL" and f2.get("g") == "Vereador")
+
     # SP: a página de Silvia Ferraro passa a ter o nome novo: o nome antigo continua casando pela lista conferida
     ver_novo = ver.assign(pagina=["https://www.saopaulo.sp.leg.br/vereador/professora-silvia-ferraro/", ver.pagina[1]])
     with mock.patch.object(sp, "log", lambda *a: None):

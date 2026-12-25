@@ -187,6 +187,24 @@ def _no_tse(nome_cmsp, por_urna, tse):
     return achados[0] if len(achados) == 1 else None
 
 
+def _no_tse_pelo_codigo(cod, nome_cmsp, por_urna, tse):
+    """O candidato do TSE pelo nome de hoje e, sem ele, pelos nomes anteriores do mesmo código (NOMES_ANTIGOS): o arquivo de
+    2024 tem o nome de urna da eleição. Em 12/2026, a Câmara passou a chamar Silvia da Bancada Feminista de Professora Silvia
+    Ferraro, e a página dela ficou sem o gênero (o cargo "Vereador"), o nome civil e, por ele, os bens declarados."""
+    t = _no_tse(nome_cmsp, por_urna, tse)
+    for antigo, c in NOMES_ANTIGOS.items():
+        if t is None and int(c) == int(cod):
+            t = _no_tse(antigo, por_urna, tse)
+    return t
+
+
+def _do_tse(t):
+    """nome_civil, genero e eleito de vereadores.csv a partir do candidato do TSE (ou vazios, sem ele)."""
+    if t is None:
+        return {"nome_civil": "", "genero": "", "eleito": ""}
+    return {"nome_civil": t.nome, "genero": t.genero, "eleito": "suplente" if t.situacao == "SUPLENTE" else "eleito"}
+
+
 def vereadores(gab):
     arq = PASTA / "vereadores.csv"
     antigos = pd.read_csv(arq, dtype={"codigo": int}).fillna("") if arq.exists() else pd.DataFrame()
@@ -204,11 +222,9 @@ def vereadores(gab):
             c = {"nome": ja[cod].nome, "pagina": ja[cod].pagina, "foto": ja[cod].foto}
         if not c:
             c = _pagina_vereador(nome_cmsp) or {}
-        t = _no_tse(nome_cmsp, por_urna, tse)
+        t = _no_tse_pelo_codigo(cod, nome_cmsp, por_urna, tse)
         linhas.append({
-            "codigo": cod, "nome": c.get("nome") or _titulo(nome_cmsp), "nome_cmsp": nome_cmsp,
-            "nome_civil": t.nome if t is not None else "", "genero": t.genero if t is not None else "",
-            "eleito": "" if t is None else ("suplente" if t.situacao == "SUPLENTE" else "eleito"),
+            "codigo": cod, "nome": c.get("nome") or _titulo(nome_cmsp), "nome_cmsp": nome_cmsp, **_do_tse(t),
             "partido": partidos.get(cod) or (t.partido if t is not None else ""),
             "pagina": c.get("pagina", ""), "foto": c.get("foto", ""),
         })
@@ -515,6 +531,16 @@ def montar(tipos):
     cfg["verba_vigencia"] = vigencias({int(a) * 100 + int(m): float(g.valor.round(2).mode().max())
                                        for (a, m), g in creditos.groupby(["ano", "mes"])})
     cfg["verba_mes"] = {str(a): v for a, v in valor_por_ano(cfg["verba_vigencia"], sorted({int(a) for a in creditos.ano})).items()}
+    # quem ficou sem o TSE em vereadores.csv (a Câmara trocou o nome dele depois da eleição): pelos nomes anteriores do código
+    falta = ver.index[ver.genero == ""]
+    if len(falta):
+        tse = _candidatos()
+        por_urna = {normalizar_nome(r.nome_urna): r for r in tse.itertuples()}
+        for i in falta:
+            t = _no_tse_pelo_codigo(ver.at[i, "codigo"], ver.at[i, "nome_cmsp"], por_urna, tse)
+            if t is not None:
+                for k, v in _do_tse(t).items():
+                    ver.at[i, k] = v
     ver2 = pd.DataFrame({"codigo": ver.codigo, "nome": ver.nome, "nome_civil": ver.nome_civil.where(ver.nome_civil != "", ver.nome_cmsp),
                          "partido": ver.partido, "genero": ver.genero, "eleito": ver.eleito, "pagina": ver.pagina})
     mand = pd.DataFrame({"codigo": gab.codigo, "inicio": gab.inicio, "fim": gab.fim, "gabinete": gab.gabinete})
