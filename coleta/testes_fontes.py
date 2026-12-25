@@ -1583,6 +1583,7 @@ def executar():
     _lista_vista(caso)
     _viagens_sem_cpf(caso)
     _rio_combustivel_fora_do_cargo(caso)
+    _rio_nunca_achado(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3175,6 +3176,28 @@ def _viagens_sem_cpf(caso):
              ("Ministério do Desenvolvimento Agrário e Agricultura Familiar", "MIN DO DESENV AGR E AGRIC FAMILIAR", True)]
     caso("Viagens: o órgão abreviado do cadastro casa com o da viagem; Vice-Presidência não é Presidência",
          orgao is not None and all(orgao([v], [o]) == e for v, o, e in pares))
+
+
+def _rio_nunca_achado(caso):
+    """25/12/2026: quem a folha da Câmara do Rio nunca achou (Professor Marcelo Martins, posse em 26/11/2026) ficava com o
+    subsídio da lei pelos dias no cargo no mês parcial. A regra é a mesma para todos: o mês com só parte no cargo e sem
+    contracheque fica fora do total e da média; o mês inteiro no cargo sem contracheque fica com o subsídio."""
+    from unittest import mock
+    from .vereadores import rio_de_janeiro as rj
+    cc = pd.DataFrame([
+        {"codigo": 1, "nome_civil": "ACHADO", "ano": 2026, "mes": 10, "rubrica": "subsidio", "valor": 27902.0},
+        {"codigo": 1, "nome_civil": "ACHADO", "ano": 2026, "mes": 11, "rubrica": "nao_encontrado", "valor": 0.0},
+        {"codigo": 2, "nome_civil": "NUNCA", "ano": 2026, "mes": 11, "rubrica": "nao_encontrado", "valor": 0.0},
+        {"codigo": 2, "nome_civil": "NUNCA", "ano": 2026, "mes": 12, "rubrica": "nao_encontrado", "valor": 0.0},
+    ])
+    with mock.patch.object(rj, "_ler", lambda nome, **k: cc.copy() if nome == "contracheques.csv" else None), \
+            mock.patch.object(rj, "log", lambda *a: None):
+        f = rj._folha()
+    caso("Rio: o \"nome não encontrado\" de quem a folha nunca achou entra como mês sem contracheque (o parcial fica fora do "
+         "total; o inteiro, com o subsídio), como o de quem a folha achou em outro mês",
+         f.get((2, 202611)) == {"nao_encontrado": 0.0} and f.get((2, 202612)) == {"nao_encontrado": 0.0}
+         and f.get((1, 202611)) == {"nao_encontrado": 0.0} and f.get((1, 202610)) == {"subsidio": 27902.0}
+         and rj._CATEGORIA_RUBRICA.get("nao_encontrado", "x") is None)
 
 
 def _rio_combustivel_fora_do_cargo(caso):

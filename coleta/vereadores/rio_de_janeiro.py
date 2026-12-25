@@ -742,10 +742,15 @@ def montar(tipos):
                 log(f"  Rio de Janeiro: {vdf.set_index('codigo').nome.get(str(c), c)} fora da folha em {m:02d}/{a}, mas no cargo o mês inteiro: vale o subsídio")
                 f = None
             if f is not None:
+                n0 = len(ganha_l)
                 for rubrica, v in f.items():
                     categoria = _CATEGORIA_RUBRICA.get(rubrica, "outros_rendimentos")
                     if categoria:
                         ganha_l.append({"ano": a, "mes": m, "codigo": c, "categoria": categoria, "valor": v})
+                if len(ganha_l) == n0 and dias:
+                    # o mês com só parte no cargo e sem o contracheque fica fora do total e da média: R$ 0 aqui, senão a montagem
+                    # comum põe o subsídio da lei pelos dias em quem não tem nenhuma linha (quem a folha nunca achou)
+                    ganha_l.append({"ano": a, "mes": m, "codigo": c, "categoria": "salario", "valor": 0.0})
                 continue
             if dias:
                 ganha_l.append({"ano": a, "mes": m, "codigo": c, "categoria": "salario", "valor": round(_subsidio(a * 100 + m) * dias / monthrange(a, m)[1], 2)})
@@ -893,19 +898,19 @@ def combustivel_fora_do_cargo():
 
 
 def _folha():
-    """{(código, AAAAMM): {rubrica: valor}} dos contracheques baixados. "Fora da folha" só vale para quem teve o nome
-    achado em outro mês (senão, pode ser o nome escrito de outro jeito na folha)."""
+    """{(código, AAAAMM): {rubrica: valor}} dos contracheques baixados. O "nome não encontrado" vale como os outros meses sem
+    contracheque, também para quem a folha nunca achou (25/12/2026; antes, esse ficava com o subsídio pelos dias): o mês
+    inteiro no cargo fica com o subsídio, e o mês com só parte no cargo fica fora do total e da média."""
     cc = _ler("contracheques.csv")
     if cc is None or not len(cc):
         return {}
     achados = set(cc[cc.rubrica != "nao_encontrado"].codigo.astype(int))
     nunca = sorted(set(cc[~cc.codigo.astype(int).isin(achados)].nome_civil))
     if nunca:
-        log(f"  Rio de Janeiro: nome nunca achado na folha (vale o subsídio pelos dias no cargo): {', '.join(nunca)}")
+        log(f"  Rio de Janeiro: nome nunca achado na folha (subsídio nos meses inteiros no cargo; o mês com só parte no cargo "
+            f"fica fora): {', '.join(nunca)}")
     folha, negativos = {}, []
     for r in cc.itertuples():
-        if int(r.codigo) not in achados:
-            continue
         chave = (int(r.codigo), int(r.ano) * 100 + int(r.mes))
         folha.setdefault(chave, {})
         if float(r.valor) < 0:  # estorno de um pagamento que não aparece aqui (ex.: 13º devolvido na saída): fica de fora
