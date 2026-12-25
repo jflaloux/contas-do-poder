@@ -737,3 +737,128 @@ ano,mes,nome,dias,codigos
 2026,8,Vile Santos,3|4|5|6|7|10|11|12|13|14|21|21|31,P|P|P|P|P|P|P|P|P|P|P|P|P
 2026,8,Wagner Ferreira,3|4|5|6|7|10|11|12|13|14|21|21|31,P|P|P|P|P|P|P|P|P|P|P|P|P
 2026,8,Wanderley Porto,3|4|5|6|7|10|11|12|13|14|21|21|31,P|P|P|P|P|P|P|P|P|P|P|P|P
+2026,9,Arruda,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Braulio Lara,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Bruno Miranda,1|2|3|4|8|9|10|11|14|15|22,F|P|P|P|P|P|P|P|P|P|P
+2026,9,Cláudio do Mundo Novo,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Cleiton Xavier,1|2|3|4|8|9|10|11|14|15|22,P|F|P|F|P|P|P|P|P|P|P
+2026,9,Diego Sanches,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Dr. Bruno Pedralva,1|2|3|4|8|9|10|11|14|15|22,AJ|P|P|P|P|P|P|P|P|P|P
+2026,9,Dra. Michelly Siqueira,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Edmar Branco,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Fernanda Pereira Altoé,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Flávia Borja,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Helinho da Farmácia,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Helton Junior,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Irlan Melo,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Iza Lourença,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Janaina Cardoso,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,José Ferreira,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Juhlia Santos,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Juninho Los Hermanos,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Leonardo Ângelo,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Loíde Gonçalves,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Lucas Ganem,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Luiza Dulci,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Maninho Félix,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Marilda Portela,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Neném da Farmácia,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Osvaldo Lopes,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Pablo Almeida,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Pedro Patrus,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|F|P|P
+2026,9,Pedro Rousseff,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|F|P|P|P|P|P
+2026,9,Professor Juliano Lopes,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Professora Marli,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Professora Nara,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Rudson Paixão,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Sargento Jalyson,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Tileléo,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Trópia,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Uner Augusto,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Vile Santos,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Wagner Ferreira,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,9,Wanderley Porto,1|2|3|4|8|9|10|11|14|15|22,P|P|P|P|P|P|P|P|P|P|P
+2026,10,Arruda,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Braulio Lara,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Bruno Miranda,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Cláudio do Mundo Novo,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Cleiton Xavier,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Diego Sanches,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Dr. Bruno Pedralva,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Dra. Michelly Siqueira,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|F|P|P|P
+2026,10,Edmar Branco,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Fernanda Pereira Altoé,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Flávia Borja,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|F
+2026,10,Helinho da Farmácia,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Helton Junior,1|2|5|6|7|8|9|13|14|15,P|P|P|P|F|P|P|P|P|P
+2026,10,Irlan Melo,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Iza Lourença,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Janaina Cardoso,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,José Ferreira,1|2|5|6|7|8|9|13|14|15,P|F|P|P|P|P|P|P|P|P
+2026,10,Juhlia Santos,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Juninho Los Hermanos,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Leonardo Ângelo,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Loíde Gonçalves,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Lucas Ganem,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Luiza Dulci,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Maninho Félix,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Marilda Portela,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Neném da Farmácia,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Osvaldo Lopes,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Pablo Almeida,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Pedro Patrus,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Pedro Rousseff,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Professor Juliano Lopes,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Professora Marli,1|2|5|6|7|8|9|13|14|15,P|P|P|LM|LM|LM|LM|LM|LM|LM
+2026,10,Professora Nara,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Rudson Paixão,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Sargento Jalyson,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Tileléo,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Trópia,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Uner Augusto,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Vile Santos,1|2|5|6|7|8|9|13|14|15,P|P|P|F|P|P|P|P|P|P
+2026,10,Wagner Ferreira,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,10,Wanderley Porto,1|2|5|6|7|8|9|13|14|15,P|P|P|P|P|P|P|P|P|P
+2026,11,Arruda,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Braulio Lara,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Bruno Miranda,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Cláudio do Mundo Novo,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Cleiton Xavier,3|4|5|6|9|10|11|12|13|16,F|P|P|P|P|P|P|P|P|P
+2026,11,Diego Sanches,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Dr. Bruno Pedralva,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Dra. Michelly Siqueira,3|4|5|6|9|10|11|12|13|16,P|P|AJ|P|P|P|P|P|F|F
+2026,11,Edmar Branco,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Fernanda Pereira Altoé,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Flávia Borja,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Helinho da Farmácia,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Helton Junior,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Irlan Melo,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Iza Lourença,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Janaina Cardoso,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,José Ferreira,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Juhlia Santos,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Juninho Los Hermanos,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Leonardo Ângelo,3|4|5|6|9|10|11|12|13|16,P|P|P|MC|MC|MC|MC|MC|MC|MC
+2026,11,Loíde Gonçalves,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Lucas Ganem,3|4|5|6|9|10|11|12|13|16,P|P|P|MC|MC|MC|MC|MC|MC|MC
+2026,11,Luiza Dulci,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Maninho Félix,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Marilda Portela,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Neném da Farmácia,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Osvaldo Lopes,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Pablo Almeida,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Pedro Patrus,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Pedro Rousseff,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Professor Juliano Lopes,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Professora Marli,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Professora Nara,3|4|5|6|9|10|11|12|13|16,P|P|LM|P|P|P|P|P|LM|P
+2026,11,Reinaldinho,3|4|5|6|9|10|11|12|13|16,SPL LA|SPL LA|SPL LA|P|P|P|P|P|P|P
+2026,11,Rubão,3|4|5|6|9|10|11|12|13|16,SPL LG|SPL LG|SPL LG|P|P|P|P|P|P|P
+2026,11,Rudson Paixão,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Sargento Jalyson,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Tileléo,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Trópia,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Uner Augusto,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Vile Santos,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Wagner Ferreira,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
+2026,11,Wanderley Porto,3|4|5|6|9|10|11|12|13|16,P|P|P|P|P|P|P|P|P|P
