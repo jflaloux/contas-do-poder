@@ -1,5 +1,5 @@
 {
- "gerado_em": "2026-12-23T11:08:05",
+ "gerado_em": "2026-12-25T13:59:27",
  "ultimo_mes_fechado": 202611,
  "fontes": [
   {
@@ -942,7 +942,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-10-02T14:45:56",
+   "ultimo_sucesso": "2026-12-25T09:24:12",
    "onde": "brasil",
    "so_brasil": true,
    "falha_desde": null,
@@ -1063,7 +1063,7 @@
    "situacao": "ok",
    "ultimo_mes": 202611,
    "meses_atras": 0,
-   "ultimo_sucesso": "2026-10-02T14:45:19",
+   "ultimo_sucesso": "2026-12-25T09:15:07",
    "onde": "brasil",
    "so_brasil": true,
    "falha_desde": null,

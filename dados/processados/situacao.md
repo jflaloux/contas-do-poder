@@ -1,4 +1,4 @@
-# Situação das fontes (23/12/2026 11:08, rodada: exterior)
+# Situação das fontes (25/12/2026 13:59, rodada: brasil)
 
 Último mês fechado: 11/2026. 109 fontes: 92 ok, 3 com o atraso da própria fonte, 0 atrasadas, 7 falhando, 7 congeladas.
 
@@ -96,7 +96,7 @@ Desde a rodada anterior (semana de 15/12/2026):
 | tce/pe | ok | 11/2026 | 2026-12-22 | exterior |  |
 | tce/rj | ok | 10/2026 | 2026-12-12 | exterior | ConnectionError: o robots.txt de dados.tcerj.tc.br não abriu (site fora do ar ou bloqueado) |
 | vereadores/aracaju | ok | 10/2026 | 2026-12-22 | exterior |  |
-| vereadores/belo_horizonte (só do Brasil) | ok | 11/2026 | 2026-10-02 | brasil |  |
+| vereadores/belo_horizonte (só do Brasil) | ok | 11/2026 | 2026-12-25 | brasil |  |
 | vereadores/boa_vista | ok | 11/2026 | 2026-12-22 | exterior |  |
 | vereadores/cuiaba (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | vereadores/fortaleza (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
@@ -107,7 +107,7 @@ Desde a rodada anterior (semana de 15/12/2026):
 | vereadores/natal (só do Brasil) | ok | 10/2026 | 2026-12-15 | brasil |  |
 | vereadores/porto_alegre (só do Brasil) | ok | 11/2026 | 2026-12-15 | brasil |  |
 | vereadores/rio_branco | ok | 10/2026 | 2026-12-22 | exterior |  |
-| vereadores/rio_de_janeiro (só do Brasil) | ok | 11/2026 | 2026-10-02 | brasil |  |
+| vereadores/rio_de_janeiro (só do Brasil) | ok | 11/2026 | 2026-12-25 | brasil |  |
 | vereadores/sao_luis (só do Brasil) | ok | 10/2026 | 2026-12-15 | brasil |  |
 | vereadores/sp | ok | 11/2026 | 2026-12-22 | exterior |  |
 | vereadores/teresina | ok | 10/2026 | 2026-12-12 | exterior | HTTPError: 404 Client Error: Not Found for url: https://transparencia.teresina.pi.leg.br/project6-war/ext/consultarDespe |
