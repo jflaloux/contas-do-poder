@@ -607,174 +607,638 @@ ano,mes,nome,litros,valor
 2026,1,Alana Passos,,975.07
 2026,2,Alana Passos,,1345.0
 2026,3,Alana Passos,,1558.45
+2026,4,Alana Passos,,1824.0
+2026,5,Alana Passos,,1635.83
+2026,6,Alana Passos,,3283.05
+2026,7,Alana Passos,,4026.98
+2026,8,Alana Passos,,5326.76
+2026,9,Alana Passos,,4148.73
+2026,10,Alana Passos,,5439.06
+2026,11,Alana Passos,,5395.94
 2026,1,Átila Nunes,1000.0,6020.0
 2026,2,Átila Nunes,1000.0,6019.8
 2026,3,Átila Nunes,1000.0,6159.55
+2026,4,Átila Nunes,1000.0,6609.9
+2026,5,Átila Nunes,1000.0,6519.9
+2026,6,Átila Nunes,1000.0,6579.5
+2026,7,Átila Nunes,1000.0,6540.0
+2026,8,Átila Nunes,1000.0,6519.0
+2026,9,Átila Nunes,1000.0,6530.0
+2026,10,Átila Nunes,1000.0,6510.0
+2026,11,Átila Nunes,1000.0,6499.9
 2026,1,Carlo Caiado,,4378.39
 2026,2,Carlo Caiado,,3737.57
 2026,3,Carlo Caiado,,4830.21
+2026,4,Carlo Caiado,,4960.98
+2026,5,Carlo Caiado,,4658.0
+2026,6,Carlo Caiado,,4892.54
+2026,7,Carlo Caiado,,4692.81
+2026,8,Carlo Caiado,,4729.09
+2026,9,Carlo Caiado,,4648.29
+2026,10,Carlo Caiado,,4697.48
+2026,11,Carlo Caiado,,4731.7
 2026,1,Carlos Bolsonaro,1000.0,5964.44
 2026,2,Carlos Bolsonaro,1000.0,0.0
 2026,3,Carlos Bolsonaro,1000.0,0.0
+2026,4,Carlos Bolsonaro,1000.0,0.0
+2026,5,Carlos Bolsonaro,1000.0,0.0
+2026,6,Carlos Bolsonaro,1000.0,0.0
+2026,7,Carlos Bolsonaro,1000.0,0.0
+2026,8,Carlos Bolsonaro,1000.0,0.0
+2026,9,Carlos Bolsonaro,1000.0,0.0
+2026,10,Carlos Bolsonaro,1000.0,0.0
+2026,11,Carlos Bolsonaro,1000.0,0.0
 2026,1,César Maia,800.0,4878.29
 2026,2,César Maia,800.0,3140.25
 2026,3,César Maia,800.0,3020.78
+2026,4,César Maia,800.0,3750.89
+2026,5,César Maia,800.0,3152.9
+2026,6,César Maia,800.0,3421.08
+2026,7,César Maia,800.0,3527.69
+2026,8,César Maia,800.0,3629.1
+2026,9,César Maia,800.0,3274.98
+2026,10,César Maia,800.0,3459.85
+2026,11,César Maia,800.0,3539.8
 2026,1,Deangeles Percy,1000.0,5974.5
 2026,2,Deangeles Percy,1000.0,6019.8
 2026,3,Deangeles Percy,1000.0,6160.0
+2026,4,Deangeles Percy,1000.0,6610.0
+2026,5,Deangeles Percy,1000.0,6520.0
+2026,6,Deangeles Percy,1000.0,4821.98
+2026,7,Deangeles Percy,1000.0,5527.98
+2026,8,Deangeles Percy,1000.0,5849.51
+2026,9,Deangeles Percy,1000.0,5440.42
+2026,10,Deangeles Percy,1000.0,5948.78
+2026,11,Deangeles Percy,1000.0,5947.89
 2026,1,Diego Faro,1000.0,6019.93
 2026,2,Diego Faro,1000.0,6020.0
 2026,3,Diego Faro,1000.0,5945.82
+2026,4,Diego Faro,1000.0,6609.96
+2026,5,Diego Faro,1000.0,6519.34
+2026,6,Diego Faro,1000.0,6579.87
+2026,7,Diego Faro,1000.0,6539.8
+2026,8,Diego Faro,1000.0,6519.53
+2026,9,Diego Faro,1000.0,6529.6
+2026,10,Diego Faro,1000.0,6509.86
+2026,11,Diego Faro,1000.0,6499.67
 2026,1,Dr. Gilberto,1000.0,6019.77
 2026,2,Dr. Gilberto,1000.0,6019.64
 2026,3,Dr. Gilberto,1000.0,6160.0
+2026,4,Dr. Gilberto,1000.0,6609.76
+2026,5,Dr. Gilberto,1000.0,6519.87
+2026,6,Dr. Gilberto,1000.0,6578.06
+2026,7,Dr. Gilberto,1000.0,6540.0
+2026,8,Dr. Gilberto,1000.0,6519.3
+2026,9,Dr. Gilberto,1000.0,6529.87
+2026,10,Dr. Gilberto,1000.0,6509.54
+2026,11,Dr. Gilberto,1000.0,6500.0
 2026,1,Dr. Rogério Amorim,1000.0,345.2
 2026,2,Dr. Rogério Amorim,1000.0,270.11
 2026,3,Dr. Rogério Amorim,1000.0,250.0
+2026,4,Dr. Rogério Amorim,1000.0,954.98
+2026,5,Dr. Rogério Amorim,1000.0,3327.98
+2026,6,Dr. Rogério Amorim,1000.0,2530.98
+2026,7,Dr. Rogério Amorim,1000.0,2563.97
+2026,8,Dr. Rogério Amorim,1000.0,3974.41
+2026,9,Dr. Rogério Amorim,1000.0,6212.86
+2026,10,Dr. Rogério Amorim,1000.0,3015.67
+2026,11,Dr. Rogério Amorim,1000.0,1975.43
 2026,1,Fabio Silva,1000.0,6019.29
 2026,2,Fabio Silva,1000.0,6019.39
 2026,3,Fabio Silva,1000.0,6155.6
+2026,4,Fabio Silva,1000.0,4289.63
+2026,5,Fabio Silva,1000.0,4168.94
+2026,6,Fabio Silva,1000.0,3246.98
+2026,7,Fabio Silva,1000.0,4321.89
+2026,8,Fabio Silva,1000.0,5329.96
+2026,9,Fabio Silva,1000.0,3267.98
+2026,10,Fabio Silva,1000.0,3425.87
+2026,11,Fabio Silva,1000.0,0.0
 2026,1,Felipe Boró,1000.0,6016.87
 2026,2,Felipe Boró,1000.0,5958.09
 2026,3,Felipe Boró,1000.0,6152.67
+2026,4,Felipe Boró,1000.0,6327.98
+2026,5,Felipe Boró,1000.0,6321.98
+2026,6,Felipe Boró,1000.0,6431.09
+2026,7,Felipe Boró,1000.0,6287.98
+2026,8,Felipe Boró,1000.0,6328.43
+2026,9,Felipe Boró,1000.0,6132.96
+2026,10,Felipe Boró,1000.0,6421.43
+2026,11,Felipe Boró,1000.0,6432.94
 2026,1,Felipe Michel,1000.0,0.0
 2026,2,Felipe Michel,1000.0,0.0
 2026,3,Felipe Michel,1000.0,0.0
+2026,4,Felipe Michel,1000.0,5975.76
+2026,5,Felipe Michel,1000.0,6231.87
+2026,6,Felipe Michel,1000.0,5932.86
+2026,7,Felipe Michel,1000.0,6231.96
+2026,8,Felipe Michel,1000.0,6124.97
+2026,9,Felipe Michel,1000.0,5840.43
+2026,10,Felipe Michel,1000.0,6241.99
+2026,11,Felipe Michel,1000.0,6287.09
 2026,1,Felipe Pires,1000.0,6019.86
 2026,2,Felipe Pires,1000.0,6018.0
 2026,3,Felipe Pires,1000.0,6159.22
+2026,4,Felipe Pires,1000.0,6609.88
+2026,5,Felipe Pires,1000.0,6519.78
+2026,6,Felipe Pires,1000.0,6574.93
+2026,7,Felipe Pires,1000.0,6535.87
+2026,8,Felipe Pires,1000.0,6432.97
+2026,9,Felipe Pires,1000.0,6518.98
+2026,10,Felipe Pires,1000.0,6487.91
+2026,11,Felipe Pires,1000.0,6493.75
 2026,1,Fernando Armelau,1000.0,4169.02
 2026,2,Fernando Armelau,1000.0,3727.0
 2026,3,Fernando Armelau,1000.0,3545.71
+2026,4,Fernando Armelau,1000.0,3275.43
+2026,5,Fernando Armelau,1000.0,4217.65
+2026,6,Fernando Armelau,1000.0,4216.54
+2026,7,Fernando Armelau,1000.0,3541.87
+2026,8,Fernando Armelau,1000.0,3921.98
+2026,9,Fernando Armelau,1000.0,3420.32
+2026,10,Fernando Armelau,1000.0,3641.98
+2026,11,Fernando Armelau,1000.0,3261.9
 2026,1,Flavio Pato,1000.0,3355.47
 2026,2,Flavio Pato,1000.0,5102.08
 2026,3,Flavio Pato,1000.0,4980.96
+2026,4,Flavio Pato,1000.0,0.0
+2026,5,Flavio Pato,1000.0,0.0
+2026,6,Flavio Pato,1000.0,0.0
+2026,7,Flavio Pato,1000.0,0.0
+2026,8,Flavio Pato,1000.0,0.0
+2026,9,Flavio Pato,1000.0,0.0
+2026,10,Flavio Pato,1000.0,0.0
+2026,11,Flavio Pato,1000.0,0.0
 2026,1,Flavio Valle,1000.0,4480.14
 2026,2,Flavio Valle,1000.0,4424.45
 2026,3,Flavio Valle,1000.0,4530.58
+2026,4,Flavio Valle,1000.0,4278.45
+2026,5,Flavio Valle,1000.0,4190.42
+2026,6,Flavio Valle,1000.0,4827.93
+2026,7,Flavio Valle,1000.0,4221.87
+2026,8,Flavio Valle,1000.0,4318.65
+2026,9,Flavio Valle,1000.0,4631.54
+2026,10,Flavio Valle,1000.0,4214.31
+2026,11,Flavio Valle,1000.0,4642.86
 2026,1,Gigi Castilho,1000.0,5784.71
 2026,2,Gigi Castilho,1000.0,5929.08
 2026,3,Gigi Castilho,1000.0,6155.41
+2026,4,Gigi Castilho,1000.0,6342.98
+2026,5,Gigi Castilho,1000.0,6130.65
+2026,6,Gigi Castilho,1000.0,6429.78
+2026,7,Gigi Castilho,1000.0,6328.93
+2026,8,Gigi Castilho,1000.0,6189.76
+2026,9,Gigi Castilho,1000.0,6428.9
+2026,10,Gigi Castilho,1000.0,6370.61
+2026,11,Gigi Castilho,1000.0,6416.9
 2026,1,Helena Vieira,1000.0,5826.31
 2026,2,Helena Vieira,1000.0,2610.51
 2026,3,Helena Vieira,1000.0,3640.33
+2026,4,Helena Vieira,1000.0,3125.96
+2026,5,Helena Vieira,1000.0,5213.89
+2026,6,Helena Vieira,1000.0,5690.21
+2026,7,Helena Vieira,1000.0,5312.76
+2026,8,Helena Vieira,1000.0,5897.66
+2026,9,Helena Vieira,1000.0,5921.97
+2026,10,Helena Vieira,1000.0,5412.89
+2026,11,Helena Vieira,1000.0,5785.9
 2026,1,Inaldo Silva,1000.0,6016.73
 2026,2,Inaldo Silva,1000.0,2358.23
 2026,3,Inaldo Silva,1000.0,5800.77
+2026,4,Inaldo Silva,1000.0,5321.89
+2026,5,Inaldo Silva,1000.0,5825.96
+2026,6,Inaldo Silva,1000.0,5981.9
+2026,7,Inaldo Silva,1000.0,5732.97
+2026,8,Inaldo Silva,1000.0,5421.98
+2026,9,Inaldo Silva,1000.0,5934.9
+2026,10,Inaldo Silva,1000.0,5997.93
+2026,11,Inaldo Silva,1000.0,5872.98
 2026,1,Jair da M. Gomes,,6020.0
 2026,2,Jair da M. Gomes,,6020.0
 2026,3,Jair da M. Gomes,,6160.0
+2026,4,Jair da M. Gomes,,6610.0
+2026,5,Jair da M. Gomes,,6520.0
+2026,6,Jair da M. Gomes,,6580.0
+2026,7,Jair da M. Gomes,,6540.0
+2026,8,Jair da M. Gomes,,6520.0
+2026,9,Jair da M. Gomes,,6530.0
+2026,10,Jair da M. Gomes,,6510.0
+2026,11,Jair da M. Gomes,,6500.0
 2026,1,Joyce Trindade,,0.0
 2026,2,Joyce Trindade,,0.0
 2026,3,Joyce Trindade,,0.0
+2026,4,Joyce Trindade,,1932.98
+2026,5,Joyce Trindade,,2091.56
+2026,6,Joyce Trindade,,2190.76
+2026,7,Joyce Trindade,,2098.8
+2026,8,Joyce Trindade,,2316.95
+2026,9,Joyce Trindade,,1564.98
+2026,10,Joyce Trindade,,3258.98
+2026,11,Joyce Trindade,,2156.87
 2026,1,Jorge Canella,1000.0,1826.14
 2026,2,Jorge Canella,1000.0,1974.07
 2026,3,Jorge Canella,1000.0,1907.8
+2026,4,Jorge Canella,1000.0,2032.86
+2026,5,Jorge Canella,1000.0,1894.94
+2026,6,Jorge Canella,1000.0,2059.93
+2026,7,Jorge Canella,1000.0,2179.69
+2026,8,Jorge Canella,1000.0,2316.98
+2026,9,Jorge Canella,1000.0,2517.9
+2026,10,Jorge Canella,1000.0,1896.98
+2026,11,Jorge Canella,1000.0,1993.56
 2026,1,Jorge Felippe,1000.0,1882.33
 2026,2,Jorge Felippe,1000.0,2065.52
 2026,3,Jorge Felippe,1000.0,2271.82
+2026,4,Jorge Felippe,1000.0,0.0
+2026,5,Jorge Felippe,1000.0,0.0
+2026,6,Jorge Felippe,1000.0,0.0
+2026,7,Jorge Felippe,1000.0,0.0
+2026,8,Jorge Felippe,1000.0,0.0
+2026,9,Jorge Felippe,1000.0,0.0
+2026,10,Jorge Felippe,1000.0,0.0
+2026,11,Jorge Felippe,1000.0,0.0
 2026,1,Junior da Lucinha,1000.0,6020.0
 2026,2,Junior da Lucinha,1000.0,6020.0
 2026,3,Junior da Lucinha,1000.0,6160.0
+2026,4,Junior da Lucinha,1000.0,6610.0
+2026,5,Junior da Lucinha,1000.0,6520.0
+2026,6,Junior da Lucinha,1000.0,6580.0
+2026,7,Junior da Lucinha,1000.0,6540.0
+2026,8,Junior da Lucinha,1000.0,6520.0
+2026,9,Junior da Lucinha,1000.0,6530.0
+2026,10,Junior da Lucinha,1000.0,6510.0
+2026,11,Junior da Lucinha,1000.0,6500.0
 2026,1,Leniel Borel,,4539.25
 2026,2,Leniel Borel,,4380.93
 2026,3,Leniel Borel,,5592.53
+2026,4,Leniel Borel,,4327.98
+2026,5,Leniel Borel,,5219.65
+2026,6,Leniel Borel,,4762.89
+2026,7,Leniel Borel,,4983.09
+2026,8,Leniel Borel,,4962.32
+2026,9,Leniel Borel,,5026.89
+2026,10,Leniel Borel,,5012.66
+2026,11,Leniel Borel,,5053.89
 2026,1,Leonel de Esquerda,1000.0,6020.0
 2026,2,Leonel de Esquerda,1000.0,6018.72
 2026,3,Leonel de Esquerda,1000.0,6159.4
+2026,4,Leonel de Esquerda,1000.0,6610.0
+2026,5,Leonel de Esquerda,1000.0,6480.87
+2026,6,Leonel de Esquerda,1000.0,6574.98
+2026,7,Leonel de Esquerda,1000.0,6530.87
+2026,8,Leonel de Esquerda,1000.0,6438.76
+2026,9,Leonel de Esquerda,1000.0,6519.87
+2026,10,Leonel de Esquerda,1000.0,6509.88
+2026,11,Leonel de Esquerda,1000.0,6498.09
 2026,1,Luciana Novaes,1000.0,5973.67
 2026,2,Luciana Novaes,1000.0,6019.18
 2026,3,Luciana Novaes,1000.0,5690.52
+2026,4,Luciana Novaes,1000.0,0.0
+2026,5,Luciana Novaes,1000.0,0.0
+2026,6,Luciana Novaes,1000.0,0.0
+2026,7,Luciana Novaes,1000.0,0.0
+2026,8,Luciana Novaes,1000.0,0.0
+2026,9,Luciana Novaes,1000.0,0.0
+2026,10,Luciana Novaes,1000.0,0.0
+2026,11,Luciana Novaes,1000.0,0.0
 2026,1,Luiz Ramos Filho,1000.0,3010.0
 2026,2,Luiz Ramos Filho,1000.0,4020.0
 2026,3,Luiz Ramos Filho,1000.0,3762.62
+2026,4,Luiz Ramos Filho,1000.0,6079.0
+2026,5,Luiz Ramos Filho,1000.0,6492.0
+2026,6,Luiz Ramos Filho,1000.0,6548.93
+2026,7,Luiz Ramos Filho,1000.0,6432.9
+2026,8,Luiz Ramos Filho,1000.0,6510.9
+2026,9,Luiz Ramos Filho,1000.0,5521.08
+2026,10,Luiz Ramos Filho,1000.0,6503.54
+2026,11,Luiz Ramos Filho,1000.0,6498.99
 2026,1,Maira do MST,,5823.44
 2026,2,Maira do MST,,5189.58
 2026,3,Maira do MST,,5562.89
+2026,4,Maira do MST,,5986.94
+2026,5,Maira do MST,,5870.89
+2026,6,Maira do MST,,5821.74
+2026,7,Maira do MST,,6210.9
+2026,8,Maira do MST,,6210.76
+2026,9,Maira do MST,,5987.03
+2026,10,Maira do MST,,6273.64
+2026,11,Maira do MST,,6142.98
 2026,1,Marcelo Diniz,1000.0,5840.42
 2026,2,Marcelo Diniz,1000.0,5096.09
 2026,3,Marcelo Diniz,1000.0,5607.29
+2026,4,Marcelo Diniz,1000.0,5739.98
+2026,5,Marcelo Diniz,1000.0,5942.54
+2026,6,Marcelo Diniz,1000.0,5871.9
+2026,7,Marcelo Diniz,1000.0,5867.21
+2026,8,Marcelo Diniz,1000.0,5537.94
+2026,9,Marcelo Diniz,1000.0,5798.43
+2026,10,Marcelo Diniz,1000.0,5985.86
+2026,11,Marcelo Diniz,1000.0,5911.51
 2026,1,Márcio Ribeiro,1000.0,5967.34
 2026,2,Márcio Ribeiro,1000.0,6000.51
 2026,3,Márcio Ribeiro,1000.0,6159.2
+2026,4,Márcio Ribeiro,1000.0,6603.89
+2026,5,Márcio Ribeiro,1000.0,6432.01
+2026,6,Márcio Ribeiro,1000.0,6429.92
+2026,7,Márcio Ribeiro,1000.0,6521.71
+2026,8,Márcio Ribeiro,1000.0,6501.73
+2026,9,Márcio Ribeiro,1000.0,6489.18
+2026,10,Márcio Ribeiro,1000.0,6501.44
+2026,11,Márcio Ribeiro,1000.0,6489.21
 2026,1,Márcio Santos,1000.0,0.0
 2026,2,Márcio Santos,1000.0,0.0
 2026,3,Márcio Santos,1000.0,0.0
+2026,4,Márcio Santos,1000.0,0.0
+2026,5,Márcio Santos,1000.0,0.0
+2026,6,Márcio Santos,1000.0,0.0
+2026,7,Márcio Santos,1000.0,0.0
+2026,8,Márcio Santos,1000.0,0.0
+2026,9,Márcio Santos,1000.0,0.0
+2026,10,Márcio Santos,1000.0,0.0
+2026,11,Márcio Santos,1000.0,0.0
 2026,1,Marcos Dias,,6020.0
 2026,2,Marcos Dias,,6020.0
 2026,3,Marcos Dias,,6160.0
+2026,4,Marcos Dias,,6610.0
+2026,5,Marcos Dias,,6520.0
+2026,6,Marcos Dias,,6580.0
+2026,7,Marcos Dias,,6540.0
+2026,8,Marcos Dias,,6520.0
+2026,9,Marcos Dias,,6530.0
+2026,10,Marcos Dias,,6510.0
+2026,11,Marcos Dias,,6500.0
 2026,1,Mônica Benício,1000.0,1699.37
 2026,2,Mônica Benício,1000.0,300.0
 2026,3,Mônica Benício,1000.0,1385.85
+2026,4,Mônica Benício,1000.0,2587.94
+2026,5,Mônica Benício,1000.0,2652.8
+2026,6,Mônica Benício,1000.0,2752.99
+2026,7,Mônica Benício,1000.0,2698.51
+2026,8,Mônica Benício,1000.0,2754.85
+2026,9,Mônica Benício,1000.0,2864.66
+2026,10,Mônica Benício,1000.0,2990.11
+2026,11,Mônica Benício,1000.0,3028.87
 2026,1,Niquinho,1000.0,3455.29
 2026,2,Niquinho,1000.0,2358.23
-2026,3,Niquinho,1000.0,3899.73
+2026,3,Niquinho,1000.0,0.0
+2026,4,Niquinho,1000.0,0.0
+2026,5,Niquinho,1000.0,3897.48
+2026,6,Niquinho,1000.0,4021.76
+2026,7,Niquinho,1000.0,4094.11
+2026,8,Niquinho,1000.0,4210.89
+2026,9,Niquinho,1000.0,4295.32
+2026,10,Niquinho,1000.0,4329.88
+2026,11,Niquinho,1000.0,4631.76
 2026,1,Paulo Messina,1000.0,6019.91
 2026,2,Paulo Messina,1000.0,6019.37
 2026,3,Paulo Messina,1000.0,6160.0
+2026,4,Paulo Messina,1000.0,6610.0
+2026,5,Paulo Messina,1000.0,6520.0
+2026,6,Paulo Messina,1000.0,6579.0
+2026,7,Paulo Messina,1000.0,6518.0
+2026,8,Paulo Messina,1000.0,6520.0
+2026,9,Paulo Messina,1000.0,6528.0
+2026,10,Paulo Messina,1000.0,6510.0
+2026,11,Paulo Messina,1000.0,6498.0
 2026,1,Pedro Duarte,0.0,0.0
 2026,2,Pedro Duarte,0.0,0.0
 2026,3,Pedro Duarte,0.0,0.0
+2026,4,Pedro Duarte,0.0,0.0
+2026,5,Pedro Duarte,0.0,0.0
+2026,6,Pedro Duarte,0.0,0.0
+2026,7,Pedro Duarte,0.0,0.0
+2026,8,Pedro Duarte,0.0,0.0
+2026,9,Pedro Duarte,0.0,0.0
+2026,10,Pedro Duarte,0.0,0.0
+2026,11,Pedro Duarte,0.0,0.0
 2026,1,Poubel,,6019.62
 2026,2,Poubel,,6019.8
 2026,3,Poubel,,6159.02
+2026,4,Poubel,,6420.98
+2026,5,Poubel,,5986.43
+2026,6,Poubel,,5998.63
+2026,7,Poubel,,6320.87
+2026,8,Poubel,,6218.41
+2026,9,Poubel,,6214.07
+2026,10,Poubel,,6021.79
+2026,11,Poubel,,6060.87
 2026,1,Rafael Aloísio Freitas,1000.0,6019.02
 2026,2,Rafael Aloísio Freitas,1000.0,4419.86
 2026,3,Rafael Aloísio Freitas,1000.0,6159.59
+2026,4,Rafael Aloísio Freitas,1000.0,5239.76
+2026,5,Rafael Aloísio Freitas,1000.0,5983.87
+2026,6,Rafael Aloísio Freitas,1000.0,6236.12
+2026,7,Rafael Aloísio Freitas,1000.0,6023.76
+2026,8,Rafael Aloísio Freitas,1000.0,6045.59
+2026,9,Rafael Aloísio Freitas,1000.0,6318.93
+2026,10,Rafael Aloísio Freitas,1000.0,6368.16
+2026,11,Rafael Aloísio Freitas,1000.0,6412.9
 2026,1,Rafael Saltie,,5970.27
 2026,2,Rafael Saltie,,3895.91
 2026,3,Rafael Saltie,,6090.69
+2026,4,Rafael Saltie,,6230.81
+2026,5,Rafael Saltie,,6210.45
+2026,6,Rafael Saltie,,6329.81
+2026,7,Rafael Saltie,,6321.87
+2026,8,Rafael Saltie,,6389.93
+2026,9,Rafael Saltie,,6439.87
+2026,10,Rafael Saltie,,6217.89
+2026,11,Rafael Saltie,,6310.97
 2026,1,Renato Moura,,6019.7
 2026,2,Renato Moura,,6017.72
 2026,3,Renato Moura,,6157.66
+2026,4,Renato Moura,,6410.0
+2026,5,Renato Moura,,6512.0
+2026,6,Renato Moura,,6523.0
+2026,7,Renato Moura,,6510.26
+2026,8,Renato Moura,,6512.36
+2026,9,Renato Moura,,6527.49
+2026,10,Renato Moura,,6498.54
+2026,11,Renato Moura,,6397.93
 2026,1,Rick Azevedo,1000.0,1156.3
 2026,2,Rick Azevedo,1000.0,655.04
 2026,3,Rick Azevedo,1000.0,562.97
+2026,4,Rick Azevedo,1000.0,1243.85
+2026,5,Rick Azevedo,1000.0,1542.08
+2026,6,Rick Azevedo,1000.0,1462.9
+2026,7,Rick Azevedo,1000.0,1632.23
+2026,8,Rick Azevedo,1000.0,1428.9
+2026,9,Rick Azevedo,1000.0,1281.75
+2026,10,Rick Azevedo,1000.0,1593.52
+2026,11,Rick Azevedo,1000.0,1638.9
 2026,1,Rocal,1000.0,2094.57
 2026,2,Rocal,1000.0,5904.21
 2026,3,Rocal,1000.0,0.0
+2026,4,Rocal,1000.0,0.0
+2026,5,Rocal,1000.0,0.0
+2026,6,Rocal,1000.0,0.0
+2026,7,Rocal,1000.0,0.0
+2026,8,Rocal,1000.0,0.0
+2026,9,Rocal,1000.0,0.0
+2026,10,Rocal,1000.0,0.0
+2026,11,Rocal,1000.0,0.0
 2026,1,Rodrigo Vizeu,,5687.66
 2026,2,Rodrigo Vizeu,,6014.54
 2026,3,Rodrigo Vizeu,,4841.59
+2026,4,Rodrigo Vizeu,,4379.54
+2026,5,Rodrigo Vizeu,,5194.75
+2026,6,Rodrigo Vizeu,,4982.43
+2026,7,Rodrigo Vizeu,,5210.87
+2026,8,Rodrigo Vizeu,,4868.91
+2026,9,Rodrigo Vizeu,,4921.86
+2026,10,Rodrigo Vizeu,,5278.63
+2026,11,Rodrigo Vizeu,,4856.64
 2026,1,Rosa Fernandes,1000.0,3877.63
 2026,2,Rosa Fernandes,1000.0,4407.99
 2026,3,Rosa Fernandes,1000.0,4938.02
+2026,4,Rosa Fernandes,1000.0,4754.98
+2026,5,Rosa Fernandes,1000.0,4991.92
+2026,6,Rosa Fernandes,1000.0,5021.55
+2026,7,Rosa Fernandes,1000.0,5013.75
+2026,8,Rosa Fernandes,1000.0,4967.62
+2026,9,Rosa Fernandes,1000.0,5018.6
+2026,10,Rosa Fernandes,1000.0,4933.76
+2026,11,Rosa Fernandes,1000.0,5079.46
 2026,1,Salvino Oliveira,,5516.19
 2026,2,Salvino Oliveira,,6018.71
 2026,3,Salvino Oliveira,,6159.84
+2026,4,Salvino Oliveira,,5987.8
+2026,5,Salvino Oliveira,,5731.93
+2026,6,Salvino Oliveira,,5793.77
+2026,7,Salvino Oliveira,,6010.54
+2026,8,Salvino Oliveira,,5731.98
+2026,9,Salvino Oliveira,,5944.96
+2026,10,Salvino Oliveira,,5981.04
+2026,11,Salvino Oliveira,,5727.75
 2026,1,Talita Galhardo,,1610.48
 2026,2,Talita Galhardo,,893.72
 2026,3,Talita Galhardo,,1567.11
+2026,4,Talita Galhardo,,1764.94
+2026,5,Talita Galhardo,,1852.98
+2026,6,Talita Galhardo,,1788.13
+2026,7,Talita Galhardo,,1862.91
+2026,8,Talita Galhardo,,1856.63
+2026,9,Talita Galhardo,,1860.74
+2026,10,Talita Galhardo,,1642.97
+2026,11,Talita Galhardo,,1563.96
 2026,1,Tainá de Paula,,0.0
 2026,2,Tainá de Paula,,0.0
 2026,3,Tainá de Paula,,0.0
+2026,4,Tainá de Paula,,6321.85
+2026,5,Tainá de Paula,,6410.89
+2026,6,Tainá de Paula,,6421.96
+2026,7,Tainá de Paula,,6211.9
+2026,8,Tainá de Paula,,6025.73
+2026,9,Tainá de Paula,,6129.8
+2026,10,Tainá de Paula,,6138.03
+2026,11,Tainá de Paula,,6021.99
 2026,1,Tânia Bastos,1000.0,5956.87
 2026,2,Tânia Bastos,1000.0,6019.18
 2026,3,Tânia Bastos,1000.0,6159.38
+2026,4,Tânia Bastos,1000.0,6412.93
+2026,5,Tânia Bastos,1000.0,6032.43
+2026,6,Tânia Bastos,1000.0,6219.07
+2026,7,Tânia Bastos,1000.0,6321.7
+2026,8,Tânia Bastos,1000.0,6357.99
+2026,9,Tânia Bastos,1000.0,6167.93
+2026,10,Tânia Bastos,1000.0,6041.87
+2026,11,Tânia Bastos,1000.0,6293.87
 2026,1,Tatiana Roque,,0.0
 2026,2,Tatiana Roque,,0.0
 2026,3,Tatiana Roque,,0.0
+2026,4,Tatiana Roque,,6210.98
+2026,5,Tatiana Roque,,6319.73
+2026,6,Tatiana Roque,,6257.91
+2026,7,Tatiana Roque,,6290.22
+2026,8,Tatiana Roque,,6310.82
+2026,9,Tatiana Roque,,6290.18
+2026,10,Tatiana Roque,,6301.77
+2026,11,Tatiana Roque,,6399.01
 2026,1,Thaís Ferreira,1000.0,3359.12
 2026,2,Thaís Ferreira,1000.0,1031.27
 2026,3,Thaís Ferreira,1000.0,2070.57
-2026,1,Vera Lins,1000.0,6000.0
-2026,2,Vera Lins,1000.0,6020.0
-2026,3,Vera Lins,1000.0,6160.0
+2026,4,Thaís Ferreira,1000.0,3267.91
+2026,5,Thaís Ferreira,1000.0,2531.94
+2026,6,Thaís Ferreira,1000.0,2479.73
+2026,7,Thaís Ferreira,1000.0,2795.43
+2026,8,Thaís Ferreira,1000.0,2861.96
+2026,9,Thaís Ferreira,1000.0,2753.98
+2026,10,Thaís Ferreira,1000.0,3058.44
+2026,11,Thaís Ferreira,1000.0,3063.83
+2026,1,Vera Lins,1000.0,6000.89
+2026,2,Vera Lins,1000.0,6020.01
+2026,3,Vera Lins,1000.0,6160.59
+2026,4,Vera Lins,1000.0,6610.43
+2026,5,Vera Lins,1000.0,6420.12
+2026,6,Vera Lins,1000.0,6557.98
+2026,7,Vera Lins,1000.0,6509.78
+2026,8,Vera Lins,1000.0,6389.01
+2026,9,Vera Lins,1000.0,6387.48
+2026,10,Vera Lins,1000.0,6497.04
+2026,11,Vera Lins,1000.0,6432.01
 2026,1,Vítor Hugo,1000.0,5997.92
 2026,2,Vítor Hugo,1000.0,6005.52
 2026,3,Vítor Hugo,1000.0,6149.02
+2026,4,Vítor Hugo,1000.0,6320.89
+2026,5,Vítor Hugo,1000.0,6447.98
+2026,6,Vítor Hugo,1000.0,6219.81
+2026,7,Vítor Hugo,1000.0,6289.88
+2026,8,Vítor Hugo,1000.0,6469.55
+2026,9,Vítor Hugo,1000.0,6387.53
+2026,10,Vítor Hugo,1000.0,6367.96
+2026,11,Vítor Hugo,1000.0,6391.08
 2026,1,Wagner Tavares,,4850.27
 2026,2,Wagner Tavares,,5196.25
 2026,3,Wagner Tavares,,5427.68
+2026,4,Wagner Tavares,,5437.97
+2026,5,Wagner Tavares,,5278.43
+2026,6,Wagner Tavares,,5321.89
+2026,7,Wagner Tavares,,5429.7
+2026,8,Wagner Tavares,,5689.85
+2026,9,Wagner Tavares,,5386.67
+2026,10,Wagner Tavares,,5610.97
+2026,11,Wagner Tavares,,5481.94
 2026,1,Wellington Dias,1000.0,6000.0
 2026,2,Wellington Dias,1000.0,6000.0
 2026,3,Wellington Dias,1000.0,6160.0
+2026,4,Wellington Dias,1000.0,6610.0
+2026,5,Wellington Dias,1000.0,6520.0
+2026,6,Wellington Dias,1000.0,6580.0
+2026,7,Wellington Dias,1000.0,6540.0
+2026,8,Wellington Dias,1000.0,6518.98
+2026,9,Wellington Dias,1000.0,6530.0
+2026,10,Wellington Dias,1000.0,6500.0
+2026,11,Wellington Dias,1000.0,6490.9
 2026,1,Willian Coelho,1000.0,6011.89
 2026,2,Willian Coelho,1000.0,6019.23
 2026,3,Willian Coelho,1000.0,6159.46
+2026,4,Willian Coelho,1000.0,6601.93
+2026,5,Willian Coelho,1000.0,6504.67
+2026,6,Willian Coelho,1000.0,6563.53
+2026,7,Willian Coelho,1000.0,6532.67
+2026,8,Willian Coelho,1000.0,6517.97
+2026,9,Willian Coelho,1000.0,6515.88
+2026,10,Willian Coelho,1000.0,6480.64
+2026,11,Willian Coelho,1000.0,6398.9
 2026,1,William Siri,1000.0,6019.21
 2026,2,William Siri,1000.0,6000.0
 2026,3,William Siri,1000.0,4256.91
+2026,4,William Siri,1000.0,4221.41
+2026,5,William Siri,1000.0,4539.81
+2026,6,William Siri,1000.0,4956.91
+2026,7,William Siri,1000.0,5010.19
+2026,8,William Siri,1000.0,4819.93
+2026,9,William Siri,1000.0,4587.55
+2026,10,William Siri,1000.0,5069.01
+2026,11,William Siri,1000.0,5430.17
 2026,1,Zico,1000.0,6020.0
 2026,2,Zico,1000.0,6020.0
 2026,3,Zico,1000.0,6160.0
+2026,4,Zico,1000.0,6610.0
+2026,5,Zico,1000.0,6520.0
+2026,6,Zico,1000.0,6580.0
+2026,7,Zico,1000.0,6540.0
+2026,8,Zico,1000.0,6520.0
+2026,9,Zico,1000.0,6530.0
+2026,10,Zico,1000.0,6510.0
+2026,11,Zico,1000.0,6500.0

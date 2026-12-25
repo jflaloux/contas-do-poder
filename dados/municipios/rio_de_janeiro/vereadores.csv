@@ -46,7 +46,7 @@ codigo,nome,nome_civil,partido,partidos_legislatura,pagina,no_cargo_hoje
 375,Fernando Armelau,FERNANDO CESAR CAMPOS PAES,PL,PL,https://www.camara.rio/vereadores/fernando-armelau,True
 376,Rafael Satiê,RAFAEL SILVA FERREIRA DE LIMA,PL,PL,https://www.camara.rio/vereadores/rafael-satie,True
 377,Diego Faro,DIEGO DE ANDRADE FARO TELES,PL,PL,https://www.camara.rio/vereadores/diego-faro,True
-378,Fabio Silva,FABIO DA SILVA COSTA,PODE,PODE,https://www.camara.rio/vereadores/fabio-silva,True
+378,Fabio Silva,FABIO DA SILVA COSTA,PODE,PODE,https://www.camara.rio/vereadores/fabio-silva,False
 379,Leniel Borel,LENIEL BOREL DE ALMEIDA JUNIOR,PROGRESSISTAS,PROGRESSISTAS,https://www.camara.rio/vereadores/leniel-borel,True
 380,Tatiana Roque,TATIANA MARINS ROQUE,PSB,PSB,https://www.camara.rio/vereadores/tatiana-roque,True
 381,Joyce Trindade,JOYCE TRINDADE DE FARIA GAMA,PSD,PSD,https://www.camara.rio/vereadores/joyce-trindade,True
@@ -59,3 +59,4 @@ codigo,nome,nome_civil,partido,partidos_legislatura,pagina,no_cargo_hoje
 388,Wagner Tavares,WAGNER MARINHO TAVARES,PSB,PSB,https://www.camara.rio/vereadores/wagner-tavares,False
 389,Flavio Pato,FLAVIO SOARES CASTILHO,PSD,PSD,https://www.camara.rio/vereadores/flavio-pato,False
 390,Alana Passos,ALANA DE OLIVEIRA PASSOS DE SOUZA,PL,PL,https://www.camara.rio/vereadores/alana-passos,True
+391,Professor Marcelo Martins,MARCELO DOS SANTOS MARTINS,PODE,PODE,https://www.camara.rio/vereadores/professor-marcelo-martins,True
