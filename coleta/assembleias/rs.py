@@ -463,8 +463,15 @@ def montar(tipos):
     d = cot[(cot.rubrica != "") & (cot.valor.abs() >= 0.005)]
     desp = pd.DataFrame({"ano": d.ano, "mes": d.mes, "codigo": d.codigo.map(cod_gab), "tipo": d.rubrica.map(_tipo), "fornecedor": "",
                          "cnpj_cpf": "", "valor": d.valor}).dropna(subset=["codigo"])
+    # os meses em que a lista de gabinetes da cota mostra o gabinete de cada deputado: 9 titulares nunca aparecem nela (em
+    # 12/2026), e os meses deles no cargo saem da média da verba como "não publicados" (verba_listada), e não R$ 0
+    listada = {c: set() for c in cod_nome.values()}
+    for c, am in zip(gab.codigo, gab.am):
+        if int(c) in cod_gab:
+            listada[cod_gab[int(c)]].add(int(am))
     cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), fora_hoje=comum.fora_hoje(atual),
-               lista_oficial=atual is not None, fora_da_media=fora_da_media)
+               lista_oficial=atual is not None, fora_da_media=fora_da_media,
+               verba_listada={c: sorted(v) for c, v in listada.items()}, verba_listada_ate=int(gab.am.max()) if len(gab) else None)
     if pelo_plenario is not None:  # o salário da folha fica também nos meses de licença (não some, nem vira R$ 0)
         # sem historico_oficial: a lista é do mês, sem o dia de cada sessão, e o mês em que o titular sai e volta (ou o
         # suplente fica uma sessão) soma os dois na conta do mês (56 em 10/2025, 02, 03, 08 e 09/2026): fica o aviso da 7b

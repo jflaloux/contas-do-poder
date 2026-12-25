@@ -736,6 +736,12 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
     # pessoa ("ainda não publicados"). Diferente do "va" (Alerj), não entra na checagem das cadeiras da conferência. Mês em
     # que a pessoa já tem verba conta como sempre.
     verba_aguarda = {int(k): {int(x) for x in v} for k, v in (cfg.get("verba_aguarda") or {}).items()}
+    # verba_listada ({código: [AAAAMM]}): os meses em que a fonte da verba lista o gabinete da pessoa (a ALRS não lista o de 9
+    # titulares). Mês no cargo sem verba e fora da lista, até o último mês da lista (verba_listada_ate), não tem a verba na
+    # fonte: fica fora da média da verba e vai para o site no campo "vn" da pessoa, para ele dizer "não publicados" em vez
+    # de R$ 0 (até 12/2026, esses meses contavam como R$ 0). Quem não está no dicionário não tem gabinete na lista.
+    verba_listada = ({int(k): {int(x) for x in v} for k, v in cfg["verba_listada"].items()}
+                     if cfg.get("verba_listada") is not None else None)
 
     def valor_subsidio(am):
         v = 0
@@ -806,6 +812,10 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
 
         fora_m = fora_da_media.get(str(codigo), ())
         aguarda = {x[0] for x in serie if x[0] in verba_aguarda.get(codigo, ()) and abs(x[2]) < 0.5}
+        nao_lida = set()
+        if verba_listada is not None:
+            listada, fim_lista = verba_listada.get(codigo, set()), int(cfg.get("verba_listada_ate") or ate)
+            nao_lida = {x[0] for x in serie if x[5] and abs(x[2]) < 0.5 and x[0] not in listada and x[0] <= fim_lista}
 
         def bloco(filtro):
             s = [x for x in serie if filtro(x[0])]
@@ -815,7 +825,7 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             mg = sum(1 for x in s if abs(x[1]) >= 0.5 and x[0] not in fora_m)
             # verba_ate: último mês com a verba publicada (a verba sai depois da folha); os meses seguintes não contam
             mc = sum(1 for x in s if (x[5] or abs(x[2]) >= 0.5) and x[0] <= verba_ate and x[0] not in verba_sem
-                     and x[0] not in verba_pendente.get(codigo, ()) and x[0] not in fora_m and x[0] not in aguarda)
+                     and x[0] not in verba_pendente.get(codigo, ()) and x[0] not in fora_m and x[0] not in aguarda and x[0] not in nao_lida)
             com_eq = [x for x in s if x[3] >= 0.5]
             com_pes = [x for x in s if x[4] > 0]
             cats = {}
@@ -897,6 +907,7 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             "vb": vb,
             **({"va": sorted(m for m in verba_pendente[codigo] if m <= ate)} if verba_pendente.get(codigo) else {}),
             **({"ve": sorted(aguarda)} if aguarda else {}),
+            **({"vn": sorted(nao_lida)} if nao_lida else {}),
             "eq": {"n": n_eq, "c": n_cargos} if n_eq and no_cargo else None,
             # pagamento único (categoria pagamento_unico: retroativo, conversão de férias...): o mês e o valor de cada um, no
             # mesmo formato do "aj" de dados.json (o site tira da média por mês), e a nota de cada um, com o link

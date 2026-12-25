@@ -1574,6 +1574,7 @@ def executar():
     _verba_sp(caso)
     _verba_se(caso)
     _verba_do_fim(caso)
+    _cota_nao_listada(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -2728,6 +2729,29 @@ def _verba_do_fim(caso):
     caso("verba do fim: janeiro com a mesma gente do janeiro anterior não parece atraso", completo(cont, sorted(cont)) == 202601)
     cont2 = {**cont, 202601: 2}
     caso("verba do fim: janeiro bem abaixo do janeiro anterior é atraso", completo(cont2, sorted(cont2)) == 202512)
+
+
+def _cota_nao_listada(caso):
+    """25/12/2026: a ALRS não lista o gabinete de 9 titulares na cota; os meses deles no cargo contavam como R$ 0. Com
+    verba_listada, o mês no cargo fora da lista sai da média da verba e vai para o site em "vn" ("não publicados")."""
+    from .vereadores import comum as vc
+    cols = ["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]
+    ver = pd.DataFrame([{"codigo": c, "nome": f"Pessoa {c}", "nome_civil": "", "partido": "", "genero": "M", "eleito": "eleito",
+                         "pagina": ""} for c in (1, 2, 3)])
+    mand = pd.DataFrame([{"codigo": c, "inicio": "2026-01-01", "fim": ""} for c in (1, 2, 3)])
+    desp = pd.DataFrame([(2026, m, 1, "Aluguel", "", "", 1000.0) for m in (1, 2, 3)], columns=cols)
+    cfg = {"cod": 1, "n": "Teste", "uf": "XX", "casa": "Assembleia", "inicio": 202601, "ultimo_mes": 202603,
+           "subsidio": [[202601, 3100.0]], "verba_listada": {1: [202601, 202602, 202603], 2: [202601, 202602, 202603], 3: []},
+           "verba_listada_ate": 202603}
+    _, ps = vc.montar(cfg, vc.Tipos(), ver, mand, despesas=desp)
+    por = {x["id"].rsplit("-", 1)[1]: x for x in ps}
+    caso("RS: quem a fonte nunca lista fica com os meses no cargo fora da média da verba (vn), sem R$ 0",
+         por["3"].get("vn") == [202601, 202602, 202603] and por["3"]["per"]["2026"]["mc"] == 0 and por["3"]["per"]["2026"]["mg"] == 3)
+    caso("RS: quem está na lista e não gastou continua com R$ 0 contado (sem vn)",
+         not por["2"].get("vn") and por["2"]["per"]["2026"]["mc"] == 3)
+    caso("RS: quem está na lista e gastou conta como sempre", not por["1"].get("vn") and por["1"]["per"]["2026"]["mc"] == 3)
+    _, ps = vc.montar({k: v for k, v in cfg.items() if not k.startswith("verba_listada")}, vc.Tipos(), ver, mand, despesas=desp)
+    caso("RS: sem verba_listada nada muda (outras Casas)", not any(x.get("vn") for x in ps))
 
 
 if __name__ == "__main__":
