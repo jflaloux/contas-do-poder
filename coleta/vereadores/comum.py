@@ -669,28 +669,76 @@ def ultimo_mes_completo(contagem, meses, limite=0.8, janela=6, minimo=3):
     return ultimo
 
 
+POUCO_USO = 0.6  # verba_incompleta: abaixo disso (mediana de quem usa a verba / cadeiras), a regra dos 80% não vale
+
+
+def meses_vazios_no_meio(contagem, meses, excecoes=()):
+    """Os meses entre o primeiro e o último com verba de alguém em que ninguém tem verba: a fonte não publicou o mês ou o robô
+    não o leu (Aleam 09/2026, Alema 07/2026, ALPB 07/2025, Porto Velho 06/2026, em 12/2026). Ficam como verba_sem (fora da
+    média, "não publicados" no site), e não R$ 0 para todos. excecoes: os meses em que o zero é da fonte (o cfg
+    "verba_vazio_da_fonte", com a prova no módulo da cidade)."""
+    com = [m for m in meses if contagem.get(m, 0) > 0]
+    if not com:
+        return set()
+    return {m for m in meses if com[0] < m < com[-1] and not contagem.get(m, 0) and m not in set(excecoes)}
+
+
+def meses_a_espera(serie, completo, verba_ate, minimo=3):
+    """Os meses de uma pessoa, depois do último mês completo da Casa (verba_incompleta) e até verba_ate, em que ela ainda não
+    tem verba: a fonte ainda não tem a verba de boa parte da Casa nesses meses. serie: [(AAAAMM, ganha, verba, ...)].
+    - Só os meses depois do último em que a pessoa já tem verba: a fonte publica cada gabinete em ordem, e um mês sem verba
+      antes de um mês já publicado é R$ 0 da fonte.
+    - Quem não usa a verba (nenhuma verba nos seus 6 últimos meses até o completo, com pelo menos `minimo` meses no cargo
+      até ele) continua com R$ 0: o deputado que a Ales e a CLDF mostram com R$ 0 todo mês.
+    - Quem tem menos de `minimo` meses no cargo até o completo (o suplente ou o deputado que acabou de assumir) não tem
+      história para dizer se usa a verba: os meses dele depois do completo ficam à espera como os da Casa (até 12/2026,
+      ficavam todos à espera mesmo depois de um mês já publicado)."""
+    antes = [x for x in serie if x[0] <= completo]
+    if len(antes) >= minimo and not any(abs(x[2]) >= 0.5 for x in antes[-6:]):
+        return set()
+    ult = max([x[0] for x in serie if abs(x[2]) >= 0.5 and x[0] <= verba_ate] or [0])
+    return {x[0] for x in serie if completo < x[0] <= verba_ate and x[0] > ult and abs(x[2]) < 0.5}
+
+
 def verba_incompleta(cfg, despesas, lista_meses):
     """Os meses do fim em que a Casa ainda não publicou a verba de todos (25/12/2026). Devolve (verba_ate, completo):
-    verba_ate é o último mês com verba de alguém (os meses seguintes não contam na média e o site diz "ainda não
-    publicados"); entre o último mês completo (ultimo_mes_completo) e verba_ate, a pessoa sem verba no mês fica com ele
-    pendente (fora da média, "va"), e quem já tem verba no mês conta como sempre. Até 12/2026, esses meses contavam como
-    R$ 0 na média (Rio, Sergipe, Manaus, Goiânia, BH, Alesp, Aleto, Ales, CLDF). Não vale onde o cfg já diz o último mês
-    (verba_ate), onde não há verba, onde a verba de cada mês vem de outro jeito (verba_pendente, da Alerj) ou onde os anos
-    do fim já estão fora (verba_fora, Recife). (None, None) quando nada muda."""
+    - verba_ate: o último mês com verba de alguém, quando a folha vai além (os meses seguintes não contam na média e o site
+      diz "ainda não publicados"). Vale em toda Casa.
+    - completo: só onde a verba de cada mês sai aos poucos, gabinete por gabinete (cfg "verba_aos_poucos", com a prova no
+      módulo: Alesp, Aleto, ALMS, ALE-RO, Alepe, Alesc e Goiânia, em 12/2026), o último mês com a verba de quase todos
+      (ultimo_mes_completo). Entre ele e verba_ate, a pessoa sem verba no mês fica com ele à espera (fora da média, "ve" da
+      pessoa, que a checagem das cadeiras não conta; meses_a_espera), e quem já tem verba no mês conta como sempre. Nas
+      outras Casas, um mês com menos gente é o que a fonte publicou: em Porto Alegre, 09/2026 (17 de 35 vereadores, no
+      período eleitoral) e, no Espírito Santo e no Distrito Federal, os meses de 07 a 10/2026 não cresceram nas rodadas
+      seguintes, e em Belo Horizonte, onde metade dos vereadores usa a verba, 12/2025 e 01/2026 tinham 14 e 10.
+    Até 12/2026, esses meses contavam como R$ 0 na média (Rio, Sergipe, Manaus, Goiânia, Alesp, Aleto). Não vale onde o cfg já
+    diz o último mês (verba_ate), onde não há verba, onde a verba de cada mês vem de outro jeito (verba_pendente, da Alerj) ou
+    onde os anos do fim já estão fora (verba_fora, Recife). (None, None) quando nada muda."""
     if cfg.get("verba_ate") or cfg.get("sem_verba") or cfg.get("verba_pendente") or not len(despesas):
         return None, None
+    import statistics
     soma = despesas.groupby(["codigo", "aaaamm"]).valor.sum()
     contagem = soma[soma.abs() >= 0.5].groupby(level="aaaamm").size().to_dict()
     meses = [a * 100 + m for a, m in lista_meses]
-    completo = ultimo_mes_completo(contagem, meses)
-    ate = meses[-1] if meses else None
-    if completo is None or completo >= ate:
+    com = [m for m, n in contagem.items() if n > 0]
+    if not meses or not com:
         return None, None
+    ate = meses[-1]
     fora = {str(x) for x in (cfg.get("verba_fora") or [])}
-    if all(str(m // 100) in fora for m in meses if m > completo):
-        return None, None
-    com_verba = max(m for m, n in contagem.items() if n > 0)
-    return (com_verba if com_verba < ate else None), completo
+    depois_fora = lambda desde: all(str(m // 100) in fora for m in meses if m > desde)
+    com_verba = max(com)
+    auto_ate = com_verba if com_verba < ate and not depois_fora(com_verba) else None
+    if not cfg.get("verba_aos_poucos"):
+        return auto_ate, None
+    # Casa em que pouca gente usa a verba (a mediana de quem tem verba por mês abaixo de 60% das cadeiras): um mês com menos
+    # gente não quer dizer que a verba ainda não saiu
+    vagas = cfg.get("vagas") or 0
+    if vagas and statistics.median([contagem[m] for m in com]) < POUCO_USO * vagas:
+        return auto_ate, None
+    completo = ultimo_mes_completo(contagem, meses)
+    if completo is None or completo >= com_verba or depois_fora(completo):
+        return auto_ate, None
+    return auto_ate, completo
 
 
 def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equipe=None, cargos=None):
@@ -722,6 +770,26 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
     # meses em que a Câmara não publicou a verba (nem no arquivo do mês nem na folha): não contam na média da verba, e o
     # site diz "não publicada" em vez de R$ 0 (Cuiabá: fev e abr/2026)
     verba_sem = {int(x) for x in (cfg.get("verba_sem") or [])}
+    # mês do meio sem verba de ninguém: o mesmo, sem precisar estar no cfg (meses_vazios_no_meio)
+    if len(despesas) and not cfg.get("sem_verba"):
+        _s = despesas.groupby(["codigo", "aaaamm"]).valor.sum()
+        _cont = _s[_s.abs() >= 0.5].groupby(level="aaaamm").size().to_dict()
+        fora_anos = {str(x) for x in (cfg.get("verba_fora") or [])}
+        vazios = {m for m in meses_vazios_no_meio(_cont, [a * 100 + m for a, m in lista_meses],
+                                                  {int(x) for x in (cfg.get("verba_vazio_da_fonte") or [])})
+                  if str(m // 100) not in fora_anos and m not in verba_sem}
+        if vazios:
+            log(f"  {cfg['n']}: {', '.join(f'{m % 100:02d}/{m // 100}' for m in sorted(vazios))} sem verba de ninguém, entre meses "
+                "com verba: fica como não publicado (fora da média)")
+            verba_sem |= vazios
+    # ganha_ate: último mês com todas as partes do que vai para o bolso publicadas (no Rio, o vale-alimentação sai depois da
+    # folha: em 12/2026, até 08/2026, com a folha até 11/2026). Os meses seguintes não contam na média do que vai para o bolso
+    # (o valor fica no total e vai em gf e catsf); até 12/2026, contavam sem o vale (R$ 497 por mês a menos na média de 2026)
+    ganha_ate = int(cfg.get("ganha_ate") or 999999)
+    # anos em que a verba ficou de fora (verba_fora: Recife em 2026, Maceió em 2025 e 2026): os meses deles não entram no
+    # divisor da verba, nem no mandato todo (até 12/2026, a verba de 2025 do Recife era dividida por 23 meses, com os 11 de
+    # 2026, não lidos, e o custo total do mandato tinha uns R$ 7.400 por mês a menos para 37 vereadores)
+    anos_sem_verba = {str(x) for x in (cfg.get("verba_fora") or [])}
     # verba_pendente ({código: [AAAAMM]}): meses no cargo de uma pessoa em que a verba dela ainda não foi publicada (a Alerj
     # publica o mês de cada gabinete depois da análise da prestação): não contam na média da verba, e vão para o site no
     # campo "va" da pessoa, para ele dizer "não publicada" em vez de R$ 0
@@ -800,18 +868,13 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
                 serie.append((am, ganha_m, custa_m, e_m, pes_m, dias))
         if not serie:
             continue
+        espera = set()
         if completo:
-            # meses depois do último completo em que a pessoa ainda não tem verba: pendentes, menos para quem não teve verba
-            # em nenhum dos seus 6 últimos meses até o completo (quem não usa a verba continua com R$ 0: o deputado que
-            # a Ales e a CLDF mostram com R$ 0 todo mês)
-            antes = [x for x in serie if x[0] <= completo][-6:]
-            if not antes or any(abs(x[2]) >= 0.5 for x in antes):
-                pend = {x[0] for x in serie if completo < x[0] <= verba_ate and abs(x[2]) < 0.5}
-                if pend:
-                    verba_pendente.setdefault(codigo, set()).update(pend)
+            espera = meses_a_espera(serie, completo, verba_ate)
 
         fora_m = fora_da_media.get(str(codigo), ())
-        aguarda = {x[0] for x in serie if x[0] in verba_aguarda.get(codigo, ()) and abs(x[2]) < 0.5}
+        aguarda = {x[0] for x in serie if x[0] in verba_aguarda.get(codigo, ()) and abs(x[2]) < 0.5} | espera
+        fora_g = {x[0] for x in serie if x[0] > ganha_ate} - set(fora_m)
         nao_lida = set()
         if verba_listada is not None:
             listada, fim_lista = verba_listada.get(codigo, set()), int(cfg.get("verba_listada_ate") or ate)
@@ -822,10 +885,11 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             if not s:
                 return None
             m = sum(1 for x in s if x[5] or abs(x[1]) >= 0.5)
-            mg = sum(1 for x in s if abs(x[1]) >= 0.5 and x[0] not in fora_m)
+            mg = sum(1 for x in s if abs(x[1]) >= 0.5 and x[0] not in fora_m and x[0] not in fora_g)
             # verba_ate: último mês com a verba publicada (a verba sai depois da folha); os meses seguintes não contam
             mc = sum(1 for x in s if (x[5] or abs(x[2]) >= 0.5) and x[0] <= verba_ate and x[0] not in verba_sem
-                     and x[0] not in verba_pendente.get(codigo, ()) and x[0] not in fora_m and x[0] not in aguarda and x[0] not in nao_lida)
+                     and x[0] not in verba_pendente.get(codigo, ()) and x[0] not in fora_m and x[0] not in aguarda and x[0] not in nao_lida
+                     and str(x[0] // 100) not in anos_sem_verba)
             com_eq = [x for x in s if x[3] >= 0.5]
             com_pes = [x for x in s if x[4] > 0]
             cats = {}
@@ -843,8 +907,13 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
                     catsf[c_] = catsf.get(c_, 0.0) + v
             if fora:
                 catsf["verba_gabinete"] = sum(x[2] for x in fora)
-            extra = {"gf": _r(sum(x[1] for x in fora)), "cf": _r(sum(x[2] for x in fora)),
-                     "catsf": {k: _r(v) for k, v in catsf.items() if abs(_r(v)) >= 1}} if fora else {}
+            # os meses depois de ganha_ate: só o que vai para o bolso fica fora da média (gf e as categorias dele em catsf)
+            so_g = [x for x in s if x[0] in fora_g]
+            for x in so_g:
+                for c_, v in cats_mes.get(x[0], {}).items():
+                    catsf[c_] = catsf.get(c_, 0.0) + v
+            extra = {"gf": _r(sum(x[1] for x in fora + so_g)), "cf": _r(sum(x[2] for x in fora)),
+                     "catsf": {k: _r(v) for k, v in catsf.items() if abs(_r(v)) >= 1}} if fora or so_g else {}
             return {"m": m, "mg": mg, "mc": mc, "me": len(com_eq), "g": _r(sum(x[1] for x in s)), "c": _r(sum(x[2] for x in s)),
                     "e": _r(sum(x[3] for x in s)), "pm": sum(x[4] for x in com_eq if x[4]), "mp": sum(1 for x in com_eq if x[4]),
                     "pu": com_pes[-1][4] if com_pes else 0, "ep": _r(sum(x[3] for x in com_eq if x[4])),
@@ -928,6 +997,11 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
         "verba_fora": cfg.get("verba_fora") or [],  # anos em que a verba ficou de fora (fonte com erro)
         # último mês com a verba publicada, quando a verba sai depois da folha (só nas cidades em que isso acontece)
         **({"verba_ate": int(cfg["verba_ate"])} if cfg.get("verba_ate") and int(cfg["verba_ate"]) < ate else {}),
+        # o último mês com a verba de quase todos (regra dos 80%, verba_incompleta): depois dele, os meses "ve" das pessoas são
+        # de boa parte da Casa ainda sem a verba publicada (a frase do site é outra que a do atraso de uma pessoa só)
+        **({"verba_completo": int(completo)} if completo else {}),
+        # último mês com todas as partes do que vai para o bolso (ganha_ate) e o nome da parte que falta depois dele
+        **({"ganha_ate": ganha_ate, "ganha_falta": cfg.get("ganha_falta") or ""} if ganha_ate < ate else {}),
         # meses sem a verba publicada no meio da série (fora deles, a verba é a publicada)
         **({"verba_sem": sorted(m for m in verba_sem if int(cfg["inicio"]) <= m <= min(ate, verba_ate))} if verba_sem else {}),
         # Câmara que não tem verba de gabinete nem cota (Vitória): o texto da Câmara, para o site não dizer "sem dados abertos"

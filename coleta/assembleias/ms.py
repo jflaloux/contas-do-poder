@@ -30,6 +30,9 @@ C = CACHE / "assembleias" / "ms"
 MESES = {normalizar_nome(m): i for i, m in enumerate(["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro",
                                                       "Outubro", "Novembro", "Dezembro"], 1)}
 CFG = {
+    # a verba de cada mês sai aos poucos, gabinete por gabinete (nas rodadas de 10 a 12/2026, 09/2026 tinha 3 deputados quando
+    # era o último mês, e tem 24; 11/2026, 10 e 24): a regra dos 80% de vereadores.comum.verba_incompleta vale aqui
+    "verba_aos_poucos": True,
     "cod": COD, "n": "Mato Grosso do Sul", "uf": UF, "casa": "Assembleia Legislativa de Mato Grosso do Sul", "vagas": 24, "inicio": INICIO,
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],

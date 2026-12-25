@@ -38,6 +38,15 @@ CFG = {
                          "vantagens pessoais, outras remunerações, indenizações, férias e 13º (o valor da folha). Sem os descontos."),
         "verba_nome": "Verba indenizatória", "verba_mes": {},
         "verba_regra": "Ressarcimento de despesas do mandato, pago ao vereador; aqui, pelo valor que a Câmara liquida a cada um no mês.",
+        # Mês do meio sem verba de ninguém em que o zero é da fonte (vereadores.comum.meses_vazios_no_meio): a verba é lida pela
+        # data da liquidação ("Dados Abertos > Liquidações", https://cmportovelho-ro.portaltp.com.br/api/despesas/api-liquidacoes.aspx,
+        # ano 2026, mês 01, formato JSON). Na exportação de 01/2026 (lida em 08/10/2026) há 93 liquidações, de 19/01 em
+        # diante, e nenhuma a vereador no elemento 3.3.90.93.01; a de 12/2025 tem 93 a vereadores nesse elemento, de 22
+        # vereadores, R$ 2.510.738,52, perto do dobro de um mês (R$ 1,1 a 1,4 milhão de nov/2025 a mar/2026): a verba de
+        # janeiro foi liquidada em dezembro. Janeiro conta como R$ 0, para o total do mandato dividir pelos meses certos.
+        # 06/2026 não entra aqui: a exportação lida tem só 33 liquidações, de 23/06 em diante (portaltp.verba lê de novo a
+        # exportação incompleta).
+        "verba_vazio_da_fonte": [202601],
         "verba_notas": ["As liquidações da Câmara (elemento 3.3.90.93.01, indenizações) a cada vereador, no mês da liquidação. Os "
                         "dados abertos não trazem as notas nem os fornecedores.",
                         "O mês é o da liquidação, não o da despesa: há meses sem liquidação e meses com duas. A média por mês "

@@ -32,6 +32,9 @@ REBAIXAR = 3
 MESES_NOME = {normalizar_nome(n): i for i, n in enumerate(["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto",
                                                            "Setembro", "Outubro", "Novembro", "Dezembro"], 1)}
 CFG = {
+    # a verba de cada mês sai aos poucos, gabinete por gabinete (nas rodadas de 10 a 12/2026, 10/2026 tinha 3 vereadores quando
+    # era o último mês, e tem 36): a regra dos 80% de vereadores.comum.verba_incompleta vale aqui
+    "verba_aos_poucos": True,
     "cod": COD, "n": "Goiânia", "uf": "GO", "casa": "Câmara Municipal de Goiânia", "vagas": 37, "inicio": INICIO,
     "verba_nome": "Cota para o Exercício da Atividade Parlamentar (CEAP)",
     "verba_regra": "Reembolso de despesas do mandato, até 75% do subsídio por mês (Lei 11.308/2024).",

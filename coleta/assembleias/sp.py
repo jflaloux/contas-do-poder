@@ -37,6 +37,10 @@ CAMPOS = {"idDeputado": "IdDeputado", "matricula": "Matricula", "nomeDeputado": 
 PASTA = DADOS / "assembleias" / "sp"
 C = CACHE / "assembleias" / "sp"
 CFG = {
+    # a verba de cada mês sai aos poucos, gabinete por gabinete (nas rodadas de 10 a 12/2026, 08/2026 tinha 22 gabinetes quando
+    # era o último mês, e tem 92; 09/2026, 10 e 90; 10/2026, 15 e 87): a regra dos 80% de vereadores.comum.verba_incompleta vale
+    # aqui
+    "verba_aos_poucos": True,
     "cod": COD, "n": "São Paulo", "uf": UF, "casa": "Assembleia Legislativa de São Paulo", "vagas": 94, "inicio": INICIO,
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],

@@ -32,6 +32,9 @@ PASTA = DADOS / "assembleias" / "sc"
 C = CACHE / "assembleias" / "sc"
 PESSOA = {"DIARIAS", "PASSAGENS"}  # o favorecido é o deputado ou um funcionário
 CFG = {
+    # a verba de cada mês sai aos poucos, gabinete por gabinete (nas rodadas de 10 a 12/2026, 09/2026 tinha 26 deputados quando
+    # era o último mês, e tem 41): a regra dos 80% de vereadores.comum.verba_incompleta vale aqui
+    "verba_aos_poucos": True,
     "cod": COD, "n": "Santa Catarina", "uf": UF, "casa": "Assembleia Legislativa de Santa Catarina", "vagas": 40, "inicio": INICIO,
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],

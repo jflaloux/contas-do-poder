@@ -1575,6 +1575,7 @@ def executar():
     _verba_se(caso)
     _verba_do_fim(caso)
     _cota_nao_listada(caso)
+    _releitura_vazios(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -2688,7 +2689,10 @@ def _verba_se(caso):
 def _verba_do_fim(caso):
     """25/12/2026: os meses do fim em que a Casa ainda não publicou a verba de todos não contam como R$ 0 na média
     (vereadores.comum.verba_incompleta): sem verba de ninguém, a Casa ganha verba_ate; com a verba de só alguns, quem ainda
-    não tem fica com o mês pendente ("va"), e quem não usa a verba continua com R$ 0."""
+    não tem fica com o mês à espera ("ve", que a checagem das cadeiras não conta), e quem não usa a verba continua com R$ 0.
+    Também (revisão de 25/12/2026): a Casa em que pouca gente usa a verba fica fora da regra; o mês do meio sem verba de
+    ninguém fica como não publicado; quem acabou de assumir não fica com mês à espera antes de um mês já publicado; e o mês
+    depois de ganha_ate sai da média do que vai para o bolso."""
     from .vereadores import comum as vc
     cols = ["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]
     ver = pd.DataFrame([{"codigo": c, "nome": f"Pessoa {c}", "nome_civil": "", "partido": "", "genero": "M", "eleito": "eleito",
@@ -2702,26 +2706,32 @@ def _verba_do_fim(caso):
     p1 = next(x for x in ps if x["id"].endswith("-1"))
     caso("verba do fim: sem verba de ninguém depois de jun/2026, a média de 2026 vai até jun (6 meses, não 8)",
          meta.get("verba_ate") == 202606 and p1["per"]["2026"]["mc"] == 6 and abs(p1["per"]["2026"]["c"] / p1["per"]["2026"]["mc"] - 1000) < 0.01)
-    # b) jul/2026 com a verba de só 2 das 10 pessoas: quem não tem fica com jul pendente; quem tem conta jul
+    # b) jul/2026 com a verba de só 2 das 10 pessoas, numa Casa que publica a verba aos poucos (verba_aos_poucos): quem não
+    # tem fica com jul à espera; quem tem conta jul
     parcial = base + [(2026, 7, c, "Aluguel", "", "", 1000.0) for c in (1, 2)]
-    meta, ps = vc.montar(dict(cfg, ultimo_mes=202607), vc.Tipos(), ver, mand, despesas=pd.DataFrame(parcial, columns=cols))
+    aos_poucos = dict(cfg, verba_aos_poucos=True)
+    meta, ps = vc.montar(dict(aos_poucos, ultimo_mes=202607), vc.Tipos(), ver, mand, despesas=pd.DataFrame(parcial, columns=cols))
     por = {x["id"].rsplit("-", 1)[1]: x for x in ps}
-    caso("verba do fim: mês com a verba de só 2 de 10: quem não tem fica com o mês pendente (va), quem tem conta o mês",
+    caso("verba do fim: mês com a verba de só 2 de 10: quem não tem fica com o mês à espera (ve, e não va), quem tem conta o mês",
          "verba_ate" not in meta and por["1"]["per"]["2026"]["mc"] == 7 and por["3"]["per"]["2026"]["mc"] == 6
-         and por["3"].get("va") == [202607] and not por["1"].get("va"))
-    caso("verba do fim: quem não teve verba nos seus 6 últimos meses continua com R$ 0 (sem mês pendente)",
-         not por["11"].get("va") and por["11"]["per"]["2026"]["mc"] == 7)
+         and por["3"].get("ve") == [202607] and not por["1"].get("ve") and not any(x.get("va") for x in ps)
+         and meta.get("verba_completo") == 202606)
+    caso("verba do fim: quem não teve verba nos seus 6 últimos meses continua com R$ 0 (sem mês à espera)",
+         not por["11"].get("ve") and por["11"]["per"]["2026"]["mc"] == 7)
     # c) jul/2026 com 9 de 10: mês completo, nada muda
     quase = base + [(2026, 7, c, "Aluguel", "", "", 1000.0) for c in range(1, 10)]
-    meta, ps = vc.montar(dict(cfg, ultimo_mes=202607), vc.Tipos(), ver, mand, despesas=pd.DataFrame(quase, columns=cols))
+    meta, ps = vc.montar(dict(aos_poucos, ultimo_mes=202607), vc.Tipos(), ver, mand, despesas=pd.DataFrame(quase, columns=cols))
     caso("verba do fim: mês com 9 de 10 está completo: R$ 0 de quem não lançou conta como sempre",
-         "verba_ate" not in meta and not any(x.get("va") for x in ps))
+         "verba_ate" not in meta and not any(x.get("ve") for x in ps) and "verba_completo" not in meta)
     # d) o cfg que já diz o último mês (verba_ate) e os anos fora (verba_fora) não mudam
     meta, ps = vc.montar(dict(cfg, ultimo_mes=202608, verba_ate=202605), vc.Tipos(), ver, mand, despesas=pd.DataFrame(base, columns=cols))
     caso("verba do fim: o verba_ate do cfg vale", meta.get("verba_ate") == 202605)
     meta, ps = vc.montar(dict(cfg, ultimo_mes=202608, verba_fora=["2026"]), vc.Tipos(), ver, mand,
                          despesas=pd.DataFrame([x for x in base if x[0] == 2025], columns=cols))
     caso("verba do fim: ano inteiro fora (verba_fora) não ganha verba_ate", "verba_ate" not in meta)
+    p1 = next(x for x in ps if x["id"].endswith("-1"))
+    caso("verba do fim: os meses do ano de fora (verba_fora) não entram no divisor da verba, nem no mandato todo (Recife)",
+         p1["per"]["leg"]["mc"] == 12 and p1["per"]["2026"]["mc"] == 0 and abs(p1["per"]["leg"]["c"] / p1["per"]["leg"]["mc"] - 1000) < 0.01)
     # e) o recesso: janeiro com menos gente que os meses anteriores, mas como no janeiro do ano anterior, está completo
     completo = getattr(vc, "ultimo_mes_completo", lambda *a: None)
     cont = {202501: 5, 202502: 10, 202503: 10, 202504: 10, 202505: 10, 202506: 10, 202507: 10, 202508: 10, 202509: 10,
@@ -2729,6 +2739,51 @@ def _verba_do_fim(caso):
     caso("verba do fim: janeiro com a mesma gente do janeiro anterior não parece atraso", completo(cont, sorted(cont)) == 202601)
     cont2 = {**cont, 202601: 2}
     caso("verba do fim: janeiro bem abaixo do janeiro anterior é atraso", completo(cont2, sorted(cont2)) == 202512)
+    # f) Casa em que pouca gente usa a verba (mediana de quem usa abaixo de 60% das cadeiras): a regra fica de fora (Belo Horizonte)
+    meta, ps = vc.montar(dict(aos_poucos, ultimo_mes=202607, vagas=20), vc.Tipos(), ver, mand, despesas=pd.DataFrame(parcial, columns=cols))
+    caso("verba do fim: com 10 de 20 cadeiras usando a verba, mês com menos gente não vira atraso",
+         "verba_completo" not in meta and not any(x.get("ve") for x in ps))
+    meta, ps = vc.montar(dict(aos_poucos, ultimo_mes=202607, vagas=11), vc.Tipos(), ver, mand, despesas=pd.DataFrame(parcial, columns=cols))
+    caso("verba do fim: com 10 de 11 cadeiras usando a verba, a regra vale", meta.get("verba_completo") == 202606)
+    # Casa que não publica aos poucos (Porto Alegre, 09/2026 no período eleitoral): o mês com menos gente é o que a fonte publicou
+    meta, ps = vc.montar(dict(cfg, ultimo_mes=202607), vc.Tipos(), ver, mand, despesas=pd.DataFrame(parcial, columns=cols))
+    por = {x["id"].rsplit("-", 1)[1]: x for x in ps}
+    caso("verba do fim: sem verba_aos_poucos, mês com 2 de 10 não fica à espera (R$ 0 de quem não tem conta)",
+         "verba_completo" not in meta and "verba_ate" not in meta and not any(x.get("ve") for x in ps)
+         and por["3"]["per"]["2026"]["mc"] == 7)
+    # g) mês do meio sem verba de ninguém: não publicado (verba_sem), fora da média; a exceção do cfg (Porto Velho) conta R$ 0
+    meio = [x for x in base if (x[0], x[1]) != (2026, 3)]
+    meta, ps = vc.montar(dict(cfg, ultimo_mes=202606), vc.Tipos(), ver, mand, despesas=pd.DataFrame(meio, columns=cols))
+    p1 = next(x for x in ps if x["id"].endswith("-1"))
+    caso("verba do fim: mês do meio sem verba de ninguém fica como não publicado (verba_sem) e fora da média",
+         meta.get("verba_sem") == [202603] and p1["per"]["2026"]["mc"] == 5)
+    meta, ps = vc.montar(dict(cfg, ultimo_mes=202606, verba_vazio_da_fonte=[202603]), vc.Tipos(), ver, mand,
+                         despesas=pd.DataFrame(meio, columns=cols))
+    p1 = next(x for x in ps if x["id"].endswith("-1"))
+    caso("verba do fim: o mês vazio que é zero da fonte (verba_vazio_da_fonte) conta R$ 0", "verba_sem" not in meta and p1["per"]["2026"]["mc"] == 6)
+    caso("verba do fim: meses vazios só entre o primeiro e o último com verba",
+         vc.meses_vazios_no_meio({202502: 3, 202504: 2}, [202501, 202502, 202503, 202504, 202505]) == {202503})
+    # h) quem acabou de assumir (menos de 3 meses até o completo): mês à espera só depois do último já publicado
+    serie = lambda *xs: [(am, 3100.0, v, 0.0, 0, 30) for am, v in xs]
+    caso("verba do fim: suplente que assumiu depois do completo, sem verba ainda: os meses dele ficam à espera",
+         vc.meses_a_espera(serie((202607, 0.0), (202608, 0.0)), 202606, 202608) == {202607, 202608})
+    caso("verba do fim: suplente novo com o mês seguinte já publicado: o mês sem verba antes dele é R$ 0 da fonte",
+         vc.meses_a_espera(serie((202607, 0.0), (202608, 500.0)), 202606, 202608) == set())
+    caso("verba do fim: quem usa a verba e tem jul publicado fica à espera só em ago",
+         vc.meses_a_espera(serie((202605, 900.0), (202606, 900.0), (202607, 900.0), (202608, 0.0)), 202606, 202608) == {202608})
+    caso("verba do fim: quem tem 3 meses ou mais até o completo sem verba nenhuma não fica à espera",
+         vc.meses_a_espera(serie((202604, 0.0), (202605, 0.0), (202606, 0.0), (202607, 0.0)), 202606, 202607) == set())
+    # i) ganha_ate (vale-alimentação do Rio publicado até antes da folha): os meses seguintes saem da média do bolso
+    ganha = pd.DataFrame([(a, m, 1, "salario", 3000.0) for a, m in vc.meses(202601, 202604)]
+                         + [(a, m, 1, "auxilio_alimentacao", 500.0) for a, m in vc.meses(202601, 202602)],
+                         columns=["ano", "mes", "codigo", "categoria", "valor"])
+    meta, ps = vc.montar(dict(cfg, inicio=202601, ultimo_mes=202604, ganha_ate=202602, ganha_falta="o vale-alimentação"), vc.Tipos(),
+                         ver.iloc[:1], mand.iloc[:1], ganha=ganha)
+    b = ps[0]["per"]["2026"]
+    caso("verba do fim: com ganha_ate, a média do bolso fica com os meses do vale (3.500), e não 3.250",
+         b["mg"] == 2 and abs((b["g"] - b.get("gf", 0)) / b["mg"] - 3500) < 0.01 and abs(b["g"] - 13000) < 0.01
+         and meta.get("ganha_ate") == 202602 and meta.get("ganha_falta") == "o vale-alimentação"
+         and abs(b.get("catsf", {}).get("salario", 0) - 6000) < 0.01 and abs(b.get("cf", 0)) < 0.01)
 
 
 def _cota_nao_listada(caso):
@@ -2752,6 +2807,27 @@ def _cota_nao_listada(caso):
     caso("RS: quem está na lista e gastou conta como sempre", not por["1"].get("vn") and por["1"]["per"]["2026"]["mc"] == 3)
     _, ps = vc.montar({k: v for k, v in cfg.items() if not k.startswith("verba_listada")}, vc.Tipos(), ver, mand, despesas=desp)
     caso("RS: sem verba_listada nada muda (outras Casas)", not any(x.get("vn") for x in ps))
+
+
+def _releitura_vazios(caso):
+    """25/12/2026: mês do meio que o robô leu sem ninguém (Aleam 09/2026) ou com a exportação incompleta (Porto Velho
+    06/2026) se lê de novo, uma vez por semana."""
+    import json as _json
+    import tempfile
+    from pathlib import Path as _P
+    from .assembleias import am
+    from .vereadores import portaltp
+    res = pd.DataFrame([(2026, 8, 1, 1), (2026, 8, 2, 1), (2026, 9, 1, 0), (2026, 9, 2, 0), (2026, 10, 1, 1), (2026, 11, 1, 0)],
+                       columns=["ano", "mes", "id", "achou"])
+    caso("Aleam: mês antes do último com resumo, sem resumo de ninguém, se pede de novo (o último mês vazio não)",
+         am.meses_sem_resumo(res) == {202609} and am.meses_sem_resumo(res.iloc[0:0]) == set())
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = _P(tmp)
+        for m, n in ((202601, 93), (202602, 90), (202603, 95), (202604, 88), (202605, 91), (202606, 33), (202607, 40)):
+            (pasta / f"liquidacoes_{m}.json").write_text(_json.dumps([{"i": i} for i in range(n)]))
+        inc = portaltp.liquidacoes_incompletas(pasta, feitos={202601, 202602, 202603, 202604, 202605}, recentes=202607)
+    caso("Porto Velho: exportação de liquidações com menos da metade de um mês comum se lê de novo (só mês antigo sem verba)",
+         inc == {202606})
 
 
 if __name__ == "__main__":

@@ -910,12 +910,24 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   o dia da posse, e o valor de um mês pago pela metade dá o dia da saída. Quem está em exercício hoje: a lista de
   vereadores da Câmara (nome parlamentar, casado com o nome de urna do TSE). A verba indenizatória sai uns meses depois
   da folha: `verba_ate` (camaras.json) diz o último mês publicado, e os meses seguintes não contam na média da verba. Desde
-  12/2026, onde a Câmara ou a Assembleia publica a verba aos poucos e o robô não diz o último mês, a montagem acha sozinha
-  o último mês completo (`comum.verba_incompleta`): o último em que pelo menos 80% dos que costumam ter verba já têm (a
-  mediana dos 6 meses anteriores com verba ou, se for menor, o mesmo mês do ano anterior, por causa do recesso). Os meses
-  sem verba de ninguém ficam depois de `verba_ate`; entre o último mês completo e `verba_ate`, quem ainda não tem verba no
-  mês fica com ele pendente (`va` da pessoa), menos quem não teve verba em nenhum dos seus 6 últimos meses (continua com
-  R$ 0). No site
+  12/2026, onde o robô não diz o último mês da verba, a montagem acha sozinha os meses do fim que ainda não saíram
+  (`comum.verba_incompleta`): os meses depois do último com verba de alguém ficam depois de `verba_ate`, em toda Casa. Onde a
+  fonte publica a verba de cada mês aos poucos, gabinete por gabinete (`verba_aos_poucos` no `CFG`, com a prova no módulo:
+  Alesp, Aleto, ALMS, ALE-RO, Alepe, Alesc e Goiânia, onde o último mês cresceu nas rodadas seguintes), vale também o último
+  mês completo (`verba_completo` na meta): o último em que pelo menos 80% dos que costumam ter verba já têm (a mediana dos 6
+  meses anteriores com verba ou, se for menor, o mesmo mês do ano anterior, por causa do recesso). Entre ele e `verba_ate`,
+  quem ainda não tem verba no mês, depois do último mês em que já tem, fica com ele à espera (`ve` da pessoa, que a checagem
+  das cadeiras não conta; `va` é só da Alerj), menos quem não teve verba em nenhum dos seus 6 últimos meses, com 3 meses ou
+  mais no cargo até o mês completo (continua com R$ 0); quem acabou de assumir fica à espera como a Casa. Nas outras Casas,
+  um mês com menos gente é o que a fonte publicou (em Porto Alegre, 09/2026, no período eleitoral; no Espírito Santo e no
+  Distrito Federal, os meses de 07 a 10/2026 não cresceram depois), e a regra não vale onde pouca gente usa a verba (a
+  mediana de quem tem verba por mês abaixo de 60% das cadeiras). O mês do meio sem verba de ninguém (entre o primeiro e o
+  último com verba) fica como `verba_sem`, "não publicados" e fora da média (`comum.meses_vazios_no_meio`), menos onde o
+  zero é da fonte (`verba_vazio_da_fonte`, com a prova no módulo: Porto Velho, jan/2026, verba pela data da liquidação); os
+  robôs da Aleam, da Alema e de Porto Velho leem de novo, uma vez por semana, o mês que veio vazio ou incompleto. Os meses
+  dos anos de `verba_fora` (Recife, Maceió) não entram no divisor da verba, nem no mandato todo. O mesmo vale para o que
+  vai para o bolso: `ganha_ate` (o último mês de uma parte do salário que a fonte publica à parte da folha) tira da média do salário
+  os meses seguintes (`gf` e `catsf`), e a meta diz a parte que falta (`ganha_falta`). No site
   (`verbaPendente`, no `app.js`), esses meses mostram “ainda não publicados” no lugar de R$ 0 na tabela mês a mês e na dica
   do gráfico da página do vereador, com uma nota embaixo; no CSV a célula da verba fica em branco. Os meses de `verba_sem`
   (Cuiabá) seguem o mesmo caminho, com “não publicados” (a Câmara não publicou aquele mês). Onde há `sem_verba` (Vitória), a

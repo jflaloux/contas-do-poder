@@ -202,6 +202,24 @@ def _motivo_cargos(arq_c, equipe, novo):
             f"{int(por_mes[m1].sum())} pessoas nos gabinetes em {fmt(m1)}, contra {int(por_mes[m0].sum())} em {fmt(m0)}")
 
 
+def liquidacoes_incompletas(cache, feitos, recentes):
+    """Os meses antigos sem verba lida (fora de `feitos`) cuja exportação de liquidações no cache tem menos da metade das
+    liquidações de um mês comum (a mediana dos outros): a exportação veio incompleta e se lê de novo uma vez por semana. Em
+    Porto Velho, a de 06/2026 (lida em 08/10/2026) tem 33 liquidações, de 23/06 em diante, e a dos outros meses, umas 90; o
+    mês ficava com a verba de ninguém."""
+    import statistics
+    tamanhos = {}
+    for arq in cache.glob("liquidacoes_*.json"):
+        try:
+            tamanhos[int(arq.stem.split("_")[1])] = len(json.loads(arq.read_text(encoding="utf-8")) or [])
+        except (ValueError, OSError, TypeError):
+            continue
+    if len(tamanhos) < 4:
+        return set()
+    med = statistics.median(tamanhos.values())
+    return {am for am, n in tamanhos.items() if am < recentes and am not in feitos and n < med / 2}
+
+
 def verba(cfg):
     """As liquidações de indenização (3.3.90.93.01) a vereadores, mês a mês (só nomes que estão na folha dos vereadores)."""
     if not cfg.get("verba_liquidacoes"):
@@ -216,13 +234,15 @@ def verba(cfg):
     arq = pasta / "verba.csv"
     velha = pd.read_csv(arq) if arq.exists() else pd.DataFrame(columns=COLUNAS_VERBA)
     feitos = set(velha.ano * 100 + velha.mes) if len(velha) else set()
+    incompletas = liquidacoes_incompletas(cache, feitos, recentes)
     linhas = []
     for a, m in comum.meses(cfg["inicio"], ate):
         am = a * 100 + m
         if am in feitos and am < recentes:
             linhas += velha[(velha.ano * 100 + velha.mes) == am].to_dict("records")
             continue
-        regs = _exportar(cfg, "/api/despesas/api-liquidacoes.aspx", am, cache / f"liquidacoes_{am}.json", 5 if am >= recentes else None)
+        dias = 5 if am >= recentes else 7 if am in incompletas else None
+        regs = _exportar(cfg, "/api/despesas/api-liquidacoes.aspx", am, cache / f"liquidacoes_{am}.json", dias)
         for x in regs or []:
             if not str(x.get("elemento_despesa") or "").startswith("33909301"):
                 continue

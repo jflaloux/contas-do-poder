@@ -36,6 +36,9 @@ MESES = {normalizar_nome(m): i for i, m in enumerate(["Janeiro", "Fevereiro", "M
                                                       "Outubro", "Novembro", "Dezembro"], 1)}
 SEM_DETALHE = "Verba indenizatória (notas ainda não baixadas)"
 CFG = {
+    # a verba de cada mês sai aos poucos, gabinete por gabinete (nas rodadas de 10 a 12/2026, 10/2026 tinha 1 deputado quando
+    # era o último mês, e tem 49): a regra dos 80% de vereadores.comum.verba_incompleta vale aqui
+    "verba_aos_poucos": True,
     "cod": COD, "n": "Pernambuco", "uf": UF, "casa": "Assembleia Legislativa de Pernambuco", "vagas": 49, "inicio": INICIO,
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],

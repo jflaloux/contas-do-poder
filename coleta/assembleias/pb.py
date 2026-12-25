@@ -153,5 +153,6 @@ def montar(tipos):
             if r.indenizatoria:
                 desp.append({"ano": r.ano, "mes": r.mes, "codigo": int(mat), "tipo": "Verba indenizatória (VIAP)", "fornecedor": "", "cnpj_cpf": "",
                              "valor": float(r.indenizatoria)})
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado))
+    # mês sem a planilha dos eletivos (a verba indenizatória vem nela): a verba do mês não foi publicada, e não é R$ 0 (07/2025)
+    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado), verba_sem=sorted(set(CFG.get("verba_sem") or []) | meses_sem))
     return vc.montar(cfg, tipos, pd.DataFrame(ver), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha), despesas=pd.DataFrame(desp) if desp else None)

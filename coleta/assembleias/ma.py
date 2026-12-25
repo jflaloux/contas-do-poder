@@ -239,11 +239,18 @@ def coletar():
     ids = {str(n): int(i) for i, n in zip(par.id, par.nome)}
     lidos = {int(a) * 100 + int(m): str(l) for a, m, l in zip(comp.ano, comp.mes, comp.lido_em)}
     recentes = set(meses[-4:])
+    # competência antes da última com parlamentares em que a consulta não trouxe ninguém: lida de novo uma vez por semana, e não
+    # uma vez por mês (em 12/2026, 07/2026 tinha sido lida em 17/11/2026 com 0 parlamentares)
+    n_parl = pd.to_numeric(comp.parlamentares, errors="coerce").fillna(0) if len(comp) else pd.Series(dtype=float)
+    com_gente = [int(a) * 100 + int(m) for a, m, n in zip(comp.ano, comp.mes, n_parl) if n > 0]
+    vazias = {int(a) * 100 + int(m) for a, m, n in zip(comp.ano, comp.mes, n_parl)
+              if n <= 0 and com_gente and int(a) * 100 + int(m) < max(com_gente)}
 
     def velho(am, lido):
         if am in recentes:
             return lido < hoje
-        return pd.Timestamp(lido) < pd.Timestamp(hoje) - pd.Timedelta(days=30) if lido else True
+        dias = 7 if am in vazias else 30
+        return pd.Timestamp(lido) < pd.Timestamp(hoje) - pd.Timedelta(days=dias) if lido else True
     # 1. quem prestou contas em cada mês (os 4 últimos meses de novo uma vez por dia; os outros, uma vez por mês)
     feitos = 0
     try:

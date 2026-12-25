@@ -128,6 +128,16 @@ def _exportacao(texto):
     return civil, resumo, despesas
 
 
+def meses_sem_resumo(res):
+    """Os meses, antes do último com o resumo da CEAP de alguém, em que ninguém tem resumo (achou=0 para todos)."""
+    if not len(res):
+        return set()
+    am = res.ano.astype(int) * 100 + res.mes.astype(int)
+    achou = res.assign(am=am).groupby("am").achou.max()
+    com = [int(m) for m, a in achou.items() if a]
+    return {int(m) for m, a in achou.items() if not a and com and int(m) < max(com)}
+
+
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
     try:  # de fora do Brasil o portal não responde: desiste logo (o site usa o que já está gravado)
@@ -155,8 +165,13 @@ def coletar():
     # os dois últimos meses são pedidos de novo, uma vez por dia (a coleta em partes não repete o que acabou de pedir)
     lido = res.lido_em.fillna("").astype(str) if "lido_em" in res else pd.Series([""] * len(res))
     feitos = {(int(a), int(m), int(i)): l for a, m, i, l in zip(res.ano, res.mes, res.id, lido)}
+    # mês antes do último com resumo em que ninguém tem resumo (achou=0 para todos): a consulta não trouxe o mês, que se pede
+    # de novo uma vez por semana (em 12/2026, 09/2026 tinha sido lido em 22/10/2026 sem resumo de ninguém e não foi mais pedido)
+    vazios = meses_sem_resumo(res)
+    semana = time.strftime("%Y-%m-%d", time.localtime(time.time() - 7 * 86400))
     pedir = [(am, i) for am in meses for i in todos
-             if (am // 100, am % 100, i) not in feitos or (am >= meses[-2] and feitos[(am // 100, am % 100, i)] < hoje)]
+             if (am // 100, am % 100, i) not in feitos or (am >= meses[-2] and feitos[(am // 100, am % 100, i)] < hoje)
+             or (am in vazios and feitos[(am // 100, am % 100, i)] < semana)]
 
     def um(item):
         am, i = item

@@ -32,6 +32,9 @@ PASTA = DADOS / "assembleias" / "to"
 C = CACHE / "assembleias" / "to"
 SIMULTANEOS = 3
 CFG = {
+    # a verba de cada mês sai aos poucos, gabinete por gabinete (nas rodadas de 10 a 12/2026, 10/2026 tinha 2 deputados quando
+    # era o último mês, e tem 24): a regra dos 80% de vereadores.comum.verba_incompleta vale aqui
+    "verba_aos_poucos": True,
     "cod": COD, "n": "Tocantins", "uf": UF, "casa": "Assembleia Legislativa do Tocantins", "vagas": 24, "inicio": INICIO,
     "id_prefixo": "est", "k": "e", "cargo": ("Deputada estadual", "Deputado estadual"),
     "subsidio": [[202402, 33006.39], [202502, 34774.64]],
