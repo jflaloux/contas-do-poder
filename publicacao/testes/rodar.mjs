@@ -881,6 +881,12 @@ const PAGINAS = [
       if (/equipe do gabinete: /i.test(zap) === ${avisa}) f.push("a equipe no texto de compartilhar: " + zap);
       if (${noHtml} && !frase.test(await (await fetch(location.pathname)).text())) f.push("o HTML pronto não tem o aviso");
       return f; })()` })),
+  // o mesmo aviso no balanço quando mostra o Senado (quadro da casa, lista, ficha, ordem por equipe e estados), e não na Câmara
+  ...[["aviso-equipe-balanco-ordem", "/balanco?casa=s&ordem=e", true], ["aviso-equipe-balanco-estados", "/balanco?casa=s&vista=estados", true], ["aviso-equipe-balanco-ficha", "/balanco?pessoa=sen-5979", true],
+    ["aviso-equipe-balanco-camara", "/balanco?casa=d&ordem=e", false]].map(([nome, url, avisa]) => ({ nome, url, acao: true, depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const n = (((document.querySelector("#balanco") || document.querySelector("main")).innerText || "").match(/Estamos revendo a estimativa da equipe dos senadores/g) || []).length;
+      return ${avisa} ? (n >= 2 ? [] : ["o aviso devia estar no quadro da casa e junto da tabela: " + n]) : n ? ["o aviso não é da Câmara"] : []; })()` })),
   // sem o dado dos gastos, nunca R$ 0: na página, no texto de compartilhar (nenhum mês de gasto; Assembleia sem os gastos lidos)
   ...[["gastos-sem-mes", "ver-2507507-150001924061", "2026"], ["gastos-nao-lidos-texto", "est-27-20001653517", "2025"]].map(([nome, id, k]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");

@@ -5408,11 +5408,13 @@
         return pa ? a.n.localeCompare(b.n, "pt-BR") : dir * (val(a) - val(b)) || a.n.localeCompare(b.n, "pt-BR");
       });
       const aparece = L.slice(0, E.n), s = E.casa === "s";
+      // a equipe dos senadores está em revisão: junto da tabela, da ficha e da ordem por equipe
       return h("div", null,
         E.so ? h("p", { class: "discreto" }, "Mostrando uma pessoa. ", h("button", { type: "button", class: "link-botao", onclick: () => { E.so = ""; mudou("todos"); } }, E.casa === "s" ? "Ver todos os senadores" : "Ver todos os deputados")) : null,
         h("p", { class: "discreto", role: "status", id: "bal-contagem" }, total === 0 ? "Ninguém encontrado com estes filtros."
           : `${total} ${total === 1 ? "pessoa" : "pessoas"}${total > aparece.length ? `, mostrando as ${aparece.length} primeiras` : ""}. ${!E.so && spec[2] && nPartes ? `Em ordem de ${rotuloOrdemBal(spec[0], spec[1], E.casa).toLowerCase()}; quem tem menos de ${MIN} meses ${({ r: "em recebeu", c: "em cota", p: "em cota", o: "em outros gastos", e: "em equipe", ep: "em equipe" })[E.ordem] ? `na parte escolhida (${({ r: "recebeu", c: "cota", p: "cota", o: "outros gastos", e: "equipe", ep: "equipe" })[E.ordem]})` : "numa parte do total"} vem depois.` : ""}${E.casa === "s" && (E.ordem === "m" || E.ordem === "tt") ? " O total do Senado não inclui a equipe, que é uma estimativa e aparece à parte." : ""}`),
         !E.so && ["m", "r", "c", "o", "e"].includes(E.ordem) ? h("p", { class: "nota", id: "bal-nota-calendario" }, balNotaCalendario(B)) : null,
+        s && AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
         total ? h("table", { class: "tabela-balanco" },
           h("caption", { class: "visualmente-oculto" }, `Balanço do ${balPeriodo(B)}: cada ${BAL_CARGO[E.casa].toLowerCase()}, com média por mês e total no período`),
           h("thead", null, h("tr", null, h("th", null, "Pessoa"), h("th", null, "Meses no cargo"), h("th", null, "Recebeu"), h("th", null, "Cota"), h("th", null, "Outros gastos"),
@@ -5443,6 +5445,7 @@
         h("div", { class: "balanco-modo" }, h("span", { class: "rotulo" }, "Valores:"), modoGrp.el),
         h("p", { class: "discreto" }, soma ? "Soma do que cada pessoa teve no período (os totais de cada parte, somados), com a % do limite da soma da cota ÷ soma dos limites."
           : `Mediana da média por mês de quem teve ${MIN} meses ou mais em cada parte; na equipe, só quem teve equipe. O número de pessoas é o de quem exerceu o mandato no período.`),
+        s && AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
         h("table", { class: "tabela-balanco tabela-balanco--estados" },
           h("caption", { class: "visualmente-oculto" }, `Balanço do ${balPeriodo(B)} por estado: ${BAL_CASA[k]}`),
           h("thead", null, h("tr", null, h("th", null, "Estado"), h("th", null, "Recebeu"), h("th", null, "Cota"), h("th", null, "Outros gastos"),
@@ -5459,6 +5462,7 @@
         h("p", { class: "discreto" }, "Mediana da média por mês de quem exerceu o mandato. Cada mediana é calculada à parte; por isso as partes não somam o total:"),
         h("div", { class: "balanco-itens" }, item("Recebeu", a.r.md), item("Cota", a.c.md, a.c.pmd !== undefined ? `${num(a.c.pmd, 1)}% do limite (mediana)` : "sem % do limite no Senado"),
           !(a.o.md === 0 && k === "d") ? item("Outros gastos", a.o.md) : null, item("Equipe", a.e.md, a.e.pmd !== undefined ? `${num(a.e.pmd, 1)}% do valor disponível da verba (mediana)` : null, s), item(rotuloTotal(k), totalMd(k, a, ""), s ? "recebeu, cota e outros gastos" : null)),
+        s && AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
         k === "d" ? h("p", { class: "nota" }, `${a.o.md === 0 ? "Outros gastos (diárias de viagem): mediana de R$ 0 por mês. " : ""}Cota: hoje, ${balAcima100(B)} deputados com ${MIN} meses ou mais passam de 100% do limite (a explicação está nas ressalvas, acima). A equipe é a verba de gabinete, publicada até ${fmtMes(META.faixas.d.e[1])}.`)
           : h("p", { class: "nota" }, "Equipe: estimativa pela lotação atual dos servidores de cada gabinete, ligada à folha de pagamento pelo nome. O titular que foi ministro fica com a equipe do suplente, e quem assumiu agora herda a de quem saiu; por isso o site não ordena nem destaca o Senado pela equipe. Cota: o Senado não publica a tabela de limites por estado em formato aberto, e por isso não há % do limite. Os totais do Senado e os da Câmara não se comparam: a equipe da Câmara é o valor pago; a do Senado é uma estimativa."));
     }
