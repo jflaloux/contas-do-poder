@@ -330,19 +330,21 @@ def checagens_do_lugar(tipo, chave, meta, pessoas, notas=None):
             *checagem_verba_sem_dono(tipo, chave, meta)]
 
 
-PESO_SEM_DONO = 3  # gasto do gabinete que não casou com ninguém: alerta, não trava a rodada sozinho
+PESO_SEM_DONO = 3  # gasto do gabinete que não casou com ninguém (só sem parte anterior: com ela, a trava já segura o lugar)
 
 
 def checagem_verba_sem_dono(tipo, chave, meta):
-    """Gasto ou crédito do gabinete que a fonte publica com um nome que não casou com nenhum vereador (meta
-    "verba_sem_dono", hoje só em SP: vereadores.sp.sem_dono): esse dinheiro ficaria de fora do site sem ninguém ver (em
-    12/2026, a Câmara de SP trocou o nome de um vereador, e os gastos com o nome antigo sumiram da página dele). Alerta de
-    peso 3; a trava da montagem fica com a parte anterior da cidade até a ligação ser acertada."""
+    """Gasto ou crédito do gabinete de R$ 1.000 ou mais no mandato que a fonte publica com um nome que não casou com nenhum
+    vereador (meta "verba_sem_dono", hoje só em SP: vereadores.sp.sem_dono): esse dinheiro ficaria de fora do site sem
+    ninguém ver (em 12/2026, a Câmara de SP trocou o nome de um vereador, e os gastos com o nome antigo sumiram da página
+    dele). A trava da montagem fica com a parte anterior da cidade, e a recusa, com os nomes, vai para a situação, até a
+    ligação ser acertada; a conferência só vê o caso (peso 3) quando não há parte anterior. Abaixo de R$ 1.000, nada
+    segura: só o aviso da coleta na situação (sp.avisar_sem_dono)."""
     nomes = meta.get("verba_sem_dono") or []
     if not nomes:
         return []
-    return [(f"{rotulo_lugar(tipo, chave, meta)}: nomes com gasto do gabinete que não casam com ninguém ({', '.join(nomes)}; "
-             "tem de ser 0)", -len(nomes), 0, PESO_SEM_DONO)]
+    return [(f"{rotulo_lugar(tipo, chave, meta)}: nomes com gasto do gabinete de R$ 1.000 ou mais no mandato que não casam com "
+             f"ninguém ({', '.join(nomes)}; acertar em vereadores.sp.NOMES_ANTIGOS; tem de ser 0)", -len(nomes), 0, PESO_SEM_DONO)]
 
 
 # os arquivos (pelo nome) em que cada parte é um lugar com a trava da montagem (vereadores.comum.trava_cadeiras): as cidades

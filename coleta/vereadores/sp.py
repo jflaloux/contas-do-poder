@@ -422,8 +422,8 @@ def codigos_da_verba(nomes, gab, ver, fixos=None):
     (NOMES_ANTIGOS); e, quando a Câmara trocou o nome do vereador, pelo endereço da página dele, que guarda o nome antigo, se
     um só vereador tem esse endereço: os gastos de Silvia Ferraro de jan/2025 a jul/2026 vêm como "SILVIA DA BANCADA
     FEMINISTA" (página /vereador/silvia-da-bancada-feminista/), e o gabinete, como "PROFESSORA SILVIA FERRARO"; até
-    12/2026, esses meses ficavam de fora (R$ 0 no site). Nome que não casa: aviso no log e, se tem valor, na conferência
-    (sem_dono, meta "verba_sem_dono")."""
+    12/2026, esses meses ficavam de fora (R$ 0 no site). Nome que não casa: aviso no log e, com R$ 1.000 ou mais no mandato, a
+    trava da montagem; abaixo disso, aviso na situação (sem_dono)."""
     fixos = {normalizar_nome(k): int(v) for k, v in (NOMES_ANTIGOS if fixos is None else fixos).items()}
     pelo_nome = {normalizar_nome(n): int(c) for c, n in zip(gab.codigo, gab.vereador)}
     pela_pagina = {}
@@ -447,15 +447,43 @@ def codigos_da_verba(nomes, gab, ver, fixos=None):
     return saida
 
 
-def sem_dono(desp, verba, codigo_de, desde):
-    """Os nomes do SisGV com gasto ou crédito (algum valor) desde o começo do mandato que não casaram com nenhum vereador:
-    esse dinheiro ficaria de fora do site sem ninguém ver. Vão na meta da cidade ("verba_sem_dono"), e a conferência
-    (conferir.checagem_verba_sem_dono) avisa; a trava da montagem fica com a parte anterior de SP até a ligação ser acertada
-    (NOMES_ANTIGOS). Um "saldo devolvido" de R$ 0 de quem saiu antes do mandato não conta."""
+LIMITE_SEM_DONO = 1000.0  # R$ no mandato: acima disso, o gasto sem dono segura a parte de SP (sem_dono)
+
+
+def sem_dono(desp, verba, codigo_de, desde, limite=LIMITE_SEM_DONO):
+    """Os nomes do SisGV com gasto ou crédito desde o começo do mandato que não casaram com nenhum vereador: esse dinheiro
+    ficaria de fora do site sem ninguém ver. Devolve (grandes, pequenos): listas de nomes, pela soma dos valores (sem o
+    sinal) no mandato, a partir de `limite` (R$ 1.000, uns 3% da verba de um mês de um vereador) e abaixo dele. Os grandes vão
+    na meta da cidade ("verba_sem_dono"): a trava da montagem fica com a parte anterior de SP, e a recusa, com os nomes, vai
+    para a situação (a conferência não vê, porque a parte que entra é a anterior), até a ligação ser acertada
+    (NOMES_ANTIGOS). Os pequenos não seguram nada: um aviso na situação, pela coleta (avisar_sem_dono), e no log. Um "saldo
+    devolvido" de R$ 0 de quem saiu antes do mandato não conta."""
     linhas = pd.concat([desp[["ano", "mes", "vereador", "valor"]], verba[["ano", "mes", "vereador", "valor"]]])
     linhas = linhas[(linhas.ano * 100 + linhas.mes >= desde) & ~linhas.vereador.isin(set(codigo_de))]
     soma = linhas.assign(v=linhas.valor.abs()).groupby("vereador").v.sum()
-    return sorted(n for n, v in soma.items() if v >= 0.5)
+    return (sorted(n for n, v in soma.items() if v >= limite), sorted(n for n, v in soma.items() if 0.5 <= v < limite))
+
+
+def _ligacao():
+    """(despesas, verba, códigos) do que está gravado, para a montagem e o aviso da coleta."""
+    gab = pd.read_csv(PASTA / "gabinetes.csv", dtype={"fim": str}).fillna({"fim": ""})
+    ver = pd.read_csv(PASTA / "vereadores.csv").fillna("")
+    desp = pd.read_csv(PASTA / "despesas.csv", dtype={"cnpj_cpf": str}).fillna({"cnpj_cpf": "", "fornecedor": "", "despesa": ""})
+    verba = pd.read_csv(PASTA / "verba.csv")
+    return gab, ver, desp, verba, codigos_da_verba(set(desp.vereador) | set(verba.vereador), gab, ver)
+
+
+def avisar_sem_dono():
+    """No fim da coleta: o gasto sem dono abaixo do limite vira aviso na situação (onde.avisar), sem segurar a cidade."""
+    from .. import onde
+    if not all((PASTA / f).exists() for f in ("gabinetes.csv", "vereadores.csv", "despesas.csv", "verba.csv")):
+        return
+    _, _, desp, verba, codigo_de = _ligacao()
+    grandes, pequenos = sem_dono(desp, verba, codigo_de, INICIO[0] * 100 + INICIO[1])
+    if pequenos and not grandes:
+        limite = f"{LIMITE_SEM_DONO:,.0f}".replace(",", ".")
+        onde.avisar(f"gasto do gabinete de menos de R$ {limite} no mandato com nome que não casa com nenhum vereador "
+                    f"(fica de fora do site; acertar em sp.NOMES_ANTIGOS): {', '.join(pequenos)}")
 
 
 def montar(tipos):
@@ -464,13 +492,11 @@ def montar(tipos):
     if not (PASTA / "gabinetes.csv").exists():
         return None
     ate = comum.ultimo_mes_fechado()
-    gab = pd.read_csv(PASTA / "gabinetes.csv", dtype={"fim": str}).fillna({"fim": ""})
-    ver = pd.read_csv(PASTA / "vereadores.csv").fillna("")
-    desp = pd.read_csv(PASTA / "despesas.csv", dtype={"cnpj_cpf": str}).fillna({"cnpj_cpf": "", "fornecedor": "", "despesa": ""})
-    verba = pd.read_csv(PASTA / "verba.csv")
+    gab, ver, desp, verba, codigo_de = _ligacao()
     eq = pd.read_csv(PASTA / "equipe.csv", dtype={"data": str}) if (PASTA / "equipe.csv").exists() else pd.DataFrame(columns=["data", "gabinete", "cargo", "pessoas"])
-    codigo_de = codigos_da_verba(set(desp.vereador) | set(verba.vereador), gab, ver)
-    sem = sem_dono(desp, verba, codigo_de, INICIO[0] * 100 + INICIO[1])
+    sem, pequenos = sem_dono(desp, verba, codigo_de, INICIO[0] * 100 + INICIO[1])
+    if pequenos:
+        log(f"  Vereadores SP: gasto sem dono abaixo do limite (R$ {LIMITE_SEM_DONO:.0f} no mandato; só aviso): {', '.join(pequenos)}")
     desp = desp.assign(codigo=desp.vereador.map(codigo_de.get), tipo=desp.despesa.map(comum.tipo_curto))
     desp = desp[desp.codigo.notna()].astype({"codigo": int})
     verba = verba.assign(codigo=verba.vereador.map(codigo_de.get))
@@ -506,3 +532,4 @@ def coletar():
     fotos(ver)
     gastos(ate)
     equipe()
+    avisar_sem_dono()

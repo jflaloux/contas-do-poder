@@ -2557,11 +2557,14 @@ def _verba_sp(caso):
         cod2 = sp.codigos_da_verba({"FULANO DE TAL", "CICRANO"}, dois, ver_dois, fixos={})
     caso("SP: o mesmo endereço de página em dois códigos não casa com nenhum dos dois (o nome do gabinete continua casando)",
          "FULANO DE TAL" not in cod2 and cod2.get("CICRANO") == 11)
-    desp_sd = pd.DataFrame([(2025, 3, "FULANO DE TAL JR", 800.0), (2026, 1, "AMAURI SILVA", 0.0), (2024, 12, "VELHO", 900.0)],
-                           columns=["ano", "mes", "vereador", "valor"])
+    desp_sd = pd.DataFrame([(2025, 3, "FULANO DE TAL JR", 800.0), (2025, 4, "FULANO DE TAL JR", -300.0), (2026, 1, "AMAURI SILVA", 0.0),
+                            (2024, 12, "VELHO", 9000.0), (2026, 2, "CICRANO", 0.75)], columns=["ano", "mes", "vereador", "valor"])
     verba_sd = pd.DataFrame([(2025, 3, "AMAURI SILVA", 0.0)], columns=["ano", "mes", "vereador", "valor"])
-    sd = sp.sem_dono(desp_sd, verba_sd, {}, 202501)
-    caso("SP: gasto sem dono desde o começo do mandato vai para a meta; R$ 0 e mês de antes do mandato não", sd == ["FULANO DE TAL JR"])
+    sd, pequenos = sp.sem_dono(desp_sd, verba_sd, {}, 202501)
+    caso("SP: gasto sem dono de R$ 1.000 ou mais no mandato (a soma sem o sinal) vai para a meta; R$ 0 e mês de antes do mandato não",
+         sd == ["FULANO DE TAL JR"])
+    caso("SP: gasto sem dono abaixo de R$ 1.000 no mandato só vira aviso (não vai para a meta nem segura a cidade)",
+         pequenos == ["CICRANO"] and sp.sem_dono(desp_sd, verba_sd, {"FULANO DE TAL JR": 1}, 202501) == ([], ["CICRANO"]))
     from . import conferir
     from .vereadores.comum import fora_dos_limites
     meta_sd = {"n": "São Paulo", "ultimo_mes": 202611, "vagas": 55, "verba_sem_dono": sd, "conferir_gastos": False}
@@ -2598,6 +2601,11 @@ def _verba_se(caso):
          se.verba_em_atraso({1: {202512, 202601, 202602, 202603}, 2: {202601, 202602, 202603}, 3: set(range(202510, 202513)) | {202601, 202602, 202603}},
                             {1: {202512, 202601, 202602, 202603}, 2: {202601, 202602}, 3: {202510}}, 202603)
          == {2: [202603], 3: [202601, 202602, 202603]} and se.verba_em_atraso({1: {202603}}, {}, None) == {})
+    # quem não usa o ressarcimento (Jorginho Araujo: nenhuma competência de jan a nov/2025) não fica à espera para sempre;
+    # o deputado que acabou de assumir (menos de 3 meses na folha antes da janela) fica
+    jorginho = {1: set(range(202501, 202512)), 2: {202508, 202509, 202510, 202511}}
+    caso("Sergipe: sem competência nos 6 meses na folha antes da janela, continua R$ 0 (não fica à espera); o recém-chegado fica",
+         se.verba_em_atraso(jorginho, {1: {202412}}, 202511) == {2: [202509, 202510, 202511]})
 
     # Sergipe: o arquivo marcado como cópia se baixa de novo a cada rodada, mesmo fora dos 2 últimos meses
     import tempfile

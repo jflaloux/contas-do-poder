@@ -226,8 +226,10 @@ def verba_em_atraso(folha, competencias, verba_ate, janela=3):
     verba_ate, a última competência publicada). A Alese paga alguns deputados com atraso (as competências 12/2025 e 01/2026
     de Marcelo Sobral saíram juntas no pagamento de 02/2026; em 12/2026, a 03/2026 dele ainda não tinha saído e contava como
     R$ 0, com a média de 2026 em R$ 30.000 e não R$ 45.000). Entram só os meses depois da última competência do deputado e
-    entre as `janela` últimas competências: mês mais antigo sem ressarcimento conta como R$ 0, como sempre. folha e
-    competencias: {código: meses}."""
+    entre as `janela` últimas competências: mês mais antigo sem ressarcimento conta como R$ 0, como sempre. Quem não usa o
+    ressarcimento (nenhuma competência nos seus 6 últimos meses na folha antes da janela, com 3 meses ou mais na folha)
+    continua com R$ 0, como na regra geral (vereadores.comum): sem isso, ficaria à espera para sempre (Jorginho Araujo não
+    tem competência de jan a nov/2025). folha e competencias: {código: meses}."""
     if not verba_ate:
         return {}
     desde = verba_ate
@@ -235,7 +237,11 @@ def verba_em_atraso(folha, competencias, verba_ate, janela=3):
         desde = desde - 1 if desde % 100 > 1 else desde - 89
     saida = {}
     for codigo, meses in folha.items():
-        ult = max(competencias.get(codigo) or [0])
+        comps = set(competencias.get(codigo) or ())
+        antes = sorted(m for m in meses if m < desde)[-6:]
+        if len(antes) >= 3 and not comps & set(antes):
+            continue
+        ult = max(comps or [0])
         atraso = sorted(m for m in meses if desde <= m <= verba_ate and m > ult)
         if atraso:
             saida[codigo] = atraso
