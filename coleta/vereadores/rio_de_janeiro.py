@@ -811,8 +811,12 @@ def montar(tipos):
                 notas.append(f"Em {int(m):02d}/{int(a)}, a tabela de combustível da Câmara traz a cota cheia ({_br(cheia)}) para todos os "
                              f"{len(g)} vereadores listados, inclusive quem ficou só um dia no cargo naquele mês: é o valor publicado.")
     ultimo = ate
+    # o vale-alimentação publicado pode ficar atrás do último mês da folha (na leitura de 25/12/2026, ia até 10/2026, com o
+    # combustível e os contracheques até 11/2026): os meses depois do último vale não contam na média do que vai para o
+    # bolso (ganha_ate), para o mês sem o vale não entrar na média só com o subsídio
     cfg = dict(CFG, ultimo_mes=ultimo, equipe_em=equipe_em, notas=CFG.get("notas", []) + notas, verba_mes=verba_mes,
-               **verba_ate_da_tabela(ult_comb, ultimo))
+               **verba_ate_da_tabela(ult_comb, ultimo),
+               **({"ganha_ate": ult_alim, "ganha_falta": "o vale-alimentação"} if ult_alim and ult_alim < ultimo else {}))
     meta, pessoas = comum.montar(cfg, tipos, ver, mandatos_df, ganha=ganha, despesas=despesas, cargos=cargos)
     # o salário é o subsídio, igual para todos (só os meses de troca vêm do contracheque do mês): o site mostra
     # "salário igual para todos" e o subsídio de cada período, e não "salário pela folha de pagamento"
