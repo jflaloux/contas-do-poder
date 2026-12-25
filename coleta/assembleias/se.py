@@ -87,9 +87,11 @@ def _arquivos(pagina):
     return saida
 
 
-def _pdf(tipo, am, url, recente):
+def _pdf(tipo, am, url, recente, sempre=False):
+    """(arquivo, novo): o PDF do mês, do cache ou baixado. Os 2 últimos meses (recente) se baixam de novo depois de 7 dias;
+    com sempre, a cada rodada (o pagamento que a Alese publicou como cópia de outro mês, até o arquivo mudar)."""
     arq = C / "pdf" / f"{tipo}_{am}.pdf"
-    if arq.exists() and not (recente and time.time() - arq.stat().st_mtime > 7 * 86400):
+    if arq.exists() and not sempre and not (recente and time.time() - arq.stat().st_mtime > 7 * 86400):
         return arq, False
     b = _get(url).content
     if not b.startswith(b"%PDF"):
@@ -150,8 +152,11 @@ def coletar():
             gab = pd.concat([gab[(gab.ano * 100 + gab.mes) != am],
                              pd.DataFrame([{"ano": am // 100, "mes": am % 100, "lotacao": k, "pessoas": p, "rendimentos": round(v, 2)} for k, (p, v) in g.items()])])
             feitos_f.add(am)
+        # o pagamento publicado como cópia de outro mês (pagamentos_repetidos) se baixa de novo a cada rodada, até mudar: fora
+        # dos 2 últimos meses, o arquivo do cache não seria relido e a cópia ficaria para sempre (em 12/2026, o de 05/2026)
+        copias = pagamentos_repetidos(ver, avisar=False)
         for am, url in sorted(verbas.items()):
-            arq, novo = _pdf("ressarcimento", am, url, am >= max(verbas) - 1)
+            arq, novo = _pdf("ressarcimento", am, url, am >= max(verbas) - 1, sempre=am in copias)
             if not novo and am in feitos_v:
                 continue
             linhas, problemas = _ressarcimento(arq.read_bytes())
@@ -187,7 +192,7 @@ def _parlamentar(lotacao):
     return re.sub(r"^GABINETE D[OA] DEPUTAD[OA]\s+", "", normalizar_nome(lotacao)).strip()
 
 
-def pagamentos_repetidos(ver):
+def pagamentos_repetidos(ver, avisar=True):
     """Meses de pagamento cujo arquivo traz exatamente as mesmas linhas de um mês anterior: a Alese publicou o arquivo de
     05/2026 como cópia, byte por byte, do de 04/2026 (dois downloads diferentes com o mesmo conteúdo), e a soma dos dois
     contava a competência 03/2026 duas vezes (R$ 1.025.250,12 a mais, até 12/2026). Fica o primeiro; o repetido sai."""
@@ -199,8 +204,9 @@ def pagamentos_repetidos(ver):
         assin = tuple(sorted(tuple(str(v) for v in r) for r in g[cols].itertuples(index=False)))
         if assin in vistos:
             repetidos.add(int(pag))
-            log(f"  ATENÇÃO: Alese: o ressarcimento pago em {int(pag) % 100:02d}/{int(pag) // 100} é cópia do de "
-                f"{vistos[assin] % 100:02d}/{vistos[assin] // 100} (mesmas linhas): fica de fora")
+            if avisar:
+                log(f"  ATENÇÃO: Alese: o ressarcimento pago em {int(pag) % 100:02d}/{int(pag) // 100} é cópia do de "
+                    f"{vistos[assin] % 100:02d}/{vistos[assin] // 100} (mesmas linhas): fica de fora")
         else:
             vistos[assin] = int(pag)
     return repetidos
@@ -215,6 +221,27 @@ def ultima_competencia(ver):
     return int(comp.max()) if len(comp) else None
 
 
+def verba_em_atraso(folha, competencias, verba_ate, janela=3):
+    """{código: [AAAAMM]}: os meses na folha em que o ressarcimento do deputado ainda não saiu, mas o de outros já (até
+    verba_ate, a última competência publicada). A Alese paga alguns deputados com atraso (as competências 12/2025 e 01/2026
+    de Marcelo Sobral saíram juntas no pagamento de 02/2026; em 12/2026, a 03/2026 dele ainda não tinha saído e contava como
+    R$ 0, com a média de 2026 em R$ 30.000 e não R$ 45.000). Entram só os meses depois da última competência do deputado e
+    entre as `janela` últimas competências: mês mais antigo sem ressarcimento conta como R$ 0, como sempre. folha e
+    competencias: {código: meses}."""
+    if not verba_ate:
+        return {}
+    desde = verba_ate
+    for _ in range(janela - 1):
+        desde = desde - 1 if desde % 100 > 1 else desde - 89
+    saida = {}
+    for codigo, meses in folha.items():
+        ult = max(competencias.get(codigo) or [0])
+        atraso = sorted(m for m in meses if desde <= m <= verba_ate and m > ult)
+        if atraso:
+            saida[codigo] = atraso
+    return saida
+
+
 def montar(tipos):
     arq_d = PASTA / "folha_deputados.csv"
     if not arq_d.exists():
@@ -227,7 +254,7 @@ def montar(tipos):
     partidos = comum.partido_2026(UF)
     ultimo = vc.ultimo_mes_fechado()
     ultimo_dado = int((dep.ano * 100 + dep.mes).max())
-    pessoas, cod_nome, cod_gab, parl = [], {}, {}, {}
+    pessoas, cod_nome, cod_gab, parl, folha = [], {}, {}, {}, {}
     ganha, mandatos = [], []
     for nome, g in dep.groupby("nome"):
         g = g.sort_values(["ano", "mes"])
@@ -253,6 +280,7 @@ def montar(tipos):
                 if abs(v) >= 0.005:
                     ganha.append({"ano": r.ano, "mes": r.mes, "codigo": codigo, "categoria": cat, "valor": round(v, 2)})
         meses_g = sorted(set(g.ano * 100 + g.mes))
+        folha.setdefault(codigo, set()).update(int(m) for m in meses_g)
         per = comum.periodos(meses_g, ultimo_dado, ultimo, folga=1)
         if meses_g[-1] < ultimo_dado:
             per = [(i, f or f"{meses_g[-1] // 100}-{meses_g[-1] % 100:02d}-28") for i, f in per]
@@ -293,6 +321,11 @@ def montar(tipos):
     eq = gab.assign(codigo=gab.lotacao.map(lambda x: cod_gab.get(normalizar_nome(x)))).dropna(subset=["codigo"])
     equipe = pd.DataFrame({"ano": eq.ano, "mes": eq.mes, "codigo": eq.codigo.astype(int), "pessoas": eq.pessoas, "custo": eq.rendimentos})
     fim = min(ultimo, ultimo_dado)
-    cfg = dict(CFG, ultimo_mes=fim, verba_notas=CFG["verba_notas"] + notas_verba,
+    comp = {int(c): set(int(a) * 100 + int(m) for a, m in zip(g.ano, g.mes)) for c, g in desp.groupby("codigo")} if len(desp) else {}
+    aguarda = verba_em_atraso(folha, comp, verba_ate)
+    for c, ms in aguarda.items():
+        log(f"  Alese: {next((x['nome'] for x in pessoas if x['codigo'] == c), c)} ainda sem o ressarcimento de "
+            f"{', '.join(f'{m % 100:02d}/{m // 100}' for m in ms)} (outros deputados já têm): fora da média até sair")
+    cfg = dict(CFG, ultimo_mes=fim, verba_notas=CFG["verba_notas"] + notas_verba, verba_aguarda=aguarda,
                **({"verba_ate": verba_ate} if verba_ate and verba_ate < fim else {}))
     return vc.montar(cfg, tipos, pd.DataFrame(pessoas), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha), despesas=desp, equipe=equipe)

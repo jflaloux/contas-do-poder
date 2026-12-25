@@ -410,11 +410,21 @@ def valor_por_ano(vigencia, anos):
     return saida
 
 
-def codigos_da_verba(nomes, gab, ver):
-    """Nome do vereador no SisGV (gastos e créditos) -> código. Pelo nome do gabinete e, quando a Câmara trocou o nome do
-    vereador, pelo endereço da página dele, que guarda o nome antigo: os gastos de Silvia Ferraro de jan/2025 a jul/2026
-    vêm como "SILVIA DA BANCADA FEMINISTA" (página /vereador/silvia-da-bancada-feminista/), e o gabinete, como "PROFESSORA
-    SILVIA FERRARO"; até 12/2026, esses meses ficavam de fora (R$ 0 no site). Nome que não casa: aviso no log."""
+# Nome antigo no SisGV -> código do vereador, conferido à mão: a ligação não pode depender só do endereço da página, que a
+# Câmara pode trocar pelo nome novo (aí os gastos antigos sumiriam de novo). Professora Silvia Ferraro tem os gastos de
+# jan/2025 a jul/2026 como "SILVIA DA BANCADA FEMINISTA" (o gabinete 47 e a página /vereador/silvia-da-bancada-feminista/,
+# conferidos em 12/2026).
+NOMES_ANTIGOS = {"SILVIA DA BANCADA FEMINISTA": 2206}
+
+
+def codigos_da_verba(nomes, gab, ver, fixos=None):
+    """Nome do vereador no SisGV (gastos e créditos) -> código. Pelo nome do gabinete; depois pelos nomes antigos conferidos
+    (NOMES_ANTIGOS); e, quando a Câmara trocou o nome do vereador, pelo endereço da página dele, que guarda o nome antigo, se
+    um só vereador tem esse endereço: os gastos de Silvia Ferraro de jan/2025 a jul/2026 vêm como "SILVIA DA BANCADA
+    FEMINISTA" (página /vereador/silvia-da-bancada-feminista/), e o gabinete, como "PROFESSORA SILVIA FERRARO"; até
+    12/2026, esses meses ficavam de fora (R$ 0 no site). Nome que não casa: aviso no log e, se tem valor, na conferência
+    (sem_dono, meta "verba_sem_dono")."""
+    fixos = {normalizar_nome(k): int(v) for k, v in (NOMES_ANTIGOS if fixos is None else fixos).items()}
     pelo_nome = {normalizar_nome(n): int(c) for c, n in zip(gab.codigo, gab.vereador)}
     pela_pagina = {}
     for c, pag in zip(ver.codigo, ver.pagina):
@@ -424,6 +434,8 @@ def codigos_da_verba(nomes, gab, ver):
     saida, sem = {}, []
     for n in sorted(nomes):
         c = pelo_nome.get(normalizar_nome(n))
+        if c is None:
+            c = fixos.get(normalizar_nome(n))
         if c is None and len(pela_pagina.get(_slug(n), ())) == 1:
             c = next(iter(pela_pagina[_slug(n)]))
         if c is None:
@@ -433,6 +445,17 @@ def codigos_da_verba(nomes, gab, ver):
     if sem:
         log(f"  ATENÇÃO: Vereadores SP: gastos ou créditos de gabinete sem vereador (ficam de fora): {', '.join(sem)}")
     return saida
+
+
+def sem_dono(desp, verba, codigo_de, desde):
+    """Os nomes do SisGV com gasto ou crédito (algum valor) desde o começo do mandato que não casaram com nenhum vereador:
+    esse dinheiro ficaria de fora do site sem ninguém ver. Vão na meta da cidade ("verba_sem_dono"), e a conferência
+    (conferir.checagem_verba_sem_dono) avisa; a trava da montagem fica com a parte anterior de SP até a ligação ser acertada
+    (NOMES_ANTIGOS). Um "saldo devolvido" de R$ 0 de quem saiu antes do mandato não conta."""
+    linhas = pd.concat([desp[["ano", "mes", "vereador", "valor"]], verba[["ano", "mes", "vereador", "valor"]]])
+    linhas = linhas[(linhas.ano * 100 + linhas.mes >= desde) & ~linhas.vereador.isin(set(codigo_de))]
+    soma = linhas.assign(v=linhas.valor.abs()).groupby("vereador").v.sum()
+    return sorted(n for n, v in soma.items() if v >= 0.5)
 
 
 def montar(tipos):
@@ -447,6 +470,7 @@ def montar(tipos):
     verba = pd.read_csv(PASTA / "verba.csv")
     eq = pd.read_csv(PASTA / "equipe.csv", dtype={"data": str}) if (PASTA / "equipe.csv").exists() else pd.DataFrame(columns=["data", "gabinete", "cargo", "pessoas"])
     codigo_de = codigos_da_verba(set(desp.vereador) | set(verba.vereador), gab, ver)
+    sem = sem_dono(desp, verba, codigo_de, INICIO[0] * 100 + INICIO[1])
     desp = desp.assign(codigo=desp.vereador.map(codigo_de.get), tipo=desp.despesa.map(comum.tipo_curto))
     desp = desp[desp.codigo.notna()].astype({"codigo": int})
     verba = verba.assign(codigo=verba.vereador.map(codigo_de.get))
@@ -468,8 +492,11 @@ def montar(tipos):
     ver2 = pd.DataFrame({"codigo": ver.codigo, "nome": ver.nome, "nome_civil": ver.nome_civil.where(ver.nome_civil != "", ver.nome_cmsp),
                          "partido": ver.partido, "genero": ver.genero, "eleito": ver.eleito, "pagina": ver.pagina})
     mand = pd.DataFrame({"codigo": gab.codigo, "inicio": gab.inicio, "fim": gab.fim, "gabinete": gab.gabinete})
-    return comum.montar(cfg, tipos, ver2, mand, despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]],
-                        verba=anual, cargos=cargos if len(cargos) else None)
+    meta, pessoas = comum.montar(cfg, tipos, ver2, mand, despesas=desp[["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"]],
+                                 verba=anual, cargos=cargos if len(cargos) else None)
+    if sem:
+        meta["verba_sem_dono"] = sem
+    return meta, pessoas
 
 
 def coletar():

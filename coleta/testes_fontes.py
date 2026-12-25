@@ -2542,6 +2542,34 @@ def _verba_sp(caso):
     caso("SP: a verba de 2025 com o nome antigo entra na montagem (não fica R$ 0)",
          silvia is not None and abs(silvia["per"]["2025"]["c"] - 1000) < 0.01 and abs(silvia["per"]["2026"]["c"] - 500) < 0.01)
 
+    # SP: a página de Silvia Ferraro passa a ter o nome novo: o nome antigo continua casando pela lista conferida
+    ver_novo = ver.assign(pagina=["https://www.saopaulo.sp.leg.br/vereador/professora-silvia-ferraro/", ver.pagina[1]])
+    with mock.patch.object(sp, "log", lambda *a: None):
+        cod = sp.codigos_da_verba({"SILVIA DA BANCADA FEMINISTA"}, gab, ver_novo)
+        sem_fixos = sp.codigos_da_verba({"SILVIA DA BANCADA FEMINISTA"}, gab, ver_novo, fixos={})
+    caso("SP: o nome antigo casa pela lista conferida (NOMES_ANTIGOS) mesmo se a página trocar de endereço",
+         cod.get("SILVIA DA BANCADA FEMINISTA") == 2206 and "SILVIA DA BANCADA FEMINISTA" not in sem_fixos)
+    # SP: o mesmo endereço em dois códigos (dois vereadores com a mesma página): o nome não casa com nenhum dos dois, e vai
+    # para a conferência como gasto sem dono
+    dois = pd.DataFrame({"gabinete": [3, 9], "codigo": [10, 11], "vereador": ["FULANO", "CICRANO"], "inicio": ["2025-01-01"] * 2, "fim": [""] * 2})
+    ver_dois = pd.DataFrame({"codigo": [10, 11], "pagina": ["https://www.saopaulo.sp.leg.br/vereador/fulano-de-tal/"] * 2})
+    with mock.patch.object(sp, "log", lambda *a: None):
+        cod2 = sp.codigos_da_verba({"FULANO DE TAL", "CICRANO"}, dois, ver_dois, fixos={})
+    caso("SP: o mesmo endereço de página em dois códigos não casa com nenhum dos dois (o nome do gabinete continua casando)",
+         "FULANO DE TAL" not in cod2 and cod2.get("CICRANO") == 11)
+    desp_sd = pd.DataFrame([(2025, 3, "FULANO DE TAL JR", 800.0), (2026, 1, "AMAURI SILVA", 0.0), (2024, 12, "VELHO", 900.0)],
+                           columns=["ano", "mes", "vereador", "valor"])
+    verba_sd = pd.DataFrame([(2025, 3, "AMAURI SILVA", 0.0)], columns=["ano", "mes", "vereador", "valor"])
+    sd = sp.sem_dono(desp_sd, verba_sd, {}, 202501)
+    caso("SP: gasto sem dono desde o começo do mandato vai para a meta; R$ 0 e mês de antes do mandato não", sd == ["FULANO DE TAL JR"])
+    from . import conferir
+    from .vereadores.comum import fora_dos_limites
+    meta_sd = {"n": "São Paulo", "ultimo_mes": 202611, "vagas": 55, "verba_sem_dono": sd, "conferir_gastos": False}
+    ch = [x for x in conferir.checagens_do_lugar("cid", "3550308", meta_sd, []) if "não casam" in x[0]]
+    caso("SP: a conferência avisa o gasto sem dono (peso 3) e a trava da montagem fica com a parte anterior",
+         len(ch) == 1 and ch[0][1] < ch[0][2] and ch[0][3] == 3 and any("não casam" in m for m in fora_dos_limites("cid", "3550308", meta_sd, []))
+         and not conferir.checagem_verba_sem_dono("cid", "3550308", {"n": "São Paulo"}))
+
 
 def _verba_se(caso):
     """25/12/2026: arquivo de um mês que é cópia do de outro (Alese, 05/2026) e meses sem ressarcimento publicado."""
@@ -2564,6 +2592,57 @@ def _verba_se(caso):
         caso("Sergipe: arquivo parecido, mas com um valor diferente, não sai", se.pagamentos_repetidos(outro) == set())
     caso("Sergipe: o último mês com o ressarcimento publicado é a competência mais recente",
          se.ultima_competencia(ver_se) == 202603 and se.ultima_competencia(ver_se.iloc[0:0]) is None)
+    caso("Sergipe: sem aviso, a busca das cópias (na coleta) não escreve no log",
+         se.pagamentos_repetidos(ver_se, avisar=False) == {202605})
+    caso("Sergipe: ressarcimento em atraso só depois da última competência do deputado e nas 3 últimas competências",
+         se.verba_em_atraso({1: {202512, 202601, 202602, 202603}, 2: {202601, 202602, 202603}, 3: set(range(202510, 202513)) | {202601, 202602, 202603}},
+                            {1: {202512, 202601, 202602, 202603}, 2: {202601, 202602}, 3: {202510}}, 202603)
+         == {2: [202603], 3: [202601, 202602, 202603]} and se.verba_em_atraso({1: {202603}}, {}, None) == {})
+
+    # Sergipe: o arquivo marcado como cópia se baixa de novo a cada rodada, mesmo fora dos 2 últimos meses
+    import tempfile
+    from pathlib import Path as _P
+    with tempfile.TemporaryDirectory() as tmp:
+        baixados = []
+
+        class _R:
+            content = b"%PDF-1.4 novo"
+        with mock.patch.object(se, "C", _P(tmp)), mock.patch.object(se, "_get", lambda u: baixados.append(u) or _R()):
+            (_P(tmp) / "pdf").mkdir()
+            (_P(tmp) / "pdf" / "ressarcimento_202605.pdf").write_bytes(b"%PDF-1.4 velho")
+            _, novo1 = se._pdf("ressarcimento", 202605, "u1", recente=False)
+            _, novo2 = se._pdf("ressarcimento", 202605, "u2", recente=False, sempre=True)
+        caso("Sergipe: o PDF do cache não se baixa de novo fora dos 2 últimos meses, e o da cópia (sempre) se baixa",
+             not novo1 and novo2 and baixados == ["u2"])
+
+    # Sergipe pela montagem: a cópia sai, os meses depois da última competência não contam, e o deputado com o pagamento
+    # atrasado fica com o mês à espera ("ve"), média de 45.000, e não 30.000 (Marcelo Sobral, competência 03/2026)
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = _P(tmp)
+        folha = []
+        for nome, lot in (("FULANO DE TAL", "GABINETE DO DEPUTADO FULANO"), ("BELTRANO DA SILVA", "GABINETE DO DEPUTADO BELTRANO")):
+            for m in range(1, 7):
+                folha.append({"ano": 2026, "mes": m, "nome": nome, "cargo": "Deputado", "lotacao": lot, "c01": 34774.64, "c02": 0.0,
+                              "c03": 0.0, "c04": 0.0, "c05": 0.0, "c06": 0.0, "c07": 0.0, "c08": 0.0, "c09": 0.0, "c10": 34774.64})
+        pd.DataFrame(folha).to_csv(pasta / "folha_deputados.csv", index=False)
+        pd.DataFrame([{"ano": 2026, "mes": m, "lotacao": lot, "pessoas": 10, "rendimentos": 50000.0}
+                      for m in range(1, 7) for lot in ("GABINETE DO DEPUTADO FULANO", "GABINETE DO DEPUTADO BELTRANO")]).to_csv(pasta / "gabinetes.csv", index=False)
+        ress = [(202602, "Fulano", 202601, 1, "Combustível", 45000.0), (202603, "Fulano", 202602, 1, "Combustível", 45000.0),
+                (202604, "Fulano", 202603, 1, "Combustível", 45000.0), (202605, "Fulano", 202603, 1, "Combustível", 45000.0),
+                (202603, "Beltrano", 202601, 1, "Aluguel", 45000.0), (202603, "Beltrano", 202602, 1, "Aluguel", 45000.0)]
+        # o pagamento de 05/2026 é cópia do de 04/2026 (só Fulano, competência 03/2026)
+        pd.DataFrame(ress, columns=["pagamento", "deputado", "competencia", "item", "descricao", "valor"]).to_csv(pasta / "ressarcimento.csv", index=False)
+        from .vereadores import comum as vc
+        with mock.patch.object(se, "PASTA", pasta), mock.patch.object(se, "log", lambda *a: None), \
+                mock.patch.object(se.comum, "tse_2022", lambda uf: {}), mock.patch.object(se.comum, "partido_2026", lambda uf: {}), \
+                mock.patch.object(se.vc, "ultimo_mes_fechado", lambda: 202606):
+            meta, ps = se.montar(vc.Tipos())
+    por = {x["n"]: x for x in ps}
+    f, b = por.get("Fulano", {}).get("per", {}).get("2026", {}), por.get("Beltrano", {}).get("per", {}).get("2026", {})
+    caso("Sergipe (montagem): a cópia sai e os meses depois da última competência ficam fora (verba_ate 03/2026)",
+         meta.get("verba_ate") == 202603 and abs(f.get("c", 0) - 135000) < 0.01 and f.get("mc") == 3 and not por["Fulano"].get("ve"))
+    caso("Sergipe (montagem): o deputado com o pagamento atrasado fica com 03/2026 à espera (ve) e média de 45.000",
+         por["Beltrano"].get("ve") == [202603] and b.get("mc") == 2 and abs(b["c"] / b["mc"] - 45000) < 0.01)
 
 
 if __name__ == "__main__":

@@ -675,6 +675,12 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
     # na ALRS): o valor fica no total, mas o mês não conta nas médias por mês do salário e da verba (sai de mg e mc, e o valor
     # vai em gf, cf e catsf, que o site desconta do total antes de dividir)
     fora_da_media = {str(k): {int(x) for x in v} for k, v in (cfg.get("fora_da_media") or {}).items()}
+    # verba_aguarda ({código: [AAAAMM]}): mês no cargo em que a fonte ainda não tem a verba da pessoa, quando já tem a dos
+    # outros (a Alese paga o ressarcimento de alguns deputados com atraso: em 12/2026, a competência 03/2026 de Marcelo Sobral
+    # ainda não tinha saído, e o mês contava como R$ 0). Não conta na média da verba e vai para o site no campo "ve" da
+    # pessoa ("ainda não publicados"). Diferente do "va" (Alerj), não entra na checagem das cadeiras da conferência. Mês em
+    # que a pessoa já tem verba conta como sempre.
+    verba_aguarda = {int(k): {int(x) for x in v} for k, v in (cfg.get("verba_aguarda") or {}).items()}
 
     def valor_subsidio(am):
         v = 0
@@ -735,6 +741,7 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             continue
 
         fora_m = fora_da_media.get(str(codigo), ())
+        aguarda = {x[0] for x in serie if x[0] in verba_aguarda.get(codigo, ()) and abs(x[2]) < 0.5}
 
         def bloco(filtro):
             s = [x for x in serie if filtro(x[0])]
@@ -744,7 +751,7 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             mg = sum(1 for x in s if abs(x[1]) >= 0.5 and x[0] not in fora_m)
             # verba_ate: último mês com a verba publicada (a verba sai depois da folha); os meses seguintes não contam
             mc = sum(1 for x in s if (x[5] or abs(x[2]) >= 0.5) and x[0] <= verba_ate and x[0] not in verba_sem
-                     and x[0] not in verba_pendente.get(codigo, ()) and x[0] not in fora_m)
+                     and x[0] not in verba_pendente.get(codigo, ()) and x[0] not in fora_m and x[0] not in aguarda)
             com_eq = [x for x in s if x[3] >= 0.5]
             com_pes = [x for x in s if x[4] > 0]
             cats = {}
@@ -825,6 +832,7 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
             "dt": dt,
             "vb": vb,
             **({"va": sorted(m for m in verba_pendente[codigo] if m <= ate)} if verba_pendente.get(codigo) else {}),
+            **({"ve": sorted(aguarda)} if aguarda else {}),
             "eq": {"n": n_eq, "c": n_cargos} if n_eq and no_cargo else None,
             # pagamento único (categoria pagamento_unico: retroativo, conversão de férias...): o mês e o valor de cada um, no
             # mesmo formato do "aj" de dados.json (o site tira da média por mês), e a nota de cada um, com o link
