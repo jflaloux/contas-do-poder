@@ -2475,14 +2475,38 @@
       }),
       notas.map((n) => h("p", { class: "nota" }, n)));
   }
-  // no Comparar: os gastos do cargo ou do mandato não são publicados (ou só as diárias, nos tribunais, que ficam fora do total)
-  const semGastos = (x) => soBolso(x) || verbaNaoLida(x);
-  // sem cota, verba nem equipe de gabinete na fonte: quem só tem o que recebe e o governo federal (presidente, vice e ministros)
-  const semGabinete = (x) => soBolso(x) || x.k === "e";
+  // O que há de cada linha do Comparar para uma pessoa no período (r = resumo, v = o número da linha). A célula, a diferença, a nota e o custo saem daqui:
+  // "ok" (valor publicado, inclusive zero de verdade), "diarias" (tribunais: publicadas, fora do custo), "np" (não publicados), "na" (não se aplica ao cargo)
+  // e "nh" (a Câmara não tem a verba)
+  const DADO_TXT = { np: "não publicados", na: "não se aplica", nh: "não há" };
+  function dadoComparar(x, k, r, linha, v) {
+    const zero = !Math.round(v);
+    if (linha === "gastos") {
+      if (x.k === "t") return zero ? "np" : "diarias";
+      if (soBolso(x) || gastosNaoLidos(x, k)) return "np";
+      return semVerbaCasa(x) ? "nh" : "ok";
+    }
+    if (linha === "jetons") return soBolso(x) && zero ? "np" : "ok";
+    // cota: só deputado federal e senador. Quem teve os dois cargos, num período só como ministro (sem equipe nem cota), também não
+    if (linha === "cota") return zero && (soBolso(x) || x.k === "e" || legisl(x) || x.k === "j" && !r.me) ? "na" : "ok";
+    if (linha === "verba") {
+      if (legisl(x)) return gastosNaoLidos(x, k) ? "np" : semVerbaCasa(x) ? "nh" : "ok";
+      return zero ? "na" : "ok";
+    }
+    if (linha === "equipe" || linha === "pessoas" || linha === "porPessoa") {
+      // deputado federal e senador: a fonte publica a equipe (o zero é zero); estadual, vereador e quem teve os dois cargos: só nos meses em que há o dado
+      if (zero && (soBolso(x) || x.k === "e" || (legisl(x) || x.k === "j") && !r.me)) return "np";
+      // equipe com custo e sem a contagem de pessoas: falta a contagem, não são zero pessoas
+      return linha !== "equipe" && zero && Math.round(r.em) ? "np" : "ok";
+    }
+    return "ok";
+  }
+  // os gastos da pessoa entram no custo por mês (não falta nenhum): nem não publicados, nem as diárias que ficam à parte
+  const gastosNoCusto = (x, k, r) => ["ok", "nh"].includes(dadoComparar(x, k, r, "gastos", r.cm));
   // governo federal ao lado de quem tem outros gastos publicados (as viagens de um, a cota do outro): a diferença fica, e a nota diz o que entra em cada um
   const GASTOS_NOTA = { cota_parlamentar: "a cota parlamentar", diarias: "as diárias", outros_gastos_mandato: "outros gastos do mandato", viagens_oficiais: "as viagens oficiais", verba_gabinete: "a verba do gabinete" };
-  function notaGastosDiferentes(p, o, r1, r2) {
-    if (semGastos(p) || semGastos(o) || ![p, o].some((x) => x.k === "e" || x.k === "j")) return null;
+  function notaGastosDiferentes(p, o, k, r1, r2) {
+    if (!gastosNoCusto(p, k, r1) || !gastosNoCusto(o, k, r2) || ![p, o].some((x) => x.k === "e" || x.k === "j")) return null;
     const entra = (r) => ORDEM_CUSTA.filter((c) => Math.round(porMes({ ...r, cats: r.catsMes }, c))).map((c) => GASTOS_NOTA[c]);
     const a = entra(r1), b = entra(r2);
     if (a.join() === b.join()) return null;
@@ -2490,16 +2514,19 @@
     return h("p", { class: "nota" }, `O que entra nos gastos e no custo por mês não é o mesmo: ${de(p, a)}; ${de(o, b)}.`);
   }
   // a nota embaixo da comparação, com o nome de quem não tem os gastos
-  function notaSemGastos(p, o, r1, r2) {
-    const pares = [[p, r1], [o, r2]].filter(([x]) => semGastos(x));
+  function notaSemGastos(p, o, k, r1, r2) {
+    const pares = [[p, r1], [o, r2]].filter(([x, r]) => !gastosNoCusto(x, k, r));
     if (!pares.length) return null;
     const nomes = (l) => listaE(l.map(([x]) => x.n)), de = (l) => listaE(l.map(([x]) => `de ${x.n}`)), frases = [];
-    const verba = pares.filter(([x]) => verbaNaoLida(x)), diarias = pares.filter(([x, r]) => x.k === "t" && r.cm), cargo = pares.filter(([x, r]) => soBolso(x) && !(x.k === "t" && r.cm));
+    const verba = pares.filter(([x]) => legisl(x)), diarias = pares.filter(([x, r]) => x.k === "t" && Math.round(r.cm)), cargo = pares.filter(([x, r]) => soBolso(x) && !(x.k === "t" && Math.round(r.cm)));
     if (verba.length) frases.push(`Os gastos do mandato ${de(verba)} não são publicados na fonte que lemos.`);
     if (cargo.length) frases.push(`Os gastos do cargo ${de(cargo)} não são publicados por pessoa.`);
     if (diarias.length) frases.push(`De ${nomes(diarias)}, a fonte traz só as diárias de viagem, que ficam à parte, fora do custo por mês.`);
     if (pares.some(([x]) => temViagensG(x))) frases.push("As viagens a serviço, onde o Estado publica por pessoa, estão na página de cada um.");
-    frases.push(pares.length > 1 ? "O custo por mês dos dois só tem o que vai para o bolso." : `O custo por mês de ${nomes(pares)} só tem o que vai para o bolso, e por isso a diferença com o outro não é calculada.`);
+    // o período pode ter uma parte dos gastos (um ano de fora no mandato todo): aí o custo tem essa parte, e não só o que vai para o bolso
+    const soBolsoNoCusto = pares.every(([x, r]) => x.k === "t" || !Math.round(r.cm));
+    const falta = soBolsoNoCusto ? "só tem o que vai para o bolso" : "não tem todos os gastos";
+    frases.push(pares.length > 1 ? `O custo por mês dos dois ${falta}.` : `O custo por mês de ${nomes(pares)} ${falta}, e por isso a diferença com o outro não é calculada.`);
     return h("p", { class: "nota" }, frases.join(" "));
   }
   function secComparar(p, k) {
@@ -2516,38 +2543,25 @@
       if (!r2) add(card, h("p", { class: "discreto" }, `${o.n} não tem mandato ${nomePeriodo(k, false)}. Escolha outro período acima.`));
       else if (r1) {
         const linhas = [
-          ["Vai para o bolso", (r) => r.gm, reais], ["Gastos do mandato ou do cargo", (r) => r.cm, reais], ["Jetons", (r) => porMes(r, "jetons"), reais], ["Custo por mês", (r) => r.tm, reais],
-          ["Cota parlamentar", (r) => porMes(r, "cota_parlamentar"), reais], ["Verba do gabinete (vereador ou deputado estadual)", (r) => porMes(r, "verba_gabinete"), reais],
-          ["Equipe do gabinete", (r) => r.em, reais], ["Pessoas na equipe", (r) => r.pessoas, (v) => num(v, 0)], ["Por pessoa da equipe", (r) => r.porPessoa, reais]];
+          ["Vai para o bolso", (r) => r.gm, reais, "bolso"], ["Gastos do mandato ou do cargo", (r) => r.cm, reais, "gastos"], ["Jetons", (r) => porMes(r, "jetons"), reais, "jetons"], ["Custo por mês", (r) => r.tm, reais, "custo"],
+          ["Cota parlamentar", (r) => porMes(r, "cota_parlamentar"), reais, "cota"], ["Verba do gabinete (vereador ou deputado estadual)", (r) => porMes(r, "verba_gabinete"), reais, "verba"],
+          ["Equipe do gabinete", (r) => r.em, reais, "equipe"], ["Pessoas na equipe", (r) => r.pessoas, (v) => num(v, 0), "pessoas"], ["Por pessoa da equipe", (r) => r.porPessoa, reais, "porPessoa"]];
         add(card, rolagem("Comparação", h("table", { class: "comp-tabela" },
           h("thead", null, h("tr", null, h("th", null, nomePeriodo(k, true)), h("th", null, p.n), h("th", null, o.n), h("th", null, "Diferença"))),
-          h("tbody", null, linhas.filter(([, f]) => f(r1) || f(r2)).map(([nome, f, fmt]) => {
+          h("tbody", null, linhas.filter(([, f]) => f(r1) || f(r2)).map(([nome, f, fmt, linha]) => {
             // a diferença e a porcentagem saem dos valores como estão escritos na linha (inteiros): a conta feita na tela tem de bater
             const a = f(r1), b = f(r2), va = Math.round(a), vb = Math.round(b), dif = vb - va, pct = va ? Math.round((dif / va) * 100) : null;
             const igual = dif === 0;
-            // Falta de dado não é zero. Quem só tem o que recebe (Prefeitura, governo do estado, tribunais) e o vereador ou deputado estadual sem a verba
-            // na fonte que lemos: "não publicados" (ou "não há", onde a Câmara não tem verba) e sem diferença, para ninguém parecer mais barato por isso.
-            // As diárias de viagem dos tribunais são publicadas: aparecem, e só se comparam com outras diárias
-            const doGasto = nome === "Gastos do mandato ou do cargo", doCusto = nome === "Custo por mês", daVerba = nome === "Cota parlamentar" || nome.startsWith("Verba do gabinete"),
-              daEquipe = nome === "Equipe do gabinete" || nome === "Pessoas na equipe" || nome === "Por pessoa da equipe", jetons = nome === "Jetons";
-            const celula = (x, v) => {
-              if (doGasto && x.k === "t" && Math.round(v)) return `${fmt(v)} em diárias`;
-              if (doGasto && semGastos(x)) return "não publicados";
-              if (daVerba && semGabinete(x) && !Math.round(v)) return "não se aplica";
-              if ((daEquipe && semGabinete(x) || jetons && soBolso(x)) && !Math.round(v)) return "não publicados";
-              if (nome.startsWith("Verba do gabinete") && verbaNaoLida(x)) return "não publicados";
-              return (doGasto || nome.startsWith("Verba do gabinete")) && semVerbaCasa(x) ? "não há" : fmt(v);
-            };
-            const soDiarias = p.k === "t" && o.k === "t" && va && vb;
-            const semComparar = doGasto ? (semGastos(p) || semGastos(o)) && !soDiarias
-              : doCusto ? semGastos(p) !== semGastos(o)
-              : nome.startsWith("Verba do gabinete") ? semGastos(p) || semGastos(o)
-              : (daVerba || daEquipe) ? semGabinete(p) || semGabinete(o) : jetons && (soBolso(p) || soBolso(o));
-            return h("tr", null, h("td", null, nome), h("td", { class: "num" }, celula(p, a)), h("td", { class: "num" }, celula(o, b)),
+            // Falta de dado não é zero (dadoComparar). A diferença só sai entre dois valores publicados; a do custo, quando não falta gasto de nenhum
+            // dos dois ou quando falta dos dois
+            const s1 = dadoComparar(p, k, r1, linha, a), s2 = dadoComparar(o, k, r2, linha, b);
+            const celula = (estado, v) => (estado === "ok" ? fmt(v) : estado === "diarias" ? `${fmt(v)} em diárias` : DADO_TXT[estado]);
+            const semComparar = linha === "custo" ? gastosNoCusto(p, k, r1) !== gastosNoCusto(o, k, r2) : !(s1 === s2 && (s1 === "ok" || s1 === "diarias"));
+            return h("tr", null, h("td", null, nome), h("td", { class: "num" }, celula(s1, a)), h("td", { class: "num" }, celula(s2, b)),
               h("td", { class: semComparar ? "" : igual ? "" : dif > 0 ? "dif-mais" : "dif-menos" }, semComparar ? "não se compara" : igual ? "igual" : `${dif > 0 ? "+" : "−"}${fmt(Math.abs(dif))}${pct !== null ? ` (${pct > 0 ? "+" : pct < 0 ? "−" : ""}${Math.abs(pct)}%)` : ""}`));
           })))),
-          notaSemGastos(p, o, r1, r2),
-          notaGastosDiferentes(p, o, r1, r2),
+          notaSemGastos(p, o, k, r1, r2),
+          notaGastosDiferentes(p, o, k, r1, r2),
           h("div", { class: "acoes" },
             h("a", { href: urlDe(o.id), class: "pequeno", onclick: () => { S.origem = "comparar"; } }, `Ver o contracheque de ${o.n}`),
             h("button", { type: "button", class: "link-botao pequeno", onclick: () => { S.outro = null; render(); irPara("comparar"); } }, "Tirar da comparação")),

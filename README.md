@@ -920,9 +920,9 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   (`verbaNaoLida`, no `app.js`; `semVerbaLida`, no `gerar.mjs`, para o HTML pronto). Porto Velho (verba pela liquidação do mês: há meses sem e meses com duas) mostra as duas notas da verba embaixo do mês a mês (`notaMensalVereador`: até duas notas). No ranking, nessas cidades não há a lista de
   verba nem o “custo por mês” (seria só o salário: fica “vai para o bolso”), com uma nota; em Vitória, só a lista de verba sai. A
   posição entre os colegas diz “recebe”, e o Comparar mostra “não publicados” e “não se compara” onde só um dos lados tem a verba.
-  O mesmo vale para quem só tem o que recebe (Prefeitura, governo do estado, tribunais): “não publicados” nos gastos e na equipe,
-  “não se aplica” na cota e na verba, sem diferença nos gastos e no custo; as diárias dos tribunais aparecem como diárias. O governo federal
-  fica sem cota, verba e equipe, mas as viagens se comparam, com uma nota do que entra de cada lado (`notaGastosDiferentes`).
+  No Comparar, cada linha de cada pessoa sai de uma função só (`dadoComparar`, no `app.js`): valor publicado (inclusive zero), “não
+  publicados”, “não se aplica” ou “não há”. A diferença só é calculada entre dois valores publicados; a do custo, quando não falta gasto de
+  nenhum dos dois ou quando falta dos dois. `publicacao/testes/comparar.mjs` confere todos os tipos de cargo aos pares.
 - Pagamento único de vereador (`pagamento_unico` em camaras.json, com `aj` e `un`: o mês, o valor, a nota e o link; hoje Vitória e 15
   vereadores de Cuiabá): `UNICOS` (`app.js` e `gerar.mjs`) ganhou `v`, e o valor sai do por mês, da mediana, da posição, do ranking e do
   Comparar, como a ajuda de custo de deputado e senador. A página mostra o bloco “Pago de uma vez” com a nota do mês e o link
