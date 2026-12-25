@@ -25,7 +25,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-from .config import BRUTOS, CACHE, INICIO_LEGISLATURA, LEGISLATURA, PROCESSADOS, REFERENCIA, ULTIMO_MES
+from .config import BRUTOS, CACHE, INICIO_LEGISLATURA, LEGISLATURA, PROCESSADOS, RAIZ, REFERENCIA, ULTIMO_MES
 from .util import gravar_csv, gravar_json, hoje_brasil, ler_json, log, normalizar_nome
 
 # Salário mínimo de cada ano, pelo ato oficial (2023: o valor desde maio; de janeiro a abril foi R$ 1.302,00). Ano sem o
@@ -301,6 +301,126 @@ def _camara():
     return politicos, L
 
 
+# ---------------------------------------------------------------- Senado: a equipe dos meses fechados não muda na releitura
+# O Senado só informa a lotação de hoje de cada comissionado, e a lista de 12/2026 já não traz a lotação de quem saiu. A folha
+# de cada mês é ligada aos gabinetes uma vez só (coleta/senado.py, cache folha_v4, sem prazo para os meses fechados): no uso
+# normal, o mês fechado nunca é relido, e qualquer diferença nele vem de uma releitura com a lista do dia (o cache que se
+# perdeu; o GitHub apaga o que fica 7 dias sem uso), que perde quem saiu e põe quem mudou de gabinete na cadeira nova. Por
+# isso, enquanto a regra da equipe for a mesma, todo mês fechado que está na base do último commit fica como nela (todas as
+# linhas daquele mês, subindo ou caindo: sem contar duas vezes o assessor que mudou de cadeira); o mês fechado que não está nela
+# entra pela releitura. As diferenças e os meses novos vão para metadados ("senado_equipe_segurada"), com aviso na situação e
+# na conferência; a rodada segue.
+REGRA_EQUIPE_SENADO = "folha_v4"  # quem mudar a regra da equipe muda isto no mesmo commit: aí a base anterior não segura nada
+_EQUIPE_SENADO = {}               # a equipe da rodada (segurada), a mesma para _senado e _equipe
+
+
+def _do_head(caminho):
+    """O arquivo como está no último commit (bytes), ou None (sem git, sem commit ou sem o arquivo)."""
+    import subprocess
+    try:
+        r = subprocess.run(["git", "show", f"HEAD:{caminho}"], cwd=RAIZ, capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout if r.returncode == 0 and r.stdout else None
+
+
+def equipe_senado_do_head():
+    """(a equipe do Senado na base do último commit: id_senador, ano, mes, valor, pessoas; a regra dela; o motivo, se não deu
+    para ler)."""
+    import gzip
+    import io
+    import json
+    lanc, eq, meta = (_do_head(f"dados/processados/{a}") for a in ("lancamentos.csv.gz", "equipe.csv", "metadados.json"))
+    if not lanc or not eq:
+        return None, None, "git show HEAD não devolveu lancamentos.csv.gz e equipe.csv"
+    try:
+        l = pd.read_csv(io.BytesIO(gzip.decompress(lanc)), low_memory=False, usecols=["id_politico", "ano", "mes", "categoria", "valor"])
+        e = pd.read_csv(io.BytesIO(eq))
+        regra = json.loads(meta).get("senado_equipe") if meta else None
+    except (OSError, ValueError, EOFError, KeyError) as x:
+        return None, None, f"a base do último commit não abriu ({type(x).__name__})"
+    l = l[(l.categoria == "assessores_gabinete") & l.id_politico.str.startswith("sen-") & l.mes.notna()]
+    v = l.groupby(["id_politico", "ano", "mes"], as_index=False).valor.sum()
+    e = e[e.id_politico.astype(str).str.startswith("sen-")][["id_politico", "ano", "mes", "pessoas"]]
+    v = v.merge(e, on=["id_politico", "ano", "mes"], how="left").fillna({"pessoas": 0})
+    v["id_senador"] = v.id_politico.str[4:].astype(int)
+    v[["ano", "mes", "pessoas"]] = v[["ano", "mes", "pessoas"]].astype(int)
+    return _na_legislatura(v[["id_senador", "ano", "mes", "valor", "pessoas"]]), regra, None
+
+
+def _fechado(ano, mes, hoje):
+    """O mês que a coleta não relê mais (coleta/senado.py, _folha_mes): antes do mês anterior ao de hoje."""
+    return (int(ano), int(mes)) < ((hoje.year, hoje.month - 1) if hoje.month > 1 else (hoje.year - 1, 12))
+
+
+def segurar_equipe_senado(gab, anterior, hoje=None):
+    """(a equipe que vai para a base, o que mudou). gab e anterior: id_senador, ano, mes, valor, pessoas. Todo mês fechado que
+    está na base anterior fica com as linhas dela (todas as daquele mês); os outros meses vêm de gab. O que mudou: "diferentes"
+    (DataFrame id_senador, ano, mes, valor_anterior, valor_novo dos meses fechados em que gab difere da base anterior em mais de
+    R$ 1) e "novos" (os meses fechados que não estão na base anterior e entram por gab, AAAAMM)."""
+    hoje = hoje or hoje_brasil()
+    cols = ["id_senador", "ano", "mes", "valor_anterior", "valor_novo"]
+    if anterior is None or not len(anterior):
+        return gab, {"diferentes": pd.DataFrame(columns=cols), "novos": []}
+    am = lambda df: (df.ano.astype(int) * 100 + df.mes.astype(int))
+    ant = anterior[[_fechado(a, m, hoje) for a, m in zip(anterior.ano, anterior.mes)]]
+    meses_ant = set(am(ant))
+    conta = gab[(gab.pessoas > 0) & (gab.valor != 0)]
+    fech_novo = conta[[_fechado(a, m, hoje) for a, m in zip(conta.ano, conta.mes)]]
+    novos = sorted(set(am(fech_novo)) - meses_ant)
+    a_ = ant.groupby(["id_senador", "ano", "mes"]).valor.sum()
+    n_ = fech_novo[am(fech_novo).isin(meses_ant)].groupby(["id_senador", "ano", "mes"]).valor.sum()
+    junto = pd.concat([a_.rename("valor_anterior"), n_.rename("valor_novo")], axis=1).fillna(0.0)
+    dif = junto[(junto.valor_anterior - junto.valor_novo).abs() > 1].reset_index()
+    fica = gab[~am(gab).isin(meses_ant)]
+    saida = pd.concat([fica, ant[["id_senador", "ano", "mes", "valor", "pessoas"]]], ignore_index=True)
+    return saida.sort_values(["ano", "mes", "id_senador"]).reset_index(drop=True), {"diferentes": dif[cols], "novos": novos}
+
+
+def _resumo_segurada(info):
+    """O resumo para metadados.json ({} quando a releitura bate com a base anterior e não há mês novo nem falha)."""
+    if not info:
+        return {}
+    if info.get("sem_head"):
+        return {"sem_head": info["sem_head"]}
+    dif, novos = info.get("diferentes"), info.get("novos") or []
+    r = {}
+    if dif is not None and len(dif):
+        por = (dif.assign(d=dif.valor_novo - dif.valor_anterior, a=(dif.valor_novo - dif.valor_anterior).abs())
+               .groupby("id_senador").agg(meses=("mes", "size"), d=("d", "sum"), a=("a", "sum")).sort_values("a", ascending=False))
+        r.update({"meses": int(len(set(zip(dif.ano, dif.mes)))), "senadores": int(len(por)),
+                  "valor_releitura_menos_base": round(float(por.d.sum()), 2),
+                  "maiores": [[f"sen-{i}", int(x.meses), round(float(x.d), 2)] for i, x in por.head(10).iterrows()]})
+    if novos:
+        r["novos"] = [int(x) for x in novos]
+    return r
+
+
+def _gab_senado():
+    """A equipe do Senado desta rodada (senado_assessores_gabinete.csv), com os meses fechados como na base do último commit
+    (segurar_equipe_senado). Lida uma vez por rodada: _senado e _equipe usam a mesma."""
+    if "gab" not in _EQUIPE_SENADO:
+        gab = _na_legislatura(pd.read_csv(BRUTOS / "senado_assessores_gabinete.csv"))
+        anterior, regra, falha = equipe_senado_do_head()
+        if falha:
+            log(f"  ATENÇÃO Senado: {falha}; a equipe dos meses fechados não está protegida nesta rodada")
+            _EQUIPE_SENADO.update(gab=gab, info={"sem_head": falha})
+            return gab
+        if regra not in (None, REGRA_EQUIPE_SENADO):
+            log(f"  Senado: a regra da equipe mudou ({regra} -> {REGRA_EQUIPE_SENADO}): nesta rodada, todos os meses vêm da releitura")
+            anterior = None  # a regra mudou de propósito (no mesmo commit): a base anterior não segura
+        gab, info = segurar_equipe_senado(gab, anterior)
+        dif = info["diferentes"]
+        if len(dif):
+            log(f"  ATENÇÃO Senado: a releitura da equipe difere da base do último commit em {len(set(zip(dif.ano, dif.mes)))} meses "
+                f"fechados ({dif.id_senador.nunique()} senadores; R$ {(dif.valor_novo - dif.valor_anterior).sum():,.0f}); ficam os "
+                "valores dessa base")
+        if info["novos"]:
+            log(f"  Senado: meses fechados que não estavam na base do último commit entram pela releitura: {info['novos']}")
+        _EQUIPE_SENADO.update(gab=gab, info=info)
+    return _EQUIPE_SENADO["gab"]
+
+
 # ---------------------------------------------------------------- Senado
 def _senado():
     _exigir(BRUTOS_SENADO, CACHE / "senado" / "senadores_v2.json")
@@ -347,7 +467,7 @@ def _senado():
             L.append(_linha(pid[r.id_senador], r.ano, None, "outros_gastos_mandato", r.tipo, r.valor,
                             "senado_transparencia"))
 
-    gab = _na_legislatura(pd.read_csv(BRUTOS / "senado_assessores_gabinete.csv"))
+    gab = _gab_senado()
     for r in gab.itertuples():
         # a estimativa com 0 assessores é a folha de quem já saiu do gabinete (rescisão, devolução): não é equipe
         if r.id_senador in pid and r.valor and r.pessoas:
@@ -602,7 +722,7 @@ def _equipe(ids, anteriores=None):
         c["id_politico"] = "dep-" + c["id_deputado"].astype(str)
         partes.append(c.rename(columns={"secretarios": "pessoas"})[["id_politico", "ano", "mes", "pessoas", "cne"]])
     if "senado" not in anteriores:
-        s_ = pd.read_csv(BRUTOS / "senado_assessores_gabinete.csv")
+        s_ = _gab_senado().copy()
         s_["id_politico"] = "sen-" + s_["id_senador"].astype(str)
         s_["cne"] = 0
         partes.append(s_[["id_politico", "ano", "mes", "pessoas", "cne"]])
@@ -717,6 +837,7 @@ def ministro_fora_se_no_congresso(politicos):
 def executar():
     global DETALHE_DESDE
     log("Padronizando...")
+    _EQUIPE_SENADO.clear()
     meta_ant = ler_json(PROCESSADOS / "metadados.json") if (PROCESSADOS / "metadados.json").exists() else {}
     anteriores, base_anterior, eq_anterior = {}, {}, {}
 
@@ -785,6 +906,10 @@ def executar():
         "gerado_em": datetime.now().isoformat(timespec="seconds"),
         # as partes que vieram da base anterior nesta rodada (vazio quando tudo foi montado de novo): coleta/situacao.py
         "base_anterior": base_anterior,
+        # a regra da equipe do Senado e o que a releitura mudaria nos meses fechados (ficam como na base do último commit):
+        # aviso na situação e na conferência, sem travar a rodada
+        "senado_equipe": meta_ant.get("senado_equipe", REGRA_EQUIPE_SENADO) if "senado" in base_anterior else REGRA_EQUIPE_SENADO,
+        "senado_equipe_segurada": _resumo_segurada(_EQUIPE_SENADO.get("info")) if "senado" not in base_anterior else {},
         "camara_detalhe_desde": DETALHE_DESDE,
         "legislatura": LEGISLATURA,
         "periodo": f"{INICIO_LEGISLATURA[1]:02d}/{INICIO_LEGISLATURA[0]} até hoje",

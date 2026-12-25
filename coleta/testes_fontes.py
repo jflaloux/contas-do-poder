@@ -1578,6 +1578,7 @@ def executar():
     _releitura_vazios(caso)
     _conferencia_verba_ate(caso)
     _porto_velho_janeiro(caso)
+    _equipe_senado_segurada(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -2880,6 +2881,106 @@ def _releitura_vazios(caso):
     caso("Porto Velho: exportação de liquidações com menos da metade de um mês comum se lê de novo (só mês antigo sem verba)",
          inc == {202606})
 
+
+def _equipe_senado_segurada(caso):
+    """25/12/2026: na montagem, enquanto a regra da equipe do Senado for a mesma, todo mês fechado que está na base do último
+    commit fica como nela, subindo ou caindo (padronizar.segurar_equipe_senado): a releitura com o cache folha_v4 perdido e a
+    lista de comissionados de hoje perde quem saiu e põe na cadeira nova quem mudou de gabinete (contaria duas vezes). O mês
+    fechado que falta nessa base entra pela releitura, com aviso; sem a base (git show falhou), log e aviso na situação."""
+    import gzip
+    import json
+    import tempfile
+    from datetime import date
+    from pathlib import Path
+    from unittest import mock
+    seg_fn = getattr(padronizar, "segurar_equipe_senado", None)
+    if seg_fn is None or "hoje" not in seg_fn.__code__.co_varnames[:seg_fn.__code__.co_argcount]:
+        caso("Senado: a equipe dos meses fechados fica como na base do último commit (função ausente ou antiga)", False)
+        return
+    hoje = date(2026, 12, 25)  # meses fechados: até 10/2026 (a coleta ainda relê 11 e 12)
+    col = ["id_senador", "ano", "mes", "valor", "pessoas"]
+    # a base do último commit: cadeiras 1 a 4, de 01 a 11/2026, sem 06/2026 (o mês em que a parte do Senado falhou)
+    ant = pd.DataFrame([(s, 2026, m, v, p) for s, v, p in ((1, 400_000.0, 40), (2, 300_000.0, 30), (3, 200_000.0, 20),
+                                                           (4, 310_000.0, 31)) for m in range(1, 12) if m != 6], columns=col)
+    # a releitura com o cache vazio e a lista de hoje: o 1 perde quem saiu (-40%) até 09; a equipe do 2 aparece no nome do 9
+    # (Leila Barros e Leany Lemos); o 3 cai 5% em 03 e sobe 20% em 04; a da 4 vai para a 8, com menos gente; o 5 ganha o
+    # assessor que veio de outra cadeira (já contado lá na base)
+    novo = []
+    for m in range(1, 12):
+        novo.append((1, 2026, m, 400_000.0 * (0.6 if m <= 9 or m == 11 else 1), 24 if m <= 9 else 40))
+        novo.append((9, 2026, m, 300_000.0, 30))
+        novo.append((3, 2026, m, 200_000.0 * (0.95 if m == 3 else 1.2 if m == 4 else 1), 20))
+        novo.append((8, 2026, m, 120_000.0, 12))
+        novo.append((5, 2026, m, 50_000.0, 5))
+    novo = pd.DataFrame(novo, columns=col)
+    gab, info = seg_fn(novo, ant, hoje=hoje)
+    v = {(int(r.id_senador), int(r.mes)): (round(float(r.valor), 2), int(r.pessoas)) for r in gab.itertuples()}
+    linhas = lambda df, m: sorted((int(r.id_senador), round(float(r.valor), 2), int(r.pessoas)) for r in df[df.mes == m].itertuples())
+    guardados = [m for m in range(1, 11) if m != 6]
+    caso("Senado: todo mês fechado da base do último commit fica com as linhas dela (valor e pessoas de cada senador)",
+         all(linhas(gab, m) == linhas(ant, m) for m in guardados))
+    caso("Senado: no mês fechado, a releitura que cai (quem saiu fora da lista de hoje) não muda nada",
+         all(v.get((1, m)) == (400_000.0, 40) for m in guardados))
+    caso("Senado: no mês fechado, a releitura que sobe (20%) também não muda nada", v.get((3, 4)) == (200_000.0, 20)
+         and v.get((3, 3)) == (200_000.0, 20))
+    caso("Senado: o assessor que passou para outra cadeira não conta duas vezes no mês fechado (a cadeira nova não ganha)",
+         all((5, m) not in v and (8, m) not in v and (9, m) not in v for m in guardados))
+    caso("Senado: o mês fechado que falta na base do último commit entra pela releitura e vai para o aviso",
+         linhas(gab, 6) == linhas(novo, 6) and info["novos"] == [202606])
+    caso("Senado: os 2 últimos meses (ainda relidos pela coleta) vêm da releitura", linhas(gab, 11) == linhas(novo, 11)
+         and len(gab[gab.mes == 11]) == 5)
+    dif = info["diferentes"]
+    tot = lambda df, ms: float(df[df.mes.isin(ms)].valor.sum())
+    caso("Senado: as diferenças da releitura vêm na lista, por senador e mês, com o valor da base e o da releitura",
+         len(dif) == 8 + 9 * 5 + 2 and set(dif.id_senador) == {1, 2, 3, 4, 5, 8, 9}
+         and abs(float((dif.valor_novo - dif.valor_anterior).sum()) - (tot(novo, guardados) - tot(ant, guardados))) < 0.01)
+    gab2, info2 = seg_fn(novo, None, hoje=hoje)
+    caso("Senado: sem a base anterior, nada é segurado", len(info2["diferentes"]) == 0 and len(gab2) == len(novo)
+         and abs(float(gab2.valor.sum()) - float(novo.valor.sum())) < 0.01)
+    gab3, info3 = seg_fn(ant, ant, hoje=hoje)
+    caso("Senado: a releitura igual à base não gera aviso", padronizar._resumo_segurada(info3) == {} and len(gab3) == len(ant))
+    resumo = padronizar._resumo_segurada(info)
+    caso("Senado: o resumo para os metadados (meses, senadores, diferença, maiores e meses novos)",
+         resumo.get("meses") == 9 and resumo.get("senadores") == 7 and resumo.get("novos") == [202606]
+         and resumo["maiores"][0][0] in ("sen-2", "sen-4", "sen-9") and padronizar._resumo_segurada(info2) == {})
+
+    # de ponta a ponta: a base do último commit (lancamentos, equipe e metadados) e o bruto da releitura
+    def lanc_gz(df):
+        l = df.assign(id_politico="sen-" + df.id_senador.astype(str), categoria="assessores_gabinete")
+        return gzip.compress(l[["id_politico", "ano", "mes", "categoria", "valor"]].to_csv(index=False).encode())
+    def equipe_csv(df):
+        return df.assign(id_politico="sen-" + df.id_senador.astype(str), cne=0)[["id_politico", "ano", "mes", "pessoas", "cne"]].to_csv(index=False).encode()
+    def rodar(regra, sem_head=False):
+        head = {"dados/processados/lancamentos.csv.gz": lanc_gz(ant), "dados/processados/equipe.csv": equipe_csv(ant),
+                "dados/processados/metadados.json": json.dumps({"senado_equipe": regra} if regra else {}).encode()}
+        logs = []
+        with tempfile.TemporaryDirectory() as d:
+            novo.to_csv(Path(d) / "senado_assessores_gabinete.csv", index=False)
+            with mock.patch.object(padronizar, "BRUTOS", Path(d)), \
+                    mock.patch.object(padronizar, "_do_head", (lambda c: None) if sem_head else head.get), \
+                    mock.patch.object(padronizar, "log", lambda *a: logs.append(" ".join(map(str, a)))), \
+                    mock.patch.object(padronizar, "hoje_brasil", lambda: hoje):
+                padronizar._EQUIPE_SENADO.clear()
+                g = padronizar._gab_senado()
+                r = padronizar._resumo_segurada(padronizar._EQUIPE_SENADO["info"])
+                padronizar._EQUIPE_SENADO.clear()
+        return g, r, logs
+    g4, r4, _ = rodar(None)
+    g5, r5, _ = rodar(padronizar.REGRA_EQUIPE_SENADO)
+    g6, r6, _ = rodar("outra_regra")
+    g7, r7, l7 = rodar(None, sem_head=True)
+    caso("Senado: a montagem fica com a base do último commit (sem a regra anotada ou com a mesma regra)",
+         r4.get("meses") == 9 and r5.get("meses") == 9 and abs(float(g4.valor.sum()) - float(gab.valor.sum())) < 0.01)
+    caso("Senado: com outra regra na base do último commit (a regra mudou de propósito), tudo vem da releitura",
+         r6 == {} and abs(float(g6.valor.sum()) - float(novo.valor.sum())) < 0.01)
+    caso("Senado: sem a base do último commit (git show falhou), tudo vem da releitura, com linha no log e aviso nos metadados",
+         bool(r7.get("sem_head")) and any("ATENÇÃO Senado" in x for x in l7)
+         and abs(float(g7.valor.sum()) - float(novo.valor.sum())) < 0.01)
+    from . import situacao
+    av = situacao.aviso_equipe_senado(r7) if hasattr(situacao, "aviso_equipe_senado") else []
+    av4 = situacao.aviso_equipe_senado(r4) if hasattr(situacao, "aviso_equipe_senado") else []
+    caso("Senado: a situação avisa quando a equipe ficou sem a proteção, quando a releitura difere e quando entra mês novo",
+         len(av) == 1 and "sem a proteção" in av[0] and len(av4) == 2 and "9 meses fechados" in av4[0] and "06/2026" in av4[1])
 
 if __name__ == "__main__":
     sys.exit(executar())

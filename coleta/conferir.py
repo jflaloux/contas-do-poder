@@ -597,6 +597,16 @@ def executar():
         rel += [f"- Senadores comparados: {len(cmp)}",
                 f"- Diferença mediana: {cmp.dif.median():.0f} pessoa(s); casos com diferença > 5: {(cmp.dif.abs() > 5).sum()}",
                 "- Lembrete: o custo dos assessores do Senado é uma ESTIMATIVA (ver metadados).", ""]
+        seg = ler_json(PROCESSADOS / "metadados.json").get("senado_equipe_segurada") or {}
+        # padronizar._gab_senado: aviso, sem alerta (os meses fechados publicados são os da base anterior, já conferidos)
+        if seg.get("sem_head"):
+            rel += [f"- Equipe dos meses fechados sem a proteção da base do último commit: {seg['sem_head']}.", ""]
+        if seg.get("meses"):
+            rel += [f"- Equipe de {seg['meses']} meses fechados ficou como na base anterior: a releitura difere em R$ "
+                    f"{seg['valor_releitura_menos_base']:,.0f} (o cache da folha do Senado se perdeu?). Maiores: "
+                    + ", ".join(f"{i} ({m} meses, R$ {d:,.0f})" for i, m, d in seg.get("maiores", [])[:5]), ""]
+        if seg.get("novos"):
+            rel += [f"- Meses fechados que entraram pela releitura da equipe (não estavam na base anterior): {seg['novos']}", ""]
     else:
         rel += ["- Sem os arquivos brutos do Senado nesta rodada (a coleta falhou): não conferido.", ""]
 

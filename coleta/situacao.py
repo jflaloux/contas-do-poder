@@ -221,6 +221,24 @@ def sem_coleta_recente(ultimo_sucesso, agora):
             "ou de uma parte que não depende da coleta")
 
 
+def aviso_equipe_senado(seg):
+    """Os avisos da equipe do Senado nos meses fechados (metadados "senado_equipe_segurada", de padronizar._gab_senado): a
+    proteção que não rodou, a releitura que difere da base do último commit (ficou a base) e os meses que entraram pela
+    releitura. Aviso, sem marcar falha: o publicado é o que já estava."""
+    avisos = []
+    if seg.get("sem_head"):
+        avisos.append(f"Aviso: a equipe dos meses fechados ficou sem a proteção da base do último commit ({seg['sem_head']}); "
+                      "se o cache da folha do Senado se perdeu, os meses antigos vieram da lista de comissionados de hoje")
+    if seg.get("meses"):
+        avisos.append(f"Aviso: a releitura da equipe de {seg['meses']} meses fechados ({seg['senadores']} senadores) difere da "
+                      f"base do último commit (R$ {seg['valor_releitura_menos_base']:,.0f}) e ficou como estava; o cache da "
+                      "folha do Senado pode ter se perdido (coleta/padronizar.py, segurar_equipe_senado)")
+    if seg.get("novos"):
+        avisos.append("Aviso: meses fechados que não estavam na base do último commit entraram pela releitura da equipe: "
+                      + ", ".join(f"{m % 100:02d}/{m // 100}" for m in seg["novos"][:12]))
+    return avisos
+
+
 def executar():
     from .vereadores.comum import ultimo_mes_fechado
     fechado = ultimo_mes_fechado()
@@ -229,9 +247,11 @@ def executar():
     recusas, recusas_sem_fonte = recusas_ativas()
     # partes da base federal que vieram da base anterior nesta rodada (coleta/padronizar.py): o site continua com os dados antigos
     try:
-        base_anterior = json.loads((PROCESSADOS / "metadados.json").read_text(encoding="utf-8")).get("base_anterior") or {}
+        meta = json.loads((PROCESSADOS / "metadados.json").read_text(encoding="utf-8"))
+        base_anterior = meta.get("base_anterior") or {}
+        segurada = meta.get("senado_equipe_segurada") or {}
     except (OSError, ValueError):
-        base_anterior = {}
+        base_anterior, segurada = {}, {}
     linhas = []
     for ch in sorted(set(meses) | set(coletas["exterior"]) | set(coletas["brasil"]) | set(recusas)):
         tent = {lugar: coletas[lugar].get(ch) for lugar in onde.LUGARES if coletas[lugar].get(ch)}
@@ -267,6 +287,10 @@ def executar():
         ba = base_anterior.get(ch.split("/", 1)[1]) if ch.startswith("federal/") else None
         if ba and parte_anterior_em_dia(ba, ultimo_ok and ultimo_ok[0], falhando):
             ba = None
+        seg = segurada if ch == "federal/senado" else {}
+        avisos = aviso_equipe_senado(seg) if not ba else []  # a equipe dos meses fechados: aviso, sem marcar falha
+        if avisos:
+            erro = ". ".join(avisos) + (f". {erro}" if erro else "")
         if ba:  # a parte nova não entrou na base: fica a anterior (falha, mesmo que a coleta tenha dado certo)
             falhando = True
             situacao = "falhando" if situacao != "congelada" else situacao

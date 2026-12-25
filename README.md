@@ -1913,7 +1913,13 @@ Veja `metadados.json` → `pendencias`. As principais:
 1. **Câmara:** desde ago/2025 as passagens compradas pelo sistema da Câmara (SIGEPA) sumiram dos arquivos
    de dados abertos (cerca de R$ 4 milhões por mês). Completamos com o total mensal do site oficial.
 2. **Senado:** o custo dos assessores é uma **estimativa** (liga a folha de pagamento à lotação atual de cada
-   comissionado, pelo nome).
+   comissionado, pelo nome). Cada mês é ligado uma vez só (cache `folha_v4`); desde 12/2026, a lista de comissionados
+   da API não traz a lotação de quem saiu, e uma releitura dos meses antigos com a lista do dia perderia essas pessoas.
+   Na montagem, enquanto a regra da equipe for a mesma, todo mês fechado que está na base do último commit fica como nela,
+   subindo ou caindo (`padronizar.segurar_equipe_senado`): no uso normal o mês fechado não é relido, e uma diferença ali só
+   vem de uma releitura com a lista do dia (que também poria o assessor que mudou de gabinete na cadeira nova, contado duas
+   vezes). O mês fechado que falta nessa base entra pela releitura. A situação e a conferência avisam das diferenças, dos
+   meses novos e de quando a base do último commit não pôde ser lida, sem travar a rodada.
 3. **Câmara:** o 13º, as férias, os acertos, as diárias e a ajuda de custo dos deputados vêm do contracheque
    detalhado de cada mês, lido aos poucos (ver "Robôs e robots.txt"); enquanto a leitura não chega ao começo da
    legislatura, os meses mais antigos ficam sem eles (o site diz desde quando entram).

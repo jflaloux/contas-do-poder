@@ -120,6 +120,12 @@ armadilhas que não estão escritas em outro lugar.
   pagamento ou cota no período; ministros aparecem como "Licença".
 - Senado: a API de outros gastos dá 404 para quem não está em exercício; a página de transparência do senador tem o
   mesmo quadro (`dados/senado/outros_gastos.csv` guarda o que foi lido). Ausência de dado não é zero: marcar incompleto.
+- Senado: a lista de comissionados da API administrativa só dá a lotação de hoje e, desde 12/2026, nenhuma para quem saiu
+  (10.590 dos 10.592 desligados vêm sem lotação; em 29/09/2026 vinham com a última). Nunca reler os meses antigos da folha
+  com a lista do dia: enquanto a regra da equipe for a mesma, todo mês fechado que está na base do último commit fica como
+  nela, subindo ou caindo (`padronizar.segurar_equipe_senado`; o mês fechado que falta nela entra pela releitura, com aviso),
+  e o cache `folha_v4` não deve ser apagado. Quem mudar a regra da equipe do Senado troca `REGRA_EQUIPE_SENADO` no mesmo
+  commit; na rodada da troca nada protege, então a correção não pode reler os meses antigos com a lista do dia.
 - Câmara: a verba de gabinete de dez/2024 não existe na fonte (a página de 2024 vai de jan a nov): fica fora das médias
   (`meta.lacunas` do balanço).
 - Governadores: o 13º adiantado vem marcado e fica fora da média (`_serie` em `coleta/governadores.py`).
