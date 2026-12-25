@@ -363,6 +363,7 @@ a.fonte:hover { border-color: var(--accent); }
 .unico .item { border-bottom: 0; }
 .unico .item__valor { color: var(--ink-2); }
 .equipe-resumo { margin-top: 14px; border-top: 1px dashed var(--line); padding-bottom: 4px; }
+.equipe-resumo > .aviso { margin: 8px 22px 0; }
 .selo-comp { font-family: var(--body); font-weight: 600; font-size: .78rem; border: 1.5px solid currentColor; border-radius: 999px; padding: 0 7px; line-height: 1.5; }
 /* acima ou abaixo da mediana: seta e tom neutro (sem verde/vermelho de bom/ruim) */
 .selo-comp--acima, .selo-comp--abaixo { color: var(--ink); }
