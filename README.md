@@ -733,10 +733,10 @@ por partido). Os lançamentos são os mesmos dos perfis, depois dos ajustes de `
 do perfil em "Mandato todo", menos a equipe estimada do Senado, que conta pelos dias no cargo (o perfil fica em `e.eb`).
 O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o endereço da página. Os totais (`*_total`,
 `recebeu_ajuda_de_custo`, `total`) vão até o último mês publicado, com os meses ainda em lançamento; a média, os meses de
-cada parte, o limite e a % (`*_media_mensal`, `*_meses`, `cota_limite_no_periodo`, `cota_pct_do_limite`,
-`equipe_gabinete_valor_disponivel_no_periodo`, `equipe_gabinete_pct_do_disponivel`) só até o último mês fechado de cada
-parte (`meta.faixas_media`). Por isso `cota_total` ÷ `cota_limite_no_periodo` não dá `cota_pct_do_limite` quando há mês
-em lançamento.
+cada parte e a verba de gabinete disponível (`*_media_mensal`, `*_meses`, `equipe_gabinete_valor_disponivel_no_periodo`,
+`equipe_gabinete_pct_do_disponivel`), só até o último mês fechado de cada parte (`meta.faixas_media`); o limite da cota e a
+% (`cota_limite_no_periodo`, `cota_pct_do_limite`), só os anos fechados (até `meta.limite_ate`). Por isso `cota_total` ÷
+`cota_limite_no_periodo` não dá `cota_pct_do_limite`.
 
 - **Meses no cargo** pelos dias em exercício: Câmara, o histórico de cada deputado na API de dados abertos
   (`/deputados/{id}/historico`, guardado em `dados/referencia/camara_historico.json`; o robô relê quem falta, quem
@@ -746,8 +746,8 @@ em lançamento.
 - **Média por mês**: a soma da parte até o último mês fechado (o mesmo corte das páginas, `meta.media_ate` do
   `dados.json`; ver "Mês em curso") ÷ os meses no cargo até esse mês, dentro dos meses que a fonte publicou (`meta.faixas`
   são os meses publicados, até onde vai o total; `meta.faixas_media`, os da média; mês da faixa que ninguém tem fica de
-  fora, `meta.lacunas`: dez/2024 da verba de gabinete da Câmara). A % do limite da cota e a % do valor da verba de gabinete
-  usam os mesmos meses da média. Recebeu: mês sem
+  fora, `meta.lacunas`: dez/2024 da verba de gabinete da Câmara). A % do valor da verba de gabinete usa os mesmos meses da
+  média; a % do limite da cota, só os anos fechados (abaixo). Recebeu: mês sem
   nenhum pagamento não entra (`r.sp`); com pagamento, pesa a fração no cargo ou, se maior, o salário ÷ o subsídio
   (licenciado que ficou com o salário do mandato); a ajuda de custo fica fora da média. Cota: a fração no cargo (num mês
   sem exercício, a nota fica no gasto e o mês só conta se for de licença na Câmara). Equipe da Câmara: a fração no cargo
@@ -756,7 +756,14 @@ em lançamento.
   cada parte do total (`t.ok`; Senado: sem a equipe estimada, `t.ts`/`t.ms`).
 - **Limite da cota da Câmara**: `dados/referencia/limites_cota_camara_historico.csv` (Ato da Mesa nº 270/2023 até
   19/2/2026; Ato da Mesa nº 244/2026 depois), dia a dia nos dias em exercício (Ato da Mesa nº 43/2009, art. 11); nota de
-  um mês sem exercício entra no gasto sem criar limite. Do Senado não há tabela aberta por estado: sem %. **Valor da
+  um mês sem exercício entra no gasto sem criar limite. A % conta só os anos fechados, com o gasto e o limite dos mesmos
+  meses, até o último dezembro fechado da cota (`balanco.limite_ate`, `meta.limite_ate` no `balanco.json` e no `dados.json`;
+  o ano entra quando o dezembro dele fechar, com os 90 dias das notas): dentro do ano, o saldo se acumula (Ato da Mesa nº
+  43/2009, art. 13) e o gasto acumulado passa do limite acumulado num mês e fica abaixo dele depois (dos 387 deputados no
+  cargo o mandato todo, passavam de 100% em agosto e terminaram o ano em 100% ou menos 24 de 95 em 2023, 50 de 118 em 2024 e
+  57 de 175 em 2025), e cortar no meio
+  do ano muda a %. Quem só tem meses do ano em curso fica sem %. Até 12/2026, a % ia até o último mês publicado, e o arquivo
+  dizia quantos deputados passavam de 100% (`acima_100`, que saiu). Do Senado não há tabela aberta por estado: sem %. **Valor da
   verba de gabinete da Câmara** (`e.p`): `dados/referencia/teto_verba_gabinete_camara.csv`, estimado pela página de
   cada deputado.
 - **Outros gastos do Senado** de quem não está em exercício: a API responde 404; `coleta/senado.py` lê o mesmo quadro da

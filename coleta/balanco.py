@@ -43,6 +43,7 @@ INICIO, FIM = date(2023, 2, 1), date(2027, 1, 31)
 REFRESCAR_DIAS = 28  # histórico de quem está no cargo: lido de novo depois disto
 MAX_POR_RODADA = 150  # históricos lidos por rodada (fora os que faltam ou mudaram de situação)
 MESES_MINIMOS = 3  # para entrar na mediana do estado (como a comparação com os colegas no site)
+LEGISLATURA_INICIO_AM = 202302  # o balanço conta o mandato desde 1º/2/2023
 
 
 # ---------------------------------------------------------------- meses no cargo
@@ -231,6 +232,17 @@ def limite_dos_dias(vig_uf, dias):
     return sum(_valor_no_dia(vig_uf, d) / calendar.monthrange(d.year, d.month)[1] for d in dias)
 
 
+def limite_ate(ultimo_fechado):
+    """Último mês da conta da % do limite da cota: o último dezembro até o último mês fechado da cota (só anos inteiros).
+    Dentro do ano, o saldo não usado se acumula (Ato da Mesa nº 43/2009, art. 13) e o gasto acumulado pode passar do
+    limite acumulado num mês e ficar abaixo dele depois: cortar no meio do ano muda a %. O ano novo entra quando o
+    dezembro dele fechar (com os 90 dias das notas, `site.meses_fechados`)."""
+    if not ultimo_fechado:
+        return None
+    a, m = divmod(int(ultimo_fechado), 100)
+    return int(ultimo_fechado) if m == 12 else (a - 1) * 100 + 12
+
+
 def limite_do_mes(vig_uf, aaaamm):
     """Limite do mês inteiro (com a mudança no meio do mês pelos dias)."""
     a, m = divmod(aaaamm, 100)
@@ -346,6 +358,8 @@ def calcular(lanc, politicos, historicos, hoje=None, fechados=None):
     lidos_senado = _outros_lidos()
     pessoas = []
     ult_folha = max(max(pub["r"]) for pub in publicados.values() if pub["r"])
+    # a % do limite da cota: só os anos fechados (gasto e limite dos mesmos meses), até o último dezembro fechado
+    lim_ate = limite_ate(max(media["d"]["c"])) if media.get("d", {}).get("c") else None
     ate_dia = min(hoje, date(ult_folha // 100, ult_folha % 100, calendar.monthrange(ult_folha // 100, ult_folha % 100)[1]))
     por_id = {pid: g.set_index("am") for pid, g in mensal.groupby("id_politico")}
     totais = l.groupby(["id_politico", "comp"]).valor.sum()
@@ -427,10 +441,13 @@ def calcular(lanc, politicos, historicos, hoje=None, fechados=None):
         linha["r_sem_pagamento"] = sem_pagamento
         linha["r_licenca"] = licenca_paga  # meses fora do cargo com o subsídio (licença) que entram na média do recebido
         linha["c_lim"] = linha["c_pct"] = linha["e_teto"] = linha["e_pct"] = None
+        linha["c_gasto_lim"] = None
         if k == "d" and p.get("uf") in vig:
-            lim = limite_dos_dias(vig[p["uf"]], [d for d in dias if _aaaamm(d) in pub["c"]])
-            linha["c_lim"] = lim
-            linha["c_pct"] = (tot["c"] - linha["c_fora"]) / lim * 100 if lim > 0 else None
+            meses_lim = {m for m in pub["c"] if lim_ate and m <= lim_ate}
+            lim = limite_dos_dias(vig[p["uf"]], [d for d in dias if _aaaamm(d) in meses_lim])
+            gasto = sum(valor("c", m) for m in set(fr) | set(mm.index) if m in meses_lim)
+            linha["c_lim"], linha["c_gasto_lim"] = lim, gasto
+            linha["c_pct"] = gasto / lim * 100 if lim > 0 else None
         if k == "d" and teto:
             t = sum(w * (_teto_no_mes(teto, m) or 0.0) for m, w in pesos["e"].items())
             linha["e_teto"] = t or None
@@ -495,13 +512,14 @@ def _ate_cada_fonte(faixas):
             f"CEAPS até {_mes_txt((fs.get('c') or [0, 0])[1])}")
 
 
-def _limite_ate(faixas, faixas_pub):
-    """A frase da % do limite sobre o último mês da conta (o mês sai das faixas da média, nunca fixo no texto)."""
-    media, pub = (faixas.get("d", {}).get("c") or [0, 0])[1], (faixas_pub.get("d", {}).get("c") or [0, 0])[1]
-    if not media:
-        return ""
-    return (f" A conta vai até o último mês fechado da cota (hoje, {_mes_txt(media)})"
-            + ("; os meses seguintes, que ainda recebem notas, ficam fora da % e entram só no total." if pub > media else "."))
+def _limite_ate_txt(faixas):
+    """As frases da % do limite sobre os meses da conta (o mês sai das faixas da média, por `limite_ate`, nunca fixo)."""
+    fim = limite_ate((faixas.get("d", {}).get("c") or [0, 0])[1])
+    if not fim or fim < LEGISLATURA_INICIO_AM:
+        return " Ainda não há ano fechado da cota: sem %."
+    return (f" A % conta só os anos fechados (hoje, de {_mes_txt(LEGISLATURA_INICIO_AM)} a {_mes_txt(fim)}), com o gasto e o "
+            "limite dos mesmos meses. Dentro do ano, o gasto acumulado pode passar do limite acumulado num mês e ficar abaixo "
+            "dele depois. O que passa do saldo da cota no ano é descontado da remuneração do deputado (art. 13, § 2º).")
 
 
 def faixas_do_meta(publicados, faixas):
@@ -545,9 +563,9 @@ def _ressalvas(faixas, lacunas, teto, faixas_pub=None):
         "abertos da cota. Usamos o total mensal da consulta oficial da cota no site da Câmara e mostramos a diferença como "
         "\"passagens aéreas e itens sem detalhe\".",
         "Câmara: % do limite da cota = o que foi usado ÷ a soma dos limites do estado nos dias em exercício (Ato da Mesa nº "
-        "270/2023 até 19/2/2026; Ato da Mesa nº 244/2026 desde 20/2/2026). O saldo de um mês passa para o seguinte dentro do "
-        "mesmo ano (Ato da Mesa nº 43/2009, art. 13). A cota de quem entra ou sai no meio do mês é proporcional aos dias "
-        "(art. 11), e o limite também." + _limite_ate(faixas, faixas_pub),
+        "270/2023 até 19/2/2026; Ato da Mesa nº 244/2026 desde 20/2/2026). A cota de quem entra ou sai no meio do mês é "
+        "proporcional aos dias (Ato da Mesa nº 43/2009, art. 11), e o limite também. O saldo não usado se acumula ao longo "
+        "do ano e não passa para o ano seguinte (art. 13)." + _limite_ate_txt(faixas),
         "Câmara: % do valor da verba de gabinete = o que a equipe custou ÷ o valor mensal disponível nos meses no cargo. O "
         "valor disponível é estimado pela própria página de cada deputado (gasto do mês e percentual do disponível).",
         (f"Câmara: a página de cada deputado não traz a verba de gabinete de {falta_e}; esse mês fica fora da média da equipe."
@@ -584,8 +602,8 @@ def _bloco(df, c, lim=False):
     b = {"s": _r(df[c].sum()), "md": _r(_mediana(com_meses[c + "_m"].tolist()) or 0), "n": int(len(com_meses))}
     if lim and df.c_lim.notna().any():
         tem = df[df.c_lim.notna() & (df.c_lim > 0)]
-        # o gasto dos mesmos meses do limite (os meses da média; o de depois do último mês fechado fica só no total)
-        b["pct"] = round(float((tem.c - tem.c_fora).sum() / tem.c_lim.sum() * 100), 1) if len(tem) else None
+        # o gasto dos mesmos meses do limite (os anos fechados, `limite_ate`)
+        b["pct"] = round(float(tem.c_gasto_lim.sum() / tem.c_lim.sum() * 100), 1) if len(tem) else None
         b["pmd"] = round(float(_mediana(com_meses.c_pct.tolist()) or 0), 1)
     if c == "e" and df.e_pct.notna().any():
         b["pmd"] = round(float(_mediana(com_meses.e_pct.tolist()) or 0), 1)
@@ -726,15 +744,15 @@ def executar(lanc, politicos, meta, fechados=None):
     fm = faixas_do_meta(publicados, faixas)
     faixas_pub = fm["faixas"]
     gerado = meta.get("gerado_em") or datetime.now().isoformat(timespec="seconds")
-    dep = df[df.k == "d"]
     dados = {
         "meta": {
             "gerado_em": gerado, "atualizado": datetime.fromisoformat(gerado).strftime("%d/%m/%Y"),
-            "periodo": [202302, _ultimo(faixas_pub)], **fm, "lacunas": lacunas, "componentes": COMPONENTES,
+            "periodo": [LEGISLATURA_INICIO_AM, _ultimo(faixas_pub)], **fm, "lacunas": lacunas, "componentes": COMPONENTES,
             "partes_do_total": {k: list(v) for k, v in PARTES_DO_TOTAL.items()},
             "meses_minimos_mediana": MESES_MINIMOS,
-            # pela % arredondada que a página mostra (com a conta exata, 100,0% mostrado contava como acima)
-            "acima_100": int(((dep.c_n >= MESES_MINIMOS) & (dep.c_pct.round(1) > 100)).sum()),
+            # o último mês da conta da % do limite da cota (só anos fechados). Sem a contagem de quem passa de 100% (acima_100,
+            # até 12/2026): com os anos em curso, ela misturava meses com notas por chegar
+            "limite_ate": limite_ate((faixas.get("d", {}).get("c") or [0, 0])[1]),
             "limites_cota_camara": [{"desde": n["desde"], "norma": n["norma"], "url": n["url_norma"], "valores": n["url_valores"]} for n in normas],
             "teto_verba_gabinete": [{"desde": a, "valor": v} for a, v in teto], "teto_verba_gabinete_fonte": TETO_FONTE,
             "fontes": FONTES, "ressalvas": [x for x in _ressalvas(faixas, lacunas, teto, faixas_pub) if x],

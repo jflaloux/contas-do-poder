@@ -610,6 +610,8 @@ def executar():
             # os meses seguintes ainda recebem lançamentos e ficam fora da média por mês (mgf, mcf, mef e gfv, cfv, efv em
             # cada período)
             "media_ate": {k: {n: v for n, v in f.items() if v} for k, f in fechados.items()},
+            # o último mês da conta da % do limite da cota da Câmara (só anos fechados, como no balanço: balanco.limite_ate)
+            "limite_ate": balanco.limite_ate((fechados.get("d") or {}).get("c")),
             "salario_minimo": {str(k): v for k, v in meta["salario_minimo"].items()},
             "renda": _renda(),
             "categorias": meta["categorias"],
