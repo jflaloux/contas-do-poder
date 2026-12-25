@@ -187,6 +187,34 @@ def _parlamentar(lotacao):
     return re.sub(r"^GABINETE D[OA] DEPUTAD[OA]\s+", "", normalizar_nome(lotacao)).strip()
 
 
+def pagamentos_repetidos(ver):
+    """Meses de pagamento cujo arquivo traz exatamente as mesmas linhas de um mês anterior: a Alese publicou o arquivo de
+    05/2026 como cópia, byte por byte, do de 04/2026 (dois downloads diferentes com o mesmo conteúdo), e a soma dos dois
+    contava a competência 03/2026 duas vezes (R$ 1.025.250,12 a mais, até 12/2026). Fica o primeiro; o repetido sai."""
+    if not len(ver):
+        return set()
+    cols = [c for c in ("deputado", "competencia", "item", "descricao", "valor") if c in ver.columns]
+    vistos, repetidos = {}, set()
+    for pag, g in sorted(ver.groupby("pagamento"), key=lambda x: x[0]):
+        assin = tuple(sorted(tuple(str(v) for v in r) for r in g[cols].itertuples(index=False)))
+        if assin in vistos:
+            repetidos.add(int(pag))
+            log(f"  ATENÇÃO: Alese: o ressarcimento pago em {int(pag) % 100:02d}/{int(pag) // 100} é cópia do de "
+                f"{vistos[assin] % 100:02d}/{vistos[assin] // 100} (mesmas linhas): fica de fora")
+        else:
+            vistos[assin] = int(pag)
+    return repetidos
+
+
+def ultima_competencia(ver):
+    """Último mês (competência) com o ressarcimento publicado. Os meses seguintes da folha ainda não têm a verba e não contam
+    na média (verba_ate; o site diz "não publicada", e não R$ 0): até 12/2026, a Alese tinha publicado até a competência
+    03/2026 e os meses de 04 a 10/2026 contavam como R$ 0 na média de 2026."""
+    comp = pd.to_numeric(ver.competencia, errors="coerce").dropna() if len(ver) else pd.Series(dtype=float)
+    comp = comp[comp >= INICIO]
+    return int(comp.max()) if len(comp) else None
+
+
 def montar(tipos):
     arq_d = PASTA / "folha_deputados.csv"
     if not arq_d.exists():
@@ -244,6 +272,11 @@ def montar(tipos):
         return parl[perto[0]] if perto else None
 
     desp = pd.DataFrame(columns=["ano", "mes", "codigo", "tipo", "fornecedor", "cnpj_cpf", "valor"])
+    repetidos = pagamentos_repetidos(ver)
+    ver = ver[~ver.pagamento.isin(repetidos)] if repetidos else ver
+    notas_verba = [f"O arquivo do ressarcimento pago em {m % 100:02d}/{m // 100} publicado pela Alese é cópia do arquivo de um mês "
+                   "anterior: fica de fora, para não contar as mesmas despesas duas vezes." for m in sorted(repetidos)]
+    verba_ate = ultima_competencia(ver)
     if len(ver):
         quem = {n: de_quem(n) for n in ver.deputado.unique()}
         # o nome do ressarcimento tem maiúsculas e acentos ("Luizão Donatrampi"): é o que aparece no site
@@ -259,5 +292,7 @@ def montar(tipos):
                              "fornecedor": "", "cnpj_cpf": "", "valor": v.valor})
     eq = gab.assign(codigo=gab.lotacao.map(lambda x: cod_gab.get(normalizar_nome(x)))).dropna(subset=["codigo"])
     equipe = pd.DataFrame({"ano": eq.ano, "mes": eq.mes, "codigo": eq.codigo.astype(int), "pessoas": eq.pessoas, "custo": eq.rendimentos})
-    cfg = dict(CFG, ultimo_mes=min(ultimo, ultimo_dado))
+    fim = min(ultimo, ultimo_dado)
+    cfg = dict(CFG, ultimo_mes=fim, verba_notas=CFG["verba_notas"] + notas_verba,
+               **({"verba_ate": verba_ate} if verba_ate and verba_ate < fim else {}))
     return vc.montar(cfg, tipos, pd.DataFrame(pessoas), pd.DataFrame(mandatos), ganha=pd.DataFrame(ganha), despesas=desp, equipe=equipe)

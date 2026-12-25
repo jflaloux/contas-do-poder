@@ -1570,6 +1570,7 @@ def executar():
     _segunda_tentativa(caso)
     _viagens_sem_resposta(caso)
     _verba_sp(caso)
+    _verba_se(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -2540,6 +2541,29 @@ def _verba_sp(caso):
     silvia = next((x for x in ps if x["id"].endswith("-2206")), None)
     caso("SP: a verba de 2025 com o nome antigo entra na montagem (não fica R$ 0)",
          silvia is not None and abs(silvia["per"]["2025"]["c"] - 1000) < 0.01 and abs(silvia["per"]["2026"]["c"] - 500) < 0.01)
+
+
+def _verba_se(caso):
+    """25/12/2026: arquivo de um mês que é cópia do de outro (Alese, 05/2026) e meses sem ressarcimento publicado."""
+    from unittest import mock
+    from .assembleias import se
+
+    # Sergipe: o arquivo pago em 05/2026 é cópia do de 04/2026
+    linhas = []
+    for pag, comp in ((202603, 202602), (202604, 202603), (202605, 202603)):
+        linhas += [(pag, "Fulano", comp, 1, "Combustível", 1000.0 + (pag == 202603) * 10), (pag, "Beltrano", comp, 2, "Aluguel", 2500.0)]
+    ver_se = pd.DataFrame(linhas, columns=["pagamento", "deputado", "competencia", "item", "descricao", "valor"])
+    avisos = []
+    with mock.patch.object(se, "log", avisos.append):
+        rep = se.pagamentos_repetidos(ver_se)
+    caso("Sergipe: o arquivo de um mês com as mesmas linhas de um mês anterior sai (fica o primeiro), com aviso",
+         rep == {202605} and any("05/2026" in a and "04/2026" in a for a in avisos))
+    outro = ver_se.copy()
+    outro.loc[(outro.pagamento == 202605) & (outro.deputado == "Beltrano"), "valor"] = 2600.0
+    with mock.patch.object(se, "log", lambda *a: None):
+        caso("Sergipe: arquivo parecido, mas com um valor diferente, não sai", se.pagamentos_repetidos(outro) == set())
+    caso("Sergipe: o último mês com o ressarcimento publicado é a competência mais recente",
+         se.ultima_competencia(ver_se) == 202603 and se.ultima_competencia(ver_se.iloc[0:0]) is None)
 
 
 if __name__ == "__main__":
