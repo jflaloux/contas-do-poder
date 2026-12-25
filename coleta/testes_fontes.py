@@ -1569,6 +1569,7 @@ def executar():
     _executivo_do_tse(caso)
     _segunda_tentativa(caso)
     _viagens_sem_resposta(caso)
+    _verba_sp(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -2501,6 +2502,44 @@ def _viagens_sem_resposta(caso):
         vg.coletar()
     caso("viagens: a leitura anterior de um estado não segura o mês lido do estado seguinte", vistos == [[]])
     vc._anteriores.clear()
+
+
+def _verba_sp(caso):
+    """25/12/2026: a Câmara de SP trocou o nome de um vereador, e os gastos com o nome antigo ficavam de fora (R$ 0)."""
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+    from .vereadores import comum as vc
+    from .vereadores import sp
+
+    # SP: a Câmara trocou o nome do vereador; os gastos antigos vêm com o nome antigo, que só a página guarda
+    gab = pd.DataFrame({"gabinete": [47, 3], "codigo": [2206, 10], "vereador": ["PROFESSORA SILVIA FERRARO", "FULANO DE TAL"],
+                        "inicio": ["2025-01-01", "2025-01-01"], "fim": ["", ""]})
+    ver = pd.DataFrame({"codigo": [2206, 10], "nome": ["Professora Silvia Ferraro", "Fulano de Tal"],
+                        "nome_cmsp": ["PROFESSORA SILVIA FERRARO", "FULANO DE TAL"], "nome_civil": ["", ""], "genero": ["F", "M"],
+                        "eleito": ["eleito", "eleito"], "partido": ["PSOL", "X"],
+                        "pagina": ["https://www.saopaulo.sp.leg.br/vereador/silvia-da-bancada-feminista/",
+                                   "https://www.saopaulo.sp.leg.br/vereador/fulano-de-tal/"], "foto": ["", ""]})
+    avisos = []
+    with mock.patch.object(sp, "log", avisos.append):
+        cod = sp.codigos_da_verba({"SILVIA DA BANCADA FEMINISTA", "PROFESSORA SILVIA FERRARO", "Fulano de Tal", "NINGUÉM AQUI"}, gab, ver)
+    caso("SP: gasto com o nome antigo do vereador casa pelo endereço da página dele",
+         cod.get("SILVIA DA BANCADA FEMINISTA") == 2206 and cod.get("PROFESSORA SILVIA FERRARO") == 2206 and cod.get("Fulano de Tal") == 10)
+    caso("SP: gasto sem vereador fica de fora, com aviso no log", "NINGUÉM AQUI" not in cod and any("NINGUÉM AQUI" in a for a in avisos))
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp)
+        gab.to_csv(pasta / "gabinetes.csv", index=False)
+        ver.to_csv(pasta / "vereadores.csv", index=False)
+        pd.DataFrame([(2025, 3, "SILVIA DA BANCADA FEMINISTA", "LOCAÇÃO DE MOVEIS E EQUIPAMENTOS", "", "Empresa A", 1000.0),
+                      (2026, 8, "PROFESSORA SILVIA FERRARO", "LOCAÇÃO DE MOVEIS E EQUIPAMENTOS", "", "Empresa A", 500.0)],
+                     columns=["ano", "mes", "vereador", "despesa", "cnpj_cpf", "fornecedor", "valor"]).to_csv(pasta / "despesas.csv", index=False)
+        pd.DataFrame([(2025, 3, "SILVIA DA BANCADA FEMINISTA", "credito", 34706.25), (2026, 8, "PROFESSORA SILVIA FERRARO", "credito", 36018.75)],
+                     columns=["ano", "mes", "vereador", "movimento", "valor"]).to_csv(pasta / "verba.csv", index=False)
+        with mock.patch.object(sp, "PASTA", pasta), mock.patch.object(sp, "log", lambda *a: None):
+            _, ps = sp.montar(vc.Tipos())
+    silvia = next((x for x in ps if x["id"].endswith("-2206")), None)
+    caso("SP: a verba de 2025 com o nome antigo entra na montagem (não fica R$ 0)",
+         silvia is not None and abs(silvia["per"]["2025"]["c"] - 1000) < 0.01 and abs(silvia["per"]["2026"]["c"] - 500) < 0.01)
 
 
 if __name__ == "__main__":

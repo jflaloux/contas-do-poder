@@ -410,6 +410,31 @@ def valor_por_ano(vigencia, anos):
     return saida
 
 
+def codigos_da_verba(nomes, gab, ver):
+    """Nome do vereador no SisGV (gastos e créditos) -> código. Pelo nome do gabinete e, quando a Câmara trocou o nome do
+    vereador, pelo endereço da página dele, que guarda o nome antigo: os gastos de Silvia Ferraro de jan/2025 a jul/2026
+    vêm como "SILVIA DA BANCADA FEMINISTA" (página /vereador/silvia-da-bancada-feminista/), e o gabinete, como "PROFESSORA
+    SILVIA FERRARO"; até 12/2026, esses meses ficavam de fora (R$ 0 no site). Nome que não casa: aviso no log."""
+    pelo_nome = {normalizar_nome(n): int(c) for c, n in zip(gab.codigo, gab.vereador)}
+    pela_pagina = {}
+    for c, pag in zip(ver.codigo, ver.pagina):
+        m = re.search(r"/vereador/([^/]+)/?$", str(pag or ""))
+        if m:
+            pela_pagina.setdefault(m.group(1), set()).add(int(c))
+    saida, sem = {}, []
+    for n in sorted(nomes):
+        c = pelo_nome.get(normalizar_nome(n))
+        if c is None and len(pela_pagina.get(_slug(n), ())) == 1:
+            c = next(iter(pela_pagina[_slug(n)]))
+        if c is None:
+            sem.append(n)
+        else:
+            saida[n] = c
+    if sem:
+        log(f"  ATENÇÃO: Vereadores SP: gastos ou créditos de gabinete sem vereador (ficam de fora): {', '.join(sem)}")
+    return saida
+
+
 def montar(tipos):
     """Lê o que está em dados/municipios/sp/ e devolve (meta, pessoas) pelo formato comum."""
     from . import comum
@@ -421,10 +446,10 @@ def montar(tipos):
     desp = pd.read_csv(PASTA / "despesas.csv", dtype={"cnpj_cpf": str}).fillna({"cnpj_cpf": "", "fornecedor": "", "despesa": ""})
     verba = pd.read_csv(PASTA / "verba.csv")
     eq = pd.read_csv(PASTA / "equipe.csv", dtype={"data": str}) if (PASTA / "equipe.csv").exists() else pd.DataFrame(columns=["data", "gabinete", "cargo", "pessoas"])
-    codigo_de = {normalizar_nome(n): int(c) for c, n in zip(gab.codigo, gab.vereador)}
-    desp = desp.assign(codigo=desp.vereador.map(lambda n: codigo_de.get(normalizar_nome(n))), tipo=desp.despesa.map(comum.tipo_curto))
+    codigo_de = codigos_da_verba(set(desp.vereador) | set(verba.vereador), gab, ver)
+    desp = desp.assign(codigo=desp.vereador.map(codigo_de.get), tipo=desp.despesa.map(comum.tipo_curto))
     desp = desp[desp.codigo.notna()].astype({"codigo": int})
-    verba = verba.assign(codigo=verba.vereador.map(lambda n: codigo_de.get(normalizar_nome(n))))
+    verba = verba.assign(codigo=verba.vereador.map(codigo_de.get))
     verba = verba[verba.codigo.notna()]
     anual = verba.assign(credito=verba.valor.where(verba.movimento == "credito", 0), devolvido=-verba.valor.where(verba.movimento == "saldo_devolvido", 0))
     anual = anual[anual.ano * 100 + anual.mes <= ate].groupby(["ano", "codigo"])[["credito", "devolvido"]].sum().reset_index()
