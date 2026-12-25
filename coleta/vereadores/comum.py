@@ -997,6 +997,8 @@ def montar(cfg, tipos, ver, mandatos, ganha=None, despesas=None, verba=None, equ
         "verba_fora": cfg.get("verba_fora") or [],  # anos em que a verba ficou de fora (fonte com erro)
         # último mês com a verba publicada, quando a verba sai depois da folha (só nas cidades em que isso acontece)
         **({"verba_ate": int(cfg["verba_ate"])} if cfg.get("verba_ate") and int(cfg["verba_ate"]) < ate else {}),
+        # o verba_ate veio da regra automática (verba_incompleta), e não do módulo: a conferência limita o recuo a 2 meses
+        **({"verba_ate_auto": True} if auto_ate and int(auto_ate) < ate else {}),
         # o último mês com a verba de quase todos (regra dos 80%, verba_incompleta): depois dele, os meses "ve" das pessoas são
         # de boa parte da Casa ainda sem a verba publicada (a frase do site é outra que a do atraso de uma pessoa só)
         **({"verba_completo": int(completo)} if completo else {}),

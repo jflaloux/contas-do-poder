@@ -1576,6 +1576,8 @@ def executar():
     _verba_do_fim(caso)
     _cota_nao_listada(caso)
     _releitura_vazios(caso)
+    _conferencia_verba_ate(caso)
+    _porto_velho_janeiro(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -2807,6 +2809,41 @@ def _cota_nao_listada(caso):
     caso("RS: quem está na lista e gastou conta como sempre", not por["1"].get("vn") and por["1"]["per"]["2026"]["mc"] == 3)
     _, ps = vc.montar({k: v for k, v in cfg.items() if not k.startswith("verba_listada")}, vc.Tipos(), ver, mand, despesas=desp)
     caso("RS: sem verba_listada nada muda (outras Casas)", not any(x.get("vn") for x in ps))
+
+
+def _conferencia_verba_ate(caso):
+    """25/12/2026: na conferência dos gastos das capitais, o verba_ate automático (o último mês com verba de alguém) recua no
+    máximo 2 meses antes do último mês; passou disso, a verba parou e o retrasado se confere como antes (dá o alerta)."""
+    from . import conferir
+    pessoas = [{"t": [[m, 1000.0, 500.0 if m <= 202607 else 0.0] for m in (202606, 202607, 202608, 202609, 202610, 202611)]}
+               for _ in range(10)]
+    base = {"n": "Teste", "ultimo_mes": 202611, "vagas": 10}
+    mes = lambda c: conferir.checagem_gastos_capital("9999999", c, pessoas)[0]
+    r1 = mes(dict(base, verba_ate=202607, verba_ate_auto=True))
+    caso("conferência: verba automática parada há 4 meses confere o retrasado (out/2026) e dá o alerta",
+         "10/2026" in r1[0] and r1[1] == 0 and r1[2] == 6)
+    r2 = mes(dict(base, verba_ate=202607))
+    caso("conferência: o verba_ate do módulo (a verba sai depois da folha) continua valendo", "07/2026" in r2[0] and r2[1] == 10)
+    com_out = [{"t": [[m, 1000.0, 500.0 if m <= 202609 else 0.0] for m in (202608, 202609, 202610, 202611)]} for _ in range(10)]
+    r3 = conferir.checagem_gastos_capital("9999999", dict(base, verba_ate=202609, verba_ate_auto=True), com_out)[0]
+    caso("conferência: verba automática até 2 meses antes do último confere esse mês", "09/2026" in r3[0] and r3[1] == 10)
+
+
+def _porto_velho_janeiro(caso):
+    """25/12/2026: a exceção de jan/2026 de Porto Velho (verba liquidada em dezembro) é fixa; outro janeiro assim vira aviso."""
+    from .vereadores import porto_velho
+    fn = getattr(porto_velho, "janeiros_em_dezembro", None)
+    if fn is None:
+        caso("Porto Velho: janeiros_em_dezembro existe", False)
+        return
+    linhas = [(a, m, 1_100_000.0) for a, m in ((2025, x) for x in range(2, 13))] + [(2026, m, 1_100_000.0) for m in range(2, 13)]
+    linhas = [(a, m, 2_300_000.0 if (a, m) in ((2025, 12), (2026, 12)) else v) for a, m, v in linhas] + [(2027, 2, 1_000_000.0)]
+    verba = pd.DataFrame(linhas, columns=["ano", "mes", "valor"])
+    caso("Porto Velho: jan/2027 sem verba e dez/2026 dobrado viram aviso; jan/2026 (já na exceção) não",
+         fn(verba, [202601]) == [2027] and fn(verba, [202601, 202701]) == [])
+    caso("Porto Velho: antes de sair um mês depois de janeiro, não há aviso", fn(verba[verba.ano < 2027], [202601]) == [])
+    normal = verba.assign(valor=[1_100_000.0 if (a, m) == (2026, 12) else v for a, m, v in zip(verba.ano, verba.mes, verba.valor)])
+    caso("Porto Velho: janeiro sem verba com dezembro normal não é o caso (fica como não publicado)", fn(normal, [202601]) == [])
 
 
 def _releitura_vazios(caso):

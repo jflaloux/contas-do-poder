@@ -99,7 +99,9 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
    a montagem já trava o lugar que não passaria numa checagem da conferência que é só dele (`vereadores.comum.trava_cadeiras`,
    em `camaras.json`, `assembleias.json` e `prefeituras.json`): as mesmas contas da conferência (`conferir.checagens_do_lugar`):
    as cadeiras, com ou sem a lista oficial, hoje e mês a mês; o mínimo no cargo (85% das cadeiras nas capitais, 90% nas
-   Assembleias); nas capitais, os gabinetes com gastos no mês retrasado (60% das cadeiras); nas prefeituras, o prefeito na
+   Assembleias); nas capitais, os gabinetes com gastos no mês retrasado (60% das cadeiras; onde a verba sai depois da
+   folha, o último mês com verba, e o `verba_ate` automático, que a meta marca com `verba_ate_auto`, recua no máximo 2 meses
+   antes do último mês: além disso, a verba parou e confere-se o retrasado); nas prefeituras, o prefeito na
    folha do último mês e os secretários (60% da mediana de secretários por mês desde o começo do mandato; a mediana, e não o
    maior mês, porque no primeiro mês a folha paga a equipe que sai e a que entra: Natal tinha 27 em jan/2025 e 17 a 19
    depois). A Prefeitura do Rio não tem a checagem dos secretários (`sem_secretarios` em `prefeituras/rio.py`, com o
@@ -923,7 +925,9 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   Distrito Federal, os meses de 07 a 10/2026 não cresceram depois), e a regra não vale onde pouca gente usa a verba (a
   mediana de quem tem verba por mês abaixo de 60% das cadeiras). O mês do meio sem verba de ninguém (entre o primeiro e o
   último com verba) fica como `verba_sem`, "não publicados" e fora da média (`comum.meses_vazios_no_meio`), menos onde o
-  zero é da fonte (`verba_vazio_da_fonte`, com a prova no módulo: Porto Velho, jan/2026, verba pela data da liquidação); os
+  zero é da fonte (`verba_vazio_da_fonte`, com a prova no módulo: Porto Velho, jan/2026, verba pela data da liquidação; outro
+  janeiro sem liquidação com o dezembro anterior acima de 1,5 vez a mediana vira aviso na situação,
+  `porto_velho.janeiros_em_dezembro`, para conferir e pôr na lista); os
   robôs da Aleam, da Alema e de Porto Velho leem de novo, uma vez por semana, o mês que veio vazio ou incompleto. Os meses
   dos anos de `verba_fora` (Recife, Maceió) não entram no divisor da verba, nem no mandato todo. O mesmo vale para o que
   vai para o bolso: `ganha_ate` (o último mês de uma parte do salário que a fonte publica à parte da folha) tira da média do salário

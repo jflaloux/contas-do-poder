@@ -46,6 +46,8 @@ CFG = {
         # janeiro foi liquidada em dezembro. Janeiro conta como R$ 0, para o total do mandato dividir pelos meses certos.
         # 06/2026 não entra aqui: a exportação lida tem só 33 liquidações, de 23/06 em diante (portaltp.verba lê de novo a
         # exportação incompleta).
+        # A exceção vale só para 01/2026. Se a Câmara liquidar outro janeiro em dezembro, o janeiro fica como não publicado
+        # e o dezembro, dobrado: a coleta avisa na situação (janeiros_em_dezembro), e o mês se confere e entra aqui.
         "verba_vazio_da_fonte": [202601],
         "verba_notas": ["As liquidações da Câmara (elemento 3.3.90.93.01, indenizações) a cada vereador, no mês da liquidação. Os "
                         "dados abertos não trazem as notas nem os fornecedores.",
@@ -74,8 +76,32 @@ CFG["notas_do_mes"] = [
 ]
 
 
+def janeiros_em_dezembro(verba, excecoes=(), fator=1.5):
+    """Os anos cujo janeiro não tem liquidação a vereador e cujo dezembro anterior passa de `fator` vezes a mediana dos meses
+    com verba, depois que um mês seguinte já saiu: a Câmara pode ter liquidado janeiro em dezembro, como em 12/2025
+    (verba_vazio_da_fonte). Os janeiros já em `excecoes` (AAAAMM) ficam de fora."""
+    if not len(verba):
+        return []
+    por = verba.groupby(verba.ano.astype(int) * 100 + verba.mes.astype(int)).valor.sum()
+    por = por[por.abs() >= 1]
+    if not len(por):
+        return []
+    med, ultimo = float(por.median()), int(por.index.max())
+    return [a for a in sorted({m // 100 for m in por.index} | {ultimo // 100})
+            if a * 100 + 1 not in por.index and a * 100 + 1 not in set(excecoes) and ultimo > a * 100 + 1
+            and float(por.get((a - 1) * 100 + 12, 0)) > fator * med]
+
+
 def coletar():
     portaltp.coletar(CFG)
+    import pandas as pd
+    from .. import onde
+    arq = PASTA / "verba.csv"
+    anos = janeiros_em_dezembro(pd.read_csv(arq), CFG.get("verba_vazio_da_fonte") or []) if arq.exists() else []
+    if anos:
+        onde.avisar(f"Porto Velho: jan/{anos[-1]} sem liquidação a vereador e dez/{anos[-1] - 1} perto do dobro de um mês. Se a "
+                    f"Câmara liquidou janeiro em dezembro (como em 12/2025), pôr {anos[-1]}01 em verba_vazio_da_fonte "
+                    f"(vereadores/porto_velho.py); sem isso, janeiro fica como não publicado.")
 
 
 def montar(tipos):

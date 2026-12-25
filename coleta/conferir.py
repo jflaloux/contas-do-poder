@@ -139,7 +139,12 @@ def checagem_gastos_capital(cod, c, pessoas, notas=None):
     ult = c["ultimo_mes"]
     retrasado = ult - 1 if ult % 100 > 1 else ult - 89
     if c.get("verba_ate"):  # a verba sai depois da folha (João Pessoa): confere o último mês com a verba publicada
-        retrasado = min(retrasado, int(c["verba_ate"]))
+        va = int(c["verba_ate"])
+        dois_antes = ult - 2 if ult % 100 > 2 else ult - 90
+        # o verba_ate automático (o último mês com verba de alguém, vereadores.comum.verba_incompleta) recua no máximo 2
+        # meses antes do último mês; passou disso, a verba parou, e confere o retrasado como antes (para dar o alerta)
+        if not c.get("verba_ate_auto") or va >= dois_antes:
+            retrasado = min(retrasado, va)
     while retrasado in set(c.get("verba_sem") or []) or (str(cod), retrasado) in POUCO_GASTO_NA_FONTE:
         # mês sem a verba publicada (Cuiabá) ou com despesa de poucos gabinetes na própria fonte: o anterior
         if (str(cod), retrasado) in POUCO_GASTO_NA_FONTE and notas is not None:
