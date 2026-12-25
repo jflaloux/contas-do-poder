@@ -112,6 +112,7 @@ def lista_site():
         linhas.append({"pagina": pagina, "foto": foto.strip("'\" "), "nome": html_lib.unescape(nome).strip(), "partido": html_lib.unescape(partido).strip()})
     df = pd.DataFrame(linhas).drop_duplicates("pagina")
     PASTA.mkdir(parents=True, exist_ok=True)
+    comum.guardar_lista_vista(PASTA, df, "pagina")
     gravar_csv(df, PASTA / "site_vereadores.csv")
     log(f"  Natal: {len(df)} vereadores na página da Câmara")
     return df
@@ -136,16 +137,21 @@ def montar(tipos):
     tse = comum.candidatos_tse("RN", "Natal")
     site = pd.read_csv(PASTA / "site_vereadores.csv").fillna("") if (PASTA / "site_vereadores.csv").exists() else pd.DataFrame(columns=["pagina", "foto", "nome", "partido"])
     site_op = [(n, i) for i, n in enumerate(site.nome)]
+    # quem saiu da lista: o último partido que ela mostrou (antes do partido da eleição)
+    vistos = comum.vistos_fora_da_lista(PASTA, site, "pagina")
+    vistos_op = [(n, i) for i, n in enumerate(vistos.nome)]
     linhas_v, fotos = [], []
     for pid, g in mand.groupby("parlamentar"):
         nome = g.nome.iloc[0]
         t = comum.achar_no_tse(nome, tse)
         i = comum.achar_parecido(nome, site_op, 0.9) if site_op else None
         s = site.iloc[i] if i is not None else None
+        iv = comum.achar_parecido(nome, vistos_op, 0.9) if s is None and vistos_op else None
         if s is not None and s["foto"]:
             fotos.append((int(pid), s["foto"]))
         linhas_v.append({"codigo": int(pid), "nome": comum.titulo(nome), "nome_civil": comum.titulo(t["nome"]) if t is not None else "",
-                         "partido": (s["partido"] if s is not None and s["partido"] else "") or (t["partido"] if t is not None else ""),
+                         "partido": (s["partido"] if s is not None and s["partido"] else "") or (vistos.partido.iloc[iv] if iv is not None else "")
+                         or (t["partido"] if t is not None else ""),
                          "genero": t["genero"] if t is not None else "",
                          "eleito": "eleito" if g.titular.astype(str).eq("True").any() else "suplente",
                          "pagina": s["pagina"] if s is not None else f"{BASE_SAPL}/parlamentar/{int(pid)}",

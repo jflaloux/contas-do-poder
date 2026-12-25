@@ -173,6 +173,7 @@ def lista():
         log(f"  João Pessoa: a lista de vereadores veio com {len(df)} nomes para {VAGAS} vagas; fica a que estava gravada")
         return
     PASTA.mkdir(parents=True, exist_ok=True)
+    comum.guardar_lista_vista(PASTA, df, "nome")
     gravar_csv(df, PASTA / "site_vereadores.csv")
     acomum.gravar_em_exercicio(PASTA, list(df.nome), VAGAS, LISTA)
     log(f"  João Pessoa: {len(df)} vereadores na lista da Câmara")
@@ -316,6 +317,12 @@ def montar(tipos):
             continue
         site_cod[c] = r
         livres.discard(c)
+    # quem saiu da lista: o último partido que ela mostrou (antes do partido da eleição)
+    partido_visto = {}
+    for r in comum.vistos_fora_da_lista(PASTA, site, "nome").itertuples():
+        c = comum.achar_parecido(r.nome, opcoes, 0.9)
+        if c is not None and c not in site_cod:
+            partido_visto[c] = r.partido
     ate = comum.ultimo_mes_fechado()
     nomes_lista = acomum.ler_em_exercicio(PASTA, municipal=True)
     atual = {c: (c in site_cod) for c in info} if nomes_lista else None
@@ -328,7 +335,8 @@ def montar(tipos):
         if s is not None and s.foto:
             fotos.append((c, s.foto))
         ver.append({"codigo": c, "nome": nome, "nome_civil": comum.titulo(t["nome"]) if t else comum.titulo(v["nome"]),
-                    "partido": (s.partido if s is not None and s.partido else "") or (t["partido"] if t else ""),
+                    "partido": (s.partido if s is not None and s.partido else "") or (partido_visto.get(c, "") if s is None else "")
+                    or (t["partido"] if t else ""),
                     "genero": t["genero"] if t else "", "eleito": t["situacao"] if t else "",
                     "pagina": (s.pagina if s is not None and s.pagina else "") or LISTA})
         g = fol[fol.codigo == c]

@@ -94,6 +94,7 @@ def lista_site():
                        "partido": partido})
     df = pd.DataFrame(linhas).drop_duplicates("pagina").assign(lido_em=time.strftime("%Y-%m-%d"))
     PASTA.mkdir(parents=True, exist_ok=True)
+    comum.guardar_lista_vista(PASTA, df, "pagina")
     gravar_csv(df, PASTA / "site_vereadores.csv")
     log(f"  Goiânia: {len(df)} vereadores na página da Câmara")
     return df
@@ -237,8 +238,11 @@ def montar(tipos):
         pessoas[nome] = {"civil": g.nome.iloc[0], "tse": t, "gab": lots[-1] if lots else "", "codigo": _codigo(nome, t)}
     # nome parlamentar, foto e partido: a página da Câmara, pelo nome do gabinete ou pelo nome de urna
     site_k = {comum.chave_nome(n): r for n, r in zip(site.nome, site.to_dict("records"))}
+    # quem saiu da lista: o último partido que ela mostrou (antes do partido da eleição)
+    vistos = comum.vistos_fora_da_lista(PASTA, site, "pagina")
+    vistos_k = {comum.chave_nome(n): r for n, r in zip(vistos.nome, vistos.to_dict("records"))}
 
-    def do_site(p):
+    def do_site(p, site_k=site_k):
         # pelo nome de urna; o nome do gabinete só vale para o titular (o suplente ocupa o gabinete de outro)
         chaves = [comum.chave_nome(p["tse"]["nome_urna"])] if p["tse"] is not None else []
         if p["gab"] and (p["tse"] is None or p["tse"]["situacao"] == "eleito"):
@@ -256,9 +260,11 @@ def montar(tipos):
         s = do_site(p)
         p["site"] = s
         t = p["tse"]
+        h = do_site(p, vistos_k) if s is None and vistos_k else None
         nome_parl = s["nome"] if s is not None else (comum.titulo(t["nome_urna"]) if t is not None else comum.titulo(re.sub(r"^GABINETE DE\s+", "", p["gab"], flags=re.I)) or comum.titulo(p["civil"]))
         linhas_v.append({"codigo": p["codigo"], "nome": nome_parl, "nome_civil": comum.titulo(p["civil"]),
-                         "partido": (s["partido"] if s is not None and len(s["partido"]) <= 15 else "") or (t["partido"] if t is not None else ""),
+                         "partido": (s["partido"] if s is not None and len(s["partido"]) <= 15 else "")
+                         or (h["partido"] if h is not None and len(h["partido"]) <= 15 else "") or (t["partido"] if t is not None else ""),
                          "genero": t["genero"] if t is not None else "", "eleito": (t["situacao"] if t is not None else ""),
                          "pagina": s["pagina"] if s is not None else SITE})
         if s is not None and s["foto"]:

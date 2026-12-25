@@ -133,6 +133,7 @@ def lista():
             df.loc[r.Index, "partido"] = sigla
     df = df.assign(nome_completo=completos, foto=fotos, mandato=mandatos)
     PASTA.mkdir(parents=True, exist_ok=True)
+    comum.guardar_lista_vista(PASTA, df, "slug")
     gravar_csv(df[["slug", "nome", "nome_completo", "partido", "licenciado", "mandato", "foto", "pagina"]], PASTA / "site_vereadores.csv")
     acomum.gravar_em_exercicio(PASTA, list(em.nome), VAGAS, LISTA)
     log(f"  Teresina: {len(em)} vereadores em exercício e {len(df) - len(em)} licenciados na página da Câmara")
@@ -349,6 +350,12 @@ def montar(tipos):
             log(f"  Teresina: na página da Câmara e sem cota: {r.nome}")
             continue
         site_cod[c] = r
+    # quem saiu da lista: o último partido que ela mostrou (antes do partido da eleição)
+    partido_visto = {}
+    for r in comum.vistos_fora_da_lista(PASTA, site, "slug").itertuples():
+        c = (comum.achar_parecido(r.nome_completo, opcoes, 0.9) if r.nome_completo else None) or comum.achar_parecido(r.nome, urnas, 0.9)
+        if c is not None and c not in site_cod:
+            partido_visto[c] = r.partido
     # último mês: o último em que quase todos já receberam (a cota de um mês sai aos poucos no começo do mês seguinte)
     por_mes = pag.groupby("ref").codigo.nunique()
     completos = [m for m, n in por_mes.items() if n >= 0.8 * VAGAS]
@@ -364,7 +371,8 @@ def montar(tipos):
             fotos.append((c, s.foto))
         ver.append({"codigo": c, "nome": s.nome if s is not None else (comum.titulo(t["nome_urna"]) if t else comum.titulo(v["nome"])),
                     "nome_civil": comum.titulo(s.nome_completo) if s is not None and s.nome_completo else (comum.titulo(t["nome"]) if t else comum.titulo(v["nome"])),
-                    "partido": (s.partido if s is not None and s.partido else "") or (t["partido"] if t else ""),
+                    "partido": (s.partido if s is not None and s.partido else "") or (partido_visto.get(c, "") if s is None else "")
+                    or (t["partido"] if t else ""),
                     "genero": t["genero"] if t else "",
                     "eleito": ("suplente" if s is not None and s.mandato == "Suplente" else "eleito" if s is not None and s.mandato == "Titular" else (t["situacao"] if t else "")),
                     "pagina": s.pagina if s is not None else LISTA})

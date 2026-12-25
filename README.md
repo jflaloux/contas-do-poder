@@ -905,6 +905,10 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
 
 - Nome civil, gênero e partido: TSE (eleição de 2024); os nomes são casados entre as fontes com tolerância a
   abreviações e erros de digitação (`comum.semelhanca`).
+- Partido de quem saiu da lista da Câmara (BH, Goiânia, João Pessoa, Natal e Teresina, cuja lista só traz quem está nela
+  hoje): o último que a lista mostrou, guardado em `dados/municipios/<cidade>/lista_vista.csv` (chave, nome, nome completo e
+  partido; `comum.guardar_lista_vista`, antes de gravar a lista de hoje); só sem ele, o da eleição. Esse arquivo não decide
+  quem está no cargo nem a foto. Começou em 25/12/2026 com as versões de `site_vereadores.csv` no Git.
 - O CPF dos assessores não é guardado, e os descontos da folha (como empréstimos) não são lidos.
 - João Pessoa (`joao_pessoa.py`, desde 08/10/2026): a folha da página de Recursos Humanos da transparência
   (joaopessoa.pb.leg.br, POST com o mês) traz nome, cargo, regime, admissão e o valor do mês, sem CPF e sem lotação;

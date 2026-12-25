@@ -24,7 +24,7 @@ from datetime import date, datetime
 import pandas as pd
 
 from ..config import HOJE, RAIZ
-from ..util import TempoEsgotado, baixar, gravar_json_por_parte, gravar_linhas, log, normalizar_nome
+from ..util import TempoEsgotado, baixar, gravar_csv, gravar_json_por_parte, gravar_linhas, log, normalizar_nome
 
 FOTOS = RAIZ / "site" / "fotos"
 SAIDA = RAIZ / "site" / "dados" / "camaras.json"
@@ -423,6 +423,45 @@ def copia_candidatos_tse(municipio):
     from ..config import DADOS
     pasta = re.sub(r"[^a-z0-9]+", "_", normalizar_nome(municipio).lower()).strip("_")
     return DADOS / "municipios" / pasta / "candidatos_tse_2024.csv"
+
+
+# ---------------------------------------------------------------- quem a lista da Câmara já mostrou
+LISTA_VISTA = "lista_vista.csv"
+COLS_VISTA = ["chave", "nome", "nome_completo", "partido"]
+
+
+def juntar_lista_vista(antes, df, chave):
+    """A lista vista até agora (antes) com a lista de hoje (df): quem está na de hoje fica com o que ela mostra; quem saiu
+    fica com o último nome e o último partido que a lista mostrou. Só linhas com partido ("-" não é partido)."""
+    novo = pd.DataFrame({"chave": df[chave].astype(str), "nome": df["nome"].astype(str),
+                         "nome_completo": df["nome_completo"].astype(str) if "nome_completo" in df else "",
+                         "partido": df["partido"].fillna("").astype(str).str.strip()}, columns=COLS_VISTA)
+    novo = novo[~novo.partido.isin(["", "-", "—"]) & (novo.chave != "")].drop_duplicates("chave", keep="last")
+    antes = (antes if antes is not None else pd.DataFrame(columns=COLS_VISTA)).reindex(columns=COLS_VISTA).fillna("").astype(str)
+    out = pd.concat([antes[~antes.chave.isin(set(novo.chave))], novo], ignore_index=True)
+    return out.sort_values("chave", kind="stable").reset_index(drop=True)
+
+
+def guardar_lista_vista(pasta, df, chave):
+    """Grava lista_vista.csv da Câmara (pasta), antes da lista de hoje (site_vereadores.csv), que só tem quem está nela hoje.
+    Serve só para o partido de quem saiu da lista (o último que ela mostrou, antes do partido da eleição de 2024); nunca
+    para o "no cargo", a foto ou a página."""
+    arq = pasta / LISTA_VISTA
+    antes = pd.read_csv(arq, dtype=str).fillna("") if arq.exists() else None
+    out = juntar_lista_vista(antes, df, chave)
+    if antes is not None and out.equals(antes.reindex(columns=COLS_VISTA).sort_values("chave", kind="stable").reset_index(drop=True)):
+        return True
+    return gravar_csv(out, arq)
+
+
+def vistos_fora_da_lista(pasta, site, chave):
+    """Quem a lista da Câmara já mostrou e não mostra hoje (lista_vista.csv), com o último nome e o último partido."""
+    arq = pasta / LISTA_VISTA
+    if not arq.exists():
+        return pd.DataFrame(columns=COLS_VISTA)
+    v = pd.read_csv(arq, dtype=str).fillna("")
+    hoje = set(site[chave].astype(str)) if chave in site else set()
+    return v[~v.chave.isin(hoje)].reset_index(drop=True)
 
 
 def _fonte_da_capital(municipio):

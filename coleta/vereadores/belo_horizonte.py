@@ -127,6 +127,7 @@ def lista_site():
     if len(df) < 30:
         raise RuntimeError(f"a página de vereadores trouxe só {len(df)} nomes")
     PASTA.mkdir(parents=True, exist_ok=True)
+    comum.guardar_lista_vista(PASTA, df, "pagina")
     gravar_csv(df, PASTA / "site_vereadores.csv")
     log(f"  Belo Horizonte: {len(df)} vereadores na página da Câmara")
     return df
@@ -385,15 +386,18 @@ def montar(tipos):
     if fora_da_lista:
         log(f"  Belo Horizonte: na página da Câmara e não na presença: {', '.join(fora_da_lista)}")
 
-    # cadastro
+    # cadastro (quem saiu da lista da Câmara fica com o último partido que ela mostrou; sem ele, o da eleição)
     info_site = {r.codigo: r for r in site.itertuples()}
+    vistos = comum.vistos_fora_da_lista(PASTA, site, "pagina")
+    partido_visto = {codigo_de(n): p for n, p in zip(vistos.nome, vistos.partido)}
     linhas_v = []
     for c in interv:
         s = info_site.get(c)
         nome = s.nome if s is not None else nomes.get(c, "")
         t = comum.achar_no_tse(nome, tse)
         linhas_v.append({"codigo": int(c), "nome": nome.strip(), "nome_civil": comum.titulo(t["nome"]) if t is not None else "",
-                         "partido": (s.partido if s is not None and s.partido else "") or (t["partido"] if t is not None else ""),
+                         "partido": (s.partido if s is not None and s.partido else "") or (partido_visto.get(c, "") if s is None else "")
+                         or (t["partido"] if t is not None else ""),
                          "genero": t["genero"] if t is not None else "", "eleito": t["situacao"] if t is not None else "",
                          "pagina": s.pagina if s is not None else ""})
     ver = pd.DataFrame(linhas_v)

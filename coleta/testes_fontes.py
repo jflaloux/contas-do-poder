@@ -1580,6 +1580,7 @@ def executar():
     _conferencia_verba_ate(caso)
     _porto_velho_janeiro(caso)
     _equipe_senado_segurada(caso)
+    _lista_vista(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3009,6 +3010,48 @@ def _equipe_senado_segurada(caso):
     av4 = situacao.aviso_equipe_senado(r4) if hasattr(situacao, "aviso_equipe_senado") else []
     caso("Senado: a situação avisa quando a equipe ficou sem a proteção, quando a releitura difere e quando entra mês novo",
          len(av) == 1 and "sem a proteção" in av[0] and len(av4) == 2 and "9 meses fechados" in av4[0] and "06/2026" in av4[1])
+
+
+def _lista_vista(caso):
+    """25/12/2026: a lista de vereadores da Câmara (site_vereadores.csv) só traz quem está nela hoje; quem saiu (Leonardo
+    Ângelo e Lucas Ganem em BH, sem nome no TSE de 2024) ficava sem partido ou com o da eleição. lista_vista.csv guarda o
+    último nome e o último partido que a lista mostrou, e a montagem de BH, Goiânia, João Pessoa, Natal e Teresina usa esse
+    partido para quem saiu, antes do da eleição."""
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+    from .vereadores import comum as vc
+    juntar = getattr(vc, "juntar_lista_vista", None)
+    if juntar is None or not hasattr(vc, "guardar_lista_vista") or not hasattr(vc, "vistos_fora_da_lista"):
+        caso("lista vista: quem saiu da lista da Câmara fica com o último partido que ela mostrou (funções ausentes)", False)
+        return
+    l1 = pd.DataFrame([{"pagina": "/a", "nome": "Fulano", "partido": "AAA"}, {"pagina": "/b", "nome": "Beltrana", "partido": "BBB"},
+                       {"pagina": "/c", "nome": "Sicrano", "partido": "-"}])
+    l2 = pd.DataFrame([{"pagina": "/b", "nome": "Beltrana", "partido": "CCC"}, {"pagina": "/d", "nome": "Novo", "partido": "DDD"}])
+    v = juntar(juntar(None, l1, "pagina"), l2, "pagina")
+    d = {r.chave: (r.nome, r.partido) for r in v.itertuples()}
+    caso("lista vista: quem saiu fica com o último partido; quem está na lista de hoje, com o de hoje; '-' não é partido",
+         d == {"/a": ("Fulano", "AAA"), "/b": ("Beltrana", "CCC"), "/d": ("Novo", "DDD")})
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp)
+        grava = lambda df, arq, **k: (df.to_csv(arq, index=False), True)[1]
+        with mock.patch.object(vc, "gravar_csv", grava):
+            vazio = vc.vistos_fora_da_lista(pasta, l2, "pagina")
+            vc.guardar_lista_vista(pasta, l1, "pagina")
+            vc.guardar_lista_vista(pasta, l2, "pagina")
+            fora = vc.vistos_fora_da_lista(pasta, l2, "pagina")
+            antes = (pasta / vc.LISTA_VISTA).read_text()
+            vc.guardar_lista_vista(pasta, l2, "pagina")
+            depois = (pasta / vc.LISTA_VISTA).read_text()
+        caso("lista vista: gravada antes da lista de hoje, devolve só quem saiu, com o último partido; sem o arquivo, ninguém",
+             len(vazio) == 0 and list(zip(fora.chave, fora.nome, fora.partido)) == [("/a", "Fulano", "AAA")] and antes == depois)
+    # as cinco Câmaras usam o partido de quem saiu da lista (antes do da eleição) e gravam a lista vista antes da de hoje
+    import inspect
+    from .vereadores import belo_horizonte, goiania, joao_pessoa, natal, teresina
+    usam = all("vistos_fora_da_lista" in inspect.getsource(m.montar) and "guardar_lista_vista" in inspect.getsource(m)
+               for m in (belo_horizonte, goiania, joao_pessoa, natal, teresina))
+    caso("lista vista: BH, Goiânia, João Pessoa, Natal e Teresina gravam a lista vista e usam o último partido de quem saiu", usam)
+
 
 if __name__ == "__main__":
     sys.exit(executar())
