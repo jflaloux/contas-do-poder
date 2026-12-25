@@ -392,7 +392,7 @@
   const casaBase = (p) => (p.k === "j" ? (S.porId.get(p.cg[1].id) || {}).k : p.k);
   // A equipe estimada dos senadores está em revisão: o aviso vai junto do valor, e a equipe sai da imagem e do texto de compartilhar. Com a correção,
   // apagar esta constante e a do gerar.mjs, e o que as usa
-  const AVISO_EQUIPE_SENADO = "Estamos revendo a estimativa da equipe dos senadores: em alguns casos, o valor está errado. A correção sai até o começo de janeiro.";
+  const AVISO_EQUIPE_SENADO = "Estamos revendo a estimativa da equipe dos senadores: em muitos casos, o valor está errado. A correção sai em janeiro.";
   const equipeEmRevisao = (p) => !!AVISO_EQUIPE_SENADO && casaBase(p) === "s";
   const avisoEquipe = (p) => (equipeEmRevisao(p) ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null);
   const fmtMes = (m) => (m ? `${MESES[(m % 100) - 1]}/${Math.floor(m / 100)}` : "");
@@ -4120,7 +4120,9 @@
           estatistica("Recebem jetons", String(comJetons), `de ${C.n} ministros em 2025, segundo o Portal`)) : h("div", { class: "estatisticas estatisticas--2" },
           estatistica("Equipe do gabinete", compacto(C.em), "por mês"),
           estatistica("Pessoas na equipe", num(C.pessoas || 0, 0), `${reais(C.porPessoa || 0)} por pessoa`)),
-        casa === "s" ? h("p", { class: "nota" }, h("span", { class: "etiqueta etiqueta--estimativa" }, "estimativa"), " A equipe do Senado é estimada a partir da folha de pagamento.") : null);
+        casa === "s" ? h("p", { class: "nota" }, h("span", { class: "etiqueta etiqueta--estimativa" }, "estimativa"), " A equipe do Senado é estimada a partir da folha de pagamento.") : null,
+        // a mediana da equipe também entra na revisão
+        casa === "s" && AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null);
     };
     return h("section", { class: "bloco", id: "tipico" },
       h("p", { class: "rotulo" }, "Para começar"),

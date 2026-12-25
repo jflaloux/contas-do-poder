@@ -872,7 +872,7 @@ const PAGINAS = [
   // a equipe estimada dos senadores está em revisão: o aviso junto do valor (e no HTML pronto), sem a equipe no texto de compartilhar; nada nos deputados
   ...[["aviso-equipe-senadora", "sen-5979", true, true], ["aviso-equipe-senador", "sen-6336", true, false], ["aviso-equipe-dois-cargos", "jun-1317896", true, false],
     ["aviso-equipe-deputado", "dep-220715", false, false]].map(([nome, id, avisa, noHtml]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=2025` : null, depois: `(async () => {
-      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), frase = /Estamos revendo a estimativa da equipe dos senadores: em alguns casos, o valor está errado\\. A correção sai até o começo de janeiro\\./;
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), frase = /Estamos revendo a estimativa da equipe dos senadores: em muitos casos, o valor está errado\\. A correção sai em janeiro\\./;
       await esp(1500);
       const lista = (document.querySelector("#contracheque") || {}).textContent || "", equipe = (document.querySelector("#equipe") || {}).textContent || "";
       const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => decodeURIComponent(a.href.split("text=")[1])).join("\\n");
@@ -882,6 +882,11 @@ const PAGINAS = [
       const html = await (await fetch(location.pathname)).text();
       if ((${noHtml} || (${avisa} && html.includes("a equipe do gabinete (paga a outras pessoas"))) && !frase.test(html)) f.push("o HTML pronto mostra a equipe sem o aviso");
       return f; })()` })),
+  // as medianas da equipe dos senadores (inicial) e a frase de /brasil: o aviso só no cartão do Senado
+  ...[["aviso-equipe-inicial", "/", "#tipico article"], ["aviso-equipe-brasil", "/brasil", "article.brasil-linha"]].map(([nome, url, cartoes]) => ({ nome, url, acao: true, depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const com = [...document.querySelectorAll("${cartoes}")].filter((c) => /Estamos revendo a estimativa da equipe dos senadores/.test(c.textContent)).map((c) => c.querySelector("h2, h3").textContent);
+      return com.length === 1 && /^Senador/.test(com[0]) ? [] : ["o aviso devia estar só no cartão do Senado: " + JSON.stringify(com)]; })()` })),
   // "Como a conta fecha" de quem teve os dois cargos: com a equipe do Senado, sem a linha e sem a frase (a equipe era dos
   // suplentes), com o aviso no lugar; na Câmara a linha continua
   ...[["aviso-equipe-conta-camilo", "jun-1317896", "2024", true], ["aviso-equipe-conta-dias", "jun-3035730", "2026", true],

@@ -611,7 +611,7 @@ const NOMES_FONTE_P = { deputados: "deputados", vereadores: "vereadores", verba:
   qbm: "quota básica mensal (QBM)", qbm_normas: "regras da QBM", sdp: "portal da transparência",
   gratificacao: "lei da gratificação", auxilio_saude: "lei do auxílio-saúde", ferias: "lei das férias", verba_lei: "lei da verba", api: "API da transparência", cotas: "cotas parlamentares" };
 // a equipe estimada dos senadores está em revisão (a mesma constante do app.js)
-const AVISO_EQUIPE_SENADO = "Estamos revendo a estimativa da equipe dos senadores: em alguns casos, o valor está errado. A correção sai até o começo de janeiro.";
+const AVISO_EQUIPE_SENADO = "Estamos revendo a estimativa da equipe dos senadores: em muitos casos, o valor está errado. A correção sai em janeiro.";
 function detalhePessoaHTML(p, k, r) {
   // Só onde as notas da página viva podem ser reproduzidas inteiras: "o HTML não diz menos nem diferente do que o app". Ficam só com o topo (como antes) os dois cargos
   // somados, o Judiciário (notas por órgão: TSE e CNJ só recebem a diferença), o governador (a lei, as viagens e a folha de cada estado) e quem tem outro cargo ligado (p.rel, p.j)
@@ -1264,6 +1264,7 @@ if (BRASIL.ok) {
   ];
   // um cartão por cargo (a tabela de cinco colunas não cabe no celular): o cargo, a frase e, embaixo, o período, a fonte e a lista
   const tabela = `<div class="grade-cartoes">${linhas.map(([cargo, frase, periodo, fonte, lista]) => `<article class="cartao brasil-linha"><h2 class="h3">${esc(cargo)}</h2><p>${esc(frase)}</p>`
+    + (cargo === "Senadores" && AVISO_EQUIPE_SENADO ? `<p class="aviso">${AVISO_EQUIPE_SENADO}</p>` : "")
     + `<div class="nota">${Array.isArray(periodo) ? `<strong>Período:</strong><ul class="lista">${periodo.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<strong>Período:</strong> ${esc(periodo)}<br>`}<strong>Fonte:</strong> ${fonte}<br><strong>Ver a lista:</strong> ${lista}</div></article>`).join("")}</div>`;
   const fora = `<h2 class="h3" id="fora">O que não está aqui</h2><ul class="lista nota"><li>O orçamento inteiro da Câmara dos Deputados e do Senado (servidores, prédio, aposentados): o site só tem o custo dos mandatos.</li><li>O custo das Assembleias Legislativas.</li><li>O Executivo e o Judiciário como um todo.</li><li>Qualquer total do Legislativo que some linhas de períodos e conceitos diferentes, como um ano de Câmaras municipais com quatro anos de mandato federal.</li></ul>`;
   const trilha = [["O Brasil em números", null]];
