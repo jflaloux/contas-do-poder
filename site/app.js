@@ -5328,15 +5328,18 @@
   // quando o arquivo traz meta.acima_100
   const balLimite = (B) => (B.meta.limite_ate ? `fev/2023 a ${fmtMes(B.meta.limite_ate)}` : "");
   const comPeriodo = (B) => (balLimite(B) ? `, ${balLimite(B)}` : "");
-  const semPct = (B, b) => (b.k === "s" ? "sem % do limite no Senado" : "sem % do limite no período");
+  // deputado sem a % (c.p): menos de meta.meses_minimos_mediana meses no cargo no período da conta
+  const semPctDep = (B) => (B.meta.limite_ate ? `sem % do limite: menos de ${balMinimo(B)} meses no cargo de ${balLimite(B)}` : "sem % do limite no período");
+  const semPct = (B, b) => (b.k === "s" ? "sem % do limite no Senado" : semPctDep(B));
   const pctPessoa = (B, b) => (b.c.p !== undefined ? `${num(b.c.p, 1)}% do limite${B.meta.limite_ate ? `, até ${fmtMes(B.meta.limite_ate)}` : ""}` : semPct(B, b));
   // a explicação da % acima de 100% (a mesma no gerar.mjs), com o link do Ato quando o arquivo traz a fonte
   const EXPLICA_LIMITE = "O limite é o valor-base do estado. A regra da Câmara paga, além dele, até quatro trechos aéreos por mês entre Brasília e o estado, um adicional para cargos como líder, vice-líder e presidente ou vice-presidente de comissão, e as missões do Parlasul; o que passar do saldo do ano é descontado do salário (Ato da Mesa nº 43/2009). Por isso a % pode passar de 100%. Ela é do período todo, não de um ano, e a fonte não diz o motivo em cada caso.";
   function explicaLimite(B) {
     const ato = (B.meta.fontes || []).find((x) => /atodamesa-43-/.test(x.url)), nome = "Ato da Mesa nº 43/2009";
-    if (!ato) return [EXPLICA_LIMITE];
+    const minimo = ` Quem tem menos de ${balMinimo(B)} meses no cargo nesse período fica sem a %.`;
+    if (!ato) return [EXPLICA_LIMITE + minimo];
     const [antes, depois] = EXPLICA_LIMITE.split(nome);
-    return [antes, h("a", { href: ato.url, target: "_blank", rel: "noopener" }, `${nome}\u00a0↗`), depois];
+    return [antes, h("a", { href: ato.url, target: "_blank", rel: "noopener" }, `${nome}\u00a0↗`), depois + minimo];
   }
   // o número de quem passa de 100% e a ordem pela % só valem com um número no arquivo (um texto serve só à página aberta antes da troca)
   const temAcima = (B) => typeof B.meta.acima_100 === "number";
@@ -5423,7 +5426,7 @@
         balTotalM(b) === null ? `Total no período: *${reais(balTotalT(b))}* (${balSemMedia(b)})`
           : s ? `Em média, *${balReais(balTotalM(b))} por mês* (recebeu, cota e outros gastos; a equipe, estimada, fica à parte)` : `Em média, *${balReais(balTotalM(b))} por mês*, somando o que recebeu e o que o mandato usou`,
         `• Recebeu: ${balReais(balMedia(b.r))} por mês`,
-        `• Cota parlamentar: ${balReais(balMedia(b.c))} por mês${b.c.p !== undefined ? ` (${num(b.c.p, 1)}% do limite${comPeriodo(B)})` : b.k === "d" && B.meta.limite_ate ? " (sem % do limite no período)" : ""}`,
+        `• Cota parlamentar: ${balReais(balMedia(b.c))} por mês${b.c.p !== undefined ? ` (${num(b.c.p, 1)}% do limite${comPeriodo(B)})` : b.k === "d" && B.meta.limite_ate ? ` (${semPctDep(B)})` : ""}`,
         `• Outros gastos do mandato: ${balReais(balMedia(b.o))} por mês`,
         s && AVISO_EQUIPE_SENADO ? null : `• Equipe do gabinete: ${balReais(balMedia(b.e))} por mês${s ? " (estimativa, fora do total)" : ""}`,
         balAviso(b, MIN),
@@ -5441,7 +5444,7 @@
           : valorImagem(t, cab.y + respiro(t), `${s ? "TOTAL SEM A EQUIPE ESTIMADA" : "TOTAL"} POR MÊS, EM MÉDIA · ${balNum(b.mc)} ${b.mc < 2 ? "MÊS" : "MESES"} NO CARGO`, balReais(balTotalM(b)));
         y = cartoesImagem(t, y + respiro(t), [
           [C.ganha, "RECEBEU", balReais(balMedia(b.r)), `${reais(b.r.t)} no período`],
-          [C.custa, "COTA PARLAMENTAR", balReais(balMedia(b.c)), pctPessoa(B, b)]]);
+          [C.custa, "COTA PARLAMENTAR", balReais(balMedia(b.c)), b.k === "d" && b.c.p === undefined && B.meta.limite_ate ? `sem % do limite (menos de ${balMinimo(B)} meses)` : pctPessoa(B, b)]]);
         y = linhasImagem(t, y + respiro(t), s && AVISO_EQUIPE_SENADO ? "OUTROS GASTOS DO MANDATO" : "OUTROS GASTOS E EQUIPE DO GABINETE", [
           ["Outros gastos do mandato", balReais(balMedia(b.o))],
           ...(s && AVISO_EQUIPE_SENADO ? [] : [[`Equipe do gabinete${s ? " (estimativa, fora do total)" : ""}`, balReais(balMedia(b.e))]])], 44, C.equipe);
@@ -5567,7 +5570,7 @@
       const f = { r: ["Recebeu", (x) => balMedia(x.r)], c: ["Cota", (x) => balMedia(x.c)], o: ["Outros gastos", (x) => balMedia(x.o)], e: ["Equipe", (x) => balMedia(x.e)], ep: ["Equipe, % do valor disponível", null], p: ["Cota, % do limite", null] }[E.ordem];
       if (!f) return null;
       const v = f[1] ? f[1](b) : E.ordem === "ep" ? b.e.p : b.c.p;
-      return h("small", { class: "balanco-metrica" }, `${f[0]}: ${v === null || v === undefined ? "—" : f[1] ? `${reais(v)} por mês` : `${num(v, 1)}%`}`);
+      return h("small", { class: "balanco-metrica" }, E.ordem === "p" && (v === null || v === undefined) && B.meta.limite_ate ? semPctDep(B) : `${f[0]}: ${v === null || v === undefined ? "—" : f[1] ? `${reais(v)} por mês` : `${num(v, 1)}%`}`);
     };
     function linhaPessoa(b) {
       const s = b.k === "s", url = `/${b.url}?periodo=mandato`;
@@ -5588,7 +5591,7 @@
           b.r.lic > 0 ? h("small", { class: "tabela-gov__obs" }, `inclui ${balMeses(b.r.lic)} de licença com o salário do mandato`) : null,
           b.r.sp ? h("small", { class: "tabela-gov__obs" }, `${balMeses(b.r.sp)} no cargo sem pagamento na fonte, fora da média`) : null]),
         parteCel("Cota por mês", b.c, b.c.p !== undefined ? h("small", { class: "tabela-gov__obs" }, `${num(b.c.p, 1)}% do limite`)
-          : b.k === "d" && B.meta.limite_ate ? h("small", { class: "tabela-gov__obs" }, "sem % do limite no período") : null),
+          : b.k === "d" && B.meta.limite_ate ? h("small", { class: "tabela-gov__obs" }, semPctDep(B)) : null),
         parteCel("Outros gastos por mês", b.o),
         parteCel(`Equipe por mês${s ? " (estimativa)" : ""}`, b.e, b.e.p !== undefined ? h("small", { class: "tabela-gov__obs" }, `${num(b.e.p, 1)}% do valor disponível da verba`) : null),
         h("td", { "data-rotulo": s ? "Total por mês, sem a equipe" : "Total por mês", class: "balanco-num balanco-total" }, h("strong", { class: "num" }, balReais(balTotalM(b))),

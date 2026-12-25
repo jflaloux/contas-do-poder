@@ -277,6 +277,8 @@ const JP_ISO = (m) => `${Math.floor(m / 100)}-${String(m % 100).padStart(2, "0")
 const BAL = (() => { try { return lerDados("balanco.json"); } catch (e) { return null; } })();
 const BAL_FMT = (m) => `${["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][(m % 100) - 1]}/${Math.floor(m / 100)}`;
 const BAL_ULTIMO = BAL ? Math.max(...Object.values(BAL.meta.faixas).flatMap((f) => Object.values(f).map((x) => x[1]))) : 0;
+// um deputado sem a % do limite: o primeiro por nome (Marina Silva, se estiver entre eles)
+const BAL_SEM_PCT = BAL ? (() => { const l = BAL.p.filter((b) => b.k === "d" && b.c.p === undefined).sort((a, b) => a.n.localeCompare(b.n, "pt-BR")); return l.find((b) => b.n === "Marina Silva") || l[0]; })() : null;
 const BAL_ORDEM = (v) => (a, b) => v(b) - v(a) || a.n.localeCompare(b.n, "pt-BR");
 const BAL_ELEG = (b) => (b.t.ok !== undefined ? !!b.t.ok : ["r", "c", "o", "e"].every((c) => !(b[c].n > 0) || b[c].n >= 3)) && b.mc >= 3 && b.t.m != null;
 const BAL_PRIMEIRO = BAL ? BAL.p.filter((b) => b.k === "d" && BAL_ELEG(b)).sort(BAL_ORDEM((b) => b.t.m))[0] : null;
@@ -1328,7 +1330,8 @@ const PAGINAS = [
       if (!ato) f.push("a explicação devia ligar o Ato da Mesa");
       if (!/até quatro trechos aéreos por mês/.test(tx) || !/Ela é do período todo, não de um ano/.test(tx) || /trechos de avião além da cota/.test(tx)) f.push("o texto da explicação não é o atual");
       if (!/pode passar de 100%/.test(tx)) f.push("falta a explicação de por que a % passa de 100%");
-      if (!tem && !/sem % do limite no período/.test(tx)) f.push("o deputado sem % no período devia dizer isso");
+      if (!tem && !/sem % do limite: menos de 3 meses no cargo de fev\\/2023 a dez\\/2025/.test(tx)) f.push("o deputado sem % devia dizer o motivo");
+      if (!/Quem tem menos de 3 meses no cargo nesse período fica sem a %\\./.test(tx)) f.push("falta a frase de quem fica sem a %");
       return f; })()` })),
   // com meses em fechamento, os meses ditos ao lado do total são os da média, e a página diz isso
   { nome: "parcial-meses-da-media", url: ENDERECOS["dep-220715"] ? `/${ENDERECOS["dep-220715"]}?periodo=2026` : null, simular: simularParcial("dep-220715"),
@@ -1336,6 +1339,19 @@ const PAGINAS = [
   ...[202512, null].map((ate) => ({ nome: `deputado-limite-ano-${ate ? "fechado" : "em-curso"}`, url: ENDERECOS["dep-220715"] ? `/${ENDERECOS["dep-220715"]}?periodo=2026` : null,
     simular: simularCampo("dep-220715", "dados.json", (p, meta) => { if (ate) meta.limite_ate = ate; else delete meta.limite_ate; }),
     [ate ? "semPagina" : "pagina"]: [/% do limite de R\$/] })),
+  // um deputado sem a % (menos de 3 meses no cargo nos anos fechados) vê o motivo na linha, no texto copiado e sem rolagem para o lado; um com % vê a %
+  ...[["sem", BAL_SEM_PCT, 375], ["sem-320", BAL_SEM_PCT, 320], ["com", BAL_PESSOA, 375]].map(([caso, b, largura]) => ({ nome: `balanco-pct-${caso}`, acao: true, largura, url: b ? `/balanco?pessoa=${b.id}` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), sem = ${!caso.startsWith("com")};
+      const tr = document.querySelector("#balanco .tabela-balanco tbody tr"), tx = tr.textContent.replace(/\\u00a0/g, " ");
+      const frase = /sem % do limite: menos de 3 meses no cargo de fev\\/2023 a dez\\/2025/;
+      if (frase.test(tx) !== sem) f.push("o motivo de não haver %: " + tx.slice(0, 300));
+      if (!sem && !/[0-9]% do limite/.test(tx)) f.push("falta a % do limite");
+      if (document.documentElement.scrollWidth > innerWidth + 1) f.push("a página rola para o lado");
+      [...tr.querySelectorAll(".link-botao")].find((x) => /^Compartilhar/.test(x.textContent)).click(); await esp(3500);
+      const j = document.querySelector("dialog.janela-img[open]"), a = j && j.querySelector("a.botao--zap"); if (!a) return f.concat(["a janela de compartilhar não abriu"]);
+      const zap = decodeURIComponent(a.href.split("text=")[1] || "");
+      if (frase.test(zap) !== sem) f.push("o texto de compartilhar: " + zap.slice(0, 300));
+      return f; })()` })),
   // as entradas: link no perfil, chamada na página inicial e o link do cabeçalho; e o CSV traz uma linha por pessoa
   { nome: "balanco-entradas", acao: true, url: BAL_PESSOA ? `/${ENDERECOS[BAL_PESSOA.id]}` : null, depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
