@@ -972,7 +972,7 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   em `p.ap` os períodos todos por sair.
 - Verba à espera (`p[].ve`, meses em que a fonte ainda não tem a verba da pessoa; já fora de `mc`): o mês mostra “ainda não publicados”,
   com a nota embaixo do gráfico; o período todo à espera (`aEspera`) fica fora das medianas e rankings de gastos.
-- Congresso, meses ainda em lançamento (`meta.media_ate`; nos períodos, `mgf`, `mcf`, `mef` e `gf`, `cf`, `ef`, `catsf`): a média é o total
+- Congresso, meses ainda em lançamento (`meta.media_ate`; nos períodos, `mgf`, `mcf`, `mef`, o valor deles em `gfv`, `cfv`, `efv`, `catsfv` e a parte da equipe em `pmf`, `mpf`, `epf`): a média é o total
   menos o valor dos meses em curso, dividido pelos meses fechados (`mg - mgf`, `mc - mcf`, `me - mef`, em `naMedia`, no `app.js` e no `gerar.mjs`);
   `mg`, `mc` e `me` seguem com o sentido de sempre, para a página aberta antes de uma publicação não mudar. Na tabela, na dica e no CSV o mês vem
   como “parcial” (no cargo somado, os meses no ministério não); a página diz até que mês vai cada média; parte sem mês fechado diz “em fechamento”

@@ -108,7 +108,7 @@ function simularParcial(id, mudaPer = () => {}, mudaT = (t) => t) {
 // só um mês em 2026 (ou 2027), todo parcial: sem média de nenhuma parte
 const soUmMes = (mes) => (per) => {
   const k = String(Math.floor(mes / 100));
-  per[k] = { m: 1, mg: 1, mc: 1, me: 1, mgf: 1, mcf: 1, mef: 1, g: 10000, gf: 10000, c: 500, cf: 500, e: 90000, ef: 90000, pm: 0, mp: 0, pu: 10, cats: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 }, catsf: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 } };
+  per[k] = { m: 1, mg: 1, mc: 1, me: 1, mgf: 1, mcf: 1, mef: 1, g: 10000, gfv: 10000, c: 500, cfv: 500, e: 90000, efv: 90000, pm: 0, mp: 0, pu: 10, cats: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 }, catsfv: { salario: 10000, cota_parlamentar: 500, assessores_gabinete: 90000 } };
 };
 const tUmMes = (mes) => () => [[mes, 10000, 500, 90000, 10, 0]];
 const IDS_COMP = (() => {
@@ -1012,7 +1012,7 @@ const PAGINAS = [
     ["parcial-senador-licenciado", "sen-6336", "2026", simularParcial("sen-6336", (per) => Object.assign(per["2026"], { mg: 0, mc: 0, mgf: 0, mcf: 0, g: 0, c: 0 }), (t) => t.map((x) => [x[0], 0, 0, ...x.slice(3)])),
       [["#contracheque .resumo-partes", /—/]], [["#contracheque .resumo-partes", /em fechamento/]], []],
     // único pagamento do período: a parcela do 13º de dezembro
-    ["parcial-so-dezembro", "sen-5016", "2026", simularParcial("sen-5016", (per) => { for (const k of ["2026", "leg"]) Object.assign(per[k], { mg: 1, mgf: 1, gf: per[k].g }); }),
+    ["parcial-so-dezembro", "sen-5016", "2026", simularParcial("sen-5016", (per) => { for (const k of ["2026", "leg"]) Object.assign(per[k], { mg: 1, mgf: 1, gfv: per[k].g }); }),
       [["#contracheque", /Sem média do que vai para o bolso em 2026: o único pagamento é o de dezembro de 2026, a parcela do 13º, que ainda está em fechamento\./]],
       [["#contracheque .resumo-partes", /R\$ 0(?![,.\d])/]], []],
     // no cargo somado, os meses no ministério não são cortados

@@ -290,12 +290,16 @@
     return ms.length === 1 ? `${pg} de uma vez em ${fmtMes(ms[0])}` : ms.length > 3 ? `${pg} em ${ms.length} pagamentos` : ms.length ? `${pg} em ${listaE(ms.map(fmtMes))}` : `${pg} de uma vez no período`;
   };
   // Congresso (deputados, senadores e "tudo junto"): os meses depois de meta.media_ate ainda recebem lançamentos. Entram no total e ficam fora da média
-  // (o dados já tira: gf, cf, ef, catsf; mg, mc e me vêm sem eles). Por parte (g: bolso, c: gastos, e: equipe): 1 = o período tem meses parciais;
+  // (o dados diz quantos e quanto: mgf, mcf, mef e gfv, cfv, efv). Por parte (g: bolso, c: gastos, e: equipe): 1 = o período tem meses parciais;
   // 2 = todos os meses da pessoa no período são parciais, e não há média ("em fechamento", nunca R$ 0). Sem media_ate, nada muda
   const INC = "em fechamento";
   // Meses que entram na média de cada parte (g: o que vai para o bolso; c: gastos; e: equipe): os do período (mg, mc, me) menos os que a
   // Câmara e o Senado ainda lançam (mgf, mcf, mef). O valor deles (gf, cf, ef) fica no total e sai da conta.
   const naMedia = (r, x) => r[`m${x}`] - (r[`m${x}f`] || 0);
+  // valor que fica no total e fora da média: o dos meses sem o dado fechado nas Câmaras e Assembleias (gf, cf, catsf) e o dos meses que o
+  // Congresso ainda lança (gfv, cfv, efv, catsfv)
+  const fora = (r) => ({ g: (r.gf || 0) + (r.gfv || 0), c: (r.cf || 0) + (r.cfv || 0), e: r.efv || 0 });
+  const catsFora = (r) => Object.entries(r.catsfv || {}).reduce((o, [c, v]) => ({ ...o, [c]: (o[c] || 0) + v }), { ...(r.catsf || {}) });
   const casaMedia = (p) => (p.k === "d" || p.k === "s" ? p.k : p.k === "j" && p.cg ? (S.porId.get(p.cg[1].id) || {}).k : null);
   const mediaAte = (p) => (((S.D.meta || {}).media_ate || {})[casaMedia(p)]) || null;
   function parciais(p, k) {
@@ -322,16 +326,17 @@
     const aParte = p && p.k === "t"; // Judiciário: as diárias ficam fora do total
     if (!r || !r.m) return null;
     const unicos = unicosDe(p, k, r.cats), unico = unicos ? Object.values(unicos).reduce((a, b) => a + b, 0) : 0;
-    const gf = r.gf || 0, cf = r.cf || 0; // meses fora da média (gf, cf, catsf): ficam no total do período e saem do que se divide por mg e mc
+    const { g: gf, c: cf, e: ef } = fora(r); // meses fora da média: ficam no total do período e saem da conta
     const dg = naMedia(r, "g"), dc = naMedia(r, "c"), de = naMedia(r, "e");
-    const gm = dg ? (r.g - gf - unico) / dg : 0, cm = dc ? (r.c - cf) / dc : 0, em = de ? (r.e - (r.ef || 0)) / de : 0;
+    const gm = dg ? (r.g - gf - unico) / dg : 0, cm = dc ? (r.c - cf) / dc : 0, em = de ? (r.e - ef) / de : 0;
+    const pm = r.pm - (r.pmf || 0), mp = r.mp - (r.mpf || 0), ep = (r.ep ?? r.e) - (r.epf || 0); // a equipe nos meses da média
     let catsMes = r.cats; // as categorias que entram no "por mês" (sem o pagamento único)
     if (unicos) { catsMes = { ...r.cats }; for (const [c, v] of Object.entries(unicos)) { catsMes[c] -= v; if (Math.abs(catsMes[c]) < 0.5) delete catsMes[c]; } }
     return {
-      m: r.m, mg: r.mg, mc: r.mc, me: r.me, mgf: r.mgf, mcf: r.mcf, mef: r.mef, g: r.g, c: r.c, e: r.e, cats: r.cats, catsMes, unico, unicos, gf, cf, catsf: r.catsf || {},
+      m: r.m, mg: r.mg, mc: r.mc, me: r.me, mgf: r.mgf, mcf: r.mcf, mef: r.mef, g: r.g, c: r.c, e: r.e, cats: r.cats, catsMes, unico, unicos, gf, cf, catsf: catsFora(r),
       gm, cm, em, tm: aParte ? gm : gm + cm, inc: parciais(p, k),
       // null: há o custo da equipe e falta a contagem (não são zero pessoas). 0: zero de verdade, sem custo
-      pessoas: r.pm ? r.pm / r.mp : r.e > 0 ? null : 0, pessoasHoje: r.pu, porPessoa: r.pm ? (r.ep ?? r.e) / r.pm : r.e > 0 ? null : 0,
+      pessoas: pm ? pm / mp : r.e > 0 ? null : 0, pessoasHoje: r.pu, porPessoa: pm ? ep / pm : r.e > 0 ? null : 0,
     };
   }
   // Câmara do Rio: período sem salário achado na folha (a pessoa ficou só alguns dias no cargo). Não sabemos se foi zero: nunca R$ 0
@@ -350,7 +355,7 @@
     return `A folha ${ms.length ? `de ${listaE(ms)}` : "deste período"} ainda está sem ${(casaDe(p) || {}).ganha_falta || "parte dos pagamentos"}: por isso não há a média por mês.`; };
   function porMes(r, cat) {
     const div = divisorCat(r, cat);
-    return div ? ((r.cats[cat] || 0) - ((r.catsf || {})[cat] || 0)) / div : 0;
+    return div ? ((r.cats[cat] || 0) - (catsFora(r)[cat] || 0)) / div : 0;
   }
   // parte (%) de quem trabalha no Brasil que ganha menos que x salários mínimos por mês (PNAD Contínua do IBGE, em
   // meta().renda.grade: pares [x, %]). Interpola em linha reta entre os pontos, o que dá um valor um pouco menor que o real
@@ -382,7 +387,7 @@
     if (anos.some((a) => p.per[a] && p.per[a].m > 0 && !meta().salario_minimo[a])) return null;
     const um = (chave, meses) => {
       let soma = 0, n = 0;
-      for (const a of anos) { const r = p.per[a]; if (!r || !r[meses]) continue; soma += (r[chave] - (chave === "g" ? somaUnicos(p, a, r.cats) + (r.gf || 0) : chave === "c" ? (r.cf || 0) : 0)) / meta().salario_minimo[a]; n += r[meses]; }
+      for (const a of anos) { const r = p.per[a]; if (!r || !r[meses]) continue; soma += (r[chave] - fora(r)[chave] - (chave === "g" ? somaUnicos(p, a, r.cats) : 0)) / meta().salario_minimo[a]; n += naMedia(r, chave); }
       return n ? soma / n : 0;
     };
     if (campo === "g") return um("g", "mg");
@@ -410,7 +415,7 @@
       : p.k === "s" ? "Nos dados do Senado, o 13º aparece em junho e no fim do ano."
       : p.k === "e" || p.k === "j" ? "Nos dados do governo federal, o 13º aparece em junho e no fim do ano."
       : "O 13º é pago de uma vez ou em parcelas, nos meses que o órgão define (são os meses mais altos do mês a mês).";
-    return `${reais((r.cats[c] || 0) - ((r.catsf || {})[c] || 0))} de ${nome} pagos ${nomePeriodo(k, false)}, divididos pelos ${naMedia(r, "g")} meses com pagamento do período${/^\d{4}$/.test(k) ? (naMedia(r, "g") === 12 ? ` (o ${nome} do ano ÷ 12)` : " (o período não tem 12 meses)") : ""}. ${quando} Aqui ele aparece dividido pelos meses do período, para somar com o resto do mês.`;
+    return `${reais((r.cats[c] || 0) - (catsFora(r)[c] || 0))} de ${nome} pagos ${nomePeriodo(k, false)}, divididos pelos ${naMedia(r, "g")} meses com pagamento do período${/^\d{4}$/.test(k) ? (naMedia(r, "g") === 12 ? ` (o ${nome} do ano ÷ 12)` : " (o período não tem 12 meses)") : ""}. ${quando} Aqui ele aparece dividido pelos meses do período, para somar com o resto do mês.`;
   }
   const plural = (g) => {
     const t = tipoG(g), c = infoG(g);
@@ -1054,7 +1059,7 @@
   const endereco = () => (($('meta[name="endereco-do-site"]') || {}).content || "").replace(/#.*$/, "");
   const dominio = () => endereco().replace(/^https?:\/\//, "").replace(/\/$/, "") || "contasdopoder.com";
   // as estatísticas da equipe sem a contagem (resumo().pessoas null): "—", nunca 0
-  const pessoasNum = (r) => (r.pessoas === null ? "—" : num(r.pessoas, r.pessoas < 10 ? 1 : 0));
+  const pessoasNum = (r) => (r.inc.e === 2 ? INC : r.pessoas === null ? "—" : num(r.pessoas, r.pessoas < 10 ? 1 : 0));
   const SEM_CONTAGEM = "sem a contagem neste período";
   const pessoasTxt = (n) => `${num(n, n < 10 && n % 1 ? 1 : 0)} ${Math.round(n) === 1 ? "pessoa" : "pessoas"}`;
   // endereços das páginas: /guilherme-boulos (site/dados/enderecos.json), /cidade/sao-paulo-sp, /governador/sp. O período
@@ -2075,7 +2080,7 @@
           avisoEquipe(p),
           h("div", { class: "estatisticas", style: "padding:6px 22px 0" },
             estatistica("Custo da equipe", equipeTxt(r), r.inc.e === 2 ? "os meses do período ainda estão sendo lançados" : mediaAteTxt(p, r, "e") ? `por mês, ${mediaAteTxt(p, r, "e")}` : "por mês"),
-            estatistica("Pessoas", r.inc.e === 2 ? INC : pessoasNum(r), r.inc.e === 2 ? "" : r.pessoas === null ? SEM_CONTAGEM : r.pessoasHoje ? `em média; ${r.pessoasHoje} no último mês` : "em média"),
+            estatistica("Pessoas", pessoasNum(r), r.inc.e === 2 ? "" : r.pessoas === null ? SEM_CONTAGEM : r.pessoasHoje ? `em média; ${r.pessoasHoje} no último mês` : "em média"),
             estatistica("Por pessoa", r.porPessoa ? reais(r.porPessoa) : "—", "por mês, em média")),
           h("p", { class: "nota", style: "padding:8px 22px 0" }, legisl(p) ? ((casaDe(p) || {}).equipe_nota || `Assessores do gabinete, pela folha de pagamento da ${nomeCasa(p)}.`)
             : casaBase(p) === "d"
@@ -2356,7 +2361,7 @@
       avisoEquipe(p),
       h("div", { class: "estatisticas" },
         estatistica("Custo da equipe por mês", equipeTxt(r), mediaAteTxt(p, r, "e") || (C.em && r.inc.e !== 2 ? `Mediana: ${reais(C.em)}` : null)),
-        estatistica("Pessoas", pessoasNum(r), r.pessoas === null ? SEM_CONTAGEM : C.pessoas ? `Mediana: ${num(C.pessoas, 0)}` : null),
+        estatistica("Pessoas", pessoasNum(r), r.inc.e === 2 ? "" : r.pessoas === null ? SEM_CONTAGEM : C.pessoas ? `Mediana: ${num(C.pessoas, 0)}` : null),
         estatistica("Média por pessoa", r.porPessoa ? reais(r.porPessoa) : "—", C.porPessoa ? `Mediana: ${reais(C.porPessoa)}` : null)),
       caixa,
       tabela(["Mês", "Custo da equipe", "Pessoas", "Por pessoa"], pontos.map((q) => [nomeMes(q), `${reais(q.e)}${parcial(q)}`, q.pes ? String(q.pes) : "—", q.pes ? reais(q.e / q.pes) : "—"]), "Equipe do gabinete, mês a mês"),
@@ -4087,7 +4092,7 @@
     const porNome = (a, b) => a.n.localeCompare(b.n, "pt-BR");
     const ultimo = (q) => q.u || (() => { const x = (q.t || []).filter((y) => y[1]).pop(); return x ? [x[0], x[1]] : null; })();
     const linha = (q) => {
-      const u = ultimo(q), r = q.per.leg, med = r && naMedia(r, "g") ? (r.g - (r.gf || 0)) / naMedia(r, "g") : 0;
+      const u = ultimo(q), r = q.per.leg, med = r && naMedia(r, "g") ? (r.g - fora(r).g) / naMedia(r, "g") : 0;
       return pessoaLinha(q, [funcoesAtuais(q) || q.g, u ? `${reais(u[1])} em ${fmtMes(u[0])}` : null, med ? `média de ${reais(med)} por mês` : null].filter(Boolean).join(" · "),
         urlDe(q.id), () => { S.origem = "judiciario"; });
     };

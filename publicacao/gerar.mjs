@@ -538,6 +538,9 @@ const cidades = { ...(CAM.meta.cidades || {}), ...(PRE.meta.cidades || {}) };
 const INC = "em fechamento";
 // a mesma regra do app.js (naMedia): os meses do período menos os que o Congresso ainda lança
 const naMedia = (r, x) => r[`m${x}`] - (r[`m${x}f`] || 0);
+// a mesma regra do app.js (fora, catsFora)
+const fora = (r) => ({ g: (r.gf || 0) + (r.gfv || 0), c: (r.cf || 0) + (r.cfv || 0), e: r.efv || 0 });
+const catsFora = (r) => Object.entries(r.catsfv || {}).reduce((o, [c, v]) => ({ ...o, [c]: (o[c] || 0) + v }), { ...(r.catsf || {}) });
 const casaMedia = (p) => (p.k === "d" || p.k === "s" ? p.k : p.k === "j" && p.cg ? (D.p.find((q) => q.id === p.cg[1].id) || {}).k : null);
 const mediaAte = (p) => ((D.meta.media_ate || {})[casaMedia(p)]) || null;
 function parciais(p, k) {
@@ -676,12 +679,12 @@ function detalhePessoaHTML(p, k, r) {
   for (const c of UNICOS[p.k] || []) if (r.cats[c]) unicos[c] = r.cats[c];
   const catsMes = { ...r.cats };
   for (const [c, v] of Object.entries(unicos)) { catsMes[c] -= v; if (Math.abs(catsMes[c]) < 0.5) delete catsMes[c]; }
-  for (const [c, v] of Object.entries(r.catsf || {})) if (catsMes[c] !== undefined) { catsMes[c] -= v; if (Math.abs(catsMes[c]) < 0.5) delete catsMes[c]; } // meses fora da média: no total, fora do por mês
+  for (const [c, v] of Object.entries(catsFora(r))) if (catsMes[c] !== undefined) { catsMes[c] -= v; if (Math.abs(catsMes[c]) < 0.5) delete catsMes[c]; } // meses fora da média: no total, fora do por mês
   const nomeC = (c) => { const n = (nomes[c] || { nome: c }).nome; return (p.k === "v" || p.k === "a") && c === "auxilios" ? "Auxílios" : c === "decimo_terceiro" && MEDIA_PAGA_P.has(c) ? `${n} (média por mês)` : c === "ferias" ? n.replace(/ \((.*)\)$/, " (média por mês; $1)").replace(/^(Férias)$/, "$1 (média por mês)") : n; };
   const linha = (c, div) => (catsMes[c] && div ? `<tr><td>${esc(nomeC(c))}</td><td class="num">${rateio[c] ? "≈ " : ""}${esc(reais(catsMes[c] / div))}</td></tr>` : "");
   const sem = (nome, valor, det) => `<tr><td>${esc(nome)}<small class="tabela-gov__obs">${esc(det)}</small></td><td class="num">${esc(valor)}</td></tr>`;
   const inc = parciais(p, k);
-  const gm = naMedia(r, "g") ? (r.g - (r.gf || 0) - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - (r.cf || 0)) / naMedia(r, "c") : 0;
+  const gm = naMedia(r, "g") ? (r.g - fora(r).g - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - fora(r).c) / naMedia(r, "c") : 0;
   const ganha = semBolso(p, k) ? sem("Salário", "—", fraseSemBolso(p, k)) : inc.g === 2 ? sem("Salário e auxílios", INC, "Os meses deste período ainda estão sendo lançados.") : ORDEM_GANHA_P.map((c) => linha(c, naMedia(r, "g"))).join("");
   let custa;
   if (inc.c === 2) custa = sem(maiuscula(gastosNome(p)), INC, "Os meses deste período ainda estão sendo lançados.");
@@ -699,7 +702,7 @@ function detalhePessoaHTML(p, k, r) {
     + `<p class="discreto pequeno">Cada valor é a média por mês do período (o total ÷ os meses com pagamento), em valor bruto.</p>`
     + tab("Vai para o bolso, por mês", `<tr><th colspan="2">Vai para o bolso</th></tr>${ganha}`)
     + tab(tituloCusta, `<tr><th colspan="2">${esc(tituloCusta)}</th></tr>${custa}`)
-    + `<p class="nota">${semBolso(p, k) ? "" : inc.g === 2 ? `<strong>Custo por mês: ${INC}.</strong>` : total > 0 ? `<strong>${soRecebeHTML(p, k, r) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>` : ""}${parciais(p, k).e === 2 ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${INC}.` : r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais((r.e - (r.ef || 0)) / naMedia(r, "e")))} por mês${r.pm ? `, em média ${esc(num(r.pm / r.mp, r.pm / r.mp < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
+    + `<p class="nota">${semBolso(p, k) ? "" : inc.g === 2 ? `<strong>Custo por mês: ${INC}.</strong>` : total > 0 ? `<strong>${soRecebeHTML(p, k, r) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>` : ""}${parciais(p, k).e === 2 ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${INC}.` : r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais((r.e - fora(r).e) / naMedia(r, "e")))} por mês${r.pm - (r.pmf || 0) > 0 ? `, em média ${esc(num((r.pm - (r.pmf || 0)) / (r.mp - (r.mpf || 0)), (r.pm - (r.pmf || 0)) / (r.mp - (r.mpf || 0)) < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
     + (!semViagem(p, k) && notaViagens(p, k) ? `<p class="nota">${esc(notaViagens(p, k))}</p>` : "")
     + (r.me && p.k === "s" && AVISO_EQUIPE_SENADO ? `<p class="aviso">${AVISO_EQUIPE_SENADO}</p>` : "")
     + (Object.keys(unicos).length ? `<p class="nota">Pago de uma vez, fora da média por mês: ${Object.entries(unicos).map(([c, v]) => `${esc((nomes[c] || { nome: c }).nome.toLowerCase())}, ${esc(reais(v))}`).join("; ")}.</p>` : "")
@@ -762,7 +765,7 @@ function previaPessoa(p, k, r, texto) {
   const rotulo = { e: "Contracheque do cargo", j: "Contracheque dos dois cargos, somados", p: "Contracheque do cargo", g: "Contracheque do cargo", t: "Contracheque do cargo" }[p.k] || "Contracheque do mandato";
   let resumo = "";
   if (r) {
-    const gm = naMedia(r, "g") ? (r.g - (r.gf || 0) - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - (r.cf || 0)) / naMedia(r, "c") : 0, salMin = (D.meta.salario_minimo || {})[k];
+    const gm = naMedia(r, "g") ? (r.g - fora(r).g - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - fora(r).c) / naMedia(r, "c") : 0, salMin = (D.meta.salario_minimo || {})[k];
     // Câmara sem a verba na fonte que lemos (verba_nome nulo e sem sem_verba): "não publicados", e não R$ 0 (a mesma regra do app.js, verbaNaoLida)
     const naoLida = gastosNaoLidos(p, k), inc = parciais(p, k);
     // "não há" (a Câmara não tem a verba) ou "—" (nenhum mês de gasto): nunca R$ 0 (a mesma regra do app.js, gastosTxt)
@@ -829,7 +832,7 @@ function descricaoPessoa(p, k, r, texto, rotulo) {
   const MAX = 155;
   if (!r && p.k === "g" && !p.x && texto.length > MAX) return `${p.n} governou ${aUF(p.uf)} em exercício ${periodoG(p)}. Quanto recebeu, com números oficiais e a fonte de cada valor.`; // quem saiu: no passado
   if (!r) return texto.length <= MAX ? texto : `Veja quanto ${p.n} recebe e quanto custa por mês, com números oficiais e a fonte de cada valor.`;
-  const gm = naMedia(r, "g") ? (r.g - (r.gf || 0) - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - (r.cf || 0)) / naMedia(r, "c") : 0, quando_ = nomeK(k, p);
+  const gm = naMedia(r, "g") ? (r.g - fora(r).g - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - fora(r).c) / naMedia(r, "c") : 0, quando_ = nomeK(k, p);
   const fonte = p.k === "v" ? `da ${casaDoVereador(p)}` : p.k === "a" ? `da ${(estados[p.uf] || {}).casa || "Assembleia Legislativa"}`
     : p.k === "p" ? `da Prefeitura ${deCidade(p.cid, (cidades[p.cid] || {}).n || "")}` : p.k === "t" ? fonteJ(p) : p.k === "g" ? (p.fonte === "lei" ? "da lei do Estado" : "da folha do Estado") : FONTE[p.k];
   const cauda = [`Dados oficiais ${fonte}, com a fonte.`, "Dados oficiais, com a fonte.", ""];
@@ -872,7 +875,7 @@ const depUF = (uf) => (uf === "DF" ? "deputados distritais" : "deputados estadua
 function custoMes(p, k) {
   const r = p.per && p.per[k];
   if (!r || !r.m) return null;
-  const gm = naMedia(r, "g") ? (r.g - (r.gf || 0) - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - (r.cf || 0)) / naMedia(r, "c") : 0;
+  const gm = naMedia(r, "g") ? (r.g - fora(r).g - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - fora(r).c) / naMedia(r, "c") : 0;
   return { m: r.m, mc: r.mc, inc: parciais(p, k), gm, cm, tm: p.k === "t" ? gm : gm + cm };
 }
 // quem entra na lista de um cargo: no cargo hoje, com pelo menos 3 meses no ano e valor positivo; do maior custo ao menor (empate: nome).
@@ -970,7 +973,7 @@ for (const p of pessoas) {
   else if (!r && p.k === "g") texto = `${rotulo}. Não há pagamentos a ${p.n} na folha de pagamento ${deUF(p.uf)} publicada até ${MESES[(p.um % 100) - 1]}/${Math.floor(p.um / 100)}. Veja o salário do cargo e as notas sobre o estado.`;
   else if (!r) texto = `${rotulo}. Veja quanto recebe e quanto custa por mês, com números oficiais.`;
   else {
-    const gm = naMedia(r, "g") ? (r.g - (r.gf || 0) - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - (r.cf || 0)) / naMedia(r, "c") : 0;
+    const gm = naMedia(r, "g") ? (r.g - fora(r).g - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - fora(r).c) / naMedia(r, "c") : 0;
     const fonte = p.k === "v" ? `da ${casaDoVereador(p)}` : p.k === "a" ? `da ${(estados[p.uf] || {}).casa || "Assembleia Legislativa"}`
       : p.k === "p" ? `da Prefeitura ${deCidade(p.cid, (cidades[p.cid] || {}).n || "")}` : p.k === "t" ? fonteJ(p) : FONTE[p.k];
     // no Congresso e no governo federal, o bolso tem também o 13º (vereador e deputado estadual com o salário da lei, não)
@@ -1505,7 +1508,7 @@ if (judiciario.length) {
   const bloco = ([sigla, o]) => {
     const ps = judiciario.filter((p) => p.org === sigla && p.x).sort((a, b) => a.n.localeCompare(b.n, "pt-BR"));
     const linha = (p) => {
-      const r = p.per.leg, med = r && naMedia(r, "g") ? (r.g - (r.gf || 0)) / naMedia(r, "g") : 0;
+      const r = p.per.leg, med = r && naMedia(r, "g") ? (r.g - fora(r).g) / naMedia(r, "g") : 0;
       return `<li><a href="/${esc(END.p[p.id] || p.id)}">${esc(p.n)}</a> <small>${esc(p.g)}${med ? ` · ${esc(reais(med))} por mês, em média, desde jan/2025` : ""}</small></li>`;
     };
     return `<h2 class="h3">${esc(o.n)} (${esc(sigla)})</h2><p class="discreto">${ps.length} no cargo · dados até ${mesTxt(o.ultimo_mes)}${viaDJB(o.via) ? (Object.values(o.fonte_mes || {}).some((u) => !/dadosjusbr/i.test(u)) ? " · via DadosJusBr e consulta oficial" : " · via DadosJusBr") : ""}</p><ul class="lista">${ps.map(linha).join("")}</ul>`;
