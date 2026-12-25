@@ -735,8 +735,9 @@ O CSV (uma linha por pessoa, CC BY 4.0) traz as mesmas colunas, com avisos e o e
 `recebeu_ajuda_de_custo`, `total`) vão até o último mês publicado, com os meses ainda em lançamento; a média, os meses de
 cada parte e a verba de gabinete disponível (`*_media_mensal`, `*_meses`, `equipe_gabinete_valor_disponivel_no_periodo`,
 `equipe_gabinete_pct_do_disponivel`), só até o último mês fechado de cada parte (`meta.faixas_media`); o limite da cota e a
-% (`cota_limite_no_periodo`, `cota_pct_do_limite`), só os anos fechados (até `meta.limite_ate`). Por isso `cota_total` ÷
-`cota_limite_no_periodo` não dá `cota_pct_do_limite`.
+% (`cota_limite_no_periodo`, `cota_pct_do_limite`), só os anos fechados (até `meta.limite_ate`; a %, só com 3 meses no cargo
+nesse período, e o limite vazio sem nenhum mês no cargo nele). Por isso `cota_total` ÷ `cota_limite_no_periodo` não dá
+`cota_pct_do_limite`.
 
 - **Meses no cargo** pelos dias em exercício: Câmara, o histórico de cada deputado na API de dados abertos
   (`/deputados/{id}/historico`, guardado em `dados/referencia/camara_historico.json`; o robô relê quem falta, quem
@@ -755,14 +756,19 @@ cada parte e a verba de gabinete disponível (`*_media_mensal`, `*_meses`, `equi
   diária sem dia no cargo). Equipe do Senado: a estimativa de cada mês × a fração no cargo. Com menos de 1 mês no divisor, não há média; nas comparações, só quem tem 3 meses ou mais em
   cada parte do total (`t.ok`; Senado: sem a equipe estimada, `t.ts`/`t.ms`).
 - **Limite da cota da Câmara**: `dados/referencia/limites_cota_camara_historico.csv` (Ato da Mesa nº 270/2023 até
-  19/2/2026; Ato da Mesa nº 244/2026 depois), dia a dia nos dias em exercício (Ato da Mesa nº 43/2009, art. 11); nota de
-  um mês sem exercício entra no gasto sem criar limite. A % conta só os anos fechados, com o gasto e o limite dos mesmos
-  meses, até o último dezembro fechado da cota (`balanco.limite_ate`, `meta.limite_ate` no `balanco.json` e no `dados.json`;
-  o ano entra quando o dezembro dele fechar, com os 90 dias das notas): dentro do ano, o saldo se acumula (Ato da Mesa nº
-  43/2009, art. 13) e o gasto acumulado passa do limite acumulado num mês e fica abaixo dele depois (dos 387 deputados no
-  cargo o mandato todo, passavam de 100% em agosto e terminaram o ano em 100% ou menos 24 de 95 em 2023, 50 de 118 em 2024 e
-  57 de 175 em 2025), e cortar no meio
-  do ano muda a %. Quem só tem meses do ano em curso fica sem %. Até 12/2026, a % ia até o último mês publicado, e o arquivo
+  19/2/2026; Ato da Mesa nº 244/2026 depois), dia a dia nos dias em exercício (Ato da Mesa nº 43/2009, art. 11). A % conta
+  só os anos fechados, até o último dezembro fechado da cota: no gasto, tudo o que foi lançado neles, com os estornos,
+  também em meses fora do cargo (antes da posse, na licença ou depois da saída), como no total; no limite, só os dias no
+  cargo. Quem tem menos de 3 meses no cargo nesse período (`meta.meses_minimos_mediana`, contados como na média da cota)
+  fica sem % própria, mas o gasto e o limite dele entram na % da Câmara e do estado; sem nenhum mês no cargo nele, o
+  limite fica vazio no CSV. O último mês da conta sai de `balanco.limite_da_cota`, sobre os meses da média
+  (`balanco.meses_da_media`), no `meta.limite_ate` do `balanco.json` e no do `dados.json` (`site.limite_da_cota`, com os
+  mesmos lançamentos e meses fechados), com ou sem o corte dos fechados. O ano entra quando o dezembro dele fechar, com os
+  90 dias das notas: cortar no meio do ano muda a % (dos 387 deputados no cargo o mandato todo, passavam de 100% do limite
+  acumulado em agosto e terminaram o ano em 100% ou menos 24 de 95 em 2023, 50 de 118 em 2024 e 57 de 175 em 2025). A %
+  é sobre o limite-base do estado; a regra paga, além dele, até quatro trechos aéreos por mês (art. 2º, § 3º), um
+  adicional para alguns cargos (art. 1º, § 1º) e as missões do Parlasul (art. 1º, § 3º), e por isso a % pode passar de
+  100%. Até 12/2026, a % ia até o último mês publicado, e o arquivo
   dizia quantos deputados passavam de 100% (`acima_100`; agora só o texto "alguns", nunca número, para a página aberta
   com o código anterior não contar sozinha: `balanco.ACIMA_100_COMPAT`, sai no próximo push do Congresso). Do Senado não há tabela aberta por estado: sem %. **Valor da
   verba de gabinete da Câmara** (`e.p`): `dados/referencia/teto_verba_gabinete_camara.csv`, estimado pela página de

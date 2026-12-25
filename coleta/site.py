@@ -610,8 +610,8 @@ def executar():
             # os meses seguintes ainda recebem lançamentos e ficam fora da média por mês (mgf, mcf, mef e gfv, cfv, efv em
             # cada período)
             "media_ate": {k: {n: v for n, v in f.items() if v} for k, f in fechados.items()},
-            # o último mês da conta da % do limite da cota da Câmara (só anos fechados, como no balanço: balanco.limite_ate)
-            "limite_ate": balanco.limite_ate((fechados.get("d") or {}).get("c")),
+            # o último mês da conta da % do limite da cota da Câmara (só anos fechados), a mesma conta do balanço
+            "limite_ate": limite_da_cota(lanc, fechados),
             "salario_minimo": {str(k): v for k, v in meta["salario_minimo"].items()},
             "renda": _renda(),
             "categorias": meta["categorias"],
@@ -633,6 +633,13 @@ def executar():
         balanco.executar(lanc, politicos, meta, fechados=fechados)
     except Exception as e:  # noqa: BLE001
         log(f"Balanço: falhou ({type(e).__name__}: {e}); fica o arquivo anterior")
+
+
+def limite_da_cota(lanc, fechados):
+    """meta.limite_ate do dados.json: a mesma função e a mesma entrada do meta.limite_ate do balanco.json (os meses da média da
+    cota da Câmara, `balanco.meses_da_media`, com os lançamentos e os meses fechados que vão para `balanco.executar`). Sem
+    corte dos fechados, os dois dizem o último dezembro dos meses publicados, nunca um None e o outro um mês."""
+    return balanco.limite_da_cota(balanco.meses_da_media(lanc, fechados, avisar=False)[4])
 
 
 def _renda():

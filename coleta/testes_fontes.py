@@ -1065,6 +1065,50 @@ def executar():
     except (AttributeError, TypeError, KeyError):
         ok6 = False
     caso("Balanço: a % do limite da cota conta só os anos fechados (por pessoa e na Casa); quem só tem o ano em curso fica sem %", ok6)
+    # terceira revisão (25/12/2026): com menos de 3 meses no cargo nos anos fechados, sem % própria (a de quem ficou poucos dias
+    # saía 0,0% ou negativa por um estorno de antes da posse), mas o gasto e o limite entram na % da Casa; o estorno de um mês
+    # fora do cargo entra no gasto; sem mês no cargo nos anos fechados, o limite fica vazio no CSV
+    L8 = L6 + [lin("dep-9", 202405, "custa", "cota_parlamentar", -2000), lin("dep-9", 202411, "custa", "cota_parlamentar", 10000),
+               lin("dep-9", 202412, "custa", "cota_parlamentar", 20000), lin("dep-10", 202402, "custa", "cota_parlamentar", -5000)]
+    L8 += [lin("dep-10", 202400 + m, "custa", "cota_parlamentar", 30000) for m in range(3, 13)]
+    L8 += [lin("dep-9", am, "ganha", "salario", 46366.19) for am in (202411, 202412, 202501)]
+    L8 += [lin("dep-10", 202400 + m, "ganha", "salario", 46366.19) for m in range(3, 13)]
+    pol8 = pol6 + [{"id": "dep-9", "casa": "camara", "nome": "H", "uf": "SP"}, {"id": "dep-10", "casa": "camara", "nome": "I", "uf": "SP"}]
+    hist8 = {**hist6, "9": [["2024-11-15", 57, "Exercício"], ["2025-01-10", 57, "SUPLENCIA"]],
+             "10": [["2024-03-01", 57, "Exercício"], ["2025-01-01", 57, "SUPLENCIA"]]}
+    try:
+        df8 = balanco.calcular(pd.DataFrame(L8), pol8, hist8, hoje=date(2025, 6, 30),
+                               fechados={"d": {"g": 202505, "c": 202505, "e": 202505}})[0]
+        d8 = df8.set_index("id")
+        from datetime import timedelta
+        lim9 = balanco.limite_dos_dias(vig6, [date(2024, 11, 15) + timedelta(days=i) for i in range(47)])
+        lim10 = sum(balanco.limite_do_mes(vig6, 202400 + m) for m in range(3, 13))
+        bl8 = balanco._bloco(df8, "c", lim=True)
+        csv8 = balanco._csv(df8, {}).set_index("nome")
+        ok8 = (pd.isna(d8.loc["dep-9", "c_pct"]) and abs(d8.loc["dep-9", "c_lim"] - lim9) < 0.01
+               and abs(d8.loc["dep-9", "c_gasto_lim"] - 28000) < 0.01
+               and abs(d8.loc["dep-10", "c_gasto_lim"] - 295000) < 0.01 and abs(d8.loc["dep-10", "c_pct"] - 295000 / lim10 * 100) < 1e-6
+               and abs(bl8["pct"] - round((480000 + 28000 + 295000) / (lim24 + lim9 + lim10) * 100, 1)) < 0.05
+               and abs(bl8["pmd"] - round((480000 / lim24 + 295000 / lim10) / 2 * 100, 1)) < 0.05
+               and csv8.loc["G", "cota_limite_no_periodo"] == "" and csv8.loc["H", "cota_pct_do_limite"] == ""
+               and csv8.loc["H", "cota_limite_no_periodo"] != "")
+    except (AttributeError, TypeError, KeyError):
+        ok8 = False
+    caso("Balanço: a % do limite só com 3 meses no cargo nos anos fechados; o estorno fora do cargo entra no gasto; a Casa soma todos", ok8)
+    # o meta.limite_ate do dados.json e o do balanco.json: a mesma conta, com e sem o corte dos fechados (sem corte, a 58ª
+    # legislatura dizia None num arquivo e 202512 no outro)
+    try:
+        from . import site as site_mod
+        lim_site = getattr(site_mod, "limite_da_cota",
+                           lambda lanc, f: balanco.limite_ate(((f or {}).get("d") or {}).get("c")))
+        iguais = []
+        for f8 in (None, {"d": {"g": 202505, "c": 202505, "e": 202505}}, {"d": {"g": 202505, "c": 202412, "e": 202505}}):
+            fx = balanco.calcular(pd.DataFrame(L8), pol8, hist8, hoje=date(2025, 6, 30), fechados=f8)[1]
+            iguais.append((lim_site(pd.DataFrame(L8), f8 or {}), balanco.meta_cota(fx)["limite_ate"]))
+        ok9 = all(a == b for a, b in iguais) and [b for _, b in iguais] == [202412, 202412, 202412]
+    except (AttributeError, TypeError, KeyError):
+        ok9 = False
+    caso("Balanço e site: meta.limite_ate sai da mesma função e da mesma entrada nos dois arquivos, com e sem o corte", ok9)
     try:
         mc4 = balanco.meta_cota(faixas4)
         ok7 = (not isinstance(mc4.get("acima_100"), (int, float)) and mc4.get("acima_100") == "alguns"
@@ -1097,14 +1141,18 @@ def executar():
                  "s": {"r": [202501, 202506], "c": [202501, 202506], "e": [202501, 202506]}}
         r_a = [x for x in balanco._ressalvas(faixas4, {}, [(202302, 133170.54)], pub_f) if x]
         media = "Média por mês: a soma de cada parte até o último mês fechado, dividida pelos meses no cargo até esse mês."
-        lim_a = ("A % conta só os anos fechados (hoje, de fev/2023 a dez/2024), com o gasto e o limite dos mesmos meses. Dentro "
-                 "do ano, o gasto acumulado pode passar do limite acumulado num mês e ficar abaixo dele depois. O que passa do "
-                 "saldo da cota no ano é descontado da remuneração do deputado (art. 13, § 2º).")
+        lim_a = ("A % conta só os anos fechados (hoje, de fev/2023 a dez/2024): no gasto, tudo o que foi lançado neles, com os "
+                 "estornos, também em meses fora do cargo (antes da posse, na licença ou depois da saída); no limite, só os dias "
+                 "no cargo. Quem tem menos de 3 meses no cargo nesse período fica sem ela. A % é sobre o limite-base do estado; a "
+                 "regra paga, além dele, até quatro trechos aéreos por mês entre Brasília e o estado (art. 2º, § 3º), um adicional "
+                 "para alguns cargos (art. 1º, § 1º) e as missões do Parlasul (art. 1º, § 3º), e o que passa do saldo do ano é "
+                 "descontado da remuneração (art. 13, § 2º). Por isso a % pode passar de 100%. Ela é do período todo, não de um "
+                 "ano, e a fonte não diz o motivo em cada caso.")
         f_d = {"d": {**faixas4["d"], "c": [202501, 202612]}, "s": faixas4["s"]}
         r_d = [x for x in balanco._ressalvas(f_d, {}, [(202302, 133170.54)], pub_f) if x]
         ok_t = (any(media in x for x in r_a) and not any("dentro dos meses que a fonte já publicou" in x for x in r_a)
                 and any(lim_a in x for x in r_a) and any("(hoje, de fev/2023 a dez/2026)" in x for x in r_d)
-                and not any("passa para o seguinte" in x for x in r_a)
+                and not any("passa para o seguinte" in x for x in r_a) and not any("Dentro do ano" in x for x in r_a)
                 and any("O saldo não usado se acumula ao longo do ano e não passa para o ano seguinte (art. 13)." in x for x in r_a))
     except (AttributeError, TypeError, KeyError):
         ok_t = False
