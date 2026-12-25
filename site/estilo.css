@@ -741,6 +741,7 @@ input[type="search"] { line-height: 1.5; }
 .conta__resumo-nota { margin: 0; font-size: .82rem; line-height: 1.45; color: var(--banda-ink-3); border-top: 1px solid var(--banda-linha); padding-top: 12px; }
 .conta__resumo-nota strong { color: var(--banda-ink-2); font-weight: 600; }
 .resumo-valor { font-family: var(--display); font-size: clamp(3.6rem, 17vw, 6.6rem); font-weight: 700; line-height: .92; letter-spacing: -.005em; white-space: nowrap; }
+.resumo-valor--texto, .conta__resumo--duas .resumo-valor--texto { font-size: clamp(2rem, 9vw, 3.4rem); white-space: normal; } /* "em fechamento" no lugar do número */
 .resumo-valor sup { font-size: .34em; vertical-align: top; position: relative; top: .2em; margin-left: .08em; color: var(--banda-ink-3); font-weight: 600; }
 /* de onde vem o custo: a barra dividida e, embaixo de cada pedaço, o valor (a coluna acompanha o pedaço, entre 38% e 62%) */
 .resumo-divisao { display: flex; gap: 4px; height: 14px; margin-top: 10px; }
@@ -762,7 +763,7 @@ input[type="search"] { line-height: 1.5; }
 .conta__resumo-origem { display: grid; align-content: start; }
 .conta__resumo-origem .resumo-divisao { margin-top: 0; }
 /* período sem pagamentos (ou governador que não aparece na folha): texto claro sobre o fundo escuro do topo */
-.conta__resumo-principal > .discreto { color: var(--banda-ink-2); }
+.conta__resumo-principal > .discreto, .conta__resumo-origem > .discreto { color: var(--banda-ink-2); }
 .conta__resumo .item__detalhe { color: var(--banda-ink-2); margin-top: 2px; }
 .conta__resumo .selo-comp { color: var(--banda-ink); }
 /* a posição em faixa, sem caixa */

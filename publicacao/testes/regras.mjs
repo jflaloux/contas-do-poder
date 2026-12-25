@@ -51,8 +51,9 @@ if (!fs.existsSync(path.join(PUBLICAR, "index.html"))) { console.log("publicar/ 
     const arq = path.join(PUBLICAR, `${END[p.id]}.html`);
     if (!fs.existsSync(arq)) { erradas.push(`${p.id}: sem ${END[p.id]}.html`); continue; }
     const html = fs.readFileSync(arq, "utf8");
-    const mostrado = digitos((/<p class="resumo-valor">([^<]*)<\/p>/.exec(html) || [])[1]);
-    const esperado = String(Math.round(custoMes(p, k, porId)));
+    const escrito = (/<p class="resumo-valor(?: resumo-valor--texto)?">([^<]*)<\/p>/.exec(html) || [])[1];
+    const fech = !!p.per[k].mgf && p.per[k].mg === p.per[k].mgf; // o bolso só tem meses em lançamento: texto, nunca um número
+    const mostrado = fech ? escrito : digitos(escrito), esperado = fech ? "em fechamento" : String(Math.round(custoMes(p, k, porId)));
     n++; if (unicoDe(p, k, porId)) comUnico++;
     if (mostrado !== esperado) erradas.push(`${p.id} (${p.n}, ${k}): HTML ${mostrado} x conta ${esperado}`);
   }
@@ -223,7 +224,7 @@ console.log("\n-- Pagamento único de vereador (Vitória e Cuiabá): fora do por
     const r = p.per[kPadrao]; if (!r) continue;
     const esperado = String(Math.round((r.mg ? (r.g - unicoDe(p, kPadrao, new Map())) / r.mg : 0) + (r.mc ? r.c / r.mc : 0)));
     const arq = path.join(PUBLICAR, `${END[p.id]}.html`); if (!fs.existsSync(arq)) { erradas.push(`${p.id}: sem HTML pronto`); continue; }
-    const mostrado = digitos((/<p class="resumo-valor">([^<]*)<\/p>/.exec(fs.readFileSync(arq, "utf8")) || [])[1]);
+    const mostrado = digitos((/<p class="resumo-valor(?: resumo-valor--texto)?">([^<]*)<\/p>/.exec(fs.readFileSync(arq, "utf8")) || [])[1]);
     if (mostrado !== esperado) erradas.push(`${p.n} (${kPadrao}): HTML ${mostrado} x conta ${esperado}`);
   }
   confere(`o valor do topo do HTML pronto dos ${com.length} vereadores com pagamento único é o da regra (sem o pagamento)`, com.length >= 16 && erradas.length === 0, erradas.slice(0, 4).join(" | "));
@@ -519,7 +520,7 @@ const esperado = (p) => Math.round(custoMes(p, "2025", porIdT));
 const unicoNum = (p) => unicoDe(p, "2025", porIdT);
 for (const p of todos) {
   const html = fs.readFileSync(path.join(SAIDA_T, `${slugs[p.id]}.html`), "utf8");
-  const valor = digitos((/<p class="resumo-valor">([^<]*)<\/p>/.exec(html) || [])[1]);
+  const valor = digitos((/<p class="resumo-valor(?: resumo-valor--texto)?">([^<]*)<\/p>/.exec(html) || [])[1]);
   const texto = (/<meta name="description" content="([^"]*)"/.exec(html) || [])[1] || "";
   const noTexto = /custou (R\$[\s ][0-9.]+) por mês/.exec(texto);
   confere(`${p.n}: o HTML pronto mostra ${esperado(p)} (topo) e o mesmo valor na descrição`, valor === String(esperado(p)) && (!noTexto || digitos(noTexto[1]) === String(esperado(p))), `topo ${valor}, descrição "${texto.slice(0, 120)}", esperado ${esperado(p)}`);

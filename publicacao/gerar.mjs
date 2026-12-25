@@ -791,7 +791,7 @@ function previaPessoa(p, k, r, texto) {
     resumo = semBolso(p, k) ? `<div class="conta__resumo"><div class="conta__resumo-principal"><p class="rotulo">${cm ? `${maiuscula(gastosNome(p))} por mês` : "Vai para o bolso por mês"} ${esc(nomeK(k, p))}</p><p class="resumo-valor">${cm ? esc(reais(cm)) : "—"}</p>`
         + '<ul class="resumo-partes resumo-partes--um"><li class="resumo-parte--ganha resumo-parte--texto"><strong>—</strong><span>para o bolso</span></li></ul>' + `<p class="discreto pequeno">${esc(fraseSemBolso(p, k))}</p></div></div>`
       : `<div class="conta__resumo conta__resumo--duas"><div class="conta__resumo-numero">${frase ? `<p class="resumo-frase">${esc(frase)}</p>` : ""}<p class="rotulo">${soBolso(p) ? rotuloValor(p) : soRecebeHTML(p, k, r) ? "Vai para o bolso por mês" : inc.c === 2 && inc.g !== 2 ? "Recebe por mês" : "Custo total por mês"} ${esc(nomeK(k, p))}${esc(como)}</p>`
-      + `<p class="resumo-valor">${inc.g === 2 ? INC : esc(reais(p.k === "t" ? gm : gm + cm))}</p><div class="conta__resumo-origem">${partes}</div></div>`
+      + `<p class="resumo-valor${inc.g === 2 ? " resumo-valor--texto" : ""}">${inc.g === 2 ? INC : esc(reais(p.k === "t" ? gm : gm + cm))}</p><div class="conta__resumo-origem">${partes}</div></div>`
       + `<div class="conta__resumo-contexto">${salMin && inc.g !== 2 ? `<div class="resumo-linha"><p class="resumo-sm">Equivale a ${smTxt((p.k === "t" ? gm : gm + cm) / salMin)} salários mínimos por mês</p></div>` : ""}</div></div>`;
   }
   // o link da fonte oficial, na linha do cargo (como no app.js)

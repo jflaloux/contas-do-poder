@@ -383,6 +383,8 @@
   function emSalariosMinimos(p, k, campo) {
     const anos = k === "leg" ? [...new Set([...meta().anos, ...Object.keys(p.per)])].filter((a) => /^\d{4}$/.test(a)).sort() : [k];
     if (semBolso(p, k) && campo !== "c") return null;
+    const inc = parciais(p, k); // tudo ainda em lançamento: não há média, e nunca "0 salários"
+    if (inc[campo === "t" ? "g" : campo] === 2) return null;
     // ano sem salário mínimo conhecido (o de 2027 antes de sair): devolve null, e a página mostra só o valor em reais (nunca "0 salários mínimos")
     if (anos.some((a) => p.per[a] && p.per[a].m > 0 && !meta().salario_minimo[a])) return null;
     const um = (chave, meses) => {
@@ -1922,7 +1924,7 @@
       h("div", { class: "conta__resumo-numero" },
         frase ? h("p", { class: "resumo-frase" }, frase) : null,
         h("p", { class: "rotulo" }, `${recebe ? rotuloValor(p) : soRecebe(p, k, r) ? "Vai para o bolso por mês" : r.inc.c === 2 && r.inc.g !== 2 ? "Recebe por mês" : "Custo total por mês"} ${nomePeriodo(k, false)}${comoG(p, k)}`),
-        h("p", { class: "resumo-valor" }, custoTxt(r), sinal),
+        h("p", { class: `resumo-valor${r.inc.g === 2 ? " resumo-valor--texto" : ""}` }, custoTxt(r), sinal),
         origem,
         botaoCompartilhar(specPessoa(p, k), "cartao")),
       h("div", { class: "conta__resumo-contexto" },
@@ -2033,10 +2035,11 @@
       const rm = { ...r, cats: r.catsMes }; // sem o pagamento único: ele vem à parte, depois do custo por mês
       const rateados = Object.keys(rm.cats).filter((c) => meta().rateio[c]);
       const linhas = (ordem) => ordem.filter((c) => rm.cats[c]).map((c) => {
-        const valor = h("span", { class: "item__valor" }, `${meta().rateio[c] ? "≈ " : ""}${reais(porMes(rm, c))}`);
-        const selo = seloComp(porMes(rm, c), C.cat[c], `vs. ${txtMed}`);
-        const det = detalheCat(p, k, c);
-        const explica = MEDIA_PAGA.has(c) ? h("span", { class: "item__detalhe" }, explicaMedia(p, r, c, k)) : null;
+        const fech = emFechamento(rm, c); // só há valor em meses ainda em lançamento: nunca R$ 0
+        const valor = h("span", { class: "item__valor" }, fech ? INC : `${meta().rateio[c] ? "≈ " : ""}${reais(porMes(rm, c))}`);
+        const selo = fech ? null : seloComp(porMes(rm, c), C.cat[c], `vs. ${txtMed}`);
+        const det = fech ? null : detalheCat(p, k, c);
+        const explica = MEDIA_PAGA.has(c) && !fech ? h("span", { class: "item__detalhe" }, explicaMedia(p, r, c, k)) : null;
         if (!det) return h("div", { class: "item" }, h("span", { class: "item__nome" }, MEDIA_PAGA.has(c) ? nomeMedia(c) : nomeCatP(c, p)), valor, explica, selo);
         const vpm = c === "viagens_oficiais" ? viagensPorMes(p, k) : null;
         return h("details", { class: "item-abre", ontoggle: (e) => { if (e.target.open) evento("abrir_detalhe", { categoria: c, casa: casaTxt(p) }); } },
@@ -2144,7 +2147,7 @@
   // o que escrever no lugar do número dos gastos do mandato quando não há o dado ("" = há o número). Quem só tem o que recebe (soBolso) é tratado à parte
   const gastosTxt = (p, k) => (soBolso(p) ? "" : parciais(p, k).c === 2 ? INC : semVerbaCasa(p) ? "não há" : aEspera(p, k) ? "ainda não publicados" : semViagem(p, k) ? "sem viagens no Portal" : gastosNaoLidos(p, k) ? (((p.per || {})[k] || {}).c ? "só parte do período" : "não publicados") : semMesDeGasto(p, k) ? "—" : "");
   // o número do topo é só o que a pessoa recebe: não há os gastos dela (onde a Câmara não tem verba, o custo está completo)
-  const soRecebe = (p, k, r) => soBolso(p) || (!semVerbaCasa(p) && !!gastosTxt(p, k) && !r.cm);
+  const soRecebe = (p, k, r) => soBolso(p) || (!semVerbaCasa(p) && !!gastosTxt(p, k) && r.inc.c !== 2 && !r.cm);
   // governo federal sem nenhuma viagem no arquivo do Portal no ano (campo vsr): não é R$ 0. Só o fato, sem motivo; no período inteiro, a frase diz os anos
   const semViagem = (p, k) => p.k === "e" && k !== "leg" && (p.vsr || []).includes(k) && !(((p.per || {})[k] || {}).c);
   const notaViagens = (p, k) => { const anos = (p.vsr || []).filter((a) => k === "leg" || a === k); return anos.length ? `O Portal da Transparência não traz viagens em nome de ${p.n} em ${listaE(anos)}.` : ""; };
@@ -2393,6 +2396,7 @@
   }
   // ---------------------------------------------------------------- detalhe dos gastos por tipo
   function divisorCat(r, cat) { return naMedia(r, ORDEM_GANHA.includes(cat) ? "g" : ORDEM_EQUIPE.includes(cat) ? "e" : "c"); }
+  const emFechamento = (r, cat) => !divisorCat(r, cat) && !!catsFora(r)[cat];
   // [[nome do tipo, total no período], ...] de uma categoria, com "Outros tipos" para o que sobra
   function detalheCat(p, k, cat) {
     const r = resumo(p, k);
@@ -2403,7 +2407,10 @@
     const linhas = d.map(([i, v]) => [typeof i === "number" ? meta().tipos[i] : i, v]);
     const resto = total - linhas.reduce((a, [, v]) => a + v, 0);
     if (total && resto > 0 && resto / total >= 0.005) linhas.push([cat === "fornecedores" ? "Outros fornecedores" : "Outros tipos", resto]);
-    return { total, linhas, div: divisorCat(r, base) || 1 };
+    // o total do período leva os meses em lançamento e a média não: os tipos entram na proporção do que está nos meses fechados
+    const forada = catsFora(r)[base] || 0, fechado = total - forada, dv = divisorCat(r, base);
+    if (forada && (!dv || fechado <= 0)) return null;
+    return { total, linhas, div: (dv || 1) * (forada ? total / fechado : 1) };
   }
   const pctTxt = (v, total) => { const x = total ? (v / total) * 100 : 0; return x < 1 ? "<1%" : `${num(x, 0)}%`; };
   const viagensPorMes = (p, k) => { const r = resumo(p, k); return p.nv && p.nv[k] && r ? p.nv[k] / r.m : null; };

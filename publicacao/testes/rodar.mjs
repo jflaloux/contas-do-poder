@@ -1014,7 +1014,7 @@ const PAGINAS = [
     // único pagamento do período: a parcela do 13º de dezembro
     ["parcial-so-dezembro", "sen-5016", "2026", simularParcial("sen-5016", (per) => { for (const k of ["2026", "leg"]) Object.assign(per[k], { mg: 1, mgf: 1, gfv: per[k].g }); }),
       [["#contracheque", /Sem média do que vai para o bolso em 2026: o único pagamento é o de dezembro de 2026, a parcela do 13º, que ainda está em fechamento\./]],
-      [["#contracheque .resumo-partes", /R\$ 0(?![,.\d])/]], []],
+      [["#contracheque .resumo-partes", /R\$ 0\s*para o bolso/]], []],
     // no cargo somado, os meses no ministério não são cortados
     ["parcial-ministerio-sem-corte", "jun-3035730", "2026", simularParcial("jun-3035730"),
       [["#mes-a-mes", /set\/2026/]], [["#mes-a-mes", /\(parcial\)/]], []],
@@ -1022,7 +1022,7 @@ const PAGINAS = [
       [["#mes-a-mes", /A média dos gastos vai até agosto de 2026: os meses seguintes ainda recebem notas/]], [["#contracheque", /em fechamento/]], []],
     ["parcial-virada-do-ano", "dep-220715", "2027", simularParcial("dep-220715", soUmMes(202701), (t) => [...t, ...tUmMes(202701)()]),
       [["#contracheque .resumo-valor", /em fechamento/]], [["#contracheque", /R\$ 0(?![,.\d])/]], [/Custo total: \*em fechamento\*/]],
-  ].map(([nome, id, k, simular, tem, semTem, zapTem]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, simular, depois: `(async () => {
+  ].map(([nome, id, k, simular, tem, semTem, zapTem]) => ({ nome, acao: true, semSalarioMinimo: ["parcial-assumiu-em-dezembro", "parcial-so-dezembro", "parcial-virada-do-ano"].includes(nome), url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, simular, depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
       await esp(1500);
       const de = (sel) => limpo([...document.querySelectorAll(sel)].map((e) => e.textContent).join(" "));
