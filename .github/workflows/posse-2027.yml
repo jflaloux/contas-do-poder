@@ -1,0 +1,119 @@
+# TEMPORÁRIO: sai do projeto depois da posse de 06/01/2027, com rotina/posse_2027.py, rotina/testes_posse_2027.py e a parte do
+# README ("A virada de 06/01/2027").
+#
+# Os governadores e vices eleitos em 2026 tomam posse em 06/01/2027 (EC 111/2021). Os dados já estão no repositório; o HTML
+# pronto só troca num build feito nesse dia, e o Cloudflare Pages só faz o build quando chega algo ao main. Esta tarefa espera
+# até 0h05 (Brasília), refaz publicacao/lastmod.json, faz um commit, envia ao main e confere no ar se /governadores mostra os
+# eleitos. Publica só o que já está no main: nenhum robô roda e nenhum dado muda. Tudo o que decide está em
+# rotina/posse_2027.py, testado com horas simuladas.
+#
+# O botão: Actions > "Posse de 06/01/2027" > Run workflow, em 05/01/2027 entre 18h15 e 23h59 (Brasília), sem marcar o ensaio.
+# Se ninguém apertar, os horários agendados (abaixo) publicam sozinhos, com horas de atraso possíveis, se o GitHub os disparar.
+# Fora da janela (05/01/2027, 18h15, a 06/01/2027, 23h59), nada se publica: a execução à mão acaba em vermelho, com o motivo, e a
+# agendada sai sem erro.
+#
+# O ensaio nunca publica: é um job à parte, com chave só de leitura; os dois jobs da publicação não rodam nele; e o script
+# recusa o commit e o push sem ENSAIO=nao. Só o horário agendado e a opção desmarcada ("false") valem como publicação: qualquer
+# outro valor é ensaio.
+
+name: Posse de 06/01/2027
+run-name: ${{ (github.event_name == 'schedule' || format('{0}', inputs.ensaio) == 'false') && 'Posse de 06/01/2027' || 'Posse de 06/01/2027 (ensaio, não publica)' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ensaio:
+        description: "Ensaio: faz tudo com o dia simulado, menos o commit e o push (serve em qualquer dia)"
+        type: boolean
+        default: false
+  schedule:
+    # a reserva, em UTC (Brasília + 3 h). O GitHub atrasa o disparo agendado em horas (de 4h23 a 21h45 na rodada de terça) ou
+    # nem dispara (com carga alta, descarta alguns), por isso vários horários: o que chega antes da janela sai sem publicar; o
+    # que chega nela espera a 0h ou publica; o que chega depois de publicado só confere. O cron não escolhe o ano: se este
+    # arquivo ficar no repositório, os horários disparam de novo em 05 e 06/01/2028, e a trava de data do script (que tem o ano)
+    # não deixa publicar.
+    - cron: "23 17,19,21,23 5 1 *"  # 05/01, 14h23, 16h23, 18h23 e 20h23 de Brasília
+    - cron: "23 1,3,5,8 6 1 *"      # 05/01, 22h23; 06/01, 0h23, 2h23 e 5h23 de Brasília
+
+# a chave de escrita só existe no job que publica
+permissions:
+  contents: read
+
+# grupo próprio: não espera a rodada semanal (atualizar-dados) nem a segura. Uma execução por vez: a que chega (botão ou
+# horário) durante outra fica na fila e, na vez dela, vê que o site já mudou. Só cabe uma na fila: se chega mais uma, o GitHub
+# cancela a que esperava (aparece como "Cancelled"; não é falha). O ensaio tem fila à parte, para não segurar a publicação.
+concurrency:
+  group: ${{ (github.event_name == 'schedule' || format('{0}', inputs.ensaio) == 'false') && 'posse-2027' || 'posse-2027-ensaio' }}
+  cancel-in-progress: false
+
+env:
+  ENSAIO: ${{ (github.event_name == 'schedule' || format('{0}', inputs.ensaio) == 'false') && 'nao' || 'sim' }}
+
+jobs:
+  ensaio:
+    if: github.repository == 'jflaloux/contas-do-poder' && github.event_name != 'schedule' && format('{0}', inputs.ensaio) != 'false'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Preparar o Node
+        uses: actions/setup-node@v7.1.0
+        continue-on-error: true  # sem ele, fica o Node do servidor (também o 22)
+        with:
+          node-version: "22"
+
+      - name: Testes da tarefa
+        run: python3 rotina/testes_posse_2027.py
+
+      - name: Ensaiar com o dia 06/01/2027 (sem commit e sem push)
+        env:
+          GH_TOKEN: ${{ github.token }}  # só para ver se a rodada semanal está em andamento
+        run: python3 rotina/posse_2027.py ensaiar
+
+  # dois jobs porque cada um pode durar no máximo 6 h: este confere a data e espera até 23h50 (5h35 desde as 18h15)
+  esperar:
+    if: github.repository == 'jflaloux/contas-do-poder' && (github.event_name == 'schedule' || format('{0}', inputs.ensaio) == 'false')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    outputs:
+      segue: ${{ steps.esperar.outputs.segue }}  # "sim" só dentro da janela
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Conferir a data e esperar até 23h50 (Brasília)
+        id: esperar
+        run: python3 rotina/posse_2027.py esperar
+
+  publicar:
+    needs: esperar  # se o de cima falhar, sair sem publicar (fora da janela) ou não rodar (ensaio), este não roda
+    if: needs.esperar.outputs.segue == 'sim' && (github.event_name == 'schedule' || format('{0}', inputs.ensaio) == 'false')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90  # o pior caso leva ~80 min (há teste)
+    permissions:
+      contents: write
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          ref: main  # o script busca o main de novo à 0h05: o que chegar enquanto espera entra
+
+      - name: Preparar o Node (para o build que confere o site e refaz as datas das páginas)
+        uses: actions/setup-node@v7.1.0
+        continue-on-error: true
+        with:
+          node-version: "22"
+
+      - name: Publicar depois da 0h de 06/01 e conferir no ar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 rotina/posse_2027.py publicar
