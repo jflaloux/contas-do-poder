@@ -909,7 +909,13 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   guardamos só as linhas de regime eletivo. Quem estava no cargo em cada mês: quem está na folha; a data de admissão dá
   o dia da posse, e o valor de um mês pago pela metade dá o dia da saída. Quem está em exercício hoje: a lista de
   vereadores da Câmara (nome parlamentar, casado com o nome de urna do TSE). A verba indenizatória sai uns meses depois
-  da folha: `verba_ate` (camaras.json) diz o último mês publicado, e os meses seguintes não contam na média da verba. No site
+  da folha: `verba_ate` (camaras.json) diz o último mês publicado, e os meses seguintes não contam na média da verba. Desde
+  12/2026, onde a Câmara ou a Assembleia publica a verba aos poucos e o robô não diz o último mês, a montagem acha sozinha
+  o último mês completo (`comum.verba_incompleta`): o último em que pelo menos 80% dos que costumam ter verba já têm (a
+  mediana dos 6 meses anteriores com verba ou, se for menor, o mesmo mês do ano anterior, por causa do recesso). Os meses
+  sem verba de ninguém ficam depois de `verba_ate`; entre o último mês completo e `verba_ate`, quem ainda não tem verba no
+  mês fica com ele pendente (`va` da pessoa), menos quem não teve verba em nenhum dos seus 6 últimos meses (continua com
+  R$ 0). No site
   (`verbaPendente`, no `app.js`), esses meses mostram “ainda não publicados” no lugar de R$ 0 na tabela mês a mês e na dica
   do gráfico da página do vereador, com uma nota embaixo; no CSV a célula da verba fica em branco. Os meses de `verba_sem`
   (Cuiabá) seguem o mesmo caminho, com “não publicados” (a Câmara não publicou aquele mês). Onde há `sem_verba` (Vitória), a
