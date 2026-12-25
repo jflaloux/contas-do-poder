@@ -390,6 +390,11 @@
       : `${q.lot ? "lotação: " : ""}${(q.pa || "").replace(/^Secretaria (Municipal |Especial |Mun )?(d[aoe]s? |de )?/, "")}`);
   // "tudo junto" (dois cargos): a casa do cargo no Congresso, para os avisos de deputado/senador
   const casaBase = (p) => (p.k === "j" ? (S.porId.get(p.cg[1].id) || {}).k : p.k);
+  // A equipe estimada dos senadores está em revisão: o aviso vai junto do valor, e a equipe sai da imagem e do texto de compartilhar. Com a correção,
+  // apagar esta constante e a do gerar.mjs, e o que as usa
+  const AVISO_EQUIPE_SENADO = "Estamos revendo a estimativa da equipe dos senadores: em alguns casos, o valor está errado. A correção sai até o começo de janeiro.";
+  const equipeEmRevisao = (p) => !!AVISO_EQUIPE_SENADO && casaBase(p) === "s";
+  const avisoEquipe = (p) => (equipeEmRevisao(p) ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null);
   const fmtMes = (m) => (m ? `${MESES[(m % 100) - 1]}/${Math.floor(m / 100)}` : "");
   // Limite mensal da verba do gabinete (camaras.json, meta.cidades[cod]): `verba_mes` = {ano: valor em vigor no último mês do ano}; `verba_vigencia` =
   // [[desde AAAAMM, valor], ...], só quando há mais de uma vigência. Só quando o limite muda no meio de um ano (uma vigência que não começa em janeiro) o
@@ -1032,7 +1037,7 @@
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
       p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : gastosNaoLidos(p, k) ? `• ${gastosNome(p)}: ${gastosTxt(p, k)}${gastosTxt(p, k) === "não publicados" ? " na fonte que lemos" : ""}` : semMesDeGasto(p, k) ? null : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
       leiG(p) ? `(${mediaLei(p, k) ? "a média dos subsídios oficiais do cargo" : "o subsídio oficial do cargo"}: ${p.af ? `a folha ${p.fem ? "dela" : "dele"} ainda não foi publicada` : "o Estado não publica a folha em dados abertos"}; o mês a mês conta só os dias no cargo)` : null,
-      r.em ? `À parte, a equipe do gabinete: ${r.pessoas ? `${pessoasTxt(r.pessoas)}, ` : ""}${reais(r.em)} por mês` : null,
+      r.em && !equipeEmRevisao(p) ? `À parte, a equipe do gabinete: ${r.pessoas ? `${pessoasTxt(r.pessoas)}, ` : ""}${reais(r.em)} por mês` : null,
       !r.em && legisl(p) && p.eq ? `À parte, a equipe do gabinete: ${pessoasTxt(p.eq.n)} (a ${nomeCasa(p)} não publica o custo)` : null,
       pos ? fraseposicao(p, pos) : null,
       "",
@@ -1271,7 +1276,7 @@
         p.k === "p" ? "carro oficial, viagens, equipe" : p.k === "g" ? (temViagensG(p) ? "residência, carro" : "residência, carro, viagens") : p.k === "t" ? "à parte, fora do total" : semVerba ? (cid.sem_verba ? "a Câmara não tem verba de gabinete" : aEspera(p, k) ? "a fonte ainda não publicou" : (cid.verba_fora || []).length ? "publicação incompleta" : "não estão na fonte que lemos") : semMes ? "sem mês de gasto no período" : gastosDetalhe(p)]]);
     // onde mais gasta: os 3 maiores tipos de gasto, por mês (menos, se não couber: a equipe e o aviso vêm embaixo, e o
     // rodapé começa em H - 176)
-    const altEquipe = r.em ? 110 : legisl(p) && p.eq ? 92 : 0;
+    const altEquipe = r.em && !equipeEmRevisao(p) ? 110 : legisl(p) && p.eq ? 92 : 0;
     // (na segunda passada, com mais espaço entre os blocos, vale o número de linhas da primeira: ver comFolga)
     const livre = H - 232 - y - altEquipe - 52;
     const linhaG = t.fixo.linhaG ?? (Math.floor(livre / 3) >= 40 ? 40 : Math.max(34, Math.floor(livre / 3)));
@@ -1280,7 +1285,7 @@
     const maiores = cabem ? maioresGastos(p, k, cabem) : [];
     if (maiores.length) y = linhasImagem(t, y + respiro(t), `${gastosNome(p).toUpperCase()}: ONDE MAIS GASTA`, maiores.map(([n, v]) => [n, reais(v)]), linhaG);
     // equipe: à parte (borda tracejada, fora da soma)
-    if (r.em) {
+    if (r.em && !equipeEmRevisao(p)) {
       y += respiro(t);
       const eh = 110;
       g.strokeStyle = C.linha; g.lineWidth = 2; g.setLineDash([10, 8]); t.caixa(M + 1, y + 1, W - 2 * M - 2, eh - 2, 20); g.stroke(); g.setLineDash([]);
@@ -1996,6 +2001,7 @@
               n.url ? h("a", { href: n.url, target: "_blank", rel: "noopener" }, `${n.imprensa ? `Ver a notícia${n.veiculo ? ` (${n.veiculo})` : ""}` : "Ver a lei"}\u00a0↗`) : null))))) : null,
         r.em ? h("div", { class: "equipe-resumo" },
           titulo("À parte: equipe do gabinete (vai para outras pessoas)", "equipe"),
+          avisoEquipe(p),
           h("div", { class: "estatisticas", style: "padding:6px 22px 0" },
             estatistica("Custo da equipe", reais(r.em), "por mês"),
             estatistica("Pessoas", pessoasNum(r), r.pessoas === null ? SEM_CONTAGEM : r.pessoasHoje ? `em média; ${r.pessoasHoje} no último mês` : "em média"),
@@ -2231,6 +2237,7 @@
     const card = h("article", { class: "cartao", id: "equipe" },
       h("div", { class: "cartao__cabeca" }, h("div", null, h("h2", { class: "h3" }, "Equipe do gabinete"),
         h("p", { class: "pequeno discreto" }, `Dinheiro público que paga as pessoas que trabalham para ${p.n}. Não vai para o bolso de ${p.n}.`))),
+      avisoEquipe(p),
       h("div", { class: "estatisticas" },
         estatistica("Custo da equipe por mês", reais(r.em), C.em ? `Mediana: ${reais(C.em)}` : null),
         estatistica("Pessoas", pessoasNum(r), r.pessoas === null ? SEM_CONTAGEM : C.pessoas ? `Mediana: ${num(C.pessoas, 0)}` : null),
@@ -2629,7 +2636,7 @@
           h("div", { class: "acoes" },
             h("a", { href: urlDe(o.id), class: "pequeno", onclick: () => { S.origem = "comparar"; } }, `Ver o contracheque de ${o.n}`),
             h("button", { type: "button", class: "link-botao pequeno", onclick: () => { S.outro = null; render(); irPara("comparar"); } }, "Tirar da comparação")),
-          (p.k === "s" || o.k === "s") ? h("p", { class: "nota" }, "A equipe do Senado é uma estimativa.") : null,
+          p.k === "s" || o.k === "s" || equipeEmRevisao(p) && r1.em || equipeEmRevisao(o) && r2.em ? h("p", { class: "nota" }, `A equipe do Senado é uma estimativa.${equipeEmRevisao(p) && r1.em || equipeEmRevisao(o) && r2.em ? ` ${AVISO_EQUIPE_SENADO}` : ""}`) : null,
           r1.unico || r2.unico ? h("p", { class: "nota" }, "A ajuda de custo e o pagamento único de vereador, pagos de uma vez, ficam fora de “Vai para o bolso” e de “Custo por mês”: aparecem à parte, na página de cada um.") : null);
       }
     }
@@ -4222,7 +4229,7 @@
         } }, "Baixar esta lista (CSV)")) : null,
         h("ul", { class: "lista nota" },
           R.metrica === "cota" && R.casa === "d" ? h("li", null, "O limite da cota muda por estado, de R$ 41,6 mil (DF) a R$ 58,5 mil (RR) por mês, por causa do preço das passagens.") : null,
-          R.casa === "s" && ["equipe", "pessoas", "porPessoa"].includes(R.metrica) ? h("li", null, "A equipe do Senado é uma estimativa feita a partir da folha de pagamento.") : null,
+          R.casa === "s" && ["equipe", "pessoas", "porPessoa"].includes(R.metrica) ? h("li", null, `A equipe do Senado é uma estimativa feita a partir da folha de pagamento. ${AVISO_EQUIPE_SENADO}`) : null,
           (R.casa === "d" || R.casa === "s") && ["custo", "ganha"].includes(R.metrica) ? h("li", null, "A ajuda de custo, paga de uma vez (na posse, por exemplo), não entra no valor por mês: dividida por poucos meses, faria parecer mais caro quem teve menos meses no período. Ela aparece à parte, na página de cada pessoa.") : null,
           R.casa === "v" && S.D.p.some((q) => q.k === "v" && q.cid === R.cid && q.un) ? h("li", null, "O pagamento único (retroativos, conversão de férias), pago de uma vez, não entra no valor por mês: aparece à parte, na página de cada vereador.") : null,
           R.casa === "v" && !(infoG(G()) || {}).verba_nome ? h("li", null, (infoG(G()) || {}).sem_verba ? `${infoG(G()).sem_verba} Por isso não há ranking de verba.`
@@ -5219,12 +5226,12 @@
         `• Recebeu: ${balReais(balMedia(b.r))} por mês`,
         `• Cota parlamentar: ${balReais(balMedia(b.c))} por mês${b.c.p !== undefined ? ` (${num(b.c.p, 1)}% do limite)` : ""}`,
         `• Outros gastos do mandato: ${balReais(balMedia(b.o))} por mês`,
-        `• Equipe do gabinete: ${balReais(balMedia(b.e))} por mês${s ? " (estimativa, fora do total)" : ""}`,
+        s && AVISO_EQUIPE_SENADO ? null : `• Equipe do gabinete: ${balReais(balMedia(b.e))} por mês${s ? " (estimativa, fora do total)" : ""}`,
         balAviso(b, MIN),
         "Valores brutos, dados públicos oficiais; parciais, pelo que cada fonte já publicou.",
         "",
         `Veja o balanço completo: ${endereco() ? linkBal({ pessoa: b.id }) : "Contas do Poder"}`,
-      ].join("\n");
+      ].filter((l) => l !== null).join("\n");
     };
     async function imagemPessoaBal(b) {
       return comFolga(async (t) => {
@@ -5236,9 +5243,9 @@
         y = cartoesImagem(t, y + respiro(t), [
           [C.ganha, "RECEBEU", balReais(balMedia(b.r)), `${reais(b.r.t)} no período`],
           [C.custa, "COTA PARLAMENTAR", balReais(balMedia(b.c)), b.c.p !== undefined ? `${num(b.c.p, 1)}% do limite` : "sem % do limite no Senado"]]);
-        y = linhasImagem(t, y + respiro(t), "OUTROS GASTOS E EQUIPE DO GABINETE", [
+        y = linhasImagem(t, y + respiro(t), s && AVISO_EQUIPE_SENADO ? "OUTROS GASTOS DO MANDATO" : "OUTROS GASTOS E EQUIPE DO GABINETE", [
           ["Outros gastos do mandato", balReais(balMedia(b.o))],
-          [`Equipe do gabinete${s ? " (estimativa, fora do total)" : ""}`, balReais(balMedia(b.e))]], 44, C.equipe);
+          ...(s && AVISO_EQUIPE_SENADO ? [] : [[`Equipe do gabinete${s ? " (estimativa, fora do total)" : ""}`, balReais(balMedia(b.e))]])], 44, C.equipe);
         g.fillStyle = C.ink2; g.font = `400 22px ${t.BODY}`;
         const aviso = `De ${fmtMes(b.de)} a ${fmtMes(b.ate)}, pelo que cada fonte já publicou. Valores brutos.`, fora = balAviso(b, MIN);
         g.fillText(aviso, M, Math.min(y + 36, H - 196));
@@ -5262,11 +5269,11 @@
         `• Recebeu: ${balReais(a.r.md)}`,
         `• Cota parlamentar: ${balReais(a.c.md)}${a.c.pmd !== undefined ? ` (${num(a.c.pmd, 1)}% do limite, mediana)` : ""}`,
         `• Outros gastos do mandato: ${balReais(a.o.md)}`,
-        `• Equipe do gabinete: ${balReais(a.e.md)}${s ? " (estimativa, fora do total)" : ""}`,
+        s && AVISO_EQUIPE_SENADO ? null : `• Equipe do gabinete: ${balReais(a.e.md)}${s ? " (estimativa, fora do total)" : ""}`,
         "Valores brutos, dados públicos oficiais; parciais, pelo que cada fonte já publicou.",
         "",
         `Veja o balanço completo: ${endereco() ? linkBal({ casa: k, uf }) : "Contas do Poder"}`,
-      ].join("\n");
+      ].filter((l) => l !== null).join("\n");
     };
     async function imagemUFBal(k, uf) {
       return comFolga(async (t) => {
@@ -5276,9 +5283,9 @@
         y = cartoesImagem(t, y + respiro(t), [
           [C.ganha, "RECEBEU · MEDIANA", balReais(a.r.md), "o que recebeu (bruto)"],
           [C.custa, "COTA · MEDIANA", balReais(a.c.md), a.c.pmd !== undefined ? `${num(a.c.pmd, 1)}% do limite` : "sem % do limite no Senado"]]);
-        y = linhasImagem(t, y + respiro(t), "OUTROS GASTOS E EQUIPE · MEDIANA", [
+        y = linhasImagem(t, y + respiro(t), s && AVISO_EQUIPE_SENADO ? "OUTROS GASTOS · MEDIANA" : "OUTROS GASTOS E EQUIPE · MEDIANA", [
           ["Outros gastos do mandato", balReais(a.o.md)],
-          [`Equipe do gabinete${s ? " (estimativa, fora do total)" : ""}`, balReais(a.e.md)]], 44, C.equipe);
+          ...(s && AVISO_EQUIPE_SENADO ? [] : [[`Equipe do gabinete${s ? " (estimativa, fora do total)" : ""}`, balReais(a.e.md)]])], 44, C.equipe);
         g.fillStyle = C.ink2; g.font = `400 22px ${t.BODY}`;
         g.fillText(`Mediana de ${a.t.ns !== undefined ? a.t.ns : a.t.n} ${pl} com ${MIN} meses ou mais. Valores brutos.`, M, Math.min(y + 36, H - 196));
         rodapeImagem(t, "VEJA O BALANÇO DO MANDATO EM", "/balanco", `Dados públicos oficiais ${s ? "do Senado Federal" : "da Câmara dos Deputados"}`);

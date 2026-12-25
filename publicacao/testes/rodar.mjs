@@ -869,6 +869,18 @@ const PAGINAS = [
       }
       if (!/A fonte ainda não publicou a verba de Marcelo Sobral neste período/.test(limpo(document.querySelector("#comparar").textContent))) f.push("sem a nota no Comparar");
       return f; })()` },
+  // a equipe estimada dos senadores está em revisão: o aviso junto do valor (e no HTML pronto), sem a equipe no texto de compartilhar; nada nos deputados
+  ...[["aviso-equipe-senadora", "sen-5979", true, true], ["aviso-equipe-senador", "sen-6336", true, false], ["aviso-equipe-dois-cargos", "jun-1317896", true, false],
+    ["aviso-equipe-deputado", "dep-220715", false, false]].map(([nome, id, avisa, noHtml]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=2025` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), frase = /Estamos revendo a estimativa da equipe dos senadores: em alguns casos, o valor está errado\\. A correção sai até o começo de janeiro\\./;
+      await esp(1500);
+      const lista = (document.querySelector("#contracheque") || {}).textContent || "", equipe = (document.querySelector("#equipe") || {}).textContent || "";
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => decodeURIComponent(a.href.split("text=")[1])).join("\\n");
+      if (frase.test(lista) !== ${avisa}) f.push("o aviso na lista devia ser ${avisa}");
+      if (frase.test(equipe) !== ${avisa}) f.push("o aviso no mês a mês da equipe devia ser ${avisa}");
+      if (/equipe do gabinete: /i.test(zap) === ${avisa}) f.push("a equipe no texto de compartilhar: " + zap);
+      if (${noHtml} && !frase.test(await (await fetch(location.pathname)).text())) f.push("o HTML pronto não tem o aviso");
+      return f; })()` })),
   // sem o dado dos gastos, nunca R$ 0: na página, no texto de compartilhar (nenhum mês de gasto; Assembleia sem os gastos lidos)
   ...[["gastos-sem-mes", "ver-2507507-150001924061", "2026"], ["gastos-nao-lidos-texto", "est-27-20001653517", "2025"]].map(([nome, id, k]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");

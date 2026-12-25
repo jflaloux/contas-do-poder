@@ -610,6 +610,8 @@ const NOMES_FONTE_P = { deputados: "deputados", vereadores: "vereadores", verba:
   alimentacao: "auxílio-alimentação", combustivel: "combustível", custeio: "custeio do gabinete", ceap: "cota do gabinete (CEAP)", cota: "cota do gabinete", viap: "verba indenizatória (VIAP)",
   qbm: "quota básica mensal (QBM)", qbm_normas: "regras da QBM", sdp: "portal da transparência",
   gratificacao: "lei da gratificação", auxilio_saude: "lei do auxílio-saúde", ferias: "lei das férias", verba_lei: "lei da verba", api: "API da transparência", cotas: "cotas parlamentares" };
+// a equipe estimada dos senadores está em revisão (a mesma constante do app.js)
+const AVISO_EQUIPE_SENADO = "Estamos revendo a estimativa da equipe dos senadores: em alguns casos, o valor está errado. A correção sai até o começo de janeiro.";
 function detalhePessoaHTML(p, k, r) {
   // Só onde as notas da página viva podem ser reproduzidas inteiras: "o HTML não diz menos nem diferente do que o app". Ficam só com o topo (como antes) os dois cargos
   // somados, o Judiciário (notas por órgão: TSE e CNJ só recebem a diferença), o governador (a lei, as viagens e a folha de cada estado) e quem tem outro cargo ligado (p.rel, p.j)
@@ -641,6 +643,7 @@ function detalhePessoaHTML(p, k, r) {
     + tab("Vai para o bolso, por mês", `<tr><th colspan="2">Vai para o bolso</th></tr>${ganha}`)
     + tab(tituloCusta, `<tr><th colspan="2">${esc(tituloCusta)}</th></tr>${custa}`)
     + `<p class="nota">${total > 0 ? `<strong>${soBolso(p) ? "Total por mês" : "Custo por mês"}: ${esc(reais(total))}.</strong>` : ""}${r.me ? ` À parte, a equipe do gabinete (paga a outras pessoas, fora do total): ${esc(reais(r.e / r.me))} por mês${r.pm ? `, em média ${esc(num(r.pm / r.mp, r.pm / r.mp < 10 ? 1 : 0))} pessoas` : ""}.` : ""}</p>`
+    + (r.me && p.k === "s" && AVISO_EQUIPE_SENADO ? `<p class="aviso">${AVISO_EQUIPE_SENADO}</p>` : "")
     + (Object.keys(unicos).length ? `<p class="nota">Pago de uma vez, fora da média por mês: ${Object.entries(unicos).map(([c, v]) => `${esc((nomes[c] || { nome: c }).nome.toLowerCase())}, ${esc(reais(v))}`).join("; ")}.</p>` : "")
     + "</section>"];
     + ((p.un || []).filter((x) => Array.isArray(x) && (k === "leg" || Math.floor(x[0] / 100) === Number(k))).map(([mes, valor, txt, url, origem]) => {
