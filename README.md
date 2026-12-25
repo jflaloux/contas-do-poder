@@ -1255,7 +1255,8 @@ as férias, os auxílios e os outros pagamentos; onde a folha não separa as par
 saída, com os acertos, fica fora das médias e do mês a mês, como na página do estado. No Amapá, em Mato Grosso e no
 Tocantins (sem folha), é o salário oficial do cargo (`e.h`) pelos dias no cargo, marcado como "não é o que foi pago" e
 fora das comparações. No mês partido (a posse, a saída), o valor conta só os dias no cargo e o mês entra no divisor com a
-mesma parte: o "por mês" é o subsídio. A posição compara com os outros governadores (ou vices) no mesmo período; quem teve os dois
+mesma parte: o "por mês" é o subsídio. Quando o subsídio muda dentro do período (mais de R$ 1; `per[k].vs`), o site diz que é a
+média dos subsídios. A posição compara com os outros governadores (ou vices) no mesmo período; quem teve os dois
 cargos num ano fica fora da comparação daquele ano. Quem governa em exercício sem aparecer na folha (Ricardo Couto, no
 Rio, pago pelo Tribunal de Justiça) tem a página com as notas do estado e sem valores. Na página do estado, o nome do
 governador, do vice e de quem governou desde 2023 leva à página de cada um.

@@ -170,6 +170,8 @@
   // governador ou vice de estado sem a folha aberta (Amapá, Mato Grosso, Tocantins): o salário da lei pelos dias no
   // cargo, e não o que foi pago. Fica fora das comparações com quem tem a folha.
   const leiG = (p) => p.k === "g" && p.fonte === "lei";
+  // o salário da lei mudou dentro do período: o "por mês" é a média dos subsídios (per[k].vs, do gerar.mjs)
+  const mediaLei = (p, k) => !!((p.per || {})[k] || {}).vs;
   const rotuloValor = (p) => (leiG(p) ? "Salário do cargo por mês" : soBolso(p) ? "Recebe por mês" : "Custo por mês");
   // governador que, no período, era vice (ou teve os dois cargos): " (como vice-governadora)"
   const comoG = (p, k) => {
@@ -1022,7 +1024,7 @@
       emSalariosMinimos(p, k, "g") === null ? `• Vai para o bolso: ${reais(r.gm)} por mês` : `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})`,
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
       p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : verbaNaoLida(p) ? `• ${gastosNome(p)}: não publicados na fonte que lemos` : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
-      leiG(p) ? (p.af ? `(o subsídio oficial do cargo: a folha ${p.fem ? "dela" : "dele"} ainda não foi publicada; o mês a mês conta só os dias no cargo)` : "(o subsídio oficial do cargo: o Estado não publica a folha em dados abertos; o mês a mês conta só os dias no cargo)") : null,
+      leiG(p) ? `(${mediaLei(p, k) ? "a média dos subsídios oficiais do cargo" : "o subsídio oficial do cargo"}: ${p.af ? `a folha ${p.fem ? "dela" : "dele"} ainda não foi publicada` : "o Estado não publica a folha em dados abertos"}; o mês a mês conta só os dias no cargo)` : null,
       r.em ? `À parte, a equipe do gabinete: ${pessoasTxt(r.pessoas)}, ${reais(r.em)} por mês` : null,
       !r.em && legisl(p) && p.eq ? `À parte, a equipe do gabinete: ${pessoasTxt(p.eq.n)} (a ${nomeCasa(p)} não publica o custo)` : null,
       pos ? fraseposicao(p, pos) : null,
@@ -1295,7 +1297,7 @@
     const aviso = legisl(p) ? avisoVereador(p)
       : p.k === "p" ? "A Prefeitura publica só o que cada um recebe, não os gastos por pessoa."
       : p.k === "t" ? "Valores brutos, antes do abate-teto e dos descontos; diárias à parte."
-      : leiG(p) ? (p.af ? "O valor por mês é o subsídio; no mês a mês, só os dias no cargo. A folha ainda não saiu." : "O valor por mês é o subsídio; no mês a mês, só os dias no cargo. A folha não é aberta.")
+      : leiG(p) ? `O valor por mês é ${mediaLei(p, k) ? "a média dos subsídios" : "o subsídio"}; no mês a mês, só os dias no cargo. ${p.af ? "A folha ainda não saiu." : "A folha não é aberta."}`
       : p.k === "g" ? "O Estado publica só o que cada um recebe, não os gastos por pessoa."
       : p.k === "j" ? "Soma dos dois cargos, sem contar o salário duas vezes."
       : p.tp === "pr" ? "O avião presidencial e a estrutura da Presidência não entram na conta."
@@ -1722,7 +1724,7 @@
       linhaCongelada(`folhas/${p.uf}`),
       atual && !temAtual && !leiG(p) ? h("p", { class: "nota" }, `A folha ${deUF(p.uf)} não mostra pagamentos a ${p.n} como ${nomeCargoG(atual, p.fem)}: os dados vão até ${fmtMes(p.um)} (veja abaixo por quê).`) : null,
       leiG(p) ? h("p", { class: "aviso aviso--forte" }, h("strong", null, "Não é o que foi pago. "),
-        (p.af ? "A folha de pagamento do Estado ainda não traz o mês de posse (a fonte publica com atraso). Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo): o valor por mês é o subsídio, e o mês a mês conta só os dias no cargo. Sem 13º, férias ou auxílios. Quando a folha sair, o valor pago substitui este. Por isso fica fora das comparações com quem tem a folha." : "O Estado não publica a folha de pagamento em dados abertos. Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo): o valor por mês é o subsídio, e o mês a mês conta só os dias no cargo. Sem 13º, férias ou auxílios. Por isso fica fora das comparações com quem tem a folha."))
+        (p.af ? `A folha de pagamento do Estado ainda não traz o mês de posse (a fonte publica com atraso). Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo): o valor por mês é ${mediaLei(p, k) ? "a média dos subsídios do período" : "o subsídio"}, e o mês a mês conta só os dias no cargo. Sem 13º, férias ou auxílios. Quando a folha sair, o valor pago substitui este. Por isso fica fora das comparações com quem tem a folha.` : `O Estado não publica a folha de pagamento em dados abertos. Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo): o valor por mês é ${mediaLei(p, k) ? "a média dos subsídios do período" : "o subsídio"}, e o mês a mês conta só os dias no cargo. Sem 13º, férias ou auxílios. Por isso fica fora das comparações com quem tem a folha.`))
         : h("p", { class: "aviso" }, `O Estado publica na folha de pagamento quanto cada servidor recebe, mês a mês, com o nome. Não publica os gastos por pessoa (residência oficial, carro, segurança${temViagensG(p) ? "" : ", viagens"}): aqui entra só o que vai para o bolso.${temViagensG(p) ? " As viagens estão na seção Viagens, mais abaixo." : ""}`),
       leiG(p) ? (p.af ? null : h("p", { class: "nota" }, FOLHA_GOV[e.folha.s] || "")) : h("p", { class: "nota" }, `Recebeu = o bruto do mês, já sem o abate-teto, antes do imposto de renda e da previdência. ${mf.nota || ""}`),
       leis.length ? h("ul", { class: "lista nota" }, leis.map((x) => h("li", null, `${maiuscula(nomeCargoG(x[0], p.fem))}: ${reaisC(x[2])} por mês desde ${fmtMes(x[1])}. ${x[4]}. `,

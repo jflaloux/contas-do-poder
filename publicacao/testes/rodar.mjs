@@ -712,6 +712,30 @@ const PAGINAS = [
       const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
       if (!zap.includes("(o subsídio oficial do cargo") || !zap.includes("o mês a mês conta só os dias no cargo")) f.push("o texto de compartilhar não tem o aviso novo");
       return f; })()` },
+  // o salário da lei que mudou dentro do período: o "por mês" é a média dos subsídios (tela, HTML entregue, imagem e texto). Com um subsídio só
+  // (salario-da-lei-textos), "é o subsídio"
+  { nome: "salario-da-lei-media", acao: true, url: ENDERECOS["gov-to-wanderlei-barbosa"] ? `/${ENDERECOS["gov-to-wanderlei-barbosa"]}?periodo=2025` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const tela = limpo(document.querySelector("#app").textContent);
+      if (!tela.includes("o valor por mês é a média dos subsídios do período, e o mês a mês conta só os dias no cargo")) f.push("a página não diz que o valor por mês é a média dos subsídios");
+      if (tela.includes("o valor por mês é o subsídio,")) f.push("a página ainda diz que o valor por mês é o subsídio");
+      const html = limpo(await (await fetch(location.pathname)).text());
+      if (!html.includes("(a média dos subsídios) foi de") || html.includes("(o subsídio) foi de")) f.push("o HTML entregue não diz a média dos subsídios");
+      const textos = [], desenhar = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...r) { textos.push([String(t), x + this.measureText(t).width, this.canvas.width]); return desenhar.call(this, t, x, y, ...r); };
+      // "Desde jan/2025" (o subsídio também muda nele): a imagem deste período ainda não foi desenhada, e sai já com o fillText espiado
+      const pilula = (re) => [...document.querySelectorAll("button")].find((b) => re.test(b.textContent.trim()));
+      pilula(/^Desde /).click(); await esp(1500);
+      pilula(/^(Enviar a imagem|Compartilhar imagem)$/).click(); await esp(3500);
+      const a1 = textos.find((t) => t[0].startsWith("O valor por mês é a média dos subsídios; no mês a mês, só os dias no cargo."));
+      if (!a1) f.push("a imagem não diz a média dos subsídios");
+      if (!textos.some((t) => t[0].includes("A folha não é aberta."))) f.push("a imagem perdeu a frase final");
+      const fora = textos.filter((t) => /subsídios|folha não/.test(t[0]) && t[1] > t[2] - 40);
+      if (fora.length) f.push("o aviso da imagem passa da margem: " + JSON.stringify(fora));
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
+      if (!zap.includes("(a média dos subsídios oficiais do cargo:")) f.push("o texto de compartilhar não diz a média dos subsídios");
+      return f; })()` },
   // a folha que ainda não saiu, no texto de compartilhar de uma mulher: "a folha dela" (hoje ninguém está assim: a pessoa é simulada)
   { nome: "salario-da-lei-mulher", acao: true, url: ENDERECOS["gov-ap-clecio-luis"] ? `/${ENDERECOS["gov-ap-clecio-luis"]}` : null,
     simular: (c) => { if (c !== "/dados/indice/governadores-pessoas.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8")); Object.assign(d.p.find((p) => p.id === "gov-ap-clecio-luis"), { af: 1, fem: 1 }); return JSON.stringify(d); },

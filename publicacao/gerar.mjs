@@ -348,6 +348,7 @@ function pessoasGovernadores() {
               somar(m, o.c, { salario: (lei[2] * d) / n });
               // o mês partido (a saída em março de 2026, a posse em 06/01/2027) entra no divisor só com a parte no cargo: o "por mês" é o subsídio, não o proporcional
               meses.get(m).parte = (meses.get(m).parte || 0) + d / n;
+              (meses.get(m).leis || (meses.get(m).leis = [])).push(lei[2]);
             }
           }
         }
@@ -367,6 +368,11 @@ function pessoasGovernadores() {
         t.push([m, Math.round(x.v), 0, 0, 0, 0]);
         const tr = trechos[trechos.length - 1];
         if (tr && tr[2] === cargo && proxMes(tr[1]) === m) tr[1] = m; else trechos.push([m, m, cargo]);
+      }
+      // vs: o salário da lei mudou dentro do período (mais de R$ 1 de diferença): aí o "por mês" é a média dos subsídios, e não "o subsídio"
+      for (const [k, r] of Object.entries(per)) {
+        const leis = [...meses].filter(([m]) => k === "leg" || String(Math.floor(m / 100)) === k).flatMap(([, x]) => (x.v < 1 ? [] : x.leis || []));
+        if (leis.length && Math.max(...leis) - Math.min(...leis) > 1) r.vs = 1;
       }
       for (const r of Object.values(per)) {
         r.g = Number.isInteger(r.mg) ? Math.round(r.g) : Math.round(r.g * 100) / 100; // com mês partido, os centavos ficam (g ÷ mg é o subsídio)
@@ -884,7 +890,7 @@ for (const p of pessoas) {
     // governador que era vice no período (ou teve os dois cargos nele): diz em qual cargo
     const gk = p.k === "g" ? (p.gp || {})[k] : null, grupoG = gk === "gv" ? "vice-governadores" : "governadores";
     const como = p.k !== "g" ? "" : gk === null ? " (como vice e como governador)" : (gk === "gv") !== (p.tp === "vice") ? ` (como ${CARGO_G[gk === "gv" ? "vice" : "gov"][p.fem].toLowerCase()})` : "";
-    if (p.k === "g" && p.fonte === "lei") texto = `${rotulo}. ${quando(k, p)}${como}, o salário oficial do cargo (o subsídio) foi de ${reais(gm)} por mês, em média (bruto); o mês a mês conta só os dias no cargo. ${p.af ? "A folha de pagamento do Estado ainda não traz o mês de posse." : "O Estado não publica a folha de pagamento em dados abertos."} Com a fonte de cada valor.`;
+    if (p.k === "g" && p.fonte === "lei") texto = `${rotulo}. ${quando(k, p)}${como}, o salário oficial do cargo (${(p.per[k] || {}).vs ? "a média dos subsídios" : "o subsídio"}) foi de ${reais(gm)} por mês, em média (bruto); o mês a mês conta só os dias no cargo. ${p.af ? "A folha de pagamento do Estado ainda não traz o mês de posse." : "O Estado não publica a folha de pagamento em dados abertos."} Com a fonte de cada valor.`;
     else if (p.k === "g") texto = `${rotulo}. ${quando(k, p)}${como}, recebeu ${reais(gm)} por mês, em média (bruto), pela folha de pagamento ${deUF(p.uf)}. Veja mês a mês${gk ? ` e compare com os outros ${grupoG}` : ""}.`;
     else if (p.k === "p") texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (bruto), pela folha de pagamento ${fonte}. Veja mês a mês e compare com os colegas.`;
     else if (p.k === "t") texto = `${rotulo}. ${quando(k, p)}, recebeu ${reais(gm)} por mês, em média (bruto, antes do abate-teto), pela folha ${fonteJ(p).replace(/^da folha /, "")}${cm ? `, mais ${reais(cm)} por mês em diárias de viagem` : ""}. Veja o contracheque de cada mês, com o link da fonte.`;
