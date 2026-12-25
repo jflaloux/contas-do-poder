@@ -927,6 +927,8 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   cargo ainda por sair), “só parte do período”, “não publicados” ou “—” (nenhum mês de gasto de quem não estava em exercício). Deputado federal e senador em
   exercício (salário e equipe na maior parte dos meses) sem nota na cota têm R$ 0, que é o dado publicado. Na lista leve, sem o mês a mês, o `gerar.mjs` marca
   em `p.ap` os períodos todos por sair.
+- Verba à espera (`p[].ve`, meses em que a fonte ainda não tem a verba da pessoa; já fora de `mc`): o mês mostra “ainda não publicados”,
+  com a nota embaixo do gráfico; o período todo à espera (`aEspera`) fica fora das medianas e rankings de gastos.
 - Pagamento único de vereador (`pagamento_unico` em camaras.json, com `aj` e `un`: o mês, o valor, a nota e o link; hoje Vitória e 15
   vereadores de Cuiabá): `UNICOS` (`app.js` e `gerar.mjs`) ganhou `v`, e o valor sai do por mês, da mediana, da posição, do ranking e do
   Comparar, como a ajuda de custo de deputado e senador. A página mostra o bloco “Pago de uma vez” com a nota do mês e o link

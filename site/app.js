@@ -2023,6 +2023,7 @@
     const c = legisl(p) ? casaDe(p) : null;
     if (!c) return null;
     if ((p.va || []).includes(aaaamm)) return "analise"; // Alerj: o gabinete ainda não teve o mês publicado (a prestação de contas está em análise): em exercício, com o salário, e sem verba lida
+    if ((p.ve || []).includes(aaaamm)) return "espera"; // a fonte ainda não tem a verba desta pessoa neste mês (campo ve): já fora da média (mc)
     if (!c.verba_nome && !c.sem_verba) return "nao";
     if ((c.verba_sem || []).includes(aaaamm)) return "falta";
     return c.verba_ate && aaaamm > c.verba_ate ? "atraso" : null;
@@ -2031,7 +2032,7 @@
   // Os gastos do mandato daquele período não foram lidos (e a página diz "não publicados", nunca R$ 0): a Câmara sem a verba na fonte que lemos; a Assembleia
   // em que nenhum deputado tem gasto na fonte; o ano que a verba deixou de fora (camaras.json, verba_fora: Maceió em 2025 e 2026, Recife em 2026; no mandato todo,
   // qualquer ano de fora). A mesma regra do gerar.mjs (gastosNaoLidos).
-  // todos os meses com verba do período ainda não saíram na fonte: "ainda não publicados", e não R$ 0
+  // todos os meses com verba do período ainda não saíram na fonte (ve): "ainda não publicados", e não R$ 0
   // nenhum gasto da pessoa no período e todos os meses dela no cargo ainda não saíram na fonte. A lista leve vem sem o mês a mês (p.t): o gerar.mjs
   // deixa em p.ap os períodos em que isto vale, pela mesma regra
   const tudoPorSair = (p, k) => {
@@ -2040,10 +2041,11 @@
     const meses = p.t.filter((t) => (k === "leg" || String(Math.floor(t[0] / 100)) === k) && noCargo(t[0]));
     return meses.length > 0 && meses.every((t) => ["atraso", "analise", "espera"].includes(verbaPendente(p, t[0])));
   };
-  // a verba do período ainda não saiu na fonte (va, ou meses depois do último publicado): "ainda não publicados"
+  // a verba do período ainda não saiu na fonte (campo ve, va, ou meses depois do último publicado): "ainda não publicados"
   const aEspera = (p, k) => {
     const r = (p.per || {})[k];
     if (!legisl(p) || !r || r.mc) return false;
+    if ((p.ve || []).some((m) => k === "leg" || String(Math.floor(m / 100)) === k)) return true;
     const c = casaDe(p) || {};
     return !r.c && !!c.verba_nome && !c.sem_verba && !(c.verba_fora || []).some((x) => k === "leg" || x === k) && !(p.k === "a" && assembleiaSemVerba(p.uf)) && tudoPorSair(p, k);
   };
@@ -2078,6 +2080,10 @@
         h("tbody", null, linhas.map((l) => h("tr", null, l.map((v, i) => h("td", { class: i ? "num" : null }, v))))))));
   }
   const svTxt = (sv) => (sv === "sem" ? "—" : ["atraso", "analise", "espera"].includes(sv) ? "ainda não publicados" : "não publicados");
+  function notaEspera(p, meses) {
+    const um = meses.length === 1;
+    return `Em ${listaE(meses.map(nomeMes))}, a fonte já tem a verba de outros ${p.k === "a" ? "deputados" : "vereadores"}, mas ainda não a de ${p.n}; ${um ? "o mês fica" : "os meses ficam"} fora da média até sair.`;
+  }
   function notaMensalVereador(p) {
     if (p.k === "v" && p.cid === SP) return "A verba do gabinete entra no mês da nota. O que não é usado num mês pode ser usado nos meses seguintes do mesmo ano, então há meses acima da média. Os últimos meses ainda podem receber notas.";
     const c = casaDe(p) || {};
@@ -2196,6 +2202,7 @@
         pontos.some((q) => q.sv === "nao") ? h("li", null, `Os gastos do mandato não aparecem na fonte que lemos da ${(casaDe(p) || {}).casa || "Câmara"}: a coluna mostra “não publicados”, e não R$ 0.`) : null,
         pontos.some((q) => q.sv === "atraso") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Câmara"} publica a verba com atraso em relação à folha: os meses mais recentes mostram “ainda não publicados”, e não R$ 0. A média por mês não conta esses meses.`) : null,
         pontos.some((q) => q.sv === "analise") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Assembleia"} ainda não publicou a prestação de contas da verba de gabinete de ${listaE(pontos.filter((q) => q.sv === "analise").map(nomeMes))}: ${pontos.filter((q) => q.sv === "analise").length === 1 ? "esse mês mostra" : "esses meses mostram"} “ainda não publicados”, e não R$ 0. O salário aparece e a média por mês da verba não conta ${pontos.filter((q) => q.sv === "analise").length === 1 ? "esse mês" : "esses meses"}.`) : null,
+        pontos.some((q) => q.sv === "espera") ? h("li", null, notaEspera(p, pontos.filter((q) => q.sv === "espera"))) : null,
         pontos.some((q) => q.sv === "sem") ? h("li", null, `“—”: nesses meses a fonte não traz gasto em nome de ${p.n}.`) : null,
         pontos.some((q) => q.sv === "falta") ? h("li", null, `A ${(casaDe(p) || {}).casa || "Câmara"} não publicou a verba de ${listaE(pontos.filter((q) => q.sv === "falta").map(nomeMes))}: ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês mostra" : "esses meses mostram"} “não publicados”, e não R$ 0. A média por mês não conta ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês" : "esses meses"}.`) : null,
         p.k === "j" ? h("li", null, "A faixa embaixo das colunas mostra em qual cargo a pessoa estava em cada mês.") : null,

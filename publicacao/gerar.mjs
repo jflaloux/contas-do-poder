@@ -531,15 +531,15 @@ const semVerbaLida = (p) => { const c = p.k === "v" ? (CAM.meta.cidades || {})[p
 const estados = (ASS.meta && ASS.meta.estados) || {};
 // Os gastos do mandato deste período não foram lidos: "não publicados", nunca R$ 0 (a mesma regra do app.js, gastosNaoLidos). Câmara sem a verba na fonte que lemos,
 // Assembleia em que nenhum deputado tem gasto na fonte, e o ano que a verba deixou de fora (verba_fora: Maceió em 2025 e 2026, Recife em 2026; no mandato todo, qualquer ano)
-// a verba do período ainda não saiu na fonte (a mesma regra do app.js, aEspera e tudoPorSair): todos os meses no cargo por publicar
+// a verba do período ainda não saiu na fonte (a mesma regra do app.js, aEspera e tudoPorSair): campo ve, ou todos os meses no cargo por publicar
 const tudoPorSair = (p, k) => {
   const c = (p.k === "v" ? (CAM.meta.cidades || {})[p.cid] : estados[p.uf]) || {};
   if (!c.verba_nome || c.sem_verba || (c.verba_fora || []).some((x) => k === "leg" || x === k) || (p.k === "a" && ASSEMBLEIA_SEM_VERBA.has(p.uf))) return false;
   const oc = p.oc || [], noCargo = (m) => !oc.length || oc.some(([a, b]) => +String(a).slice(0, 6) <= m && (!b || +String(b).slice(0, 6) >= m));
   const meses = (p.t || []).filter((t) => (k === "leg" || String(Math.floor(t[0] / 100)) === k) && noCargo(t[0]));
-  return meses.length > 0 && meses.every((t) => (p.va || []).includes(t[0]) || (!!c.verba_ate && t[0] > c.verba_ate && !(c.verba_sem || []).includes(t[0])));
+  return meses.length > 0 && meses.every((t) => (p.va || []).includes(t[0]) || (p.ve || []).includes(t[0]) || (!!c.verba_ate && t[0] > c.verba_ate && !(c.verba_sem || []).includes(t[0])));
 };
-const aEspera = (p, k) => { const r = (p.per || {})[k]; return (p.k === "v" || p.k === "a") && !!r && !r.mc && !r.c && tudoPorSair(p, k); };
+const aEspera = (p, k) => { const r = (p.per || {})[k]; return (p.k === "v" || p.k === "a") && !!r && !r.mc && ((p.ve || []).some((m) => k === "leg" || String(Math.floor(m / 100)) === k) || (!r.c && tudoPorSair(p, k))); };
 // nenhum mês de gasto de quem não estava em exercício (a mesma regra do app.js, semMesDeGasto)
 const semMesDeGasto = (p, k) => { const r = (p.per || {})[k]; return !!r && !r.mc && !r.c && !((p.k === "d" || p.k === "s") && !!r.mg && r.me >= r.m / 2); };
 const gastosTxt = (p, k) => (aEspera(p, k) ? "ainda não publicados" : ((p.per || {})[k] || {}).c ? "só parte do período" : "não publicados");

@@ -63,6 +63,21 @@ const EXEC_T = (() => { const D = lerDados("dados.json"), M = D.meta, nome = (m)
   return { exec: nome(exec), anoExec: Math.floor(exec / 100), geral: nome(M.ultimo_mes), atrasado: exec < M.ultimo_mes, doisCargos: j && j.id }; })();
 const SEM_PAGINA = Object.entries(ENDERECOS).filter(([id, c]) => id.startsWith("gov-") && !fs.existsSync(path.join(PUBLICAR, `${c}.html`))).map(([, c]) => c).sort()[0] || null;
 // o Comparar de uma pessoa (id) com outra (nome): o que a linha dos gastos e a do custo dizem, sem "R$ 0" de dado que falta
+// o arquivo do dados com o campo ve, antes de ele existir: os meses (lista) ou o ano inteiro (texto, com mc 0 e sem verba)
+const ESPERA = "est-28-260001646921";
+function simularEspera(q) {
+  return (c) => {
+    if (c !== "/dados/indice/assembleias.json" && c !== `/dados/pessoa/${ESPERA}.json`) return null;
+    const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, c.replace(/^\//, "")), "utf8"));
+    const mes = JSON.parse(fs.readFileSync(path.join(PUBLICAR, "dados", "pessoa", `${ESPERA}.json`), "utf8")).t.map((t) => t[0]);
+    const ve = typeof q === "string" ? mes.filter((m) => String(Math.floor(m / 100)) === q) : q;
+    if (c.startsWith("/dados/pessoa/")) { for (const t of d.t) if (ve.includes(t[0])) t[2] = 0; return JSON.stringify(d); }
+    const p = d.p.find((x) => x.id === ESPERA), r = p.per["2026"];
+    p.ve = ve;
+    if (typeof q === "string") { r.mc = 0; r.c = 0; r.cf = 0; delete r.cats.verba_gabinete; } else r.mc = Math.max(1, r.mc - 1);
+    return JSON.stringify(d);
+  };
+}
 const IDS_COMP = (() => {
   const D = lerDados("dados.json"), J = lerDados("judiciario.json");
   const de = (f) => ((J.p || []).filter((p) => ENDERECOS[p.id] && p.per["2025"] && p.per["2025"].m >= 3 && f(p)).sort((a, b) => a.n.localeCompare(b.n))[0] || {}).n || "";
@@ -830,6 +845,30 @@ const PAGINAS = [
       if (!document.querySelector("#comparar").textContent.includes("a fonte não traz gasto com equipe em nome desta pessoa neste período")) f.push("sem a nota da equipe");
       return f; })()` },
   // verba à espera (campo ve, do dados), com o arquivo simulado: um mês de um deputado estadual, e o período inteiro (mc 0). Nunca R$ 0
+  { nome: "verba-a-espera-mes", acao: true, url: ENDERECOS[ESPERA] ? `/${ENDERECOS[ESPERA]}?periodo=2026` : null, simular: simularEspera([202603]), depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const linha = [...document.querySelectorAll("details.tabela tbody tr")].map((tr) => [...tr.cells].map((c) => limpo(c.textContent))).find((l) => l[0] === "mar/2026");
+      if (!linha || linha[2] !== "ainda não publicados") f.push("março devia dizer ainda não publicados: " + JSON.stringify(linha));
+      const t = limpo(document.querySelector("#app").textContent);
+      if (!/Em mar\/2026, a fonte já tem a verba de outros deputados, mas ainda não a de Marcelo Sobral; o mês fica fora da média até sair\./.test(t)) f.push("sem a nota do mês à espera");
+      return f; })()` },
+  { nome: "verba-a-espera-periodo", acao: true, url: ENDERECOS[ESPERA] ? `/${ENDERECOS[ESPERA]}?periodo=2026` : null, simular: simularEspera("2026"), depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      await esp(1500);
+      const topo = limpo((document.querySelector("#contracheque") || {}).textContent || "");
+      if (!topo.includes("ainda não publicados") || /R\$ 0 em/.test(topo)) f.push("o topo devia dizer ainda não publicados: " + topo.slice(0, 300));
+      const campo = document.querySelector("#busca-comparar"); if (!campo) return f.concat("sem o campo Comparar");
+      campo.focus(); await esp(2500); campo.value = "Agente Federal Danilo Balas"; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(600);
+      const b = document.querySelector("#comparar .sugestoes button"); if (!b) return f.concat("a busca não achou Agente Federal Danilo Balas");
+      b.click(); await esp(900);
+      const linhas = [...document.querySelectorAll("#comparar .comp-tabela tbody tr")].map((tr) => [...tr.cells].map((c) => limpo(c.textContent)));
+      for (const n of ["Gastos do mandato ou do cargo", "Verba do gabinete (vereador ou deputado estadual)", "Custo por mês"]) {
+        const l = linhas.find((x) => x[0] === n);
+        if (!l || (n !== "Custo por mês" && l[1] !== "ainda não publicados") || l[3] !== "não se compara") f.push(n + ": " + JSON.stringify(l));
+      }
+      if (!/A fonte ainda não publicou a verba de Marcelo Sobral neste período/.test(limpo(document.querySelector("#comparar").textContent))) f.push("sem a nota no Comparar");
+      return f; })()` },
   // sem o dado dos gastos, nunca R$ 0: na página, no texto de compartilhar (nenhum mês de gasto; Assembleia sem os gastos lidos)
   ...[["gastos-sem-mes", "ver-2507507-150001924061", "2026"], ["gastos-nao-lidos-texto", "est-27-20001653517", "2025"]].map(([nome, id, k]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
