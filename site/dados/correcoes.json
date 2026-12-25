@@ -3,6 +3,55 @@
   "c": [
     {
       "data": "2026-12-25",
+      "titulo": "Professora Silvia Ferraro (vereadora de São Paulo): a verba do gabinete, o cargo, o nome civil e os bens declarados",
+      "texto": [
+        "De 2 a 25 de dezembro de 2026, a página da vereadora Professora Silvia Ferraro mostrava R$ 0 de verba do gabinete em 2025 e R$ 143.910 em 2026 (R$ 13.083 por mês). Os valores certos são R$ 412.139 em 2025 (R$ 34.345 por mês) e R$ 396.037 em 2026 (R$ 36.003 por mês). Desde jan/2025, a verba é de R$ 808.175 (R$ 35.138 por mês), e não R$ 143.910 (R$ 6.257 por mês). O crédito da verba também estava incompleto: o de 2025 (R$ 416.475, dos quais R$ 4.336 devolvidos) não aparecia, e o de 2026 aparecia como R$ 144.075, e não R$ 396.206.",
+        "No mesmo período, a página dizia “Vereador”, e não “Vereadora”; a busca do site não a achava pelo nome civil, Silvia Andrea Ferraro; e a página não mostrava a declaração de bens da candidatura de 2024 ao TSE, que não lista nenhum bem.",
+        "Nos dados da Câmara Municipal de São Paulo, os gastos e os créditos do gabinete de janeiro de 2025 a julho de 2026 estão com o nome anterior da vereadora, Silvia da Bancada Feminista, que é também o nome de urna dela no TSE. Desde a atualização de 2 de dezembro de 2026, a lista de vereadores da Câmara traz o nome novo, e o site deixou de ligar a ela esses gastos e a candidatura. Agora, os gastos se ligam pelo endereço da página dela no site da Câmara, que guarda o nome anterior, e a candidatura, pelo nome anterior. Os valores dos outros vereadores de São Paulo não mudaram. O erro foi nosso."
+      ],
+      "paginas": [
+        "cidade/3550308",
+        "ver-3550308-2206"
+      ]
+    },
+    {
+      "data": "2026-12-25",
+      "titulo": "Deputados estaduais de Sergipe: ressarcimentos de fevereiro e março de 2026 contados duas vezes",
+      "texto": [
+        "De 1º de outubro a 25 de dezembro de 2026, as páginas dos deputados estaduais de Sergipe somavam duas vezes despesas de fevereiro e março de 2026 da verba do gabinete (o ressarcimento de despesas), R$ 1.025.250 ao todo (R$ 26.060 de fevereiro e R$ 999.190 de março): o arquivo que a Assembleia Legislativa (Alese) publica para os pagamentos de maio de 2026 tem as mesmas linhas do arquivo de abril. Além disso, os meses depois de março de 2026, que a Alese ainda não publicou, entravam como R$ 0 na média por mês da verba. Chico do Correio, por exemplo, aparecia com R$ 180.000 de verba em 2026, R$ 18.000 por mês; o certo é R$ 135.000 em 3 meses, R$ 45.000 por mês. O erro foi nosso.",
+        "Agora o arquivo repetido fica de fora, com uma nota na página da Assembleia, e a média conta só até março de 2026, o último mês publicado. Mudou a verba de 2026, e a de desde jan/2025, de 25 dos 26 deputados com página; a de 2025 não mudou. Para Marcelo Sobral, o ressarcimento de março de 2026 ainda não aparece nos arquivos da Alese, e esse mês fica como ainda não publicado; a média dele em 2026 passa de R$ 9.000 para R$ 45.000 por mês. Gracinha Garcez, no cargo só em meses que a Alese ainda não publicou, deixa de aparecer com R$ 0 de verba."
+      ],
+      "paginas": [
+        "governador/se",
+        "est-28-260001636403",
+        "est-28-260001618227",
+        "est-28-260001618237",
+        "est-28-260001668323",
+        "est-28-260001646915",
+        "est-28-260001669431",
+        "est-28-260001600214",
+        "est-28-260001712255",
+        "est-28-260001668315",
+        "est-28-260001636411",
+        "est-28-260001636408",
+        "est-28-260001646916",
+        "est-28-260001600213",
+        "est-28-260001618235",
+        "est-28-260001636118",
+        "est-28-260001636402",
+        "est-28-260001644231",
+        "est-28-260001646927",
+        "est-28-260001636409",
+        "est-28-260001646921",
+        "est-28-260001712248",
+        "est-28-260001712262",
+        "est-28-260001644221",
+        "est-28-260001712249",
+        "est-28-260001668327"
+      ]
+    },
+    {
+      "data": "2026-12-25",
       "titulo": "Equipe do gabinete: “0 pessoas” onde falta a contagem",
       "texto": [
         "Na página de cinco deputados federais e no texto de compartilhar, a equipe do gabinete podia aparecer com 0 pessoas ao lado do custo. Com Juscelino Filho (em 2023), desde 29 de setembro de 2026; com Marina Silva, Inácio Arruda, Itamar Paim e Marcelo Nilo (em 2026), desde datas entre 4 de novembro e 12 de dezembro. Nesses quatro casos de 2026, o mandato inteiro também mostrava 0. Nesses períodos há o custo e falta a contagem: não eram zero pessoas.",
