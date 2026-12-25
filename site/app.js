@@ -425,10 +425,10 @@
     if (casa === "j") return { lista: [], n: 0, gm: null, cm: null, tm: null, em: null, pessoas: null, porPessoa: null, cat: {} };
     const chave = casa + k;
     if (cacheMed.has(chave)) return cacheMed.get(chave);
-    const lista = S.D.p.filter((p) => grupoEm(p, k) === casa && (casa !== "e" || p.tp === "mi") && !p.ced && !leiG(p)).map((p) => ({ p, r: resumo(p, k) })).filter((x) => x.r && x.r.m >= 3);
+    const lista = S.D.p.filter((p) => grupoEm(p, k) === casa && (casa !== "e" || p.tp === "mi") && !p.ced && !leiG(p) && !semExercicio(p, k)).map((p) => ({ p, r: resumo(p, k) })).filter((x) => x.r && x.r.m >= 3);
     const rs = lista.map((x) => x.r);
     // quem está à espera da verba (aEspera) fica fora das medianas de gastos e de custo
-    const comGastos = lista.filter((x) => !foraDosGastos(x.p, k)).map((x) => x.r);
+    const comGastos = lista.filter((x) => !semCustoNoRanking(x.p, k)).map((x) => x.r);
     const comEquipe = rs.filter((r) => r.me > 0);
     const out = {
       g: casa, lista, n: rs.length, gm: mediana(rs.map((r) => r.gm)), cm: mediana(comGastos.map((r) => r.cm)), tm: mediana(comGastos.map((r) => r.tm)),
@@ -490,7 +490,7 @@
     const g = grupoEm(p, k);
     if (!g || SEM_COMPARACAO.has(g)) return null;
     const C = colegas(g, k);
-    const L = C.lista.filter((x) => !foraDosGastos(x.p, k)), n = L.length;
+    const L = C.lista.filter((x) => !semCustoNoRanking(x.p, k)), n = L.length;
     const eu = L.find((x) => x.p.id === p.id);
     if (!eu || n < POUCOS) return null;
     const acima = L.filter((x) => x.r.tm > eu.r.tm).length;
@@ -1035,8 +1035,9 @@
       `${leiG(p) ? "Salário do cargo" : soRecebe(p, k, r) ? "Recebe" : "Custo total"}: *${reais(r.tm)} por mês*`,
       emSalariosMinimos(p, k, "g") === null ? `• Vai para o bolso: ${reais(r.gm)} por mês` : `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})`,
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
-      p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : gastosNaoLidos(p, k) ? `• ${gastosNome(p)}: ${gastosTxt(p, k)}${gastosTxt(p, k) === "não publicados" ? " na fonte que lemos" : ""}` : semMesDeGasto(p, k) ? null : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
+      p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : semViagem(p, k) ? `• ${notaViagens(p, k)}` : gastosNaoLidos(p, k) ? `• ${gastosNome(p)}: ${gastosTxt(p, k)}${gastosTxt(p, k) === "não publicados" ? " na fonte que lemos" : ""}` : semMesDeGasto(p, k) ? null : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${gastosDetalhe(p)})`,
       leiG(p) ? `(${mediaLei(p, k) ? "a média dos subsídios oficiais do cargo" : "o subsídio oficial do cargo"}: ${p.af ? `a folha ${p.fem ? "dela" : "dele"} ainda não foi publicada` : "o Estado não publica a folha em dados abertos"}; o mês a mês conta só os dias no cargo)` : null,
+      !semViagem(p, k) && notaViagens(p, k) ? `• ${notaViagens(p, k)}` : null,
       r.em && !equipeEmRevisao(p) ? `À parte, a equipe do gabinete: ${r.pessoas ? `${pessoasTxt(r.pessoas)}, ` : ""}${reais(r.em)} por mês` : null,
       !r.em && legisl(p) && p.eq ? `À parte, a equipe do gabinete: ${pessoasTxt(p.eq.n)} (a ${nomeCasa(p)} não publica o custo)` : null,
       pos ? fraseposicao(p, pos) : null,
@@ -1272,8 +1273,8 @@
     const semVerba = legisl(p) && (gastosNaoLidos(p, k) || !!cid.sem_verba), semMes = semMesDeGasto(p, k);
     y = cartoesImagem(t, y + respiro(t), [
       [C.ganha, "VAI PARA O BOLSO", reais(r.gm), emSalariosMinimos(p, k, "g") === null ? "" : `${sm(emSalariosMinimos(p, k, "g"))} salários mínimos`],
-      [C.custa, gastosNome(p).toUpperCase(), (soBolso(p) && p.k !== "t") ? null : semVerba ? (cid.sem_verba ? { texto: "sem verba" } : aEspera(p, k) || r.c ? { texto: gastosTxt(p, k) } : null) : semMes ? { texto: "—" } : reais(r.cm),
-        p.k === "p" ? "carro oficial, viagens, equipe" : p.k === "g" ? (temViagensG(p) ? "residência, carro" : "residência, carro, viagens") : p.k === "t" ? "à parte, fora do total" : semVerba ? (cid.sem_verba ? "a Câmara não tem verba de gabinete" : aEspera(p, k) ? "a fonte ainda não publicou" : (cid.verba_fora || []).length ? "publicação incompleta" : "não estão na fonte que lemos") : semMes ? "sem mês de gasto no período" : gastosDetalhe(p)]]);
+      [C.custa, gastosNome(p).toUpperCase(), (soBolso(p) && p.k !== "t") ? null : semViagem(p, k) ? { texto: "—" } : semVerba ? (cid.sem_verba ? { texto: "sem verba" } : aEspera(p, k) || r.c ? { texto: gastosTxt(p, k) } : null) : semMes ? { texto: "—" } : reais(r.cm),
+        notaViagens(p, k) ? `sem viagens no Portal em ${listaE((p.vsr || []).filter((a) => k === "leg" || a === k))}` : p.k === "p" ? "carro oficial, viagens, equipe" : p.k === "g" ? (temViagensG(p) ? "residência, carro" : "residência, carro, viagens") : p.k === "t" ? "à parte, fora do total" : semVerba ? (cid.sem_verba ? "a Câmara não tem verba de gabinete" : aEspera(p, k) ? "a fonte ainda não publicou" : (cid.verba_fora || []).length ? "publicação incompleta" : "não estão na fonte que lemos") : semMes ? "sem mês de gasto no período" : gastosDetalhe(p)]]);
     // onde mais gasta: os 3 maiores tipos de gasto, por mês (menos, se não couber: a equipe e o aviso vêm embaixo, e o
     // rodapé começa em H - 176)
     const altEquipe = r.em && !equipeEmRevisao(p) ? 110 : legisl(p) && p.eq ? 92 : 0;
@@ -1845,7 +1846,7 @@
     // a frase antes do número (proposta B, escolhida em 07/10/2026): o que recebe e o que usa em gastos, ou só o que existe; quem só recebe
     // (Prefeitura, governador, Judiciário) fica como era. Sempre bruto, e os valores são os mesmos da divisão logo abaixo. A mesma regra no gerar.mjs.
     const g = gastosNome(p).toLowerCase();
-    const frase = recebe ? "" : gastosNaoLidos(p, k) && r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto. ${aEspera(p, k) ? `A fonte ainda não publicou os ${g} deste período.` : r.c ? `A fonte traz os ${g} só de parte do período.` : `Os ${g} não aparecem na fonte que lemos.`}` : r.gm > 0 && r.cm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto, e usa mais ${reais(r.cm)} em ${g}.` : r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto.`
+    const frase = recebe ? "" : gastosNaoLidos(p, k) && r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto. ${aEspera(p, k) ? `A fonte ainda não publicou os ${g} deste período.` : semViagem(p, k) ? notaViagens(p, k) : r.c ? `A fonte traz os ${g} só de parte do período.` : `Os ${g} não aparecem na fonte que lemos.`}` : r.gm > 0 && r.cm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto, e usa mais ${reais(r.cm)} em ${g}.` : r.gm > 0 ? `Recebe ${reais(r.gm)} por mês, bruto.`
       : r.cm > 0 ? `Usa ${reais(r.cm)} por mês em ${g}. A fonte não traz salário neste período.` : "";
     return h("div", { class: "conta__resumo conta__resumo--duas" }, pil,
       h("div", { class: "conta__resumo-numero" },
@@ -1987,8 +1988,9 @@
           : p.k === "g" ? h("div", { class: "item" }, h("span", { class: "item__nome" }, temViagensG(p) ? "Residência oficial, carro e segurança" : "Residência oficial, carro, segurança e viagens"), h("span", { class: "item__valor" }, "não publicados"),
             h("span", { class: "item__detalhe" }, temViagensG(p) ? "O Estado não informa esses gastos por pessoa. As viagens (diárias e passagens) estão na seção Viagens, abaixo, à parte." : "O Estado não informa esses gastos por pessoa. As diárias e passagens ainda não entram: estão sendo coletadas, estado por estado."))
           : semVerbaCasa(p) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, "Verba de gabinete"), h("span", { class: "item__valor" }, "não há"), h("span", { class: "item__detalhe" }, semVerbaCasa(p)))
-          : gastosTxt(p, k) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, gastosNome(p)), h("span", { class: "item__valor" }, gastosTxt(p, k)), h("span", { class: "item__detalhe" }, aEspera(p, k) ? "A fonte ainda não publicou." : gastosNaoLidos(p, k) ? (r.c ? `A fonte não traz a verba de todo o período.${r.mc < r.mg ? ` O custo total usa a média dos meses lidos, ${reais(r.cm)} por mês.` : ""}` : "Não aparecem na fonte que lemos.") : "Sem mês de gasto neste período na fonte."))
+          : gastosTxt(p, k) ? h("div", { class: "item" }, h("span", { class: "item__nome" }, gastosNome(p)), h("span", { class: "item__valor" }, gastosTxt(p, k)), h("span", { class: "item__detalhe" }, aEspera(p, k) ? "A fonte ainda não publicou." : semViagem(p, k) ? notaViagens(p, k) : gastosNaoLidos(p, k) ? (r.c ? `A fonte não traz a verba de todo o período.${r.mc < r.mg ? ` O custo total usa a média dos meses lidos, ${reais(r.cm)} por mês.` : ""}` : "Não aparecem na fonte que lemos.") : "Sem mês de gasto neste período na fonte."))
           : linhas(ORDEM_CUSTA),
+        !semViagem(p, k) && notaViagens(p, k) ? h("p", { class: "nota", style: "padding:10px 22px 0" }, notaViagens(p, k)) : null,
         rateados.length ? h("p", { class: "nota", style: "padding:10px 22px 0" },
           `≈ ${rateados.map((c) => meta().rateio[c]).join(" ")} Dividimos o total do ano pelos meses com salário: é uma aproximação.`) : null,
         // a soma no fim da lista, como num contracheque (o resumo e a posição estão no topo do cartão)
@@ -2067,11 +2069,16 @@
   // nenhum mês de gasto no período em nome de quem não estava em exercício: não é R$ 0. Estorno (valor sem mês de gasto) é valor publicado
   const semMesDeGasto = (p, k) => { const r = (p.per || {})[k]; return !soBolso(p) && !!r && !r.mc && !r.c && !semVerbaCasa(p) && !emExercicioFederal(p, r); };
   // o que escrever no lugar do número dos gastos do mandato quando não há o dado ("" = há o número). Quem só tem o que recebe (soBolso) é tratado à parte
-  const gastosTxt = (p, k) => (soBolso(p) ? "" : semVerbaCasa(p) ? "não há" : aEspera(p, k) ? "ainda não publicados" : gastosNaoLidos(p, k) ? (((p.per || {})[k] || {}).c ? "só parte do período" : "não publicados") : semMesDeGasto(p, k) ? "—" : "");
+  const gastosTxt = (p, k) => (soBolso(p) ? "" : semVerbaCasa(p) ? "não há" : aEspera(p, k) ? "ainda não publicados" : semViagem(p, k) ? "sem viagens no Portal" : gastosNaoLidos(p, k) ? (((p.per || {})[k] || {}).c ? "só parte do período" : "não publicados") : semMesDeGasto(p, k) ? "—" : "");
   // o número do topo é só o que a pessoa recebe: não há os gastos dela (onde a Câmara não tem verba, o custo está completo)
   const soRecebe = (p, k, r) => soBolso(p) || (!semVerbaCasa(p) && !!gastosTxt(p, k) && !r.cm);
+  // governo federal sem nenhuma viagem no arquivo do Portal no ano (campo vsr): não é R$ 0. Só o fato, sem motivo; no período inteiro, a frase diz os anos
+  const semViagem = (p, k) => p.k === "e" && k !== "leg" && (p.vsr || []).includes(k) && !(((p.per || {})[k] || {}).c);
+  const notaViagens = (p, k) => { const anos = (p.vsr || []).filter((a) => k === "leg" || a === k); return anos.length ? `O Portal da Transparência não traz viagens em nome de ${p.n} em ${listaE(anos)}.` : ""; };
+  // mês sem as viagens: o do ano em vsr, sem valor, e passado no ministério
+  const semViagemMes = (p, t) => (p.k === "e" || (p.k === "j" && cargoNoMes(p, t[0]) === "e")) && (p.vsr || []).includes(String(Math.floor(t[0] / 100))) && !t[2];
   const gastosNaoLidos = (p, k) => {
-    if (verbaNaoLida(p) || foraDosGastos(p, k)) return true;
+    if (verbaNaoLida(p) || foraDosGastos(p, k) || semViagem(p, k)) return true;
     if (p.k === "a") return assembleiaSemVerba(p.uf);
     const c = p.k === "v" ? casaDe(p) : null;
     return !!c && !c.sem_verba && (c.verba_fora || []).some((x) => k === "leg" || x === k);
@@ -2085,7 +2092,7 @@
     const un = (mes) => ((UNICOS[p.k] && p.un) || []).filter((x) => x[0] === mes).reduce((s, x) => s + x[1], 0);
     // mês sem valor de gasto: não lido (Assembleia sem os gastos lidos, ano fora da verba) ou sem gasto em nome da pessoa; nunca R$ 0
     const semValor = (ano) => (gastosNaoLidos(p, ano) && !aEspera(p, ano) ? "nao" : semMesDeGasto(p, ano) ? "sem" : null);
-    return p.t.filter((t) => ano === null || Math.floor(t[0] / 100) === ano).map((t) => ({ aaaamm: t[0], g: t[1], c: t[2], e: t[3], pes: t[4], ra: t[5] || 0, sv: verbaPendente(p, t[0]) || (t[2] ? null : semValor(String(Math.floor(t[0] / 100)))), un: un(t[0]) }));
+    return p.t.filter((t) => ano === null || Math.floor(t[0] / 100) === ano).map((t) => ({ aaaamm: t[0], g: t[1], c: t[2], e: t[3], pes: t[4], ra: t[5] || 0, sv: verbaPendente(p, t[0]) || (semViagemMes(p, t) ? "vsr" : t[2] ? null : semValor(String(Math.floor(t[0] / 100)))), un: un(t[0]) }));
   }
   const nomeMes = (q) => `${MESES[(q.aaaamm % 100) - 1]}/${Math.floor(q.aaaamm / 100)}`;
   function tabela(cabecalho, linhas, rotulo) {
@@ -2094,7 +2101,7 @@
         h("thead", null, h("tr", null, cabecalho.map((c) => h("th", null, c)))),
         h("tbody", null, linhas.map((l) => h("tr", null, l.map((v, i) => h("td", { class: i ? "num" : null }, v))))))));
   }
-  const svTxt = (sv) => (sv === "sem" ? "—" : ["atraso", "analise", "espera"].includes(sv) ? "ainda não publicados" : "não publicados");
+  const svTxt = (sv) => (sv === "vsr" ? "sem viagens no Portal" : sv === "sem" ? "—" : ["atraso", "analise", "espera"].includes(sv) ? "ainda não publicados" : "não publicados");
   function notaEspera(p, meses) {
     const um = meses.length === 1, quem = p.k === "a" ? "deputados" : "vereadores", completo = (casaDe(p) || {}).verba_completo;
     const fim = `${um ? "o mês fica" : "os meses ficam"} fora da média até sair.`;
@@ -2228,6 +2235,7 @@
         notasEspera(p, pontos.filter((q) => q.sv === "espera")),
         // ganha_ate: a parte do que vai para o bolso publicada depois da folha (no Rio, o vale-alimentação). Os meses depois dele já saem da média
         p.k === "v" && (casaDe(p) || {}).ganha_ate && pontos.some((q) => q.aaaamm > casaDe(p).ganha_ate) ? h("li", null, `A média por mês do que vai para o bolso vai até ${fmtMes(casaDe(p).ganha_ate)}. Os meses seguintes estão sem ${casaDe(p).ganha_falta || "uma das partes"} e ficam fora dessa média.`) : null,
+        pontos.some((q) => q.sv === "vsr") ? h("li", null, notaViagens(p, k)) : null,
         pontos.some((q) => q.sv === "sem") ? h("li", null, `“—”: nesses meses a fonte não traz gasto em nome de ${p.n}.`) : null,
         pontos.some((q) => q.sv === "falta") ? h("li", null, `A fonte que lemos da ${(casaDe(p) || {}).casa || "Câmara"} não tem a verba de ${listaE(pontos.filter((q) => q.sv === "falta").map(nomeMes))}: ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês mostra" : "esses meses mostram"} “não publicados”, e não R$ 0. A média por mês não conta ${pontos.filter((q) => q.sv === "falta").length === 1 ? "esse mês" : "esses meses"}.`) : null,
         p.k === "j" ? h("li", null, "A faixa embaixo das colunas mostra em qual cargo a pessoa estava em cada mês.") : null,
@@ -2544,7 +2552,7 @@
   // O que há de cada linha do Comparar para uma pessoa no período (r = resumo, v = o número da linha). A célula, a diferença, a nota e o custo saem daqui:
   // "ok" (valor publicado, inclusive zero de verdade e estorno), "diarias" (tribunais: publicadas, fora do custo), "np" (não publicados), "na" (não se
   // aplica ao cargo), "nh" (a Câmara não tem a verba), "sd" (nenhum mês do dado em nome da pessoa no período: "—") e "parcial" (só parte do período)
-  const DADO_TXT = { np: "não publicados", na: "não se aplica", nh: "não há", sd: "—", parcial: "só parte do período", ae: "ainda não publicados" };
+  const DADO_TXT = { np: "não publicados", na: "não se aplica", nh: "não há", sd: "—", parcial: "só parte do período", ae: "ainda não publicados", sv: "sem viagens no Portal" };
   // Deputado federal e senador sem nenhum mês de equipe (quase sempre suplente): não se sabe se é zero ou se a equipe está em nome do titular. Os campos
   // e0 e en da TAREFA-SITE-equipe-zero (depois de 29/12/2026) separam os dois casos: a troca é aqui
   const equipeSemDado = (x, r) => (x.k === "d" || x.k === "s") && !r.me;
@@ -2559,6 +2567,7 @@
       if (x.k === "t") return zero ? "np" : "diarias";
       if (soBolso(x)) return "np";
       if (aEspera(x, k)) return "ae";
+      if (semViagem(x, k)) return "sv";
       if (gastosNaoLidos(x, k)) return naoLido();
       return semVerbaCasa(x) ? "nh" : comMes;
     }
@@ -2651,6 +2660,7 @@
           })))),
           (equipeSemDado(p, r1) || equipeSemDado(o, r2)) && (r1.em || r2.em) ? h("p", { class: "nota" }, NOTA_EQUIPE) : null,
           notaSemGastos(p, o, k, r1, r2),
+          [p, o].some((x) => notaViagens(x, k)) ? h("p", { class: "nota" }, [p, o].map((x) => notaViagens(x, k)).filter(Boolean).join(" ")) : null,
           notaGastosDiferentes(p, o, k, r1, r2),
           h("div", { class: "acoes" },
             h("a", { href: urlDe(o.id), class: "pequeno", onclick: () => { S.origem = "comparar"; } }, `Ver o contracheque de ${o.n}`),
@@ -4173,6 +4183,8 @@
     porPessoa: { nome: "Custo por pessoa da equipe", v: (r) => r.porPessoa, cls: "barra__fill--equipe", fmt: reais, casas: ["d", "s", "v+"] },
   };
   // g: grupo ("d", "v3550308", "a35"...). "v+": só nas câmaras (e Assembleias) que publicam o custo da equipe de cada gabinete
+  // grupo em que ninguém tem os gastos do mandato no período escolhido: o "custo" seria só o salário
+  const semGastosNoGrupo = (g) => { const l = S.D.p.filter((q) => grupo(q) === g && resumo(q, S.rank.periodo)); return l.length > 0 && l.every((q) => gastosNaoLidos(q, S.rank.periodo)); };
   const metricaVale = (m, g) => {
     // Câmara sem verba de gabinete (Vitória) ou sem a verba na fonte que lemos (São Luís, Aracaju): a lista da verba seria só zeros e não entra; onde a
     // verba não foi lida, o "custo" seria só o salário (igual a "vai para o bolso") e também não entra, para ninguém parecer mais barato por falta de dado
@@ -4181,6 +4193,7 @@
       if (m === "despesas" && !c.verba_nome) return false;
       if (m === "custo" && !c.verba_nome && !c.sem_verba) return false;
     }
+    if (m === "custo" && (tipoG(g) === "v" || tipoG(g) === "a") && semGastosNoGrupo(g)) return false;
     const cs = METRICAS[m].casas;
     if (!cs) return true;
     if (cs.includes(tipoG(g))) return true;
@@ -4192,7 +4205,9 @@
   const porLugar = (casa) => casa === "v" || casa === "p" || casa === "a";
   // Colegas e ranking numa seção só: filtros, posição, gráfico de pontos e os maiores/menores.
   // fora das listas de custo e de gastos: a verba que ainda não saiu e quem não tem nenhum mês de gasto ("—"): o salário sozinho não é o custo
-  const semCustoNoRanking = (q, k) => foraDosGastos(q, k) || gastosTxt(q, k) === "—";
+  const semCustoNoRanking = (q, k) => foraDosGastos(q, k) || semViagem(q, k) || gastosTxt(q, k) === "—";
+  // deputado federal ou senador sem salário em nenhum mês do período não exerceu o mandato (licenciado, no ministério): fora das listas e das medianas
+  const semExercicio = (q, k) => (q.k === "d" || q.k === "s") && !(((q.per || {})[k] || resumo(q, k) || {}).mg);
   function secRanking(p, k, comoCargo, dobra) {
     const R = S.rank;
     if (!R.casa) { R.casa = p ? p.k : "d"; if (p && porLugar(p.k)) R.cid = p.cid; }
@@ -4202,9 +4217,10 @@
     if (porLugar(R.casa) && !cidadesDo(R.casa).length) R.casa = "d";
     if (porLugar(R.casa) && !cidadesDo(R.casa).some((c) => c.cod === R.cid)) R.cid = cidadesDo(R.casa)[0].cod;
     const G = () => (porLugar(R.casa) ? `${R.casa}${R.cid}` : R.casa);
-    if (!METRICAS[R.metrica] || !metricaVale(R.metrica, G())) R.metrica = metricaVale("custo", G()) ? "custo" : "ganha";
     const periodosOk = () => { if (![...anosGrupo(G()), "leg"].includes(R.periodo)) R.periodo = anosGrupo(G()).includes("2025") ? "2025" : anosGrupo(G())[0]; };
     periodosOk();
+    if (!METRICAS[R.metrica] || !metricaVale(R.metrica, G())) R.metrica = metricaVale("custo", G()) ? "custo" : "ganha";
+    const custoVale = metricaVale("custo", G()); // o período pode tirar ou devolver o "custo" da lista de métricas
     const semUF = () => R.casa === "e" || porLugar(R.casa);
     const sec = h("section", { class: "bloco", id: "ranking" });
     const corpo = h("div", { style: "display:grid;gap:12px" });
@@ -4213,7 +4229,7 @@
       const M = METRICAS[R.metrica];
       const minimo = R.periodo === "leg" ? 6 : 3;
       const lista = S.D.p.filter((q) => grupo(q) === G() && !q.ced && (!R.uf || semUF() || q.uf === R.uf) && (!R.noCargo || q.x || (p && q.id === p.id)))
-        .map((q) => { const r = resumo(q, R.periodo); return r && r.m >= minimo && !(["custo", "despesas"].includes(R.metrica) && semCustoNoRanking(q, R.periodo)) ? { p: q, v: M.v(r) } : null; })
+        .map((q) => { const r = resumo(q, R.periodo); return r && r.m >= minimo && !(["custo", "despesas"].includes(R.metrica) && semCustoNoRanking(q, R.periodo)) && !semExercicio(q, R.periodo) ? { p: q, v: M.v(r) } : null; })
         .filter((x) => x && x.v > 0).sort((a, b) => b.v - a.v);
       const max = Math.max(1, ...lista.map((x) => x.v));
       const sub = (q) => (q.k === "e" ? pastaCurta(q.g) : q.k === "v" ? q.pt || "sem partido" : q.k === "a" ? q.pt || q.uf : q.k === "p" ? pastaCurtaP(q) : partidoUF(q));
@@ -4237,7 +4253,7 @@
         eu >= 0 ? h("div", { class: "estatisticas" },
           estatistica(nomeMetrica(R.metrica, G()), M.fmt(lista[eu].v), med !== null ? `Mediana: ${M.fmt(med)}` : null),
           estatistica("Posição", `${eu + 1}º`, `de ${num(lista.length)} ${grupoTxt}${R.uf && !semUF() ? ` de ${R.uf}` : ""}${R.noCargo ? ", só quem está no cargo hoje" : ""}`)) : null,
-        p && eu < 0 ? h("p", { class: "discreto pequeno" }, semContagem ? `${p.n} não entra nesta lista: não há a contagem de pessoas da equipe neste período.` : ["custo", "despesas"].includes(R.metrica) && naoListada(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte que lemos não tem a verba deste período.` : ["custo", "despesas"].includes(R.metrica) && aEspera(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte ainda não publicou a verba deste período.` : ["custo", "despesas"].includes(R.metrica) && semCustoNoRanking(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte não traz gasto em nome desta pessoa neste período.` : `${p.n} não entra nesta lista (menos de ${minimo} meses ${R.casa === "e" || R.casa === "p" ? "no cargo" : "de mandato"} no período, valor zero ou outro grupo).`) : null,
+        p && eu < 0 ? h("p", { class: "discreto pequeno" }, semContagem ? `${p.n} não entra nesta lista: não há a contagem de pessoas da equipe neste período.` : ["custo", "despesas"].includes(R.metrica) && naoListada(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte que lemos não tem a verba deste período.` : ["custo", "despesas"].includes(R.metrica) && aEspera(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte ainda não publicou a verba deste período.` : ["custo", "despesas"].includes(R.metrica) && semViagem(p, R.periodo) ? `${p.n} não entra nesta lista. ${notaViagens(p, R.periodo)}` : semExercicio(p, R.periodo) ? `${p.n} não entra nesta lista: não exerceu o mandato neste período.` : ["custo", "despesas"].includes(R.metrica) && semCustoNoRanking(p, R.periodo) ? `${p.n} não entra nesta lista: a fonte não traz gasto em nome desta pessoa neste período.` : `${p.n} não entra nesta lista (menos de ${minimo} meses ${R.casa === "e" || R.casa === "p" ? "no cargo" : "de mandato"} no período, valor zero ou outro grupo).`) : null,
         lista.length ? h("div", null,
           h("p", { class: "discreto pequeno", style: "margin:0 0 4px" }, `Cada ponto é um dos ${lista.length} ${ptxt} · ${nomeMetrica(R.metrica, G()).toLowerCase()} · ${nomePeriodo(R.periodo, false, G())}${R.uf && !semUF() ? ` · ${ESTADOS[R.uf]}` : ""}. Passe o mouse ou toque num ponto para ver quem é.`),
           caixa) : h("p", { class: "discreto" }, "Ninguém com dados neste filtro."),
@@ -4247,6 +4263,8 @@
         R.completo
           ? h("article", { class: "cartao" }, h("h3", null, "Lista completa"), h("div", { class: "rank-lista" }, lista.map((x, i) => linha(x, i + 1))))
           : lista.length > 2 * n ? h("div", null, h("button", { type: "button", class: "botao botao--leve", onclick: () => { R.completo = true; evento("ranking_completo", { casa: nomeGrupo(G()), metrica: R.metrica }); desenhar(); } }, `Ver a lista completa (${lista.length})`)) : null,
+        // o mesmo aviso ao lado do arquivo para baixar que leva a equipe dos senadores (só na página)
+        lista.length && R.casa === "s" && AVISO_EQUIPE_SENADO && ["equipe", "pessoas", "porPessoa"].includes(R.metrica) ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
         lista.length ? h("p", { style: "margin:0" }, h("button", { type: "button", class: "botao botao--leve", onclick: () => {
           const cab = ["posicao", "nome", "cargo", "partido_ou_grupo", "uf", "no_cargo_hoje", `${slugArq(nomeMetrica(R.metrica, G())).replace(/-/g, "_")}${M.fmt === reais ? "_reais" : ""}`, "periodo", "endereco_da_pagina"];
           const linhasCsv = lista.map((x, i) => [i + 1, x.p.n, x.p.g || "", x.p.pt || sub(x.p), x.p.uf || "", x.p.x ? "sim" : "nao", M.fmt === reais ? reais2(x.v) : x.v, nomePeriodo(R.periodo, false, G()), `${origem() || location.origin}${urlPessoa(x.p, R.periodo)}`]);
@@ -4259,6 +4277,7 @@
           R.casa === "v" && S.D.p.some((q) => q.k === "v" && q.cid === R.cid && q.un) ? h("li", null, "O pagamento único (retroativos, conversão de férias), pago de uma vez, não entra no valor por mês: aparece à parte, na página de cada vereador.") : null,
           R.casa === "v" && !(infoG(G()) || {}).verba_nome ? h("li", null, (infoG(G()) || {}).sem_verba ? `${infoG(G()).sem_verba} Por isso não há ranking de verba.`
             : `${(infoG(G()) || {}).n}: gastos do mandato não publicados na fonte que lemos. O ranking mostra só o que vai para o bolso: o custo total não é calculado.`) : null,
+          (R.casa === "a" || (R.casa === "v" && (infoG(G()) || {}).verba_nome)) && semGastosNoGrupo(G()) ? h("li", null, "Neste período, a fonte que lemos não traz os gastos do mandato de ninguém deste grupo: a lista mostra só o que vai para o bolso.") : null,
           R.casa === "e" ? h("li", null, "Governo federal: presidente, vice e ministros. Viagens em aviões da FAB e no avião presidencial não têm custo publicado.") : null,
           R.casa === "p" ? h("li", null, `Prefeitura ${deCid(R.cid)}: prefeito, vice, secretários municipais${R.cid === SP ? " e subprefeitos" : ""}. Só o que recebem: a Prefeitura não publica os gastos por pessoa. Servidores cedidos por outro órgão ficam de fora.`) : null,
           R.casa === "v" ? h("li", null, `Vereadores ${deCid(R.cid)}: ${(infoG(G()) || {}).subsidio_folha ? "o salário vem da folha de pagamento da Câmara" : "o salário é o mesmo para todos; o que muda é quanto cada um usa da verba do gabinete"}. Suplentes entram pelos meses em que ocuparam o gabinete. Vereadores de cidades diferentes não se comparam aqui: cada Câmara tem as suas regras.`) : null,
@@ -4271,7 +4290,7 @@
     // trocar o grupo (ou a cidade) muda os filtros: refaz só esta seção, no lugar, com os botões "Quem" no mesmo ponto
     // da tela e o foco no que foi escolhido. Antes, a página inteira era refeita e a rolagem pulava para cima.
     const trocouGrupo = (foco) => {
-      R.completo = false; if (!metricaVale(R.metrica, G())) R.metrica = metricaVale("custo", G()) ? "custo" : "ganha"; periodosOk(); medir();
+      R.completo = false; periodosOk(); if (!metricaVale(R.metrica, G())) R.metrica = metricaVale("custo", G()) ? "custo" : "ganha"; medir();
       const ancora = (x) => x.querySelector(".grupo-pilulas");
       const y = sec.isConnected && ancora(sec) ? ancora(sec).getBoundingClientRect().top : null;
       const novo = secRanking(p, k, comoCargo, dobra);
@@ -4282,7 +4301,7 @@
         window.scrollBy(0, ancora(novo).getBoundingClientRect().top - y);
         raiz.style.scrollBehavior = antes;
       }
-      const alvo = foco === "cidade" ? novo.querySelector("#cidade-rank") : novo.querySelector('.grupo-pilulas [aria-pressed="true"]');
+      const alvo = foco === "periodo" ? novo.querySelector("#periodo-rank") : foco === "cidade" ? novo.querySelector("#cidade-rank") : novo.querySelector('.grupo-pilulas [aria-pressed="true"]');
       if (alvo) alvo.focus({ preventScroll: true });
     };
     const filtros = h("div", { class: "filtros" },
@@ -4300,7 +4319,7 @@
         h("select", { id: "metrica", onchange: (e) => { R.metrica = e.target.value; medir(); desenhar(); } },
           Object.keys(METRICAS).filter((v) => metricaVale(v, G())).map((v) => h("option", { value: v, selected: v === R.metrica }, nomeMetrica(v, G()))))),
       h("div", { class: "campo" }, h("label", { for: "periodo-rank" }, "Período"),
-        h("select", { id: "periodo-rank", onchange: (e) => { R.periodo = e.target.value; medir(); desenhar(); } },
+        h("select", { id: "periodo-rank", onchange: (e) => { R.periodo = e.target.value; if (metricaVale("custo", G()) !== custoVale) return trocouGrupo("periodo"); medir(); desenhar(); } },
           [...anosGrupo(G()), "leg"].map((v) => h("option", { value: v, selected: v === R.periodo }, nomePeriodo(v, true, G()))))),
       semUF() ? null : h("div", { class: "campo" }, h("label", { for: "uf-rank" }, "Estado"), seletorUF("uf-rank", R.uf, (v) => { R.uf = v; medir(); desenhar(); })));
     add(sec, h("p", { class: "rotulo" }, p ? "Colegas e ranking" : "Ranking"),
@@ -4900,6 +4919,7 @@
       h("div", { class: "cartao baixar" },
         h("h2", { class: "h3", id: "t-baixar" }, "Baixar os dados desta página"),
         h("p", { class: "pequeno discreto", style: "margin:0" }, "Cada mês, em reais, como a página mostra. Livre para reutilizar (CC BY 4.0), citando “Contas do Poder” e a fonte oficial do arquivo."),
+        equipeEmRevisao(p) && p.t.some((t) => t[3]) ? avisoEquipe(p) : null,
         h("div", { class: "acoes" },
           h("button", { type: "button", class: "botao botao--leve", onclick: () => baixarArquivo(`${nome}-mes-a-mes.csv`, csvPessoa(p), "text/csv", `pessoa_${p.k}`) }, "Mês a mês (CSV)"),
           p.k === "t" ? null : h("a", { class: "botao botao--leve", href: `/dados/pessoa/${encodeURIComponent(p.id)}.json`, download: `${nome}.json`, onclick: () => evento("baixar_dados", { arquivo: `pessoa_${p.k}` }) }, "Arquivo completo (JSON)"))));
@@ -4995,6 +5015,7 @@
       h("ul", { class: "copias" }, (M.copias || []).map((c) => h("li", null, h("a", { href: c.url, target: "_blank", rel: "noopener" }, `${c.nome} ↗`), " ", h("span", null, c.texto)))),
       h("h2", { class: "h3" }, "Os arquivos de dados"),
       h("p", { class: "discreto" }, `Os mesmos arquivos que o site usa, em JSON (o balanço também em CSV, para planilha)${quando ? `, na versão de ${quando}` : ""}. Embaixo de cada um, a impressão digital (SHA-256): uma sequência que muda se qualquer letra do arquivo mudar.`),
+      AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
       tabela(principais, "Arquivos de dados"),
       porEstado.length ? h("details", { class: "tabela" }, h("summary", null, `Vereadores eleitos em 2024, um arquivo por estado (${porEstado.length})`), tabela(porEstado, "Vereadores eleitos, por estado")) : null,
       h("p", { class: "nota" }, "A lista, com a data e as impressões digitais: ", h("a", { href: "/dados/manifesto.json", download: "", onclick: () => evento("baixar_dados", { arquivo: "manifesto.json" }) }, "manifesto.json"), "."),
@@ -5514,6 +5535,7 @@
         " · ", fonteCasa("Senado Federal: dados abertos") ? h("a", { href: fonteCasa("Senado Federal: dados abertos").url, target: "_blank", rel: "noopener" }, "Senado Federal\u00a0↗") : "Senado Federal", ". A lista completa, com cada parte do balanço, está em “Como ler este balanço”."),
       comoLer,
       h("h2", { class: "h3" }, "Baixar os dados"),
+      AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
       h("p", null, h("a", { class: "botao", href: "/dados/balanco.csv", download: "", onclick: () => evento("baixar_dados", { arquivo: "balanco.csv" }) }, "Baixar o CSV (planilha)"), " ",
         h("a", { class: "botao botao--leve", href: "/dados/balanco.json", download: "", onclick: () => evento("baixar_dados", { arquivo: "balanco.json" }) }, "Baixar o JSON")),
       h("p", { class: "nota" }, `Uma linha por pessoa, com o endereço da página dela. O CSV é conservador: as médias com menos de ${MIN} meses e o total de quem fica fora das comparações vêm em branco, com colunas de aviso; a página mostra esses valores com a etiqueta. Licença `, h("a", { href: "https://creativecommons.org/licenses/by/4.0/deed.pt-br", target: "_blank", rel: "noopener" }, "CC BY 4.0\u00a0↗"), ", citando “Contas do Poder” e as fontes originais. Todos os arquivos, com a impressão digital de cada um, estão em ", h("a", { href: "/dados-abertos" }, "dados abertos"), ". Quanto cada fonte já publicou e quando foi lida pela última vez: ", h("a", { href: "/atualizacao" }, "atualização dos dados"), "."));

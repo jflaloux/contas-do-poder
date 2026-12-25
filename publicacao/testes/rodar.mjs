@@ -940,7 +940,21 @@ const PAGINAS = [
     ["aviso-equipe-balanco-camara", "/balanco?casa=d&ordem=e", false]].map(([nome, url, avisa]) => ({ nome, url, acao: true, depois: `(async () => {
       await new Promise((r) => setTimeout(r, 1500));
       const n = (((document.querySelector("#balanco") || document.querySelector("main")).innerText || "").match(/Estamos revendo a estimativa da equipe dos senadores/g) || []).length;
-      return ${avisa} ? (n >= 2 ? [] : ["o aviso devia estar no quadro da casa e junto da tabela: " + n]) : n ? ["o aviso não é da Câmara"] : []; })()` })),
+      // o arquivo para baixar leva os senadores em qualquer visão: o aviso fica ao lado dele
+      return ${avisa} ? (n >= 3 ? [] : ["o aviso devia estar no quadro da casa, junto da tabela e do download: " + n]) : n !== 1 ? ["na Câmara, o aviso só ao lado do arquivo para baixar: " + n] : []; })()` })),
+  // ao lado de cada arquivo para baixar que leva a equipe dos senadores
+  ...[["aviso-equipe-baixar-pessoa", ENDERECOS["sen-5979"] ? `/${ENDERECOS["sen-5979"]}` : null, "#baixar"], ["aviso-equipe-baixar-dados", "/dados-abertos", "#dados-abertos"],
+    ["aviso-equipe-baixar-ranking", "/", "#ranking"]].map(([nome, url, onde]) => ({ nome, url, acao: true, depois: `(async () => {
+      const esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      await esp(1500);
+      if ("${onde}" === "#ranking") {
+        [...document.querySelectorAll("#ranking .grupo-pilulas button")].find((b) => b.textContent === "Senadores").click(); await esp(800);
+        const m = document.querySelector("#ranking select#metrica"); if (!m) return ["sem o seletor da métrica"]; m.value = "equipe"; m.dispatchEvent(new Event("change")); await esp(800);
+      }
+      const q = document.querySelector("${onde}"), b = q && [...q.querySelectorAll("a[download], button")].find((x) => x.matches("a[download]") || /CSV/.test(x.textContent));
+      if (!b) return ["sem o download"];
+      const antes = [...q.querySelectorAll("p.aviso")].filter((p) => /Estamos revendo a estimativa da equipe dos senadores/.test(p.textContent) && p.compareDocumentPosition(b) & 4);
+      return antes.some((p) => b.getBoundingClientRect().top - p.getBoundingClientRect().bottom < 900) ? [] : ["falta o aviso junto do download"]; })()` })),
   ...[
     ["verba-fora-da-lista", RS_VN, "2025", simularCampo(RS_VN, "assembleias.json", (p) => {
       p.vn = [202501, 202502, 202503, 202504, 202505, 202506, 202507, 202508, 202509, 202510, 202511, 202512];
@@ -1556,6 +1570,35 @@ const PAGINAS = [
       if (pronto !== t) f.push("o título do HTML pronto (" + pronto + ") não é o do app (" + t + ")");
       const d = (/<meta name="description" content="([^"]*)"/.exec(html) || [])[1] || ""; if (d.length > 155 || d.length < 40) f.push("descrição com " + d.length + " caracteres: " + d);
       return f; })()` })),
+  // campo vsr: ano do governo federal sem viagem nenhuma no Portal. A frase no lugar de R$ 0, no topo, no mês a mês, no texto de compartilhar e no ranking
+  ...[["viagens-sem-registro-ano", "2024"], ["viagens-sem-registro-mandato", "leg"]].map(([nome, k]) => ({ nome, acao: true, url: ENDERECOS["exe-3116237"] ? `/${ENDERECOS["exe-3116237"]}?periodo=${k}` : null,
+    simular: simularCampo("exe-3116237", "dados.json", (p) => { p.vsr = ["2024"]; }),
+    depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const f = [], limpo = (s) => (s || "").replace(/\\u00a0/g, " "), t = limpo((document.querySelector("#app") || document.body).textContent);
+      if (!/O Portal da Transparência não traz viagens em nome de Lula em 2024\\./.test(t)) f.push("falta a frase das viagens");
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
+      if (!/não traz viagens em nome de Lula em 2024/.test(zap)) f.push("o texto de compartilhar: " + zap);
+      if (${k === "2024"} && /viagens oficiais: R\\$ 0/i.test(t + zap)) f.push("ainda diz R$ 0");
+      return f; })()` })),
+  { nome: "ranking-sem-exercicio", url: "/", acao: true, depois: `(async () => {
+      const esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      await esp(1500);
+      [...document.querySelectorAll("#ranking .grupo-pilulas button")].find((b) => b.textContent === "Senadores").click(); await esp(800);
+      const s = document.querySelector("#ranking select#periodo-rank"); s.value = "2025"; s.dispatchEvent(new Event("change")); await esp(800);
+      const todos = [...document.querySelectorAll("#ranking button")].find((b) => /^Ver a lista completa/.test(b.textContent)); if (todos) todos.click(); await esp(500);
+      const nomes = [...document.querySelectorAll("#ranking a.rank")].map((a) => a.textContent);
+      return nomes.length > 30 && !nomes.some((n) => /Carlos Fávaro|Camilo Santana/.test(n)) ? [] : ["ranking do Senado: " + nomes.length + " " + nomes.filter((n) => /Fávaro|Camilo/.test(n))]; })()` },
+  { nome: "ranking-grupo-sem-gastos", url: "/", acao: true, depois: `(async () => {
+      const esp = (ms) => new Promise((r) => setTimeout(r, ms));
+      await esp(1500);
+      [...document.querySelectorAll("#ranking .grupo-pilulas button")].find((b) => b.textContent === "Deputados estaduais").click(); await esp(1500);
+      const u = document.querySelector("#ranking #cidade-rank"); u.value = [...u.options].find((o) => /Alagoas|\bAL\b/.test(o.textContent + " " + o.value)).value; u.dispatchEvent(new Event("change")); await esp(1500);
+      const r = document.querySelector("#ranking"), t = r.textContent, f = [];
+      if (!/não traz os gastos do mandato de ninguém deste grupo/.test(t)) f.push("falta o porquê: " + t.slice(0, 500));
+      if ([...r.querySelectorAll("button, option")].some((b) => /^Custo/.test(b.textContent))) f.push("o custo continua oferecido");
+      if (!r.querySelector("a.rank")) f.push("sem lista");
+      return f; })()` },
   { nome: "cargo-deputados-federais", url: "/deputados-federais", ter: [["#cargo tbody tr", 400]], pagina: [/Quanto ganha e quanto custa cada um dos \d+ deputados federais/, /Salário \(subsídio\): R\$ 46\.366,19/, /Cota parlamentar:/, /Verba de gabinete:/, /Mediana de 2025/],
     semPagina: [/Carregando/, /(?<![0-9])1º de /], depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")];
       // a ordem é a da primeira tabela (a segunda é de quem não teve o ano completo); quem não tem o custo ("—") vem no fim
