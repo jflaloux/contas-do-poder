@@ -261,17 +261,26 @@ que os buscadores e as prévias de link leem, só muda num build feito nesse dia
 - **Como usar:** em 05/01/2027, entre 18h15 e 23h59 (Brasília), aba **Actions** → **Posse de 06/01/2027** → **Run workflow**,
   sem marcar o ensaio (ou `gh workflow run posse-2027.yml --ref main`). O primeiro job espera até 23h50 e o segundo publica à
   0h05 (são dois porque um job dura no máximo 6 horas).
+- **Se ninguém apertar o botão,** a tarefa publica sozinha: oito horários agendados, da tarde de 05/01 à manhã de 06/01, fazem o
+  mesmo, com as mesmas travas. O GitHub atrasa o disparo agendado em horas e, com carga alta, pode descartar algum: o site
+  pode mudar só de manhã ou à tarde ou, se nenhum disparar, não mudar. O botão é o caminho certo; os horários são a reserva.
 - **O que publica:** o que estiver no `main` à 0h05 (o que chegou durante a espera entra), mais as datas das páginas
   (`publicacao/lastmod.json`), num commit só. Nenhum robô roda e nenhum dado muda. Depois, espera até 20 minutos e confere no
   ar se `/governadores` mostra os 27 eleitos.
 - **Uma vez só:** antes de enviar, olha se o site já mostra os eleitos e se já chegou ao `main` algum commit feito depois da 0h
-  (o push dele também faz o build); nos dois casos, só confere. As execuções entram numa fila própria, uma por vez. Se outro
-  push chegar no meio e o GitHub recusar o da tarefa, ela tenta de novo sobre o `main` novo (até 5 vezes) com um commit vazio,
-  sem refazer o build nem as datas, para o pior caso (~80 min) caber no prazo do job (90 min).
+  (o push dele também faz o build); nos dois casos, só confere. As execuções entram numa fila própria, uma por vez: o botão e
+  os horários na mesma noite dão um commit só. O botão que fica em "Pending" achou outra execução já esperando a 0h. Na fila só
+  cabe uma; se chega mais uma, o GitHub cancela a que estava nela ("Cancelled", que não é falha), e a mais nova confere no lugar.
+  Se outro push chegar no meio e o GitHub recusar o da tarefa, ela tenta de novo sobre o `main` novo (até 5 vezes) com um commit
+  vazio, sem refazer o build nem as datas, para o pior caso (~80 min) caber no prazo do job (90 min).
 - **Com a rodada semanal em andamento** (05/01 é terça), o commit vai vazio, sem o `lastmod.json`, que a rodada também grava:
   o Cloudflare Pages faz o build do mesmo jeito, e a rodada salva depois sem conflito.
-- **Trava de data:** fora da janela (05/01/2027, 18h15, a 06/01/2027, 23h59), nada se publica, e a execução termina em
-  vermelho, com o motivo.
+- **Trava de data:** fora da janela (05/01/2027, 18h15, a 06/01/2027, 23h59), nada se publica: a execução à mão termina em
+  vermelho, com o motivo, e a agendada sai sem erro. O cron não escolhe o ano: se o arquivo ficar no repositório, os horários
+  disparam de novo em 05 e 06/01/2028, mas a trava tem o ano, e nada se publica.
+- **Desligar:** aba **Actions** → **Posse de 06/01/2027** → menu **···** → **Disable workflow** (ou
+  `gh workflow disable posse-2027.yml`) desliga o botão e os horários. Não para a execução que já está esperando ou na fila: essa
+  se cancela à parte, em **Cancel workflow** (ou `gh run list --workflow posse-2027.yml` e `gh run cancel <número>`).
 - **Ensaio** (a opção do Run workflow, em qualquer dia): faz tudo com o dia simulado (`GERAR_HOJE`), menos o commit e o push, e
   confere se a página no ar abre do servidor do GitHub. Nunca publica: é um job à parte, com chave só de leitura
   (`contents: read`), e o script recusa o commit e o push sem `ENSAIO=nao`. Por isso não prova a permissão de envio, que é a

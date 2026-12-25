@@ -3,7 +3,8 @@
 
 Por que existe: o site escolhe o governador pelo dia (o bloco "el" de site/dados/governadores.json). No navegador, a troca
 acontece sozinha à 0h; no HTML pronto (o que os buscadores e as prévias de link leem), só num build feito nesse dia, e o
-build só roda quando chega algo ao main. Quem cuida do projeto dispara a tarefa à mão na véspera, e ela espera.
+build só roda quando chega algo ao main. Quem cuida do projeto dispara a tarefa à mão na véspera, e ela espera; se
+ninguém disparar, os horários agendados do workflow fazem o mesmo, com o atraso do GitHub (horas).
 
 O que publica: só o que já está no main, mais as datas das páginas (publicacao/lastmod.json). Nenhum robô roda, nenhum dado
 muda. Nunca publica duas vezes: antes, olha se o site no ar já mostra os eleitos e se já chegou ao main algum commit feito
@@ -255,15 +256,19 @@ def _na_janela(m, fases):
 
 
 def esperar(m):
-    """1º job: confere a data e espera. Fora da janela, acaba em vermelho, para quem apertou cedo não achar que está tudo certo,
-    e o 2º job não roda. Nada se publica aqui."""
+    """1º job: confere a data e espera; True se o 2º deve rodar. Fora da janela, nada se publica: a execução à mão acaba em
+    vermelho, para quem apertou cedo não achar que está tudo certo, e a agendada sai sem erro."""
     _so_de_verdade(m)
     agora = m.agora()
     if fase(agora) in ("cedo", "tarde"):
+        if os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+            m.resumo(f"Horário agendado às {hora(agora)} (Brasília), fora da janela da posse: nada foi publicado.")
+            return False
         raise Falha(f"São {hora(agora)} em Brasília, fora da janela da posse ({hora(ABRE)} a {hora(FECHA - timedelta(minutes=1))}): "
                     "nada foi publicado." + (" Aperte de novo dentro da janela." if fase(agora) == "cedo" else ""))
     esperar_ate(m, TROCA_DE_JOB, "o 2º job publica depois da 0h")
     m.resumo(f"{hora(m.agora())}: segue para o 2º job, que publica a partir de {hora(PUBLICA)}.")
+    return True
 
 
 def publicar(m):
@@ -375,7 +380,10 @@ def principal(args, m=None):
         m.dizer(__doc__)
         return 2
     try:
-        PASSOS[args[0]](m)
+        resultado = PASSOS[args[0]](m)
+        if args[0] == "esperar" and os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write(f"segue={'sim' if resultado is True else 'nao'}\n")
     except (Falha, subprocess.TimeoutExpired) as e:
         texto = " ".join(str(e).split())  # numa linha só, e com o % protegido: o que veio de fora não pode virar comando do log
         m.dizer("::error::" + texto.replace("%", "%25"))

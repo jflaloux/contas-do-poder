@@ -16,6 +16,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import posse_2027 as P  # noqa: E402
 
 UFS = "ac al am ap ba ce df es go ma mg ms mt pa pb pe pi pr rj rn ro rr rs sc se sp to".split()
+
+
+def horarios():
+    """Os horários agendados do workflow, em 2027 (o cron não tem ano)."""
+    saida = []
+    for c in re.findall(r'cron: "([^"]+)"', (P.RAIZ / ".github/workflows/posse-2027.yml").read_text(encoding="utf-8")):
+        minuto, hs, dia, mes, semana = c.split()
+        assert semana == "*"
+        saida += [datetime(2027, int(mes), int(dia), int(h), int(minuto), tzinfo=P.timezone.utc) for h in hs.split(",")]
+    return saida
+
+
+HORARIOS = horarios()
 IDENTIDADE = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t",
               "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
 
@@ -170,27 +183,49 @@ class Falso(P.Mundo):
         return self._sh("git", "--git-dir", str(self.remoto), "show", "--name-only", "--format=", "main", cwd=self.tmp).split()
 
 
-def rodar(m, passo, ensaio="nao", chave=None):
-    """O código de saída de um passo, com as variáveis ENSAIO e GH_TOKEN do workflow (None: sem a variável)."""
-    novas = {"ENSAIO": ensaio, "GH_TOKEN": chave}
+def rodar(m, passo, ensaio="nao", chave=None, evento="workflow_dispatch"):
+    """O código de saída de um passo, com as variáveis ENSAIO e GH_TOKEN do workflow (None: sem a variável) e o que disparou a
+    execução."""
+    saida = m.tmp / "saida.txt"
+    saida.write_text("")
+    novas = {"ENSAIO": ensaio, "GH_TOKEN": chave, "GITHUB_EVENT_NAME": evento, "GITHUB_OUTPUT": str(saida)}
     velhas = {k: os.environ.pop(k, None) for k in novas}
     os.environ.update({k: v for k, v in novas.items() if v is not None})
     try:
-        return P.principal([passo], m)
+        rc = P.principal([passo], m)
     finally:
         for k, v in velhas.items():
             os.environ.pop(k, None)
             if v is not None:
                 os.environ[k] = v
+    m.segue = "segue=sim" in saida.read_text()
+    return rc
 
 
-def tudo(m):
-    """Os dois jobs da publicação em sequência: (código do que acabou por último, qual foi)."""
-    rc = rodar(m, "esperar")
-    if rc:
+def tudo(m, evento="workflow_dispatch"):
+    """Os dois jobs da publicação em sequência, como no workflow: (código do que acabou por último, qual foi)."""
+    rc = rodar(m, "esperar", evento=evento)
+    if rc or not m.segue:
         return rc, "1º job"
     m.relogio += timedelta(minutes=1)  # o 2º servidor
-    return rodar(m, "publicar"), "2º job"
+    return rodar(m, "publicar", evento=evento), "2º job"
+
+
+def noite(m, chegadas):
+    """A fila do GitHub (concurrency, sem cancelar a que roda): uma execução por vez; a que chega durante outra espera; e a mais
+    nova tira da fila a que esperava. Devolve [(o que disparou, "certa", "falhou" ou "cancelada")], na ordem em que acabaram."""
+    chegadas, saida, espera = sorted(chegadas), [], None
+    while chegadas or espera:
+        quando, evento = espera or chegadas.pop(0)
+        espera = None
+        m.relogio = max(m.relogio, quando)
+        rc, _ = tudo(m, evento)
+        saida.append((evento, "falhou" if rc else "certa"))
+        while chegadas and chegadas[0][0] <= m.relogio:
+            if espera:
+                saida.append((espera[1], "cancelada"))
+            espera = chegadas.pop(0)
+    return saida
 
 
 def executar():
@@ -408,6 +443,85 @@ def executar():
         m.remoto.rename(m.tmp / "sumiu.git")
         caso("o main não abre: vermelho, com o motivo", rodar(m, "publicar") == 1 and "o main não pôde ser lido" in m.resumos[-1])
 
+        # --- a reserva: os horários agendados
+        botao, reserva = "workflow_dispatch", "schedule"
+        for quando in (as_(5, 14, 23), as_(5, 18, 14), as_(7, 0, 1)):
+            m = mundo(quando)
+            antes = m.cabeca()
+            caso(f"reserva, {P.hora(quando)}: fora da janela, sai sem erro, sem esperar e sem publicar",
+                 tudo(m, reserva) == (0, "1º job") and m.cabeca() == antes and m.relogio == quando and "fora da janela" in m.resumos[-1])
+        for quando in (as_(5, 22, 46), as_(6, 0, 23), as_(6, 8)):
+            m = mundo(quando)
+            caso(f"reserva, {P.hora(quando)}, sem ninguém apertar: publica uma vez, depois da 0h",
+                 tudo(m, reserva) == (0, "2º job") and m.nossos() == 1 and max(quando, as_(6, 0, 5)) <= m.relogio < max(quando, as_(6, 0, 5)) + timedelta(minutes=5))
+        # o cron não escolhe o ano: com o arquivo esquecido no repositório, em 2028 ele dispara e nada se publica
+        for atraso in (0, 5, 21):
+            for h in HORARIOS:
+                quando = h.replace(year=2028) + timedelta(hours=atraso)
+                m = mundo(quando) if (atraso, h) == (0, HORARIOS[0]) else m
+                m.relogio, antes = quando, m.cabeca()
+                certo = tudo(m, reserva) == (0, "1º job") and not m.segue and rodar(m, "publicar", evento=reserva) == 1 and m.cabeca() == antes
+                caso(f"reserva de {P.hora(quando)}: outro ano, nada se publica", certo)
+        for quando in (as_(5, 20, ano=2028), as_(6, 0, 5, ano=2028)):
+            m = mundo(quando)
+            antes = m.cabeca()
+            caso(f"botão em {P.hora(quando)}: outro ano, vermelho, e nada se publica", tudo(m) == (1, "1º job") and m.cabeca() == antes)
+
+        # --- o botão e a reserva na mesma noite: um commit só, sempre
+        for nome, chegadas, certo in (
+                ("o botão espera e a reserva chega", [(as_(5, 18, 30), botao), (as_(5, 22, 46), reserva)], [(botao, "certa"), (reserva, "certa")]),
+                ("a reserva espera e o botão chega", [(as_(5, 18, 40), reserva), (as_(5, 23), botao)], [(reserva, "certa"), (botao, "certa")]),
+                ("a reserva chega de manhã, depois de publicado", [(as_(5, 18, 30), botao), (as_(6, 9), reserva)], [(botao, "certa"), (reserva, "certa")]),
+                ("o botão espera e chegam três: a fila cancela duas", [(as_(5, 18, 30), botao), (as_(5, 19), reserva), (as_(5, 21), reserva),
+                 (as_(5, 23), reserva)], [(botao, "certa"), (reserva, "cancelada"), (reserva, "cancelada"), (reserva, "certa")]),
+                ("a reserva espera, o botão está na fila e outra reserva o cancela", [(as_(5, 18, 40), reserva), (as_(5, 19), botao), (as_(5, 22), reserva)],
+                 [(reserva, "certa"), (botao, "cancelada"), (reserva, "certa")]),
+                ("o botão apertado cedo falha, e a reserva publica", [(as_(5, 17, 50), botao), (as_(5, 22), reserva)], [(botao, "falhou"), (reserva, "certa")])):
+            m = mundo(as_(5, 12))
+            veio = noite(m, chegadas)
+            caso(f"mesma noite, {nome}: publica uma vez", veio == certo and m.nossos() == 1 and as_(6, 0, 5) <= m.builds[-1][0] - timedelta(minutes=2) < as_(6, 0, 6))
+
+        class Caiu(Exception):
+            pass
+
+        def cai(*_):
+            raise Caiu
+        # a primeira envia o commit e o servidor dela cai; a seguinte chega antes de o build aparecer no ar
+        for primeira, segunda in ((botao, reserva), (reserva, botao)):
+            m = mundo(as_(6, 0, 10))
+            certo_no_ar, P.esperar_no_ar = P.esperar_no_ar, cai
+            try:
+                tudo(m, primeira)
+                caiu = False
+            except Caiu:
+                caiu = True
+            finally:
+                P.esperar_no_ar = certo_no_ar
+            antes = P.ler_no_ar(m, P.eleitos(m.raiz))[0]
+            rc, _ = tudo(m, segunda)
+            caso(f"chega outra ({segunda}) depois do push e antes do build: espera o build, sem outro push",
+                 caiu and antes == "antes" and rc == 0 and m.nossos() == 1 and "publicado pelo commit" in m.resumos[-1])
+        # mesmo sem a fila (duas ao mesmo tempo): o push da segunda é recusado, e ela só confere
+        m = mundo(as_(6, 0, 10))
+        m.no_push = lambda: m.commit_de_fora(P.ASSUNTO, {P.LASTMOD: '{"a":["2","2027-01-05"]}'})
+        rc, _ = tudo(m, reserva)
+        caso("duas ao mesmo tempo: o push da segunda é recusado, e ela não insiste", rc == 0 and m.nossos() == 1)
+        # a que esperava é cancelada às 22h (ou o servidor cai): a da fila publica
+        m = mundo(as_(5, 18, 30))
+        m.agenda = [(as_(5, 22), cai)]
+        try:
+            tudo(m)
+            caiu = False
+        except Caiu:
+            caiu = True
+        rc, _ = tudo(m, reserva)
+        caso("a execução que esperava cai às 22h: a da fila publica, uma vez", caiu and rc == 0 and m.nossos() == 1)
+        # a reserva também obedece à variável
+        m = mundo(as_(6, 0, 10))
+        antes = m.cabeca()
+        caso("reserva com ENSAIO vazio: os passos da publicação recusam",
+             [rodar(m, x, "", reserva) for x in ("esperar", "publicar")] == [1, 1] and not m.segue and m.cabeca() == antes and not m.gits)
+
         # --- o ensaio não publica em nenhum caso: nem no dia, nem na janela
         horas = (as_(28, 15, ano=2026, mes=12), as_(5, 19), as_(5, 23, 59), as_(6, 0, 5), as_(6, 8))
         for quando in horas:
@@ -468,15 +582,19 @@ def executar():
     caso("workflow: chave só de leitura, menos no job que publica (só contents: write)",
          set(jobs) == {"ensaio", "esperar", "publicar"} and re.findall(r"(?m)^permissions:\n((?:  .*\n)+)", sem_comentario) == ["  contents: read\n"]
          and sem_comentario.count("permissions:") == 2 and re.findall(r"    permissions:\n((?:      .*\n)+)", jobs["publicar"]) == ["      contents: write\n"])
-    real = "format('{0}', inputs.ensaio) == 'false'"
-    caso("workflow: no ensaio, os jobs da publicação não rodam, e só a opção desmarcada publica",
-         f"&& {real}\n" in jobs["esperar"] and f"if: {real}\n" in jobs["publicar"] and "needs: esperar\n" in jobs["publicar"]
-         and real.replace("==", "!=") + "\n" in jobs["ensaio"] and f"  ENSAIO: ${{{{ {real} && 'nao' || 'sim' }}}}\n" in sem_comentario
+    real = "(github.event_name == 'schedule' || format('{0}', inputs.ensaio) == 'false')"
+    caso("workflow: no ensaio, os jobs da publicação não rodam; só a opção desmarcada e o horário agendado publicam",
+         f"&& {real}\n" in jobs["esperar"] and f"if: needs.esperar.outputs.segue == 'sim' && {real}\n" in jobs["publicar"]
+         and "needs: esperar\n" in jobs["publicar"] and "segue: ${{ steps.esperar.outputs.segue }}\n" in jobs["esperar"]
+         and "&& github.event_name != 'schedule' && format('{0}', inputs.ensaio) != 'false'\n" in jobs["ensaio"] and f"  ENSAIO: ${{{{ {real} && 'nao' || 'sim' }}}}\n" in sem_comentario
          and "ENSAIO" not in "".join(jobs.values()))
     caso("workflow: cada job chama só o seu passo", [re.findall(r"posse_2027\.py (\w+)", jobs[j]) for j in ("ensaio", "esperar", "publicar")]
          == [["ensaiar"], ["esperar"], ["publicar"]])
     gatilhos = re.search(r"\non:\n((?:  .*\n)+)", sem_comentario).group(1)
-    caso("workflow: o único gatilho é o botão", re.findall(r"(?m)^  (\w+):", gatilhos) == ["workflow_dispatch"] and "default: false" in gatilhos)
+    caso("workflow: os gatilhos são o botão e os horários", re.findall(r"(?m)^  (\w+):", gatilhos) == ["workflow_dispatch", "schedule"]
+         and "default: false" in gatilhos)
+    caso("workflow: horários agendados antes e depois da 0h, dentro da janela", len(HORARIOS) == 8
+         and sum(P.fase(h) == "esperar" for h in HORARIOS) >= 3 and sum(P.fase(h) == "publicar" for h in HORARIOS) >= 3)
     acoes = set(re.findall(r"uses: (\S+)", wf))
     caso(f"workflow: só ações que a rodada semanal já usa ({acoes})", acoes and acoes <= set(re.findall(r"uses: (\S+)", semanal)))
     caso("workflow: nenhum segredo", "secrets." not in wf)
