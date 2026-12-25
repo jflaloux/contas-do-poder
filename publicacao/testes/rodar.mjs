@@ -1602,8 +1602,7 @@ const PAGINAS = [
   // Câmara do Rio: período sem salário achado na folha não é R$ 0. Sem gasto, com gasto, e só alguns meses do ano
   ...[["rio-sem-contracheque", { m: 2, mg: 0, mc: 2, g: 0, c: 0, cats: {} }, "—"],
     ["rio-sem-contracheque-com-gasto", { m: 5, mg: 0, mc: 5, g: 0, c: 29550, cats: { verba_gabinete: 29550 } }, "R\\$ 5\\.910"],
-    ["rio-sem-contracheque-mes-zerado", { m: 0, mg: 0, mc: 0, g: 0, c: 5964, cats: {} }, null],
-    ["rio-sem-contracheque-alguns-meses", { m: 12, mg: 10, mc: 12, g: 130400, c: 36000, cats: { salario: 130400, verba_gabinete: 36000 } }, null]].map(([nome, per, valor]) => ({ nome, acao: true, url: ENDERECOS[RIO] ? `/${ENDERECOS[RIO]}?periodo=2025` : null,
+    ["rio-sem-contracheque-mes-zerado", { m: 0, mg: 0, mc: 0, g: 0, c: 5964, cats: {} }, null]].map(([nome, per, valor]) => ({ nome, acao: true, url: ENDERECOS[RIO] ? `/${ENDERECOS[RIO]}?periodo=2025` : null,
     simular: simularCampo(RIO, "camaras.json", (p) => { Object.assign(p.per["2025"], per); p.g = "Vereadora"; }),
     depois: `(async () => {
       await new Promise((r) => setTimeout(r, 1500));
@@ -1631,7 +1630,7 @@ const PAGINAS = [
       return f; })()` })),
   // o mês que só espera o vale não é mês sem contracheque: a frase conta os meses com salário 0 na série
   ...[["rio-ano-inteiro", "ver-3304557-390", "2026", null], ["rio-taina-um-mes", (lerDados("camaras.json").p.find((p) => p.n === "Tainá de Paula" && p.cid === 3304557) || {}).id, "2026", /Em 1 mês, ela ficou só parte do mês no cargo, e não achamos o contracheque: esse mês fica fora do total e da média\./],
-    ["rio-marcelo-martins", "ver-3304557-391", "2026", null]].map(([nome, id, k, frase]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
+    ["rio-marcelo-martins", "ver-3304557-391", "2026", /Em 1 mês, ele ficou só parte do mês no cargo, e não achamos o contracheque: esse mês fica fora do total e da média\./]].map(([nome, id, k, frase]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
       await new Promise((r) => setTimeout(r, 1500));
       const f = [], t = document.querySelector("#app").textContent.replace(/\\u00a0/g, " "), c = (document.querySelector("#contracheque") || {}).textContent.replace(/\\u00a0/g, " ");
       if (/Custo (total )?por mês[^R]{0,40}R\\$ 0(?![,.\\d])/.test(c)) f.push("custo R$ 0: " + c.slice(0, 500));
@@ -1653,6 +1652,13 @@ const PAGINAS = [
       await new Promise((r) => setTimeout(r, 1500));
       const t = (document.querySelector("#ranking") || {}).textContent || "";
       return /não entra nesta lista \\(menos de/.test(t) && !/não exerceu o mandato/.test(t) ? [] : ["mensagem do ranking: " + t.slice(-400)]; })()` })),
+  { nome: "rio-sem-contracheque-alguns-meses", acao: true, url: ENDERECOS["ver-3304557-390"] ? `/${ENDERECOS["ver-3304557-390"]}?periodo=2026` : null,
+    simular: (c) => { const t = simularCampo("ver-3304557-390", "camaras.json", (p) => { p.per["2026"].mg -= 2; })(c);
+      if (!t || !c.startsWith("/dados/pessoa/")) return t; const d = JSON.parse(t); for (const m of d.t) if (m[0] === 202601 || m[0] === 202602) m[1] = 0; return JSON.stringify(d); },
+    depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const c = (document.querySelector("#contracheque") || {}).textContent.replace(/\\u00a0/g, " ");
+      return /Em 2 meses, ela ficou só parte do mês no cargo, e não achamos o contracheque: esses meses ficam fora do total e da média\\./.test(c) && !/não houve salário/.test(c) ? [] : ["a frase: " + c.slice(0, 700)]; })()` },
   { nome: "cargo-deputados-federais", url: "/deputados-federais", ter: [["#cargo tbody tr", 400]], pagina: [/Quanto ganha e quanto custa cada um dos \d+ deputados federais/, /Salário \(subsídio\): R\$ 46\.366,19/, /Cota parlamentar:/, /Verba de gabinete:/, /Mediana de 2025/],
     semPagina: [/Carregando/, /(?<![0-9])1º de /], depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")];
       // a ordem é a da primeira tabela (a segunda é de quem não teve o ano completo); quem não tem o custo ("—") vem no fim
