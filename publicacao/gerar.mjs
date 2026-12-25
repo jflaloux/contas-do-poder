@@ -25,6 +25,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { atualizar as atualizarLastmod } from "./lastmod.mjs";
+import { versionar } from "./versao.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(RAIZ, "site");
@@ -1766,16 +1767,19 @@ if (governadores.length) {
 }
 fs.writeFileSync(path.join(SAIDA, "dados", "manifesto.json"), JSON.stringify(MANIFESTO, null, 1));
 const LD_HOME = [{ "@context": "https://schema.org", ...SITE_LD, description: "Quanto ganha e quanto custa quem te representa, por mês, com números oficiais e o link de cada fonte.", publisher: { "@type": "Organization", name: "Contas do Poder", url: `${DOMINIO}/`, email: "contato@contasdopoder.com", sameAs: ["https://github.com/jflaloux/contas-do-poder"] } }].map(jsonLd).join("\n");
-fs.writeFileSync(path.join(SAIDA, "index.html"), MODELO.replace(/<\/head>/, () => `${preloads()}\n${LD_HOME}\n</head>`));
+// os endereços do código, do ícone e da imagem de compartilhamento saem com a versão do arquivo já copiado (versao.mjs). Só ao gravar:
+// o lastmod compara o HTML sem a versão, para uma mudança no código não valer como mudança de conteúdo de todas as páginas
+const comVersao = versionar(SAIDA);
+fs.writeFileSync(path.join(SAIDA, "index.html"), comVersao(MODELO.replace(/<\/head>/, () => `${preloads()}\n${LD_HOME}\n</head>`)));
 // 404.html: o Cloudflare Pages serve este arquivo, com o código 404, para todo endereço que não existe (sem ele, qualquer
 // endereço respondia 200 com a página inicial, e o Google tratava como página de verdade). É a mesma página do app (ele
 // vê o endereço, mostra "Não achamos esta página" e os destaques), com noindex. Toda página do site é um arquivo gerado
 // ou um redirecionamento do _redirects: nenhuma rota depende da página inicial como resposta de reserva.
-fs.writeFileSync(path.join(SAIDA, "404.html"), MODELO.replace(/<\/head>/, `<meta name="robots" content="noindex">\n${preloads()}\n</head>`));
+fs.writeFileSync(path.join(SAIDA, "404.html"), comVersao(MODELO.replace(/<\/head>/, `<meta name="robots" content="noindex">\n${preloads()}\n</head>`)));
 for (const [caminho, html] of paginas) {
   const arq = path.join(SAIDA, `${caminho}.html`);
   fs.mkdirSync(path.dirname(arq), { recursive: true });
-  fs.writeFileSync(arq, html);
+  fs.writeFileSync(arq, comVersao(html));
 }
 // Mapa do site: um índice (/sitemap.xml) e três arquivos (pessoas, cidades e as outras páginas), para o Search Console mostrar a indexação de
 // cada grupo. O campo lastmod vem de publicacao/lastmod.mjs: a data em que o HTML da página mudou de fato (ver o arquivo); a lista de

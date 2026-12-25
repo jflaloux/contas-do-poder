@@ -17,6 +17,7 @@ import http from "node:http";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { abrirNavegador, espera } from "./cdp.mjs";
+import { COM_VERSAO, versao, versionar } from "../versao.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SITE = path.join(RAIZ, "site");
@@ -59,6 +60,29 @@ if (!fs.existsSync(path.join(PUBLICAR, "index.html"))) { console.log("publicar/ 
   const tabApp = /const UNICOS = (\{[^}]*\});/.exec(fs.readFileSync(path.join(SITE, "app.js"), "utf8")), tabGerar = /const UNICOS = (\{[^}]*\});/.exec(fs.readFileSync(path.join(RAIZ, "publicacao", "gerar.mjs"), "utf8"));
   const norm = (m) => m && JSON.stringify(Function(`return ${m[1]}`)());
   confere("a tabela UNICOS é a mesma no app.js e no gerar.mjs", !!tabApp && !!tabGerar && norm(tabApp) === norm(tabGerar), `${tabApp && tabApp[1]} x ${tabGerar && tabGerar[1]}`);
+}
+
+// ------------------------------------------------------------------ 1a) versão no endereço dos arquivos que mudam com o site
+console.log("\n-- Toda página pronta pede o código, o ícone e a imagem pela versão do arquivo publicado");
+{
+  const v = Object.fromEntries(COM_VERSAO.map((a) => [a, versao(path.join(PUBLICAR, a))]));
+  const paginasProntas = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? paginasProntas(path.join(d, e.name)) : e.name.endsWith(".html") ? [path.join(d, e.name)] : []));
+  const erradas = [], todas = paginasProntas(PUBLICAR);
+  for (const arq of todas) {
+    const html = fs.readFileSync(arq, "utf8"), vistos = new Set();
+    for (const [, a, q] of html.matchAll(/(?:href|src|content)="(?:https:\/\/contasdopoder\.com)?\/(app\.js|estilo\.css|favicon\.svg|og\.png)(\?[^"]*)?"/g)) { vistos.add(a); if (q !== `?v=${v[a]}`) erradas.push(`${path.relative(PUBLICAR, arq)}: ${a}${q || " sem versão"}`); }
+    if (!vistos.has("app.js") || !vistos.has("estilo.css")) erradas.push(`${path.relative(PUBLICAR, arq)}: não pede o app.js ou o estilo.css`);
+  }
+  confere(`as ${todas.length} páginas prontas apontam para a versão de ${COM_VERSAO.join(", ")}`, todas.length > 600 && erradas.length === 0, `${erradas.length}: ${erradas.slice(0, 4).join(" | ")}`);
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "versao-"));
+  for (const a of COM_VERSAO) fs.writeFileSync(path.join(pasta, a), a);
+  const molde = '<link href="/estilo.css"><script src="/app.js"></script><meta content="https://contasdopoder.com/og.png">';
+  const antes = versionar(pasta)(molde);
+  fs.writeFileSync(path.join(pasta, "app.js"), "outro código");
+  const depois = versionar(pasta)(molde);
+  fs.rmSync(pasta, { recursive: true, force: true });
+  const pedido = (h, a) => (new RegExp(`${a.replace(".", "\\.")}\\?v=([0-9a-f]{10})"`).exec(h) || [])[1];
+  confere("quando o arquivo muda, só o endereço dele muda", !!pedido(antes, "app.js") && pedido(antes, "app.js") !== pedido(depois, "app.js") && pedido(antes, "estilo.css") === pedido(depois, "estilo.css") && pedido(antes, "og.png") === pedido(depois, "og.png"), JSON.stringify([antes, depois]));
 }
 
 // ------------------------------------------------------------------ 1b) textos do index.html que dependem dos dados

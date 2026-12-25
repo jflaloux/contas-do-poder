@@ -449,6 +449,13 @@ endereço, com título, descrição e prévia de link próprios e um resumo em t
 WhatsApp, que não rodam JavaScript. Também gera o `sitemap.xml` e o `_redirects`. Depois de carregar, a página
 funciona como antes: o `app.js` desenha tudo e troca de página sem recarregar.
 
+**Versão no endereço do código.** No domínio contasdopoder.com, o cache do navegador e do Cloudflare para `.js`, `.css`,
+ícones e imagens é de 4 horas (configuração da zona, que passa por cima do `_headers`; em `pages.dev` é zero). O HTML e os
+JSON vêm sem cache. Por isso o `gerar.mjs` grava, em todas as páginas, `/app.js?v=…`, `/estilo.css?v=…`,
+`/favicon.svg?v=…` e `/og.png?v=…`, com o começo do SHA-256 do arquivo publicado (`publicacao/versao.mjs`): o número muda
+sozinho quando o arquivo muda, e o endereço sem `?v` continua respondendo. Ao conferir um push no ar, force a leitura nova
+da página. Fontes têm nome fixo e cache de um ano; fotos, 30 dias.
+
 **Limites do Cloudflare Pages.** No fim, o `gerar.mjs` confere os limites do Pages
 ([limites](https://developers.cloudflare.com/pages/platform/limits/)): até 20.000 arquivos por site no plano Free
 (100.000 nos pagos, desde 23/01/2026), até 2.000 redirecionamentos no `_redirects` e até 25 MiB por arquivo. Ele mostra

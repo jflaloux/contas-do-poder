@@ -209,6 +209,10 @@ armadilhas que não estão escritas em outro lugar.
   (vereadores do interior ficam na página da cidade). O `gerar.mjs` avisa a partir de 18.000 arquivos ou 1.800
   redirecionamentos e falha acima do limite. Se faltar espaço: juntar os arquivos por pessoa (`dados/pessoa/<id>.json`,
   ~2.650) em pedaços por estado e grupo, o que libera ~2.500 arquivos.
+- Cache no domínio: contasdopoder.com troca o cache de `.js`, `.css`, ícones e imagens para 4 horas (o `_headers` não
+  manda nisso; HTML e JSON vêm sem cache). Por isso o endereço leva a versão (`publicacao/versao.mjs`); arquivo novo desse
+  tipo pedido pelas páginas entra em `COM_VERSAO`. Ao conferir um push no ar, force a leitura nova. Mudança de formato
+  nos JSON só acrescenta: a página aberta antes do push segue com o código antigo lendo os dados novos.
 - Site que para de responder: a sessão (`coleta/util.py`) tem um disjuntor por site (6 falhas de conexão seguidas =
   15 minutos sem novos pedidos, `HostIndisponivel`) e prazo de 20 s para abrir a conexão; o GitHub Actions roda uma
   etapa por passo (`rotina/etapa-github.sh <etapa> <minutos>`), cada uma com tempo máximo, e o job tem prazo geral
