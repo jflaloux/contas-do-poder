@@ -62,6 +62,31 @@ const EXEC_T = (() => { const D = lerDados("dados.json"), M = D.meta, nome = (m)
   const j = D.p.find((p) => p.k === "j" && ENDERECOS[p.id] && Math.floor(M.ultimo_mes / 100) === 2026 && (p.t || []).some((t) => t[0] === M.ultimo_mes));
   return { exec: nome(exec), anoExec: Math.floor(exec / 100), geral: nome(M.ultimo_mes), atrasado: exec < M.ultimo_mes, doisCargos: j && j.id }; })();
 const SEM_PAGINA = Object.entries(ENDERECOS).filter(([id, c]) => id.startsWith("gov-") && !fs.existsSync(path.join(PUBLICAR, `${c}.html`))).map(([, c]) => c).sort()[0] || null;
+// o Comparar de uma pessoa (id) com outra (nome): o que a linha dos gastos e a do custo dizem, sem "R$ 0" de dado que falta
+const IDS_COMP = (() => {
+  const D = lerDados("dados.json"), J = lerDados("judiciario.json");
+  const de = (f) => ((J.p || []).filter((p) => ENDERECOS[p.id] && p.per["2025"] && p.per["2025"].m >= 3 && f(p)).sort((a, b) => a.n.localeCompare(b.n))[0] || {}).n || "";
+  return { senador: D.p.filter((p) => p.k === "s" && p.x && p.per["2025"] && p.per["2025"].m === 12 && ENDERECOS[p.id]).map((p) => p.id).sort()[0], prefeito: (lerDados("prefeituras.json").p.find((p) => p.n === "Ricardo Nunes") || {}).id, stf: de((p) => p.org === "STF" && !p.per["2025"].c), diarias: de((p) => p.per["2025"].c > 0) };
+})();
+function comparar(nome, id, outro, q) {
+  return { nome, acao: true, url: ENDERECOS[id] && outro ? `/${ENDERECOS[id]}?periodo=2025` : null, depois: `(async () => {
+      const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms)), limpo = (s) => s.replace(/\\u00a0/g, " ");
+      const campo = document.querySelector("#busca-comparar"); if (!campo) return ["sem o campo Comparar"];
+      campo.focus(); await esp(2500); campo.value = ${JSON.stringify(outro)}; campo.dispatchEvent(new Event("input", { bubbles: true })); await esp(600);
+      const b = [...document.querySelectorAll("#comparar .sugestoes button")].find((x) => x.textContent.includes(${JSON.stringify(outro)})); if (!b) return ["a busca do Comparar não achou " + ${JSON.stringify(outro)}];
+      b.click(); await esp(900);
+      const linhas = [...document.querySelectorAll("#comparar .comp-tabela tbody tr")].map((tr) => [...tr.cells].map((c) => limpo(c.textContent)));
+      if (!linhas.length) return ["sem a tabela"];
+      const de = (n) => linhas.find((l) => l[0] === n), g = de("Gastos do mandato ou do cargo"), c = de("Custo por mês");
+      const gastos = ${JSON.stringify(q.gastos)};
+      if (!gastos) { if (g) f.push("a linha dos gastos não devia aparecer: " + JSON.stringify(g)); }
+      else if (!g || !g[2].endsWith(gastos[1]) || g[3] !== gastos[2]) f.push("a linha dos gastos devia dizer " + gastos[1] + " e " + gastos[2] + ": " + JSON.stringify(g));
+      if (!c || (c[3] === "não se compara") !== ${q.custo === "não se compara"}) f.push("o custo por mês: " + JSON.stringify(c));
+      const semDado = linhas.filter((l) => /Gastos|Equipe|Pessoas|Por pessoa|Cota|Verba/.test(l[0]) && (l[2] === "R$ 0" || l[2] === "0"));
+      if (semDado.length) f.push("R$ 0 onde o dado não é publicado: " + JSON.stringify(semDado));
+      if (!${q.nota}.test(limpo(document.querySelector("#comparar").innerText))) f.push("sem a nota: " + limpo(document.querySelector("#comparar").innerText).slice(-400));
+      return f; })()` };
+}
 // o que cada página tem de ter (seletor e quantidade mínima); sem "ter", só valem as conferências comuns
 // o primeiro (por id) que recebeu 13º em 2025 (dados.json): a linha do 13º só existe para quem recebeu
 const primeiroCom13 = (prefixo) => {
@@ -742,6 +767,12 @@ const PAGINAS = [
     depois: `(async () => { await new Promise((r) => setTimeout(r, 1500));
       const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => decodeURIComponent(a.href.split("text=")[1])).join("\\n");
       return /a folha dela ainda não foi publicada/.test(zap) && !/a folha dele/.test(zap) ? [] : ["o texto de compartilhar devia dizer a folha dela: " + (zap.match(/.{0,20}a folha .{0,30}/) || [zap.slice(0, 200)])[0]]; })()` },
+  // Comparar: quem só tem o que recebe (Prefeitura, governo do estado, tribunais) não tem gastos publicados. Falta de dado não é zero
+  comparar("comparar-deputado-governador", "dep-204536", "Tarcísio de Freitas", { gastos: ["", "não publicados", "não se compara"], custo: "não se compara", nota: /Os gastos do cargo de Tarcísio de Freitas não são publicados por pessoa/ }),
+  comparar("comparar-senador-prefeito", IDS_COMP.senador, "Ricardo Nunes", { gastos: ["", "não publicados", "não se compara"], custo: "não se compara", nota: /Os gastos do cargo de Ricardo Nunes não são publicados por pessoa/ }),
+  comparar("comparar-deputado-ministro-stf", "dep-204536", IDS_COMP.stf, { gastos: ["", "não publicados", "não se compara"], custo: "não se compara", nota: /não são publicados por pessoa/ }),
+  comparar("comparar-deputado-ministro-diarias", "dep-204536", IDS_COMP.diarias, { gastos: ["", "em diárias", "não se compara"], custo: "não se compara", nota: /a fonte traz só as diárias de viagem, que ficam à parte/ }),
+  comparar("comparar-prefeito-governador", IDS_COMP.prefeito, "Tarcísio de Freitas", { gastos: null, custo: "compara", nota: /O custo por mês dos dois só tem o que vai para o bolso/ }),
   { nome: "comparar-sao-luis-com-sp", acao: true, url: primeiro("ver-2111300-"), depois: `(async () => {
       const f = [], esp = (ms) => new Promise((r) => setTimeout(r, ms));
       const campo = document.querySelector("#busca-comparar"); if (!campo) return ["sem o campo Comparar"];

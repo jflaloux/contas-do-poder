@@ -3,6 +3,14 @@
   "c": [
     {
       "data": "2026-12-25",
+      "titulo": "Comparar: gastos de R$ 0 para quem não tem os gastos publicados",
+      "texto": [
+        "Desde 29 de setembro de 2026, na seção Comparar, quem só tem publicado o que recebe (prefeito, vice-prefeito e secretários; desde 2 de outubro, também governador, vice-governador e ministros dos tribunais) podia aparecer com R$ 0 nos gastos do mandato ou do cargo, na cota e na equipe do gabinete, ao lado de quem tem esses gastos publicados. A diferença, como “−100%”, e a do custo por mês saíam calculadas. Esses gastos não são publicados por pessoa: falta de dado não é zero.",
+        "Agora as linhas dizem “não publicados” (ou “não se aplica”, na cota e na verba), e a diferença dos gastos e do custo por mês não é calculada. Entre duas pessoas na mesma situação, o custo por mês continua comparado. As diárias de viagem dos tribunais aparecem como diárias. Os valores de cada página não mudaram. O erro foi nosso."
+      ]
+    },
+    {
+      "data": "2026-12-25",
       "titulo": "Mauro Mendes (MT): o valor por mês em 2026 e desde jan/2025",
       "texto": [
         "Até 25 de dezembro de 2026, a página de Mauro Mendes mostrava R$ 33.734 por mês em 2026 e R$ 32.630 desde jan/2025. Os valores certos são R$ 34.101 e R$ 32.700.",
