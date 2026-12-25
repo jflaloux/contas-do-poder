@@ -978,7 +978,7 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   como “parcial” (no cargo somado, os meses no ministério não); a página diz até que mês vai cada média; parte sem mês fechado diz “em fechamento”
   e fica fora de rankings e medianas. Sem os campos, nada muda. O balanço não usa este corte.
 - % do limite da cota no balanço: o período da conta vem de `meta.limite_ate` (aparece uma vez por bloco); o número de deputados acima de 100% e a ordem
-  "Cota, % do limite" só existem quando o arquivo traz `meta.acima_100`. `meta.faixas` são os meses publicados (totais) e `meta.faixas_media`, os das médias.
+  "Cota, % do limite" só existem quando `meta.acima_100` é um número (um texto serve só à página aberta antes de uma troca). `meta.faixas` são os meses publicados (totais) e `meta.faixas_media`, os das médias.
   A frase do limite na página do deputado só aparece no ano em curso se `meta.limite_ate` (em `dados.json`) faltar ou chegar a ele.
 - Outros campos que mudam a página: `p[].vn` (meses em que a fonte não mostra a verba da pessoa: “não publicados”, fora de medianas e rankings de
   gastos); `meta…verba_completo` (mês do `ve` depois dele: falta a verba de boa parte da Casa); `meta…ganha_ate` e `ganha_falta` (até que mês vai a média

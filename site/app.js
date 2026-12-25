@@ -5330,6 +5330,16 @@
   const comPeriodo = (B) => (balLimite(B) ? `, ${balLimite(B)}` : "");
   const semPct = (B, b) => (b.k === "s" ? "sem % do limite no Senado" : "sem % do limite no período");
   const pctPessoa = (B, b) => (b.c.p !== undefined ? `${num(b.c.p, 1)}% do limite${B.meta.limite_ate ? `, até ${fmtMes(B.meta.limite_ate)}` : ""}` : semPct(B, b));
+  // a explicação da % acima de 100% (a mesma no gerar.mjs), com o link do Ato quando o arquivo traz a fonte
+  const EXPLICA_LIMITE = "O limite é o valor-base do estado. A regra da Câmara paga, além dele, até quatro trechos aéreos por mês entre Brasília e o estado, um adicional para cargos como líder, vice-líder e presidente ou vice-presidente de comissão, e as missões do Parlasul; o que passar do saldo do ano é descontado do salário (Ato da Mesa nº 43/2009). Por isso a % pode passar de 100%. Ela é do período todo, não de um ano, e a fonte não diz o motivo em cada caso.";
+  function explicaLimite(B) {
+    const ato = (B.meta.fontes || []).find((x) => /atodamesa-43-/.test(x.url)), nome = "Ato da Mesa nº 43/2009";
+    if (!ato) return [EXPLICA_LIMITE];
+    const [antes, depois] = EXPLICA_LIMITE.split(nome);
+    return [antes, h("a", { href: ato.url, target: "_blank", rel: "noopener" }, `${nome}\u00a0↗`), depois];
+  }
+  // o número de quem passa de 100% e a ordem pela % só valem com um número no arquivo (um texto serve só à página aberta antes da troca)
+  const temAcima = (B) => typeof B.meta.acima_100 === "number";
   // as médias podem parar antes do total (meta.faixas_media): "a cota e outros gastos até ago/2026"
   function balMediasAte(B, k) {
     const fm = (B.meta.faixas_media || {})[k], f = B.meta.faixas[k], grupos = new Map();
@@ -5358,7 +5368,7 @@
   }
   // as ressalvas que vêm antes dos números (as 15 frases completas ficam em "Como ler", mais abaixo)
   function balPontos(B) {
-    const f = B.meta.faixas, acima = B.meta.acima_100;
+    const f = B.meta.faixas, acima = temAcima(B) ? B.meta.acima_100 : undefined;
     return [
       `Dados parciais: vão até o último mês que cada fonte publicou. Câmara: ${balFaixasTexto(B, "d")}. Senado: ${balFaixasTexto(B, "s")}.${f.d.e[1] < f.d.r[1] ? " A verba de gabinete da Câmara (a equipe) é publicada com atraso." : ""}${balLacunas(B)}`,
       `Base de ${B.meta.atualizado}, com as correções de 09 e 10/11/2026. O balanço é refeito a cada rodada; está prevista uma atualização em fev/2027, com o fim do mandato dos deputados, e os meses que as fontes publicam com atraso entram depois.`,
@@ -5366,7 +5376,7 @@
       "Valores brutos, como as fontes publicam: sem imposto de renda, previdência nem valor líquido.",
       `Compare com cuidado a média por mês: quem ficou menos tempo no cargo (um suplente, por exemplo) acumula menos no total, e a média favorece quem entrou depois dos reajustes. Cada média diz por quantos meses foi dividida; com menos de ${balMinimo(B)} meses numa parte, a pessoa fica depois das demais na ordem por média e fora das medianas.`,
       "Câmara e Senado têm regras diferentes e aparecem à parte: o site não compara os totais das duas casas. No Senado, a equipe é uma estimativa e fica fora do total e da ordem; a cota não tem % do limite (o Senado não publica a tabela por estado em formato aberto).",
-      `Câmara, % do limite da cota${balLimite(B) ? ` (${balLimite(B)})` : ""}: o que foi usado ÷ a soma dos limites do estado nos meses no cargo. A % pode passar de 100% porque o total que a Câmara publica inclui trechos de avião além da cota (até quatro por mês) e, para líderes e presidentes de comissão, um adicional; o percentual é sobre o limite-base do estado.${acima === undefined ? "" : ` ${acima} ${acima === 1 ? "deputado com" : "deputados com"} ${balMinimo(B)} meses ou mais passam de 100%.`}`,
+      [`Câmara, % do limite da cota${balLimite(B) ? ` (${balLimite(B)})` : ""}: o que foi usado ÷ a soma dos limites do estado nos meses no cargo. `, ...explicaLimite(B), `${acima === undefined ? "" : ` ${acima} ${acima === 1 ? "deputado com" : "deputados com"} ${balMinimo(B)} meses ou mais passam de 100%.`}`],
     ];
   }
   // o período: não é "o mandato termina em...": os senadores eleitos em 2022 ficam até 2031
@@ -5393,7 +5403,7 @@
     if (E.so) E.casa = porId.get(E.so).k;
     // padrão: por nome nas duas casas. A média por mês favorece quem entrou tarde (os valores subiram no período), e o total do Senado inclui a equipe, que é estimativa
     const ordemPadrao = () => "n";
-    const ordens = () => ORDENS_BAL.filter(([v]) => v !== "p" || B.meta.acima_100 !== undefined);
+    const ordens = () => ORDENS_BAL.filter(([v]) => v !== "p" || temAcima(B));
     const ordemValida = () => ordens().some(([v, , , , so]) => v === E.ordem && (!so || so === E.casa));
     if (!ordemValida()) E.ordem = ordemPadrao();
     E.asc = E.ordem === "n" ? q.get("dir") !== "desc" : q.get("dir") === "asc";
@@ -5606,7 +5616,7 @@
         h("p", { class: "discreto", role: "status", id: "bal-contagem" }, total === 0 ? "Ninguém encontrado com estes filtros."
           : `${total} ${total === 1 ? "pessoa" : "pessoas"}${total > aparece.length ? `, mostrando as ${aparece.length} primeiras` : ""}. ${!E.so && spec[2] && nPartes ? `Em ordem de ${rotuloOrdemBal(spec[0], spec[1], E.casa).toLowerCase()}; quem tem menos de ${MIN} meses ${({ r: "em recebeu", c: "em cota", p: "em cota", o: "em outros gastos", e: "em equipe", ep: "em equipe" })[E.ordem] ? `na parte escolhida (${({ r: "recebeu", c: "cota", p: "cota", o: "outros gastos", e: "equipe", ep: "equipe" })[E.ordem]})` : "numa parte do total"} vem depois.` : ""}${E.casa === "s" && (E.ordem === "m" || E.ordem === "tt") ? " O total do Senado não inclui a equipe, que é uma estimativa e aparece à parte." : ""}`),
         !s && balLimite(B) ? h("p", { class: "nota", id: "bal-limite-periodo" }, `A % do limite da cota é de ${balLimite(B)}.`) : null,
-        E.ordem === "p" ? h("p", { class: "nota", id: "bal-limite-explica" }, "A % pode passar de 100% porque o total que a Câmara publica inclui trechos de avião além da cota (até quatro por mês) e, para líderes e presidentes de comissão, um adicional; o percentual é sobre o limite-base do estado.") : null,
+        E.ordem === "p" ? h("p", { class: "nota", id: "bal-limite-explica" }, explicaLimite(B)) : null,
         !E.so && ["m", "r", "c", "o", "e"].includes(E.ordem) ? h("p", { class: "nota", id: "bal-nota-calendario" }, balNotaCalendario(B)) : null,
         s && AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
         total ? h("table", { class: "tabela-balanco" },
@@ -5658,7 +5668,7 @@
         h("div", { class: "balanco-itens" }, item("Recebeu", a.r.md), item("Cota", a.c.md, a.c.pmd !== undefined ? `${num(a.c.pmd, 1)}% do limite (mediana)` : "sem % do limite no Senado"),
           !(a.o.md === 0 && k === "d") ? item("Outros gastos", a.o.md) : null, item("Equipe", a.e.md, a.e.pmd !== undefined ? `${num(a.e.pmd, 1)}% do valor disponível da verba (mediana)` : null, s), item(rotuloTotal(k), totalMd(k, a, ""), s ? "recebeu, cota e outros gastos" : null)),
         s && AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
-        k === "d" ? h("p", { class: "nota" }, `${a.o.md === 0 ? "Outros gastos (diárias de viagem): mediana de R$ 0 por mês. " : ""}${balLimite(B) ? `A % do limite da cota é de ${balLimite(B)}. ` : ""}${B.meta.acima_100 === undefined ? "" : `Cota: ${B.meta.acima_100} deputados com ${MIN} meses ou mais passam de 100% do limite (a explicação está nas ressalvas, acima). `}A equipe é a verba de gabinete, publicada até ${fmtMes(META.faixas.d.e[1])}.`)
+        k === "d" ? h("p", { class: "nota" }, `${a.o.md === 0 ? "Outros gastos (diárias de viagem): mediana de R$ 0 por mês. " : ""}${balLimite(B) ? `A % do limite da cota é de ${balLimite(B)}. ` : ""}${!temAcima(B) ? "" : `Cota: ${B.meta.acima_100} deputados com ${MIN} meses ou mais passam de 100% do limite (a explicação está nas ressalvas, acima). `}A equipe é a verba de gabinete, publicada até ${fmtMes(META.faixas.d.e[1])}.`)
           : h("p", { class: "nota" }, "Equipe: estimativa pela lotação atual dos servidores de cada gabinete, ligada à folha de pagamento pelo nome. O titular que foi ministro fica com a equipe do suplente, e quem assumiu agora herda a de quem saiu; por isso, no balanço, o Senado não é ordenado pela equipe. Cota: o Senado não publica a tabela de limites por estado em formato aberto, e por isso não há % do limite. Os totais do Senado e os da Câmara não se comparam: a equipe da Câmara é o valor pago; a do Senado é uma estimativa."));
     }
 

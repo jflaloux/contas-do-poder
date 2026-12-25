@@ -1683,7 +1683,10 @@ if (BAL && (BAL.p || []).length) {
   const reaisB = (v) => (v === null || v === undefined ? "—" : `R$\u00a0${Math.round(v).toLocaleString("pt-BR")}`);
   const periodo = `mandato 2023–2026, de fev/2023 a ${mes(ultimo)}`;
   const f = BAL.meta.faixas, minimo = BAL.meta.meses_minimos_mediana || 3;
-  const acima = BAL.meta.acima_100;
+  const acima = typeof BAL.meta.acima_100 === "number" ? BAL.meta.acima_100 : undefined;
+  const EXPLICA_LIMITE = "O limite é o valor-base do estado. A regra da Câmara paga, além dele, até quatro trechos aéreos por mês entre Brasília e o estado, um adicional para cargos como líder, vice-líder e presidente ou vice-presidente de comissão, e as missões do Parlasul; o que passar do saldo do ano é descontado do salário (Ato da Mesa nº 43/2009). Por isso a % pode passar de 100%. Ela é do período todo, não de um ano, e a fonte não diz o motivo em cada caso."; // a mesma do app.js
+  const atoLimite = (BAL.meta.fontes || []).find((x) => /atodamesa-43-/.test(x.url));
+  const comAto = (html) => (atoLimite ? html.replace("Ato da Mesa nº 43/2009", `<a href="${esc(atoLimite.url)}" target="_blank" rel="noopener">Ato da Mesa nº 43/2009&nbsp;↗</a>`) : html);
   const lim = BAL.meta.limite_ate ? `fev/2023 a ${mes(BAL.meta.limite_ate)}` : "";
   const mediasAte = (k) => {
     const fm = (BAL.meta.faixas_media || {})[k], g = new Map();
@@ -1700,7 +1703,7 @@ if (BAL && (BAL.p || []).length) {
     "Valores brutos, como as fontes publicam: sem imposto de renda, previdência nem valor líquido.",
     `Compare com cuidado a média por mês: quem ficou menos tempo no cargo (um suplente, por exemplo) acumula menos no total, e a média favorece quem entrou depois dos reajustes. Cada média diz por quantos meses foi dividida; com menos de ${minimo} meses numa parte, a pessoa fica depois das demais na ordem por média e fora das medianas.`,
     "Câmara e Senado têm regras diferentes e aparecem à parte: o site não compara os totais das duas casas. No Senado, a equipe é uma estimativa e fica fora do total e da ordem; a cota não tem % do limite (o Senado não publica a tabela por estado em formato aberto).",
-    `Câmara, % do limite da cota${lim ? ` (${lim})` : ""}: o que foi usado ÷ a soma dos limites do estado nos meses no cargo. A % pode passar de 100% porque o total que a Câmara publica inclui trechos de avião além da cota (até quatro por mês) e, para líderes e presidentes de comissão, um adicional; o percentual é sobre o limite-base do estado.${acima === undefined ? "" : ` ${acima} ${acima === 1 ? "deputado com" : "deputados com"} ${minimo} meses ou mais passam de 100%.`}`,
+    `Câmara, % do limite da cota${lim ? ` (${lim})` : ""}: o que foi usado ÷ a soma dos limites do estado nos meses no cargo. ${EXPLICA_LIMITE}${acima === undefined ? "" : ` ${acima} ${acima === 1 ? "deputado com" : "deputados com"} ${minimo} meses ou mais passam de 100%.`}`,
   ];
   const casa = (k, nome, plural) => { const a = BAL.casa[k], s = k === "s"; return `<li><strong>${nome}:</strong> ${a.n} ${plural} no período, ${a.x} no cargo hoje. Mediana da média por mês: recebeu ${reaisB(a.r.md)}, cota ${reaisB(a.c.md)}${a.c.pmd !== undefined ? ` (${String(a.c.pmd.toFixed(1)).replace(".", ",")}% do limite${lim ? `, ${lim}` : ""})` : ""}, outros gastos ${reaisB(a.o.md)}, equipe ${reaisB(a.e.md)}${s ? " (estimativa, fora do total)" : `, total ${reaisB(a.t.md)}`}.${s && AVISO_EQUIPE_SENADO ? ` ${AVISO_EQUIPE_SENADO}` : ""}</li>`; };
   const lide = `O ${periodo}: o que cada deputado federal e senador recebeu e o que o mandato usou (a cota parlamentar, outros gastos e a equipe do gabinete), com a média por mês e as fontes oficiais de cada parte. Tudo com dados públicos oficiais.`;
@@ -1712,7 +1715,7 @@ if (BAL && (BAL.p || []).length) {
     + '<h1 id="t-balanco" class="titulo-pagina">Balanço 2023–2026</h1>'
     + `<p class="lide balanco-frase">${esc(frase)}</p>`
     + `<div class="balanco-ressalvas-caixa"><p class="discreto balanco-resumo">${esc(`Dados públicos oficiais, parciais até ${mes(ultimo)} · valores brutos · Câmara e Senado não se comparam · base de ${BAL.meta.atualizado}.`)}</p>`
-    + `<details class="balanco-ressalvas balanco-pontos"><summary>Ler as ${pontos.length} ressalvas</summary><ul class="lista">${pontos.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></details></div>`
+    + `<details class="balanco-ressalvas balanco-pontos"><summary>Ler as ${pontos.length} ressalvas</summary><ul class="lista">${pontos.map((t) => `<li>${comAto(esc(t))}</li>`).join("")}</ul></details></div>`
     + `<div class="balanco-casa"><h2 class="h3">Resumo de cada casa</h2><ul class="lista">${casa("d", "Câmara dos Deputados", "deputados")}${casa("s", "Senado Federal", "senadores")}</ul></div>`
     + `<p class="nota">${esc(lide)}</p>`
     + (BRASIL.ok ? '<p class="nota">No país: os números de cada cargo em <a href="/brasil">O Brasil em números</a>.</p>' : "")

@@ -1028,7 +1028,7 @@ const PAGINAS = [
       const de = (sel) => limpo([...document.querySelectorAll(sel)].map((e) => e.textContent).join(" "));
       const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join("\\n");
       for (const [sel, re] of [${tem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (!re.test(de(sel))) f.push(sel + " devia ter " + re + ": " + de(sel).slice(0, 400));
-      for (const [sel, re] of [${semTem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (re.test(de(sel))) f.push(sel + " não devia ter " + re + ": " + de(sel).slice(0, 400));
+      for (const [sel, re] of [${semTem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (re.test(de(sel))) f.push(sel + " não devia ter " + re + ": " + de(sel).slice(Math.max(0, de(sel).search(re) - 250), de(sel).search(re) + 100));
       for (const re of [${zapTem.map(String)}]) if (!re.test(zap)) f.push("o texto de compartilhar devia ter " + re + ": " + zap);
       return f; })()` })),
   // sem o dado dos gastos, nunca R$ 0: na página, no texto de compartilhar (nenhum mês de gasto; Assembleia sem os gastos lidos)
@@ -1230,8 +1230,8 @@ const PAGINAS = [
   { nome: "indice", url: "/indice", ter: [["#indice", 1]] },
   { nome: "dados-abertos", url: "/dados-abertos", ter: [[".copias li", 5], ["#dados-abertos tbody tr", 10], ["#dados-abertos a[href='/dados/balanco.csv']", BAL ? 1 : 0]] },
   // /balanco (09/11/2026): a lista, o quadro de cada casa, as ressalvas e a ordem pela média por mês (com os de poucos meses no fim)
-  { nome: "balanco", url: BAL ? "/balanco" : null, ter: [["#balanco tbody tr", 20], ["#balanco .balanco-casa", 1], ["#balanco a[href='/dados/balanco.csv']", 1], ["#balanco .balanco-pontos li", 6]],
-    pagina: BAL ? [new RegExp(`mandato 2023–2026, de fev/2023 a ${reEsc(BAL_FMT(BAL_ULTIMO))}`), /Ler as 6 ressalvas/, /Na mediana, um deputado federal recebeu e usou R\$\s[0-9.]+ por mês/, /está prevista uma atualização em fev\/2027, com o fim do mandato dos deputados/, /Como ler este balanço/, /o site não compara os totais das duas casas/,
+  { nome: "balanco", url: BAL ? "/balanco" : null, ter: [["#balanco tbody tr", 20], ["#balanco .balanco-casa", 1], ["#balanco a[href='/dados/balanco.csv']", 1], ["#balanco .balanco-pontos li", 7]],
+    pagina: BAL ? [new RegExp(`mandato 2023–2026, de fev/2023 a ${reEsc(BAL_FMT(BAL_ULTIMO))}`), /Ler as 7 ressalvas/, /Na mediana, um deputado federal recebeu e usou R\$\s[0-9.]+ por mês/, /está prevista uma atualização em fev\/2027, com o fim do mandato dos deputados/, /Como ler este balanço/, /o site não compara os totais das duas casas/,
       new RegExp(`equipe até ${reEsc(BAL_FMT(BAL.meta.faixas.d.e[1]))}`), /Os senadores eleitos em 2022 têm mandato até 2031/, /Sem agregados por partido/] : [],
     semPagina: [/termina em 31\/1\/2027/, /Tudo com dados abertos oficiais/, /em fev\/2027 há uma atualização/, /não há ato da Mesa/, /versão final/, /o link da fonte de cada número/, /vai para o bolso/i, /campe[ãa]o/i, /gastou demais/i, /gasta demais/i, /mais gastou/i] },
   { nome: "balanco-ordem-pela-media", acao: true, url: BAL ? "/balanco" : null, depois: `(async () => {
@@ -1311,18 +1311,22 @@ const PAGINAS = [
       return f; })()` },
   // % do limite da cota: sem meta.acima_100 não há a ordem pela %, nem o número dos que passam de 100%, e o período da conta aparece; um link salvo com
   // a ordem abre na padrão. Com o campo, a ordem volta, com a explicação junto da lista
-  ...[false, true].map((tem) => ({ nome: `balanco-limite-${tem ? "com" : "sem"}-acima`, acao: true, url: BAL ? "/balanco?casa=d&ordem=p" : null,
+  ...[["sem", undefined], ["alguns", "alguns"], ["com", 7]].map(([caso, valor]) => ({ nome: `balanco-limite-${caso}-acima`, acao: true, url: BAL ? "/balanco?casa=d&ordem=p" : null,
     simular: (c) => { if (c !== "/dados/balanco.json") return null;
-      const d = lerDados("balanco.json"); d.meta.limite_ate = 202512; if (tem) d.meta.acima_100 = 7; else delete d.meta.acima_100;
+      const d = lerDados("balanco.json"); d.meta.limite_ate = 202512; if (valor === undefined) delete d.meta.acima_100; else d.meta.acima_100 = valor;
       delete d.p.filter((x) => x.k === "d").sort((x, y) => x.n.localeCompare(y.n, "pt-BR"))[0].c.p; return JSON.stringify(d); },
     depois: `(async () => {
-      const f = [], tem = ${tem}, b = document.querySelector("#balanco"), tx = b.textContent.replace(/\u00a0/g, " "), sel = document.querySelector("#bal-ordem");
+      const f = [], tem = ${typeof valor === "number"}, b = document.querySelector("#balanco"), tx = b.textContent.replace(/\u00a0/g, " "), sel = document.querySelector("#bal-ordem");
       const opcoes = [...sel.options].map((o) => o.value);
       if (opcoes.includes("p") !== tem || sel.value !== (tem ? "p" : "n")) f.push("ordem pela % do limite: opções " + opcoes + ", escolhida " + sel.value);
       if (!!document.querySelector("#bal-limite-explica") !== tem) f.push("a explicação junto da lista devia " + (tem ? "" : "não ") + "aparecer");
+      if (/alguns deputados/.test(tx)) f.push("o texto do campo não devia aparecer");
       if (/passam de 100%/.test(tx) !== tem) f.push("o número dos que passam de 100% devia " + (tem ? "" : "não ") + "aparecer");
       if (tem && !/7 deputados com/.test(tx)) f.push("o número tem de ser o do arquivo");
-      if (!/A % do limite da cota é de fev\/2023 a dez\/2025\./.test(tx) || !/% do limite da cota \(fev\/2023 a dez\/2025\)/.test(tx)) f.push("falta o período da % do limite");
+      if (!/A % do limite da cota é de fev\\/2023 a dez\\/2025\\./.test(tx) || !/% do limite da cota \\(fev\\/2023 a dez\\/2025\\)/.test(tx)) f.push("falta o período da % do limite");
+      const ato = [...b.querySelectorAll(".balanco-pontos a")].find((a) => /atodamesa-43-/.test(a.href));
+      if (!ato) f.push("a explicação devia ligar o Ato da Mesa");
+      if (!/até quatro trechos aéreos por mês/.test(tx) || !/Ela é do período todo, não de um ano/.test(tx) || /trechos de avião além da cota/.test(tx)) f.push("o texto da explicação não é o atual");
       if (!/pode passar de 100%/.test(tx)) f.push("falta a explicação de por que a % passa de 100%");
       if (!tem && !/sem % do limite no período/.test(tx)) f.push("o deputado sem % no período devia dizer isso");
       return f; })()` })),
@@ -1350,7 +1354,7 @@ const PAGINAS = [
       const altura = document.documentElement.scrollHeight;
       const html = await (await fetch("/balanco")).text(); if (/<details[^>]*balanco-[a-z]+[^>]*\\sopen/.test(html)) f.push("o HTML pronto traz as ressalvas abertas"); if (abertasPelaSuite < 2) f.push("faltam os dois blocos recolhidos (ressalvas e Como ler)");
       const fr = document.querySelector("#balanco-frase"), busca = document.querySelector("#bal-busca"), pontos = document.querySelector("details.balanco-pontos");
-      if (!fr || !/^Na mediana, um deputado federal recebeu e usou R\\$ [0-9.]+ por mês no mandato 2023–2026 \\(fev\\/2023 a ${BAL_FMT(BAL_ULTIMO).replace("/", "\\/")}(; a equipe, até [a-z]{3}\\/[0-9]{4})?\\)\\. A mediana de cada parte: R\\$ [0-9.]+ recebidos, R\\$ [0-9.]+ de cota parlamentar e R\\$ [0-9.]+ de equipe do gabinete\\. Cada mediana é calculada à parte; por isso as partes não somam o total\\.$/.test(fr.textContent)) f.push("a frase da mediana do topo está errada: " + (fr && fr.textContent));
+      if (!fr || !/^Na mediana, um deputado federal recebeu e usou R\\$ [0-9.]+ por mês no mandato 2023–2026 \\(fev\\/2023 a ${BAL_FMT(BAL_ULTIMO).replace("/", "\\/")}(; a equipe, até [a-z]{3}\\/[0-9]{4})?\\)\\. A mediana de cada parte: R\\$ [0-9.]+ recebidos, R\\$ [0-9.]+ de cota parlamentar e R\\$ [0-9.]+ de equipe do gabinete\\. (As médias por mês param antes do total: [^.]+\\. )?Cada mediana é calculada à parte; por isso as partes não somam o total\\.$/.test(fr.textContent)) f.push("a frase da mediana do topo está errada: " + (fr && fr.textContent));
       if (fr && y(fr) > 500) f.push("a frase com o número devia estar nos primeiros 500 px: " + y(fr));
       if (busca && y(busca) > 1000) f.push("a busca devia estar nos primeiros 1.000 px: " + y(busca));
       if (!pontos || pontos.open) f.push("as ressalvas deviam começar fechadas");
@@ -1372,7 +1376,7 @@ const PAGINAS = [
   // os endereços dos e-mails: ?uf=XX&casa=s e ?casa=s abrem a frase e a lista certas
   { nome: "balanco-enderecos-do-email", acao: true, url: BAL ? "/balanco?uf=SP&casa=s" : null, depois: `(async () => {
       const f = [], linhas = [...document.querySelectorAll("#balanco .tabela-balanco tbody tr")];
-      if (!/^Na mediana, um senador recebeu e usou R\\$ [0-9.]+ por mês, sem a equipe \\(que é estimativa\\), no mandato 2023–2026 \\(fev\\/2023 a [a-z]{3}\\/[0-9]{4}\\)\\. A mediana de cada parte: .*a equipe estimada, à parte: R\\$ [0-9.]+ por mês\\. Cada mediana é calculada à parte; por isso as partes não somam o total\\.$/.test(document.querySelector("#balanco-frase").textContent)) f.push("a frase devia ser a do Senado: " + document.querySelector("#balanco-frase").textContent);
+      if (!/^Na mediana, um senador recebeu e usou R\\$ [0-9.]+ por mês, sem a equipe \\(que é estimativa\\), no mandato 2023–2026 \\(fev\\/2023 a [a-z]{3}\\/[0-9]{4}\\)\\. A mediana de cada parte: .*a equipe estimada, à parte: R\\$ [0-9.]+ por mês\\. (As médias por mês param antes do total: [^.]+\\. )?Cada mediana é calculada à parte; por isso as partes não somam o total\\.$/.test(document.querySelector("#balanco-frase").textContent)) f.push("a frase devia ser a do Senado: " + document.querySelector("#balanco-frase").textContent);
       if (linhas.length !== ${BAL ? BAL.p.filter((b) => b.k === "s" && b.uf === "SP").length : 0}) f.push("os senadores de SP devia ser ${BAL ? BAL.p.filter((b) => b.k === "s" && b.uf === "SP").length : 0}: " + linhas.length);
       if (linhas.some((tr) => !/ · SP · /.test(tr.querySelector(".balanco-nome small").textContent))) f.push("apareceu gente de outro estado");
       if (document.querySelector("#bal-uf").value !== "SP") f.push("o seletor de estado devia estar em SP");
