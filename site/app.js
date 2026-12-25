@@ -1680,13 +1680,15 @@
     const cols = [[exe, "No ministério", j.cg[0].g], [par, "No mandato", j.cg[1].g], [j, "Tudo junto", "os dois cargos"]].map(([q, nome, longo]) => ({ nome, longo, r: q ? resumo(q, k) : null }));
     if (!cols[2].r) return null;
     const cats = [...ORDEM_GANHA, ...ORDEM_CUSTA].filter((c) => cols.some((x) => x.r && x.r.cats[c]));
+    // com a equipe do Senado em revisão, o quadro não mostra o valor dela (a linha e a frase): o aviso fica no lugar
+    const rev = equipeEmRevisao(j), temEquipe = cols.some((x) => x.r && x.r.e);
     const total = (x, f) => (x.r && Math.abs(f(x.r)) >= 0.5 ? reais(f(x.r)) : "R$ 0");
     const linhas = [
       ...cats.map((c) => [nomeCat(c).replace(/ \(.*\)$/, ""), (r) => r.cats[c] || 0]),
       ["Custo total no período", (r) => r.g + r.c, "total"],
       ["Meses no cargo", null, "meses"],
       ["Custo por mês (média)", (r) => r.tm, "media"],
-      ...(cols.some((x) => x.r && x.r.e) ? [["À parte: equipe do gabinete", (r) => r.e]] : []),
+      ...(temEquipe && !rev ? [["À parte: equipe do gabinete", (r) => r.e]] : []),
     ];
     const n = mesesPorCargo(j, k);
     const cargoPar = j.cg[1].g.toLowerCase(), casaPar = S.porId.get(j.cg[1].id) && S.porId.get(j.cg[1].id).k === "s" ? "o Senado" : "a Câmara";
@@ -1694,8 +1696,8 @@
     const expl = [];
     if (n.par === 0) expl.push(`${quando}, ${j.n} passou os ${n.e} meses no ministério, licenciado do mandato de ${cargoPar}. O salário desses meses foi pago por ${casaPar}, mas é o salário de ministro: aparece só na coluna do ministério. Como ${cargoPar}, sem exercer o mandato, não recebeu nada a mais.`);
     else if (n.e === 0) expl.push(`${quando}, ${j.n} passou os ${n.par} meses exercendo o mandato de ${cargoPar}, fora do ministério.`);
-    else expl.push(`${quando}, foram ${n.e} ${n.e === 1 ? "mês" : "meses"} no ministério e ${n.par} ${n.par === 1 ? "mês" : "meses"} exercendo o mandato de ${cargoPar}. Cada coluna tem só os meses daquele cargo: o salário entra uma vez por mês, no cargo em que ele estava; cota e equipe do gabinete, nos meses do mandato; jetons e viagens, nos meses do ministério.`);
-    if (n.par === 0 && cols[1].r && cols[1].r.e) expl.push(`${casaPar === "a Câmara" ? "A Câmara" : "O Senado"} ainda registrou ${reais(cols[1].r.e)} com a equipe do gabinete no período, mesmo sem exercer o mandato; como toda equipe, fica à parte.`);
+    else expl.push(`${quando}, foram ${n.e} ${n.e === 1 ? "mês" : "meses"} no ministério e ${n.par} ${n.par === 1 ? "mês" : "meses"} exercendo o mandato de ${cargoPar}. Cada coluna tem só os meses daquele cargo: o salário entra uma vez por mês, no cargo em que ele estava; ${rev ? "cota" : "cota e equipe do gabinete"}, nos meses do mandato; jetons e viagens, nos meses do ministério.`);
+    if (!rev && n.par === 0 && cols[1].r && cols[1].r.e) expl.push(`${casaPar === "a Câmara" ? "A Câmara" : "O Senado"} ainda registrou ${reais(cols[1].r.e)} com a equipe do gabinete no período, mesmo sem exercer o mandato; como toda equipe, fica à parte.`);
     expl.push("Somando as duas primeiras colunas, dá o “tudo junto”. A média por mês de cada coluna usa só os meses daquele cargo.");
     const celula = (x, f, tipo) => {
       const meses = x === cols[0] ? n.e : x === cols[1] ? n.par : n.e + n.par;
@@ -1709,6 +1711,7 @@
         h("thead", null, h("tr", null, h("th", null, `Total ${nomePeriodo(k, false).replace(/^em /, "em ")}`), cols.map((x) => h("th", { title: x.longo }, x.nome)))),
         h("tbody", null, linhas.map(([nome, f, tipo]) => h("tr", { class: tipo === "total" ? "conta-cargos__total" : tipo ? "conta-cargos__extra" : null },
           h("td", null, nome), cols.map((x) => h("td", { class: "num" }, celula(x, f, tipo)))))))),
+      rev && temEquipe ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
       h("p", { class: "pequeno" }, expl.join(" ")));
   }
   // Governador e vice: os cargos (com as datas de e.oc), de onde vem cada valor (a folha do Estado ou, sem ela, a lei),
@@ -5464,7 +5467,7 @@
           !(a.o.md === 0 && k === "d") ? item("Outros gastos", a.o.md) : null, item("Equipe", a.e.md, a.e.pmd !== undefined ? `${num(a.e.pmd, 1)}% do valor disponível da verba (mediana)` : null, s), item(rotuloTotal(k), totalMd(k, a, ""), s ? "recebeu, cota e outros gastos" : null)),
         s && AVISO_EQUIPE_SENADO ? h("p", { class: "aviso" }, AVISO_EQUIPE_SENADO) : null,
         k === "d" ? h("p", { class: "nota" }, `${a.o.md === 0 ? "Outros gastos (diárias de viagem): mediana de R$ 0 por mês. " : ""}Cota: hoje, ${balAcima100(B)} deputados com ${MIN} meses ou mais passam de 100% do limite (a explicação está nas ressalvas, acima). A equipe é a verba de gabinete, publicada até ${fmtMes(META.faixas.d.e[1])}.`)
-          : h("p", { class: "nota" }, "Equipe: estimativa pela lotação atual dos servidores de cada gabinete, ligada à folha de pagamento pelo nome. O titular que foi ministro fica com a equipe do suplente, e quem assumiu agora herda a de quem saiu; por isso o site não ordena nem destaca o Senado pela equipe. Cota: o Senado não publica a tabela de limites por estado em formato aberto, e por isso não há % do limite. Os totais do Senado e os da Câmara não se comparam: a equipe da Câmara é o valor pago; a do Senado é uma estimativa."));
+          : h("p", { class: "nota" }, "Equipe: estimativa pela lotação atual dos servidores de cada gabinete, ligada à folha de pagamento pelo nome. O titular que foi ministro fica com a equipe do suplente, e quem assumiu agora herda a de quem saiu; por isso, no balanço, o Senado não é ordenado pela equipe. Cota: o Senado não publica a tabela de limites por estado em formato aberto, e por isso não há % do limite. Os totais do Senado e os da Câmara não se comparam: a equipe da Câmara é o valor pago; a do Senado é uma estimativa."));
     }
 
     function desenhar(digitando) {

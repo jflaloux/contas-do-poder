@@ -879,7 +879,20 @@ const PAGINAS = [
       if (frase.test(lista) !== ${avisa}) f.push("o aviso na lista devia ser ${avisa}");
       if (frase.test(equipe) !== ${avisa}) f.push("o aviso no mês a mês da equipe devia ser ${avisa}");
       if (/equipe do gabinete: /i.test(zap) === ${avisa}) f.push("a equipe no texto de compartilhar: " + zap);
-      if (${noHtml} && !frase.test(await (await fetch(location.pathname)).text())) f.push("o HTML pronto não tem o aviso");
+      const html = await (await fetch(location.pathname)).text();
+      if ((${noHtml} || (${avisa} && html.includes("a equipe do gabinete (paga a outras pessoas"))) && !frase.test(html)) f.push("o HTML pronto mostra a equipe sem o aviso");
+      return f; })()` })),
+  // "Como a conta fecha" de quem teve os dois cargos: com a equipe do Senado, sem a linha e sem a frase (a equipe era dos
+  // suplentes), com o aviso no lugar; na Câmara a linha continua
+  ...[["aviso-equipe-conta-camilo", "jun-1317896", "2024", true], ["aviso-equipe-conta-dias", "jun-3035730", "2026", true],
+    ["aviso-equipe-conta-camilo-mandato", "jun-1317896", "leg", true], ["aviso-equipe-conta-camara", "jun-3482346", "leg", false]].map(([nome, id, k, senado]) => ({
+    nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const f = [], q = document.querySelector("details.conta-cargos"), t = ((q || {}).textContent || "").replace(/\\u00a0/g, " ");
+      if (!/Custo total no período/.test(t)) f.push("falta o quadro da conta: " + t.slice(0, 200));
+      if (/Estamos revendo a estimativa da equipe dos senadores/.test(t) !== ${senado}) f.push("o aviso no quadro devia ser ${senado}");
+      if (/À parte: equipe do gabinete/.test(t) === ${senado}) f.push("a linha da equipe no quadro está errada: " + t.slice(0, 400));
+      if (${senado} && /ainda registrou|com a equipe do gabinete|e equipe do gabinete/.test(t)) f.push("frase antiga sobre a equipe do Senado: " + t.slice(-500));
       return f; })()` })),
   // o mesmo aviso no balanço quando mostra o Senado (quadro da casa, lista, ficha, ordem por equipe e estados), e não na Câmara
   ...[["aviso-equipe-balanco-ordem", "/balanco?casa=s&ordem=e", true], ["aviso-equipe-balanco-estados", "/balanco?casa=s&vista=estados", true], ["aviso-equipe-balanco-ficha", "/balanco?pessoa=sen-5979", true],
