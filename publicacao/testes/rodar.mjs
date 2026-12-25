@@ -1599,6 +1599,25 @@ const PAGINAS = [
       if ([...r.querySelectorAll("button, option")].some((b) => /^Custo/.test(b.textContent))) f.push("o custo continua oferecido");
       if (!r.querySelector("a.rank")) f.push("sem lista");
       return f; })()` },
+  // Câmara do Rio: período sem salário achado na folha não é R$ 0. Sem gasto, com gasto, e só alguns meses do ano
+  ...[["rio-sem-contracheque", { m: 2, mg: 0, mc: 2, g: 0, c: 0, cats: {} }, "—"],
+    ["rio-sem-contracheque-com-gasto", { m: 5, mg: 0, mc: 5, g: 0, c: 29550, cats: { verba_gabinete: 29550 } }, "R\\$ 5\\.910"],
+    ["rio-sem-contracheque-mes-zerado", { m: 0, mg: 0, mc: 0, g: 0, c: 5964, cats: {} }, null],
+    ["rio-sem-contracheque-alguns-meses", { m: 12, mg: 10, mc: 12, g: 130400, c: 36000, cats: { salario: 130400, verba_gabinete: 36000 } }, null]].map(([nome, per, valor]) => ({ nome, acao: true, url: ENDERECOS[RIO] ? `/${ENDERECOS[RIO]}?periodo=2025` : null,
+    simular: simularCampo(RIO, "camaras.json", (p) => { Object.assign(p.per["2025"], per); p.g = "Vereadora"; }),
+    depois: `(async () => {
+      await new Promise((r) => setTimeout(r, 1500));
+      const f = [], limpo = (s) => (s || "").replace(/\u00a0/g, " "), c = limpo((document.querySelector("#contracheque") || {}).textContent);
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => limpo(decodeURIComponent(a.href.split("text=")[1]))).join(" ");
+      if (/não houve salário/.test(c)) f.push("ainda diz que não houve salário");
+      if (/R\\$ 0(?![,.\\d])|0,0 salários/.test(c + " " + zap)) f.push("R$ 0 na página: " + (c + zap).slice(0, 500));
+      if (${JSON.stringify(nome)} === "rio-sem-contracheque-alguns-meses") { if (!/Em 2 meses, ela ficou só alguns dias no cargo, e não achamos o contracheque: esses meses ficam fora do total e da média\./.test(c)) f.push("falta a frase: " + c.slice(0, 600)); return f; }
+      if (${per.m === 0}) return f;
+      const v = (document.querySelector("#contracheque .resumo-valor") || {}).textContent || "";
+      if (!new RegExp("^" + ${JSON.stringify(valor || "—")}).test(limpo(v))) f.push("o número do topo: " + v);
+      if (/Custo total|salários mínimos/.test(c)) f.push("custo total ou salários mínimos no período sem contracheque");
+      if (!/não achamos o contracheque/i.test(zap)) f.push("o texto de compartilhar: " + zap);
+      return f; })()` })),
   { nome: "cargo-deputados-federais", url: "/deputados-federais", ter: [["#cargo tbody tr", 400]], pagina: [/Quanto ganha e quanto custa cada um dos \d+ deputados federais/, /Salário \(subsídio\): R\$ 46\.366,19/, /Cota parlamentar:/, /Verba de gabinete:/, /Mediana de 2025/],
     semPagina: [/Carregando/, /(?<![0-9])1º de /], depois: `(() => { const f = [], l = [...document.querySelectorAll("#cargo tbody tr")];
       // a ordem é a da primeira tabela (a segunda é de quem não teve o ano completo); quem não tem o custo ("—") vem no fim
@@ -1831,7 +1850,7 @@ async function testar(nav, base, pg, perfil, axe, capturas) {
         textoPagina: (document.querySelector("#app") || {}).innerText || "", textoBens: (document.querySelector("#bens") || {}).innerText || "", textoContracheque: (document.querySelector("#contracheque") || {}).innerText || "", textoAtividade: (document.querySelector("#atividade") || {}).innerText || "",
         // o retângulo escuro do topo (proposta B, ver resumoTopo no app.js): o número e a divisão que o explica; o contexto (salários mínimos,
         // selo, posição); a nota no pé, ligada ao número por um asterisco; "Página oficial" na linha do cargo; sem canto vazio
-        topo: (() => { const c = document.querySelector("#contracheque .conta__resumo"); if (!c || !c.querySelector(".resumo-valor")) return null;
+        topo: (() => { const c = document.querySelector("#contracheque .conta__resumo"); if (!c || !c.querySelector(".resumo-valor") || c.querySelector(".conta__resumo-principal")) return null; // sem o contracheque: um número só, sem a coluna do contexto
           const R = (e) => e.getBoundingClientRect(), num = c.querySelector(".conta__resumo-numero"), ctx = c.querySelector(".conta__resumo-contexto"), origem = c.querySelector(".conta__resumo-origem"),
             valor = c.querySelector(".resumo-valor"), nota = c.querySelector(".conta__resumo-nota"), oficial = document.querySelector("#contracheque .conta__oficial");
           const duas = !!num && !!ctx && getComputedStyle(c).gridTemplateAreas !== "none";
