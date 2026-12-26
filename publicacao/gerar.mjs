@@ -1085,6 +1085,12 @@ function textoEleito(e, curto) {
 // lugar diz nem sugere que a pessoa recebe o valor do cargo. As mesmas frases no app.js.
 function incerto(e) { return !!(e.recebe && e.recebe.incerto); }
 function fraseIncerto(e) { return `Não sabemos se ${e.recebe.ocupante} recebe esse valor ou o de deputado estadual: ele assumiu sem a titularidade do cargo.`; }
+// o mês de um valor não é o começo dele quando a linha anterior do cargo (e.h) já tinha o mesmo valor (uma lei ou tabela nova que repete): a descrição e a
+// tabela saem sem o "desde" (a mesma regra do app.js, jaValia)
+const jaValia = (e, c, v) => {
+  const ant = (e.h || []).filter((x) => x[0] === c && x[1] < v[1]).sort((x, y) => x[1] - y[1]).pop();
+  return !!ant && Math.abs(ant[2] - v[0]) < 0.005;
+};
 function governadorHTML(e) {
   const uf = e.uf, fem = !!e.gov.fem, cargo = e.gov.ex ? (fem ? "Governadora em exercício" : "Governador em exercício") : fem ? "Governadora" : "Governador";
   const partes = [];
@@ -1093,11 +1099,11 @@ function governadorHTML(e) {
     partes.push(`<p class="caixa-nota" id="gov-eleito"><strong>${esc(textoEleito(e, false))}</strong>${mudou ? ` ${esc(`A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês${diaNaNorma(el.v) ? "" : `, a partir de ${mesNum(el.v[1])}`}`)}${el.v[3] ? ` (${esc(String(el.v[3]).replace(/\.$/, ""))})` : ""}. ${el.v[4] ? linkExt(el.v[4], "Lei ou fonte") : ""}` : ""}</p>`);
   }
   const fonteTxt = (v) => { const f = fonteImprensaG(v[2], v[3], v[4]); return f ? `${linkExt(v[4], "Ver a notícia")}<small class="tabela-gov__obs">${esc(f)}</small>` : linkExt(v[4], v[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte"); };
-  const linhaCargo = (nome, v, quem) => `<tr><td>${esc(nome)}${quem ? `<small class="tabela-gov__obs">${esc(quem)}</small>` : ""}</td><td class="num">${esc(brl(v[0]))}<small class="tabela-gov__obs">${v[2] === "imprensa" ? "valor de" : "desde"} ${esc(mesNum(v[1]))}</small></td><td>${esc(CONF_G[v[2]] || v[2])}</td><td>${fonteTxt(v)}</td></tr>`;
+  const linhaCargo = (nome, c, v, quem) => `<tr><td>${esc(nome)}${quem ? `<small class="tabela-gov__obs">${esc(quem)}</small>` : ""}</td><td class="num">${esc(brl(v[0]))}${v[2] !== "imprensa" && jaValia(e, c, v) ? "" : `<small class="tabela-gov__obs">${v[2] === "imprensa" ? "valor de" : "desde"} ${esc(mesNum(v[1]))}</small>`}</td><td>${esc(CONF_G[v[2]] || v[2])}</td><td>${fonteTxt(v)}</td></tr>`;
   const vice = e.vice ? `${e.vice.n}${e.vice.pt ? ` (${e.vice.pt})` : ""}` : "cargo vago hoje";
-  const linhas = [linhaCargo("Subsídio do cargo de " + (fem ? "governadora" : "governador"), e.v, otVigente(e) ? "o governador em exercício não recebe esse valor (veja abaixo)" : incerto(e) ? `não sabemos se ${fem ? "ela" : "ele"} recebe esse valor` : `${e.gov.n}${e.gov.pt ? ` (${e.gov.pt})` : ""}`)];
-  if (e.vv) linhas.push(linhaCargo(e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", e.vv, vice));
-  if (e.vs) linhas.push(linhaCargo("Secretário de Estado", e.vs, ""));
+  const linhas = [linhaCargo("Subsídio do cargo de " + (fem ? "governadora" : "governador"), "gov", e.v, otVigente(e) ? "o governador em exercício não recebe esse valor (veja abaixo)" : incerto(e) ? `não sabemos se ${fem ? "ela" : "ele"} recebe esse valor` : `${e.gov.n}${e.gov.pt ? ` (${e.gov.pt})` : ""}`)];
+  if (e.vv) linhas.push(linhaCargo(e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", "vice", e.vv, vice));
+  if (e.vs) linhas.push(linhaCargo("Secretário de Estado", "sec", e.vs, ""));
   partes.push(`<section class="bloco" id="gov-salarios"><h2 class="h3">Os salários dos cargos ${esc(deUF(uf))}</h2>`
     + `<p class="discreto pequeno">Por mês, bruto (antes do imposto de renda e da previdência), como a lei ou a folha fixam. Não inclui o que cada um gasta com o mandato, a equipe do gabinete nem o 13º e os auxílios. Cada valor tem a lei ou a fonte ao lado.</p>`
     + tabelaG(`Salários dos cargos ${deUF(uf)}`, [["Cargo"], ["Por mês", true], ["Origem"], ["Lei ou fonte"]], linhas) + "</section>");
@@ -1168,7 +1174,7 @@ for (const e of GOV.e) {
   const vejaOutros = [e.vv ? "o vice" : null, e.vs ? "os secretários" : null].filter(Boolean);
   const veja = (e.m || []).some((x) => x[1] === "gov") ? `Veja o que foi pago mês a mês na folha${vejaOutros.length === 2 ? ", o vice e os secretários" : vejaOutros.length ? ` e ${vejaOutros[0]}` : ""}.`
     : `Veja ${vejaOutros.length === 2 ? "o vice, os secretários e " : vejaOutros.length ? `${vejaOutros[0]} e ` : ""}a lei de cada valor.`;
-  const desde = e.v[1] && e.v[2] !== "imprensa" ? `, desde ${mesNum(e.v[1])}` : "";
+  const desde = e.v[1] && e.v[2] !== "imprensa" && !jaValia(e, "gov", e.v) ? `, desde ${mesNum(e.v[1])}` : "";
   // quem não recebe o subsídio do cargo (em exercício pago pelo tribunal, ou servidora que recebe pelo cargo de origem): a descrição diz, como a página do estado
   const descricao = incerto(e) ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}. Não sabemos se ${e.gov.n}, no exercício, recebe esse valor ou o de deputado estadual.`
     : e.recebe ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}, mas ${e.gov.n} ${e.recebe.curto}. Com a fonte e a lei de cada valor.`

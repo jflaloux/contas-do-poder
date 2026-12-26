@@ -1392,7 +1392,7 @@
     const fem = govFem(e), p = posGov(e), R = rankingGov("v"), med = mediana(GOV.e.map((x) => x.v[0]));
     const smAtual = smDeHoje();
     const cab = await cabecaImagem(t, { foto: e.gov.f, nome: e.gov.n, rotulo: `GOVERNO ${deUF(e.uf).toUpperCase()}`, sub: `${tituloGov(e)} ${deUF(e.uf)}${e.gov.pt ? ` · ${e.gov.pt}` : ""}` });
-    let y = valorImagem(t, cab.y + respiro(t), `${incerto(e) ? "SUBSÍDIO DO CARGO" : `SALÁRIO ${fem ? "DA GOVERNADORA" : "DO GOVERNADOR"}`} · BRUTO, ${e.v[2] === "imprensa" ? `VALOR DE ${fmtMes(e.v[1])}` : `DESDE ${fmtMes(e.v[1])}`}`.toUpperCase(), reaisC(e.v[0]));
+    let y = valorImagem(t, cab.y + respiro(t), `${incerto(e) ? "SUBSÍDIO DO CARGO" : `SALÁRIO ${fem ? "DA GOVERNADORA" : "DO GOVERNADOR"}`} · BRUTO${e.v[2] === "imprensa" ? `, VALOR DE ${fmtMes(e.v[1])}` : jaValia(e, "gov", e.v) ? "" : `, DESDE ${fmtMes(e.v[1])}`}`.toUpperCase(), reaisC(e.v[0]));
     const frase = p.pos === 1 ? "O maior salário de governador do país" : p.pos === p.n ? "O menor salário de governador do país" : `O ${p.pos}º maior salário de governador entre os 27 estados`;
     y = reguaImagem(t, y + respiro(t), frase, p.n > 1 ? (1 - (p.pos - 1) / (p.n - 1)) * 100 : 50, ["menores salários", "maiores salários"]);
     const pop = incerto(e) ? null : acimaDeQuemTrabalha(e.v[0] / smAtual);
@@ -3654,6 +3654,11 @@
   // a linha do alto da página do governador, de 06 a 31/01/2027 (a mesma do gerar.mjs, linhaPosseHTML, aqui pelo dia do navegador)
   const linhaPosse = (e) => (String((e.gov || {}).de || "") >= "2027-01-06" && hojeBR() >= "2027-01-06" && hojeBR() <= "2027-01-31"
     ? h("p", { class: "nota", id: "atualizado-posse" }, "Atualizado em 06/01/2027: posse do mandato 2027–2030.") : null);
+  // o mês de um valor não é o começo dele quando a linha anterior do cargo (e.h) já tinha o mesmo valor (a mesma regra do gerar.mjs): sem o "desde"
+  function jaValia(e, c, v) {
+    const ant = (e.h || []).filter((x) => x[0] === c && x[1] < v[1]).sort((x, y) => x[1] - y[1]).pop();
+    return !!ant && Math.abs(ant[2] - v[0]) < 0.005;
+  }
   // quem tem duas linhas seguidas no mesmo cargo (o reeleito) aparece com uma só
   const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...q, de: r[j].de, obs: [...new Set([r[j].obs, q.obs].filter(Boolean))].join("; ") || undefined }; else r.push(q); return r; }, []);
   // o texto da lei (el.v[3]) já diz o dia em que o valor começa a valer ("a partir de 06/01/2027"): a data aparece uma vez só
@@ -3926,9 +3931,9 @@
     const uf = e.uf, a = assembleiaUF(uf);
     const link = (url, texto) => (url ? h("a", { href: url, target: "_blank", rel: "noopener" }, `${texto}\u00a0↗`) : "a fonte está na tabela abaixo");
     const linhas = [];
-    if (e.v) linhas.push({ cargo: tituloGov(e), obs: incerto(e) ? `não sabemos se ${govFem(e) ? "ela" : "ele"} recebe esse valor` : null, v: e.v[0], de: e.v[1], fonte: link(e.v[4], e.v[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
-    if (e.vv) linhas.push({ cargo: e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", obs: e.vice ? null : "cargo vago hoje", v: e.vv[0], de: e.vv[1], fonte: link(e.vv[4], e.vv[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
-    if (e.vs) linhas.push({ cargo: "Secretário de Estado", v: e.vs[0], de: e.vs[1], fonte: link(e.vs[4], e.vs[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
+    if (e.v) linhas.push({ cargo: tituloGov(e), obs: incerto(e) ? `não sabemos se ${govFem(e) ? "ela" : "ele"} recebe esse valor` : null, v: e.v[0], de: jaValia(e, "gov", e.v) ? null : e.v[1], fonte: link(e.v[4], e.v[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
+    if (e.vv) linhas.push({ cargo: e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", obs: e.vice ? null : "cargo vago hoje", v: e.vv[0], de: jaValia(e, "vice", e.vv) ? null : e.vv[1], fonte: link(e.vv[4], e.vv[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
+    if (e.vs) linhas.push({ cargo: "Secretário de Estado", v: e.vs[0], de: jaValia(e, "sec", e.vs) ? null : e.vs[1], fonte: link(e.vs[4], e.vs[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
     if (a && a.subsidio && a.subsidio.length) { const u = a.subsidio[a.subsidio.length - 1]; linhas.push({ cargo: uf === "DF" ? "Deputado distrital" : "Deputado estadual", v: u[1], de: u[0], fonte: link((a.fontes || {}).subsidio, "Lei") }); }
     const federal = S.D.p.find((q) => (q.k === "d" || q.k === "s") && q.uf === uf && q.x);
     if (federal) { const fo = (fontesPessoa(federal) || []).find((f) => f && f[1]); linhas.push({ cargo: "Deputado federal e senador", v: SUBSIDIO_FEDERAL, de: null, fonte: link(fo && fo[1], "Página oficial"), igual: true }); }
@@ -3975,7 +3980,7 @@
         // colegas de um parlamentar). O vice e os secretários vêm depois, num bloco próprio: o salário deles sai da mesma
         // lei, e a folha do Estado traz os dois, mas a página é do governador.
         h("div", { class: "estatisticas" },
-          estatistica(otVigente(e) || incerto(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto, ${e.v[2] === "imprensa" ? `valor de ${fmtMes(e.v[1])}` : `desde ${fmtMes(e.v[1])}`}${otVigente(e) ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}${incerto(e) ? `. ${fraseIncerto(e)}` : ""}`),
+          estatistica(otVigente(e) || incerto(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto${e.v[2] === "imprensa" ? `, valor de ${fmtMes(e.v[1])}` : jaValia(e, "gov", e.v) ? "" : `, desde ${fmtMes(e.v[1])}`}${otVigente(e) ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}${incerto(e) ? `. ${fraseIncerto(e)}` : ""}`),
           estatistica("Em salários mínimos", `${num(e.v[0] / sm, 1)}`, `salários mínimos de ${reais(sm)}`),
           otVigente(e) || incerto(e) ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
         botaoCompartilhar(spec, "cartao"),
@@ -3998,7 +4003,7 @@
         h("h2", { class: "h3" }, e.vs ? "O vice e os secretários" : "O vice"),
         e.vv || e.vs ? h("div", { class: "estatisticas" },
           e.vv ? estatistica(e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", reaisC(e.vv[0]), e.vice ? linkPessoa(e.vice, `${e.vice.n}${partidoTxt(e.vice)}`) : "cargo vago hoje (valor do cargo)") : null,
-          e.vs ? estatistica("Secretário de Estado", reaisC(e.vs[0]), `por mês, desde ${fmtMes(e.vs[1])}`) : null) : null,
+          e.vs ? estatistica("Secretário de Estado", reaisC(e.vs[0]), jaValia(e, "sec", e.vs) ? "por mês" : `por mês, desde ${fmtMes(e.vs[1])}`) : null) : null,
         !e.vv ? h("p", { style: "margin:0" }, e.vice ? ["Vice: ", linkPessoa(e.vice, `${e.vice.n}${partidoTxt(e.vice)}`), ". Não achamos o valor do salário do cargo."] : "O cargo de vice está vago hoje.") : null,
         e.vv || e.vs ? h("p", { class: "nota", style: "margin:0" }, "A fonte de cada valor está em \"O salário ao longo do tempo\", abaixo.") : null,
         // valor que só uma notícia informa: a fonte aparece aqui, sem precisar abrir a tabela dos secretários

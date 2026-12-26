@@ -120,7 +120,11 @@ for (const [saida, dia] of [[antes, "05/01"], [depois, "06/01"]]) for (const e o
   assert.ok(d.length <= 155, `${dia} ${e.uf}: descrição com ${d.length} caracteres`);
   if (x.recebe) { assert.match(d, /é o subsídio do cargo/, `${dia} ${e.uf}: quem não recebe o subsídio diz isso`); continue; }
   const folha = (x.m || []).some((m) => m[1] === "gov");
-  assert.ok(d.startsWith(`R$ ${Math.round(x.v[0]).toLocaleString("pt-BR")} por mês, bruto, desde `), `${dia} ${e.uf}: ${d}`);
+  // "desde" só quando o mês é o começo do valor: em AC, RJ, RN, RS e SP a linha nova repete o valor anterior
+  const ant = (e.h || []).filter((r) => r[0] === "gov" && r[1] < x.v[1]).sort((i, j) => i[1] - j[1]).pop(), repete = !!ant && ant[2] === x.v[0];
+  assert.ok(d.startsWith(`R$ ${Math.round(x.v[0]).toLocaleString("pt-BR")} por mês, bruto${repete ? ": o salário" : ", desde "}`), `${dia} ${e.uf}: ${d}`);
+  const linha = (/<tr><td>Subsídio do cargo de governador[\s\S]*?<\/tr>/.exec(ler(saida, `governador/${e.uf.toLowerCase()}`)) || [""])[0];
+  assert.equal(/>desde /.test(linha), !repete, `${dia} ${e.uf}: o "desde" na tabela dos salários`);
   assert.equal(/Veja o que foi pago mês a mês na folha/.test(d), folha, `${dia} ${e.uf}: folha`);
   assert.equal(/os secretários/.test(d), !!x.vs, `${dia} ${e.uf}: secretários`);
   assert.equal(/o vice/.test(d), !!x.vv, `${dia} ${e.uf}: vice`);
