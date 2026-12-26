@@ -320,6 +320,19 @@ const TESTES_FORA = FORA_T.flatMap((f) => pessoaDeFora(f).filter(Boolean).map((u
     if (${f.id.startsWith("viagens/") ? "false" : "true"}) { const html = await (await fetch(location.pathname)).text(); if (!html.includes('href="/atualizacao#fonte-${idFonteT(f.id)}"')) f.push("a linha não está no HTML entregue"); }
     const r = await fetch("/atualizacao"); const h = await r.text(); if (!h.includes('id="fonte-${idFonteT(f.id)}"')) f.push("/atualizacao não tem a linha fonte-${idFonteT(f.id)}"); return f; })()` })));
 // e a fonte em dia não ganha nada: nem Assembleia de SP (lista nem pessoa)
+// O /avisos.js que não abre: o aplicativo pede mais uma vez. Falhando só a 1ª, o aviso de correção e a linha da fonte fora de dia aparecem; falhando as duas,
+// o aviso de correção ainda aparece (vem do correcoes.json) e a linha da fonte não. São 2 pedidos por página: o ímpar é a tag, o par é a nova tentativa.
+const falhaAvisos = (deNovo) => { let n = 0; return (c) => (c === "/avisos.js" && (n++ % 2 === 0 || !deNovo) ? { status: 503, corpo: "" } : null); };
+const URL_FORA = FORA_T.length ? pessoaDeFora(FORA_T[0]).filter(Boolean)[0] : null;
+const TESTES_AVISOS = [["falha-uma", true], ["falha-duas", false]].flatMap(([nome, deNovo]) => [
+  { nome: `avisos-${nome}-correcao`, url: "/cidade/sao-paulo-sp", acao: true, falhasEsperadas: ["/avisos.js"], simular: falhaAvisos(deNovo),
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 2000)); const c = document.querySelector("#correcoes-desta-pagina");
+      return c && !c.hidden && /Esta página já foi corrigida/.test(c.textContent) && ${deNovo ? "" : "!"}window.CDP_AVISOS ? [] : ["aviso de correção ou avisos.js: " + (c && c.textContent) + " / " + !!window.CDP_AVISOS]; })()` },
+  ...(URL_FORA ? [{ nome: `avisos-${nome}-fonte`, url: URL_FORA, acao: true, falhasEsperadas: ["/avisos.js"], simular: falhaAvisos(deNovo),
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const a = document.querySelector('a[href="/atualizacao#fonte-${idFonteT(FORA_T[0].id)}"]');
+      const visivel = !!a && !!a.getClientRects().length;
+      return visivel === ${deNovo} && ![...document.querySelectorAll("#app p")].some((p) => !p.hidden && p.getClientRects().length && /^Dados até\s*$/.test(p.textContent)) ? [] : ["linha da fonte fora de dia: " + visivel]; })()` }] : []),
+]);
 // C-022: nas capitais com a folha da Câmara, "Um vereador recebe R$ X por mês" é a mediana da coluna "Vai para o bolso" da lista; o mesmo número no cartão do topo, no primeiro parágrafo e na descrição.
 // Cidade acima do teto da faixa só leva o número com a explicação (Cuiabá, com a conta da nota da cidade); Goiânia e as cidades sem folha (Campinas) ficam sem ele.
 const bolsoCapitalT = (url, { expl = false } = {}) => ({ nome: `capital-bolso-${url.split("/").pop()}`, url, acao: true, depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)); await esp(2500); const f = [];
@@ -415,7 +428,7 @@ const PAGINAS = [
       const ativo = document.querySelector("#ranking .grupo-pilulas button[aria-pressed='true']"); if (location.pathname !== "/" || !ativo || ativo.textContent !== "Deputados estaduais") f.push("o contador dos estaduais devia abrir o ranking deles na inicial: " + location.pathname + " " + (ativo && ativo.textContent));
       const t = chip(/tribunais superiores/); if (!t) return f.concat("sem o contador do Judiciário"); t.click(); await esp(1500); if (location.pathname !== "/judiciario" || !document.querySelector("#judiciario")) f.push("o contador devia abrir /judiciario: " + location.pathname);
       return f; })()` },
-  ...TESTES_FORA, TESTE_FORA_EM_DIA, ...TESTES_CAPITAL,
+  ...TESTES_FORA, TESTE_FORA_EM_DIA, ...TESTES_AVISOS, ...TESTES_CAPITAL,
   { nome: "inicio", url: "/", ter: [["#chips-info", 1]] },
   // o "Descobrir", passo 2 (SP) aberto: nada rola para o lado, a única rolagem é a do popup, os rótulos existem e "Ver todos" abre o grupo
   { nome: "descobrir-passo-2", url: "/", depois: `(async () => {
@@ -1495,10 +1508,11 @@ const PAGINAS = [
       if (/O que é cada número|Fontes dos dados/.test(document.querySelector("#app").innerText)) f.push("o texto das duas seções continua na página");
       const html = await (await fetch(location.pathname)).text();
       if (/id="entenda"|id="fontes"|Salário \\(subsídio\\)/.test(html)) f.push("o HTML pronto ainda leva o glossário ou a lista de fontes: " + html.length);
-      // a lista das páginas com correção cresce com o registro, não com a página: tem o limite dela, e a página é medida sem ela
-      const meta = (html.match(/<meta name="correcoes-paginas"[^>]*>/) || [""])[0];
-      if (html.length - meta.length > 40000) f.push("o HTML pronto da página de pessoa passou de 40.000 caracteres, sem a lista das correções: " + (html.length - meta.length));
-      if (meta.length > 15000) f.push("a <meta> das páginas com correção passou de 15.000 caracteres: " + meta.length);
+      // as listas das correções e das fontes fora de dia ficam num arquivo só, pedido uma vez, com o limite dele
+      if (/name="(correcoes-paginas|fontes-fora-de-dia)"/.test(html)) f.push("a página ainda leva as listas no <head>");
+      if (html.length > 40000) f.push("o HTML pronto da página de pessoa passou de 40.000 caracteres: " + html.length);
+      const avisos = await (await fetch("/avisos.js")).text();
+      if (avisos.length > 30000) f.push("o avisos.js passou de 30.000 caracteres: " + avisos.length);
       const erro = document.querySelector("#erro"); if (!erro || !erro.querySelector("a[href='/entenda']") || !erro.querySelector("a[href='/fontes']") || !erro.querySelector("a[href='/como-calculamos']")) f.push("falta a linha 'Como os números são feitos' com os links de /entenda, /fontes e /como-calculamos");
       if (!document.querySelector(".erro-aviso__fontes a[href^='http']")) f.push("as fontes principais da página sumiram");
       const como = [...document.querySelectorAll("button")].find((b) => b.textContent === "(como?)");

@@ -24,6 +24,10 @@ assert.deepEqual(r.datas, { a: "2026-12-22", b: "2027-01-10" });
 const pg = (d) => `<head><meta name="dados-atualizados" content="${d}">\n<meta name="correcoes-paginas" content="x ${d}">\n<meta name="dados-leve" content="1"></head><body>texto</body>`;
 assert.equal(resumo(pg("2026-12-17")), resumo(pg("2026-12-24")), "só o gerado_em do situacao.json mudou: o resumo é o mesmo");
 assert.notEqual(resumo(pg("2026-12-17")), resumo(pg("2026-12-17").replace("texto", "outro")), "o corpo muda o resumo");
+// as listas saíram do <head> para o /avisos.js: a página com o pedido dele e a de antes, com as <meta>, têm o mesmo resumo (o dia da troca não muda data nenhuma)
+const antes = '<head><meta name="correcoes-paginas" content="x">\n<meta name="fontes-fora-de-dia" content="{}">\n</head><body>texto\n<script src="/app.js"></script></body>';
+const depois = '<head></head><body>texto\n<script src="/avisos.js"></script>\n<script src="/app.js"></script></body>';
+assert.equal(resumo(antes), resumo(depois), "o pedido do /avisos.js não é mudança de conteúdo");
 // o cabeçalho e o rodapé (iguais em todas as páginas) não entram no resumo: um link novo no rodapé não muda a data de nenhuma página
 const comMoldura = (rodape) => `<header class="cabecalho" id="cabecalho"><a href="/">início</a></header><main>texto</main><footer class="rodape"><p>${rodape}</p></footer>`;
 assert.equal(resumo(comMoldura("a")), resumo(comMoldura("a · <a href=\"/brasil\">Brasil</a>")), "o rodapé não muda o resumo");

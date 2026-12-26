@@ -465,7 +465,7 @@ function numerosHTML() {
 const SITUACAO0 = ler("situacao.json", { fontes: [], reservas: {} });
 const FONTES_CONGELADAS = (SITUACAO0.fontes || []).filter((f) => f.situacao === "congelada" && f.ultimo_mes).map((f) => `${f.id}:${f.ultimo_mes}`).join(" ");
 // as fontes fora de dia (situacao.json: atrasada, atraso da fonte, falhou, congelada): "id" -> {m: último mês, s: situação, t: o motivo, a frase da própria fonte sem o rótulo da situação}.
-// O app lê o mesmo, de <meta name="fontes-fora-de-dia">; a linha "Dados até X: <motivo> Ver Atualização dos dados" sai desse texto, sem texto novo do site. Fonte que volta ao dia some da lista.
+// O app lê o mesmo, de /avisos.js; a linha "Dados até X: <motivo> Ver Atualização dos dados" sai desse texto, sem texto novo do site. Fonte que volta ao dia some da lista.
 const FORA_DE_DIA = Object.fromEntries((SITUACAO0.fontes || []).filter((f) => f.situacao && f.situacao !== "em_dia" && f.ultimo_mes).map((f) => {
   // t = o que vem depois de "Dados até <mês>" na linha, com o separador: a frase da fonte que repete "dados até MM/AAAA" perde essa parte (o mês já está na linha),
   // "Os dados vão até MM/AAAA, 3 meses antes..." continua com vírgula, e o resto entra como nova frase (um só dois-pontos por frase)
@@ -484,15 +484,16 @@ function foraDeDiaHTML(id, comMotivo = true) {
 const foraDeDiaP = (id) => (FORA_DE_DIA[id] ? `<p class="nota">${foraDeDiaHTML(id)}</p>` : "");
 const CIDS_RESERVA = [...new Set(Object.values(SITUACAO0.reservas || {}).map((r) => String(r.cid)))].join(" ");
 // as páginas que têm correção registrada (site/dados/correcoes.json, campo `paginas`: id de político, "governador/uf" ou "cidade/<código IBGE>"): o app só baixa o
-// correcoes.json, para mostrar o aviso no fim da página, nas páginas que estão nesta lista
+// correcoes.json, para mostrar o aviso no fim da página, nas páginas que estão nesta lista. Ela e as fontes fora de dia vão no /avisos.js (no fim), e não em
+// cada página: um arquivo só, pedido antes do app.js, com a versão no endereço
 const REFS_CORRIGIDAS = [...new Set((((ler("correcoes.json", null) || {}).c) || []).flatMap((c) => c.paginas || []))].filter((r) => /^[A-Za-z0-9/_-]+$/.test(r));
-// a lista vai em todas as páginas: os ids com o mesmo começo (até o último "-" ou "/") saem juntos, "ver-3304557-:390,290". O app.js (paginasCorrigidas) desfaz
+// os ids com o mesmo começo (até o último "-" ou "/") saem juntos, "ver-3304557-:390,290". O app.js (paginasCorrigidas) desfaz
 const agrupar = (refs) => {
   const g = new Map();
   for (const r of refs) { const i = Math.max(r.lastIndexOf("-"), r.lastIndexOf("/")) + 1, ini = r.slice(0, i); if (!g.has(ini)) g.set(ini, []); g.get(ini).push(r.slice(i)); }
   return [...g].map(([ini, fins]) => (ini ? `${ini}:${fins.join(",")}` : fins.join(" "))).join(" ");
 };
-MODELO = MODELO.replace(/<\/head>/, `<meta name="correcoes-paginas" content="${esc(agrupar(REFS_CORRIGIDAS))}">\n<meta name="fontes-congeladas" content="${esc(FONTES_CONGELADAS)}">\n<meta name="fontes-fora-de-dia" content="${esc(JSON.stringify(FORA_DE_DIA))}">\n<meta name="reservas-tce" content="${esc(CIDS_RESERVA)}">\n${DADOS_BENS ? `<meta name="dados-bens" content="${esc(DADOS_BENS)}">\n` : ""}<meta name="dados-interior" content="${UFS_INT.join(" ")}">\n<meta name="dados-interior-cargo" content="${UFS_CARGO.join(" ")}">\n<meta name="dados-atualizados" content="${DATA_ATUALIZADA}">\n</head>`);
+MODELO = MODELO.replace(/<\/head>/, `<meta name="fontes-congeladas" content="${esc(FONTES_CONGELADAS)}">\n<meta name="reservas-tce" content="${esc(CIDS_RESERVA)}">\n${DADOS_BENS ? `<meta name="dados-bens" content="${esc(DADOS_BENS)}">\n` : ""}<meta name="dados-interior" content="${UFS_INT.join(" ")}">\n<meta name="dados-interior-cargo" content="${UFS_CARGO.join(" ")}">\n<meta name="dados-atualizados" content="${DATA_ATUALIZADA}">\n</head>`);
 {
   const vazio = '<div class="numeros" id="chips-info"></div>';
   if (!MODELO.includes(vazio)) throw new Error("index.html mudou: não achei o #chips-info vazio");
@@ -1869,6 +1870,8 @@ fs.writeFileSync(path.join(SAIDA, "dados", "manifesto.json"), JSON.stringify(MAN
 const LD_HOME = [{ "@context": "https://schema.org", ...SITE_LD, description: "Quanto ganha e quanto custa quem te representa, por mês, com números oficiais e o link de cada fonte.", publisher: { "@type": "Organization", name: "Contas do Poder", url: `${DOMINIO}/`, email: "contato@contasdopoder.com", sameAs: ["https://github.com/jflaloux/contas-do-poder"] } }].map(jsonLd).join("\n");
 // os endereços do código, do ícone e da imagem de compartilhamento saem com a versão do arquivo já copiado (versao.mjs). Só ao gravar:
 // o lastmod compara o HTML sem a versão, para uma mudança no código não valer como mudança de conteúdo de todas as páginas
+// as duas listas que mudam a cada rodada, num arquivo só (antes do versionar, que lê o conteúdo dele)
+fs.writeFileSync(path.join(SAIDA, "avisos.js"), `window.CDP_AVISOS=${JSON.stringify({ correcoes: agrupar(REFS_CORRIGIDAS), fora: FORA_DE_DIA })};\n`);
 const comVersao = versionar(SAIDA);
 fs.writeFileSync(path.join(SAIDA, "index.html"), comVersao(MODELO.replace(/<\/head>/, () => `${preloads()}\n${LD_HOME}\n</head>`)));
 // 404.html: o Cloudflare Pages serve este arquivo, com o código 404, para todo endereço que não existe (sem ele, qualquer

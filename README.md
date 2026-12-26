@@ -2023,10 +2023,11 @@ do deputado não cabe. Se acrescentar uma seção ou alongar um rótulo, conferi
   não derruba o build.
 - A página afetada avisa o visitante: no começo do bloco "Encontrou um erro?" aparece "Esta página já foi corrigida."
   (ou "já foi corrigida N vezes"), com a data e o título de cada correção e o link para `/correcoes`. O `gerar.mjs`
-  põe em `index.html` a `<meta name="correcoes-paginas">` com as páginas citadas em `correcoes.json` (os ids com o mesmo começo saem juntos,
-  `ver-3304557-:390,290`, para a lista não crescer tanto em todas as páginas): só nelas o
-  `app.js` baixa o arquivo (nas outras páginas não há pedido nem aviso). Se o arquivo não carrega, o aviso some sem
-  erro. Testes: `correcoes`, `cidade-com-correcao`, `senador-com-correcao` e `cidade-sem-correcao` no `rodar.mjs`; os
+  grava em `publicar/avisos.js` as páginas citadas em `correcoes.json` (os ids com o mesmo começo saem juntos, `ver-3304557-:390,290`) e as fontes
+  fora de dia; o `index.html` o pede antes do `app.js`, com a versão no endereço (`publicacao/versao.mjs`), e nada disso vai no `<head>` das páginas. Só
+  nas páginas da lista o `app.js` baixa o `correcoes.json`. Se o `avisos.js` não abre, o `app.js` pede mais uma vez (a linha "Dados até X" da fonte
+  fora de dia entra quando ele chega) e, para o aviso de correção, baixa o `correcoes.json` direto. O resumo do `lastmod.json` ignora o pedido do
+  arquivo. Se o `correcoes.json` não carrega, o aviso some sem erro. Testes: `avisos-*`, `correcoes`, `cidade-com-correcao`, `senador-com-correcao` e `cidade-sem-correcao` no `rodar.mjs`; os
   três tipos de página e o código inexistente, num build à parte, no `regras.mjs`.
   A página `/balanco` também entra (id `"balanco"` em `paginas`): link "Balanço 2023–2026" na `/correcoes` e o mesmo aviso,
   em seção própria no fim da página.

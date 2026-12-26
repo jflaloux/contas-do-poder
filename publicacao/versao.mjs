@@ -6,7 +6,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-export const COM_VERSAO = ["app.js", "estilo.css", "favicon.svg", "og.png"];
+export const COM_VERSAO = ["app.js", "avisos.js", "estilo.css", "favicon.svg", "og.png"];
 export const versao = (arq) => crypto.createHash("sha256").update(fs.readFileSync(arq)).digest("hex").slice(0, 10);
 // devolve a função que põe ?v= nos endereços de uma página (href, src e content, com ou sem o domínio), com os arquivos de `pasta`
 export function versionar(pasta) {

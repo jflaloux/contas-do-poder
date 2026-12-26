@@ -3096,15 +3096,34 @@
   // cargo em interior-cargo/<uf>.json), com um aviso. O arquivo de situação só é lido nas cidades de <meta name="reservas-tce">
   // (códigos IBGE que têm uma reserva); hoje nenhuma está ligada. Sem misturar, na mesma conta, valor por pessoa e valor por cargo.
   const congeladas = () => Object.fromEntries(((document.querySelector('meta[name="fontes-congeladas"]') || {}).content || "").split(/\s+/).filter(Boolean).map((x) => x.split(":")));
-  // as fontes fora de dia (<meta name="fontes-fora-de-dia">, do situacao.json): {id: {m: último mês, s: situação, t: motivo}}. A linha "Dados até X: <motivo> Ver Atualização
+  // As duas listas que mudam a cada rodada (páginas com correção e fontes fora de dia) vêm de /avisos.js (gerar.mjs), que carrega antes deste arquivo.
+  // Se ele não abriu, é pedido mais uma vez; página publicada antes dele (sem a tag) lê as <meta> que ela própria traz.
+  const tagAvisos = document.querySelector('script[src^="/avisos.js"]');
+  const avisosDasMetas = () => {
+    const meta = (n) => (document.querySelector(`meta[name="${n}"]`) || {}).content || "";
+    let fora = {};
+    try { fora = JSON.parse(meta("fontes-fora-de-dia") || "{}"); } catch { /* sem a lista */ }
+    return { correcoes: meta("correcoes-paginas"), fora };
+  };
+  let AVISOS = window.CDP_AVISOS || (tagAvisos ? null : avisosDasMetas());
+  const avisosDepois = AVISOS ? null : new Promise((ok) => {
+    const s = document.createElement("script");
+    s.src = tagAvisos.getAttribute("src");
+    s.onload = () => { AVISOS = window.CDP_AVISOS || null; ok(AVISOS); };
+    s.onerror = () => ok(null);
+    document.body.append(s);
+  });
+  // as fontes fora de dia (do situacao.json): {id: {m: último mês, s: situação, t: motivo}}. A linha "Dados até X: <motivo> Ver Atualização
   // dos dados" é o texto da própria fonte, sem texto novo; onde a nota dos dados já diz o motivo (deputados do PR, verba do Recife, folha de SP), só o link (menos na lista oficial antiga: a data da lista só está no texto da fonte). Em dia: nada.
-  const foraDeDia = () => { try { return JSON.parse((document.querySelector('meta[name="fontes-fora-de-dia"]') || {}).content || "{}"); } catch { return {}; } };
   const SO_LINK_FORA = new Set(["assembleias/pr", "vereadores/recife", "folhas/SP"]);
   const idFonteDe = (id) => `fonte-${String(id).replace(/[^A-Za-z0-9]+/g, "-")}`;
+  const textoForaDeDia = (id, f) => [`Dados até ${fmtMes(f.m)}${SO_LINK_FORA.has(id) && f.s !== "lista_antiga" ? "." : f.t} `, h("a", { href: `/atualizacao#${idFonteDe(id)}`, onclick: () => { S.origem = "fonte_fora_de_dia"; } }, "Ver Atualização dos dados"), "."];
   const linhaForaDeDia = (id, classe = "nota") => {
-    const f = foraDeDia()[id];
-    if (!f) return null;
-    return h("p", { class: classe }, `Dados até ${fmtMes(f.m)}${SO_LINK_FORA.has(id) && f.s !== "lista_antiga" ? "." : f.t} `, h("a", { href: `/atualizacao#${idFonteDe(id)}`, onclick: () => { S.origem = "fonte_fora_de_dia"; } }, "Ver Atualização dos dados"), ".");
+    if (AVISOS) { const f = (AVISOS.fora || {})[id]; return f ? h("p", { class: classe }, ...textoForaDeDia(id, f)) : null; }
+    // o avisos.js ainda não chegou (2ª tentativa): a linha entra quando ele chegar
+    const p = h("p", { class: classe, hidden: true });
+    avisosDepois.then((x) => { const f = x && (x.fora || {})[id]; if (f) { add(p, ...textoForaDeDia(id, f)); p.hidden = false; } });
+    return p;
   };
   const linhaCongelada = (id, rotulo = "Folha") => {
     const m = congeladas()[id];
@@ -5016,13 +5035,13 @@
     return [["Declarações das prefeituras ao Tesouro Nacional (Siconfi)", SICONFI], ...(M && M.url ? [[`${M.tribunal}: folha dos municípios`, M.url]] : [])];
   }
   // O aviso "esta página foi corrigida", no começo do bloco do erro de cada página que tem correção registrada (correcoes.json, campo `paginas`: o id do político,
-  // "governador/uf" ou "cidade/<código IBGE>"). A lista de quem tem correção vem de <meta name="correcoes-paginas"> (o gerar.mjs): só nessas páginas o app baixa o
-  // correcoes.json. Se não carregar, o aviso some em silêncio.
+  // "governador/uf" ou "cidade/<código IBGE>"). A lista de quem tem correção vem do /avisos.js: só nessas páginas o app baixa o correcoes.json. Sem a lista
+  // (o avisos.js não abriu), o app baixa o correcoes.json em qualquer página e filtra: o aviso não depende dela. Se o correcoes.json não carregar, o aviso some.
   // cada pedaço é um id inteiro ou o começo comum e os finais, "ver-3304557-:390,290" (gerar.mjs, agrupar)
-  const paginasCorrigidas = () => ((document.querySelector('meta[name="correcoes-paginas"]') || {}).content || "").split(/\s+/).filter(Boolean)
+  const paginasCorrigidas = () => (AVISOS.correcoes || "").split(/\s+/).filter(Boolean)
     .flatMap((t) => { const i = t.indexOf(":"); return i < 0 ? [t] : t.slice(i + 1).split(",").map((fim) => t.slice(0, i) + fim); });
   function avisoCorrecoes(ref) {
-    if (!ref || !paginasCorrigidas().includes(ref)) return null;
+    if (!ref || (AVISOS && !paginasCorrigidas().includes(ref))) return null;
     const caixa = h("div", { class: "caixa-nota correcao-aviso", id: "correcoes-desta-pagina", hidden: true });
     carregarCorrecoes().then((C) => {
       const itens = (C.c || []).filter((c) => (c.paginas || []).includes(ref)).sort((a, b) => b.data.localeCompare(a.data));
