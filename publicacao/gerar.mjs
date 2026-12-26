@@ -1282,7 +1282,9 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const titulo = porPessoa ? `Vereadores ${de} (${uf}): quanto ganha cada um e quanto custa a Câmara | Contas do Poder`
     : `Câmara ${de} (${uf}): quanto custa e o teto do salário do vereador | Contas do Poder`;
   const dBolso = !bolso ? null : bolso.lei ? `O subsídio de cada vereador ${de} é de ${reaisC(bolso.m)} por mês (desde ${MESES[(bolso.lei % 100) - 1]}/${Math.floor(bolso.lei / 100)})` : `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto)`;
-  const descBolso = bolso && custo > 0 ? [`${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`,
+  // o custo que a página chama de "parece errado" não vai para a descrição, em nenhum caminho
+  const custoSuspeito = custo > 0 && pop > 0 && !temCustoCid([cod, n, uf, pop, 0, nv, custo]);
+  const descBolso = bolso && custo > 0 ? custoSuspeito ? `${dBolso}.` : [`${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`,
     `${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}.`, `${dBolso}.`].find((t) => t.length <= 155) : null;
   // C-032: cidade sem a folha da Câmara (nem a das capitais, nem a que o Tribunal de Contas publica por pessoa): o teto do vereador e o custo da Câmara.
   // Sem o custo nas contas, ou com um valor que parece errado (o mesmo critério da página), a frase muda e o número não vai
@@ -1293,7 +1295,9 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
     : custo > 0 ? [nv ? ` A Câmara tem ${nv} vereadores.` : ""] : [" O gasto da Câmara não aparece nas contas do Tesouro Nacional.", " O gasto da Câmara não aparece nas contas do Tesouro."];
   const descTetos = fimTeto.filter((f) => f !== null).map((f) => `Um vereador ${de} pode receber até ${reais(teto)} por mês (teto da Constituição).${f}`);
   const descTeto = !teto ? null : descTetos.find((t) => t.length <= 155) || descTetos[descTetos.length - 1];
-  const descricao = descTeto ? descTeto : descBolso ? descBolso : custo > 0
+  const descricao = descTeto ? descTeto : descBolso ? descBolso : custoSuspeito
+    ? [vi && vi.med ? `Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto).` : null, nv ? `A Câmara tem ${nv} vereadores.` : null, "Com a fonte."].filter(Boolean).join(" ")
+    : custo > 0
     ? `Custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.${vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto).` : ""} Contas entregues ao Tesouro Nacional, com a fonte.`
     : `${vi && vi.med ? `Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto). ` : ""}O gasto da Câmara ${de} (${uf}) não aparece nas contas do Tesouro Nacional.${vi && vi.med ? "" : " Veja o teto do salário do vereador, com a fonte."}`;
   // nas capitais, a lista dos vereadores em HTML (nome, partido, valor por mês, link), do maior para o menor custo por mês

@@ -263,6 +263,10 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
     if (d.length > 155 || d.length < 40) cidRuim.push(`${r}: descrição com ${d.length}`);
   }
   confere(`as ${cids.length} cidades têm um dos dois modelos de título (${porPessoa} com vereador um a um, ${semPessoa} sem valor por pessoa) e a descrição curta`, cidRuim.length === 0 && porPessoa >= 20 && semPessoa > 5000, `${cidRuim.length}: ${cidRuim.slice(0, 3).join(" | ")}`);
+  // o custo que a página chama de "parece errado" não vai para a descrição, em nenhum caminho (cidade sem a folha, com a folha do Tribunal de Contas, capital)
+  const suspeitas = cids.map((r) => [r, lerH(r)]).filter(([, h]) => h.includes("Este valor parece errado."));
+  const comCustoNaDesc = suspeitas.filter(([, h]) => /[Cc]ustou R\$/.test(descDe(h))).map(([r]) => r);
+  confere(`nas ${suspeitas.length} cidades com o custo que parece errado, a descrição não leva o custo`, suspeitas.length > 0 && comCustoNaDesc.length === 0, `${comCustoNaDesc.length}: ${comCustoNaDesc.slice(0, 5).join(", ")}`);
   for (const r of htmls.filter((x) => /^governador\/[a-z]{2}\.html$/.test(x))) { const d = descDe(lerH(r)); if (d.length > 155) { confere(`descrição de ${r} com até 155 caracteres`, false, String(d.length)); break; } }
   // 2. a trilha e o BreadcrumbList nas páginas de pessoa
   const kim = lerH(`${END["dep-204536"] || "kim-kataguiri"}.html`);
