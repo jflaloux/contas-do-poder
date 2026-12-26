@@ -265,12 +265,8 @@ def coletar():
     except Exception as e:  # noqa: BLE001
         log(f"  ALRS: o portal não abriu ({type(e).__name__}); fica o que já estava gravado (este robô roda no Brasil)")
         return
-    try:
-        comum.gravar_em_exercicio(PASTA, _em_exercicio(), CFG["vagas"], "https://ww4.al.rs.gov.br/deputados")
-    except TempoEsgotado:
-        raise
-    except Exception as e:  # noqa: BLE001 — sem a lista, fica a que já estava gravada
-        log(f"  ALRS: a lista de deputados não abriu ({type(e).__name__}); fica a já gravada")
+    # sem a lista, fica a gravada (e a situação mostra)
+    comum.atualizar_em_exercicio(PASTA, _em_exercicio, CFG["vagas"], "https://ww4.al.rs.gov.br/deputados", "ALRS")
     meses = _meses()
     try:  # quem estava no cargo em cada mês (ver montar); sem elas, ficam os meses da folha
         presencas(meses)

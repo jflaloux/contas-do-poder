@@ -237,6 +237,9 @@ armadilhas que não estão escritas em outro lugar.
   exercício que a própria Assembleia publica (e a de afastamentos, com as datas, em GO). Nome da lista ainda sem dado nenhum
   (o suplente que acabou de assumir) não vira pessoa: conta em `lista_sem_dados` (`casar_em_exercicio(..., sem_dados=)`), que a
   conferência soma aos no cargo; sem isso, a checagem de sanidade falha, vale 10 alertas e a rodada do GitHub não salva (AP, 12/2026).
+  Lista que não abre (403, prazo, página quebrada): fica a gravada, e a falha vai para a situação com o dia da lista que
+  ficou (`comum.atualizar_em_exercicio` ou `lista_nao_abriu`, recusa do tipo "leitura"), nunca só para o log (até 12/2026, o
+  Piauí e mais seis Assembleias engoliam a falha num `except`, e a lista velha decidia sem ninguém saber).
 - "No cargo" nas Câmaras das capitais: o mesmo vale para a folha do último mês, que paga o suplente que saiu quando o
   titular voltou, o titular licenciado e até quem já tem data de saída (em 19/11/2026, Fortaleza 47/43, Recife 41/39, São
   Luís 36/31). Conferir sempre "no cargo" ≤ cadeiras e usar o que a Câmara publica: Fortaleza, o "ativo" da legislatura no

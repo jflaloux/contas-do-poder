@@ -676,17 +676,19 @@ def zip_inteiro(caminho):
         return False
 
 
-def anotar_leitura(caminho, erro=None, fonte=None):
+def anotar_leitura(caminho, erro=None, fonte=None, **extra):
     """A leitura de um arquivo de fora que tem cópia no Git (o zip de candidaturas do TSE -> candidatos_tse_2024.csv das
-    capitais e prefeito_vice_tse_2024.csv das Prefeituras). Com `erro` (o zip inteiro que não se leu: mudança no arquivo da
-    fonte ou erro nosso), a cópia fica e a falha vai para a situação, na fonte (`fonte`), como recusa do tipo "leitura" em
-    recusas_<lugar>.json, que a conferência não conta como lugar segurado (só as partes de camaras.json, prefeituras.json e
-    assembleias.json contam); sem `erro`, a leitura voltou e a recusa anterior, se houver, passa a aceita. Decisão de
+    capitais e prefeito_vice_tse_2024.csv das Prefeituras; a lista oficial de quem está em exercício, em_exercicio.csv das
+    Assembleias e Câmaras, assembleias.comum.lista_nao_abriu). Com `erro` (o zip inteiro que não se leu: mudança no arquivo
+    da fonte ou erro nosso; a lista que não abriu), a cópia fica e a falha vai para a situação, na fonte (`fonte`), como
+    recusa do tipo "leitura" em recusas_<lugar>.json, que a conferência não conta como lugar segurado (só as partes de
+    camaras.json, prefeituras.json e assembleias.json contam); sem `erro`, a leitura voltou e a recusa anterior, se houver,
+    passa a aceita. Decisão de
     12/2026: um cabeçalho mudado no TSE derrubaria a montagem das 18 capitais de uma vez (3 ou mais seguradas param a
     rodada), e a cópia tem o mesmo conteúdo do arquivo de 2024, que não muda."""
     rel = _rel(caminho)
-    if erro:
-        _anotar(rel, {"estado": "recusado", "quando": _agora_iso(), "fonte": fonte, "tipo": "leitura", "texto": str(erro)[:300]})
+    if erro:  # `extra`: campos a mais no evento (a lista oficial que ficou: lista_de, o dia dela, para a situação pública)
+        _anotar(rel, {"estado": "recusado", "quando": _agora_iso(), "fonte": fonte, "tipo": "leitura", "texto": str(erro)[:300], **extra})
     else:
         _anotar(rel, {"estado": "aceito", "quando": _agora_iso(), "fonte": fonte})
 

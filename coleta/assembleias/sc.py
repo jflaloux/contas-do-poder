@@ -105,15 +105,24 @@ def _em_exercicio():
 
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
-    try:  # as duas listas: sem elas, ficam as já gravadas (o site da Alesc pode não abrir de fora do Brasil)
-        comum.gravar_em_exercicio(PASTA, _em_exercicio(), CFG["vagas"], LISTA)
-        nf = _na_folha()
-        if len(nf) >= 30:
-            gravar_csv(nf, PASTA / "na_folha.csv")
+    # as duas listas: sem elas, ficam as já gravadas (o site da Alesc pode não abrir de fora do Brasil); a de quem está em
+    # exercício que não abriu vai para a situação (comum.lista_nao_abriu), e a da folha não é pedida
+    try:
+        nomes = _em_exercicio()
     except TempoEsgotado:
         raise
     except Exception as e:  # noqa: BLE001
-        log(f"  Alesc: a lista de deputados não abriu ({type(e).__name__}); ficam as já gravadas")
+        comum.lista_nao_abriu(PASTA, e, "Alesc")
+    else:
+        comum.gravar_em_exercicio(PASTA, nomes, CFG["vagas"], LISTA, "Alesc")
+        try:
+            nf = _na_folha()
+            if len(nf) >= 30:
+                gravar_csv(nf, PASTA / "na_folha.csv")
+        except TempoEsgotado:
+            raise
+        except Exception as e:  # noqa: BLE001
+            log(f"  Alesc: a lista da folha não abriu ({type(e).__name__}); fica a já gravada")
     ano_hoje = int(time.strftime("%Y"))
     linhas = []
     for ano in range(INICIO // 100, ano_hoje + 1):

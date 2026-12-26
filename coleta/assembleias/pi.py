@@ -303,24 +303,24 @@ def _em_exercicio(legs):
     from ..vereadores import sapl
     hoje = date.today().isoformat()
     leg = next((x for x in legs if (x.get("data_inicio") or "") <= hoje <= (x.get("data_fim") or "9999")), None)
-    if leg is None:  # entre o fim de uma legislatura e a posse da outra (jan/2027): sem lista; fica a gravada até valer
-        log("  Alepi: nenhuma legislatura em curso hoje no SAPL; a lista de quem está em exercício não é lida")
-        return []
+    if leg is None:  # a legislatura nova ainda não está no SAPL: sem lista; fica a gravada até valer (e a situação mostra)
+        raise ValueError("nenhuma legislatura em curso hoje no SAPL")
     ps = sapl._todas(SAPL, f"parlamentares/legislatura/{leg['id']}/parlamentares", {}, pausa=5)
     return [" ".join(str(x.get("nome_parlamentar") or "").split()) for x in ps if x.get("ativo")]
 
 
 def _mandatos_sapl(legs):
     """Os mandatos das legislaturas que cobrem os meses do site, com a observação (o registro de cada afastamento e retorno,
-    com a data) -> mandatos_sapl.csv. Só o nome parlamentar, as datas e a observação são guardados."""
+    com a data) -> mandatos_sapl.csv. Só o nome parlamentar, as datas e a observação são guardados. True se gravou."""
     from ..vereadores import sapl
     inicio = f"{INICIO // 100}-{INICIO % 100:02d}-01"
     partes = [sapl.mandatos(SAPL, x["id"], pausa=5, observacao=True).assign(legislatura=x["id"])
               for x in legs if (x.get("data_fim") or "9999") >= inicio]
-    if partes:
-        df = pd.concat(partes)
-        gravar_csv(df[["legislatura", "nome", "titular", "inicio", "fim", "observacao"]].sort_values(["legislatura", "nome", "inicio"]),
-                   PASTA / "mandatos_sapl.csv")
+    if not partes:
+        raise ValueError("nenhuma legislatura do SAPL cobre os meses do site")
+    df = pd.concat(partes)
+    return gravar_csv(df[["legislatura", "nome", "titular", "inicio", "fim", "observacao"]].sort_values(["legislatura", "nome", "inicio"]),
+                      PASTA / "mandatos_sapl.csv")
 
 
 # A observação de cada mandato no SAPL é escrita à mão, uma linha por afastamento ou retorno ("Afastamento - 04/12/25 (SEFIR)",
@@ -392,20 +392,38 @@ def por_dia_sapl(mandatos, exercicio, ultimo_dado, com_verba, avisos):
 
 
 def coletar():
+    from .. import util
     PASTA.mkdir(parents=True, exist_ok=True)
     try:
         _sessao().get(VERBA, timeout=60).raise_for_status()
-    except Exception as e:  # noqa: BLE001
-        log(f"  Alepi: o portal não abriu ({type(e).__name__}); fica o que já estava gravado")
-        return
-    try:
-        legs = _legislaturas()
-        comum.gravar_em_exercicio(PASTA, _em_exercicio(legs), CFG["vagas"], f"{SAPL}/parlamentar/")
-        _mandatos_sapl(legs)
     except TempoEsgotado:
         raise
-    except Exception as e:  # noqa: BLE001 — sem a lista, fica a que já estava gravada
-        log(f"  Alepi: a lista de parlamentares ou os mandatos do SAPL não abriram ({type(e).__name__}); fica o já gravado")
+    except Exception as e:  # noqa: BLE001
+        log(f"  Alepi: o portal não abriu ({type(e).__name__}); fica o que já estava gravado")
+        raise  # a falha vai para a situação (até 12/2026, a rodada contava como coleta certa)
+    # o SAPL: a lista de quem está em exercício hoje e os mandatos (afastamentos e retornos). Sem eles, fica o já gravado, e a
+    # falha vai para a situação, com o dia da última lista lida (comum.lista_nao_abriu); depois de um 403, nenhum outro
+    # pedido à API do SAPL nesta rodada (sapl._get). Até 12/2026, a falha só ia para o log.
+    legs, falhou = [], []  # as legislaturas, lidas uma vez para a lista e os mandatos
+    def lista():
+        try:
+            legs[:] = _legislaturas()
+        except Exception as e:
+            falhou.append(e)  # os mandatos não pedem de novo
+            raise
+        return _em_exercicio(legs)
+    comum.atualizar_em_exercicio(PASTA, lista, CFG["vagas"], f"{SAPL}/parlamentar/", "Alepi")
+    try:
+        if falhou:
+            raise falhou[0]
+        if _mandatos_sapl(legs):  # recusada por perda de cobertura, a própria gravação marcou a falha
+            util.anotar_leitura(PASTA / "mandatos_sapl.csv", fonte=util._fonte_atual)
+    except TempoEsgotado:
+        raise
+    except Exception as e:  # noqa: BLE001 — sem os mandatos, fica o arquivo gravado
+        log(f"  Alepi: os mandatos do SAPL não abriram ({comum.motivo_da_falha(e)}); fica o arquivo gravado")
+        util.anotar_leitura(PASTA / "mandatos_sapl.csv", erro=f"fica o arquivo gravado ({comum.motivo_da_falha(e)})",
+                            fonte=util._fonte_atual)
     meses = _meses()
     _coletar_verba(meses)
     vb = pd.read_csv(PASTA / "verba_notas.csv", dtype=str) if (PASTA / "verba_notas.csv").exists() else pd.DataFrame(columns=["parlamentar"])

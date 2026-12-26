@@ -142,6 +142,8 @@ elif r["anterior"] and c:
     print(f"Rodada feita: nada quebrou de novo, {len(c)} continuam com problema|{nomes(c)}")
 elif v:
     print(f"Rodada feita: {len(v)} voltaram e nenhuma quebrou|{nomes(v)}")
+elif r.get("listas_antigas"):
+    print(f"Rodada feita: {len(r['listas_antigas'])} lista(s) oficial(is) de exercício não abriram (fica a gravada)|{nomes(r['listas_antigas'])}")
 PYEOF
 )
 # (grep -c já escreve 0 quando não acha, e sai com 1: com "|| echo 0" ficava "0 0", e o teste abaixo dava erro)

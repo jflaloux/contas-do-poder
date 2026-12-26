@@ -5,6 +5,9 @@ ou Brasil) e a última falha. Sai em dados/processados/situacao.md (e .json), no
 - "atrasada": o último mês no site está 3 meses ou mais atrás do último mês fechado (pode ser só o atraso da própria
   fonte: Minas e São Paulo, por exemplo, publicam a folha com alguns meses de atraso), ou a última coleta certa tem mais de
   40 dias (sem_coleta_recente);
+- "lista antiga": a coleta deu certo, e só a lista oficial de quem está em exercício (Assembleias e Câmaras; no Piauí, com os
+  mandatos do mesmo SAPL) não abriu: fica a lista gravada (listas_antigas). Não é problema da rodada (fica fora de "quebrou" e "continua", em "listas_antigas" do
+  resumo), e o site mostra a frase própria dela, fora das fontes que quebraram;
 - "ok".
 Na rodada do GitHub, o relatório aparece no resumo da execução; na do Brasil, as fontes com problema viram um aviso.
 
@@ -175,7 +178,7 @@ def _fontes_da_recusa(arquivo, ev):
 
 ROTULO_RECUSA = {"cobertura": "Recusado por perda de cobertura (fica o dado anterior)",
                  "trava": "Segurado pela trava da montagem (não passaria na conferência; fica a parte anterior)",
-                 "leitura": "Arquivo da fonte inteiro que não se leu (mudança no arquivo ou erro nosso; fica a cópia no Git)"}
+                 "leitura": "Leitura que falhou (fica a cópia no Git)"}
 
 
 def recusas_ativas():
@@ -194,6 +197,45 @@ def recusas_ativas():
         if not fontes:
             sem_fonte.append(f"{ROTULO_RECUSA[tipo_da_recusa(ev)]}: {texto}")
     return por_fonte, sem_fonte
+
+
+def _iso_de_br(texto):
+    """"fica a lista de 18/12/2026 (...)" -> "2026-12-18" (o texto das recusas de antes do campo lista_de)."""
+    import re
+    m = re.search(r"fica a lista de (\d\d)/(\d\d)/(\d{4})", texto or "")
+    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}" if m else None
+
+
+# Arquivos da fonte oficial de quem está em exercício: a lista de hoje (em_exercicio.csv, assembleias.comum.lista_nao_abriu)
+# e, no Piauí, os mandatos com os afastamentos e retornos (mandatos_sapl.csv), que vêm do mesmo SAPL e falham junto com a
+# lista (até 12/2026, as duas recusas da mesma falha deixavam a fonte como "falhando").
+ARQUIVOS_DA_LISTA = ("em_exercicio.csv", "mandatos_sapl.csv")
+
+
+def listas_antigas():
+    """{fonte: {"desde", "lista_de", "n"}} das listas oficiais de quem está em exercício que não abriram e continuam sem abrir
+    (recusa do tipo "leitura" de um em_exercicio.csv, assembleias.comum.lista_nao_abriu): o dia em que a falha da lista
+    começou, o dia da lista que ficou (None sem lista gravada) e quantas recusas da fonte são da fonte oficial de exercício
+    (ARQUIVOS_DA_LISTA: a lista e os mandatos do mesmo SAPL). A fonte só fica como "lista antiga" quando a lista está entre
+    as recusas, todas as recusas dela são desses arquivos (recusas_ativas) e a coleta deu certo."""
+    saida, outros, lidos = {}, {}, {}
+    for arquivo, ev in sorted(ler_recusas().items()):
+        nome = arquivo.split("#", 1)[0].rsplit("/", 1)[-1]
+        if (ev.get("estado") != "recusado" or tipo_da_recusa(ev) != "leitura" or nome not in ARQUIVOS_DA_LISTA
+                or not parte_no_arquivo(arquivo, lidos)):
+            continue
+        for f in _fontes_da_recusa(arquivo, ev):
+            if nome != "em_exercicio.csv":  # os mandatos: contam junto, mas o dia e a lista da frase são os da lista
+                outros[f] = outros.get(f, 0) + 1
+                continue
+            desde, de = desde_da_recusa(ev), ev.get("lista_de") or _iso_de_br(ev.get("texto"))
+            x = saida.setdefault(f, {"desde": desde, "lista_de": de, "n": 0})
+            x["desde"], x["n"] = min(x["desde"], desde), x["n"] + 1
+            x["lista_de"] = min(filter(None, (x["lista_de"], de)), default=None)
+    for f, n in outros.items():
+        if f in saida:
+            saida[f]["n"] += n
+    return saida
 
 
 def parte_anterior_em_dia(ba, ultimo_sucesso, falhando):
@@ -245,6 +287,7 @@ def executar():
     coletas = {lugar: onde.ler(lugar) for lugar in onde.LUGARES}
     meses = _ultimos_meses()
     recusas, recusas_sem_fonte = recusas_ativas()
+    listas = listas_antigas()
     # partes da base federal que vieram da base anterior nesta rodada (coleta/padronizar.py): o site continua com os dados antigos
     try:
         meta = json.loads((PROCESSADOS / "metadados.json").read_text(encoding="utf-8"))
@@ -263,16 +306,19 @@ def executar():
         um = meses.get(ch)
         fora_do_site = um is None and ch.split("/")[0] in NO_SITE
         recusada = ch in recusas  # gravação recusada por perda de cobertura (util.gravar_com): fica o dado anterior
-        falhando = falhando or fora_do_site or recusada
+        # só a lista oficial de quem está em exercício não abriu (todas as recusas da fonte são dela), e a coleta deu certo
+        lista = listas.get(ch) if recusada and not falhando and not fora_do_site else None
+        lista = lista if lista and lista["n"] == len(recusas[ch]) else None
+        falhando = falhando or fora_do_site or (recusada and not lista)
         atraso = _meses_entre(um, fechado) if um else None
         situacao = ("congelada" if ch in onde.CONGELADAS and not (onde.CONGELADAS[ch].get("so_a_verba") and falhando) else
                     "falhando" if falhando else "atrasada (fonte)" if atraso is not None and atraso >= 3 and ch in ATRASOS_CONHECIDOS
-                    else "atrasada" if atraso is not None and atraso >= 3 else "ok")
+                    else "atrasada" if atraso is not None and atraso >= 3 else "lista antiga" if lista else "ok")
         erro = next((c.get("ultimo_erro") for lugar, c in tent.items() if c.get("falhas", 0) > 0), None)
         if not erro:  # aviso da última coleta (não é falha)
             erro = next((f"Aviso: {c['aviso']}" for lugar, c in tent.items() if c.get("aviso")), None)
         parada = sem_coleta_recente(ultimo_ok and ultimo_ok[0], datetime.now())
-        if situacao == "ok" and parada:
+        if situacao in ("ok", "lista antiga") and parada:
             situacao = "atrasada"
             erro = parada + (f". {erro}" if erro else "")
         if situacao == "congelada":
@@ -292,7 +338,7 @@ def executar():
         if avisos:
             erro = ". ".join(avisos) + (f". {erro}" if erro else "")
         if ba:  # a parte nova não entrou na base: fica a anterior (falha, mesmo que a coleta tenha dado certo)
-            falhando = True
+            falhando, lista = True, None
             situacao = "falhando" if situacao != "congelada" else situacao
             dt = ba.get("dados_de") or ""
             erro = (f"a base desta rodada ficou com os dados de {_dia(dt)} ({ba.get('motivo', '')[:150]})"
@@ -306,8 +352,9 @@ def executar():
         linhas.append({"fonte": ch, "situacao": situacao, "ultimo_mes": um, "meses_atras": atraso,
                        "ultimo_sucesso": ultimo_ok[0] if ultimo_ok else None, "onde": ultimo_ok[1] if ultimo_ok else None,
                        "so_brasil": onde._so_brasil(ch), "falha_desde": min([f for f in falhas if f], default=None) if falhando else None,
-                       "erro": erro or (ATRASOS_CONHECIDOS.get(ch) if situacao == "atrasada (fonte)" else None)})
-    ordem = {"falhando": 0, "atrasada": 1, "atrasada (fonte)": 2, "congelada": 3, "ok": 4}
+                       "erro": erro or (ATRASOS_CONHECIDOS.get(ch) if situacao == "atrasada (fonte)" else None),
+                       **({"lista_desde": lista["desde"], "lista_de": lista["lista_de"]} if situacao == "lista antiga" else {})})
+    ordem = {"falhando": 0, "atrasada": 1, "atrasada (fonte)": 2, "lista antiga": 3, "congelada": 4, "ok": 5}
     linhas.sort(key=lambda l: (ordem[l["situacao"]], l["fonte"]))
     problemas = [l for l in linhas if l["situacao"] in ("falhando", "atrasada")]
     SAIDA_JSON.write_text(json.dumps({"gerado_em": datetime.now().isoformat(timespec="seconds"), "ultimo_mes_fechado": fechado,
@@ -318,6 +365,7 @@ def executar():
           f"Último mês fechado: {fmt(fechado)}. {len(linhas)} fontes: {sum(l['situacao'] == 'ok' for l in linhas)} ok, "
           f"{sum(l['situacao'] == 'atrasada (fonte)' for l in linhas)} com o atraso da própria fonte, "
           f"{sum(l['situacao'] == 'atrasada' for l in linhas)} atrasadas, {sum(l['situacao'] == 'falhando' for l in linhas)} falhando, "
+          f"{sum(l['situacao'] == 'lista antiga' for l in linhas)} com a lista oficial de exercício antiga, "
           f"{sum(l['situacao'] == 'congelada' for l in linhas)} congeladas.", "",
           *_md_rodada(resumo), *_md_reservas(linhas),
           *([f"Gravações recusadas sem fonte conhecida: {'; '.join(recusas_sem_fonte)}", ""]
@@ -389,6 +437,9 @@ def resumir_rodada(linhas, agora=None):
                    for f in sorted(antes_prob) if f not in problemas],
         "continua": [item(f) for f in sorted(problemas) if comparar and f in antes_prob],
         "quebrou_e_voltou": [f for f in teve if comparar and f not in problemas and f not in antes_prob],
+        # só a lista oficial de quem está em exercício não abriu: não é problema da rodada, mas aparece aqui e no situacao.md
+        "listas_antigas": [{"fonte": l["fonte"], "desde": l.get("lista_desde"), "lista_de": l.get("lista_de")}
+                           for l in linhas if l["situacao"] == "lista antiga"],
         "totais": dict(Counter(l["situacao"] for l in linhas)),
         "historico": historico,
     }
@@ -410,6 +461,9 @@ def _md_rodada(resumo):
         md.append(f"- {nome}: {texto or 'nada'}.")
     if resumo["quebrou_e_voltou"]:
         md.append(f"- Quebrou e voltou nesta semana: {', '.join(resumo['quebrou_e_voltou'])}.")
+    if resumo.get("listas_antigas"):
+        md.append("- Lista oficial de quem está em exercício que não abriu (fica a gravada; não conta como problema): "
+                  + ", ".join(f"{i['fonte']} (desde {_dia(i['desde'])}, fica a de {_dia(i['lista_de'])})" for i in resumo["listas_antigas"]) + ".")
     return md + [""]
 
 
@@ -551,6 +605,10 @@ def publicar(linhas, fechado, resumo=None):
             cg = onde.CONGELADAS.get(l["fonte"], {})
             if cg.get("so_a_verba"):  # a falha é da folha ou da lista; a verba continua congelada, e o aviso não some
                 texto += f" A verba está congelada: dados até {fmt_mes(cg['ate'])}; a coleta da verba não tenta de novo."
+        elif s == "lista antiga":  # frase pedida em 26/12/2026: o dia em que a lista deixou de abrir e o da lista que o site usa
+            sit = "lista_antiga"
+            texto = (f"A lista oficial de quem está em exercício não abriu desde {fmt_dia(l['lista_desde'])}"
+                     + (f": o site usa a de {fmt_dia(l['lista_de'])}." if l.get("lista_de") else "."))
         elif s == "atrasada (fonte)":
             motivo = ATRASOS_CONHECIDOS[l["fonte"]]
             sit, texto = "atraso_fonte", f"Atraso da própria fonte: {motivo[0].lower() + motivo[1:]}."
@@ -578,8 +636,8 @@ def publicar(linhas, fechado, resumo=None):
     fontes.sort(key=lambda f: (ordem.get(f["grupo"], 99), f["uf"] or "", f["nome"]))
     dados = {"gerado_em": datetime.now(FUSO).isoformat(timespec="seconds"), "ultimo_mes_fechado": fechado,
              "grupos": [{"id": g, "nome": n} for g, n in GRUPOS if any(f["grupo"] == g for f in fontes)],
-             "situacoes": {"em_dia": "Em dia", "atraso_fonte": "Atraso da própria fonte", "atrasada": "Atrasada", "falhou": "A coleta falhou",
-                           "congelada": "Congelada"},
+             "situacoes": {"em_dia": "Em dia", "atraso_fonte": "Atraso da própria fonte", "lista_antiga": "Lista oficial antiga",
+                           "atrasada": "Atrasada", "falhou": "A coleta falhou", "congelada": "Congelada"},
              "fontes": fontes, "reservas": reservas_tce(linhas)}
     if resumo:
         ids = {f["id"] for f in fontes}

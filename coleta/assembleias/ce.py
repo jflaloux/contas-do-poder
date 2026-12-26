@@ -492,12 +492,7 @@ def dias_dos_suplentes(meses, eventos, sem_posse=None):
 
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
-    try:
-        comum.gravar_em_exercicio(PASTA, _em_exercicio(), CFG["vagas"], CFG["pagina"])
-    except TempoEsgotado:
-        raise
-    except Exception as e:  # noqa: BLE001 — sem a lista, fica a que já estava gravada
-        log(f"  Alece: a página de deputados não abriu ({type(e).__name__}); fica a lista de quem está em exercício já gravada")
+    comum.atualizar_em_exercicio(PASTA, _em_exercicio, CFG["vagas"], CFG["pagina"], "Alece")  # sem a lista, fica a gravada
     try:
         ler_atas()
     except TempoEsgotado:

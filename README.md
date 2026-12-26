@@ -459,7 +459,10 @@ mês. Uma fonte que falha de fora espera a rodada do Brasil seguinte (até um m�
 - **Frescor dos dados** (`site/dados/situacao.json`, refeito junto com o relatório): a versão pública, para o site. De
   cada fonte, o nome, o grupo, o link oficial, o último mês com dados no site, a data da última coleta certa e a
   situação em palavras neutras ("Em dia"; "Atraso da própria fonte", com o motivo de `ATRASOS_CONHECIDOS`; "A coleta
-  falhou desde dd/mm/aaaa", pela primeira falha depois do último sucesso). Sem o erro técnico nem onde a coleta rodou.
+  falhou desde dd/mm/aaaa", pela primeira falha depois do último sucesso; "Lista oficial antiga", quando a coleta deu certo e
+  só a lista oficial de quem está em exercício não abriu (no Piauí, com os mandatos do mesmo SAPL, que falham junto): "A lista oficial de quem está em exercício não abriu desde
+  dd/mm/aaaa: o site usa a de dd/mm/aaaa.", fora das fontes que quebraram, e em `listas_antigas` do resumo da rodada). Sem o
+  erro técnico nem onde a coleta rodou.
 - **Conflitos**: os CSVs de cada rodada são de fontes diferentes; os arquivos do site saem dos CSVs. Se as duas rodadas
   mexerem no mesmo arquivo do site, a segunda fica com a versão da outra e refaz os arquivos (`python3 coletar.py
   montar`, que só monta, sem coletar).

@@ -130,16 +130,67 @@ def _menos(am, n):
 EM_EXERCICIO = "em_exercicio.csv"
 
 
-def gravar_em_exercicio(pasta, nomes, vagas, fonte):
+def gravar_em_exercicio(pasta, nomes, vagas, fonte, rotulo=""):
     """Grava a lista oficial de quem está em exercício hoje (nomes como a Assembleia escreve). Só grava se a lista parece
-    inteira (entre 80% e 120% das vagas): uma página quebrada não tira ninguém do cargo nem põe ninguém."""
+    inteira (entre 80% e 120% das vagas): uma página quebrada não tira ninguém do cargo nem põe ninguém, e a lista que não
+    veio inteira vai para a situação (lista_nao_abriu). Lista gravada: a falha anterior, se houver, sai da situação."""
     import time
+    from .. import util
     nomes = sorted({" ".join(str(n).split()) for n in nomes if str(n).strip()})
     if not (0.8 * vagas <= len(nomes) <= 1.2 * vagas):
-        log(f"  lista de quem está em exercício com {len(nomes)} nomes para {vagas} vagas: fica a que já estava gravada")
-        return
-    gravar_linhas(pasta / EM_EXERCICIO, ["nome", "visto_em", "fonte"],
-                  [[n, time.strftime("%Y-%m-%d"), fonte] for n in nomes], dicionarios=False)
+        lista_nao_abriu(pasta, f"veio com {len(nomes)} nomes para {vagas} vagas", rotulo)
+        return False
+    ok = gravar_linhas(pasta / EM_EXERCICIO, ["nome", "visto_em", "fonte"],
+                       [[n, time.strftime("%Y-%m-%d"), fonte] for n in nomes], dicionarios=False)
+    if ok:  # recusada por perda de cobertura, a própria gravação já marcou a falha
+        util.anotar_leitura(pasta / EM_EXERCICIO, fonte=util._fonte_atual)
+    return ok
+
+
+def _dia_br(iso):
+    return f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}" if len(iso) >= 10 else iso
+
+
+def motivo_da_falha(erro):
+    """O que aconteceu, em poucas palavras (util.tipo_do_erro); erro que não é de rede vai com o texto dele."""
+    from .. import util
+    if isinstance(erro, str):
+        return erro
+    motivo = util.tipo_do_erro(erro)
+    return f"{motivo}: {str(erro)[:150]}" if motivo == type(erro).__name__ and str(erro) else motivo
+
+
+def lista_nao_abriu(pasta, erro, rotulo=""):
+    """A lista oficial de quem está em exercício não abriu (ou não veio inteira): fica a gravada, e a falha vai para o log e
+    para a situação da fonte, com o dia da última lista lida (util.anotar_leitura: recusa do tipo "leitura", que não para a
+    rodada nem conta alerta na conferência; sai quando a lista volta, em gravar_em_exercicio). `erro`: a exceção ou o texto.
+    Até 12/2026, a falha só ia para o log, e a lista velha continuava decidindo o "no cargo" sem ninguém saber (Piauí)."""
+    from .. import util
+    motivo = motivo_da_falha(erro)
+    arq = pasta / EM_EXERCICIO
+    visto = ""
+    if arq.exists():
+        with open(arq, encoding="utf-8") as f:
+            visto = max((str(l.get("visto_em") or "") for l in csv.DictReader(f)), default="")[:10]
+    log(f"  {rotulo or pasta.name}: a lista oficial de quem está em exercício não abriu ({motivo}); "
+        + (f"fica a lida em {_dia_br(visto)}" if visto else "não há lista gravada"))
+    # na situação, o dia da lista que ficou vem antes do motivo (a tabela de situacao.md corta o texto em 120 caracteres)
+    util.anotar_leitura(arq, erro=(f"fica a lista de {_dia_br(visto)}" if visto else "sem lista gravada") + f" ({motivo})",
+                        fonte=util._fonte_atual, lista_de=visto or None)
+
+
+def atualizar_em_exercicio(pasta, ler, vagas, fonte, rotulo=""):
+    """Lê a lista oficial de quem está em exercício (`ler()`: os nomes) e grava (gravar_em_exercicio). Se a leitura falhar
+    (403, prazo, página fora do ar, mudança de formato), fica a lista gravada, e a falha vai para o log e para a situação
+    (lista_nao_abriu), sem parar a coleta. O fim do tempo da rodada (TempoEsgotado) segue para cima. True se gravou."""
+    try:
+        nomes = ler()
+    except TempoEsgotado:
+        raise
+    except Exception as e:  # noqa: BLE001 — sem a lista, fica a gravada (e a situação mostra)
+        lista_nao_abriu(pasta, e, rotulo)
+        return False
+    return gravar_em_exercicio(pasta, nomes, vagas, fonte, rotulo)
 
 
 def inicio_legislatura(hoje, municipal=False):

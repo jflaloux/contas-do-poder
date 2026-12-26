@@ -221,12 +221,7 @@ def coletar():
     except Exception as e:  # noqa: BLE001
         log(f"  Alema: o portal não abriu ({type(e).__name__}); fica o que já estava gravado (este robô roda no Brasil)")
         return
-    try:
-        comum.gravar_em_exercicio(PASTA, _em_exercicio(), CFG["vagas"], DEPUTADOS)
-    except TempoEsgotado:
-        raise
-    except Exception as e:  # noqa: BLE001 — sem a lista, fica a que já estava gravada
-        log(f"  Alema: a página de deputados não abriu ({type(e).__name__}); fica a lista já gravada")
+    comum.atualizar_em_exercicio(PASTA, _em_exercicio, CFG["vagas"], DEPUTADOS, "Alema")  # sem a lista, fica a gravada
     meses = _meses()
     hoje = time.strftime("%Y-%m-%d")
     arq_p, arq_c, arq_l = PASTA / "parlamentares.csv", PASTA / "competencias.csv", PASTA / "lista.csv"

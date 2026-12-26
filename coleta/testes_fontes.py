@@ -1733,6 +1733,9 @@ def executar():
     _rio_combustivel_fora_do_cargo(caso)
     _rio_nunca_achado(caso)
     _mes_em_curso(caso)
+    _lista_que_nao_abriu(caso)
+    _situacao_da_lista_antiga(caso)
+    _lista_do_piaui_que_nao_abre(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3485,6 +3488,350 @@ def _mes_em_curso(caso):
     caso("mês em curso: os meses como ministro (forcar) não ficam em curso no \"tudo junto\"", ok_m)
     em0, extra0 = site.em_curso_do_periodo(mm, None, lambda a, m, g: cats.get((a, m, g), {}))
     caso("mês em curso: sem os meses fechados (governo federal), nada fica de fora", extra0 == {} and not any(v.any() for v in em0.values()))
+
+
+def _lista_do_piaui_que_nao_abre(caso):
+    """O caso que motivou o aviso, como a coleta do Piauí o grava de verdade: o SAPL da Alepi não responde (ConnectionError, como
+    na rodada do GitHub de 22/12/2026), e a coleta anota duas recusas de leitura, a da lista (em_exercicio.csv) e a dos mandatos
+    (mandatos_sapl.csv). Prova que (1) a coleta segue sem erro e nem a trava da montagem nem a conferência barram; (2) os dados
+    ficam como estavam (os dois arquivos e quem está no cargo na montagem); (3) a situação pública diz desde quando a lista
+    não abre e de que dia é a que o site usa. Sem rede: o SAPL, o portal e os arquivos do TSE são de teste, e tudo é gravado
+    numa cópia temporária da pasta do Piauí."""
+    try:
+        r = _piaui_sem_sapl()
+    except Exception as e:  # noqa: BLE001 — no código de antes, o caso falha em vez de derrubar a suíte
+        caso(f"lista do PI: o teste monta ({type(e).__name__}: {str(e)[:100]})", False)
+        return
+    caso("lista do PI: sem o SAPL, a coleta segue (sem erro) e grava as duas recusas de leitura, a da lista e a dos mandatos",
+         r["erro"] is None and r["recusas"] == {"em_exercicio.csv": "leitura", "mandatos_sapl.csv": "leitura"})
+    caso("lista do PI: nem a trava da montagem nem a conferência barram (as mesmas checagens do lugar, nenhuma parte recusada)",
+         r["checagens_depois"] == r["checagens_antes"] and r["partes_recusadas"] == [])
+    caso("lista do PI: a lista e os mandatos gravados ficam como estavam, e a montagem põe no cargo as mesmas pessoas",
+         r["arquivos_antes"] == r["arquivos_depois"] and r["no_cargo_antes"] == r["no_cargo_depois"]
+         and sum(r["no_cargo_depois"].values()) > 0)
+    caso("lista do PI: a situação diz desde quando a lista não abre e de que dia é a que o site usa (\"lista antiga\")",
+         r["site"]["situacao"] == "lista_antiga" and r["site"]["texto"]
+         == f"A lista oficial de quem está em exercício não abriu desde {r['hoje']}: o site usa a de {r['lista_de']}.")
+    caso("lista do PI: fora dos problemas da rodada, e em \"listas_antigas\" do resumo",
+         "assembleias/pi" not in r["problemas"] and [i["fonte"] for i in r["listas_antigas"]] == ["assembleias/pi"])
+
+
+def _piaui_sem_sapl():
+    import contextlib
+    import csv
+    import hashlib
+    import json
+    import shutil
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    import requests
+
+    from . import conferir, onde, situacao, util
+    from .assembleias import comum as ac
+    from .assembleias import pi
+    from .vereadores import comum as vc
+    from .vereadores import sapl
+
+    def sem_resposta(*a, **k):
+        raise requests.ConnectionError("SAPL sem resposta (teste)")
+
+    class Portal:  # a página da verba abre (a coleta só confere que o portal responde)
+        def get(self, *a, **k):
+            return mock.Mock(raise_for_status=lambda: None)
+
+    agora = situacao.datetime.now()
+    md5 = lambda arq: hashlib.md5(arq.read_bytes()).hexdigest()
+    with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+        tmp = Path(tmp)
+        pasta = tmp / "pi"
+        shutil.copytree(pi.PASTA, pasta)
+        for alvo, nome, valor in (
+                (pi, "PASTA", pasta), (util, "_arquivo_eventos", lambda lugar_: tmp / f"recusas_{lugar_}.json"),
+                (util, "_eventos", None), (util, "_fonte_atual", "assembleias/pi"),
+                (sapl, "_get", sem_resposta), (sapl, "_todas", sem_resposta), (sapl, "mandatos", sem_resposta),
+                (pi, "_sessao", lambda: Portal()), (pi, "_meses", lambda: []), (pi, "_coletar_verba", lambda meses: None),
+                (pi, "_coletar_folha", lambda meses, alvos: None), (pi, "_alvos", lambda vb, tse: []),
+                (ac, "tse_2022", lambda uf: {}), (ac, "partido_2026", lambda uf: {}), (pi, "log", lambda *a, **k: None)):
+            pilha.enter_context(mock.patch.object(alvo, nome, valor))
+        arquivos = ("em_exercicio.csv", "mandatos_sapl.csv")
+
+        def montagem():
+            meta, pessoas = pi.montar(vc.Tipos())
+            return {p["id"]: p["x"] for p in pessoas}, conferir.checagens_do_lugar("uf", "PI", meta, pessoas)
+
+        arquivos_antes = {a: md5(pasta / a) for a in arquivos}
+        no_cargo_antes, checagens_antes = montagem()
+        erro = None
+        try:
+            pi.coletar()
+        except Exception as e:  # noqa: BLE001
+            erro = e
+        arquivos_depois = {a: md5(pasta / a) for a in arquivos}
+        no_cargo_depois, checagens_depois = montagem()
+        recusas = {Path(arq).name: util.tipo_da_recusa(ev) for arq, ev in util.ler_recusas().items() if ev.get("estado") == "recusado"}
+        partes = conferir.partes_recusadas()
+        with open(pasta / "em_exercicio.csv", encoding="utf-8") as f:
+            visto = max(l["visto_em"] for l in csv.DictReader(f))[:10]
+        fechado = vc.ultimo_mes_fechado()
+        coleta = {"assembleias/pi": {"ultimo_sucesso": agora.isoformat(timespec="seconds"), "falhas": 0}}
+        pilha.enter_context(mock.patch.object(onde, "ler", lambda lugar_: coleta if lugar_ == "brasil" else {}))
+        pilha.enter_context(mock.patch.object(situacao, "_ultimos_meses", lambda: {"assembleias/pi": fechado}))
+        for nome, valor in (("PROCESSADOS", tmp), ("SAIDA_MD", tmp / "situacao.md"), ("SAIDA_JSON", tmp / "situacao.json"),
+                            ("SAIDA_SITE", tmp / "situacao-site.json"), ("SAIDA_RODADA", tmp / "rodada-resumo.json")):
+            pilha.enter_context(mock.patch.object(situacao, nome, valor))
+        situacao.executar()
+        site = next(f for f in json.loads((tmp / "situacao-site.json").read_text(encoding="utf-8"))["fontes"]
+                    if f["id"] == "assembleias/pi")
+        resumo = json.loads((tmp / "rodada-resumo.json").read_text(encoding="utf-8"))
+    br = lambda iso: f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}"
+    return {"erro": erro, "recusas": recusas, "partes_recusadas": partes, "arquivos_antes": arquivos_antes,
+            "arquivos_depois": arquivos_depois, "no_cargo_antes": no_cargo_antes, "no_cargo_depois": no_cargo_depois,
+            "checagens_antes": checagens_antes, "checagens_depois": checagens_depois, "site": site,
+            "hoje": br(agora.date().isoformat()), "lista_de": br(visto), "problemas": resumo["historico"][-1]["problemas"],
+            "listas_antigas": resumo.get("listas_antigas", [])}
+
+
+def _situacao_da_lista_antiga(caso):
+    """Só a lista oficial de quem está em exercício não abriu, e a coleta deu certo: a fonte fica como "lista antiga", com a
+    frase própria no site ("A lista oficial ... não abriu desde DD/MM/AAAA: o site usa a de DD/MM/AAAA."), fora de "quebrou" e
+    "continua" (em "listas_antigas" do resumo). Com outra recusa na fonte ou a coleta falhando, continua "falhando". Sem rede:
+    situacao.executar com as coletas, os meses e as recusas de teste, gravando só numa pasta temporária."""
+    from . import situacao
+    from .vereadores.comum import ultimo_mes_fechado
+
+    agora = situacao.datetime.now().isoformat(timespec="seconds")  # como em coletas_*.json (sem fuso)
+    fechado = ultimo_mes_fechado()
+    fontes = ("assembleias/pi", "assembleias/ce", "assembleias/sc", "assembleias/ro")
+    coleta = {f: {"ultimo_sucesso": agora, "falhas": 0} for f in fontes}
+    coleta["assembleias/sc"] = {"ultimo_sucesso": "2026-12-01T10:00:00", "falhas": 1, "ultimo_erro": "HTTP 503 (teste)",
+                                "primeira_falha": "2026-12-20T10:00:00"}
+    try:
+        linhas, site, resumo, md, desde = _situacao_de_teste(coleta, fontes, fechado, agora)
+    except Exception as e:  # noqa: BLE001 — no código de antes (sem lista_de), o caso falha em vez de derrubar a suíte
+        caso(f"lista antiga: a situação de teste monta ({type(e).__name__}: {str(e)[:80]})", False)
+        return
+    pub = {f["id"]: f for f in site["fontes"]}
+    dia = f"{desde[8:10]}/{desde[5:7]}/{desde[:4]}"
+    caso("lista antiga: só a lista oficial não abriu, e a coleta deu certo: a fonte fica como \"lista antiga\", e não falhando",
+         {f: linhas[f]["situacao"] for f in fontes} == {"assembleias/pi": "lista antiga", "assembleias/ce": "falhando",
+                                                         "assembleias/sc": "falhando", "assembleias/ro": "lista antiga"})
+    caso("lista antiga: no site, a frase própria, com o dia em que a lista deixou de abrir e o da lista que o site usa",
+         pub["assembleias/pi"]["situacao"] == "lista_antiga" and pub["assembleias/pi"]["texto"]
+         == f"A lista oficial de quem está em exercício não abriu desde {dia}: o site usa a de 18/12/2026."
+         and site["situacoes"].get("lista_antiga") == "Lista oficial antiga")
+    caso("lista antiga: recusa de antes do campo lista_de, o dia da lista sai do texto da recusa",
+         pub["assembleias/ro"]["texto"].endswith("o site usa a de 10/12/2026."))
+    caso("lista antiga: com outra recusa na fonte ou com a coleta falhando, a fonte continua como \"A coleta falhou\"",
+         pub["assembleias/ce"]["situacao"] == pub["assembleias/sc"]["situacao"] == "falhou")
+    ultima = resumo["historico"][-1]
+    caso("lista antiga: fora dos problemas da rodada (quebrou e continua), e em \"listas_antigas\" do resumo e no situacao.md",
+         set(ultima["problemas"]) == {"assembleias/ce", "assembleias/sc"}
+         and [i["fonte"] for i in resumo.get("listas_antigas", [])] == ["assembleias/pi", "assembleias/ro"]
+         and resumo["listas_antigas"][0]["lista_de"] == "2026-12-18" and "2 com a lista oficial de exercício antiga" in md
+         and "| assembleias/pi" in md and "| lista antiga |" in md)
+
+
+def _situacao_de_teste(coleta, fontes, fechado, agora):
+    """(linhas, JSON do site, resumo, situacao.md, dia em que a recusa da lista do PI começou) de situacao.executar com as
+    coletas, os meses e as recusas de teste, gravando só numa pasta temporária."""
+    import contextlib
+    import json
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import onde, situacao, util
+    with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+        tmp = Path(tmp)
+        pilha.enter_context(mock.patch.object(util, "_arquivo_eventos", lambda lugar_: tmp / f"recusas_{lugar_}.json"))
+        pilha.enter_context(mock.patch.object(util, "_eventos", None))
+        pilha.enter_context(mock.patch.object(onde, "ler", lambda lugar_: coleta if lugar_ == "brasil" else {}))
+        pilha.enter_context(mock.patch.object(situacao, "_ultimos_meses", lambda: {f: fechado for f in fontes}))
+        for nome, valor in (("PROCESSADOS", tmp), ("SAIDA_MD", tmp / "situacao.md"), ("SAIDA_JSON", tmp / "situacao.json"),
+                            ("SAIDA_SITE", tmp / "situacao-site.json"), ("SAIDA_RODADA", tmp / "rodada-resumo.json")):
+            pilha.enter_context(mock.patch.object(situacao, nome, valor))
+        for uf in ("pi", "ce", "sc"):
+            util.anotar_leitura(Path(f"dados/assembleias/{uf}/em_exercicio.csv"), erro="fica a lista de 18/12/2026 (HTTP 403)",
+                                fonte=f"assembleias/{uf}", lista_de="2026-12-18")
+        # recusa de antes do campo lista_de: o dia da lista sai do texto
+        util.anotar_leitura(Path("dados/assembleias/ro/em_exercicio.csv"), erro="fica a lista de 10/12/2026 (prazo da resposta esgotado)",
+                            fonte="assembleias/ro")
+        # no Ceará, também uma gravação recusada por perda de cobertura: a fonte continua falhando
+        util._anotar("dados/assembleias/ce/verba.csv", {"estado": "recusado", "quando": agora, "fonte": "assembleias/ce",
+                                                         "tipo": "cobertura", "texto": "perdeu 40% das linhas (teste)"})
+        desde = util.desde_da_recusa(util.ler_recusas()["dados/assembleias/pi/em_exercicio.csv"])
+        situacao.executar()
+        linhas = {l["fonte"]: l for l in json.loads((tmp / "situacao.json").read_text(encoding="utf-8"))["fontes"]}
+        site = json.loads((tmp / "situacao-site.json").read_text(encoding="utf-8"))
+        resumo = json.loads((tmp / "rodada-resumo.json").read_text(encoding="utf-8"))
+        md = (tmp / "situacao.md").read_text(encoding="utf-8")
+    return linhas, site, resumo, md, desde
+
+
+def _lista_que_nao_abriu(caso):
+    """A lista oficial de quem está em exercício que não abre (403, prazo esgotado, lista vazia, legislatura que falta) fica
+    a gravada e vai para o log e a situação da fonte, com o dia da última lista lida, sem parar a coleta e sem contar como
+    lugar segurado na conferência; volta, e a falha sai. O 403 da API de um SAPL não se repete na mesma rodada. No Piauí, a
+    lista e os mandatos do SAPL, um pedido só. Sem rede, nomes inventados."""
+    import contextlib
+    import inspect
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    import requests
+
+    from . import conferir, situacao, util
+    from .assembleias import ap, ce, ma, pi, ro, rs, sc
+    from .assembleias import comum as ac
+    from .vereadores import sapl
+
+    def http(codigo, url="https://sapl.exemplo.leg.br/api/x"):
+        r = requests.Response()
+        r.status_code, r.url = codigo, url
+        return requests.HTTPError(f"HTTP {codigo} em {url}", response=r)
+
+    def levanta(e):
+        def f(*a, **k):
+            raise e
+        return f
+
+    with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+        tmp = Path(tmp)
+        pasta = tmp / "pi"
+        pasta.mkdir()
+        arq = pasta / ac.EM_EXERCICIO
+        nomes = [f"Deputado Inventado {i:02d}" for i in range(30)]
+        arq.write_text("nome,visto_em,fonte\n" + "".join(f"{n},2026-12-18,https://x/\n" for n in nomes), encoding="utf-8")
+        antes = arq.read_bytes()
+        pilha.enter_context(mock.patch.object(util, "_arquivo_eventos", lambda lugar_: tmp / f"recusas_{lugar_}.json"))
+        pilha.enter_context(mock.patch.object(util, "_eventos", None))
+        pilha.enter_context(mock.patch.object(util, "_fonte_atual", "assembleias/pi"))
+        ev = lambda a=arq: util.ler_recusas().get(util._rel(a)) or {}
+        atualizar = getattr(ac, "atualizar_em_exercicio", None)
+        try:
+            # 403: fica a gravada, a falha vai para a fonte, com o dia da última lista; nenhum alerta na conferência
+            r = atualizar(pasta, levanta(http(403)), 30, "https://x/", "Alepi") if atualizar else None
+            e1 = ev()
+            por_fonte, _ = situacao.recusas_ativas()
+            caso("lista oficial: o 403 deixa a lista gravada e vai para a situação da fonte, com o dia da última lista",
+                 r is False and arq.read_bytes() == antes and e1.get("estado") == "recusado" and e1.get("tipo") == "leitura"
+                 and e1.get("fonte") == "assembleias/pi" and "HTTP 403" in e1.get("texto", "") and "18/12/2026" in e1.get("texto", "")
+                 and [t for _, _, t in por_fonte.get("assembleias/pi", [])] == ["leitura"])
+            caso("lista oficial: a lista que não abriu não é lugar segurado (nenhum alerta na conferência)", conferir.partes_recusadas() == [])
+            # prazo esgotado: a mesma falha, com o dia em que começou
+            r = atualizar(pasta, levanta(requests.ReadTimeout("lenta")), 30, "https://x/", "Alepi") if atualizar else None
+            e2 = ev()
+            caso("lista oficial: prazo esgotado também vai para a situação, e a falha guarda o dia em que começou",
+                 r is False and arq.read_bytes() == antes and "prazo da resposta esgotado" in e2.get("texto", "")
+                 and e2.get("desde") == util.desde_da_recusa(e1))
+            # lista vazia (ou fora de 80% a 120% das vagas): fica a gravada, com a falha
+            r = atualizar(pasta, lambda: [], 30, "https://x/", "Alepi") if atualizar else None
+            caso("lista oficial: a lista vazia fica de fora e vai para a situação",
+                 r is False and arq.read_bytes() == antes and "veio com 0 nomes para 30 vagas" in ev().get("texto", ""))
+            # o fim do tempo da rodada segue para cima, sem anotar nada
+            quando = ev().get("quando")
+            try:
+                atualizar(pasta, levanta(util.TempoEsgotado("fim")), 30, "https://x/", "Alepi")
+                subiu = False
+            except util.TempoEsgotado:
+                subiu = True
+            except Exception:  # noqa: BLE001
+                subiu = False
+            caso("lista oficial: o fim do tempo da rodada segue para cima e não vira falha da lista", subiu and ev().get("quando") == quando)
+            # a lista volta: grava, e a falha sai da situação
+            r = atualizar(pasta, lambda: nomes, 30, "https://x/", "Alepi") if atualizar else None
+            por_fonte, _ = situacao.recusas_ativas()
+            caso("lista oficial: quando a lista volta, ela é gravada e a falha sai da situação",
+                 r is True and ev().get("estado") == "aceito" and "assembleias/pi" not in por_fonte
+                 and arq.read_bytes() != antes)
+        except Exception as e:  # noqa: BLE001 — código sem o registro comum: os casos falham, a suíte segue
+            caso(f"lista oficial: o registro comum da lista que não abriu existe ({type(e).__name__})", False)
+        finally:
+            arq.write_bytes(antes)
+        # SAPL: depois de um 403, nenhum outro pedido à API do mesmo SAPL nesta rodada; outro SAPL segue
+        pedidos = []
+
+        def baixar_falso(url, params=None, **kw):
+            pedidos.append(url)
+            if "bloqueado" in url:
+                raise http(403, url)
+            return mock.Mock(json=lambda: {"results": []})
+        erros = []
+        with mock.patch.object(sapl, "baixar", baixar_falso), mock.patch.object(sapl.time, "sleep", lambda s: None), \
+                mock.patch.object(util, "_arquivo_403", lambda: tmp / "recusas_403.json"), mock.patch.object(util, "_recusados_403", set()):
+            for c in ("parlamentares/legislatura/", "parlamentares/mandato/"):
+                try:
+                    sapl._get("https://bloqueado.leg.br", c)
+                except requests.HTTPError as e:
+                    erros.append(e)
+            sapl._get("https://aberto.leg.br", "parlamentares/legislatura/")
+        caso("SAPL: depois de um 403, a API do mesmo SAPL não é pedida de novo na rodada; outro SAPL segue",
+             len(erros) == 2 and pedidos == ["https://bloqueado.leg.br/api/parlamentares/legislatura/", "https://aberto.leg.br/api/parlamentares/legislatura/"])
+
+        # Piauí: o SAPL responde 403. Um pedido só; a lista e os mandatos ficam e vão para a situação; a verba e a folha seguem
+        mandatos = pasta / "mandatos_sapl.csv"
+        mandatos.write_text("legislatura,nome,titular,inicio,fim,observacao\n", encoding="utf-8")
+        pedidos.clear()
+        feito = []
+        portal = mock.Mock(get=lambda *a, **k: mock.Mock(raise_for_status=lambda: None))
+
+        def rodar_pi(baixar, sessao=portal):
+            util._eventos = None
+            for x in tmp.glob("recusas_*.json"):
+                x.unlink()
+            with mock.patch.object(pi, "PASTA", pasta), mock.patch.object(pi, "_sessao", lambda: sessao), \
+                    mock.patch.object(sapl, "baixar", baixar), mock.patch.object(sapl.time, "sleep", lambda s: None), \
+                    mock.patch.object(util, "_arquivo_403", lambda: tmp / "recusas_403.json"), mock.patch.object(util, "_recusados_403", set()), \
+                    mock.patch.object(pi, "_meses", lambda: []), mock.patch.object(pi, "_coletar_verba", lambda m: feito.append("verba")), \
+                    mock.patch.object(pi, "_alvos", lambda vb, t: []), mock.patch.object(pi, "_coletar_folha", lambda m, a: feito.append("folha")), \
+                    mock.patch.object(ac, "tse_2022", lambda uf: None):
+                pi.coletar()
+
+        def sapl_403(url, params=None, **kw):
+            pedidos.append(url)
+            raise http(403, url)
+        try:
+            rodar_pi(sapl_403)
+            erro_pi = None
+        except Exception as e:  # noqa: BLE001
+            erro_pi = e
+        em, mn = ev(), ev(mandatos)
+        caso("Piauí: o 403 do SAPL não para a coleta; a verba e a folha seguem, com um pedido só ao SAPL",
+             erro_pi is None and feito == ["verba", "folha"] and len(pedidos) == 1)
+        caso("Piauí: com o 403, a lista e os mandatos do SAPL ficam e vão para a situação",
+             arq.read_bytes() == antes and em.get("estado") == "recusado" and "HTTP 403" in em.get("texto", "") and "18/12/2026" in em.get("texto", "")
+             and mn.get("estado") == "recusado" and "HTTP 403" in mn.get("texto", ""))
+
+        # Piauí: a legislatura em curso ainda não está no SAPL (a de fev/2027, por exemplo): a lista não é lida, e a situação mostra
+        def sapl_sem_legislatura(url, params=None, **kw):
+            pedidos.append(url)
+            return mock.Mock(json=lambda: {"results": [{"id": 1, "numero": 20, "data_inicio": "2019-02-01", "data_fim": "2023-01-31"}]})
+        feito.clear()
+        try:
+            rodar_pi(sapl_sem_legislatura)
+            erro_pi = None
+        except Exception as e:  # noqa: BLE001
+            erro_pi = e
+        caso("Piauí: sem a legislatura em curso no SAPL, fica a lista gravada, e a situação diz por quê",
+             erro_pi is None and arq.read_bytes() == antes and "nenhuma legislatura em curso" in ev().get("texto", "")
+             and ev(mandatos).get("estado") == "recusado" and feito == ["verba", "folha"])
+
+        # Piauí: o portal da transparência não abre: a fonte falha (vai para a situação), sem pedir nada ao SAPL
+        pedidos.clear()
+        feito.clear()
+        try:
+            rodar_pi(sapl_403, mock.Mock(get=levanta(requests.ConnectionError("fora do ar"))))
+            subiu = False
+        except requests.ConnectionError:
+            subiu = True
+        caso("Piauí: o portal fora do ar faz a fonte falhar, sem pedido ao SAPL", subiu and not pedidos and not feito)
+    # as Assembleias com lista oficial que engoliam a falha passam pelo registro comum
+    sem = [m.__name__.rsplit(".", 1)[1] for m in (ap, ce, ma, pi, ro, rs, sc)
+           if not any(x in inspect.getsource(m.coletar) for x in ("atualizar_em_exercicio(", "lista_nao_abriu("))]
+    caso("lista oficial: AP, CE, MA, PI, RO, RS e SC mandam a lista que não abriu para a situação", sem == [])
 
 
 if __name__ == "__main__":

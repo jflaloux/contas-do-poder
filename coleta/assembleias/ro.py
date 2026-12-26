@@ -137,12 +137,7 @@ def _em_exercicio():
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
     (C / "paginas").mkdir(parents=True, exist_ok=True)
-    try:
-        comum.gravar_em_exercicio(PASTA, _em_exercicio(), CFG["vagas"], LISTA)
-    except TempoEsgotado:
-        raise
-    except Exception as e:  # noqa: BLE001 — sem a lista, fica a que já estava gravada
-        log(f"  ALE-RO: a lista de deputados não abriu ({type(e).__name__}); fica a já gravada")
+    comum.atualizar_em_exercicio(PASTA, _em_exercicio, CFG["vagas"], LISTA, "ALE-RO")  # sem a lista, fica a gravada
     gabs = _gabinetes()
     if len(gabs) >= 20:
         gravar_csv(pd.DataFrame(gabs, columns=["gabinete", "nome"]).assign(visto_em=time.strftime("%Y-%m-%d")), PASTA / "gabinetes.csv")

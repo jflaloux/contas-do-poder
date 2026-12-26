@@ -10,12 +10,24 @@ import time
 
 import pandas as pd
 
-from ..util import TempoEsgotado, baixar, gravar_csv, log, verificar_prazo
+import requests
+
+from ..util import TempoEsgotado, _e_403, anotar_403, baixar, gravar_csv, log, recusado_403, verificar_prazo
 
 
 def _get(base, caminho, params=None, pausa=2):
+    """Um pedido à API do SAPL. Depois de um 403 (bloqueio ao robô identificado, CLAUDE.md), nenhum pedido à API desse SAPL
+    se repete na mesma rodada (util.recusado_403, pela base da API): a consulta seguinte falha sem pedido."""
     verificar_prazo()
-    r = baixar(f"{base}/api/{caminho}", params=params, timeout=90)
+    api = f"{base}/api/"
+    if recusado_403(api):
+        raise requests.HTTPError(f"HTTP 403 nesta rodada em {api}; o pedido não se repete")
+    try:
+        r = baixar(f"{api}{caminho}", params=params, timeout=90)
+    except requests.HTTPError as e:
+        if _e_403(e):
+            anotar_403(api)
+        raise
     time.sleep(pausa)
     return r.json()
 
