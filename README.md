@@ -572,7 +572,15 @@ node publicacao/testes/posse.mjs                # a posse de 06/01/2027: a vésp
 
 Posse dos governadores (06/01/2027, EC 111/2021): `governadores.json` traz em cada estado o bloco `el` (governador, vice, valores e "quem governou" como ficam no dia da posse). O `aplicarPosse` do `gerar.mjs` (data do build, dia em Brasília; `GERAR_HOJE` só para teste) e o do `app.js` (data do navegador) trocam `gov`, `vice`, `v`, `vv`, `vs` e `oc` pelos de `el` a partir de `el.de`; até lá, o estado mostra o governador de hoje e uma linha sobre o eleito, e o eleito não ganha página. Sem `el` (rodada depois da posse), nada muda. Quem saiu fica em "quem governou" e a página dele diz o período no título; o reeleito aparece numa linha só. A página de quem toma posse mostra o salário da lei, marcado "não é o que foi pago", até a folha dele sair: o mês a mês conta os dias no cargo, e o "por mês" é o subsídio inteiro (desde jan/2027, o mês partido entra no divisor só com a parte no cargo). Também na troca: o salário mínimo das contas do governador é o do ano de hoje em Brasília; o período inteiro do governo federal se chama "Desde fev/2023" (passa a somar dois mandatos); e de 05/01/2027 até o Portal publicar janeiro (`ultimo_mes_executivo` < 202701), a inicial, o guia e /ministros avisam que quem tomou posse ainda não aparece, e o título de /ministros sai sem o número. Um build com o push do dia 06/01 deixa o HTML certo para o Google; o `publicacao/lastmod.json` refeito vai no mesmo commit.
 
-Mapa do site: o `<lastmod>` de cada endereço vem de `publicacao/lastmod.json`, que o `gerar.mjs` atualiza (resumo do HTML de cada página e a data em que mudou). Página sem mudança mantém a data; página que mudou ganha a data dos dados (a mais nova entre os `gerado_em` dos arquivos), nunca a do build; página que entra no arquivo pela primeira vez fica sem `lastmod`. O arquivo precisa ir no commit da rodada de dados, senão a data anda a cada build.
+Mapa do site: o `<lastmod>` de cada endereço vem de `publicacao/lastmod.json`, que o `gerar.mjs` atualiza (resumo do HTML de cada página e a data em que mudou). Página sem mudança mantém a data; página que mudou ganha a data dos dados (a mais nova entre os `gerado_em` dos arquivos), nunca a do build; página que entra no arquivo pela primeira vez fica sem `lastmod`. O arquivo precisa ir no commit da rodada de dados, senão a data anda a cada build. Uma exceção: a partir de 06/01/2027, as 27 páginas de governador e `/governadores` levam pelo menos a data da posse (no `<lastmod>` e no `dateModified`), posta pelo `gerar.mjs` mesmo sem o arquivo mudado.
+
+Linha da posse: de 06/01 a 31/01/2027, a página de cada estado em que assumiu o eleito (o governador no cargo marcado "Eleito em 2026" ou "Reeleito em 2026") e `/governadores` (com os 27 trocados) dizem no alto "Atualizado em 06/01/2027: posse do mandato 2027–2030." O build a tira a partir de 01/02 (a primeira rodada depois disso é a de 02/02), e o `app.js` a remove pelo dia do navegador já em 01/02.
+
+Descrições para a busca (`gerar.mjs`):
+
+- **Governador**: o valor do cargo, desde quando (sem o "desde" quando a linha nova só repete o valor anterior, também na tabela da página, e quando o valor vem de notícia), o nome do cargo e o que a página tem (o mês a mês, onde o Estado publica a folha; o vice e os secretários, onde há o valor). Quem não recebe o subsídio do cargo tem a frase própria.
+- **Cidade sem a folha da Câmara**: o teto do salário do vereador pela Constituição e o custo da Câmara por mês, com o número de vereadores. Passando de 155 caracteres, sai o número de vereadores (e, sem o gasto, a palavra "Nacional"). Sem o gasto nas contas, a frase diz isso.
+- Em nenhuma cidade a descrição leva o custo que a própria página chama de "parece errado".
 
 Abre 91 tipos de página (a inicial; deputado federal, senador, ministro, ministro que também é deputado, vereador,
 prefeitura, deputado estadual, governador (com e sem viagens) e pessoa do Judiciário; cidade de capital, do interior e pequena; estado; os
@@ -2346,7 +2354,7 @@ caracteres. Para medir de novo: abrir a página com `publicacao/testes/cdp.mjs` 
   sai escrito no HTML da inicial (`brasilInicialHTML()`, dentro do `<main>`; o `secBrasil` do `app.js` desenha o mesmo bloco e o troca, e a mesma mudança de texto vale nos dois); as páginas
   `/balanco`, `/deputados-federais`, `/senadores`, `/governadores` e `/cidades` têm um link de texto para `/brasil`; a frase das Câmaras diz de que ano são as contas; o período de deputados e senadores
   é uma lista curta (`periodoDe().itens`, com tudo o que entra em cada soma); e a data é a da leitura das fontes (`DATA_ATUALIZADA`, do campo `gerado_em` dos dados, nunca a do build), também em
-  `dateModified` do JSON-LD. O `<lastmod>` do sitemap segue o manifesto (`lastmod.json`), não essa data.
+  `dateModified` do JSON-LD. O `<lastmod>` do sitemap segue o manifesto (`lastmod.json`), não essa data (ver "Mapa do site", que tem a exceção da posse).
 
 ## Melhorias de 30/11/2026: páginas mais curtas, títulos, páginas por cargo e mapa do site
 
@@ -2366,8 +2374,8 @@ caracteres. Para medir de novo: abrir a página com `publicacao/testes/cdp.mjs` 
 - **`llms.txt`** (em `site/`): o que o site é, os endereços por tipo, os arquivos de `/dados-abertos` e a licença. O resumo em HTML de cada pessoa tem "Dados até
   mês/ano" e o link da fonte oficial.
 - **Mapa do site.** `/sitemap.xml` é um índice de `sitemap-pessoas.xml`, `sitemap-cidades.xml` e `sitemap-paginas.xml`. O `lastmod` só vai onde a data em que a página
-  mudou é conhecida (`/correcoes` e `/atualizacao`): a base inteira é regravada a cada rodada e não há data por página; uma data igual em milhares de páginas faz o Google
-  ignorar o campo. JSON-LD: `Person` com `affiliation` e, só para quem tem foto com crédito em `site/fotos/creditos.json`, `image`; `BreadcrumbList` nas páginas de pessoa
+  mudou é conhecida (`publicacao/lastmod.json`, ver "Mapa do site" acima; `/correcoes` e `/atualizacao` usam a data que a própria página mostra), nunca a do build: uma
+  data igual em milhares de páginas faz o Google ignorar o campo. JSON-LD: `Person` com `affiliation` e, só para quem tem foto com crédito em `site/fotos/creditos.json`, `image`; `BreadcrumbList` nas páginas de pessoa
   e nas de cargo.
 - **Páginas por cargo** (HTML pronto, `gerar.mjs`, sem posição numerada): `/deputados-federais`, `/senadores`, `/ministros`, `/governadores` e
   `/deputados-estaduais/<uf>` (um por estado com a Assembleia no site). Abrem com 2 a 3 linhas (salário, cota, verba de gabinete, cada uma com a fonte), a mediana de 2025 e a
