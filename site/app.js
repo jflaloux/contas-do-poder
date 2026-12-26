@@ -1392,10 +1392,10 @@
     const fem = govFem(e), p = posGov(e), R = rankingGov("v"), med = mediana(GOV.e.map((x) => x.v[0]));
     const smAtual = smDeHoje();
     const cab = await cabecaImagem(t, { foto: e.gov.f, nome: e.gov.n, rotulo: `GOVERNO ${deUF(e.uf).toUpperCase()}`, sub: `${tituloGov(e)} ${deUF(e.uf)}${e.gov.pt ? ` · ${e.gov.pt}` : ""}` });
-    let y = valorImagem(t, cab.y + respiro(t), `${incerto(e) ? "SUBSÍDIO DO CARGO" : `SALÁRIO ${fem ? "DA GOVERNADORA" : "DO GOVERNADOR"}`} · BRUTO${e.v[2] === "imprensa" ? `, VALOR DE ${fmtMes(e.v[1])}` : jaValia(e, "gov", e.v) ? "" : `, DESDE ${fmtMes(e.v[1])}`}`.toUpperCase(), reaisC(e.v[0]));
+    let y = valorImagem(t, cab.y + respiro(t), `${e.recebe ? "SUBSÍDIO DO CARGO" : `SALÁRIO ${fem ? "DA GOVERNADORA" : "DO GOVERNADOR"}`} · BRUTO${e.v[2] === "imprensa" ? `, VALOR DE ${fmtMes(e.v[1])}` : jaValia(e, "gov", e.v) ? "" : `, DESDE ${fmtMes(e.v[1])}`}`.toUpperCase(), reaisC(e.v[0]));
     const frase = p.pos === 1 ? "O maior salário de governador do país" : p.pos === p.n ? "O menor salário de governador do país" : `O ${p.pos}º maior salário de governador entre os 27 estados`;
     y = reguaImagem(t, y + respiro(t), frase, p.n > 1 ? (1 - (p.pos - 1) / (p.n - 1)) * 100 : 50, ["menores salários", "maiores salários"]);
-    const pop = incerto(e) ? null : acimaDeQuemTrabalha(e.v[0] / smAtual);
+    const pop = e.recebe ? null : acimaDeQuemTrabalha(e.v[0] / smAtual); // quem recebe outra coisa (e.recebe): nada de "mais que X%" sobre o valor do cargo
     y = cartoesImagem(t, y + respiro(t), [
       [C.ganha, "EM SALÁRIOS MÍNIMOS", num(e.v[0] / smAtual, 1), pop !== null ? `mais que ${pctPop(pop)} de quem trabalha` : `salários mínimos de ${reais(smAtual)}`, false],
       e.vv ? [C.regua, e.vice && e.vice.fem ? "VICE-GOVERNADORA" : "VICE-GOVERNADOR", reais(e.vv[0]), e.vice ? `${e.vice.n}${e.vice.pt ? ` (${e.vice.pt})` : ""}` : "cargo vago hoje"]
@@ -3771,7 +3771,7 @@
     const p = posGov(e), link = endereco() ? `${origem()}${urlGov(e.uf)}` : "";
     return [
       `*${tituloGov(e)} ${deUF(e.uf)}: ${e.gov.n}*`,
-      `Salário (subsídio) do cargo: *${reaisC(e.v[0])} por mês*, bruto${incerto(e) ? "" : frasePop(e.v[0] / smDeHoje(), ", mais que ")}. É o ${p.pos}º maior entre os 27 estados.`,
+      `Salário (subsídio) do cargo: *${reaisC(e.v[0])} por mês*, bruto${e.recebe ? "" : frasePop(e.v[0] / smDeHoje(), ", mais que ")}. É o ${p.pos}º maior entre os 27 estados.`,
       e.recebe ? e.recebe.texto + (e.recebe.bruto ? ` (${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}).` : ".") : null,
       "",
       `Fonte: ${e.v[3].split(";")[0]}.`,
@@ -3980,9 +3980,9 @@
         // colegas de um parlamentar). O vice e os secretários vêm depois, num bloco próprio: o salário deles sai da mesma
         // lei, e a folha do Estado traz os dois, mas a página é do governador.
         h("div", { class: "estatisticas" },
-          estatistica(otVigente(e) || incerto(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto${e.v[2] === "imprensa" ? `, valor de ${fmtMes(e.v[1])}` : jaValia(e, "gov", e.v) ? "" : `, desde ${fmtMes(e.v[1])}`}${otVigente(e) ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}${incerto(e) ? `. ${fraseIncerto(e)}` : ""}`),
+          estatistica(e.recebe || otVigente(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto${e.v[2] === "imprensa" ? `, valor de ${fmtMes(e.v[1])}` : jaValia(e, "gov", e.v) ? "" : `, desde ${fmtMes(e.v[1])}`}${otVigente(e) ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}${incerto(e) ? `. ${fraseIncerto(e)}` : ""}`),
           estatistica("Em salários mínimos", `${num(e.v[0] / sm, 1)}`, `salários mínimos de ${reais(sm)}`),
-          otVigente(e) || incerto(e) ? null : estatisticaPop(e.v[0] / sm)), // com o governador em exercício pago por outro órgão, "ganha mais que X%" seria sobre um valor que ele não recebe
+          e.recebe || otVigente(e) ? null : estatisticaPop(e.v[0] / sm)), // quem recebe outra coisa (pelo tribunal, ou como servidora do cargo de origem): "ganha mais que X%" seria sobre um valor que não recebe
         botaoCompartilhar(spec, "cartao"),
         e.el && e.el.gov ? (() => { const el = e.el, mudou = el.v && e.v && el.v[0] !== e.v[0] && el.v[1] >= Number(el.de.slice(0, 4)) * 100 + Number(el.de.slice(5, 7));
           return h("p", { class: "caixa-nota", id: "gov-eleito" }, h("strong", null, textoEleito(e, false)), mudou ? [` A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês${diaNaNorma(el.v) ? "" : `, a partir de ${fmtMes(el.v[1])}`}${el.v[3] ? ` (${String(el.v[3]).replace(/\.$/, "")})` : ""}. `, el.v[4] ? h("a", { href: el.v[4], target: "_blank", rel: "noopener" }, "Lei\u00a0ou\u00a0fonte\u00a0↗") : null] : null); })() : null,

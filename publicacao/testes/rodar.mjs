@@ -721,6 +721,9 @@ const PAGINAS = [
   { nome: "al-exercicio-incerto-pessoa-0601", url: AL_INCERTO && ENDERECOS[AL_GOV.gov.id] ? `/${ENDERECOS[AL_GOV.gov.id]}` : null, relogio: "2027-01-06T00:30:00-03:00",
     pagina: [/Fora do cargo hoje/i], semPagina: [/Recebeu = o bruto do mês/, /é por ela que o governador recebe/, /quanto (recebe|recebeu)/i],
     depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const f = [], sel = (document.querySelector("#app .conta__topo .rotulo") || {}).textContent; if (sel !== "Governo de Alagoas") f.push("selo: " + sel); if (document.title !== "${AL_GOV.gov.n}, governador em exercício de Alagoas, de 2026 a 2027 | Contas do Poder") f.push("título: " + document.title); return f; })()` },
+  // quem não recebe o subsídio do cargo (Pernambuco: a governadora recebe como procuradora do Estado): o valor é o do cargo, sem "ganha mais que X%"
+  { nome: "estado-pe-recebe-outra-coisa", url: "/governador/pe", pagina: [/recebe como procuradora/i], semPagina: [/Ganha mais que/],
+    depois: `(() => { const r = (document.querySelector("#governador .estatistica .rotulo") || {}).textContent || ""; return /^Subsídio do cargo da governadora$/.test(r) ? [] : ["o rótulo do alto: " + r]; })()` },
   { nome: "estado-rj-congelada", url: "/governador/rj", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   { nome: "cidade-campo-grande-congelada", url: "/cidade/campo-grande-ms", pagina: [/folha até fev\/2026: a fonte parou de publicar/i] },
   { nome: "governador-sp-sem-congelada", url: primeiro("gov-sp-"), semPagina: [/a fonte parou de publicar/i] },
