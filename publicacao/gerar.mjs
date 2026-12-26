@@ -1280,9 +1280,12 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   // C-032: cidade sem a folha da Câmara (nem a das capitais, nem a que o Tribunal de Contas publica por pessoa): o teto do vereador e o custo da Câmara.
   // Sem o custo nas contas, ou com um valor que parece errado (o mesmo critério da página), a frase muda e o número não vai
   const teto = !(CAM.meta.cidades || {})[cod] && !vi && FAIXAS.length && pop > 0 ? FAIXAS[faixaDe(pop)][1] * MUN.meta.teto_deputado_estadual : 0;
-  const descTeto = !teto ? null : `Um vereador ${de} pode receber até ${reais(teto)} por mês (teto da Constituição).`
-    + (temCustoCid([cod, n, uf, pop, 0, nv, custo]) ? ` A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`
-      : custo > 0 ? (nv ? ` A Câmara tem ${nv} vereadores.` : "") : " O gasto da Câmara não aparece nas contas do Tesouro Nacional.");
+  // a frase completa; só quando passa de 155 caracteres, a curta (sem o número de vereadores, ou "nas contas do Tesouro.")
+  const fimTeto = !teto ? [] : temCustoCid([cod, n, uf, pop, 0, nv, custo])
+    ? [nv ? ` A Câmara custou ${reais(custo / 12)} por mês em ${ano}, com ${nv} vereadores.` : null, ` A Câmara custou ${reais(custo / 12)} por mês em ${ano}.`]
+    : custo > 0 ? [nv ? ` A Câmara tem ${nv} vereadores.` : ""] : [" O gasto da Câmara não aparece nas contas do Tesouro Nacional.", " O gasto da Câmara não aparece nas contas do Tesouro."];
+  const descTetos = fimTeto.filter((f) => f !== null).map((f) => `Um vereador ${de} pode receber até ${reais(teto)} por mês (teto da Constituição).${f}`);
+  const descTeto = !teto ? null : descTetos.find((t) => t.length <= 155) || descTetos[descTetos.length - 1];
   const descricao = descTeto ? descTeto : descBolso ? descBolso : custo > 0
     ? `Custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.${vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto).` : ""} Contas entregues ao Tesouro Nacional, com a fonte.`
     : `${vi && vi.med ? `Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto). ` : ""}O gasto da Câmara ${de} (${uf}) não aparece nas contas do Tesouro Nacional.${vi && vi.med ? "" : " Veja o teto do salário do vereador, com a fonte."}`;
