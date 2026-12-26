@@ -25,7 +25,9 @@ dele em "ocupantes" (ate) e abra outra. Este robô confere o arquivo, escolhe o 
 site/dados/governadores.json.
 
 Quem está no cargo é decidido pela data: de "de" (inclusive) até "ate" (exclusive; no dia da troca o cargo já é de quem
-entra). Uma troca já marcada (a posse dos eleitos em 06/01/2027, EC 111/2021) entra antes do dia: quem sai fica com
+entra). Na linha de quem saiu, "ate_so_mes" (verdadeiro) faz o site mostrar a saída só com o mês ("am" em "oc"), quando
+nenhuma fonte que o site possa mostrar dá o dia (o "ate" fica, porque a montagem precisa de uma data); "fonte" é o link
+do ato oficial da troca (renúncia, termo de assunção), que vai para o site em "u". Uma troca já marcada (a posse dos eleitos em 06/01/2027, EC 111/2021) entra antes do dia: quem sai fica com
 "ate" no futuro e quem entra, com "de" no futuro. Até a posse, o site recebe quem entra só no bloco "el" (a página do
 estado mostra o eleito numa linha); "oc", "gov", "vice" e "v" continuam como no dia em que o arquivo foi gerado. O bloco
 "el" traz também "oc", "gov", "vice" e "v" como ficam no dia da posse, para o site trocar pela data sem esperar a rodada. As fotos vêm da candidatura de 2022 no TSE (dados abertos, licença Creative Commons
@@ -144,6 +146,10 @@ def _conferir(estados, hoje=None):
                 erros.append(f"{uf}: ocupante com data de saída inválida: {o}")
             elif o.get("obs_depois") and not (o.get("ate") and o.get("obs")):
                 erros.append(f"{uf}: ocupante com \"obs_depois\" sem \"obs\" ou sem \"ate\": {o['nome']}")
+            elif o.get("ate_so_mes") and not o.get("ate"):
+                erros.append(f"{uf}: ocupante com \"ate_so_mes\" sem \"ate\": {o['nome']}")
+            elif o.get("fonte") and not str(o["fonte"]).startswith("https://"):
+                erros.append(f"{uf}: ocupante com \"fonte\" que não é um link https: {o['nome']}")
         if any(e2 for e2 in erros if e2.startswith(f"{uf}: ocupante")):
             continue
         for dia in _dias_a_conferir(e["ocupantes"], hoje):
@@ -445,6 +451,10 @@ def montar(estados, hoje=None):
         linha_oc = lambda o, d: {"n": o["nome"], "pt": o.get("partido"), "c": o["cargo"], "de": o["de"],
                                  "ate": o["ate"] if o.get("ate") and o["ate"] <= d else None, **({"fem": 1} if o.get("fem") else {}),
                                  **_obs(o, d), "id": pid(o), **({"nc": o["civil"]} if o.get("civil") else {}),
+                                 # "am": a saída só com o mês no site (o dia não tem fonte que o site possa mostrar); "u": o ato
+                                 # oficial da troca (renúncia, termo de assunção)
+                                 **({"am": 1} if o.get("ate_so_mes") and o.get("ate") and o["ate"] <= d else {}),
+                                 **({"u": o["fonte"]} if o.get("fonte") else {}),
                                  **({"rel": r} if (r := _relacionados(uf, o)) else {})}
         chefe = _no_dia(e["ocupantes"], dia, ("gov", "exercicio"))[0]
         vice = next(iter(_no_dia(e["ocupantes"], dia, ("vice",))), None)

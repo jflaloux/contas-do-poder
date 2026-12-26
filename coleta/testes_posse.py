@@ -262,6 +262,37 @@ def _posse_outro_orgao(caso):
     caso("notas com prazo: antes e depois da troca", G._notas(e3, "2027-01-05") == ["sempre", "até"] and G._notas(e3, POSSE) == ["sempre", "depois"])
 
 
+def _saida_so_mes(caso):
+    """Quem saiu sem um dia que o site possa mostrar ("ate_so_mes": o vice de Alagoas, que renunciou em outubro de 2026) vai
+    para o site com "am", e o ato oficial da troca ("fonte"), com "u". Em Alagoas, desde 06/12/2026, quem governa é o
+    presidente da Assembleia, em exercício, sem vice, e o site não diz quanto ele recebe (o "recebe" do estado)."""
+    import copy
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    al = lambda dia: next(e for e in G.montar(est, dia) if e["uf"] == "AL")
+    lessa = lambda e: next(o for o in e["oc"] if o["n"] == "Ronaldo Lessa")
+    hoje, antes, posse = al(ANTES), al(date(2026, 10, 1)), al(DEPOIS)
+    caso("AL: a saída do vice vai só com o mês (am)", lessa(hoje).get("am") == 1 and lessa(hoje)["ate"])
+    caso("AL: antes da saída, nem a data nem o am", lessa(antes)["ate"] is None and "am" not in lessa(antes))
+    # a renúncia do governador, pela notícia da Assembleia Legislativa; o vice, sem link: a fonte está no texto da nota
+    links = {o["n"]: o.get("u") for o in hoje["oc"] if o["n"] in ("Paulo Dantas", "Ronaldo Lessa", "Marcelo Victor")}
+    caso("AL: o link da fonte oficial vai em u (a notícia da Assembleia, o termo de assunção; o vice sem link)",
+         len(links) == 3 and str(links["Paulo Dantas"]).startswith("https://www.al.al.leg.br/comunicacao/noticias/")
+         and str(links["Marcelo Victor"]).startswith("https://diario.imprensaoficial.al.gov.br/") and links["Ronaldo Lessa"] is None)
+    caso("AL hoje: o presidente da Assembleia em exercício, sem vice",
+         hoje["gov"]["n"] == "Marcelo Victor" and hoje["gov"]["ex"] == 1 and hoje.get("vice") is None)
+    caso("AL hoje: o site não diz quanto o governador em exercício recebe (recebe)",
+         hoje.get("recebe", {}).get("ocupante") == "Marcelo Victor" and "não sabemos" in hoje["recebe"]["texto"].lower())
+    caso("AL na posse: JHC e Célia Rocha, sem o recebe de quem saiu",
+         posse["gov"]["n"] == "JHC" and posse["vice"]["n"] == "Célia Rocha" and "recebe" not in posse and "recebe" not in hoje["el"])
+    ruim = copy.deepcopy(est)
+    o = next(o for e in ruim if e["uf"] == "AL" for o in e["ocupantes"] if o["nome"] == "JHC")
+    o["ate_so_mes"] = True
+    caso("conferência: ate_so_mes sem ate é erro", any("ate_so_mes" in x for x in G._conferir(ruim, ANTES)))
+    o.pop("ate_so_mes"); o["fonte"] = "http://exemplo.gov.br/ato.pdf"
+    caso("conferência: fonte de ocupante sem https é erro", any("fonte" in x for x in G._conferir(ruim, ANTES)))
+
+
 # Nota solta (sem prazo nem pessoa) vale para quem estiver no cargo, inclusive quem entra na posse. Por isso, no presente,
 # ela não pode falar de quem está no cargo: "o governador tem um segundo vínculo" (RO), "o governador e o vice recebem"
 # (PI), "governa em exercício" (RJ, RR), "o cargo de vice está vago" (GO). A conferência abaixo é por frase.
@@ -1039,6 +1070,7 @@ def executar():
     _posse_indice(caso)
     _posse_valor(caso)
     _posse_outro_orgao(caso)
+    _saida_so_mes(caso)
     _posse_notas(caso)
     _posse_obs(caso)
     _posse_folha(caso)

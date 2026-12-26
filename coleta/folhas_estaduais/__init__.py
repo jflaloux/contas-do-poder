@@ -13,7 +13,9 @@ ESTADOS = {m.UF: m for m in (ac, al, am, ba, ce, df, es, go, ma, mg, ms, pa, pb,
 # o que a folha de cada estado mostra (vai para a página do estado)
 NOTAS = {
     "AC": "A folha do Acre separa cada rubrica (subsídio, auxílio-alimentação, 13º, férias) e cada tipo de folha (normal, adiantamento do 13º, rescisão).",
-    "AL": "A folha de Alagoas separa a remuneração base, a comissão (é por ela que o governador recebe), os benefícios, as verbas eventuais e o abate-teto; a folha do 13º entra em dezembro.",
+    "AL": "A folha de Alagoas separa a remuneração base, a comissão (é por ela que o governador recebe), os benefícios, as verbas eventuais e o abate-teto; a folha do 13º entra em dezembro. "
+          "Em agosto de 2026, a folha pagou ao governador, além do salário do mês (R$ 34.262,58), os atrasados de maio a julho da revisão geral de 6% "
+          "da Lei nº 9.852/2026 (3 × R$ 1.939,39): por isso o salário de agosto soma R$ 40.080,75.",
     "AM": "A folha do Amazonas dá o total bruto e o desconto do teto, sem separar salário, 13º e férias. Tadeu de Souza, vice de 01/01/2023 a 04/04/2026, apareceu na folha com os cargos de vice-governador e de procurador do Estado de janeiro de 2025 a março de 2026, e só com o de procurador em abril de 2026.",
     "BA": "O painel da Bahia mostra o nome mascarado (\"JERONIMO R*** S***\"); achamos o governador e o vice pelo cargo. Separa o valor bruto, o 13º, as férias e o estorno do teto.",
     "CE": "O arquivo do Ceará dá o salário bruto e o abatimento do teto, sem separar 13º e férias. Até março de 2026, a vice Jade Romero recebeu como secretária da Proteção Social e como conselheira do Detran, e não como vice: entram todos os pagamentos com o nome dela.",
