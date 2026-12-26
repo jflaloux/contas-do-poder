@@ -134,6 +134,15 @@ assert.equal(comLinha(depois), 28, "06/01: a linha nas 27 páginas de governador
 assert.equal(comLinha(build("jan31", "2027-01-31")), 28, "31/01: a linha ainda está");
 assert.equal(comLinha(build("fev02", "2027-02-02")), 0, "02/02 (a rodada de terça): sem a linha");
 for (const c of DE_GOV) assert.ok(!/com posse em 06\/01\/2027/.test(ler(depois, c)), `${c}: a linha não pode usar a frase que rotina/posse_2027.py procura`);
+// C-029a/b: a data da posse no mapa do site e no dateModified dessas 28 páginas, sem depender do lastmod.json (build de teste não tem o manifesto)
+const mapa = (saida) => Object.fromEntries([...fs.readFileSync(path.join(saida, "sitemap-paginas.xml"), "utf8").matchAll(/<loc>https:\/\/contasdopoder\.com\/([^<]*)<\/loc>(?:<lastmod>([^<]*)<\/lastmod>)?/g)].map((m) => [m[1], m[2] || ""]));
+const modificado = (saida, c) => (/"@type":"WebPage"[^<]*?"dateModified":"([^"]*)"/.exec(ler(saida, c)) || [])[1] || "";
+for (const c of DE_GOV) {
+  assert.equal(mapa(depois)[c], "2027-01-06", `${c}: lastmod da posse`);
+  assert.equal(modificado(depois, c), "2027-01-06", `${c}: dateModified da posse`);
+  assert.notEqual(mapa(antes)[c], "2027-01-06", `${c}: véspera sem a data`);
+  assert.equal(modificado(antes, c), "", `${c}: véspera sem dateModified`);
+}
 // sem o dado (um estado sem o bloco "el" e ainda com o governador antigo), sem a linha na página dele e em /governadores
 {
   const dd = path.join(tmp, "dados-sem-al"); fs.mkdirSync(dd);
