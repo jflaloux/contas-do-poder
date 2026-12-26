@@ -1392,7 +1392,7 @@
     const fem = govFem(e), p = posGov(e), R = rankingGov("v"), med = mediana(GOV.e.map((x) => x.v[0]));
     const smAtual = smDeHoje();
     const cab = await cabecaImagem(t, { foto: e.gov.f, nome: e.gov.n, rotulo: `GOVERNO ${deUF(e.uf).toUpperCase()}`, sub: `${tituloGov(e)} ${deUF(e.uf)}${e.gov.pt ? ` · ${e.gov.pt}` : ""}` });
-    let y = valorImagem(t, cab.y + respiro(t), `${e.recebe ? "SUBSÍDIO DO CARGO" : `SALÁRIO ${fem ? "DA GOVERNADORA" : "DO GOVERNADOR"}`} · BRUTO${e.v[2] === "imprensa" ? `, VALOR DE ${fmtMes(e.v[1])}` : jaValia(e, "gov", e.v) ? "" : `, DESDE ${fmtMes(e.v[1])}`}`.toUpperCase(), reaisC(e.v[0]));
+    let y = valorImagem(t, cab.y + respiro(t), `${e.recebe ? "SUBSÍDIO DO CARGO" : `SALÁRIO ${fem ? "DA GOVERNADORA" : "DO GOVERNADOR"}`} · BRUTO${e.v[2] === "imprensa" ? `, VALOR DE ${fmtMes(e.v[1])}` : desdeValor(e, "gov", e.v) ? `, DESDE ${fmtMes(desdeValor(e, "gov", e.v))}` : ""}`.toUpperCase(), reaisC(e.v[0]));
     const frase = p.pos === 1 ? "O maior salário de governador do país" : p.pos === p.n ? "O menor salário de governador do país" : `O ${p.pos}º maior salário de governador entre os 27 estados`;
     y = reguaImagem(t, y + respiro(t), frase, p.n > 1 ? (1 - (p.pos - 1) / (p.n - 1)) * 100 : 50, ["menores salários", "maiores salários"]);
     const pop = e.recebe ? null : acimaDeQuemTrabalha(e.v[0] / smAtual); // quem recebe outra coisa (e.recebe): nada de "mais que X%" sobre o valor do cargo
@@ -1804,7 +1804,7 @@
         (p.af ? `A folha de pagamento do Estado ainda não traz o mês de posse (a fonte publica com atraso). Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo): o valor por mês é ${mediaLei(p, k) ? "a média dos subsídios do período" : "o subsídio"}, e o mês a mês conta só os dias no cargo. Sem 13º, férias ou auxílios. Quando a folha sair, o valor pago substitui este. Por isso fica fora das comparações com quem tem a folha.` : `O Estado não publica a folha de pagamento em dados abertos. Aqui está o salário oficial do cargo (a fonte de cada valor está abaixo): o valor por mês é ${mediaLei(p, k) ? "a média dos subsídios do período" : "o subsídio"}, e o mês a mês conta só os dias no cargo. Sem 13º, férias ou auxílios. Por isso fica fora das comparações com quem tem a folha.`))
         : h("p", { class: "aviso" }, `O Estado publica na folha de pagamento quanto cada servidor recebe, mês a mês, com o nome. Não publica os gastos por pessoa (residência oficial, carro, segurança${temViagensG(p) ? "" : ", viagens"}): aqui entra só o que vai para o bolso.${temViagensG(p) ? " As viagens estão na seção Viagens, mais abaixo." : ""}`),
       leiG(p) ? (p.af ? null : h("p", { class: "nota" }, FOLHA_GOV[e.folha.s] || "")) : exercicioSemFolha(p) ? null : h("p", { class: "nota" }, `Recebeu = o bruto do mês, já sem o abate-teto, antes do imposto de renda e da previdência. ${mf.nota || ""}`),
-      leis.length ? h("ul", { class: "lista nota" }, leis.map((x) => h("li", null, `${maiuscula(nomeCargoG(x[0], p.fem))}: ${reaisC(x[2])} por mês desde ${fmtMes(x[1])}. ${x[4]}. `,
+      leis.length ? h("ul", { class: "lista nota" }, leis.map((x) => h("li", null, `${maiuscula(nomeCargoG(x[0], p.fem))}: ${reaisC(x[2])} por mês${comecoValor(e.h, x[0], x[2], x[1]) ? ` desde ${fmtMes(comecoValor(e.h, x[0], x[2], x[1]))}` : ""}. ${x[4]}. `,
         h("a", { href: x[5], target: "_blank", rel: "noopener" }, "Ver\u00a0a\u00a0fonte\u00a0↗")))) : null,
       pos && !leiG(p) ? h("p", { class: "nota" }, "Cada estado publica a folha de um jeito: em alguns, o 13º e as férias não aparecem (veja a nota de cada um, na página do estado). Parte da diferença entre os estados pode vir daí.") : null,
       // os meses com os acertos da saída (o mês da saída ou os 2 antes dele), juntos por cargo
@@ -3654,11 +3654,18 @@
   // a linha do alto da página do governador, de 06 a 31/01/2027 (a mesma do gerar.mjs, linhaPosseHTML, aqui pelo dia do navegador)
   const linhaPosse = (e) => (String((e.gov || {}).de || "") >= "2027-01-06" && !e.gov.ex && /^(Ree|E)leit[oa] em 2026/.test(String(e.gov.obs || "")) && hojeBR() >= "2027-01-06" && hojeBR() <= "2027-01-31"
     ? h("p", { class: "nota", id: "atualizado-posse" }, "Atualizado em 06/01/2027: posse do mandato 2027–2030.") : null);
-  // o mês de um valor não é o começo dele quando a linha anterior do cargo (e.h) já tinha o mesmo valor (a mesma regra do gerar.mjs): sem o "desde"
-  function jaValia(e, c, v) {
-    const ant = (e.h || []).filter((x) => x[0] === c && x[1] < v[1]).sort((x, y) => x[1] - y[1]).pop();
-    return !!ant && Math.abs(ant[2] - v[0]) < 0.005;
+  // O "desde" de um valor é o da primeira linha seguida do cargo (e.h) com o mesmo valor: a lei ou tabela que só repete o valor não é o começo dele.
+  // Devolve null quando essa primeira linha tem a marca de começo não confirmado (h[6] = 1). A mesma regra no gerar.mjs.
+  function comecoValor(h, c, valor, mes) {
+    let primeira = null;
+    for (const x of (h || []).filter((x) => x[0] === c && x[1] <= mes).sort((x, y) => y[1] - x[1])) { if (Math.abs(x[2] - valor) >= 0.005) break; primeira = x; }
+    return !primeira ? mes : primeira[6] === 1 ? null : primeira[1];
   }
+  // o mês escrito ao lado do valor em vigor v (na imprensa é o "valor de", o da própria notícia); null: a página não diz desde quando
+  const desdeValor = (e, c, v) => (v[2] === "imprensa" ? v[1] : v[5] === 1 ? null : comecoValor(e.h, c, v[0], v[1]));
+  // a linha que repete o valor anterior do mesmo cargo ("O salário ao longo do tempo"): o mês fica, com "mantém o valor"
+  const repeteValor = (h, x) => { const ant = h.filter((y) => y[0] === x[0] && y[1] < x[1]).sort((a, b) => a[1] - b[1]).pop(); return !!ant && Math.abs(ant[2] - x[2]) < 0.005; };
+  const notaDesde = (h) => `"Desde" é o mês em que o valor passou a valer${h.some((x) => x[6] !== 1 && repeteValor(h, x)) ? '; na linha com "mantém o valor", é o mês de uma norma ou publicação que repete o valor que já valia' : ""}. Quando a fonte é só a imprensa, é o mês a que o valor se refere.${h.some((x) => x[6] === 1) ? ' "Não confirmado": as normas que lemos não mostram desde quando o valor vale.' : ""}`;
   // quem tem duas linhas seguidas no mesmo cargo (o reeleito) aparece com uma só
   const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...q, de: r[j].de, obs: [...new Set([r[j].obs, q.obs].filter(Boolean))].join("; ") || undefined }; else r.push(q); return r; }, []);
   // o texto da lei (el.v[3]) já diz o dia em que o valor começa a valer ("a partir de 06/01/2027"): a data aparece uma vez só
@@ -3934,9 +3941,9 @@
     const uf = e.uf, a = assembleiaUF(uf);
     const link = (url, texto) => (url ? h("a", { href: url, target: "_blank", rel: "noopener" }, `${texto}\u00a0↗`) : "a fonte está na tabela abaixo");
     const linhas = [];
-    if (e.v) linhas.push({ cargo: tituloGov(e), obs: incerto(e) ? `não sabemos se ${govFem(e) ? "ela" : "ele"} recebe esse valor` : null, v: e.v[0], de: jaValia(e, "gov", e.v) ? null : e.v[1], fonte: link(e.v[4], e.v[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
-    if (e.vv) linhas.push({ cargo: e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", obs: e.vice ? null : "cargo vago hoje", v: e.vv[0], de: jaValia(e, "vice", e.vv) ? null : e.vv[1], fonte: link(e.vv[4], e.vv[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
-    if (e.vs) linhas.push({ cargo: "Secretário de Estado", v: e.vs[0], de: jaValia(e, "sec", e.vs) ? null : e.vs[1], fonte: link(e.vs[4], e.vs[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
+    if (e.v) linhas.push({ cargo: tituloGov(e), obs: incerto(e) ? `não sabemos se ${govFem(e) ? "ela" : "ele"} recebe esse valor` : null, v: e.v[0], de: desdeValor(e, "gov", e.v), imprensa: e.v[2] === "imprensa", fonte: link(e.v[4], e.v[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
+    if (e.vv) linhas.push({ cargo: e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", obs: e.vice ? null : "cargo vago hoje", v: e.vv[0], de: desdeValor(e, "vice", e.vv), imprensa: e.vv[2] === "imprensa", fonte: link(e.vv[4], e.vv[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
+    if (e.vs) linhas.push({ cargo: "Secretário de Estado", v: e.vs[0], de: desdeValor(e, "sec", e.vs), imprensa: e.vs[2] === "imprensa", fonte: link(e.vs[4], e.vs[2] === "imprensa" ? "Ver a notícia" : "Lei ou fonte") });
     if (a && a.subsidio && a.subsidio.length) { const u = a.subsidio[a.subsidio.length - 1]; linhas.push({ cargo: uf === "DF" ? "Deputado distrital" : "Deputado estadual", v: u[1], de: u[0], fonte: link((a.fontes || {}).subsidio, "Lei") }); }
     const federal = S.D.p.find((q) => (q.k === "d" || q.k === "s") && q.uf === uf && q.x);
     if (federal) { const fo = (fontesPessoa(federal) || []).find((f) => f && f[1]); linhas.push({ cargo: "Deputado federal e senador", v: SUBSIDIO_FEDERAL, de: null, fonte: link(fo && fo[1], "Página oficial"), igual: true }); }
@@ -3948,7 +3955,7 @@
       rolagem(`Salários dos cargos ${deUF(uf)}`, h("table", { class: "tabela-gov" },
         h("thead", null, h("tr", null, h("th", null, "Cargo"), h("th", { class: "num" }, "Por mês"), h("th", null, "Fonte"))),
         h("tbody", null, linhas.map((l) => h("tr", null, h("td", null, l.cargo, l.obs ? h("small", { class: "tabela-gov__obs" }, l.obs) : null, l.igual ? h("small", { class: "tabela-gov__obs" }, "o mesmo em todo o país") : null),
-          h("td", { class: "num" }, reaisC(l.v), l.de ? h("small", { class: "tabela-gov__obs" }, `desde ${fmtMes(l.de)}`) : null), h("td", null, l.fonte)))))));
+          h("td", { class: "num" }, reaisC(l.v), l.de ? h("small", { class: "tabela-gov__obs" }, `${l.imprensa ? "valor de" : "desde"} ${fmtMes(l.de)}`) : null), h("td", null, l.fonte)))))));
   }
   function secGovernador(e) {
     const p = posGov(e), med = mediana(GOV.e.map((x) => x.v[0]));
@@ -3962,7 +3969,7 @@
     const linhaHist = (x) => {
       const fi = fonteImprensa(x[3], x[4], x[5]);
       return h("tr", null,
-        h("td", null, fmtMes(x[1])), h("td", null, cargoTxt(x[0])), h("td", { class: "num" }, reaisC(x[2])), h("td", null, seloConf(x[3])),
+        h("td", null, x[6] === 1 ? "não confirmado" : [fmtMes(x[1]), repeteValor(e.h, x) ? h("small", { class: "tabela-gov__obs" }, "mantém o valor") : null]), h("td", null, cargoTxt(x[0])), h("td", { class: "num" }, reaisC(x[2])), h("td", null, seloConf(x[3])),
         h("td", { style: "white-space:normal;min-width:16rem" }, fi ? fi.texto : x[4], " ", h("a", { href: x[5], target: "_blank", rel: "noopener" }, fi ? "ver\u00a0a\u00a0notícia\u00a0↗" : "fonte\u00a0↗")));
     };
     const fonteGovV = fonteImprensa(e.v[2], e.v[3], e.v[4]);
@@ -3983,7 +3990,7 @@
         // colegas de um parlamentar). O vice e os secretários vêm depois, num bloco próprio: o salário deles sai da mesma
         // lei, e a folha do Estado traz os dois, mas a página é do governador.
         h("div", { class: "estatisticas" },
-          estatistica(e.recebe || otVigente(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto${e.v[2] === "imprensa" ? `, valor de ${fmtMes(e.v[1])}` : jaValia(e, "gov", e.v) ? "" : `, desde ${fmtMes(e.v[1])}`}${otVigente(e) ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}${incerto(e) ? `. ${fraseIncerto(e)}` : ""}`),
+          estatistica(e.recebe || otVigente(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto${e.v[2] === "imprensa" ? `, valor de ${fmtMes(e.v[1])}` : desdeValor(e, "gov", e.v) ? `, desde ${fmtMes(desdeValor(e, "gov", e.v))}` : ""}${otVigente(e) ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}${incerto(e) ? `. ${fraseIncerto(e)}` : ""}`),
           estatistica("Em salários mínimos", `${num(e.v[0] / sm, 1)}`, `salários mínimos de ${reais(sm)}`),
           e.recebe || otVigente(e) ? null : estatisticaPop(e.v[0] / sm)), // quem recebe outra coisa (pelo tribunal, ou como servidora do cargo de origem): "ganha mais que X%" seria sobre um valor que não recebe
         botaoCompartilhar(spec, "cartao"),
@@ -4006,7 +4013,7 @@
         h("h2", { class: "h3" }, e.vs ? "O vice e os secretários" : "O vice"),
         e.vv || e.vs ? h("div", { class: "estatisticas" },
           e.vv ? estatistica(e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", reaisC(e.vv[0]), e.vice ? linkPessoa(e.vice, `${e.vice.n}${partidoTxt(e.vice)}`) : "cargo vago hoje (valor do cargo)") : null,
-          e.vs ? estatistica("Secretário de Estado", reaisC(e.vs[0]), jaValia(e, "sec", e.vs) ? "por mês" : `por mês, desde ${fmtMes(e.vs[1])}`) : null) : null,
+          e.vs ? estatistica("Secretário de Estado", reaisC(e.vs[0]), desdeValor(e, "sec", e.vs) ? `por mês, desde ${fmtMes(desdeValor(e, "sec", e.vs))}` : "por mês") : null) : null,
         !e.vv ? h("p", { style: "margin:0" }, e.vice ? ["Vice: ", linkPessoa(e.vice, `${e.vice.n}${partidoTxt(e.vice)}`), ". Não achamos o valor do salário do cargo."] : "O cargo de vice está vago hoje.") : null,
         e.vv || e.vs ? h("p", { class: "nota", style: "margin:0" }, "A fonte de cada valor está em \"O salário ao longo do tempo\", abaixo.") : null,
         // valor que só uma notícia informa: a fonte aparece aqui, sem precisar abrir a tabela dos secretários
@@ -4027,7 +4034,7 @@
           h("thead", null, h("tr", null, ["Desde", "Cargo", "Valor por mês", "Origem", "Lei ou fonte"].map((c, i) => h("th", { class: i === 2 ? "num" : null }, c)))),
           h("tbody", null, hist.map(linhaHist)))),
         sec.length ? h("details", { class: "tabela" }, h("summary", null, "Secretários de Estado"), rolagem("Secretários de Estado", h("table", { class: "tabela-gov" }, h("tbody", null, sec.map(linhaHist))))) : null,
-        h("p", { class: "nota" }, "\"Desde\" é o mês em que o valor passou a valer. Quando a fonte é só a imprensa, é o mês a que o valor se refere."),
+        h("p", { class: "nota" }, notaDesde(e.h)),
         h("h2", { class: "h3" }, "Dá para conferir na folha de pagamento?"),
         h("p", { style: "margin:0" }, e.m ? (congeladas()[`folhas/${e.uf}`] ? "Sim, até onde o Estado publicou: a folha traz o nome de cada servidor (veja o mês a mês acima)." : "Sim. O Estado publica a folha com o nome de cada servidor, e o robô lê a cada rodada de atualização: veja o mês a mês acima.") : FOLHA_GOV[e.folha.s]),
         linhaCongelada(`folhas/${e.uf}`),

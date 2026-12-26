@@ -120,17 +120,55 @@ for (const [saida, dia] of [[antes, "05/01"], [depois, "06/01"]]) for (const e o
   assert.ok(d.length <= 155, `${dia} ${e.uf}: descrição com ${d.length} caracteres`);
   if (x.recebe) { assert.match(d, /é o subsídio do cargo/, `${dia} ${e.uf}: quem não recebe o subsídio diz isso`); continue; }
   const folha = (x.m || []).some((m) => m[1] === "gov");
-  // "desde" só quando o mês é o começo do valor: em AC, RJ, RN, RS e SP a linha nova repete o valor anterior
-  const ant = (e.h || []).filter((r) => r[0] === "gov" && r[1] < x.v[1]).sort((i, j) => i[1] - j[1]).pop(), repete = !!ant && ant[2] === x.v[0];
-  assert.ok(d.startsWith(`R$ ${Math.round(x.v[0]).toLocaleString("pt-BR")} por mês, bruto${repete ? ": o salário" : ", desde "}`), `${dia} ${e.uf}: ${d}`);
+  // "desde" é o do começo do valor; sem ele, onde as normas lidas não mostram o começo (v[5]; os casos estão no bloco abaixo)
+  const semComeco = x.v[5] === 1;
+  assert.ok(d.startsWith(`R$ ${Math.round(x.v[0]).toLocaleString("pt-BR")} por mês, bruto${semComeco ? ": o salário" : ", desde "}`), `${dia} ${e.uf}: ${d}`);
   const linha = (/<tr><td>Subsídio do cargo de governador[\s\S]*?<\/tr>/.exec(ler(saida, `governador/${e.uf.toLowerCase()}`)) || [""])[0];
-  assert.equal(/>desde /.test(linha), !repete, `${dia} ${e.uf}: o "desde" na tabela dos salários`);
+  assert.equal(/>desde /.test(linha), !semComeco, `${dia} ${e.uf}: o "desde" na tabela dos salários`);
   assert.equal(/Veja o que foi pago mês a mês na folha/.test(d), folha, `${dia} ${e.uf}: folha`);
   assert.equal(/os secretários/.test(d), !!x.vs, `${dia} ${e.uf}: secretários`);
   assert.equal(/o vice/.test(d), !!x.vv, `${dia} ${e.uf}: vice`);
   // a concordância segue quem está no cargo no dia (a governadora, o governador em exercício)
   const quem = x.gov.ex ? "do governador em exercício" : x.gov.fem ? "da governadora" : "do governador";
   assert.ok(d.includes(`: o salário ${quem} `), `${dia} ${e.uf}: ${quem}: ${d}`);
+}
+// O começo de cada valor, na véspera e no dia da posse: AP, MT, PR (só o governador) e RJ sem "desde"; a linha nova que repete o valor não vira começo
+const bloco = (h, id) => (new RegExp(`id="${id}">[\\s\\S]*?</section>`).exec(h) || [""])[0];
+const linhaDe = (h, cargo) => (new RegExp(`<tr><td>(?:${cargo})[\\s\\S]*?</tr>`).exec(bloco(h, "gov-salarios")) || [""])[0];
+const desdeDe = (h, cargo) => (/>desde ([a-z]{3}\/\d{4})</.exec(linhaDe(h, cargo)) || [])[1] || null;
+const G_ = "Subsídio do cargo de governador", V_ = "Vice-governador";
+for (const [saida, dia] of [[antes, "05/01"], [depois, "06/01"]]) {
+  const pg = (uf) => ler(saida, `governador/${uf}`);
+  for (const [uf, gov, vice] of [["ap", null, null], ["mt", null, null], ["pr", null, "jan/2023"], ["rj", null, null], ["sp", "jul/2025", "jul/2025"], ["ac", "fev/2025", "fev/2025"], ["rn", "jan/2015", "jan/2015"], ["rs", "jan/2023", "jan/2023"]]) {
+    assert.equal(desdeDe(pg(uf), G_), gov, `${dia} ${uf}: "desde" do governador na tabela`);
+    assert.equal(desdeDe(pg(uf), V_), vice, `${dia} ${uf}: "desde" do vice na tabela`);
+    const d = descricao(pg(uf));
+    assert.equal((/, desde ([a-z]{3}\/\d{4}):/.exec(d) || [])[1] || null, gov, `${dia} ${uf}: descrição: ${d}`);
+  }
+  const hist = (uf) => bloco(pg(uf), "gov-historico");
+  for (const uf of ["ap", "mt", "pr", "rj"]) {
+    assert.match(hist(uf), /<tr><td>não confirmado<\/td>/, `${dia} ${uf}: a linha marcada no histórico`);
+    assert.match(hist(uf), /"Não confirmado": as normas que lemos não mostram desde quando o valor vale\./, `${dia} ${uf}: a nota`);
+  }
+  assert.doesNotMatch(hist("sp"), /não confirmado|"Não confirmado"/i, `${dia} sp: sem linha marcada, sem a nota`);
+  for (const uf of ["ac", "rj", "rn", "rs", "sp"]) assert.match(hist(uf), /<td>jan\/2026<small class="tabela-gov__obs">mantém o valor<\/small><\/td>/, `${dia} ${uf}: a linha que repete o valor`);
+  assert.match(hist("sp"), /na linha com "mantém o valor"/, `${dia} sp: a nota da linha que repete`);
+  assert.doesNotMatch(hist("al"), /mantém o valor/, `${dia} al: sem linha repetida, sem a frase`);
+}
+// o arquivo de antes, sem a marca (v com 5 elementos, h com 6): o "desde" sai como saía
+{
+  const dd = path.join(tmp, "dados-sem-marca");
+  fs.mkdirSync(dd);
+  const g = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "governadores.json"), "utf8"));
+  for (const e of g.e) for (const o of [e, e.el || {}]) {
+    for (const k of ["v", "vv", "vs"]) if (o[k]) o[k] = o[k].slice(0, 5);
+    if (o.h) o.h = o.h.map((x) => x.slice(0, 6));
+  }
+  fs.writeFileSync(path.join(dd, "governadores.json"), JSON.stringify(g));
+  const sem = build("sem-marca", "2026-12-26", dd), pg = ler(sem, "governador/ap");
+  assert.equal(desdeDe(pg, G_), "jan/2023", "sem a marca: o desde de antes");
+  assert.match(descricao(pg), /, desde jan\/2023:/, "sem a marca: a descrição de antes");
+  assert.doesNotMatch(bloco(pg, "gov-historico"), /não confirmado|Não confirmado/, "sem a marca: o histórico de antes");
 }
 // C-029c: a linha «Atualizado em 06/01/2027» no alto das 27 páginas de governador e de /governadores, de 06/01 a 31/01; antes e depois, nenhuma
 const LINHA_POSSE = '<p class="nota" id="atualizado-posse">Atualizado em 06/01/2027: posse do mandato 2027–2030.</p>';

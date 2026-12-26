@@ -1396,7 +1396,11 @@ sem ela, do Wikimedia Commons (licença livre, com crédito).
 
 **Para atualizar**: quando sair uma lei nova, acrescente uma linha em `subsidio`; quando mudar o governador, feche a
 linha dele em `ocupantes` (`ate`) e abra outra (com `folha_nome`, o nome como aparece na folha, nos estados em que a
-busca é pelo nome).
+busca é pelo nome). O "desde" de cada linha é o da norma, mesmo antes de 2025; a lei que só prorroga o valor entra como
+linha nova, e o site mostra como começo o "desde" da primeira linha com o mesmo valor (na tabela "O salário ao longo do
+tempo", a linha nova sai com "mantém o valor"). Quando as normas lidas não mostram desde quando o valor vale, o arquivo
+marca a linha (6º elemento de `v`, `vv` e `vs`; 7º de `h`), e o site não escreve "desde" em lugar nenhum: na tabela do
+tempo, sai "não confirmado".
 
 **Troca já marcada (a posse de 06/01/2027, EC 111/2021)**: quem está no cargo é decidido pela data (`de` conta, `ate`
 não: no dia da troca, o cargo já é de quem entra), e a data é a de Brasília (`util.hoje_brasil()`), não a da máquina: o
