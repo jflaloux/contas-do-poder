@@ -1275,7 +1275,13 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
   const dBolso = !bolso ? null : bolso.lei ? `O subsídio de cada vereador ${de} é de ${reaisC(bolso.m)} por mês (desde ${MESES[(bolso.lei % 100) - 1]}/${Math.floor(bolso.lei / 100)})` : `Um vereador ${de} recebe ${reais(bolso.m)} por mês (mediana de ${ANO_LISTA}, bruto)`;
   const descBolso = bolso && custo > 0 ? [`${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`,
     `${dBolso}. A Câmara custou ${reais(custo / 12)} por mês em ${ano}.`, `${dBolso}.`].find((t) => t.length <= 155) : null;
-  const descricao = descBolso ? descBolso : custo > 0
+  // C-032: cidade sem a folha da Câmara (nem a das capitais, nem a que o Tribunal de Contas publica por pessoa): o teto do vereador e o custo da Câmara.
+  // Sem o custo nas contas, ou com um valor que parece errado (o mesmo critério da página), a frase muda e o número não vai
+  const teto = !(CAM.meta.cidades || {})[cod] && !vi && FAIXAS.length && pop > 0 ? FAIXAS[faixaDe(pop)][1] * MUN.meta.teto_deputado_estadual : 0;
+  const descTeto = !teto ? null : `Um vereador ${de} pode receber até ${reais(teto)} por mês (teto da Constituição).`
+    + (temCustoCid([cod, n, uf, pop, 0, nv, custo]) ? ` A Câmara custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.`
+      : custo > 0 ? (nv ? ` A Câmara tem ${nv} vereadores.` : "") : " O gasto da Câmara não aparece nas contas do Tesouro Nacional.");
+  const descricao = descTeto ? descTeto : descBolso ? descBolso : custo > 0
     ? `Custou ${reais(custo / 12)} por mês em ${ano}${nv ? `, com ${nv} vereadores` : ""}.${vi && vi.med ? ` Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto).` : ""} Contas entregues ao Tesouro Nacional, com a fonte.`
     : `${vi && vi.med ? `Um vereador recebe ${reais(vi.med)} por mês (valor típico, bruto). ` : ""}O gasto da Câmara ${de} (${uf}) não aparece nas contas do Tesouro Nacional.${vi && vi.med ? "" : " Veja o teto do salário do vereador, com a fonte."}`;
   // nas capitais, a lista dos vereadores em HTML (nome, partido, valor por mês, link), do maior para o menor custo por mês
@@ -1288,7 +1294,7 @@ for (const [cod, n, uf, pop, , nv, custo, ano, sm] of MUN.m) {
     + tabelaCargo(`Vereadores ${de}: valor por mês`, vers, { sub: (q) => q.pt || "sem partido", gastos: "Verba do gabinete" }) + tabelaExtra(`Vereadores ${de} sem ${ANO_LISTA} completo`, LV.extra, { sub: (q) => q.pt || "sem partido" }) + "</section>" : "";
   const dc2 = detalheCidadeHTML(cod, n, uf, pop, custo, nv, sm, ano, porPessoa, !!cg);
   const trilhaCid = ESTADOS[uf] ? [["Cidades", "/cidades"], [ESTADOS[uf], `/cidades/${uf.toLowerCase()}`], [n, null]] : [];
-  paginas.push([caminho, pagina(caminho, titulo, descricao.length <= 155 ? descricao : descricao.replace(/ Contas entregues ao Tesouro Nacional, com a fonte\./, " Com a fonte."),  trilhaHTML(trilhaCid) + resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, dc2.topo + destaqueCidade(cod, n, pop, custo) + dc2.resto() + listaVer), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` }, ld: [trilhaLD(trilhaCid)] })]);
+  paginas.push([caminho, pagina(caminho, titulo, descTeto || descricao.length <= 155 ? descricao : descricao.replace(/ Contas entregues ao Tesouro Nacional, com a fonte\./, " Com a fonte."),  trilhaHTML(trilhaCid) + resumoHTML(`Câmara Municipal · ${ESTADOS[uf] || uf}`, `${n} (${uf})`, texto, dc2.topo + destaqueCidade(cod, n, pop, custo) + dc2.resto() + listaVer), { about: { "@type": "GovernmentOrganization", name: `Câmara Municipal ${de} (${uf})` }, ld: [trilhaLD(trilhaCid)] })]);
 }
 
 
