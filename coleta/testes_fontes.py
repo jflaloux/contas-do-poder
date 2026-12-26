@@ -3493,17 +3493,22 @@ def _mes_em_curso(caso):
 def _lista_do_piaui_que_nao_abre(caso):
     """O caso que motivou o aviso, como a coleta do Piauí o grava de verdade: o SAPL da Alepi não responde (ConnectionError, como
     na rodada do GitHub de 22/12/2026), e a coleta anota duas recusas de leitura, a da lista (em_exercicio.csv) e a dos mandatos
-    (mandatos_sapl.csv). Prova que (1) a coleta segue sem erro e nem a trava da montagem nem a conferência barram; (2) os dados
-    ficam como estavam (os dois arquivos e quem está no cargo na montagem); (3) a situação pública diz desde quando a lista
-    não abre e de que dia é a que o site usa. Sem rede: o SAPL, o portal e os arquivos do TSE são de teste, e tudo é gravado
-    numa cópia temporária da pasta do Piauí."""
+    (mandatos_sapl.csv). Prova que (1) a coleta, chamada dentro do registro de verdade (onde.registrar), segue sem erro e fica
+    anotada como certa (falhas 0), e nem a trava da montagem nem a conferência barram; (2) os dados ficam como estavam (os dois
+    arquivos e quem está no cargo na montagem); (3) a situação pública diz desde quando a lista não abre e de que dia é a que
+    o site usa. E os dois casos em que a falha continua como "A coleta falhou": a lista cai e os mandatos perdem cobertura (a
+    gravação recusada marca a falha da coleta); a lista abre e só os mandatos falham. Sem rede: o SAPL, o portal e os arquivos
+    do TSE são de teste, e tudo é gravado numa pasta temporária (a cópia da pasta do Piauí, as recusas e o registro)."""
     try:
-        r = _piaui_sem_sapl()
+        r = _piaui_sem_sapl("tudo")
     except Exception as e:  # noqa: BLE001 — no código de antes, o caso falha em vez de derrubar a suíte
         caso(f"lista do PI: o teste monta ({type(e).__name__}: {str(e)[:100]})", False)
         return
     caso("lista do PI: sem o SAPL, a coleta segue (sem erro) e grava as duas recusas de leitura, a da lista e a dos mandatos",
          r["erro"] is None and r["recusas"] == {"em_exercicio.csv": "leitura", "mandatos_sapl.csv": "leitura"})
+    caso("lista do PI: o registro da coleta (onde.registrar, de verdade) sai como coleta certa, com falhas 0",
+         r["registro"].get("falhas") == 0 and r["registro"].get("ultimo_sucesso") == r["registro"].get("ultima_tentativa")
+         and r["registro"].get("ultimo_sucesso", "")[:10] == r["hoje_iso"] and "ultimo_erro" not in r["registro"])
     caso("lista do PI: nem a trava da montagem nem a conferência barram (as mesmas checagens do lugar, nenhuma parte recusada)",
          r["checagens_depois"] == r["checagens_antes"] and r["partes_recusadas"] == [])
     caso("lista do PI: a lista e os mandatos gravados ficam como estavam, e a montagem põe no cargo as mesmas pessoas",
@@ -3514,9 +3519,30 @@ def _lista_do_piaui_que_nao_abre(caso):
          == f"A lista oficial de quem está em exercício não abriu desde {r['hoje']}: o site usa a de {r['lista_de']}.")
     caso("lista do PI: fora dos problemas da rodada, e em \"listas_antigas\" do resumo",
          "assembleias/pi" not in r["problemas"] and [i["fonte"] for i in r["listas_antigas"]] == ["assembleias/pi"])
+    falhou = lambda r: (r["site"]["situacao"] == "falhou" and r["site"]["texto"].startswith(f"A coleta falhou desde {r['hoje']}")
+                        and "assembleias/pi" in r["problemas"] and r["listas_antigas"] == [])
+    try:
+        a = _piaui_sem_sapl("mandatos_curtos")
+        b = _piaui_sem_sapl("so_mandatos")
+    except Exception as e:  # noqa: BLE001
+        caso(f"lista do PI: os casos de falha montam ({type(e).__name__}: {str(e)[:100]})", False)
+        return
+    caso("lista do PI: a lista cai e os mandatos perdem cobertura: a gravação é recusada (fica o arquivo), a coleta fica com a "
+         "falha no registro e a situação diz \"A coleta falhou\", não \"lista antiga\"",
+         a["erro"] is None and a["recusas"] == {"em_exercicio.csv": "leitura", "mandatos_sapl.csv": "cobertura"}
+         and a["registro"].get("falhas") == 1 and "perda de cobertura" in a["registro"].get("ultimo_erro", "")
+         and a["arquivos_antes"] == a["arquivos_depois"] and falhou(a))
+    caso("lista do PI: a lista abre e só os mandatos falham: a lista é gravada, a recusa dos mandatos fica sozinha e a situação "
+         "diz \"A coleta falhou\", não \"lista antiga\"",
+         b["erro"] is None and b["recusas"] == {"mandatos_sapl.csv": "leitura"} and b["registro"].get("falhas") == 0
+         and b["arquivos_antes"]["mandatos_sapl.csv"] == b["arquivos_depois"]["mandatos_sapl.csv"]
+         and b["lista_de"] == b["hoje"] and falhou(b))
 
 
-def _piaui_sem_sapl():
+def _piaui_sem_sapl(sapl_caso):
+    """A coleta do Piauí de verdade, dentro de onde.registrar, com o SAPL de teste (`sapl_caso`): "tudo" (nada responde),
+    "mandatos_curtos" (as legislaturas respondem, a lista não, e os mandatos vêm com 2 linhas: a gravação perde cobertura) ou
+    "so_mandatos" (a lista vem inteira, com os nomes da lista gravada, e os mandatos não respondem)."""
     import contextlib
     import csv
     import hashlib
@@ -3526,6 +3552,7 @@ def _piaui_sem_sapl():
     from pathlib import Path
     from unittest import mock
 
+    import pandas as pd
     import requests
 
     from . import conferir, onde, situacao, util
@@ -3543,14 +3570,24 @@ def _piaui_sem_sapl():
 
     agora = situacao.datetime.now()
     md5 = lambda arq: hashlib.md5(arq.read_bytes()).hexdigest()
+    legs = {"results": [{"id": 20, "numero": 20, "data_inicio": "2023-02-01", "data_fim": "2099-01-31"}]}
     with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
         tmp = Path(tmp)
         pasta = tmp / "pi"
         shutil.copytree(pi.PASTA, pasta)
+        with open(pasta / "em_exercicio.csv", encoding="utf-8") as f:
+            nomes = [l["nome"] for l in csv.DictReader(f)]
+        curtos = pd.DataFrame([{"nome": n, "titular": True, "inicio": "2023-02-01", "fim": "", "observacao": ""} for n in nomes[:2]])
+        get, todas, mandatos = {
+            "tudo": (sem_resposta, sem_resposta, sem_resposta),
+            "mandatos_curtos": (lambda *a, **k: legs, sem_resposta, lambda *a, **k: curtos.copy()),
+            "so_mandatos": (lambda *a, **k: legs, lambda *a, **k: [{"nome_parlamentar": n, "ativo": True} for n in nomes],
+                            sem_resposta)}[sapl_caso]
         for alvo, nome, valor in (
                 (pi, "PASTA", pasta), (util, "_arquivo_eventos", lambda lugar_: tmp / f"recusas_{lugar_}.json"),
-                (util, "_eventos", None), (util, "_fonte_atual", "assembleias/pi"),
-                (sapl, "_get", sem_resposta), (sapl, "_todas", sem_resposta), (sapl, "mandatos", sem_resposta),
+                (util, "_eventos", None), (util, "_fonte_atual", None), (util, "_recusas", []),
+                (onde, "_arquivo", lambda lugar_: tmp / f"coletas_{lugar_}.json"),
+                (sapl, "_get", get), (sapl, "_todas", todas), (sapl, "mandatos", mandatos),
                 (pi, "_sessao", lambda: Portal()), (pi, "_meses", lambda: []), (pi, "_coletar_verba", lambda meses: None),
                 (pi, "_coletar_folha", lambda meses, alvos: None), (pi, "_alvos", lambda vb, tse: []),
                 (ac, "tse_2022", lambda uf: {}), (ac, "partido_2026", lambda uf: {}), (pi, "log", lambda *a, **k: None)):
@@ -3565,9 +3602,11 @@ def _piaui_sem_sapl():
         no_cargo_antes, checagens_antes = montagem()
         erro = None
         try:
-            pi.coletar()
+            with onde.registrar("assembleias", pi):
+                pi.coletar()
         except Exception as e:  # noqa: BLE001
             erro = e
+        registro = dict(onde.ler(onde.LUGAR).get("assembleias/pi") or {})
         arquivos_depois = {a: md5(pasta / a) for a in arquivos}
         no_cargo_depois, checagens_depois = montagem()
         recusas = {Path(arq).name: util.tipo_da_recusa(ev) for arq, ev in util.ler_recusas().items() if ev.get("estado") == "recusado"}
@@ -3575,8 +3614,6 @@ def _piaui_sem_sapl():
         with open(pasta / "em_exercicio.csv", encoding="utf-8") as f:
             visto = max(l["visto_em"] for l in csv.DictReader(f))[:10]
         fechado = vc.ultimo_mes_fechado()
-        coleta = {"assembleias/pi": {"ultimo_sucesso": agora.isoformat(timespec="seconds"), "falhas": 0}}
-        pilha.enter_context(mock.patch.object(onde, "ler", lambda lugar_: coleta if lugar_ == "brasil" else {}))
         pilha.enter_context(mock.patch.object(situacao, "_ultimos_meses", lambda: {"assembleias/pi": fechado}))
         for nome, valor in (("PROCESSADOS", tmp), ("SAIDA_MD", tmp / "situacao.md"), ("SAIDA_JSON", tmp / "situacao.json"),
                             ("SAIDA_SITE", tmp / "situacao-site.json"), ("SAIDA_RODADA", tmp / "rodada-resumo.json")):
@@ -3586,11 +3623,11 @@ def _piaui_sem_sapl():
                     if f["id"] == "assembleias/pi")
         resumo = json.loads((tmp / "rodada-resumo.json").read_text(encoding="utf-8"))
     br = lambda iso: f"{iso[8:10]}/{iso[5:7]}/{iso[:4]}"
-    return {"erro": erro, "recusas": recusas, "partes_recusadas": partes, "arquivos_antes": arquivos_antes,
+    return {"erro": erro, "registro": registro, "recusas": recusas, "partes_recusadas": partes, "arquivos_antes": arquivos_antes,
             "arquivos_depois": arquivos_depois, "no_cargo_antes": no_cargo_antes, "no_cargo_depois": no_cargo_depois,
             "checagens_antes": checagens_antes, "checagens_depois": checagens_depois, "site": site,
-            "hoje": br(agora.date().isoformat()), "lista_de": br(visto), "problemas": resumo["historico"][-1]["problemas"],
-            "listas_antigas": resumo.get("listas_antigas", [])}
+            "hoje": br(agora.date().isoformat()), "hoje_iso": agora.date().isoformat(), "lista_de": br(visto),
+            "problemas": resumo["historico"][-1]["problemas"], "listas_antigas": resumo.get("listas_antigas", [])}
 
 
 def _situacao_da_lista_antiga(caso):
