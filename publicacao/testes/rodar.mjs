@@ -647,6 +647,13 @@ const PAGINAS = [
     depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "${AL_GOV.gov.n}" && new Date().toISOString().slice(0, 10) === "2027-01-06" ? [] : ["relógio ou h1 errado: " + (h1 && h1.textContent) + " " + new Date().toISOString()]; })()` },
   { nome: "posse-relogio-0601-0030", url: "/governador/al", relogio: "2027-01-06T00:30:00-03:00", semPagina: [/Eleito para 2027–2030/], pagina: [/Quem governou desde 2023/],
     depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "JHC" ? [] : ["o h1 devia ser JHC: " + (h1 && h1.textContent)]; })()` },
+  // a linha «Atualizado em 06/01/2027»: pelo dia do navegador, de 06/01 a 31/01; em 01/02 some sem esperar outro build
+  ...[["0601", "2027-01-06T00:30:00-03:00", 1], ["3101", "2027-01-31T23:30:00-03:00", 1], ["0102", "2027-02-01T00:30:00-03:00", 0], ["0501", "2027-01-05T23:30:00-03:00", 0]].map(([nome, relogio, n]) => ({ nome: `posse-linha-${nome}`, url: "/governador/al", relogio,
+    depois: `(() => { const x = [...document.querySelectorAll("#atualizado-posse")]; return x.length === ${n} && x.every((e) => e.textContent === "Atualizado em 06/01/2027: posse do mandato 2027–2030." && e.getClientRects().length) ? [] : ["linhas da posse: " + x.length]; })()` })),
+  // /governadores é HTML pronto, que o app não redesenha: a linha que o build pôs sai em 01/02
+  ...[["3101", "2027-01-31T12:00:00-03:00", 1], ["0102", "2027-02-01T00:30:00-03:00", 0]].map(([nome, relogio, n]) => ({ nome: `posse-linha-governadores-${nome}`, url: "/governadores", relogio,
+    simular: (c) => (c === "/governadores" ? { status: 200, tipo: "text/html; charset=utf-8", corpo: fs.readFileSync(path.join(PUBLICAR, "governadores.html"), "utf8").replace('<section class="bloco" id="cargo">', '<p class="nota" id="atualizado-posse">Atualizado em 06/01/2027: posse do mandato 2027–2030.</p><section class="bloco" id="cargo">') } : null),
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const x = document.querySelectorAll("#atualizado-posse").length; return x === ${n} ? [] : ["linhas da posse em /governadores: " + x]; })()` })),
   // build de antes da posse e navegador depois dela: a página de quem saiu passa ao passado (fora do cargo, com a data de saída)
   { nome: "posse-relogio-pessoa-que-saiu", url: ENDERECOS[AL_GOV.gov.id] ? `/${ENDERECOS[AL_GOV.gov.id]}` : null, relogio: "2027-01-06T00:30:00-03:00", pagina: [/Fora do cargo hoje/i],
     sem: [/No cargo/] },

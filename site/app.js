@@ -3632,6 +3632,9 @@
       delete e.el;
     }
   }
+  // a linha do alto da página do governador, de 06 a 31/01/2027 (a mesma do gerar.mjs, linhaPosseHTML, aqui pelo dia do navegador)
+  const linhaPosse = (e) => (String((e.gov || {}).de || "") >= "2027-01-06" && hojeBR() >= "2027-01-06" && hojeBR() <= "2027-01-31"
+    ? h("p", { class: "nota", id: "atualizado-posse" }, "Atualizado em 06/01/2027: posse do mandato 2027–2030.") : null);
   // quem tem duas linhas seguidas no mesmo cargo (o reeleito) aparece com uma só
   const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...q, de: r[j].de, obs: [...new Set([r[j].obs, q.obs].filter(Boolean))].join("; ") || undefined }; else r.push(q); return r; }, []);
   // o texto da lei (el.v[3]) já diz o dia em que o valor começa a valer ("a partir de 06/01/2027"): a data aparece uma vez só
@@ -6151,7 +6154,7 @@
     if (S.gov) {
       const e = GOV.porUF[S.gov];
       document.title = `Salário do governador ${deUF(e.uf)}${incerto(e) ? "" : ` (${e.gov.n})`} | Contas do Poder`;
-      app.append(...[trilhaHTML([["Governadores", "/governadores"], [ESTADOS[e.uf] || e.uf, null]]), secGovernador(e), secAssembleia(e.uf),
+      app.append(...[trilhaHTML([["Governadores", "/governadores"], [ESTADOS[e.uf] || e.uf, null]]), linhaPosse(e), secGovernador(e), secAssembleia(e.uf),
         secCompartilhar(specGov(e), `A imagem e o texto mostram o salário do cargo ${deUF(e.uf)} e de onde vem o valor.`),
         recolherNoCelular(secGovernadores(e), "governadores-aqui", "Ver os governadores", true), blocoErro(`${tituloGov(e)} ${deUF(e.uf)}`, fontesGov(e), `governador/${e.uf.toLowerCase()}`)].filter(Boolean));
       navSecoes(["governador", "assembleia", "resumo", "governadores", "entenda", "fontes"], { assembleia: casaUF(e.uf) });
@@ -6217,6 +6220,9 @@
   }
   // pular para o conteúdo, tema claro/escuro e impressão: não dependem dos dados e funcionam desde o primeiro quadro
   function ligarConforto() {
+    // a linha da posse some em 01/02/2027 também no HTML pronto que o app não redesenha (/governadores), antes do build que a tira
+    const posse = document.getElementById("atualizado-posse");
+    if (posse && hojeBR() > "2027-01-31") posse.remove();
     // o "#app" do link de pular não pode virar um endereço (o app lê o # como seção): o foco vai direto para o conteúdo
     const pular = $("#pular");
     if (pular) pular.addEventListener("click", (ev) => { ev.preventDefault(); const a = $("#app"); if (a) { a.focus({ preventScroll: true }); a.scrollIntoView(); } });

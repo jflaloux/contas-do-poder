@@ -114,6 +114,25 @@ for (const e of GOV.filter((x) => x.el)) {
 }
 // o RJ depois da posse: a frase do salário não fala do governador em exercício pago pelo tribunal
 assert.doesNotMatch(ler(depois, "governador/rj"), /não recebe esse valor/, "RJ: sem a frase do governador em exercício");
+// C-029c: a linha «Atualizado em 06/01/2027» no alto das 27 páginas de governador e de /governadores, de 06/01 a 31/01; antes e depois, nenhuma
+const LINHA_POSSE = '<p class="nota" id="atualizado-posse">Atualizado em 06/01/2027: posse do mandato 2027–2030.</p>';
+const DE_GOV = [...GOV.map((e) => `governador/${e.uf.toLowerCase()}`), "governadores"];
+const comLinha = (saida) => DE_GOV.filter((c) => ler(saida, c).includes(LINHA_POSSE)).length;
+assert.equal(comLinha(antes), 0, "véspera: sem a linha da posse");
+assert.equal(comLinha(depois), 28, "06/01: a linha nas 27 páginas de governador e em /governadores");
+assert.equal(comLinha(build("jan31", "2027-01-31")), 28, "31/01: a linha ainda está");
+assert.equal(comLinha(build("fev02", "2027-02-02")), 0, "02/02 (a rodada de terça): sem a linha");
+for (const c of DE_GOV) assert.ok(!/com posse em 06\/01\/2027/.test(ler(depois, c)), `${c}: a linha não pode usar a frase que rotina/posse_2027.py procura`);
+// sem o dado (um estado sem o bloco "el" e ainda com o governador antigo), sem a linha na página dele e em /governadores
+{
+  const dd = path.join(tmp, "dados-sem-al"); fs.mkdirSync(dd);
+  const arq = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "governadores.json"), "utf8"));
+  delete arq.e.find((e) => e.uf === "AL").el;
+  fs.writeFileSync(path.join(dd, "governadores.json"), JSON.stringify(arq));
+  const s = build("sem-al", "2027-01-06", dd);
+  assert.ok(!ler(s, "governador/al").includes(LINHA_POSSE) && !ler(s, "governadores").includes(LINHA_POSSE), "sem o eleito no cargo, sem a linha");
+  assert.ok(ler(s, "governador/ac").includes(LINHA_POSSE), "os outros estados seguem com ela");
+}
 // bens declarados (decisão de 18/12/2026): com um bens.json que tem "el" (montado aqui), a página do eleito e a do reeleito pedem o arquivo desde 06/01; quem sai (null) não
 {
   const real = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "bens.json"), "utf8"));

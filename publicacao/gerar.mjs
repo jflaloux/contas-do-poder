@@ -64,6 +64,11 @@ function aplicarPosse(es, hoje) {
   }
 }
 aplicarPosse(GOV.e, HOJE);
+// C-029c: de 06 a 31/01/2027, as páginas em que o governador da posse já aparece dizem no alto que foram atualizadas. Sai do próprio build (não depende
+// do lastmod.json nem da tarefa da posse). O app.js (linhaPosse) faz o mesmo pelo dia do navegador, e tira a linha em 01/02 sem esperar outro build
+const POSSE = "2027-01-06";
+const entrouNaPosse = (e) => HOJE >= POSSE && String((e.gov || {}).de || "") >= POSSE;
+const linhaPosseHTML = (vale) => (vale && HOJE <= "2027-01-31" ? '<p class="nota" id="atualizado-posse">Atualizado em 06/01/2027: posse do mandato 2027–2030.</p>' : "");
 // o aviso de quem recebe pelo tribunal só vale para o governador do dia enquanto o exercício dura (e.ot.ate vazio)
 const otVigente = (e) => (e.ot && !e.ot.ate ? e.ot : null);
 // Judiciário (tribunais superiores, CNJ e PGR): uma página por pessoa e órgão, com k = "t"; o mês a mês (t, tc, ti, nm)
@@ -1160,7 +1165,7 @@ for (const e of GOV.e) {
     : e.recebe ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}, mas ${e.gov.n} ${e.recebe.curto}. Com a fonte e a lei de cada valor.`
     : `${reais(e.v[0])} por mês, bruto: o salário ${e.gov.ex ? "do governador em exercício" : fem ? "da governadora" : "do governador"} ${deUF(e.uf)}, o ${pos}º maior entre os 27 estados. Com a fonte e a lei de cada valor.`;
   const trilha = [["Governadores", "/governadores"], [ESTADOS[e.uf] || e.uf, null]];
-  paginas.push([caminho, pagina(caminho, titulo, descricao, trilhaHTML(trilha) + resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto) + governadorHTML(e), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` }, ld: [trilhaLD(trilha)] })]);
+  paginas.push([caminho, pagina(caminho, titulo, descricao, trilhaHTML(trilha) + linhaPosseHTML(entrouNaPosse(e)) + resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto) + governadorHTML(e), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` }, ld: [trilhaLD(trilha)] })]);
 }
 
 // ------------------------------------------------------------------ cidades (as 5.569 câmaras municipais)
@@ -1288,9 +1293,9 @@ const FONTE_CAMARA_GASTOS = "https://www.camara.leg.br/transparencia/gastos-parl
 const mil = (v) => `R$ ${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
 const NOTA_BOLSO = "Valores por mês: o que vai para o bolso (salário e auxílios, em valor bruto). A verba do gabinete não foi lida na fonte e fica de fora: não é zero, é dado que falta. Em ordem do maior para o menor valor, em média em " + ANO_LISTA + "; só quem está no cargo hoje e teve pelo menos 3 meses no ano. Cada nome leva à página da pessoa, com o mês a mês e o link da fonte de cada valor.";
 const NOTA_CUSTO = "Custo por mês: o que vai para o bolso (salário, 13º e auxílios, em valor bruto) mais os gastos do mandato pagos com dinheiro público. A ajuda de custo, paga de uma vez, fica fora do valor por mês. Em ordem do maior para o menor custo por mês, em média em " + ANO_LISTA + "; só quem está no cargo hoje e teve pelo menos 3 meses no ano. Cada nome leva à página da pessoa, com o mês a mês e o link da fonte de cada valor.";
-function paginaCargo({ caminho, titulo, descricao, rotulo, h1, intro, resumo, tabela, nota, trilha, extras = [] }) {
+function paginaCargo({ caminho, titulo, descricao, rotulo, h1, intro, resumo, tabela, nota, trilha, extras = [], alto = "" }) {
   if (descricao.length > 155) console.warn(`AVISO: descrição de ${caminho} com ${descricao.length} caracteres`);
-  const corpo = trilhaHTML(trilha) + `<section class="bloco" id="cargo"><p class="rotulo">${esc(rotulo)}</p><h1 class="titulo-pagina">${esc(h1)}</h1>`
+  const corpo = trilhaHTML(trilha) + alto + `<section class="bloco" id="cargo"><p class="rotulo">${esc(rotulo)}</p><h1 class="titulo-pagina">${esc(h1)}</h1>`
     + `<ul class="lista nota">${[...intro, ...(BRASIL.ok && ["deputados-federais", "senadores", "governadores"].includes(caminho) ? [`<strong>No país:</strong> os números de cada cargo em <a href="/brasil">O Brasil em números</a>.`] : [])].map((l) => `<li>${l}</li>`).join("")}</ul><p class="destaque">${esc(resumo)}</p>${tabela}<p class="nota">${nota}</p></section>`;
   paginas.push([caminho, pagina(caminho, titulo, descricao, corpo, { carregando: false, leve: true, ld: [trilhaLD(trilha)], extras })]);
 }
@@ -1430,6 +1435,7 @@ if (BRASIL.ok) {
         "<strong>Bruto, por mês:</strong> antes do imposto e da previdência. É o valor do cargo, e nem sempre é o que a pessoa recebe: quem é servidor de carreira pode escolher o salário do cargo de origem, e o governador em exercício pode continuar recebendo pelo próprio órgão. Onde isso acontece, a linha diz.",
         `<strong>Limite:</strong> nenhum governador pode ganhar mais que um ministro do STF (${SUBSIDIO_TXT}).`],
       resumo: `Mediana dos ${GOV.e.length} estados: ${reais(mg)} por mês, o salário do cargo de governador.`,
+      alto: linhaPosseHTML(GOV.e.every(entrouNaPosse)),
       tabela: `<div class="rolagem" tabindex="0" role="region" aria-label="Governadores: salário do cargo por estado"><table class="tabela-gov"><thead><tr><th>Estado</th><th class="num">Subsídio do cargo de governador</th><th class="num">Subsídio do cargo de vice</th></tr></thead><tbody>${linhas}</tbody></table></div>`,
       nota: "Em ordem do maior para o menor salário do cargo. É o valor fixado para o cargo no estado; a página de cada um mostra quem governa hoje, a lei e, onde a folha de pagamento abre, o que foi pago mês a mês.", trilha: [["Governadores", null]] });
   }
