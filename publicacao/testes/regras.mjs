@@ -245,9 +245,11 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   const pessoasH = htmls.filter((r) => caminhosPessoa.has(r.replace(/\.html$/, "")) || /^est-/.test(r));
   // 1. título de cada pessoa: "Nome (cargo[, UF | de cidade]): ... | Contas do Poder"; descrição até 155 caracteres
   let semCargo = [], longas = [], pessoasN = 0;
+  // quem está em exercício sem saber o que recebe (incerto): "Nome, governador em exercício de X", sem prometer valor
+  const semValor = new Set(lerDados("governadores.json").e.filter((e) => e.recebe && e.recebe.incerto).map((e) => `${END[e.gov.id]}.html`));
   for (const r of pessoasH) {
     const h = lerH(r), t = tituloDe(h), d = descDe(h); pessoasN++;
-    if (!/^.+ \(.+\): .+ \| Contas do Poder$/.test(t)) semCargo.push(`${r}: ${t}`);
+    if (!(semValor.has(r) ? /^.+, governadora? em exercício d[aeo]s? .+ \| Contas do Poder$/ : /^.+ \(.+\): .+ \| Contas do Poder$/).test(t)) semCargo.push(`${r}: ${t}`);
     if (d.length > 155 || d.length < 40) longas.push(`${r} (${d.length})`);
   }
   confere(`o título de ${pessoasN} páginas de pessoa tem o cargo e o lugar`, semCargo.length === 0 && pessoasN > 3000, `${semCargo.length} fora do modelo: ${semCargo.slice(0, 3).join(" | ")}`);

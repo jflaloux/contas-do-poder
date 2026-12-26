@@ -291,6 +291,10 @@ const BAL_ACERTO = BAL ? BAL.p.find((b) => b.u > b.r.t) : null;
 const BAL_NEG = BAL ? BAL.p.find((b) => ["c", "o", "e"].some((c) => b[c].m < 0 && b[c].n >= 1)) : null;
 const BAL_LIC = BAL ? BAL.p.find((b) => b.r.lic > 0) : null;
 const BAL_CURTO = BAL ? BAL.p.find((b) => b.mc < 1 && b.mc > 0) : null;
+// Alagoas: quem está no cargo antes da posse de 06/01/2027 (dos dados), e se não sabemos o que recebe (em exercício, sem a titularidade: 12/2026)
+const AL_GOV = JSON.parse(fs.readFileSync(path.join(SITE, "dados", "governadores.json"), "utf8")).e.find((e) => e.uf === "AL");
+const AL_HOJE = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+const AL_INCERTO = !!(AL_GOV.recebe && AL_GOV.recebe.incerto && AL_GOV.el && AL_HOJE < AL_GOV.el.de);
 const BAL_PESSOA = BAL ? BAL.p.find((b) => b.k === "d" && b.u > 0 && b.u <= b.r.t && b.c.p !== undefined && b.mc >= 3 && !b.rel && ENDERECOS[b.id]) : null;
 // C-021: cada fonte fora de dia em situacao.json (atrasada, atraso da fonte, falhou, congelada) tem, na página afetada, a linha "Dados até <mês>: <motivo> Ver Atualização dos dados" com o link
 // para a linha dela em /atualizacao (o texto vem do arquivo: o teste lê o mesmo situacao.json); a página em dia não ganha nada. Folhas e prefeituras congeladas já tinham a linha própria (outros testes).
@@ -587,13 +591,13 @@ const PAGINAS = [
   // o app.js troca pela data do navegador: com a posse "já passada" no arquivo, o eleito vira o governador e quem saiu vai para o histórico, uma linha só para o reeleito
   // a troca pelo relógio do próprio navegador (hoje em Brasília = relógio - 3 h): 05/01/2027 23:30 e 21:00 (já é 06/01 em UTC) ainda são a véspera; 06/01 00:30 é a posse
   { nome: "posse-relogio-0501-2330", url: "/governador/al", relogio: "2027-01-05T23:30:00-03:00", pagina: [/Eleito para 2027–2030: JHC/], ter: [["#gov-eleito", 1]],
-    depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "Paulo Dantas" ? [] : ["o h1 devia ser Paulo Dantas: " + (h1 && h1.textContent)]; })()` },
+    depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "${AL_GOV.gov.n}" ? [] : ["o h1 devia ser ${AL_GOV.gov.n}: " + (h1 && h1.textContent)]; })()` },
   { nome: "posse-relogio-0501-2100-utc-ja-06", url: "/governador/al", relogio: "2027-01-05T21:00:00-03:00", pagina: [/Eleito para 2027–2030: JHC/], ter: [["#gov-eleito", 1]],
-    depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "Paulo Dantas" && new Date().toISOString().slice(0, 10) === "2027-01-06" ? [] : ["relógio ou h1 errado: " + (h1 && h1.textContent) + " " + new Date().toISOString()]; })()` },
+    depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "${AL_GOV.gov.n}" && new Date().toISOString().slice(0, 10) === "2027-01-06" ? [] : ["relógio ou h1 errado: " + (h1 && h1.textContent) + " " + new Date().toISOString()]; })()` },
   { nome: "posse-relogio-0601-0030", url: "/governador/al", relogio: "2027-01-06T00:30:00-03:00", semPagina: [/Eleito para 2027–2030/], pagina: [/Quem governou desde 2023/],
     depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "JHC" ? [] : ["o h1 devia ser JHC: " + (h1 && h1.textContent)]; })()` },
   // build de antes da posse e navegador depois dela: a página de quem saiu passa ao passado (fora do cargo, com a data de saída)
-  { nome: "posse-relogio-pessoa-que-saiu", url: ENDERECOS["gov-al-paulo-dantas"] ? `/${ENDERECOS["gov-al-paulo-dantas"]}` : null, relogio: "2027-01-06T00:30:00-03:00", pagina: [/Fora do cargo hoje/i],
+  { nome: "posse-relogio-pessoa-que-saiu", url: ENDERECOS[AL_GOV.gov.id] ? `/${ENDERECOS[AL_GOV.gov.id]}` : null, relogio: "2027-01-06T00:30:00-03:00", pagina: [/Fora do cargo hoje/i],
     sem: [/No cargo/] },
   // ano sem salário mínimo conhecido (2027, antes de o dados pôr o valor em meta.salario_minimo): a página mostra o valor em reais e nunca "0 salários mínimos"; o mês da posse, único publicado, leva a nota
   { nome: "governador-so-mes-da-posse-sem-salario-minimo", semSalarioMinimo: true, url: ENDERECOS["gov-al-paulo-dantas"] ? `/${ENDERECOS["gov-al-paulo-dantas"]}` : null,
@@ -619,6 +623,32 @@ const PAGINAS = [
   { nome: "estado-al-depois-da-posse", url: "/governador/al", simular: (c) => { if (c !== "/dados/governadores.json") return null; const d = lerDados("governadores.json"); d.e.forEach((e) => { if (e.el) e.el.de = "2000-01-01"; }); return JSON.stringify(d); },
     pagina: [/Quem governou desde 2023/], semPagina: [/Eleito para 2027–2030/],
     depois: `(() => { const f = [], h1 = document.querySelector("h1"); if (!h1 || h1.textContent.trim() !== "JHC") f.push("o h1 não é o eleito: " + (h1 && h1.textContent)); if (!document.body.textContent.includes("Paulo Dantas") || !document.body.textContent.includes("06/01/2027")) f.push("quem saiu não está em 'quem governou', com a data"); return f; })()` },
+  // Alagoas em exercício sem saber o que recebe: nada diz nem sugere que recebe o subsídio do cargo; da saída do vice, só o mês
+  { nome: "al-exercicio-incerto", url: AL_INCERTO ? "/governador/al" : null, pagina: [/Não sabemos se [^.]+ recebe esse valor ou o de deputado estadual: ele assumiu sem a titularidade do cargo/],
+    semPagina: [/Ganha mais que/, /09\/10\/2026/, /9 de outubro/],
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const f = [], t = (s) => (document.querySelector(s) || {}).textContent || "";
+      if (!/^Subsídio do cargo/.test(t("#governador .estatistica .rotulo"))) f.push("o rótulo do alto sugere que o salário é dele: " + t("#governador .estatistica .rotulo"));
+      if (!/não sabemos se ele recebe esse valor/.test(t("#cargos-estado"))) f.push("a linha do cargo na tabela");
+      const atos = [...document.querySelectorAll("#governador a")].filter((a) => /Fonte\\s+oficial/.test(a.textContent)).length; if (atos !== ${AL_GOV.oc.filter((o) => o.u).length}) f.push("fontes oficiais: " + atos);
+      if (!/out\\/2026/.test(t("#governador"))) f.push("a saída do vice com o mês");
+      if (/Contracheque\\s+mês/.test(t("#governador"))) f.push("o link do alto promete um contracheque");
+      const vice = [...document.querySelectorAll("#cargos-estado tbody tr")].find((l) => /^Vice/.test(l.textContent)); if (!vice || !/cargo vago hoje/.test(vice.textContent)) f.push("a linha do vice não diz que o cargo está vago: " + (vice && vice.textContent));
+      if (document.title !== "Salário do governador de Alagoas | Contas do Poder") f.push("o título leva o nome: " + document.title);
+      const de = [...document.querySelectorAll("#governador p")].find((p) => /^De onde vem o valor/.test(p.textContent)); if (!de || /com o nome de quem recebe/.test(de.textContent)) f.push("o selo da folha diz que o nome está lá: " + (de && de.textContent));
+      // os cartões do mês a mês: o que foi pago não é de quem está no alto hoje
+      const cartoes = [...document.querySelectorAll("#governador .estatistica")].filter((c) => /Média por mês|Recebeu em 20\\d\\d|Do cargo em 20\\d\\d/.test(c.textContent)); if (cartoes.length < 2 || cartoes.some((c) => !/Paulo Dantas|do cargo/i.test(c.textContent))) f.push("cartão sem nome: " + cartoes.map((c) => c.textContent).join(" | "));
+      return f; })()` },
+  { nome: "al-exercicio-incerto-pessoa", url: AL_INCERTO && ENDERECOS[AL_GOV.gov.id] ? `/${ENDERECOS[AL_GOV.gov.id]}` : null,
+    pagina: [/Não sabemos se [^.]+ recebe, no exercício do cargo, o subsídio de governador ou o de deputado estadual/], semPagina: [/NaN|undefined/, /é por ela que o governador recebe/, /quanto (recebe|ganha)/i],
+    // o valor do cargo não aparece como dele (no alto); nas notas do estado, mais abaixo, o que a folha pagou a quem governava antes
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const t = document.title + ((document.querySelector("#app .conta__resumo") || {}).textContent || "sem resumo"); if (document.title !== "${AL_GOV.gov.n}, governador em exercício de Alagoas | Contas do Poder") return ["título: " + document.title]; const sel = (document.querySelector("#app .conta__topo .rotulo") || {}).textContent; if (sel !== "Governo de Alagoas") return ["selo: " + sel]; return /34\\.26[23]|sem resumo/.test(t) ? ["o alto da página leva o valor do cargo ou não tem resumo: " + t.slice(0, 300)] : []; })()` },
+  { nome: "al-saida-do-vice-so-o-mes", url: AL_INCERTO && ENDERECOS["gov-al-ronaldo-lessa"] ? `/${ENDERECOS["gov-al-ronaldo-lessa"]}` : null,
+    semPagina: [/09\/10\/2026/, /9 de outubro/],
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const p = [...document.querySelectorAll("#contracheque p.nota")].map((x) => x.textContent); return p.includes("Vice-governador de 01/01/2023 a outubro de 2026.") ? [] : ["a linha do cargo dele no contracheque: " + p[0]]; })()` },
+  // depois da posse (relógio do navegador em 06/01): a página de quem só esteve em exercício segue sem contracheque e sem a nota do que se recebeu
+  { nome: "al-exercicio-incerto-pessoa-0601", url: AL_INCERTO && ENDERECOS[AL_GOV.gov.id] ? `/${ENDERECOS[AL_GOV.gov.id]}` : null, relogio: "2027-01-06T00:30:00-03:00",
+    pagina: [/Fora do cargo hoje/i], semPagina: [/Recebeu = o bruto do mês/, /é por ela que o governador recebe/, /quanto (recebe|recebeu)/i],
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const f = [], sel = (document.querySelector("#app .conta__topo .rotulo") || {}).textContent; if (sel !== "Governo de Alagoas") f.push("selo: " + sel); if (document.title !== "${AL_GOV.gov.n}, governador em exercício de Alagoas, de 2026 a 2027 | Contas do Poder") f.push("título: " + document.title); return f; })()` },
   { nome: "estado-rj-congelada", url: "/governador/rj", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   { nome: "cidade-campo-grande-congelada", url: "/cidade/campo-grande-ms", pagina: [/folha até fev\/2026: a fonte parou de publicar/i] },
   { nome: "governador-sp-sem-congelada", url: primeiro("gov-sp-"), semPagina: [/a fonte parou de publicar/i] },

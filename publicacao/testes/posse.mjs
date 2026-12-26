@@ -25,11 +25,14 @@ const GOV = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "governa
 const al = GOV.find((e) => e.uf === "AL"), ac = GOV.find((e) => e.uf === "AC");
 assert.ok(al.el && ac.el, "o arquivo de hoje precisa ter o bloco el (este teste vale até a rodada que o troca)");
 const velho = al.gov.n, novo = al.el.gov.n;
+const pagVelho = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "enderecos.json"), "utf8")).p[al.gov.id];
+const semSaber = !!(al.recebe && al.recebe.incerto); // em exercício, sem saber se recebe o subsídio do cargo (Alagoas, 12/2026)
 
 // 05/01/2027: ainda é o governador de hoje, com a linha do eleito
 const antes = build("antes", "2027-01-05");
 let h = ler(antes, "governador/al");
-assert.match(titulo(h), new RegExp(`\\(${velho}\\)`), "véspera: o título leva o governador de hoje");
+if (semSaber) assert.equal(titulo(h), "Salário do governador de Alagoas | Contas do Poder", "véspera: sem saber o que ele recebe, o título não leva o nome");
+else assert.match(titulo(h), new RegExp(`\\(${velho}\\)`), "véspera: o título leva o governador de hoje");
 assert.match(h, new RegExp(`id="gov-eleito"><strong>Eleito para 2027–2030: ${novo} \\([A-Z]+\\), com posse em 06/01/2027`), "véspera: a linha do eleito");
 assert.ok(!fs.existsSync(path.join(antes, "jhc.html")), "véspera: o eleito não ganha página");
 assert.doesNotMatch(ler(antes, "governadores"), /<tr><td><a href="\/governador\/al">Alagoas<\/a><small class="tabela-gov__obs">JHC/, "véspera: a lista não troca o governador");
@@ -46,11 +49,50 @@ h = ler(depois, "governador/al");
 assert.equal(titulo(h), `Salário do governador de Alagoas (${novo}) | Contas do Poder`, "posse: o título leva o nome novo, sem ano e sem 'novo salário'");
 assert.doesNotMatch(descricao(h), /2027|novo salário/, "posse: a descrição também não");
 assert.ok(!/id="gov-eleito"/.test(h), "posse: a linha do eleito some");
-assert.match(h, new RegExp(`<strong>${velho}</strong>[\\s\\S]{0,400}06/01/2027`), "posse: quem saiu fica em 'quem governou', com a data de saída");
+assert.match(h, new RegExp(`<strong>${velho}</strong>[\\s\\S]{0,800}06/01/2027`), "posse: quem saiu fica em 'quem governou', com a data de saída");
 assert.ok(fs.existsSync(path.join(depois, "jhc.html")), "posse: o eleito ganha a página");
-const saiu = ler(depois, "paulo-dantas");
-assert.match(titulo(saiu), /\(governador de Alagoas, de 2023 a 2027\): quanto recebeu/, "quem saiu: o título diz o período, não o presente");
-assert.doesNotMatch(descricao(saiu), /governa|é o governador/, "quem saiu: a descrição não fala no presente");
+const saiu = ler(depois, pagVelho);
+if (semSaber) {
+  assert.equal(titulo(saiu), `${velho}, governador em exercício de Alagoas, de 2026 a 2027 | Contas do Poder`, "quem saiu sem pagamento: o título diz o período e não promete valor");
+  assert.doesNotMatch(saiu, /quanto (recebe|recebeu)|Contracheque do cargo/i, "quem saiu sem pagamento: nada promete valor");
+  // Rio e Roraima não mudam: quem tem pagamento (do tribunal ou da folha) segue com "quanto recebe"
+  for (const c of ["ricardo-couto", "soldado-sampaio"]) { const f = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "enderecos.json"), "utf8")).p[c === "ricardo-couto" ? "gov-rj-ricardo-couto" : "gov-rr-soldado-sampaio"]; assert.match(titulo(ler(antes, f)), /\(.+\): quanto recebe /, `${f}: título de sempre`); assert.match(ler(antes, f), /Contracheque do cargo/, `${f}: selo de sempre`); }
+  assert.match(descricao(saiu), /^Governador em exercício de Alagoas de 2026 a 2027\. Não há pagamentos a .+ na folha do governo do Estado publicada até [a-z]{3}\/\d{4}\.$/, "quem saiu sem pagamento na folha: a descrição diz até que mês");
+  assert.ok(descricao(saiu).length <= 155, `descrição longa: ${descricao(saiu).length}`);
+} else {
+  assert.match(titulo(saiu), /\(governador de Alagoas, de 2023 a 2027\): quanto recebeu/, "quem saiu: o título diz o período, não o presente");
+  assert.doesNotMatch(descricao(saiu), /governa |é o governador/, "quem saiu: a descrição não fala no presente");
+}
+// Alagoas sem saber o que o governador em exercício recebe: nada diz nem sugere que recebe o subsídio; da saída do vice, só o mês
+if (semSaber) {
+  const frase = `Não sabemos se ${velho} recebe esse valor ou o de deputado estadual: ele assumiu sem a titularidade do cargo.`;
+  const est = ler(antes, "governador/al"), pes = ler(antes, pagVelho);
+  assert.ok(est.includes(`o ${/o (\d+º) maior/.exec(est)[1]} maior entre os 27 estados. ${frase}`), "o alto da página diz que não sabemos, logo depois do valor");
+  assert.match(est, /<small class="tabela-gov__obs">não sabemos se ele recebe esse valor</, "a linha do cargo, na tabela");
+  assert.match(est, /<td>Vice-governador<small class="tabela-gov__obs">cargo vago hoje</, "o vice está vago");
+  const quem = /id="gov-quem">[\s\S]*?<\/section>/.exec(est)[0];
+  assert.match(quem, /<td>out\/2026<\/td>/, "a saída do vice só com o mês");
+  assert.equal((quem.match(/>Fonte oficial&nbsp;↗</g) || []).length, al.oc.filter((o) => o.u).length, "a fonte oficial em cada linha que a tem, e só nelas");
+  assert.doesNotMatch(quem, /<small class="tabela-gov__obs">\s*<\/small>/, "linha sem fonte nem observação: nada");
+  assert.equal(descricao(pes), `${velho} exerce o cargo de governador de Alagoas desde 06/12/2026. Não sabemos se recebe o subsídio de governador ou o de deputado estadual.`);
+  assert.equal(titulo(est), "Salário do governador de Alagoas | Contas do Poder", "o título da página do estado não leva o nome");
+  assert.equal(titulo(pes), `${velho}, governador em exercício de Alagoas | Contas do Poder`, "o título não promete valor");
+  assert.doesNotMatch(pes, /quanto (recebe|ganha)/i, "a página da pessoa não promete valor");
+  assert.match(pes, /<p class="rotulo">Governo de Alagoas<\/p>/, "sem pagamento: não há contracheque");
+  assert.doesNotMatch(pes, /Contracheque do cargo/i);
+  assert.ok(pes.includes(al.recebe.texto), "a página da pessoa diz o que não sabemos");
+  assert.doesNotMatch(pes, /34\.26[23]|34262/, "a página da pessoa não leva o valor do cargo");
+  for (const saida of [antes, depois]) for (const c of ["governador/al", "governadores", "ronaldo-lessa", "paulo-dantas", pagVelho]) {
+    assert.doesNotMatch(ler(saida, c), /09\/10\/2026|9 de outubro/, `${c}: da saída do vice só se mostra o mês`);
+  }
+  // quem tem só o mês da saída (am): o dia não aparece na linha de "quem governou" (em nenhuma das duas datas do arquivo)
+  for (const q of al.oc.filter((o) => o.am)) {
+    const linha = quem.split("<tr>").find((t) => t.includes(`<strong>${q.n}</strong>`)) || "";
+    assert.ok(linha.endsWith(`<td>${["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"][Number(q.ate.slice(5, 7)) - 1]}/${q.ate.slice(0, 4)}</td></tr>`) || linha.includes(`/${q.ate.slice(0, 4)}</td></tr>`) && !linha.includes(`<td>${q.ate.split("-").reverse().join("/")}</td></tr>`), `${q.n}: só o mês da saída`);
+  }
+  assert.doesNotMatch(ler(depois, "governador/al"), /Não sabemos se/, "posse: a frase do que não sabemos some");
+  assert.match(ler(depois, "governador/al"), /Célia Rocha/, "posse: a vice eleita");
+}
 // reeleito: uma linha só em 'quem governou', e a página dele segue
 h = ler(depois, "governador/ac");
 const nomeAc = ac.el.gov.n, linhas = (h.match(new RegExp(`<strong>${nomeAc}</strong>`, "g")) || []).length;
@@ -125,7 +167,7 @@ if (fs.existsSync(py)) {
   const sem = build("robo", "2027-01-06", dd);
   assert.equal(titulo(ler(sem, "governador/al")), titulo(ler(depois, "governador/al")), "sem el: o mesmo título");
   assert.ok(fs.existsSync(path.join(sem, "jhc.html")), "sem el: a página do eleito existe");
-  assert.equal(titulo(ler(sem, "paulo-dantas")), titulo(saiu), "sem el: o mesmo título de quem saiu");
+  assert.equal(titulo(ler(sem, pagVelho)), titulo(saiu), "sem el: o mesmo título de quem saiu");
 }
 // o primeiro mês publicado do governador novo é o da posse (marca "e", só os dias no cargo): aparece, com a nota, e não vira "nenhum pagamento";
 // sem salário mínimo de 2027 nos dados, nunca "0 salários mínimos"

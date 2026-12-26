@@ -1364,13 +1364,15 @@ mantido à mão, `dados/governadores/governadores.json`, montado estado por esta
 - `ocupantes`: quem foi governador, vice ou governador em exercício desde 2023, com datas, partido e observações
   (em 2026, 11 governadores deixaram o cargo para disputar a eleição; o Rio, Roraima e Alagoas têm governadores interinos).
   Observação (`obs`) no presente leva também `obs_depois`, a versão no passado, que vale desde o dia da saída (`ate`).
-  `fonte` é o link do ato oficial da troca (renúncia, termo de assunção). `ate_so_mes` faz o site mostrar a saída só
+  `fonte` é o link da fonte oficial da troca (ato no Diário Oficial ou notícia do órgão). `ate_so_mes` faz o site mostrar a saída só
   com o mês, quando nenhuma fonte que o site possa mostrar dá o dia (o vice de Alagoas, que renunciou em outubro de 2026:
   o `ate` fica, porque a montagem precisa de uma data, e vem da folha, que paga só parte de outubro).
 - `folha`: se a folha nominal do Estado abriu para o nosso robô (`aberta`, `painel` Power BI, `token`, `bloqueada`,
   `suspensa` pelo período eleitoral) e o que ela mostrou; `recebe`: quem recebe outra coisa no lugar do subsídio
   (a governadora de Pernambuco recebe como procuradora do Estado) ou de quem não sabemos o que recebe (`incerto`: o
-  presidente da Assembleia de Alagoas, no exercício do cargo de governador sem a titularidade).
+  presidente da Assembleia de Alagoas, no exercício do cargo de governador sem a titularidade). Com `incerto`, o site não diz nem
+  sugere que a pessoa recebe o valor do cargo (página do estado, página da pessoa, imagem e texto de compartilhar). Em
+  "Quem governou", a saída de que só se sabe o mês (`am`) sai sem o dia, e a fonte oficial da troca (`u`, quando há) sai com o link "Fonte oficial".
 - `notas`: o que precisa ser explicado.
 
 O robô confere o arquivo (27 estados, um governador no cargo por estado, valores e datas plausíveis, link em cada
