@@ -47,7 +47,7 @@ assert.match(ler(antes, "governador/ac"), /Reeleita? para 2027–2030|Eleita par
 const depois = build("depois", "2027-01-06");
 h = ler(depois, "governador/al");
 assert.equal(titulo(h), `Salário do governador de Alagoas (${novo}) | Contas do Poder`, "posse: o título leva o nome novo, sem ano e sem 'novo salário'");
-assert.doesNotMatch(descricao(h), /2027|novo salário/, "posse: a descrição também não");
+assert.doesNotMatch(descricao(h), /novo salário|posse/, "posse: a descrição também não");
 assert.ok(!/id="gov-eleito"/.test(h), "posse: a linha do eleito some");
 assert.match(h, new RegExp(`<strong>${velho}</strong>[\\s\\S]{0,800}06/01/2027`), "posse: quem saiu fica em 'quem governou', com a data de saída");
 assert.ok(fs.existsSync(path.join(depois, "jhc.html")), "posse: o eleito ganha a página");
@@ -114,6 +114,17 @@ for (const e of GOV.filter((x) => x.el)) {
 }
 // o RJ depois da posse: a frase do salário não fala do governador em exercício pago pelo tribunal
 assert.doesNotMatch(ler(depois, "governador/rj"), /não recebe esse valor/, "RJ: sem a frase do governador em exercício");
+// C-031: a descrição das 27 páginas de governador: o valor do dia e desde quando, e o que a página tem (folha, vice, secretários)
+for (const [saida, dia] of [[antes, "05/01"], [depois, "06/01"]]) for (const e of GOV) {
+  const d = descricao(ler(saida, `governador/${e.uf.toLowerCase()}`)), x = dia === "06/01" && e.el ? { ...e, ...e.el, recebe: e.el.recebe } : e;
+  assert.ok(d.length <= 155, `${dia} ${e.uf}: descrição com ${d.length} caracteres`);
+  if (x.recebe) { assert.match(d, /é o subsídio do cargo/, `${dia} ${e.uf}: quem não recebe o subsídio diz isso`); continue; }
+  const folha = (x.m || []).some((m) => m[1] === "gov");
+  assert.ok(d.startsWith(`R$ ${Math.round(x.v[0]).toLocaleString("pt-BR")} por mês, bruto, desde `), `${dia} ${e.uf}: ${d}`);
+  assert.equal(/Veja o que foi pago mês a mês na folha/.test(d), folha, `${dia} ${e.uf}: folha`);
+  assert.equal(/os secretários/.test(d), !!x.vs, `${dia} ${e.uf}: secretários`);
+  assert.equal(/o vice/.test(d), !!x.vv, `${dia} ${e.uf}: vice`);
+}
 // C-029c: a linha «Atualizado em 06/01/2027» no alto das 27 páginas de governador e de /governadores, de 06/01 a 31/01; antes e depois, nenhuma
 const LINHA_POSSE = '<p class="nota" id="atualizado-posse">Atualizado em 06/01/2027: posse do mandato 2027–2030.</p>';
 const DE_GOV = [...GOV.map((e) => `governador/${e.uf.toLowerCase()}`), "governadores"];

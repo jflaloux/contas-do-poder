@@ -1160,10 +1160,16 @@ for (const e of GOV.e) {
     + `${e.vv ? ` O do vice é de ${reais(e.vv[0])}.` : ""}${e.m && e.m.length ? " Veja também o que foi pago mês a mês, pela folha de pagamento do Estado." : ""}`
     + `${estados[e.uf] ? ` E quanto ganha e quanto custa cada um dos ${deputadosEstaduais.filter((p) => p.uf === e.uf && p.x).length} ${e.uf === "DF" ? "deputados distritais" : "deputados estaduais"}.` : ""} Com a fonte de cada valor.`;
   const titulo = `Salário do governador ${deUF(e.uf)}${incerto(e) ? "" : ` (${e.gov.n})`} | Contas do Poder`; // sem saber o que recebe, o nome não vai junto de "salário"
+  // C-031: o valor do dia e desde quando, e o que só a página tem (o mês a mês, onde o Estado publica a folha; o vice e os secretários, quando há o valor).
+  // Valor que só a imprensa dá não leva "desde" (o mês é aquele a que a notícia se refere, não o começo do valor)
+  const vejaOutros = [e.vv ? "o vice" : null, e.vs ? "os secretários" : null].filter(Boolean);
+  const veja = (e.m || []).some((x) => x[1] === "gov") ? `Veja o que foi pago mês a mês na folha${vejaOutros.length === 2 ? ", o vice e os secretários" : vejaOutros.length ? ` e ${vejaOutros[0]}` : ""}.`
+    : `Veja ${vejaOutros.length === 2 ? "o vice, os secretários e " : vejaOutros.length ? `${vejaOutros[0]} e ` : ""}a lei de cada valor.`;
+  const desde = e.v[1] && e.v[2] !== "imprensa" ? `, desde ${mesNum(e.v[1])}` : "";
   // quem não recebe o subsídio do cargo (em exercício pago pelo tribunal, ou servidora que recebe pelo cargo de origem): a descrição diz, como a página do estado
   const descricao = incerto(e) ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}. Não sabemos se ${e.gov.n}, no exercício, recebe esse valor ou o de deputado estadual.`
     : e.recebe ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}, mas ${e.gov.n} ${e.recebe.curto}. Com a fonte e a lei de cada valor.`
-    : `${reais(e.v[0])} por mês, bruto: o salário ${e.gov.ex ? "do governador em exercício" : fem ? "da governadora" : "do governador"} ${deUF(e.uf)}, o ${pos}º maior entre os 27 estados. Com a fonte e a lei de cada valor.`;
+    : `${reais(e.v[0])} por mês, bruto${desde}: o salário ${e.gov.ex ? "do governador em exercício" : fem ? "da governadora" : "do governador"} ${deUF(e.uf)}. ${veja}`;
   const trilha = [["Governadores", "/governadores"], [ESTADOS[e.uf] || e.uf, null]];
   paginas.push([caminho, pagina(caminho, titulo, descricao, trilhaHTML(trilha) + linhaPosseHTML(entrouNaPosse(e)) + resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto) + governadorHTML(e), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` }, ld: [trilhaLD(trilha)] })]);
 }
