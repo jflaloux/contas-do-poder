@@ -288,7 +288,12 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   const esperadas = new Set(["https://contasdopoder.com/", ...htmls.filter((r) => r !== "index.html").map((r) => `https://contasdopoder.com/${r.replace(/\.html$/, "")}`)]);
   confere(`o mapa tem ${esperadas.size} endereços, um por página, sem repetir`, locs.length === esperadas.size && new Set(locs).size === locs.length && locs.every((l) => esperadas.has(l)), `${locs.length} no mapa x ${esperadas.size} páginas`);
   const datas = ["pessoas", "cidades", "paginas"].flatMap((g) => [...fs.readFileSync(path.join(PUBLICAR, `sitemap-${g}.xml`), "utf8").matchAll(/<lastmod>([^<]*)<\/lastmod>/g)].map((m) => m[1]));
-  confere("lastmod só onde a data é conhecida (publicacao/lastmod.mjs; não é a data de quase todas as páginas)", datas.length < locs.length / 2, `${datas.length} datas em ${locs.length} páginas`);
+  // nunca a data do build: nenhuma depois da data dos dados, e não a mesma em tudo. Uma mudança de texto em muitas páginas (a descrição das cidades, em 12/2026)
+  // põe data na maior parte delas, e isso é certo
+  const dataDados = (/<meta name="dados-atualizados" content="([^"]*)"/.exec(fs.readFileSync(path.join(PUBLICAR, "index.html"), "utf8")) || [])[1] || "";
+  // /correcoes usa a data da própria correção mais nova, que pode ser a do dia do push
+  const limite = [dataDados, ...(JSON.parse(fs.readFileSync(path.join(SITE, "dados", "correcoes.json"), "utf8")).c || []).map((c) => c.data)].sort().pop();
+  confere("lastmod: nenhuma data depois da data dos dados (ou da correção mais nova), e não a mesma em tudo (publicacao/lastmod.mjs)", !!dataDados && datas.every((d) => d <= limite) && new Set(datas).size > 1, `${datas.length} datas em ${locs.length} páginas, ${[...new Set(datas)].sort().join(" ")}; dados de ${dataDados}`);
   confere("as páginas por cargo e as dos deputados estaduais estão no mapa", ["deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais/sp"].every((c) => locs.includes(`https://contasdopoder.com/${c}`)));
   // 4. as páginas por cargo
   for (const [c, minimo] of [["deputados-federais", 400], ["senadores", 60], ["ministros", 15], ["governadores", 27], ["deputados-estaduais/sp", 60]]) {
