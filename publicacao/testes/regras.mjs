@@ -14,10 +14,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
-import { spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { abrirNavegador, espera } from "./cdp.mjs";
 import { COM_VERSAO, versao, versionar } from "../versao.mjs";
+import { resumo } from "../lastmod.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SITE = path.join(RAIZ, "site");
@@ -297,7 +298,30 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   const dataDados = (/<meta name="dados-atualizados" content="([^"]*)"/.exec(fs.readFileSync(path.join(PUBLICAR, "index.html"), "utf8")) || [])[1] || "";
   // /correcoes usa a data da própria correção mais nova, que pode ser a do dia do push
   const limite = [dataDados, ...(JSON.parse(fs.readFileSync(path.join(SITE, "dados", "correcoes.json"), "utf8")).c || []).map((c) => c.data)].sort().pop();
-  confere("lastmod: nenhuma data depois da data dos dados (ou da correção mais nova), e não a mesma em tudo (publicacao/lastmod.mjs)", !!dataDados && datas.every((d) => d <= limite) && new Set(datas).size > 1, `${datas.length} datas em ${locs.length} páginas, ${[...new Set(datas)].sort().join(" ")}; dados de ${dataDados}`);
+  // num build de 06/01/2027 em diante, as 27 páginas de governador e /governadores levam a data da posse (e só elas podem passar do limite)
+  const POSSE = "2027-01-06", hoje = process.env.GERAR_HOJE || new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+  const daPosse = (c) => hoje >= POSSE && /^(governadores|governador\/[a-z]{2})$/.test(c);
+  const mapa = ["pessoas", "cidades", "paginas"].flatMap((g) => [...fs.readFileSync(path.join(PUBLICAR, `sitemap-${g}.xml`), "utf8").matchAll(/<loc>https:\/\/contasdopoder\.com\/([^<]*)<\/loc>(?:<lastmod>([^<]*)<\/lastmod>)?/g)].map((m) => [m[1], m[2] || null]));
+  const alem = mapa.filter(([c, d]) => d && d > (daPosse(c) && POSSE > limite ? POSSE : limite));
+  confere("lastmod: nenhuma data depois da data dos dados (ou da correção mais nova, ou da posse nas 28 páginas dela), e não a mesma em tudo (publicacao/lastmod.mjs)", !!dataDados && alem.length === 0 && new Set(datas).size > 1, `${datas.length} datas em ${locs.length} páginas, ${[...new Set(datas)].sort().join(" ")}; dados de ${dataDados}; ${alem.slice(0, 3).join(" ")}`);
+  // página com o mesmo resumo do lastmod.json do commit fica com a data dele: é o que impede que todas "mudem" a cada build. Sem nenhuma página igual,
+  // algo que muda a cada build entrou no resumo (ou o manifesto do commit precisa ser refeito)
+  let doCommit = null;
+  try { doCommit = JSON.parse(execFileSync("git", ["show", "HEAD:publicacao/lastmod.json"], { cwd: path.join(SITE, ".."), encoding: "utf8", maxBuffer: 1e8 })); } catch { /* sem Git */ }
+  if (doCommit) {
+    const semVersao = (h) => h.replace(/(\/(?:app\.js|avisos\.js|estilo\.css|favicon\.svg|og\.png))\?v=[0-9a-f]{10}/g, "$1");
+    const iguais = mapa.filter(([c]) => doCommit[c] && doCommit[c][0] === resumo(semVersao(lerH(c === "" ? "index.html" : `${c}.html`))));
+    const fora = ([c]) => c === "correcoes" || c === "atualizacao" || daPosse(c); // datas que a própria página diz
+    const trocadas = iguais.filter(([c, d]) => !fora([c]) && d !== doCommit[c][1]);
+    confere(`lastmod: as ${iguais.length} páginas com o resumo do lastmod.json do commit ficam com a data dele`, iguais.length > 0 && trocadas.length === 0, `${trocadas.length} com outra data: ${trocadas.slice(0, 3).join(" ")}`);
+  }
+  // e o que o build põe no <head> para o app (a data da rodada, as listas) não entra no resumo de nenhuma página
+  const doModelo = new Set([...fs.readFileSync(path.join(SITE, "index.html"), "utf8").matchAll(/<meta name="([^"]+)"/g)].map((m) => m[1]));
+  for (const r of ["index.html", "cidade/sao-paulo-sp.html", "governador/sp.html"]) {
+    const h = lerH(r), postas = [...new Set([...h.matchAll(/<meta name="([^"]+)" content="/g)].map((m) => m[1]))].filter((n) => !doModelo.has(n) && !["dados-leve", "robots"].includes(n));
+    const contam = postas.filter((n) => resumo(h.replace(new RegExp(`(<meta name="${n}" content=")[^"]*"`), '$1outra rodada"')) !== resumo(h));
+    confere(`lastmod: em ${r}, nenhuma das ${postas.length} <meta> que o build põe entra no resumo`, contam.length === 0, contam.join(", "));
+  }
   confere("as páginas por cargo e as dos deputados estaduais estão no mapa", ["deputados-federais", "senadores", "ministros", "governadores", "deputados-estaduais/sp"].every((c) => locs.includes(`https://contasdopoder.com/${c}`)));
   // 4. as páginas por cargo
   for (const [c, minimo] of [["deputados-federais", 400], ["senadores", 60], ["ministros", 15], ["governadores", 27], ["deputados-estaduais/sp", 60]]) {
