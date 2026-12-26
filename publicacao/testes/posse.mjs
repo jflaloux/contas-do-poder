@@ -124,6 +124,9 @@ for (const [saida, dia] of [[antes, "05/01"], [depois, "06/01"]]) for (const e o
   assert.equal(/Veja o que foi pago mês a mês na folha/.test(d), folha, `${dia} ${e.uf}: folha`);
   assert.equal(/os secretários/.test(d), !!x.vs, `${dia} ${e.uf}: secretários`);
   assert.equal(/o vice/.test(d), !!x.vv, `${dia} ${e.uf}: vice`);
+  // a concordância segue quem está no cargo no dia (a governadora, o governador em exercício)
+  const quem = x.gov.ex ? "do governador em exercício" : x.gov.fem ? "da governadora" : "do governador";
+  assert.ok(d.includes(`: o salário ${quem} `), `${dia} ${e.uf}: ${quem}: ${d}`);
 }
 // C-029c: a linha «Atualizado em 06/01/2027» no alto das 27 páginas de governador e de /governadores, de 06/01 a 31/01; antes e depois, nenhuma
 const LINHA_POSSE = '<p class="nota" id="atualizado-posse">Atualizado em 06/01/2027: posse do mandato 2027–2030.</p>';
