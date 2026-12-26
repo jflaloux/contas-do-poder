@@ -23,6 +23,9 @@ import { resumo } from "../lastmod.mjs";
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SITE = path.join(RAIZ, "site");
 const lerDados = (a) => JSON.parse(fs.readFileSync(path.join(SITE, "dados", a), "utf8"));
+// quem está no cargo na data do build (a posse de 06/01/2027 troca pelo bloco "el"): o do RJ de hoje não recebe o subsídio do cargo, e o de RR está em exercício
+const noCargoNaData = (uf) => { const e = lerDados("governadores.json").e.find((x) => x.uf === uf), d = process.env.GERAR_HOJE || new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()); return e.el && d >= e.el.de ? e.el : e; };
+const rjRecebe = !!noCargoNaData("RJ").recebe, rrEmExercicio = !!noCargoNaData("RR").gov.ex;
 let falhas = 0, total = 0;
 const confere = (nome, ok, detalhe = "") => { total++; if (!ok) falhas++; console.log(`${ok ? "ok    " : "FALHOU"} ${nome}${ok ? "" : `  ← ${detalhe}`}`); };
 const digitos = (t) => String(t || "").replace(/[^0-9-]/g, "");
@@ -340,7 +343,9 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   confere("a página do governador não leva mais a lista dos deputados estaduais (o link está no app)", !/deputados estaduais, um a um/.test(gov));
   // 5. o conteúdo de cada página de governador já no HTML (sem JavaScript): o nome, o salário e o link da lei daquele estado, e nada de outro estado
   {
-    const G = lerDados("governadores.json").e, MUNI = lerDados("municipios.json").m;
+    // como o site mostra na data do build: desde a posse (bloco "el"), o eleito, com as notas e o "recebe" do dia (a mesma troca do gerar.mjs)
+    const hojeG = process.env.GERAR_HOJE || new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+    const G = lerDados("governadores.json").e.map((e) => (e.el && hojeG >= e.el.de ? { ...e, gov: e.el.gov, vice: e.el.vice, v: e.el.v, vv: e.el.vv, vs: e.el.vs, oc: e.el.oc, notas: e.el.notas || e.notas, recebe: e.el.recebe } : e)), MUNI = lerDados("municipios.json").m;
     const semScript = (h) => h.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "");
     const texto = (h) => semScript(h).replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ");
     const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -366,7 +371,7 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
     confere(`as ${G.length} páginas de governador têm no HTML o nome, o salário, o link da lei, o vice, quem ocupou, a folha, as notas e a trilha`, !ruins.length && G.length >= 27, ruins.slice(0, 3).join(" | "));
     confere("o HTML de cada governador não traz a lei de outro estado", !muda.length, muda.slice(0, 2).join(" | "));
     const rj = texto(fs.readFileSync(path.join(PUBLICAR, "governador/rj.html"), "utf8")), pe = texto(fs.readFileSync(path.join(PUBLICAR, "governador/pe.html"), "utf8"));
-    confere("RJ no HTML: governador em exercício que recebe pelo Tribunal, sem 'salário de governador' em R$ para ele", /Recebe pelo Tribunal de Justiça, onde é desembargador/.test(rj) && /Não recebe o subsídio de governador/.test(rj) && !/(recebe|ganha|salário d[eo] governador:?) R\$/i.test(rj), "texto do RJ");
+    confere("RJ no HTML: governador em exercício que recebe pelo Tribunal, sem 'salário de governador' em R$ para ele", (rjRecebe ? /Recebe pelo Tribunal de Justiça, onde é desembargador/.test(rj) && /Não recebe o subsídio de governador/.test(rj) && !/(recebe|ganha|salário d[eo] governador:?) R\$/i.test(rj) : !/Não recebe o subsídio de governador/.test(rj)), "texto do RJ");
     confere("PE no HTML: a governadora que recebe como procuradora do Estado", /recebe como procuradora do Estado, e não o subsídio de governadora/.test(pe), "texto de PE");
     for (const uf of ["mg", "es", "sp"]) {
       const h = fs.readFileSync(path.join(PUBLICAR, `governador/${uf}.html`), "utf8");
@@ -437,14 +442,16 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
     const linhasDe = (h) => (h.match(/<tr><td><a href="\/[^"]+">/g) || []).length;
     for (const [c, re] of [["deputados-federais", /cada um dos (\d+) \|/], ["senadores", /cada um dos (\d+) \|/], ["ministros", /cada um dos (\d+) do governo federal/], ["deputados-estaduais/sp", /cada um dos (\d+) \|/]]) {
       const h = lerH(`${c}.html`), n = Number((re.exec(tituloDe(h)) || [])[1]);
+      // na posse (05/01), enquanto os nomes dos novos ministros não chegam, o título sai sem número, de propósito
+      if (c === "ministros" && /cada um do governo federal/.test(tituloDe(h))) { confere(`/${c}: sem o número no título (faltam ministros do mandato novo), a lista segue (${linhasDe(h)})`, linhasDe(h) > 10, tituloDe(h)); continue; }
       confere(`/${c}: o número do título (${n}) é o de linhas da lista (${linhasDe(h)}); quem não teve 2025 completo está à parte`, n === linhasDe(h) && n > 10, `${n} x ${linhasDe(h)}`);
     }
     const rio = lerH("cidade/rio-de-janeiro-rj.html"), mrio = /Os (\d+) vereadores no cargo/.exec(rio);
     confere("capital: a lista de vereadores traz todos os que estão no cargo (Rio)", !!mrio && Number(mrio[1]) === (rio.match(/<tr><td><a href="\/[^"]+">/g) || []).length && Number(mrio[1]) >= 49, mrio ? mrio[1] : "sem a lista");
     // governadores: quem não recebe o subsídio do cargo diz isso, na lista e na descrição
     const gs = lerH("governadores.html");
-    confere("/governadores diz que o governador em exercício do RJ recebe pelo tribunal, que a de PE recebe como procuradora e que o de RR está em exercício", /Rio de Janeiro<\/a><small[^>]*>[^<]*recebe pelo Tribunal de Justiça/.test(gs) && /Pernambuco<\/a><small[^>]*>[^<]*procuradora/.test(gs) && /Roraima<\/a><small[^>]*>[^<]*Em exercício/.test(gs), "");
-    confere("a descrição de /governador/rj não afirma salário que ele não recebe", /recebe pelo Tribunal de Justiça/.test(descDe(lerH("governador/rj.html"))) && /procuradora/.test(descDe(lerH("governador/pe.html"))), descDe(lerH("governador/rj.html")));
+    confere("/governadores diz que o governador em exercício do RJ recebe pelo tribunal, que a de PE recebe como procuradora e que o de RR está em exercício", (rjRecebe ? /Rio de Janeiro<\/a><small[^>]*>[^<]*recebe pelo Tribunal de Justiça/.test(gs) : !/Rio de Janeiro<\/a><small[^>]*>[^<]*recebe pelo Tribunal/.test(gs)) && /Pernambuco<\/a><small[^>]*>[^<]*procuradora/.test(gs) && /Roraima<\/a><small[^>]*>[^<]*Em exercício/.test(gs) === rrEmExercicio, "");
+    confere("a descrição de /governador/rj não afirma salário que ele não recebe", /recebe pelo Tribunal de Justiça/.test(descDe(lerH("governador/rj.html"))) === rjRecebe && /procuradora/.test(descDe(lerH("governador/pe.html"))), descDe(lerH("governador/rj.html")));
     // cidade com valor por pessoa e sem custo no Siconfi: a descrição leva o valor do vereador
     for (const c of ["curral-de-cima-pb", "emas-pb", "parambu-ce", "santana-do-cariri-ce"]) { const d = descDe(lerH(`cidade/${c}.html`)); confere(`/cidade/${c}: a descrição leva o valor típico do vereador`, /Um vereador recebe R\$ [\d.]+/.test(d) && d.length <= 155, d); }
     // a inicial e o llms.txt não prometem o salário de cada vereador do país

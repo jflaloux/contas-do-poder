@@ -70,7 +70,10 @@ try {
   const txt = (c) => limpa(html(c).replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " "));
   for (const c of ["adjuto-dias", "adailton-cruz", "aldo-loureiro"]) if (html(c)) confere(`/${c}: gastos não lidos aparecem como "não publicados", não R$ 0`, /não publicados/.test(txt(c)) && !/R\$ 0 em gastos do mandato/.test(txt(c)), "R$ 0 em gastos");
   for (const c of ["camilo-santana/senador", "marco-aurelio-filho", "tarcisio-de-freitas", "carmen-lucia-ministra-tse"]) if (html(c)) confere(`/${c}: sem o bloco item por item (as notas dele não cabem no HTML)`, !/id="itens-previa"/.test(html(c)));
-  if (html("governador/rj")) confere("/governador/rj e Ricardo Couto: governa o Rio de Janeiro, sem o nome ao lado do subsídio", /governa o Rio de Janeiro em exercício/.test(txt("governador/rj")) && !/governa do Rio/.test(txt("governador/rj")) && /o governador em exercício não recebe esse valor/.test(txt("governador/rj")) && !/governa do Rio/.test(txt("ricardo-couto")));
+  // vale enquanto o governador em exercício do RJ é quem recebe pelo tribunal (até a posse de 06/01/2027)
+  const rjG = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "governadores.json"), "utf8")).e.find((e) => e.uf === "RJ");
+  const rjPosse = !!rjG.el && (process.env.GERAR_HOJE || new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date())) >= rjG.el.de;
+  if (html("governador/rj") && !rjPosse) confere("/governador/rj e Ricardo Couto: governa o Rio de Janeiro, sem o nome ao lado do subsídio", /governa o Rio de Janeiro em exercício/.test(txt("governador/rj")) && !/governa do Rio/.test(txt("governador/rj")) && /o governador em exercício não recebe esse valor/.test(txt("governador/rj")) && !/governa do Rio/.test(txt("ricardo-couto")));
   confere("Quem governou: sem 'de São Paulo' nem 'do Rio de Janeiro' depois do verbo", !/Quem governou (de|do|da) /.test(txt("governador/sp") + txt("governador/rj")));
   const ba = html("cidades/ba"); confere("/cidades/ba marca as cidades de valor suspeito (Guanambi) como a página da cidade", /Guanambi[\s\S]{0,400}parece errado/.test(ba));
 
