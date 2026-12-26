@@ -70,6 +70,8 @@ const POSSE = "2027-01-06";
 const entrouNaPosse = (e) => HOJE >= POSSE && String((e.gov || {}).de || "") >= POSSE;
 // C-029a/b: nas mesmas páginas, a data da posse vai no dateModified e no <lastmod> do mapa (ver LASTMOD, no fim), mesmo que o lastmod.json não a tenha
 const PAGINAS_POSSE = new Set();
+// a linha na página do estado, só quando quem está no cargo é o eleito (os dados marcam "Eleito em 2026" ou "Reeleito em 2026"): se assumir outra pessoa, sem a linha
+const assumiuEleito = (e) => entrouNaPosse(e) && !e.gov.ex && /^(Ree|E)leit[oa] em 2026/.test(String(e.gov.obs || ""));
 const linhaPosseHTML = (vale) => (vale && HOJE <= "2027-01-31" ? '<p class="nota" id="atualizado-posse">Atualizado em 06/01/2027: posse do mandato 2027–2030.</p>' : "");
 // o aviso de quem recebe pelo tribunal só vale para o governador do dia enquanto o exercício dura (e.ot.ate vazio)
 const otVigente = (e) => (e.ot && !e.ot.ate ? e.ot : null);
@@ -1180,7 +1182,7 @@ for (const e of GOV.e) {
     : e.recebe ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}, mas ${e.gov.n} ${e.recebe.curto}. Com a fonte e a lei de cada valor.`
     : `${reais(e.v[0])} por mês, bruto${desde}: o salário ${e.gov.ex ? "do governador em exercício" : fem ? "da governadora" : "do governador"} ${deUF(e.uf)}. ${veja}`;
   const trilha = [["Governadores", "/governadores"], [ESTADOS[e.uf] || e.uf, null]];
-  paginas.push([caminho, pagina(caminho, titulo, descricao, trilhaHTML(trilha) + linhaPosseHTML(entrouNaPosse(e)) + resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto) + governadorHTML(e), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` }, ld: [trilhaLD(trilha)], modificado: entrouNaPosse(e) ? (PAGINAS_POSSE.add(caminho), POSSE) : null })]);
+  paginas.push([caminho, pagina(caminho, titulo, descricao, trilhaHTML(trilha) + linhaPosseHTML(assumiuEleito(e)) + resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto) + governadorHTML(e), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` }, ld: [trilhaLD(trilha)], modificado: entrouNaPosse(e) ? (PAGINAS_POSSE.add(caminho), POSSE) : null })]);
 }
 
 // ------------------------------------------------------------------ cidades (as 5.569 câmaras municipais)

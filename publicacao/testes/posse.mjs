@@ -160,6 +160,17 @@ for (const c of DE_GOV) {
   assert.ok(!ler(s, "governador/al").includes(LINHA_POSSE) && !ler(s, "governadores").includes(LINHA_POSSE), "sem o eleito no cargo, sem a linha");
   assert.ok(ler(s, "governador/ac").includes(LINHA_POSSE), "os outros estados seguem com ela");
 }
+// em um estado assume quem não é o eleito (dados refeitos, sem o bloco "el"): sem a linha na página dele; nos outros, com ela
+{
+  const dd = path.join(tmp, "dados-outro"); fs.mkdirSync(dd);
+  const arq = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "governadores.json"), "utf8"));
+  const e = arq.e.find((x) => x.uf === "AL");
+  e.el.gov = { ...e.el.gov, obs: "Presidente da Assembleia, no lugar do eleito" };
+  fs.writeFileSync(path.join(dd, "governadores.json"), JSON.stringify(arq));
+  const s = build("outro-al", "2027-01-06", dd);
+  assert.ok(!ler(s, "governador/al").includes(LINHA_POSSE), "quem assumiu não é o eleito: sem a linha");
+  assert.ok(ler(s, "governador/ac").includes(LINHA_POSSE), "nos outros estados a linha continua");
+}
 // bens declarados (decisão de 18/12/2026): com um bens.json que tem "el" (montado aqui), a página do eleito e a do reeleito pedem o arquivo desde 06/01; quem sai (null) não
 {
   const real = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "bens.json"), "utf8"));

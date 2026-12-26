@@ -3652,7 +3652,7 @@
     }
   }
   // a linha do alto da página do governador, de 06 a 31/01/2027 (a mesma do gerar.mjs, linhaPosseHTML, aqui pelo dia do navegador)
-  const linhaPosse = (e) => (String((e.gov || {}).de || "") >= "2027-01-06" && hojeBR() >= "2027-01-06" && hojeBR() <= "2027-01-31"
+  const linhaPosse = (e) => (String((e.gov || {}).de || "") >= "2027-01-06" && !e.gov.ex && /^(Ree|E)leit[oa] em 2026/.test(String(e.gov.obs || "")) && hojeBR() >= "2027-01-06" && hojeBR() <= "2027-01-31"
     ? h("p", { class: "nota", id: "atualizado-posse" }, "Atualizado em 06/01/2027: posse do mandato 2027–2030.") : null);
   // o mês de um valor não é o começo dele quando a linha anterior do cargo (e.h) já tinha o mesmo valor (a mesma regra do gerar.mjs): sem o "desde"
   function jaValia(e, c, v) {
