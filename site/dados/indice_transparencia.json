@@ -499,14 +499,14 @@
    "uf": "AL",
    "nome": "Alagoas",
    "capital": "Maceió",
-   "indice": 0.790574,
+   "indice": 0.811256,
    "indice_parcial": null,
    "blocos_com_nota": 4,
    "blocos_que_valem": 4,
    "blocos": {
     "governo": {
-     "indice": 0.835821,
-     "completude": 0.8,
+     "indice": 0.918552,
+     "completude": 0.966667,
      "facilidade": 0.875,
      "criterios": {
       "nome": {
@@ -530,9 +530,9 @@
        "prova": "Histórico do ano por pessoa"
       },
       "lei": {
-       "v": 0,
-       "prova": "Não achamos a lei que fixa o valor de hoje (Norma não localizada; valor conferido na folha de pagamento do Estado (agosto de 2026). A revisão geral de 2026 (Lei nº 9.852/2026, 6% desde maio) não explica este valor)",
-       "link": "https://transparencia.al.gov.br/pessoal/servidores/"
+       "v": 1,
+       "prova": "Lei nº 9.852, de 31/03/2026, art. 1º: revisão de 6% dos subsídios e vencimentos da Administração Direta, a partir de 1º de maio de 2026, sobre os valores pagos em abril (R$ 32.323,19 × 1,06 = R$ 34.262,58); valor conferido na folha de pagamento do Estado, que o paga desde agosto de 2026, com os atrasados de maio a julho no mesmo mês (em agosto, R$ 40.080,75 = R$ 34.262,58 + 3 × R$ 1.939,39)",
+       "link": "https://sapl.al.al.leg.br/media/sapl/public/normajuridica/2026/3813/lei_no_9.852_de_31_de_marco_de_2026_1.pdf"
       },
       "formato": {
        "v": 1,
