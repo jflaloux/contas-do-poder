@@ -455,14 +455,14 @@ const FORA_DE_DIA = Object.fromEntries((SITUACAO0.fontes || []).filter((f) => f.
   const t = (f.texto || "").trim(), dado = /^(?:[^:.]{1,30}: )?dados até \d\d\/\d{4}\.\s*/i, vai = /^Os dados vão até \d\d\/\d{4}, /;
   return [f.id, { m: f.ultimo_mes, s: f.situacao, t: dado.test(t) ? `. ${t.replace(dado, "")}` : vai.test(t) ? `, ${t.replace(vai, "")}` : `. ${t}` }];
 }));
-// onde a nota dos dados já diz o motivo (deputados do PR, verba do Recife, folha de SP), a linha leva só o link
+// onde a nota dos dados já diz o motivo (deputados do PR, verba do Recife, folha de SP), a linha leva só o link (menos na lista oficial antiga: a data da lista só está no texto da fonte)
 const SO_LINK_FORA = new Set(["assembleias/pr", "vereadores/recife", "folhas/SP"]);
 const idFonteAtual = (id) => `fonte-${String(id).replace(/[^A-Za-z0-9]+/g, "-")}`;
 function foraDeDiaHTML(id, comMotivo = true) {
   const f = FORA_DE_DIA[id];
   if (!f) return "";
   const mes = `${MESES[(f.m % 100) - 1]}/${Math.floor(f.m / 100)}`;
-  return `Dados até ${esc(mes)}${comMotivo && !SO_LINK_FORA.has(id) ? esc(f.t) : "."} <a href="/atualizacao#${idFonteAtual(id)}">Ver Atualização dos dados</a>.`;
+  return `Dados até ${esc(mes)}${comMotivo && (f.s === "lista_antiga" || !SO_LINK_FORA.has(id)) ? esc(f.t) : "."} <a href="/atualizacao#${idFonteAtual(id)}">Ver Atualização dos dados</a>.`;
 }
 const foraDeDiaP = (id) => (FORA_DE_DIA[id] ? `<p class="nota">${foraDeDiaHTML(id)}</p>` : "");
 const CIDS_RESERVA = [...new Set(Object.values(SITUACAO0.reservas || {}).map((r) => String(r.cid)))].join(" ");
@@ -1679,6 +1679,7 @@ if (SIT && (SIT.fontes || []).length) {
     + "<li><strong>Última coleta: </strong>o dia da última leitura da fonte que deu certo. O traço (—) quer dizer que ainda não há registro dessa leitura.</li>"
     + `<li><strong>${esc(sit.em_dia || "Em dia")}: </strong>os dados vão até menos de 3 meses antes do último mês fechado${fechado ? ` (${fechado})` : ""}. Várias fontes publicam cada mês com 1 ou 2 meses de atraso, e isso conta como em dia.</li>`
     + `<li><strong>${esc(sit.atraso_fonte || "Atraso da própria fonte")}: </strong>o órgão publica com atraso ou deixou de mostrar o dado; o motivo está ao lado.</li>`
+    + `<li><strong>${esc(sit.lista_antiga || "Lista oficial antiga")}: </strong>a coleta deu certo, mas a lista de quem está em exercício que o órgão publica não abriu; o site usa a última lista lida, e as datas estão ao lado.</li>`
     + `<li><strong>${esc(sit.congelada || "Congelada")}: </strong>a fonte parou de publicar o que o site mostra, ou a coleta dela está parada. O site fica com o último dado publicado; o motivo e o que vale para aquela fonte estão ao lado.</li>`
     + `<li><strong>${esc(sit.atrasada || "Atrasada")}: </strong>os dados vão até 3 meses ou mais antes do último mês fechado, sem motivo conhecido.</li>`
     + `<li><strong>${esc(sit.falhou || "A coleta falhou")}: </strong>a última leitura da fonte não deu certo; o site mostra os últimos dados obtidos.</li></ul>`

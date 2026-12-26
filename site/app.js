@@ -3097,14 +3097,14 @@
   // (códigos IBGE que têm uma reserva); hoje nenhuma está ligada. Sem misturar, na mesma conta, valor por pessoa e valor por cargo.
   const congeladas = () => Object.fromEntries(((document.querySelector('meta[name="fontes-congeladas"]') || {}).content || "").split(/\s+/).filter(Boolean).map((x) => x.split(":")));
   // as fontes fora de dia (<meta name="fontes-fora-de-dia">, do situacao.json): {id: {m: último mês, s: situação, t: motivo}}. A linha "Dados até X: <motivo> Ver Atualização
-  // dos dados" é o texto da própria fonte, sem texto novo; onde a nota dos dados já diz o motivo (deputados do PR, verba do Recife, folha de SP), só o link. Em dia: nada.
+  // dos dados" é o texto da própria fonte, sem texto novo; onde a nota dos dados já diz o motivo (deputados do PR, verba do Recife, folha de SP), só o link (menos na lista oficial antiga: a data da lista só está no texto da fonte). Em dia: nada.
   const foraDeDia = () => { try { return JSON.parse((document.querySelector('meta[name="fontes-fora-de-dia"]') || {}).content || "{}"); } catch { return {}; } };
   const SO_LINK_FORA = new Set(["assembleias/pr", "vereadores/recife", "folhas/SP"]);
   const idFonteDe = (id) => `fonte-${String(id).replace(/[^A-Za-z0-9]+/g, "-")}`;
   const linhaForaDeDia = (id, classe = "nota") => {
     const f = foraDeDia()[id];
     if (!f) return null;
-    return h("p", { class: classe }, `Dados até ${fmtMes(f.m)}${SO_LINK_FORA.has(id) ? "." : f.t} `, h("a", { href: `/atualizacao#${idFonteDe(id)}`, onclick: () => { S.origem = "fonte_fora_de_dia"; } }, "Ver Atualização dos dados"), ".");
+    return h("p", { class: classe }, `Dados até ${fmtMes(f.m)}${SO_LINK_FORA.has(id) && f.s !== "lista_antiga" ? "." : f.t} `, h("a", { href: `/atualizacao#${idFonteDe(id)}`, onclick: () => { S.origem = "fonte_fora_de_dia"; } }, "Ver Atualização dos dados"), ".");
   };
   const linhaCongelada = (id, rotulo = "Folha") => {
     const m = congeladas()[id];
@@ -5295,6 +5295,7 @@
         h("li", null, h("strong", null, "Última coleta: "), "o dia da última leitura da fonte que deu certo. O traço (—) quer dizer que ainda não há registro dessa leitura."),
         h("li", null, h("strong", null, `${sit.em_dia || "Em dia"}: `), `os dados vão até menos de 3 meses antes do último mês fechado${fechado ? ` (${fechado})` : ""}. Várias fontes publicam cada mês com 1 ou 2 meses de atraso, e isso conta como em dia.`),
         h("li", null, h("strong", null, `${sit.atraso_fonte || "Atraso da própria fonte"}: `), "o órgão publica com atraso ou deixou de mostrar o dado; o motivo está ao lado."),
+        h("li", null, h("strong", null, `${sit.lista_antiga || "Lista oficial antiga"}: `), "a coleta deu certo, mas a lista de quem está em exercício que o órgão publica não abriu; o site usa a última lista lida, e as datas estão ao lado."),
         h("li", null, h("strong", null, `${sit.congelada || "Congelada"}: `), "a fonte parou de publicar o que o site mostra, ou a coleta dela está parada. O site fica com o último dado publicado; o motivo e o que vale para aquela fonte estão ao lado."),
         h("li", null, h("strong", null, `${sit.atrasada || "Atrasada"}: `), "os dados vão até 3 meses ou mais antes do último mês fechado, sem motivo conhecido."),
         h("li", null, h("strong", null, `${sit.falhou || "A coleta falhou"}: `), "a última leitura da fonte não deu certo; o site mostra os últimos dados obtidos.")),

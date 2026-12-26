@@ -1504,6 +1504,19 @@ const PAGINAS = [
     pagina: [/Para a imprensa/, /sem adjetivos, sem juízo e sem acusações/, /CC BY 4\.0/, /Contas do Poder \(contasdopoder\.com\), a partir de <fonte oficial>, consultado em <data>\./, /Erro nosso é corrigido e registrado/, /contato@contasdopoder\.com/],
     semPagina: [/Laloux|Jean-François|jflaloux|github\.com/i] },
   { nome: "atualizacao", url: "/atualizacao", ter: [["#atualizacao tbody tr", 50], ["#atualizacao .estatistica", 2]] }, // desde 07/10/2026 o arquivo real tem "rodada": o bloco "O que mudou nesta rodada" aparece, e os testes de rodada (simularRodada) cobrem o texto
+  // a lista oficial de quem está em exercício não abriu (situação "lista_antiga", inventada aqui): o rótulo, o texto com as datas e a explicação
+  { nome: "atualizacao-lista-antiga", url: "/atualizacao", ter: [["#atualizacao tbody tr", 50]],
+    simular: (c) => { if (c !== "/dados/situacao.json") return null; const s = lerDados("situacao.json"), f = s.fontes.find((x) => /^assembleias\//.test(x.id));
+      Object.assign(f, { situacao: "lista_antiga", texto: "A lista oficial de quem está em exercício não abriu desde 22/12/2026: o site usa a de 15/12/2026." });
+      s.situacoes = { ...s.situacoes, lista_antiga: "Lista oficial antiga" }; return JSON.stringify(s); },
+    pagina: [/Lista oficial antiga/, /não abriu desde 22\/12\/2026: o site usa a de 15\/12\/2026\./, /Lista oficial antiga:\s*a coleta deu certo, mas a lista de quem está em exercício que o órgão publica não abriu; o site usa a última lista lida, e as datas estão ao lado\./] },
+  // a mesma situação na página da fonte, desenhada pelo app (lê a <meta> do build: aqui trocada): diz de que data é a lista, mesmo nas fontes que levam só o link
+  { nome: "lista-antiga-na-fonte", url: "/deputados-estaduais/pr", depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const t = (document.querySelector("#assembleia") || {}).textContent || "";
+      return /Dados até set\\/2026\\. A lista oficial de quem está em exercício não abriu desde 22\\/12\\/2026: o site usa a de 15\\/12\\/2026\\. Ver Atualização dos dados\\./.test(t) ? [] : ["falta a linha com a data da lista: " + t.slice(0, 300)]; })()`,
+    simular: (c) => { if (c !== "/deputados-estaduais/pr") return null;
+      const meta = { "assembleias/pr": { m: 202609, s: "lista_antiga", t: ". A lista oficial de quem está em exercício não abriu desde 22/12/2026: o site usa a de 15/12/2026." } };
+      const html = fs.readFileSync(path.join(PUBLICAR, "deputados-estaduais", "pr.html"), "utf8").replace(/(<meta name="fontes-fora-de-dia" content=")[^"]*(">)/, (_, a, b) => a + JSON.stringify(meta).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + b);
+      return { status: 200, corpo: html, tipo: "text/html; charset=utf-8" }; } },
   // com rodada anterior: o texto neutro, os nomes das fontes como links para a linha da lista, e nada de "problema" para quem só tem atraso da fonte
   { nome: "atualizacao-rodada", url: "/atualizacao", ter: [["#rodada li", 3], ["#rodada a[href^='#fonte-']", 3]],
     simular: FONTES_SIT.length > 4 ? simularRodada({ semana: "2026-10-06", anterior: "2026-09-29", quebrou: [FONTES_SIT[1].id, FONTES_SIT[2].id], voltou: [FONTES_SIT[3].id], continua: [] }) : null,
@@ -1959,8 +1972,8 @@ async function testar(nav, base, pg, perfil, axe, capturas) {
       const caminhoP = h === local ? new URL(p.request.url).pathname : "";
       if (h === local) pedidosPorCaminho.set(caminhoP, (pedidosPorCaminho.get(caminhoP) || 0) + 1);
       const simulado = h === local && pg.simular ? pg.simular(caminhoP) : null;
-      // simular() devolve o texto do arquivo (resposta 200) ou { status, corpo }, para simular o arquivo ausente (404) ou quebrado
-      if (simulado) cmd("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: typeof simulado === "object" ? simulado.status : 200, responseHeaders: [{ name: "Content-Type", value: "application/json" }], body: Buffer.from(typeof simulado === "object" ? simulado.corpo || "" : simulado).toString("base64") }).catch(() => {});
+      // simular() devolve o texto do arquivo (resposta 200) ou { status, corpo, tipo }, para simular o arquivo ausente (404) ou quebrado (tipo: quando é uma página)
+      if (simulado) cmd("Fetch.fulfillRequest", { requestId: p.requestId, responseCode: typeof simulado === "object" ? simulado.status : 200, responseHeaders: [{ name: "Content-Type", value: (typeof simulado === "object" && simulado.tipo) || "application/json" }], body: Buffer.from(typeof simulado === "object" ? simulado.corpo || "" : simulado).toString("base64") }).catch(() => {});
       else if (h === local || /^(data|blob):/.test(p.request.url)) cmd("Fetch.continueRequest", { requestId: p.requestId }).catch(() => {});
       else { externos.add(h); cmd("Fetch.failRequest", { requestId: p.requestId, errorReason: "BlockedByClient" }).catch(() => {}); }
     }

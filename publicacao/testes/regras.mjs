@@ -512,10 +512,24 @@ fs.writeFileSync(path.join(DADOS_T, "correcoes.json"), JSON.stringify({ intro: "
   { data: "2026-10-02", titulo: "Caso inventado do deputado", texto: ["Texto do deputado."], paginas: ["dep-9990003"] },
   { data: "2026-10-01", titulo: "Correção do balanço inventada", texto: ["Texto do balanço."], paginas: ["balanco"] }] }));
 fs.writeFileSync(path.join(DADOS_T, "enderecos.json"), JSON.stringify({ ...END, p: { ...END.p, ...slugs } }));
+// uma fonte com a lista oficial antiga (inventada: nos dados de verdade pode não haver nenhuma)
+const SITUACAO_T = lerDados("situacao.json"), TEXTO_LA = "A lista oficial de quem está em exercício não abriu desde 22/12/2026: o site usa a de 15/12/2026.";
+const fonteLA = SITUACAO_T.fontes.find((f) => f.id === "assembleias/pr"); // uma das que normalmente levam só o link
+Object.assign(fonteLA, { situacao: "lista_antiga", texto: TEXTO_LA });
+SITUACAO_T.situacoes = { ...SITUACAO_T.situacoes, lista_antiga: "Lista oficial antiga" };
+fs.writeFileSync(path.join(DADOS_T, "situacao.json"), JSON.stringify(SITUACAO_T));
 const build = spawnSync(process.execPath, [path.join(RAIZ, "publicacao", "gerar.mjs")], { env: { ...process.env, GERAR_SAIDA: SAIDA_T, GERAR_DADOS: DADOS_T }, encoding: "utf8", cwd: RAIZ });
 confere("o build à parte com os dados inventados termina sem erro", build.status === 0 && fs.existsSync(path.join(SAIDA_T, "zzcaso-unico-sem-mes.html")), `${build.status} ${(build.stderr || build.stdout || "").slice(-300)}`);
 if (build.status !== 0) { console.log(`\n${total - falhas} de ${total} conferências sem falha.`); process.exit(1); }
 
+{
+  const at = fs.readFileSync(path.join(SAIDA_T, "atualizacao.html"), "utf8");
+  confere("/atualizacao no HTML: a lista oficial antiga sai com o rótulo, o texto com as datas e a explicação",
+    at.includes(TEXTO_LA) && />Lista oficial antiga</.test(at) && /<strong>Lista oficial antiga: <\/strong>a coleta deu certo, mas a lista de quem está em exercício que o órgão publica não abriu/.test(at), "falta o rótulo, o texto ou a explicação");
+  const linha = /Dados até [a-z]{3}\/\d{4}\. A lista oficial de quem está em exercício não abriu desde 22\/12\/2026: o site usa a de 15\/12\/2026\. <a href="\/atualizacao#fonte-assembleias-pr">Ver Atualização dos dados<\/a>\./;
+  const lista = fs.readFileSync(path.join(SAIDA_T, "deputados-estaduais", "pr.html"), "utf8");
+  confere("a página dos deputados no HTML diz de que data é a lista que o site usa", linha.test(lista), "falta a linha com as datas em deputados-estaduais/pr.html");
+}
 // o que a regra manda, para cada caso (conta feita aqui)
 const porIdT = new Map([...D.p, ...todos].map((p) => [p.id, p]));
 const esperado = (p) => Math.round(custoMes(p, "2025", porIdT));
