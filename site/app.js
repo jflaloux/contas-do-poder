@@ -2213,10 +2213,13 @@
     const trocas = p.k === "g" ? p.cg.flatMap(([, de, ate]) => [de, ate]).filter(Boolean).map(mesDeData) : [];
     const e = p.k === "g" ? GOV.porUF[p.uf] || {} : {};
     const fonte = p.k === "g" && !lei && p.o ? h("li", null, "Fonte: ", h("a", { href: p.o, target: "_blank", rel: "noopener" }, `folha de pagamento ${deUF(p.uf)}\u00a0↗`), `, mês a mês desde ${fmtMes(p.ini)}.`) : null;
-    // o mês sem dado entra no lugar dele quando a pessoa tem o mês anterior, ou o seguinte e já estava no cargo
+    // o mês sem dado vizinho dos meses da pessoa: a frase do motivo nas notas. O lugar vazio, só se ela estava no cargo nele (quem já
+    // tinha saído não ganha uma coluna "sem dado", que daria a entender um pagamento que faltou)
     const tem = (am) => (p.t || []).some((t) => t[0] === am), vizinho = (am, d) => (d < 0 ? (am % 100 === 1 ? am - 89 : am - 1) : am % 100 === 12 ? am + 89 : am + 1);
-    const buracos = p.k === "g" && !lei ? semDados(e).filter(([am]) => !tem(am) && (k === "leg" || String(Math.floor(am / 100)) === k)
-      && (tem(vizinho(am, -1)) || (tem(vizinho(am, 1)) && p.cg.some(([, de]) => mesDeData(de) <= am)))) : [];
+    const notasSD = p.k === "g" && !lei ? semDados(e).filter(([am]) => !tem(am) && (k === "leg" || String(Math.floor(am / 100)) === k)
+      && (tem(vizinho(am, -1)) || tem(vizinho(am, 1)))) : [];
+    const noCargoEm = (am) => p.cg.some(([, de, ate]) => mesDeData(de) <= am && (!ate || mesDeData(ate) >= am));
+    const buracos = notasSD.filter(([am]) => noCargoEm(am));
     const meses = [...pontos, ...buracos.map(([am]) => ({ aaaamm: am, g: 0, vazio: true }))].sort((a, b) => a.aaaamm - b.aaaamm);
     const card = h("article", { class: "cartao", id: "mes-a-mes" },
       h("div", { class: "cartao__cabeca" }, h("div", null, h("h2", { class: "h3" }, lei ? "O salário do cargo mês a mês" : "O que recebeu mês a mês"),
@@ -2232,7 +2235,7 @@
         p.k === "g" && !lei ? h("li", null, "Meses mais altos: 13º, férias ou outros pagamentos, que o Estado soma no mês em que paga.") : null,
         lei && pontos.some((q) => trocas.includes(q.aaaamm)) ? h("li", null, "No mês da troca de cargo, cada cargo conta só os dias nele.") : null,
         papeis.length > 1 ? h("li", null, "A faixa embaixo das colunas mostra o cargo em cada mês.") : null,
-        buracos.map((b) => h("li", null, fraseSemDado(b))),
+        notasSD.map((b) => h("li", null, noCargoEm(b[0]) ? fraseSemDado(b) : b[1])),
         p.k === "p" ? h("li", null, "A Prefeitura publica a folha de cada mês no fim do próprio mês.") : fonte,
         (p.qs || []).length ? h("li", null, "O mês da saída de um cargo, com os acertos, fica de fora (veja a nota no contracheque).") : null,
         lei && e.h ? h("li", null, "Fonte de cada valor: no contracheque, acima.") : null));

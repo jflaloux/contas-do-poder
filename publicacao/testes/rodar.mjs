@@ -345,12 +345,16 @@ const bolsoCapitalT = (url, { expl = false } = {}) => ({ nome: `capital-bolso-${
   return f; })()` });
 // mês sem dado do estado (mf.sd, hoje abril de 2026 em Minas): o lugar fica vazio no gráfico e na tabela, com o motivo, sem valor
 const SD_MG = (lerDados("governadores.json").e.find((e) => e.uf === "MG").mf.sd || [])[0];
-const semDadoT = (nome, url, { bloco, html = false }) => ({ nome: `mes-sem-dado-${nome}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const f = [], sd = ${JSON.stringify(SD_MG || null)};
+const semDadoT = (nome, url, { bloco, html = false, saiu = false }) => ({ nome: `mes-sem-dado-${nome}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const f = [], sd = ${JSON.stringify(SD_MG || null)};
   if (!sd) return ["os dados não trazem mf.sd em Minas"];
   const norm = (t) => t.replace(/\\s+/g, " "), frase = norm("abr/2026: sem dado. " + sd[1]);
   const conferir = (raiz, onde) => { const b = raiz.querySelector(${JSON.stringify(bloco)}); if (!b) { f.push("sem o bloco no " + onde); return; }
     const linhas = [...b.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent.trim()));
-    const i = linhas.findIndex((l) => l[0] === "abr/2026"); if (i < 0 || linhas[i].length !== 2 || linhas[i][1] !== "sem dado") f.push("sem a linha abr/2026 sem dado no " + onde + ": " + JSON.stringify(linhas[i] || null));
+    const i = linhas.findIndex((l) => l[0] === "abr/2026");
+    if (${saiu}) { // já tinha saído do cargo: sem linha nem coluna vazia, só a frase do motivo
+      if (i >= 0 || /sem dado/i.test(b.textContent)) f.push("quem já tinha saído ganhou o lugar de abril no " + onde);
+      if (!norm(b.textContent).includes(norm(sd[1]))) f.push("sem o motivo no " + onde); return; }
+    if (i < 0 || linhas[i].length !== 2 || linhas[i][1] !== "sem dado") f.push("sem a linha abr/2026 sem dado no " + onde + ": " + JSON.stringify(linhas[i] || null));
     if (!norm(b.textContent).includes(frase)) f.push("sem o motivo no " + onde); };
   conferir(document, "app");
   if (${html}) conferir(new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html"), "HTML entregue");
@@ -599,7 +603,7 @@ const PAGINAS = [
   // fontes congeladas (situacao.json): a página diz "Folha até mar/2026: a fonte parou de publicar" (PA e RJ: governador; Campo Grande: Prefeitura)
   { nome: "governador-pa-congelada", url: primeiro("gov-pa-"), pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   semDadoT("estado", "/governador/mg", { bloco: "#governador", html: true }),
-  semDadoT("zema", "/romeu-zema", { bloco: "#mes-a-mes" }),
+  semDadoT("zema", "/romeu-zema", { bloco: "#mes-a-mes", saiu: true }),
   semDadoT("simoes", "/mateus-simoes", { bloco: "#mes-a-mes" }),
   { nome: "mes-sem-dado-outro-estado", url: "/governador/es", semPagina: [/sem dado/i] },
   { nome: "estado-pa-congelada", url: "/governador/pa", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
