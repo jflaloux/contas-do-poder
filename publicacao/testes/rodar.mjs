@@ -11,6 +11,7 @@
 // Uso (da raiz do repositório; antes, node publicacao/gerar.mjs):
 //   node publicacao/testes/rodar.mjs                   roda tudo, com o servidor local (publicacao/servir.mjs) numa porta própria
 //   node publicacao/testes/rodar.mjs --completo        os 4 perfis (celular e computador, claro e escuro) em vez de 2
+//   node publicacao/testes/rodar.mjs --perfis=celular-escuro,computador-claro   só esses perfis (por exemplo, os dois que a rodada sem --completo deixa de fora)
 //   node publicacao/testes/rodar.mjs --paginas=atualizacao,indice     só estas (nomes da lista abaixo)
 //   node publicacao/testes/rodar.mjs --rapido          modo rápido, para o meio do trabalho: uma página de cada tipo, 2 perfis (uns 3 min)
 //   node publicacao/testes/rodar.mjs --mudou           o rápido mais as páginas dos assuntos que o seu git diff toca (ver GRUPOS). A suíte
@@ -348,7 +349,13 @@ const SD_MG = (lerDados("governadores.json").e.find((e) => e.uf === "MG").mf.sd 
 const semDadoT = (nome, url, { bloco, html = false, saiu = false }) => ({ nome: `mes-sem-dado-${nome}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const f = [], sd = ${JSON.stringify(SD_MG || null)};
   if (!sd) return ["os dados não trazem mf.sd em Minas"];
   const norm = (t) => t.replace(/\\s+/g, " "), frase = norm("abr/2026: sem dado. " + sd[1]);
-  const conferir = (raiz, onde) => { const b = raiz.querySelector(${JSON.stringify(bloco)}); if (!b) { f.push("sem o bloco no " + onde); return; }
+  // o bloco do mês a mês: #mes-a-mes na pessoa; no estado, #gov-folha no HTML entregue e, na página desenhada, a seção com esse título
+  // na página desenhada do estado as seções não têm caixa própria: vale o bloco com o gráfico entre esse título e o próximo
+  const pega = (raiz) => { const s = raiz.querySelector(${JSON.stringify(bloco)}); if (s || ${JSON.stringify(bloco)} !== "#gov-folha") return s;
+    let n = [...raiz.querySelectorAll("#governador h2")].find((h) => /Quanto recebeu.*mês a mês/.test(h.textContent));
+    while (n && (n = n.nextElementSibling) && n.tagName !== "H2") if (n.querySelector("svg g.coluna")) return n;
+    return null; };
+  const conferir = (raiz, onde) => { const b = pega(raiz); if (!b) { f.push("sem o bloco no " + onde); return; }
     const linhas = [...b.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent.trim()));
     const i = linhas.findIndex((l) => l[0] === "abr/2026");
     if (${saiu}) { // já tinha saído do cargo: sem linha nem coluna vazia, só a frase do motivo
@@ -358,7 +365,7 @@ const semDadoT = (nome, url, { bloco, html = false, saiu = false }) => ({ nome: 
     if (!norm(b.textContent).includes(frase)) f.push("sem o motivo no " + onde); };
   conferir(document, "app");
   if (${html}) conferir(new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html"), "HTML entregue");
-  const b = document.querySelector(${JSON.stringify(bloco)}); if (b) { const colunas = b.querySelectorAll("svg g.coluna").length, meses = new Set([...b.querySelectorAll("tbody tr td:first-child")].map((c) => c.textContent)).size; if (colunas !== meses) f.push("o gráfico tem " + colunas + " colunas para " + meses + " meses da tabela"); }
+  const b = pega(document); if (b) { const colunas = b.querySelectorAll("svg g.coluna").length, meses = [...b.querySelectorAll("tbody tr td:first-child")].filter((c) => /^[a-z]{3}\\/\\d{4}$/.test(c.textContent.trim())).length; if (!meses || colunas !== meses) f.push("o gráfico tem " + colunas + " colunas para " + meses + " meses da tabela"); }
   return f; })()` });
 const semBolsoT = (url) => ({ nome: `capital-sem-bolso-${url.split("/").pop()}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const f = [], html = await (await fetch(location.pathname)).text(), doc = new DOMParser().parseFromString(html, "text/html");
   const textos = [...doc.querySelectorAll(".conta__texto")].concat([...document.querySelectorAll("#cidade .conta__texto, .conta__texto")]);
@@ -602,22 +609,23 @@ const PAGINAS = [
   // presença e projetos (atividade.json): "X de Y", sem porcentagem; Câmara por dia de sessão e Senado por votação nominal, nunca juntos
   // fontes congeladas (situacao.json): a página diz "Folha até mar/2026: a fonte parou de publicar" (PA e RJ: governador; Campo Grande: Prefeitura)
   { nome: "governador-pa-congelada", url: primeiro("gov-pa-"), pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
-  semDadoT("estado", "/governador/mg", { bloco: "#governador", html: true }),
-  semDadoT("zema", "/romeu-zema", { bloco: "#mes-a-mes", saiu: true }),
+  semDadoT("estado", "/governador/mg", { bloco: "#gov-folha", html: true }),
+  semDadoT("zema", "/romeu-zema?periodo=2026", { bloco: "#mes-a-mes", saiu: true }),
   // cargo de vice vago em abril de 2026: com um vice (inventado) na folha de janeiro de 2027, a aba não ganha "abr/2026: sem dado"
   { nome: "mes-sem-dado-vice-vago", url: "/governador/mg", acao: true,
     simular: (c) => { if (c !== "/dados/governadores.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, "dados", "governadores.json"), "utf8")), e = d.e.find((x) => x.uf === "MG");
       e.oc.push({ n: "Vice Inventado", c: "vice", de: "2027-01-06", ate: null }); e.m.push([202701, "vice", e.oc.length - 1, 1000, 1000, 0, 0, null, 0, 0, ""]); return JSON.stringify(d); },
     depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)), f = []; await esp(1500);
       const b = [...document.querySelectorAll("#governador button")].find((x) => x.textContent === "Vice-governador"); if (!b) return ["sem a aba do vice"]; b.click(); await esp(400);
-      const t = document.querySelector("#governador").textContent; if (!/Vice Inventado/.test(t)) f.push("o vice inventado não entrou"); if (/sem dado|abr\/2026/i.test(t)) f.push("cargo vago ganhou o mês sem dado"); return f; })()` },
+      const t = document.querySelector("#governador").textContent; if (!/Vice Inventado/.test(t)) f.push("o vice inventado não entrou"); if (/sem dado|abr\\/2026/i.test(t)) f.push("cargo vago ganhou o mês sem dado"); return f; })()` },
   // quem sai no dia 1º não teve dia no mês: só a frase do motivo; no dia 2, o lugar vazio
-  ...[["01", false], ["02", true]].map(([dia, lugar]) => ({ nome: `mes-sem-dado-saida-dia-${dia}`, url: "/romeu-zema", acao: true,
+  ...[["01", false], ["02", true]].map(([dia, lugar]) => ({ nome: `mes-sem-dado-saida-dia-${dia}`, url: "/romeu-zema?periodo=2026", acao: true,
     simular: (c) => { if (c !== "/dados/indice/governadores-pessoas.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, "dados", "indice", "governadores-pessoas.json"), "utf8"));
       for (const g of d.p.find((x) => x.id === "gov-mg-romeu-zema").cg) if (g[2]) g[2] = `2026-04-${dia}`; return JSON.stringify(d); },
     depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const b = document.querySelector("#mes-a-mes"); if (!b) return ["sem o mês a mês"];
+      if (!/jan\\/2026/.test(b.textContent) || !b.textContent.includes("22/10/2026")) return ["o mês a mês não é o de 2026 ou está sem o motivo"];
       const tem = [...b.querySelectorAll("tbody tr")].some((tr) => tr.textContent.trim() === "abr/2026sem dado"); return tem === ${lugar} ? [] : ["saída no dia ${dia}: o lugar de abril " + (tem ? "apareceu" : "não apareceu")]; })()` })),
-  semDadoT("simoes", "/mateus-simoes", { bloco: "#mes-a-mes" }),
+  semDadoT("simoes", "/mateus-simoes?periodo=2026", { bloco: "#mes-a-mes" }),
   { nome: "mes-sem-dado-outro-estado", url: "/governador/es", semPagina: [/sem dado/i] },
   { nome: "estado-pa-congelada", url: "/governador/pa", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   // posse de 06/01/2027 (EC 111/2021): até lá, a linha do eleito com o governador de hoje; a partir de lá, o eleito no lugar (a mesma regra do gerar.mjs, com a data do navegador)
@@ -1914,7 +1922,8 @@ const TODOS_PERFIS = [
   { nome: "celular-escuro", largura: 390, altura: 844, mobile: true, escala: 2, tema: "dark" },
   { nome: "computador-claro", largura: 1280, altura: 800, mobile: false, escala: 1, tema: "light" },
 ];
-const PERFIS = arg("completo") ? TODOS_PERFIS : TODOS_PERFIS.slice(0, 2);
+const PERFIS = arg("perfis") ? String(arg("perfis")).split(",").map((n) => TODOS_PERFIS.find((p) => p.nome === n) || (console.error(`Erro: perfil desconhecido: ${n}. Perfis: ${TODOS_PERFIS.map((p) => p.nome).join(", ")}`), process.exit(2)))
+  : arg("completo") ? TODOS_PERFIS : TODOS_PERFIS.slice(0, 2);
 // Modo rápido: a suíte completa passou de 60 minutos (mais de 90 tipos de página em 4 perfis). No meio do trabalho, --rapido roda uma página de cada
 // tipo e --mudou acrescenta as páginas dos assuntos que o git diff toca. GRUPOS: quando o diff (as linhas mudadas, ou o nome do arquivo) casa com
 // "quando", entram as páginas de teste cujo nome casa com "paginas". Assunto novo no site = uma linha aqui.

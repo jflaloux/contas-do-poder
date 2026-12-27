@@ -603,6 +603,7 @@ Google demora ~6 s).
   Comparar dizem o mesmo número, que é o da conta, e a nota diz "paga de uma vez no período" quando a fonte não traz o mês. Rode depois de
   mexer na regra, no `resumo()` do `app.js` ou na prévia do `gerar.mjs`.
 - `--completo`: os 4 perfis (celular e computador, claro e escuro) em vez de 2.
+- `--perfis=celular-escuro,computador-claro`: só os perfis nomeados (assim o `--completo` pode ser feito em duas rodadas).
 - `--paginas=atualizacao,indice`: só essas (os nomes estão em `PAGINAS`, no `rodar.mjs`).
 - `--url=http://localhost:8000`: usa um servidor que já está rodando (`node publicacao/servir.mjs`).
 - `--capturas=/tmp/capturas`: guarda uma imagem de cada página e perfil.
