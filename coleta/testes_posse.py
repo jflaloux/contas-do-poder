@@ -272,8 +272,10 @@ def _desde_do_valor(caso):
     caso("começo não confirmado: o valor novo da posse vem sem a marca; antes da posse, o de hoje com ela",
          e["el"]["vv"] == [22000.0, 202701, "lei", "Lei 5", "https://x/Lei 5"] and e["vv"][5:] == [1])
     marcados = {(uf, k) for uf, x in reais.items() for k in ("v", "vv", "vs") if x.get(k) and x[k][5:] == [1]}
-    caso("começo não confirmado em 12/2026: AP e MT (governador e vice), governador do PR e RJ (governador e vice)",
-         marcados == {("AP", "v"), ("AP", "vv"), ("MT", "v"), ("MT", "vv"), ("PR", "v"), ("RJ", "v"), ("RJ", "vv")})
+    caso("começo não confirmado em 12/2026: AP e MT (governador e vice), governador do PR, RJ (governador e vice), vice de AL e de"
+         " RO e secretário do PI",
+         marcados == {("AP", "v"), ("AP", "vv"), ("MT", "v"), ("MT", "vv"), ("PR", "v"), ("RJ", "v"), ("RJ", "vv"), ("AL", "vv"),
+                      ("RO", "vv"), ("PI", "vs")})
     caso("começo não confirmado em 12/2026: no bloco dos eleitos, os mesmos",
          {(uf, k) for uf, x in reais.items() for k in ("v", "vv", "vs") if (x["el"].get(k) or [])[5:] == [1]} == marcados)
     ruim = copy.deepcopy(est)
