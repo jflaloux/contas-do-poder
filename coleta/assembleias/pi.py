@@ -318,9 +318,11 @@ def _mandatos_sapl(legs):
               for x in legs if (x.get("data_fim") or "9999") >= inicio]
     if not partes:
         raise ValueError("nenhuma legislatura do SAPL cobre os meses do site")
-    df = pd.concat(partes)
-    return gravar_csv(df[["legislatura", "nome", "titular", "inicio", "fim", "observacao"]].sort_values(["legislatura", "nome", "inicio"]),
-                      PASTA / "mandatos_sapl.csv")
+    # mandatos que vêm vazios (o SAPL respondeu sem nenhum): a gravação recusa e marca a falha da coleta, e o arquivo gravado
+    # fica. Até 12/2026, a tabela vazia dava KeyError, anotado como leitura que falhou, e com a lista que não abriu no mesmo
+    # dia a fonte ficava como "lista antiga", e não "A coleta falhou"
+    df = pd.concat(partes).reindex(columns=["legislatura", "nome", "titular", "inicio", "fim", "observacao"])
+    return gravar_csv(df.sort_values(["legislatura", "nome", "inicio"]), PASTA / "mandatos_sapl.csv")
 
 
 # A observação de cada mandato no SAPL é escrita à mão, uma linha por afastamento ou retorno ("Afastamento - 04/12/25 (SEFIR)",

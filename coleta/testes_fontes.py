@@ -1736,6 +1736,7 @@ def executar():
     _lista_que_nao_abriu(caso)
     _situacao_da_lista_antiga(caso)
     _lista_do_piaui_que_nao_abre(caso)
+    _piaui_casos_que_ficavam_escondidos(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3539,10 +3540,77 @@ def _lista_do_piaui_que_nao_abre(caso):
          and b["lista_de"] == b["hoje"] and falhou(b))
 
 
+def _piaui_casos_que_ficavam_escondidos(caso):
+    """Dois casos em que a falha dos mandatos do SAPL do Piauí ficava escondida como "lista antiga" (até 12/2026): (1) a lista
+    cai pela rede e, no mesmo dia, os mandatos vêm vazios (a tabela vazia dava KeyError, anotado como leitura): agora a
+    gravação recusa, a falha vai para o registro da coleta e a situação diz "A coleta falhou"; (2) os mandatos já falhavam
+    antes da lista: só contam com ela quando a falha deles começou junto com a da lista ou depois. Sem rede."""
+    try:
+        r = _piaui_sem_sapl("mandatos_vazios")
+    except Exception as e:  # noqa: BLE001
+        caso(f"PI escondido: a coleta de teste monta ({type(e).__name__}: {str(e)[:100]})", False)
+        return
+    caso("PI escondido (1): a lista cai e os mandatos vêm vazios: a gravação recusa, o arquivo fica, a falha vai para o "
+         "registro e a situação diz \"A coleta falhou\", não \"lista antiga\"",
+         r["erro"] is None and r["recusas"] == {"em_exercicio.csv": "leitura", "mandatos_sapl.csv": "cobertura"}
+         and r["registro"].get("falhas") == 1 and r["arquivos_antes"] == r["arquivos_depois"]
+         and r["site"]["situacao"] == "falhou" and r["site"]["texto"].startswith(f"A coleta falhou desde {r['hoje']}")
+         and "assembleias/pi" in r["problemas"] and r["listas_antigas"] == [])
+    try:
+        pub = _situacao_mandatos_e_lista()
+    except Exception as e:  # noqa: BLE001
+        caso(f"PI escondido: a situação de teste monta ({type(e).__name__}: {str(e)[:100]})", False)
+        return
+    caso("PI escondido (2): os mandatos que já falhavam antes da lista não contam com ela: a fonte fica \"A coleta falhou\"",
+         pub["assembleias/pi"]["situacao"] == "falhou")
+    caso("PI escondido (2): os mandatos que falham junto com a lista, ou depois, contam com ela: \"lista antiga\", com as datas da lista",
+         pub["assembleias/ce"]["situacao"] == "lista_antiga" and pub["assembleias/ce"]["texto"]
+         == "A lista oficial de quem está em exercício não abriu desde 22/12/2026: o site usa a de 18/12/2026.")
+
+
+def _situacao_mandatos_e_lista():
+    """{fonte: item público} de situacao.executar com duas fontes de coleta certa e só recusas de leitura da lista e dos
+    mandatos: no Piauí, os mandatos falham desde 10/12/2026 e a lista desde 22/12/2026; na outra, os dois no mesmo dia, os
+    mandatos segundos depois da lista (como a coleta grava)."""
+    import contextlib
+    import json
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import onde, situacao, util
+    from .vereadores.comum import ultimo_mes_fechado
+
+    agora = situacao.datetime.now().isoformat(timespec="seconds")
+    fontes = ("assembleias/pi", "assembleias/ce")
+    coleta = {f: {"ultimo_sucesso": agora, "falhas": 0} for f in fontes}
+    fechado = ultimo_mes_fechado()
+    with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+        tmp = Path(tmp)
+        pilha.enter_context(mock.patch.object(util, "_arquivo_eventos", lambda lugar_: tmp / f"recusas_{lugar_}.json"))
+        pilha.enter_context(mock.patch.object(util, "_eventos", None))
+        pilha.enter_context(mock.patch.object(onde, "ler", lambda lugar_: coleta if lugar_ == "brasil" else {}))
+        pilha.enter_context(mock.patch.object(situacao, "_ultimos_meses", lambda: {f: fechado for f in fontes}))
+        for nome, valor in (("PROCESSADOS", tmp), ("SAIDA_MD", tmp / "situacao.md"), ("SAIDA_JSON", tmp / "situacao.json"),
+                            ("SAIDA_SITE", tmp / "situacao-site.json"), ("SAIDA_RODADA", tmp / "rodada-resumo.json")):
+            pilha.enter_context(mock.patch.object(situacao, nome, valor))
+        for uf, arquivo, quando in (("pi", "mandatos_sapl.csv", "2026-12-10T10:00:00-03:00"),
+                                    ("pi", "em_exercicio.csv", "2026-12-22T10:00:00-03:00"),
+                                    ("ce", "em_exercicio.csv", "2026-12-22T10:00:00-03:00"),
+                                    ("ce", "mandatos_sapl.csv", "2026-12-22T10:00:05-03:00")):
+            extra = {"lista_de": "2026-12-18"} if arquivo == "em_exercicio.csv" else {}
+            util._anotar(f"dados/assembleias/{uf}/{arquivo}", {"estado": "recusado", "quando": quando, "fonte": f"assembleias/{uf}",
+                                                               "tipo": "leitura", "texto": "SAPL sem resposta (teste)", **extra})
+        situacao.executar()
+        site = json.loads((tmp / "situacao-site.json").read_text(encoding="utf-8"))
+    return {f["id"]: f for f in site["fontes"] if f["id"] in fontes}
+
+
 def _piaui_sem_sapl(sapl_caso):
     """A coleta do Piauí de verdade, dentro de onde.registrar, com o SAPL de teste (`sapl_caso`): "tudo" (nada responde),
-    "mandatos_curtos" (as legislaturas respondem, a lista não, e os mandatos vêm com 2 linhas: a gravação perde cobertura) ou
-    "so_mandatos" (a lista vem inteira, com os nomes da lista gravada, e os mandatos não respondem)."""
+    "mandatos_curtos" (as legislaturas respondem, a lista não, e os mandatos vêm com 2 linhas: a gravação perde cobertura),
+    "mandatos_vazios" (as legislaturas respondem, a lista não, e os mandatos vêm sem nenhuma linha) ou "so_mandatos" (a
+    lista vem inteira, com os nomes da lista gravada, e os mandatos não respondem)."""
     import contextlib
     import csv
     import hashlib
@@ -3581,6 +3649,7 @@ def _piaui_sem_sapl(sapl_caso):
         get, todas, mandatos = {
             "tudo": (sem_resposta, sem_resposta, sem_resposta),
             "mandatos_curtos": (lambda *a, **k: legs, sem_resposta, lambda *a, **k: curtos.copy()),
+            "mandatos_vazios": (lambda *a, **k: legs, sem_resposta, lambda *a, **k: pd.DataFrame()),  # como sapl.mandatos sem mandato
             "so_mandatos": (lambda *a, **k: legs, lambda *a, **k: [{"nome_parlamentar": n, "ativo": True} for n in nomes],
                             sem_resposta)}[sapl_caso]
         for alvo, nome, valor in (

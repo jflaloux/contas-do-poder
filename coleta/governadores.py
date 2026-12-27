@@ -107,15 +107,22 @@ def _mandato(ocupantes, o):
         de = antes["de"]
 
 
-def _recebe(e, dia, chefe):
+def _recebe(e, dia, chefe, serie=None):
     """O "recebe" do estado (quem recebe por outro órgão ou outro cargo, no lugar do subsídio) só vale para a pessoa que
     ele cita ("ocupante") e no tempo seguido no cargo em que isso foi visto ("desde" ou "mes"): quem entra depois, mesmo
-    no mesmo estado, não herda."""
+    no mesmo estado, não herda. O "recebe" incerto ("incerto": não sabemos se a pessoa recebe o subsídio do cargo ou o do
+    cargo de origem, como o presidente da Assembleia de Alagoas em exercício) sai quando a folha do Estado (`serie`, de
+    _serie) já tem a pessoa como governador, com valor, de um mês a partir do "desde" até o dia: aí a folha mostra o que
+    ela recebe."""
     r = e.get("recebe")
     if not r or not chefe or r.get("ocupante") != chefe["nome"]:
         return None
     visto = r.get("desde") or (f"{r['mes']}-01" if r.get("mes") else None)
     if visto and not (_mandato(e["ocupantes"], chefe) <= visto <= dia):
+        return None
+    if r.get("incerto") and visto and any(
+            l[1] == "gov" and l[2] is not None and e["ocupantes"][l[2]]["nome"] == chefe["nome"]
+            and _mes(visto) <= l[0] <= _mes(dia) and (l[3] or 0) > 0 for l in serie or []):
         return None
     return r
 
@@ -488,6 +495,7 @@ def montar(estados, hoje=None):
                                  **({"rel": r} if (r := _relacionados(uf, o)) else {})}
         chefe = _no_dia(e["ocupantes"], dia, ("gov", "exercicio"))[0]
         vice = next(iter(_no_dia(e["ocupantes"], dia, ("vice",))), None)
+        m = _serie(e, hoje)  # a folha do Estado, mês a mês (também decide se o "recebe" incerto ainda vale)
         # pelo dia, não pelo mês: a lei de Mato Grosso do Sul que vale desde 06/01/2027 não aparece de 1º a 5 de janeiro
         g, v = _vigente(e["subsidio"], "gov", dia), _vigente(e["subsidio"], "vice", dia)
         s = _vigente(e["subsidio"], "sec", dia)
@@ -504,7 +512,7 @@ def montar(estados, hoje=None):
             "h": [_linha_h(x) for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
             "oc": [linha_oc(o, dia) for o in e["ocupantes"] if o["de"] <= dia],
             "folha": {"s": e["folha"]["situacao"], "u": e["folha"].get("url"), **({"c": e["folha"]["conferido"]} if e["folha"].get("conferido") else {})},
-            **({"recebe": r} if (r := _recebe(e, dia, chefe)) else {}),
+            **({"recebe": r} if (r := _recebe(e, dia, chefe, m)) else {}),
             "notas": _notas(e, dia),
         })
         futuros = sorted({o["de"] for o in e["ocupantes"] if o["de"] > dia})
@@ -523,9 +531,8 @@ def montar(estados, hoje=None):
                 "oc": [linha_oc(o, posse) for o in e["ocupantes"] if o["de"] <= posse],
                 # as notas e o "recebe" como ficam no dia da posse (quem entra não herda o "recebe" de quem sai)
                 "notas": _notas(e, posse),
-                **({"recebe": r} if (r := _recebe(e, posse, chefe2)) else {}),
+                **({"recebe": r} if (r := _recebe(e, posse, chefe2, m)) else {}),
             }
-        m = _serie(e, hoje)
         if m:
             from .folhas_estaduais import ESTADOS, NOTAS
             saida[-1]["m"] = m

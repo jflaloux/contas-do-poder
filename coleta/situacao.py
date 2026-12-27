@@ -24,7 +24,7 @@ from zoneinfo import ZoneInfo
 
 from . import onde
 from .config import PROCESSADOS, RAIZ
-from .util import desde_da_recusa, ler_recusas, log, parte_no_arquivo, tipo_da_recusa
+from .util import desde_da_recusa, instante, ler_recusas, log, parte_no_arquivo, tipo_da_recusa
 
 SITE = RAIZ / "site" / "dados"
 # atrasos que a própria fonte explica (não são falha do robô): aparecem como "atrasada (fonte)"
@@ -217,7 +217,8 @@ def listas_antigas():
     (recusa do tipo "leitura" de um em_exercicio.csv, assembleias.comum.lista_nao_abriu): o dia em que a falha da lista
     começou, o dia da lista que ficou (None sem lista gravada) e quantas recusas da fonte são da fonte oficial de exercício
     (ARQUIVOS_DA_LISTA: a lista e os mandatos do mesmo SAPL). A fonte só fica como "lista antiga" quando a lista está entre
-    as recusas, todas as recusas dela são desses arquivos (recusas_ativas) e a coleta deu certo."""
+    as recusas, todas as recusas dela são desses arquivos (recusas_ativas) e a coleta deu certo. Os mandatos só contam com a
+    lista quando a falha deles começou junto com a dela ou depois: os que já falhavam antes são outra falha."""
     saida, outros, lidos = {}, {}, {}
     for arquivo, ev in sorted(ler_recusas().items()):
         nome = arquivo.split("#", 1)[0].rsplit("/", 1)[-1]
@@ -226,15 +227,15 @@ def listas_antigas():
             continue
         for f in _fontes_da_recusa(arquivo, ev):
             if nome != "em_exercicio.csv":  # os mandatos: contam junto, mas o dia e a lista da frase são os da lista
-                outros[f] = outros.get(f, 0) + 1
+                outros.setdefault(f, []).append(desde_da_recusa(ev))
                 continue
             desde, de = desde_da_recusa(ev), ev.get("lista_de") or _iso_de_br(ev.get("texto"))
             x = saida.setdefault(f, {"desde": desde, "lista_de": de, "n": 0})
             x["desde"], x["n"] = min(x["desde"], desde), x["n"] + 1
             x["lista_de"] = min(filter(None, (x["lista_de"], de)), default=None)
-    for f, n in outros.items():
+    for f, desdes in outros.items():
         if f in saida:
-            saida[f]["n"] += n
+            saida[f]["n"] += sum(instante(d) >= instante(saida[f]["desde"]) for d in desdes)
     return saida
 
 

@@ -368,6 +368,44 @@ def _mato_grosso_pela_lei(caso):
          mt["vv"][0] == 34100.54 and mt["vv"][4] == doe and "arredondamento" in mt["vv"][3])
 
 
+def _recebe_incerto_e_a_folha(caso):
+    """O "recebe" incerto (não sabemos se a pessoa recebe o subsídio do cargo ou o do cargo de origem: o presidente da
+    Assembleia de Alagoas em exercício, desde 06/12/2026) sai quando a folha do Estado já tem a pessoa como governador, com
+    valor, a partir do "desde"; o "recebe" que não é incerto (PE, RJ) fica, com ou sem a folha."""
+    import shutil
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import governadores as G
+    from .folhas_estaduais import comum as FC
+    ocs = [{"nome": "P", "cargo": "gov", "de": "2023-01-01", "ate": "2026-12-06"}, {"nome": "M", "cargo": "exercicio", "de": "2026-12-06", "ate": POSSE}]
+    e = {"ocupantes": ocs, "recebe": {"texto": "x", "incerto": True, "ocupante": "M", "desde": "2026-12-06"}}
+    linha = lambda am, i, v: [am, "gov", i, v, v, 0.0, 0.0, 0.0, 0.0, 0.0, ""]
+    try:
+        r = lambda serie, recebe=None: G._recebe({**e, **({"recebe": recebe} if recebe else {})}, "2026-12-18", ocs[1], serie)
+        caso("recebe incerto: sem a pessoa na folha, fica", r([linha(202611, 0, 34262.58), linha(202612, 0, 9000.0)]) is not None)
+        caso("recebe incerto: a pessoa na folha como governador, com valor, a partir do desde: sai", r([linha(202612, 1, 30000.0)]) is None)
+        caso("recebe incerto: linha da pessoa sem valor ou antes do desde não basta",
+             r([linha(202612, 1, 0.0)]) is not None and r([linha(202611, 1, 30000.0)]) is not None)
+        caso("recebe que não é incerto: fica, com a pessoa na folha",
+             r([linha(202612, 1, 30000.0)], {"texto": "x", "ocupante": "M", "desde": "2026-12-06"}) is not None)
+    except TypeError as erro:  # no código de antes, _recebe não lê a folha
+        caso(f"recebe incerto: _recebe lê a folha ({erro})", False)
+    # Alagoas de verdade, com a folha gravada mais uma linha de dez/2026 do governador em exercício (cópia temporária)
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as tmp:
+        copia = Path(tmp) / "al.csv"
+        shutil.copy(FC.arquivo("AL"), copia)
+        with open(copia, "a", encoding="utf-8") as f:
+            f.write("202612,gov,MARCELO VICTOR CORREIA DOS SANTOS,GOVERNADOR DE ESTADO,34262.58,0.0,0.0,0.0,0.0,0.0,34262.58\n")
+        original = FC.arquivo
+        with mock.patch.object(FC, "arquivo", lambda uf: copia if uf == "AL" else original(uf)):
+            al = next(x for x in G.montar(est, ANTES) if x["uf"] == "AL")
+    caso("AL: com o governador em exercício na folha de dez/2026, o site deixa de dizer que não sabe quanto ele recebe",
+         "recebe" not in al and any(x[0] == 202612 and al["oc"][x[2]]["n"] == "Marcelo Victor" for x in al.get("m", [])))
+
+
 # Nota solta (sem prazo nem pessoa) vale para quem estiver no cargo, inclusive quem entra na posse. Por isso, no presente,
 # ela não pode falar de quem está no cargo: "o governador tem um segundo vínculo" (RO), "o governador e o vice recebem"
 # (PI), "governa em exercício" (RJ, RR), "o cargo de vice está vago" (GO). A conferência abaixo é por frase.
@@ -1148,6 +1186,7 @@ def executar():
     _posse_outro_orgao(caso)
     _saida_so_mes(caso)
     _mato_grosso_pela_lei(caso)
+    _recebe_incerto_e_a_folha(caso)
     _posse_notas(caso)
     _posse_obs(caso)
     _posse_folha(caso)
