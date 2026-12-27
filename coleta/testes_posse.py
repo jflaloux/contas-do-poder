@@ -364,8 +364,9 @@ def _mato_grosso_pela_lei(caso):
     caso("MT: governador, R$ 34.100,55 de 2026, pela Lei nº 13.220/2026 no Diário Oficial, com a conta",
          mt["v"][0] == 34100.55 and mt["v"][1] == 202601 and mt["v"][2] == "folha" and mt["v"][4] == doe
          and "Lei nº 13.220" in mt["v"][3] and "32.353,46 × 1,054 = R$ 34.100,55" in mt["v"][3])
-    caso("MT: vice, R$ 34.100,54 da folha, com a mesma fonte, e o arredondamento explicado",
-         mt["vv"][0] == 34100.54 and mt["vv"][4] == doe and "arredondamento" in mt["vv"][3])
+    caso("MT: vice, R$ 34.100,54 da folha, com a mesma fonte, e o centavo de diferença explicado",
+         mt["vv"][0] == 34100.54 and mt["vv"][4] == doe and "R$ 0,01 a menos que a conta" in mt["vv"][3])
+    caso("MT: as duas normas cabem numa linha curta (até 300 caracteres)", len(mt["v"][3]) <= 300 and len(mt["vv"][3]) <= 300)
 
 
 def _recebe_incerto_e_a_folha(caso):
