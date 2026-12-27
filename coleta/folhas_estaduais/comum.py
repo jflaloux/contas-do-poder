@@ -68,14 +68,17 @@ def _ler_recusados():
 
 
 def _anotar_recusados(uf, gravados):
-    """Põe os meses recusados agora (com o motivo) e tira os meses que acabam de ser gravados. O mês que já está na lista fica
-    com o texto da primeira leitura: recusado de novo numa rodada seguinte, com o mesmo arquivo, o site não passa a dizer
-    "lido em" a data de cada rodada (nem muda a data da página toda semana)."""
+    """Põe os meses recusados agora (com o motivo) e tira os meses que acabam de ser gravados. O mês que já está na lista, com
+    o mesmo motivo (o texto sem o "lido em"), fica com o texto da primeira leitura: recusado de novo numa rodada seguinte, com
+    o mesmo arquivo, o site não passa a dizer "lido em" a data de cada rodada (nem muda a data da página toda semana). Com
+    outro motivo (o portal trocou o arquivo, e o novo também não serve), entra o texto novo, com a data nova."""
     from ..util import gravar_json
     todos = _ler_recusados()
     antes = todos.get(uf, {})
+    mesmo = lambda velho, texto: velho is not None and _sem_data(velho) == _sem_data(texto)
     novo = {**{k: v for k, v in antes.items() if int(k) not in set(gravados)},
-            **{str(am): antes.get(str(am), texto) for am, texto in _recusados_agora.get(uf, {}).items()}}
+            **{str(am): antes[str(am)] if mesmo(antes.get(str(am)), texto) else texto
+               for am, texto in _recusados_agora.get(uf, {}).items()}}
     if novo == antes:
         return
     if novo:
@@ -84,6 +87,11 @@ def _anotar_recusados(uf, gravados):
         todos.pop(uf, None)
     gravar_json(arquivo_recusados(), dict(sorted(todos.items())), compacto=False, indent=1, final="\n",
                 motivo="o mês recusado que entrou na folha sai da lista dos meses recusados")
+
+
+def _sem_data(texto):
+    """O motivo sem o "lido em dd/mm/aaaa" (para comparar a recusa de uma rodada com a da anterior)."""
+    return re.sub(r",? lido em \d{2}/\d{2}/\d{4},?", "", texto)
 
 
 def meses_sem_dado(uf, meses):
