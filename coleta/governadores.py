@@ -9,7 +9,9 @@ base é um arquivo mantido à mão, dados/governadores/governadores.json, com a 
   "AAAA-MM-DD" quando a lei vale a partir de um dia no meio do mês, como a da posse), o valor bruto, a norma e o link da
   fonte, e a confiança (o "desde" é o do valor, segundo a norma, mesmo que seja anterior ao começo dos nossos dados: a
   linha de uma lei que só prorroga o valor anterior, ou da mesma lei conferida num ano novo, entra com o "desde" dela, e o
-  site mostra como começo do valor o "desde" da primeira de uma sequência de linhas do mesmo cargo com o mesmo valor):
+  site mostra como começo do valor o "desde" da primeira de uma sequência de linhas do mesmo cargo com o mesmo valor;
+  "comeco_nao_confirmado": true na primeira linha quando as normas que lemos não mostram desde quando o valor vale: o
+  "desde" fica o da norma citada, e o site não escreve "desde"):
     lei        o valor está no texto da lei ou do decreto legislativo;
     folha      o valor foi conferido na folha de pagamento do Estado;
     tabela     o valor está na tabela oficial de remuneração dos cargos (sem a lei);
@@ -141,6 +143,8 @@ def _conferir(estados, hoje=None):
                 erros.append(f"{uf}: data ou valor estranhos em {s}")
             if not str(s.get("fonte") or "").startswith("http"):
                 erros.append(f"{uf}: sem link da fonte em {s}")
+            if s.get("comeco_nao_confirmado", True) is not True:
+                erros.append(f"{uf}: \"comeco_nao_confirmado\" só pode ser true (ou ficar de fora) em {s}")
         for o in e["ocupantes"]:
             if o["cargo"] not in ("gov", "vice", "exercicio") or not re.match(r"^\d{4}-\d{2}-\d{2}$", o["de"]):
                 erros.append(f"{uf}: ocupante com cargo ou data inválidos: {o}")
@@ -429,21 +433,32 @@ def _serie(e, hoje=None):
 
 
 def _comeco_do_valor(subsidio, x):
-    """O "desde" do valor da linha x: o da primeira de uma sequência de linhas seguidas do mesmo cargo com o mesmo valor
-    (até 12/2026 era o da linha mais nova, e o site dizia "desde jan/2026" em estados onde a lei de 2026 só prorrogava o
-    valor de antes, como SP, ou onde a mesma lei foi conferida de novo em 2026, como RJ e RN). Um valor que muda e depois
-    volta ao de antes começa de novo na volta."""
+    """A linha em que o valor da linha x começou: a primeira de uma sequência de linhas seguidas do mesmo cargo com o
+    mesmo valor (até 12/2026, o "desde" era o da linha mais nova, e o site dizia "desde jan/2026" em estados onde a lei de
+    2026 só prorrogava o valor de antes, como SP, ou onde a mesma lei foi conferida de novo em 2026, como RJ e RN). Um
+    valor que muda e depois volta ao de antes começa de novo na volta."""
     xs = sorted((s for s in subsidio if s["cargo"] == x["cargo"] and s["desde"] <= x["desde"]), key=lambda s: s["desde"])
     i = next(j for j in range(len(xs) - 1, -1, -1) if xs[j] is x or xs[j] == x)
     while i > 0 and abs(xs[i - 1]["valor"] - x["valor"]) < 0.005:
         i -= 1
-    return xs[i]["desde"]
+    return xs[i]
 
 
 def _linha_valor(x, subsidio):
     """[valor, desde (AAAAMM), confiança, norma, fonte] de uma linha de "subsidio" (ou None). O "desde" é o começo do
-    valor (_comeco_do_valor); a confiança, a norma e a fonte são as da linha mais nova, a que está em vigor."""
-    return [x["valor"], _mes(_comeco_do_valor(subsidio, x)), x["confianca"], x["norma"], x["fonte"]] if x else None
+    valor (_comeco_do_valor); a confiança, a norma e a fonte são as da linha mais nova, a que está em vigor. Quando a
+    linha do começo tem "comeco_nao_confirmado" (as normas que lemos não mostram desde quando o valor vale), vai um 6º
+    elemento, 1: o site não escreve "desde" (o mês fica no arquivo, pela norma citada)."""
+    if not x:
+        return None
+    comeco = _comeco_do_valor(subsidio, x)
+    return [x["valor"], _mes(comeco["desde"]), x["confianca"], x["norma"], x["fonte"]] + ([1] if comeco.get("comeco_nao_confirmado") else [])
+
+
+def _linha_h(x):
+    """[cargo, desde, valor, confiança, norma, fonte] de uma linha de "subsidio" para a história (h), com um 7º elemento,
+    1, quando a linha tem "comeco_nao_confirmado" (o site não afirma o começo nessa linha)."""
+    return [x["cargo"], _mes(x["desde"]), x["valor"], x["confianca"], x["norma"], x["fonte"]] + ([1] if x.get("comeco_nao_confirmado") else [])
 
 
 def montar(estados, hoje=None):
@@ -480,13 +495,13 @@ def montar(estados, hoje=None):
             "uf": uf,
             "gov": pessoa(chefe),
             "vice": pessoa(vice) if vice else None,
-            # valor em vigor hoje: [valor, desde (AAAAMM), confiança, norma, fonte]
+            # valor em vigor hoje: [valor, desde (AAAAMM), confiança, norma, fonte] e, se o começo não está confirmado, 1
             "v": _linha_valor(g, e["subsidio"]),
             "vv": _linha_valor(v, e["subsidio"]),
             "vs": _linha_valor(s, e["subsidio"]),
-            # a história: [cargo, desde, valor, confiança, norma, fonte] (também o que já tem lei para depois de hoje)
-            "h": [[x["cargo"], _mes(x["desde"]), x["valor"], x["confianca"], x["norma"], x["fonte"]]
-                  for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
+            # a história: [cargo, desde, valor, confiança, norma, fonte] (também o que já tem lei para depois de hoje) e, na linha
+            # com o começo não confirmado, 1
+            "h": [_linha_h(x) for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
             "oc": [linha_oc(o, dia) for o in e["ocupantes"] if o["de"] <= dia],
             "folha": {"s": e["folha"]["situacao"], "u": e["folha"].get("url"), **({"c": e["folha"]["conferido"]} if e["folha"].get("conferido") else {})},
             **({"recebe": r} if (r := _recebe(e, dia, chefe)) else {}),

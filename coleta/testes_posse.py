@@ -255,6 +255,30 @@ def _desde_do_valor(caso):
     caso("RS: desde jan/2023", [reais["RS"][k][1] for k in ("v", "vv", "vs")] == [202301] * 3)
     caso("PR: governador desde jul/2019 (Lei nº 19.901/2019, em vigor em 22/07/2019) e vice desde jan/2023 (Lei nº 21.348/2022)",
          [reais["PR"][k][1] for k in ("v", "vv")] == [201907, 202301])
+    # "começo não confirmado" (as normas que lemos não mostram desde quando o valor vale): a marca da primeira linha do valor
+    # vai como 6º elemento (1) em v, vv, vs e no bloco "el", e como 7º na linha de h; some quando o valor muda
+    sp = copy.deepcopy(next(x for x in est if x["uf"] == "SP"))
+    sp["subsidio"] = [linha("gov", "2023-01", 30000.0, "Lei 1"), {**linha("gov", "2025-07", 36000.0, "Lei 2"), "comeco_nao_confirmado": True},
+                      linha("gov", "2026-01", 36000.0, "Lei 3"), {**linha("vice", "2024-01", 21000.0, "Lei 2"), "comeco_nao_confirmado": True}]
+    e = G.montar([sp], dia)[0]
+    caso("começo não confirmado: a marca da primeira linha do valor vai em v, mesmo com uma linha nova que repete o valor",
+         e["v"] == [36000.0, 202507, "lei", "Lei 3", "https://x/Lei 3", 1])
+    caso("começo não confirmado: a marca vai em vv e no bloco dos eleitos", e["vv"][5:] == [1] and e["el"]["v"][5:] == [1] and e["el"]["vv"][5:] == [1])
+    caso("começo não confirmado: na história, só a linha marcada leva o 7º elemento",
+         [len(x) for x in e["h"]] == [6, 7, 7, 6] and e["h"][1][6] == 1)
+    sp["subsidio"] += [linha("gov", "2026-06", 37000.0, "Lei 4"), linha("vice", "2027-01-06", 22000.0, "Lei 5")]
+    e = G.montar([sp], dia)[0]
+    caso("começo não confirmado: com uma linha nova de outro valor, a marca some", e["v"] == [37000.0, 202606, "lei", "Lei 4", "https://x/Lei 4"])
+    caso("começo não confirmado: o valor novo da posse vem sem a marca; antes da posse, o de hoje com ela",
+         e["el"]["vv"] == [22000.0, 202701, "lei", "Lei 5", "https://x/Lei 5"] and e["vv"][5:] == [1])
+    marcados = {(uf, k) for uf, x in reais.items() for k in ("v", "vv", "vs") if x.get(k) and x[k][5:] == [1]}
+    caso("começo não confirmado em 12/2026: AP e MT (governador e vice), governador do PR e RJ (governador e vice)",
+         marcados == {("AP", "v"), ("AP", "vv"), ("MT", "v"), ("MT", "vv"), ("PR", "v"), ("RJ", "v"), ("RJ", "vv")})
+    caso("começo não confirmado em 12/2026: no bloco dos eleitos, os mesmos",
+         {(uf, k) for uf, x in reais.items() for k in ("v", "vv", "vs") if (x["el"].get(k) or [])[5:] == [1]} == marcados)
+    ruim = copy.deepcopy(est)
+    ruim[0]["subsidio"][0]["comeco_nao_confirmado"] = False
+    caso("arquivo com \"comeco_nao_confirmado\" diferente de true: erro", any("comeco_nao_confirmado" in x for x in G._conferir(ruim, ANTES)))
 
 def _posse_outro_orgao(caso):
     """Quem entra não herda o que é de quem sai: o "recebe" (recebe por outro órgão ou cargo), o e.ot (a folha do órgão de
