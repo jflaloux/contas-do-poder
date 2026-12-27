@@ -1438,7 +1438,9 @@ cujo arquivo traz no cargo quem não o ocupava no mês, com o subsídio inteiro 
 pedido de novo na rodada seguinte (`comum.sem_mes_trocado`; Minas, abril de 2026); cada um desses sinais sozinho entra, com
 aviso na situação da fonte. O motivo do mês recusado fica em `dados/governadores/folha/meses_recusados.json`, e o site o
 mostra no mês sem dado (`mf.sd` em `site/dados/governadores.json`, só para o mês que falta no meio da folha); quando o mês
-entra, sai de lá sozinho.
+entra, sai de lá sozinho. Nos estados em que o cargo tem um valor só na nossa lista de leis (`subsidio` em
+`dados/governadores/governadores.json`: AM, BA, DF, MA, PA, PR, RJ, RN, RO, RR, RS, SC e o vice do PI), a recusa não dispara:
+um arquivo antigo dá só o aviso "fora do período".
 
 | UF | Fonte | Como |
 |---|---|---|

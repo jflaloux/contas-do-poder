@@ -68,12 +68,14 @@ def _ler_recusados():
 
 
 def _anotar_recusados(uf, gravados):
-    """Põe os meses recusados agora (com o motivo) e tira os meses que acabam de ser gravados."""
+    """Põe os meses recusados agora (com o motivo) e tira os meses que acabam de ser gravados. O mês que já está na lista fica
+    com o texto da primeira leitura: recusado de novo numa rodada seguinte, com o mesmo arquivo, o site não passa a dizer
+    "lido em" a data de cada rodada (nem muda a data da página toda semana)."""
     from ..util import gravar_json
     todos = _ler_recusados()
     antes = todos.get(uf, {})
     novo = {**{k: v for k, v in antes.items() if int(k) not in set(gravados)},
-            **{str(am): texto for am, texto in _recusados_agora.get(uf, {}).items()}}
+            **{str(am): antes.get(str(am), texto) for am, texto in _recusados_agora.get(uf, {}).items()}}
     if novo == antes:
         return
     if novo:
