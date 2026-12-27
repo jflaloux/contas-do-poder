@@ -839,6 +839,9 @@ const minuscula = (g) => (g || "").charAt(0).toLowerCase() + (g || "").slice(1).
 const comLugar = (g, lugarTxt, nome) => (nome && g.includes(nome) ? g : `${g} ${lugarTxt}`.trim());
 // o período de quem já deixou o cargo ("de 2023 a 2027"), para o título e a descrição não dizerem no presente que a pessoa governa
 const periodoG = (p) => { const a = String(p.cg[0][1]).slice(0, 4), b = String((p.cg[p.cg.length - 1][2] || "")).slice(0, 4); return !b ? `desde ${a}` : a === b ? `em ${a}` : `de ${a} a ${b}`; };
+// o período com as datas completas, para as descrições ("de 06/12/2026 a 06/01/2027"); da saída de que só se sabe o mês (o 4º item de cg), o mês
+const datasG = (p) => { const de = dataBR(p.cg[0][1]), u = p.cg[p.cg.length - 1], ate = u[2] ? String(u[2]) : "";
+  return !ate ? `desde ${de}` : `de ${de} a ${u[3] ? `${MESES[Number(ate.slice(5, 7)) - 1]} de ${ate.slice(0, 4)}` : dataBR(ate)}`; };
 // quem só esteve "em exercício" e não tem nenhum mês na folha (o presidente da Assembleia de Alagoas, 12/2026): sem contracheque e sem "quanto recebe(u)".
 // Quem recebe pelo tribunal (e.ot, o Rio) tem o valor de lá e fica como os outros. A mesma regra no app.js.
 function exercicioSemFolha(p) {
@@ -863,11 +866,12 @@ function descricaoPessoa(p, k, r, texto, rotulo) {
   const MAX = 155;
   if (!r && p.k === "g") {
     const e = GOV.e.find((x) => x.uf === p.uf) || {};
-    if (p.x && e.recebe && e.recebe.incerto && e.gov.id === p.id) return `${p.n} exerce o cargo de governador ${deUF(p.uf)} desde ${dataBR(e.recebe.desde)}. Não sabemos se recebe o subsídio de governador ou o de deputado estadual.`;
+    const gova = p.fem ? "governadora" : "governador";
+    if (p.x && e.recebe && e.recebe.incerto && e.gov.id === p.id) return `${p.n} exerce o cargo de ${gova} ${deUF(p.uf)} desde ${dataBR(e.recebe.desde)}. Não sabemos se recebe o subsídio de ${gova} ou o de deputado estadual.`;
     // quem só esteve em exercício, sem pagamento na folha do governo: não há "quanto recebeu"
-    if (!p.x && !e.ot && p.cg.every((c) => c[0] === "exercicio")) return `Governador em exercício ${deUF(p.uf)} ${periodoG(p)}. Não há pagamentos a ${p.n} na folha do governo do Estado publicada até ${MESES[(p.um % 100) - 1]}/${Math.floor(p.um / 100)}.`;
+    if (!p.x && !e.ot && p.cg.every((c) => c[0] === "exercicio")) return `${maiuscula(gova)} em exercício ${deUF(p.uf)} ${datasG(p)}. Não há pagamentos a ${p.n} na folha do governo do Estado publicada até ${MESES[(p.um % 100) - 1]} de ${Math.floor(p.um / 100)}.`;
   }
-  if (!r && p.k === "g" && !p.x && texto.length > MAX) return `${p.n} governou ${aUF(p.uf)} em exercício ${periodoG(p)}. Quanto recebeu, com números oficiais e a fonte de cada valor.`; // quem saiu: no passado
+  if (!r && p.k === "g" && !p.x && texto.length > MAX) return `${p.n} governou ${aUF(p.uf)} em exercício ${datasG(p)}. Quanto recebeu, com números oficiais e a fonte de cada valor.`; // quem saiu: no passado
   if (!r) return texto.length <= MAX ? texto : `Veja quanto ${p.n} recebe e quanto custa por mês, com números oficiais e a fonte de cada valor.`;
   const gm = naMedia(r, "g") ? (r.g - fora(r).g - somaUnicos(p, k, r)) / naMedia(r, "g") : 0, cm = naMedia(r, "c") ? (r.c - fora(r).c) / naMedia(r, "c") : 0, quando_ = nomeK(k, p);
   const fonte = p.k === "v" ? `da ${casaDoVereador(p)}` : p.k === "a" ? `da ${(estados[p.uf] || {}).casa || "Assembleia Legislativa"}`

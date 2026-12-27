@@ -3878,8 +3878,11 @@
       const totAno = doAno.reduce((a, p) => a + p.s + p.x, 0), extraAno = doAno.reduce((a, p) => a + p.x, 0);
       const ultimo = pontos[pontos.length - 1];
       // um cartão com o que foi pago a outra pessoa leva o nome dela (a página traz no alto quem está no cargo hoje); com mais de uma, "do cargo"
-      const atual = tp === "vice" ? (e.vice || {}).n : e.gov.n;
-      const deQuem = (pts) => { const q = [...new Set(pts.flatMap((p) => p.xs.map((x) => nomeOc(x[2]))))]; return q.length > 1 ? { cargo: true } : { nome: q[0] === atual ? null : q[0] }; };
+      const atual = ((tp === "vice" ? e.vice : e.gov) || {}).id; // pelo id, não pelo nome: a grafia da folha e a do alto podem diferir, e há homônimos
+      const deQuem = (pts) => {
+        const q = new Map(pts.flatMap((p) => p.xs.map((x) => { const o = e.oc[x[2]] || {}; return [o.id || nomeOc(x[2]), nomeOc(x[2])]; })));
+        return q.size > 1 ? { cargo: true } : { nome: q.has(atual) ? null : [...q.values()][0] };
+      };
       const qMedia = deQuem(ult12), qAno = deQuem(doAno);
       const caixa = h("div", { class: "grafico" });
       const colunas = [4, 5, 6, 7, 8, 9].filter((k) => ls.some((x) => x[k]));

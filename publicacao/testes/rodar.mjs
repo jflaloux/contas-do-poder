@@ -357,6 +357,13 @@ const bolsoCapitalT = (url, { expl = false } = {}) => ({ nome: `capital-bolso-${
   if (${expl}) { for (const [onde, t] of [["HTML", parHtml], ["app", parApp]]) if (!t.includes("a conta está na nota sobre a folha, antes da lista") || /abaixo da lista/.test(t)) f.push("a frase de Cuiabá no " + onde + " não aponta o lugar certo da conta: " + t.slice(0, 200)); if (!document.getElementById("conta-bolso")) f.push("passa do teto e não tem a conta (#conta-bolso)"); if (!/previstos em lei/.test(par + (cartao ? cartao.textContent : ""))) f.push("sem a frase de por que passa do teto"); }
   return f; })()` });
 // com a folha da Câmara (CAM.meta.cidades) e sem o número, a descrição não começa por "Um vereador"; sem a folha (Campinas), começa só pela frase do teto
+// clica na aba do mês a mês (quando dada) e procura nos cartões os textos esperados
+const cartoesGov = (aba, esperados) => `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)), f = []; await esp(1500);
+  const aba = ${JSON.stringify(aba)};
+  if (aba) { const b = [...document.querySelectorAll("#governador button")].find((x) => x.textContent === aba); if (!b) return ["sem a aba " + aba]; b.click(); await esp(400); }
+  const cartoes = [...document.querySelectorAll("#governador .estatistica")].map((c) => c.textContent);
+  for (const re of [${esperados.map(String).join(", ")}]) if (!cartoes.some((c) => re.test(c))) f.push("sem o cartão " + re + ": " + cartoes.join(" | "));
+  return f; })()`;
 const semBolsoT = (url, comFolha = true) => ({ nome: `capital-sem-bolso-${url.split("/").pop()}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const f = [], html = await (await fetch(location.pathname)).text(), doc = new DOMParser().parseFromString(html, "text/html");
   const textos = [...doc.querySelectorAll(".conta__texto")].concat([...document.querySelectorAll("#cidade .conta__texto, .conta__texto")]);
   for (const t of textos) { const x = t.textContent.replace(/\u00a0/g, " ").trim(); if (!x) f.push("parágrafo vazio"); if (/^Um vereador /.test(x) || /recebe R\\$/.test(x) || /\\(mediana de 2025, bruto[^)]*$/.test(x)) f.push("frase do vereador onde não devia: " + x.slice(0, 120)); }
@@ -724,6 +731,11 @@ const PAGINAS = [
   { nome: "al-exercicio-incerto-pessoa-0601", url: AL_INCERTO && ENDERECOS[AL_GOV.gov.id] ? `/${ENDERECOS[AL_GOV.gov.id]}` : null, relogio: "2027-01-06T00:30:00-03:00",
     pagina: [/Fora do cargo hoje/i], semPagina: [/Recebeu = o bruto do mês/, /é por ela que o governador recebe/, /quanto (recebe|recebeu)/i],
     depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const f = [], sel = (document.querySelector("#app .conta__topo .rotulo") || {}).textContent; if (sel !== "Governo de Alagoas") f.push("selo: " + sel); if (document.title !== "${AL_GOV.gov.n}, governador em exercício de Alagoas, de 2026 a 2027 | Contas do Poder") f.push("título: " + document.title); return f; })()` },
+  // os cartões do mês a mês dizem de quem é o que foi pago: na aba do vice do DF (cargo vago hoje), o nome de quem recebeu; no Amazonas, com dois
+  // ocupantes nos 12 meses, "do cargo"
+  { nome: "cartoes-aba-do-vice-df", url: "/governador/df", depois: cartoesGov("Vice-governador", [/Média por mês.*pagamentos a Celina Leão/, /Recebeu em 20\d\d.*Celina Leão/]) },
+  { nome: "cartoes-do-cargo-am", url: "/governador/am", depois: cartoesGov(null, [/Média por mês do cargo/]) },
+  { nome: "cartoes-do-cargo-am-vice", url: "/governador/am", depois: cartoesGov("Vice-governador", [/Média por mês do cargo/]) },
   // quem não recebe o subsídio do cargo (Pernambuco: a governadora recebe como procuradora do Estado): o valor é o do cargo, sem "ganha mais que X%"
   { nome: "estado-pe-recebe-outra-coisa", url: "/governador/pe", pagina: [/recebe como procuradora/i], semPagina: [/Ganha mais que/],
     depois: `(() => { const r = (document.querySelector("#governador .estatistica .rotulo") || {}).textContent || ""; return /^Subsídio do cargo da governadora$/.test(r) ? [] : ["o rótulo do alto: " + r]; })()` },

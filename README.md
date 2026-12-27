@@ -1376,7 +1376,7 @@ mantido à mão, `dados/governadores/governadores.json`, montado estado por esta
   (em 2026, 11 governadores deixaram o cargo para disputar a eleição; o Rio, Roraima e Alagoas têm governadores interinos).
   Observação (`obs`) no presente leva também `obs_depois`, a versão no passado, que vale desde o dia da saída (`ate`).
   `fonte` é o link da fonte oficial da troca (ato no Diário Oficial ou notícia do órgão). `ate_so_mes` faz o site mostrar a saída só
-  com o mês, quando nenhuma fonte que o site possa mostrar dá o dia (o vice de Alagoas, que renunciou em outubro de 2026:
+  com o mês, quando nenhuma fonte oficial dá o dia (o vice de Alagoas, que renunciou em outubro de 2026:
   o `ate` fica, porque a montagem precisa de uma data, e vem da folha, que paga só parte de outubro).
 - `folha`: se a folha nominal do Estado abriu para o nosso robô (`aberta`, `painel` Power BI, `token`, `bloqueada`,
   `suspensa` pelo período eleitoral) e o que ela mostrou; `recebe`: quem recebe outra coisa no lugar do subsídio

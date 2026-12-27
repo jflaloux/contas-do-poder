@@ -57,7 +57,7 @@ if (semSaber) {
   assert.doesNotMatch(saiu, /quanto (recebe|recebeu)|Contracheque do cargo/i, "quem saiu sem pagamento: nada promete valor");
   // Rio e Roraima não mudam: quem tem pagamento (do tribunal ou da folha) segue com "quanto recebe"
   for (const c of ["ricardo-couto", "soldado-sampaio"]) { const f = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "enderecos.json"), "utf8")).p[c === "ricardo-couto" ? "gov-rj-ricardo-couto" : "gov-rr-soldado-sampaio"]; assert.match(titulo(ler(antes, f)), /\(.+\): quanto recebe /, `${f}: título de sempre`); assert.match(ler(antes, f), /Contracheque do cargo/, `${f}: selo de sempre`); }
-  assert.match(descricao(saiu), /^Governador em exercício de Alagoas de 2026 a 2027\. Não há pagamentos a .+ na folha do governo do Estado publicada até [a-z]{3}\/\d{4}\.$/, "quem saiu sem pagamento na folha: a descrição diz até que mês");
+  assert.match(descricao(saiu), /^Governador em exercício de Alagoas de \d{2}\/\d{2}\/2026 a \d{2}\/\d{2}\/2027\. Não há pagamentos a .+ na folha do governo do Estado publicada até [a-z]{3} de \d{4}\.$/, "quem saiu sem pagamento na folha: a descrição diz até que mês");
   assert.ok(descricao(saiu).length <= 155, `descrição longa: ${descricao(saiu).length}`);
 } else {
   assert.match(titulo(saiu), /\(governador de Alagoas, de 2023 a 2027\): quanto recebeu/, "quem saiu: o título diz o período, não o presente");
@@ -201,7 +201,7 @@ const ENDERECOS = JSON.parse(fs.readFileSync(path.join(RAIZ, "site", "dados", "e
   assert.equal(titulo(ler(depois, ENDERECOS["gov-df-celina-leao"])), "Celina Leão (governadora do Distrito Federal): quanto recebe | Contas do Poder");
   // o governador em exercício do Rio, depois que sai: a descrição no passado
   const couto = descricao(ler(depois, ENDERECOS["gov-rj-ricardo-couto"]));
-  assert.match(couto, /Ricardo Couto governou o Rio de Janeiro em exercício de 2026 a 2027\./, "RJ: a descrição de quem saiu fica no passado");
+  assert.match(couto, /Ricardo Couto governou o Rio de Janeiro em exercício de 23\/03\/2026 a \d{2}\/\d{2}\/2027\./, "RJ: a descrição de quem saiu fica no passado");
 }
 // quem entra com o salário da lei (sem folha, ou antes de ela sair): o texto diz que o valor por mês é o subsídio e o mês a mês conta os dias
 {
