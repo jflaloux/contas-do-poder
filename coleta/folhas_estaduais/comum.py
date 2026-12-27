@@ -36,7 +36,9 @@ def ler(uf):
 
 def gravar(uf, linhas, meses_feitos, motivo=None):
     """Troca, no arquivo do estado, os meses processados agora pelas linhas novas (gravação segura: se a fonte trouxe
-    bem menos do que o gravado, fica o arquivo anterior, que é o que volta)."""
+    bem menos do que o gravado, fica o arquivo anterior, que é o que volta). O mês cujo arquivo não traz a folha daquele
+    mês (sem_mes_trocado) fica de fora: o que já estava gravado dele continua, e o mês é lido de novo na próxima rodada."""
+    linhas, meses_feitos = sem_mes_trocado(uf, linhas, meses_feitos)
     velhas = ler(uf)
     # a mesma pessoa pode aparecer duas vezes na lista de ocupantes (a vice que vira governadora): linhas iguais contam uma vez
     novas = pd.DataFrame(linhas, columns=COLUNAS).drop_duplicates()
@@ -47,6 +49,122 @@ def gravar(uf, linhas, meses_feitos, motivo=None):
     if not gravar_csv(df.sort_values(["aaaamm", "tp", "nome"]), arquivo(uf), motivo=motivo):
         return ler(uf)
     return df
+
+
+# Arquivo de um mês que não traz a folha daquele mês. Em Minas Gerais, o arquivo que o portal lista como abril de 2026, lido
+# em 22/10/2026, trazia Romeu Zema como governador e Mateus Simões como vice, com os valores da lei que valeu de fev/2024 a
+# jan/2025, quando a troca tinha sido em 22/03/2026; o site mostrou esses valores como o pagamento de abril de 2026 (ver
+# /correcoes). O mês só é recusado com os dois sinais na mesma linha: a pessoa não ocupava o cargo em nenhum dia do mês, e
+# o salário é, ao centavo, o subsídio inteiro de uma lei que não vigorava no mês. Cada sinal sozinho é normal e fica, com
+# aviso: os acertos de quem saiu, pagos no mês seguinte; o valor antigo pago antes de um reajuste retroativo (Alagoas, de
+# maio a julho de 2026). E não se recusa o mês em que quem ocupou o cargo no mês inteiro tem a linha dele no cargo.
+TOLERANCIA_LEI = 0.05  # R$: "ao centavo", com folga para o arredondamento da folha
+_avisos_mes = {}  # uf -> {texto: None}: os avisos desta execução (gravar é chamado várias vezes, com as linhas acumuladas)
+
+
+def _curado(uf):
+    for e in json.loads(CURADO.read_text(encoding="utf-8")):
+        if e["uf"] == uf:
+            return e
+    return None
+
+
+def _mes_de(dia):
+    return int(dia[:4]) * 100 + int(dia[5:7])
+
+
+def _meses_no_cargo(o):
+    """(primeiro, último) mês com pelo menos um dia no cargo ("ate" não conta: no dia da troca, o cargo já é de quem entra)."""
+    ate = 999912
+    if o.get("ate"):
+        ate = _mes_de(o["ate"]) if o["ate"][8:10] != "01" else menos_meses(_mes_de(o["ate"]), 1)
+    return _mes_de(o["de"]), ate
+
+
+def sinais_do_mes(uf, aaaamm, linhas, estado=None):
+    """Os sinais de que o arquivo de um mês não traz a folha daquele mês, linha por linha: [(linha, fora, antiga)].
+    fora: a pessoa da linha (pelo nome, entre todos os que já ocuparam o cargo da linha) não ocupava esse cargo em nenhum
+    dia do mês. antiga: o salário (ou, onde a folha não separa, o bruto) é o subsídio inteiro do cargo numa lei que não
+    vigorava em nenhum dia do mês (dados/governadores/governadores.json, "subsidio"). Pessoa que não se acha pelo nome e
+    cargo sem lei no arquivo não dão sinal."""
+    from ..governadores import _tokens, _vigente
+    e = estado or _curado(uf)
+    if not e:
+        return [(l, False, False) for l in linhas]
+    ini, fim = f"{aaaamm // 100}-{aaaamm % 100:02d}-01", aaaamm
+    saida = []
+    for l in linhas:
+        cargos, cargo_lei = (("vice",), "vice") if l["tp"] == "vice" else (("gov", "exercicio"), "gov")
+        tok = _tokens(l["nome"])
+        melhor = None
+        for o in e["ocupantes"]:
+            if o["cargo"] in cargos:
+                nota = len(tok & (_tokens(o.get("folha_nome")) | _tokens(o.get("civil")) | _tokens(o["nome"])))
+                if nota and (melhor is None or nota > melhor[0]):
+                    melhor = (nota, o["nome"])
+        fora = bool(melhor) and not any(a <= aaaamm <= b for a, b in (_meses_no_cargo(o) for o in e["ocupantes"]
+                                                                    if o["cargo"] in cargos and o["nome"] == melhor[1]))
+        valor = l["salario"] if l.get("salario") is not None else l["bruto"]
+        no_mes = [x["valor"] for x in (_vigente(e.get("subsidio", []), cargo_lei, ini), _vigente(e.get("subsidio", []), cargo_lei, fim)) if x]
+        antiga = bool(valor) and bool(no_mes) and all(abs(valor - v) > TOLERANCIA_LEI for v in no_mes) and any(
+            abs(valor - s["valor"]) <= TOLERANCIA_LEI for s in e.get("subsidio", []) if s["cargo"] == cargo_lei)
+        saida.append((l, fora, antiga))
+    return saida
+
+
+def _ocupou_o_mes_inteiro(e, aaaamm, linhas_do_mes):
+    """Quem ocupou o cargo em todos os dias do mês tem a linha dele, nesse cargo, no arquivo do mês?"""
+    from ..governadores import _tokens
+    ini = f"{aaaamm // 100}-{aaaamm % 100:02d}-01"
+    prox = aaaamm + 89 if aaaamm % 100 == 12 else aaaamm + 1
+    fim = f"{prox // 100}-{prox % 100:02d}-01"
+    for o in e["ocupantes"]:
+        if o["de"] <= ini and (not o.get("ate") or o["ate"] >= fim):
+            tp = "vice" if o["cargo"] == "vice" else "gov"
+            nomes = _tokens(o.get("folha_nome")) | _tokens(o.get("civil")) | _tokens(o["nome"])
+            if any(l["tp"] == tp and len(_tokens(l["nome"]) & nomes) >= 2 for l in linhas_do_mes):
+                return True
+    return False
+
+
+def sem_mes_trocado(uf, linhas, meses_feitos):
+    """(linhas, meses_feitos) sem os meses cujo arquivo não traz a folha daquele mês: uma linha com os dois sinais de
+    sinais_do_mes, e ninguém que ocupou o cargo no mês inteiro com a linha dele. O mês recusado não entra (fica o que já
+    estava gravado dele) e não conta como lido: a próxima rodada o pede de novo e, se o arquivo da fonte tiver mudado, o
+    mês entra sozinho. A recusa e o sinal sozinho vão para o log e para a situação da fonte (onde.avisar), sem parar a
+    coleta nem marcar falha."""
+    from .. import onde
+    e = _curado(uf)
+    if not e:
+        return linhas, meses_feitos
+    fmt = lambda am: f"{am % 100:02d}/{am // 100}"
+    br = lambda v: f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+    recusados, avisos = set(), _avisos_mes.setdefault(uf, {})
+    for am in sorted(set(meses_feitos)):
+        do_mes = [l for l in linhas if int(l["aaaamm"]) == am]
+        sinais = sinais_do_mes(uf, am, do_mes, e)
+        dois = [(l, f, a) for l, f, a in sinais if f and a]
+        valor = lambda l: l["salario"] if l.get("salario") is not None else l["bruto"]
+        if dois and not _ocupou_o_mes_inteiro(e, am, do_mes):
+            recusados.add(am)
+            quem = "; ".join(f"{l['nome']} ({'vice' if l['tp'] == 'vice' else 'governador'}, {br(valor(l))})" for l, _, _ in dois)
+            avisos[f"{fmt(am)} recusado: o arquivo traz no cargo quem não o ocupava no mês, com o subsídio de uma lei que não "
+                   f"vigorava ({quem}); o mês fica de fora e é lido de novo na próxima rodada"] = None
+            continue
+        for l, f, a in sinais:
+            if f or a:
+                avisos[f"{fmt(am)}: {l['nome']} ({'vice' if l['tp'] == 'vice' else 'governador'}, {br(valor(l))}) "
+                       + ("fora do período no cargo e com o subsídio de uma lei que não vigorava, mas quem ocupou o cargo no mês "
+                          "inteiro está no arquivo" if f and a else "fora do período no cargo" if f
+                          else "com o subsídio de uma lei que não vigorava no mês") + " (fica)"] = None
+    if avisos:
+        texto = "; ".join(avisos)
+        avisar(uf, texto)
+        onde.avisar(f"Folha: {texto}")
+    if not recusados:
+        return linhas, meses_feitos
+    return ([l for l in linhas if int(l["aaaamm"]) not in recusados],
+            [am for am in meses_feitos if am not in recusados])
 
 
 def a_fazer(uf, ultimo, refazer=2):

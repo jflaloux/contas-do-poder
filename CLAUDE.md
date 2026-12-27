@@ -129,6 +129,10 @@ armadilhas que não estão escritas em outro lugar.
 - Câmara: a verba de gabinete de dez/2024 não existe na fonte (a página de 2024 vai de jan a nov): fica fora das médias
   (`meta.lacunas` do balanço).
 - Governadores: o 13º adiantado vem marcado e fica fora da média (`_serie` em `coleta/governadores.py`).
+- Folha dos governadores: o arquivo de um mês pode não trazer a folha daquele mês (Minas, abril de 2026, lido em 22/10/2026:
+  quem tinha saído em 22/03, com os valores da lei de fev/2024 a jan/2025; ver /correcoes). `comum.gravar` deixa de fora o mês
+  com uma linha fora do período no cargo e com o subsídio inteiro de uma lei que não vigorava, os dois juntos
+  (`comum.sem_mes_trocado`); cada sinal sozinho é normal (acertos depois da saída, reajuste retroativo) e só vira aviso.
 - Rio Grande do Norte limita as consultas (erro 429): pausa de 10 s. A exportação em CSV por órgão passou a dar 429
   sempre; o robô usa a busca pelo nome (JSON), que sai antes da lista por órgão. Cada mês leva ~1 min.
 - Bahia e Rio Grande do Sul: painéis Power BI, lidos com a chave anônima que a própria página entrega

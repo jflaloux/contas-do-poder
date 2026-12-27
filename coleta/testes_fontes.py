@@ -1736,6 +1736,7 @@ def executar():
     _lista_que_nao_abriu(caso)
     _situacao_da_lista_antiga(caso)
     _lista_do_piaui_que_nao_abre(caso)
+    _folha_de_outro_mes(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -3869,6 +3870,67 @@ def _lista_que_nao_abriu(caso):
     sem = [m.__name__.rsplit(".", 1)[1] for m in (ap, ce, ma, pi, ro, rs, sc)
            if not any(x in inspect.getsource(m.coletar) for x in ("atualizar_em_exercicio(", "lista_nao_abriu("))]
     caso("lista oficial: AP, CE, MA, PI, RO, RS e SC mandam a lista que não abriu para a situação", sem == [])
+
+
+def _folha_de_outro_mes(caso):
+    """27/12/2026: o arquivo de Minas listado como abril de 2026 trazia Romeu Zema como governador e Mateus Simões como vice,
+    com os valores da lei de fev/2024 a jan/2025 (a troca foi em 22/03/2026). O mês com os dois sinais na mesma linha (fora do
+    período no cargo e o subsídio de uma lei que não vigorava) não entra e não conta como lido; cada sinal sozinho fica, com
+    aviso. Com o governador e o vice de Minas como estão em dados/governadores/governadores.json."""
+    import json
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+    from .folhas_estaduais import comum as fc
+    mg = next(e for e in json.loads(fc.CURADO.read_text(encoding="utf-8")) if e["uf"] == "MG")
+    L = lambda am, tp, nome, sal: fc.linha(am, tp, nome, "VICE GOVERNADOR DO ESTADO" if tp == "vice" else "GOVERNADOR DO ESTADO",
+                                           sal, {"salario": sal, "decimo": 0.0, "ferias": 0.0, "beneficios": None, "outros": 0.0})
+    zema, simoes = "ROMEU ZEMA NETO", "MATEUS SIMOES DE ALMEIDA"
+    with tempfile.TemporaryDirectory() as tmp:
+        curado = Path(tmp) / "governadores.json"
+        curado.write_text(json.dumps([mg], ensure_ascii=False), encoding="utf-8")
+        avisos = []
+
+        def gravar(linhas, meses, antes=()):
+            arq = Path(tmp) / "mg.csv"
+            arq.unlink(missing_ok=True)
+            getattr(fc, "_avisos_mes", {}).clear()
+            avisos.clear()
+            with mock.patch.object(fc, "PASTA", Path(tmp)), mock.patch.object(fc, "CURADO", curado), \
+                    mock.patch.object(fc, "log", lambda *a: None), mock.patch("coleta.onde.avisar", avisos.append), \
+                    mock.patch("coleta.util._arquivo_gravados", lambda: Path(tmp) / "gravados.json"):
+                if antes:
+                    fc.gravar("MG", list(antes), sorted({l["aaaamm"] for l in antes}))
+                    getattr(fc, "_avisos_mes", {}).clear()
+                    avisos.clear()
+                fc.gravar("MG", linhas, meses)
+                df = fc.ler("MG")
+                falta = fc.a_fazer("MG", 202605, refazer=0)
+            return {(int(r.aaaamm), r.tp, r.nome): float(r.salario) for r in df.itertuples()}, falta
+
+        marco = [L(202603, "gov", zema, 30686.69), L(202603, "vice", simoes, 37660.94)]
+        abril = [L(202604, "gov", zema, 39717.69), L(202604, "vice", simoes, 35745.92)]
+        maio = [L(202605, "gov", simoes, 41845.49)]
+        g, falta = gravar(abril + maio, [202604, 202605], antes=marco)
+        caso("Folha de outro mês: abril de 2026 de Minas (quem saiu em 22/03, com a lei antiga) não entra e é pedido de novo",
+             not any(k[0] == 202604 for k in g) and (202605, "gov", simoes) in g and (202603, "gov", zema) in g
+             and 202604 in falta and any("04/2026 recusado" in a for a in avisos))
+        g, _ = gravar(abril, [202604], antes=marco + [L(202604, "gov", simoes, 41845.49)])
+        caso("Folha de outro mês: o que já estava gravado do mês recusado continua",
+             set(k for k in g if k[0] == 202604) == {(202604, "gov", simoes)})
+        jan = [L(202501, "gov", zema, 39717.69), L(202501, "vice", simoes, 35745.92)]
+        g, _ = gravar(jan, [202501])
+        caso("Folha de outro mês: janeiro de 2025 de Minas (a lei de fev/2024 ainda valia) entra, sem aviso",
+             len(g) == 2 and abs(g[(202501, "gov", zema)] - 39717.69) < 0.01 and not avisos)
+        g, _ = gravar([L(202604, "gov", zema, 12345.67)] + maio, [202604, 202605])
+        caso("Folha de outro mês: acerto de quem saiu, no mês seguinte, entra (um sinal só), com aviso",
+             (202604, "gov", zema) in g and any("fora do período" in a for a in avisos))
+        g, _ = gravar([L(202605, "gov", simoes, 39717.69)], [202605])
+        caso("Folha de outro mês: o valor de uma lei antiga com quem está no cargo entra (um sinal só), com aviso",
+             (202605, "gov", simoes) in g and any("não vigorava" in a for a in avisos))
+        g, _ = gravar(abril + [L(202604, "gov", simoes, 41845.49)], [202604])
+        caso("Folha de outro mês: com quem ocupou o cargo no mês inteiro no arquivo, o mês entra, com aviso",
+             (202604, "gov", simoes) in g and (202604, "gov", zema) in g and avisos)
 
 
 if __name__ == "__main__":

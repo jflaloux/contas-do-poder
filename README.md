@@ -1433,7 +1433,10 @@ governador, do vice e de quem governou desde 2023 leva à página de cada um.
 
 Robôs em `coleta/folhas_estaduais/`, um por estado, rodados pela etapa `governadores`: o que o governador, o vice e
 quem governou interinamente receberam em cada mês desde jan/2025, pela folha de pagamento com o nome de cada servidor.
-Cada estado grava `dados/governadores/folha/<uf>.csv` (vai para o Git; só os meses que faltam e os últimos de novo).
+Cada estado grava `dados/governadores/folha/<uf>.csv` (vai para o Git; só os meses que faltam e os últimos de novo). O mês
+cujo arquivo traz no cargo quem não o ocupava no mês, com o subsídio inteiro de uma lei que não vigorava, não entra e é
+pedido de novo na rodada seguinte (`comum.sem_mes_trocado`; Minas, abril de 2026); cada um desses sinais sozinho entra, com
+aviso na situação da fonte.
 
 | UF | Fonte | Como |
 |---|---|---|
