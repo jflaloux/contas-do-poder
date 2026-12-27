@@ -221,6 +221,39 @@ def _posse_valor(caso):
     caso("arquivo com a data do valor malfeita: erro", any("data ou valor estranhos" in x for x in G._conferir(ruim, ANTES)))
 
 
+def _desde_do_valor(caso):
+    """O "desde" do valor em vigor (v, vv, vs e os do bloco "el") é o começo do valor: o da primeira de uma sequência de
+    linhas seguidas do mesmo cargo com o mesmo valor, com a confiança, a norma e a fonte da linha mais nova. Até 12/2026
+    era o da linha mais nova, e o site dizia "desde jan/2026" onde a linha de 2026 só repetia o valor (SP, RJ, RN, RS, AC).
+    A data de cada linha de h não muda."""
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    dia = date(2026, 12, 26)
+    linha = lambda c, d, v, n: {"cargo": c, "desde": d, "valor": v, "confianca": "lei", "norma": n, "fonte": f"https://x/{n}"}
+    sp = copy.deepcopy(next(e for e in est if e["uf"] == "SP"))
+    sp["subsidio"] = [linha("gov", "2023-01", 30000.0, "Lei 1"), linha("gov", "2025-07", 36000.0, "Lei 2"),
+                      linha("gov", "2026-01", 36000.0, "Lei 3"),
+                      linha("vice", "2023-01", 20000.0, "Lei 1"), linha("vice", "2024-01", 21000.0, "Lei 2"),
+                      linha("vice", "2025-01", 20000.0, "Lei 3"), linha("sec", "2024-03", 15000.0, "Lei 1")]
+    e = G.montar([sp], dia)[0]
+    caso("desde do valor: duas linhas seguidas com o mesmo valor, o desde da primeira", e["v"][1] == 202507)
+    caso("desde do valor: a confiança, a norma e a fonte da linha mais nova", e["v"][2:] == ["lei", "Lei 3", "https://x/Lei 3"])
+    caso("desde do valor: o valor que volta ao de antes começa de novo na volta", e["vv"][1] == 202501)
+    caso("desde do valor: uma linha só, o desde dela", e["vs"][1] == 202403)
+    caso("desde do valor: h com todas as linhas, cada uma com a sua data", [x[1] for x in e["h"] if x[0] == "gov"] == [202301, 202507, 202601])
+    caso("desde do valor: o mesmo no bloco dos eleitos", e["el"]["v"][1] == 202507)
+    sp["subsidio"] += [linha("gov", "2027-01-06", 40000.0, "Lei 4"), linha("vice", "2027-01-06", 20000.0, "Lei 4")]
+    e = G.montar([sp], dia)[0]
+    caso("desde do valor: o valor novo da posse começa na posse", e["el"]["v"][1] == 202701)
+    caso("desde do valor: a lei da posse que repete o valor não muda o começo", e["el"]["vv"][1] == 202501 and e["el"]["vv"][3] == "Lei 4")
+    caso("desde do valor: antes da posse, o valor de hoje", e["v"][1] == 202507 and e["v"][0] == 36000.0)
+    reais = {x["uf"]: x for x in G.montar(est, dia)}
+    caso("SP: desde jul/2025 (Lei nº 18.152/2025), com a norma da Lei nº 18.385/2025, que prorroga o valor",
+         [reais["SP"][k][1] for k in ("v", "vv", "vs")] == [202507] * 3 and "18.385" in reais["SP"]["v"][3])
+    caso("AC: desde fev/2025", [reais["AC"][k][1] for k in ("v", "vv")] == [202502] * 2)
+    caso("RJ e RN: desde jan/2015", [reais[uf][k][1] for uf in ("RJ", "RN") for k in ("v", "vv")] == [201501] * 4)
+    caso("RS: desde jan/2023", [reais["RS"][k][1] for k in ("v", "vv", "vs")] == [202301] * 3)
+
 def _posse_outro_orgao(caso):
     """Quem entra não herda o que é de quem sai: o "recebe" (recebe por outro órgão ou cargo), o e.ot (a folha do órgão de
     origem, no RJ) e as notas no presente ("governa em exercício", "o cargo de vice está vago")."""
@@ -1069,6 +1102,7 @@ def executar():
     _posse_enderecos(caso)
     _posse_indice(caso)
     _posse_valor(caso)
+    _desde_do_valor(caso)
     _posse_outro_orgao(caso)
     _saida_so_mes(caso)
     _posse_notas(caso)

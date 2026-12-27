@@ -7,7 +7,9 @@ base é um arquivo mantido à mão, dados/governadores/governadores.json, com a 
 
 - "subsidio": uma linha por valor, com o cargo (gov, vice, sec), o mês em que passou a valer (desde: "AAAA-MM", ou
   "AAAA-MM-DD" quando a lei vale a partir de um dia no meio do mês, como a da posse), o valor bruto, a norma e o link da
-  fonte, e a confiança:
+  fonte, e a confiança (o "desde" é o do valor, segundo a norma, mesmo que seja anterior ao começo dos nossos dados: a
+  linha de uma lei que só prorroga o valor anterior, ou da mesma lei conferida num ano novo, entra com o "desde" dela, e o
+  site mostra como começo do valor o "desde" da primeira de uma sequência de linhas do mesmo cargo com o mesmo valor):
     lei        o valor está no texto da lei ou do decreto legislativo;
     folha      o valor foi conferido na folha de pagamento do Estado;
     tabela     o valor está na tabela oficial de remuneração dos cargos (sem a lei);
@@ -426,9 +428,22 @@ def _serie(e, hoje=None):
             for l in sorted(linhas, key=lambda l: (l["am"], l["tp"] != "gov", l["i"] if l["i"] is not None else 99))]
 
 
-def _linha_valor(x):
-    """[valor, desde (AAAAMM), confiança, norma, fonte] de uma linha de "subsidio" (ou None)."""
-    return [x["valor"], _mes(x["desde"]), x["confianca"], x["norma"], x["fonte"]] if x else None
+def _comeco_do_valor(subsidio, x):
+    """O "desde" do valor da linha x: o da primeira de uma sequência de linhas seguidas do mesmo cargo com o mesmo valor
+    (até 12/2026 era o da linha mais nova, e o site dizia "desde jan/2026" em estados onde a lei de 2026 só prorrogava o
+    valor de antes, como SP, ou onde a mesma lei foi conferida de novo em 2026, como RJ e RN). Um valor que muda e depois
+    volta ao de antes começa de novo na volta."""
+    xs = sorted((s for s in subsidio if s["cargo"] == x["cargo"] and s["desde"] <= x["desde"]), key=lambda s: s["desde"])
+    i = next(j for j in range(len(xs) - 1, -1, -1) if xs[j] is x or xs[j] == x)
+    while i > 0 and abs(xs[i - 1]["valor"] - x["valor"]) < 0.005:
+        i -= 1
+    return xs[i]["desde"]
+
+
+def _linha_valor(x, subsidio):
+    """[valor, desde (AAAAMM), confiança, norma, fonte] de uma linha de "subsidio" (ou None). O "desde" é o começo do
+    valor (_comeco_do_valor); a confiança, a norma e a fonte são as da linha mais nova, a que está em vigor."""
+    return [x["valor"], _mes(_comeco_do_valor(subsidio, x)), x["confianca"], x["norma"], x["fonte"]] if x else None
 
 
 def montar(estados, hoje=None):
@@ -466,9 +481,9 @@ def montar(estados, hoje=None):
             "gov": pessoa(chefe),
             "vice": pessoa(vice) if vice else None,
             # valor em vigor hoje: [valor, desde (AAAAMM), confiança, norma, fonte]
-            "v": _linha_valor(g),
-            "vv": _linha_valor(v),
-            "vs": _linha_valor(s),
+            "v": _linha_valor(g, e["subsidio"]),
+            "vv": _linha_valor(v, e["subsidio"]),
+            "vs": _linha_valor(s, e["subsidio"]),
             # a história: [cargo, desde, valor, confiança, norma, fonte] (também o que já tem lei para depois de hoje)
             "h": [[x["cargo"], _mes(x["desde"]), x["valor"], x["confianca"], x["norma"], x["fonte"]]
                   for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
@@ -487,9 +502,9 @@ def montar(estados, hoje=None):
                 "de": posse,
                 "gov": pessoa(chefe2),
                 "vice": pessoa(vice2) if vice2 else None,
-                "v": _linha_valor(_vigente(e["subsidio"], "gov", posse)),
-                "vv": _linha_valor(_vigente(e["subsidio"], "vice", posse)),
-                "vs": _linha_valor(_vigente(e["subsidio"], "sec", posse)),
+                "v": _linha_valor(_vigente(e["subsidio"], "gov", posse), e["subsidio"]),
+                "vv": _linha_valor(_vigente(e["subsidio"], "vice", posse), e["subsidio"]),
+                "vs": _linha_valor(_vigente(e["subsidio"], "sec", posse), e["subsidio"]),
                 "oc": [linha_oc(o, posse) for o in e["ocupantes"] if o["de"] <= posse],
                 # as notas e o "recebe" como ficam no dia da posse (quem entra não herda o "recebe" de quem sai)
                 "notas": _notas(e, posse),
