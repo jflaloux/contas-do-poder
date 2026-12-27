@@ -381,7 +381,8 @@ def _recebe_incerto_e_a_folha(caso):
     from . import governadores as G
     from .folhas_estaduais import comum as FC
     ocs = [{"nome": "P", "cargo": "gov", "de": "2023-01-01", "ate": "2026-12-06"}, {"nome": "M", "cargo": "exercicio", "de": "2026-12-06", "ate": POSSE}]
-    e = {"ocupantes": ocs, "recebe": {"texto": "x", "incerto": True, "ocupante": "M", "desde": "2026-12-06"}}
+    e = {"uf": "XX", "ocupantes": ocs, "recebe": {"texto": "x", "incerto": True, "ocupante": "M", "desde": "2026-12-06"},
+         "subsidio": [{"cargo": "gov", "desde": "2026-05", "valor": 34262.58, "confianca": "folha", "norma": "x", "fonte": "x"}]}
     linha = lambda am, i, v: [am, "gov", i, v, v, 0.0, 0.0, 0.0, 0.0, 0.0, ""]
     try:
         r = lambda serie, recebe=None: G._recebe({**e, **({"recebe": recebe} if recebe else {})}, "2026-12-18", ocs[1], serie)
@@ -391,6 +392,20 @@ def _recebe_incerto_e_a_folha(caso):
              r([linha(202612, 1, 0.0)]) is not None and r([linha(202611, 1, 30000.0)]) is not None)
         caso("recebe que não é incerto: fica, com a pessoa na folha",
              r([linha(202612, 1, 30000.0)], {"texto": "x", "ocupante": "M", "desde": "2026-12-06"}) is not None)
+        # dezembro de 2026 em Alagoas: 26 dias no exercício (de 06 a 31/12); o limite é 90% de 34.262,58 × 26/31
+        caso("recebe incerto: 26 dias pagos em dezembro (26/31, 25/30 ou 26/30 do subsídio): sai",
+             all(r([linha(202612, 1, round(34262.58 * f, 2))]) is None for f in (26 / 31, 25 / 30, 26 / 30)))
+        caso("recebe incerto: o mês inteiro pago: sai", r([linha(202612, 1, 34262.58)]) is None)
+        saida = io.StringIO()
+        with contextlib.redirect_stdout(saida):
+            fica = r([linha(202612, 1, 2000.0)])
+        caso("recebe incerto: R$ 2.000 em dezembro (uma diferença, poucos dias): fica, e o log pede para conferir",
+             fica is not None and "conferir" in saida.getvalue() and "2.000,00" in saida.getvalue())
+        caso("recebe incerto: o salário separado vale mais que o total (R$ 2.000 de salário e outros pagamentos): fica",
+             r([[202612, "gov", 1, 40000.0, 2000.0, 0.0, 0.0, 0.0, 38000.0, 0.0, ""]]) is not None)
+        sem_partes = lambda v: [202612, "gov", 1, v, None, None, None, None, None, 0.0, ""]
+        caso("recebe incerto: folha sem as partes, o recebido sem 13º e férias: 26 dias saem, R$ 2.000 fica",
+             r([sem_partes(28736.68)]) is None and r([sem_partes(2000.0)]) is not None)
     except TypeError as erro:  # no código de antes, _recebe não lê a folha
         caso(f"recebe incerto: _recebe lê a folha ({erro})", False)
     # Alagoas de verdade, com a folha gravada mais uma linha de dez/2026 do governador em exercício (cópia temporária)
