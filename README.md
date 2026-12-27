@@ -575,6 +575,11 @@ Posse dos governadores (06/01/2027, EC 111/2021): `governadores.json` traz em ca
 
 Mapa do site: o `<lastmod>` de cada endereço vem de `publicacao/lastmod.json`, que o `gerar.mjs` atualiza (resumo do HTML de cada página e a data em que mudou). Página sem mudança mantém a data; página que mudou ganha a data dos dados (a mais nova entre os `gerado_em` dos arquivos), nunca a do build (no build que troca os governadores pelos eleitos, o que mudou leva pelo menos 06/01/2027, o dia da posse, também sem coleta nova; o teste é o `sitemap.mjs`); página que entra no arquivo pela primeira vez fica sem `lastmod`. O arquivo precisa ir no commit da rodada de dados, senão a data anda a cada build. Uma exceção: a partir de 06/01/2027, as 27 páginas de governador e `/governadores` levam pelo menos a data da posse (no `<lastmod>` e no `dateModified`), posta pelo `gerar.mjs` mesmo sem o arquivo mudado.
 
+Antes de publicar uma mudança de texto em muitas páginas (até a posse): rode o build e ponha o `publicacao/lastmod.json`
+refeito no próprio commit do lote, junto com as datas. Sem isso, o build da posse daria 06/01/2027 a todas elas. A conferência
+é `node publicacao/testes/lastmod-lote.mjs`, sobre o commit final: a data da posse só nas páginas que mudam com ela (algumas
+dezenas, não milhares).
+
 Linha da posse: de 06/01 a 31/01/2027, a página de cada estado em que assumiu o eleito (o governador no cargo marcado "Eleito em 2026" ou "Reeleito em 2026") e `/governadores` (com os 27 trocados) dizem no alto "Atualizado em 06/01/2027: posse do mandato 2027–2030." O build a tira a partir de 01/02 (a primeira rodada depois disso é a de 02/02), e o `app.js` a remove pelo dia do navegador já em 01/02.
 
 Descrições para a busca (`gerar.mjs`):

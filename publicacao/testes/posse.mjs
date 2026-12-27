@@ -122,7 +122,12 @@ for (const [saida, dia] of [[antes, "05/01"], [depois, "06/01"]]) for (const e o
   const folha = (x.m || []).some((m) => m[1] === "gov");
   // "desde" é o do começo do valor; sem ele, onde as normas lidas não mostram o começo (v[5]; os casos estão no bloco abaixo)
   const semComeco = x.v[5] === 1;
-  assert.ok(d.startsWith(`R$ ${Math.round(x.v[0]).toLocaleString("pt-BR")} por mês, bruto${semComeco ? ": o salário" : ", desde "}`), `${dia} ${e.uf}: ${d}`);
+  // o mês do "desde" deste estado: o da primeira linha seguida do cargo com o mesmo valor; a descrição não traz outro ano de 2027 além dele
+  let ini = x.v[1];
+  for (const l of (e.h || []).filter((l) => l[0] === "gov" && l[1] <= x.v[1]).sort((a, b) => b[1] - a[1])) { if (Math.abs(l[2] - x.v[0]) >= 0.005) break; ini = l[6] === 1 ? null : l[1]; }
+  const desde = semComeco || x.v[2] === "imprensa" || !ini ? "" : `, desde ${"jan fev mar abr mai jun jul ago set out nov dez".split(" ")[(ini % 100) - 1]}/${Math.floor(ini / 100)}`;
+  assert.ok(d.startsWith(`R$ ${Math.round(x.v[0]).toLocaleString("pt-BR")} por mês, bruto${desde}: o salário`), `${dia} ${e.uf}: esperado "bruto${desde}": ${d}`);
+  assert.doesNotMatch(desde ? d.replace(desde, "") : d, /2027/, `${dia} ${e.uf}: 2027 na descrição fora do "desde": ${d}`);
   const linha = (/<tr><td>Subsídio do cargo de governador[\s\S]*?<\/tr>/.exec(ler(saida, `governador/${e.uf.toLowerCase()}`)) || [""])[0];
   assert.equal(/>desde /.test(linha), !semComeco, `${dia} ${e.uf}: o "desde" na tabela dos salários`);
   assert.equal(/Veja o que foi pago mês a mês na folha/.test(d), folha, `${dia} ${e.uf}: folha`);

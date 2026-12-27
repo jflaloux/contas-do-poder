@@ -301,12 +301,14 @@ console.log("\n-- Títulos com cargo e lugar, descrições curtas, mapa do site,
   const dataDados = (/<meta name="dados-atualizados" content="([^"]*)"/.exec(fs.readFileSync(path.join(PUBLICAR, "index.html"), "utf8")) || [])[1] || "";
   // /correcoes usa a data da própria correção mais nova, que pode ser a do dia do push
   const limite = [dataDados, ...(JSON.parse(fs.readFileSync(path.join(SITE, "dados", "correcoes.json"), "utf8")).c || []).map((c) => c.data)].sort().pop();
-  // num build de 06/01/2027 em diante, as 27 páginas de governador e /governadores levam a data da posse (e só elas podem passar do limite)
+  // num build de 06/01/2027 em diante, as 27 páginas de governador e /governadores levam a data da posse; e, enquanto os dados trazem o bloco "el" (a troca é
+  // feita no build), toda página que muda com ela também leva essa data: o limite de todas passa a ser o maior entre o dos dados e o da posse, como no gerar.mjs
   const POSSE = "2027-01-06", hoje = process.env.GERAR_HOJE || new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const daPosse = (c) => hoje >= POSSE && /^(governadores|governador\/[a-z]{2})$/.test(c);
   const mapa = ["pessoas", "cidades", "paginas"].flatMap((g) => [...fs.readFileSync(path.join(PUBLICAR, `sitemap-${g}.xml`), "utf8").matchAll(/<loc>https:\/\/contasdopoder\.com\/([^<]*)<\/loc>(?:<lastmod>([^<]*)<\/lastmod>)?/g)].map((m) => [m[1], m[2] || null]));
-  const alem = mapa.filter(([c, d]) => d && d > (daPosse(c) && POSSE > limite ? POSSE : limite));
-  confere("lastmod: nenhuma data depois da data dos dados (ou da correção mais nova, ou da posse nas 28 páginas dela), e não a mesma em tudo (publicacao/lastmod.mjs)", !!dataDados && alem.length === 0 && new Set(datas).size > 1, `${datas.length} datas em ${locs.length} páginas, ${[...new Set(datas)].sort().join(" ")}; dados de ${dataDados}; ${alem.slice(0, 3).join(" ")}`);
+  const trocou = JSON.parse(fs.readFileSync(path.join(SITE, "dados", "governadores.json"), "utf8")).e.some((e) => e.el && hoje >= e.el.de);
+  const alem = mapa.filter(([c, d]) => d && d > ((trocou || daPosse(c)) && POSSE > limite ? POSSE : limite));
+  confere("lastmod: nenhuma data depois da data dos dados (ou da correção mais nova, ou da posse), e não a mesma em tudo (publicacao/lastmod.mjs)", !!dataDados && alem.length === 0 && new Set(datas).size > 1, `${datas.length} datas em ${locs.length} páginas, ${[...new Set(datas)].sort().join(" ")}; dados de ${dataDados}; ${alem.slice(0, 3).join(" ")}`);
   // página com o mesmo resumo do lastmod.json do commit fica com a data dele: é o que impede que todas "mudem" a cada build. Sem nenhuma página igual,
   // algo que muda a cada build entrou no resumo (ou o manifesto do commit precisa ser refeito)
   let doCommit = null;
