@@ -3896,7 +3896,7 @@ def _folha_de_outro_mes(caso):
         recusados = lambda: json.loads(recusados_json.read_text(encoding="utf-8")) if recusados_json.exists() else {}
         sem_dado = lambda meses: getattr(fc, "meses_sem_dado", lambda *a: [])("MG", meses)
 
-        def gravar(linhas, meses, antes=(), limpar=True):
+        def gravar(linhas, meses, antes=(), limpar=True, dia=date(2026, 10, 22)):
             arq = Path(tmp) / "mg.csv"
             arq.unlink(missing_ok=True)
             if limpar:
@@ -3906,7 +3906,7 @@ def _folha_de_outro_mes(caso):
             with mock.patch.object(fc, "PASTA", Path(tmp)), mock.patch.object(fc, "CURADO", curado), \
                     mock.patch.object(fc, "log", lambda *a: None), mock.patch("coleta.onde.avisar", avisos.append), \
                     mock.patch("coleta.util._arquivo_gravados", lambda: Path(tmp) / "gravados.json"), \
-                    mock.patch.object(fc, "_lido_em", lambda: date(2026, 10, 22), create=True):
+                    mock.patch.object(fc, "_lido_em", lambda: dia, create=True):
                 if antes:
                     fc.gravar("MG", list(antes), sorted({l["aaaamm"] for l in antes}))
                     getattr(fc, "_avisos_mes", {}).clear()
@@ -3935,6 +3935,11 @@ def _folha_de_outro_mes(caso):
             with mock.patch.object(fc, "CURADO", curado):
                 mf = G.montar([mg], date(2026, 12, 23))[0].get("mf", {})
             caso("Folha de outro mês: a montagem dos governadores põe o mês recusado em mf.sd", mf.get("sd") == [[202604, motivo]])
+        # a rodada seguinte, com o mesmo arquivo da fonte, sobre a lista da anterior: o texto fica o da primeira leitura
+        primeira = recusados_json.read_bytes() if recusados_json.exists() else b""
+        g, _ = gravar(abril + maio, [202604, 202605], antes=marco, limpar=False, dia=date(2026, 12, 29))
+        caso("Folha de outro mês: recusado de novo em outra rodada (29/12), o motivo fica com o dia da primeira leitura (22/10)",
+             recusados() == {"MG": {"202604": motivo}} and recusados_json.read_bytes() == primeira)
         g, _ = gravar([L(202604, "gov", simoes, 41845.49)], [202604], limpar=False)
         caso("Folha de outro mês: o mês recusado que entra sai de meses_recusados.json",
              (202604, "gov", simoes) in g and recusados_json.exists() and recusados() == {})
