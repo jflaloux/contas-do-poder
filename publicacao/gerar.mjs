@@ -50,10 +50,13 @@ const GOV = ler("governadores.json", { e: [] });
 // os do bloco "el", no mesmo endereço. A data é a do build (dia em Brasília; GERAR_HOJE só para teste). Sem "el" (rodada depois da posse, que
 // já grava o estado com os eleitos), nada muda. A mesma regra está em aplicarPosse, no app.js, com a data do navegador.
 const HOJE = process.env.GERAR_HOJE || new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+// o dia da troca que este build fez (nulo antes da posse e depois que os dados já vêm com os eleitos): é a data do <lastmod> do que mudou por causa dela
+let diaDaTroca = null;
 function aplicarPosse(es, hoje) {
   for (const e of es) {
     const el = e.el;
     if (!el || hoje < el.de) continue;
+    if (!diaDaTroca || el.de > diaDaTroca) diaDaTroca = el.de;
     Object.assign(e, { gov: el.gov, vice: el.vice, v: el.v, vv: el.vv, vs: el.vs, oc: el.oc });
     // as notas e o "recebe" como ficam no dia da posse (o eleito não herda o "recebe" de quem sai); o e.ot (governador em exercício pago pelo tribunal,
     // RJ) é de uma pessoa e fica: ganha o fim do exercício, e só a página dela e o histórico o mostram (otVigente)
@@ -1905,7 +1908,8 @@ const ARQ_LASTMOD = process.env.GERAR_LASTMOD ? path.resolve(process.env.GERAR_L
 let lmAnterior = {};
 try { if (ARQ_LASTMOD) lmAnterior = JSON.parse(fs.readFileSync(ARQ_LASTMOD, "utf8")); } catch {}
 const dataDados = [D.meta, CAM.meta, PRE.meta, GOV.meta, ASS.meta, JUD.meta].map((m) => m && String(m.gerado_em || "").slice(0, 10)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x)).sort().pop();
-const lm = atualizarLastmod(lmAnterior, paginas, dataDados);
+// no build que troca os governadores, o que mudou leva pelo menos o dia da posse (a data dos dados, se for mais nova, vale); nunca a data do build
+const lm = atualizarLastmod(lmAnterior, paginas, [dataDados, diaDaTroca].filter(Boolean).sort().pop());
 if (ARQ_LASTMOD) fs.writeFileSync(ARQ_LASTMOD, JSON.stringify(lm.manifesto));
 const LASTMOD = {
   ...lm.datas,
