@@ -2203,6 +2203,18 @@ async function verificarServidor(servidor) {
   if (r.status !== 200) throw parou(`O servidor respondeu ${r.status} à página inicial (publicar/ vazia ou sendo refeita?).`);
 }
 
+// Teste que trava vira falha, nunca uma espera sem fim (em 27/12/2026 a tela do Mac apagou, o Chrome sem janela parou de
+// desenhar e a suíte ficou 8 horas na mesma página). Por página (a mais demorada leva uns 30 s) e um geral para a rodada
+// inteira (a suíte completa leva cerca de 1h30); depois de PARADAS_SEGUIDAS páginas paradas em sequência, a rodada para.
+const LIMITE_PAGINA_S = Number(process.env.LIMITE_PAGINA_S) || 120;
+const LIMITE_TOTAL_S = Number(process.env.LIMITE_TOTAL_S) || 3 * 60 * 60;
+const PARADAS_SEGUIDAS = 3;
+const DICA_PARADA = "Se a tela do computador apagou, o Chrome sem janela para de desenhar: rode com caffeinate -d -i e a tela ligada.";
+function comLimite(promessa, segundos, aoEstourar) {
+  let relogio;
+  return Promise.race([promessa.finally(() => clearTimeout(relogio)), new Promise((ok) => { relogio = setTimeout(() => ok(aoEstourar()), segundos * 1000); })]);
+}
+
 async function principal() {
   if (arg("baixar-axe")) await baixarAxe();
   let axe = fs.existsSync(AXE_ARQ) ? fs.readFileSync(AXE_ARQ, "utf8") : null;
@@ -2228,6 +2240,13 @@ async function principal() {
   console.log(`${paginas.length} páginas × ${PERFIS.length} perfis (${PERFIS.map((p) => p.nome).join(", ")}) · axe-core: ${axe ? AXE_VERSAO : "NÃO RODA (sem o arquivo; use --baixar-axe)"}\n`);
 
   const resultados = [];
+  let emCurso = "o começo", paradas = 0;
+  const geral = setTimeout(() => {
+    console.log(`FALHOU ${emCurso}: a rodada passou do limite geral de ${LIMITE_TOTAL_S} s, com ${resultados.length} conferências feitas. ${DICA_PARADA}`);
+    servidor.parar();
+    comLimite(nav.fechar(), 5, () => {}).finally(() => process.exit(1));
+  }, LIMITE_TOTAL_S * 1000);
+  geral.unref();
   // _headers (C-007): o noindex só para o endereço contas-do-poder.pages.dev; nunca para contasdopoder.com (regra com o endereço completo, e nenhum X-Robots-Tag nas regras sem host)
   {
     const linhasH = fs.readFileSync(path.join(PUBLICAR, "_headers"), "utf8").split("\n"), blocos = [];
@@ -2243,25 +2262,33 @@ async function principal() {
     for (const pg of paginas) {
       for (const perfil of PERFIS) {
         await verificarServidor(servidor).catch((e) => { throw new Error(`${e.message} Parei antes de ${pg.nome} (${perfil.nome}), com ${resultados.length} conferências feitas.`); });
-        const r = await testar(nav, servidor.base, pg, perfil, axe, arg("capturas"));
+        emCurso = `${pg.nome} (${perfil.nome})`;
+        let parou = false;
+        const r = await comLimite(testar(nav, servidor.base, pg, perfil, axe, arg("capturas")), LIMITE_PAGINA_S, () => {
+          parou = true;
+          return { pg, perfil, falhas: [`teste parado: ${pg.nome} (${perfil.nome}) não terminou em ${LIMITE_PAGINA_S} s. ${DICA_PARADA}`], cls: null, lcp: null, axe: null, externos: [], ms: LIMITE_PAGINA_S * 1000 };
+        });
+        paradas = parou ? paradas + 1 : 0;
         resultados.push(r);
         const marca = r.falhas.length ? "FALHOU" : "ok    ";
         console.log(`${marca} ${pg.nome.padEnd(22)} ${perfil.nome.padEnd(18)} CLS ${r.cls === null ? "—" : r.cls.toFixed(3)}  LCP ${r.lcp ? (r.lcp / 1000).toFixed(1) + " s" : "—"}  axe ${r.axe === null ? "—" : r.axe}  ${(r.ms / 1000).toFixed(1)} s`);
         r.falhas.forEach((f) => console.log(`         - ${f}`));
         if (r.falhas.length) await verificarServidor(servidor).catch((e) => { throw new Error(`${e.message} A falha acima de ${pg.nome} (${perfil.nome}) pode ser consequência disso.`); });
+        if (paradas >= PARADAS_SEGUIDAS) throw new Error(`${paradas} testes parados em sequência, o último ${emCurso}, com ${resultados.length} conferências feitas. ${DICA_PARADA}`);
       }
     }
 
     if (!arg("sem-analytics") && (!filtro || arg("analytics")) && /^http:\/\/localhost:\d+$/.test(servidor.base)) {
       await verificarServidor(servidor);
       console.log("\nGoogle Analytics só em produção:");
-      for (const a of await testarAnalytics(nav, servidor.base)) {
+      emCurso = "Google Analytics só em produção";
+      for (const a of await comLimite(testarAnalytics(nav, servidor.base), LIMITE_PAGINA_S * 2, () => [{ host: "todos os endereços", ligado: false, falhas: [`teste parado: a conferência do Google Analytics não terminou em ${LIMITE_PAGINA_S * 2} s. ${DICA_PARADA}`] }])) {
         resultados.push({ pg: { nome: `analytics ${a.host}` }, perfil: { nome: "-" }, falhas: a.falhas, cls: null, lcp: null, axe: null, externos: [], ms: 0 });
         console.log(`${a.falhas.length ? "FALHOU" : "ok    "} ${a.host.padEnd(32)} ${a.ligado ? "gtag ligado (produção)" : "gtag desligado"}`);
         a.falhas.forEach((f) => console.log(`         - ${f}`));
       }
     }
-  } finally { await sair(); }
+  } finally { await comLimite(sair(), 10, () => {}); clearTimeout(geral); }
 
   const ruins = resultados.filter((r) => r.falhas.length), externos = new Set(resultados.flatMap((r) => r.externos));
   const cls = resultados.map((r) => r.cls).filter((c) => c !== null), lcp = resultados.map((r) => r.lcp).filter(Boolean);
