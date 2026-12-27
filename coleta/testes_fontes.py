@@ -3879,6 +3879,7 @@ def _folha_de_outro_mes(caso):
     aviso. Com o governador e o vice de Minas como estão em dados/governadores/governadores.json."""
     import json
     import tempfile
+    from datetime import date
     from pathlib import Path
     from unittest import mock
     from .folhas_estaduais import comum as fc
@@ -3891,14 +3892,21 @@ def _folha_de_outro_mes(caso):
         curado.write_text(json.dumps([mg], ensure_ascii=False), encoding="utf-8")
         avisos = []
 
-        def gravar(linhas, meses, antes=()):
+        recusados_json = Path(tmp) / "meses_recusados.json"
+        recusados = lambda: json.loads(recusados_json.read_text(encoding="utf-8")) if recusados_json.exists() else {}
+        sem_dado = lambda meses: getattr(fc, "meses_sem_dado", lambda *a: [])("MG", meses)
+
+        def gravar(linhas, meses, antes=(), limpar=True):
             arq = Path(tmp) / "mg.csv"
             arq.unlink(missing_ok=True)
+            if limpar:
+                recusados_json.unlink(missing_ok=True)
             getattr(fc, "_avisos_mes", {}).clear()
             avisos.clear()
             with mock.patch.object(fc, "PASTA", Path(tmp)), mock.patch.object(fc, "CURADO", curado), \
                     mock.patch.object(fc, "log", lambda *a: None), mock.patch("coleta.onde.avisar", avisos.append), \
-                    mock.patch("coleta.util._arquivo_gravados", lambda: Path(tmp) / "gravados.json"):
+                    mock.patch("coleta.util._arquivo_gravados", lambda: Path(tmp) / "gravados.json"), \
+                    mock.patch.object(fc, "_lido_em", lambda: date(2026, 10, 22), create=True):
                 if antes:
                     fc.gravar("MG", list(antes), sorted({l["aaaamm"] for l in antes}))
                     getattr(fc, "_avisos_mes", {}).clear()
@@ -3915,6 +3923,21 @@ def _folha_de_outro_mes(caso):
         caso("Folha de outro mês: abril de 2026 de Minas (quem saiu em 22/03, com a lei antiga) não entra e é pedido de novo",
              not any(k[0] == 202604 for k in g) and (202605, "gov", simoes) in g and (202603, "gov", zema) in g
              and 202604 in falta and any("04/2026 recusado" in a for a in avisos))
+        motivo = ("O arquivo que o portal de dados abertos lista como abril de 2026, lido em 22/10/2026, trazia no cargo quem "
+                  "tinha saído em 22/03/2026, com os valores da lei antiga. Por isso, não o usamos.")
+        caso("Folha de outro mês: o motivo do mês recusado fica em meses_recusados.json, com o dia da leitura",
+             recusados() == {"MG": {"202604": motivo}})
+        with mock.patch.object(fc, "PASTA", Path(tmp)):
+            caso("Folha de outro mês: o mês recusado no meio da folha vai para o site (mf.sd); depois do último mês, não",
+                 sem_dado({202603, 202605}) == [[202604, motivo]] and sem_dado({202602, 202603}) == []
+                 and sem_dado({202603, 202604, 202605}) == [])
+            from . import governadores as G
+            with mock.patch.object(fc, "CURADO", curado):
+                mf = G.montar([mg], date(2026, 12, 23))[0].get("mf", {})
+            caso("Folha de outro mês: a montagem dos governadores põe o mês recusado em mf.sd", mf.get("sd") == [[202604, motivo]])
+        g, _ = gravar([L(202604, "gov", simoes, 41845.49)], [202604], limpar=False)
+        caso("Folha de outro mês: o mês recusado que entra sai de meses_recusados.json",
+             (202604, "gov", simoes) in g and recusados_json.exists() and recusados() == {})
         g, _ = gravar(abril, [202604], antes=marco + [L(202604, "gov", simoes, 41845.49)])
         caso("Folha de outro mês: o que já estava gravado do mês recusado continua",
              set(k for k in g if k[0] == 202604) == {(202604, "gov", simoes)})

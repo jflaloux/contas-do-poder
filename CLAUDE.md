@@ -133,6 +133,7 @@ armadilhas que não estão escritas em outro lugar.
   quem tinha saído em 22/03, com os valores da lei de fev/2024 a jan/2025; ver /correcoes). `comum.gravar` deixa de fora o mês
   com uma linha fora do período no cargo e com o subsídio inteiro de uma lei que não vigorava, os dois juntos
   (`comum.sem_mes_trocado`); cada sinal sozinho é normal (acertos depois da saída, reajuste retroativo) e só vira aviso.
+  O motivo vai para `meses_recusados.json` e para o site (`mf.sd`); não escreva à mão nem na nota da folha (`NOTAS`).
 - Rio Grande do Norte limita as consultas (erro 429): pausa de 10 s. A exportação em CSV por órgão passou a dar 429
   sempre; o robô usa a busca pelo nome (JSON), que sai antes da lista por órgão. Cada mês leva ~1 min.
 - Bahia e Rio Grande do Sul: painéis Power BI, lidos com a chave anônima que a própria página entrega

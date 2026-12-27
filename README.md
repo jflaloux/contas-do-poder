@@ -1436,7 +1436,9 @@ quem governou interinamente receberam em cada mês desde jan/2025, pela folha de
 Cada estado grava `dados/governadores/folha/<uf>.csv` (vai para o Git; só os meses que faltam e os últimos de novo). O mês
 cujo arquivo traz no cargo quem não o ocupava no mês, com o subsídio inteiro de uma lei que não vigorava, não entra e é
 pedido de novo na rodada seguinte (`comum.sem_mes_trocado`; Minas, abril de 2026); cada um desses sinais sozinho entra, com
-aviso na situação da fonte.
+aviso na situação da fonte. O motivo do mês recusado fica em `dados/governadores/folha/meses_recusados.json`, e o site o
+mostra no mês sem dado (`mf.sd` em `site/dados/governadores.json`, só para o mês que falta no meio da folha); quando o mês
+entra, sai de lá sozinho.
 
 | UF | Fonte | Como |
 |---|---|---|
