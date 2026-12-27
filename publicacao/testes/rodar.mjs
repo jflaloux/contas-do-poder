@@ -1601,13 +1601,12 @@ const PAGINAS = [
       Object.assign(f, { situacao: "lista_antiga", texto: "A lista oficial de quem está em exercício não abriu desde 22/12/2026: o site usa a de 15/12/2026." });
       s.situacoes = { ...s.situacoes, lista_antiga: "Lista oficial antiga" }; return JSON.stringify(s); },
     pagina: [/Lista oficial antiga/, /não abriu desde 22\/12\/2026: o site usa a de 15\/12\/2026\./, /Lista oficial antiga:\s*a coleta deu certo, mas a lista de quem está em exercício que o órgão publica não abriu; o site usa a última lista lida, e as datas estão ao lado\./] },
-  // a mesma situação na página da fonte, desenhada pelo app (lê a <meta> do build: aqui trocada): diz de que data é a lista, mesmo nas fontes que levam só o link
+  // a mesma situação na página da fonte, desenhada pelo app (a lista das fontes fora de dia vem do /avisos.js: aqui trocado): diz de que data é a lista,
+  // mesmo nas fontes que levam só o link
   { nome: "lista-antiga-na-fonte", url: "/deputados-estaduais/pr", depois: `(async () => { await new Promise((r) => setTimeout(r, 1500)); const t = (document.querySelector("#assembleia") || {}).textContent || "";
       return /Dados até set\\/2026\\. A lista oficial de quem está em exercício não abriu desde 22\\/12\\/2026: o site usa a de 15\\/12\\/2026\\. Ver Atualização dos dados\\./.test(t) ? [] : ["falta a linha com a data da lista: " + t.slice(0, 300)]; })()`,
-    simular: (c) => { if (c !== "/deputados-estaduais/pr") return null;
-      const meta = { "assembleias/pr": { m: 202609, s: "lista_antiga", t: ". A lista oficial de quem está em exercício não abriu desde 22/12/2026: o site usa a de 15/12/2026." } };
-      const html = fs.readFileSync(path.join(PUBLICAR, "deputados-estaduais", "pr.html"), "utf8").replace(/(<meta name="fontes-fora-de-dia" content=")[^"]*(">)/, (_, a, b) => a + JSON.stringify(meta).replace(/&/g, "&amp;").replace(/"/g, "&quot;") + b);
-      return { status: 200, corpo: html, tipo: "text/html; charset=utf-8" }; } },
+    simular: (c) => (c !== "/avisos.js" ? null : { status: 200, tipo: "text/javascript; charset=utf-8",
+      corpo: `window.CDP_AVISOS=${JSON.stringify({ correcoes: "", fora: { "assembleias/pr": { m: 202609, s: "lista_antiga", t: ". A lista oficial de quem está em exercício não abriu desde 22/12/2026: o site usa a de 15/12/2026." } } })};` }) },
   // com rodada anterior: o texto neutro, os nomes das fontes como links para a linha da lista, e nada de "problema" para quem só tem atraso da fonte
   { nome: "atualizacao-rodada", url: "/atualizacao", ter: [["#rodada li", 3], ["#rodada a[href^='#fonte-']", 3]],
     simular: FONTES_SIT.length > 4 ? simularRodada({ semana: "2026-10-06", anterior: "2026-09-29", quebrou: [FONTES_SIT[1].id, FONTES_SIT[2].id], voltou: [FONTES_SIT[3].id], continua: [] }) : null,
