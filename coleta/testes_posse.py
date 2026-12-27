@@ -253,6 +253,8 @@ def _desde_do_valor(caso):
     caso("AC: desde fev/2025", [reais["AC"][k][1] for k in ("v", "vv")] == [202502] * 2)
     caso("RJ e RN: desde jan/2015", [reais[uf][k][1] for uf in ("RJ", "RN") for k in ("v", "vv")] == [201501] * 4)
     caso("RS: desde jan/2023", [reais["RS"][k][1] for k in ("v", "vv", "vs")] == [202301] * 3)
+    caso("PR: governador desde jul/2019 (Lei nº 19.901/2019, em vigor em 22/07/2019) e vice desde jan/2023 (Lei nº 21.348/2022)",
+         [reais["PR"][k][1] for k in ("v", "vv")] == [201907, 202301])
 
 def _posse_outro_orgao(caso):
     """Quem entra não herda o que é de quem sai: o "recebe" (recebe por outro órgão ou cargo), o e.ot (a folha do órgão de
