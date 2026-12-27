@@ -7,7 +7,11 @@ base é um arquivo mantido à mão, dados/governadores/governadores.json, com a 
 
 - "subsidio": uma linha por valor, com o cargo (gov, vice, sec), o mês em que passou a valer (desde: "AAAA-MM", ou
   "AAAA-MM-DD" quando a lei vale a partir de um dia no meio do mês, como a da posse), o valor bruto, a norma e o link da
-  fonte, e a confiança:
+  fonte, e a confiança (o "desde" é o do valor, segundo a norma, mesmo que seja anterior ao começo dos nossos dados: a
+  linha de uma lei que só prorroga o valor anterior, ou da mesma lei conferida num ano novo, entra com o "desde" dela, e o
+  site mostra como começo do valor o "desde" da primeira de uma sequência de linhas do mesmo cargo com o mesmo valor;
+  "comeco_nao_confirmado": true na primeira linha quando as normas que lemos não mostram desde quando o valor vale: o
+  "desde" fica o da norma citada, e o site não escreve "desde"):
     lei        o valor está no texto da lei ou do decreto legislativo;
     folha      o valor foi conferido na folha de pagamento do Estado;
     tabela     o valor está na tabela oficial de remuneração dos cargos (sem a lei);
@@ -103,15 +107,22 @@ def _mandato(ocupantes, o):
         de = antes["de"]
 
 
-def _recebe(e, dia, chefe):
+def _recebe(e, dia, chefe, serie=None):
     """O "recebe" do estado (quem recebe por outro órgão ou outro cargo, no lugar do subsídio) só vale para a pessoa que
     ele cita ("ocupante") e no tempo seguido no cargo em que isso foi visto ("desde" ou "mes"): quem entra depois, mesmo
-    no mesmo estado, não herda."""
+    no mesmo estado, não herda. O "recebe" incerto ("incerto": não sabemos se a pessoa recebe o subsídio do cargo ou o do
+    cargo de origem, como o presidente da Assembleia de Alagoas em exercício) sai quando a folha do Estado (`serie`, de
+    _serie) já tem a pessoa como governador, com valor, de um mês a partir do "desde" até o dia: aí a folha mostra o que
+    ela recebe."""
     r = e.get("recebe")
     if not r or not chefe or r.get("ocupante") != chefe["nome"]:
         return None
     visto = r.get("desde") or (f"{r['mes']}-01" if r.get("mes") else None)
     if visto and not (_mandato(e["ocupantes"], chefe) <= visto <= dia):
+        return None
+    if r.get("incerto") and visto and any(
+            l[1] == "gov" and l[2] is not None and e["ocupantes"][l[2]]["nome"] == chefe["nome"]
+            and _mes(visto) <= l[0] <= _mes(dia) and (l[3] or 0) > 0 for l in serie or []):
         return None
     return r
 
@@ -139,6 +150,8 @@ def _conferir(estados, hoje=None):
                 erros.append(f"{uf}: data ou valor estranhos em {s}")
             if not str(s.get("fonte") or "").startswith("http"):
                 erros.append(f"{uf}: sem link da fonte em {s}")
+            if s.get("comeco_nao_confirmado", True) is not True:
+                erros.append(f"{uf}: \"comeco_nao_confirmado\" só pode ser true (ou ficar de fora) em {s}")
         for o in e["ocupantes"]:
             if o["cargo"] not in ("gov", "vice", "exercicio") or not re.match(r"^\d{4}-\d{2}-\d{2}$", o["de"]):
                 erros.append(f"{uf}: ocupante com cargo ou data inválidos: {o}")
@@ -426,9 +439,33 @@ def _serie(e, hoje=None):
             for l in sorted(linhas, key=lambda l: (l["am"], l["tp"] != "gov", l["i"] if l["i"] is not None else 99))]
 
 
-def _linha_valor(x):
-    """[valor, desde (AAAAMM), confiança, norma, fonte] de uma linha de "subsidio" (ou None)."""
-    return [x["valor"], _mes(x["desde"]), x["confianca"], x["norma"], x["fonte"]] if x else None
+def _comeco_do_valor(subsidio, x):
+    """A linha em que o valor da linha x começou: a primeira de uma sequência de linhas seguidas do mesmo cargo com o
+    mesmo valor (até 12/2026, o "desde" era o da linha mais nova, e o site dizia "desde jan/2026" em estados onde a lei de
+    2026 só prorrogava o valor de antes, como SP, ou onde a mesma lei foi conferida de novo em 2026, como RJ e RN). Um
+    valor que muda e depois volta ao de antes começa de novo na volta."""
+    xs = sorted((s for s in subsidio if s["cargo"] == x["cargo"] and s["desde"] <= x["desde"]), key=lambda s: s["desde"])
+    i = next(j for j in range(len(xs) - 1, -1, -1) if xs[j] is x or xs[j] == x)
+    while i > 0 and abs(xs[i - 1]["valor"] - x["valor"]) < 0.005:
+        i -= 1
+    return xs[i]
+
+
+def _linha_valor(x, subsidio):
+    """[valor, desde (AAAAMM), confiança, norma, fonte] de uma linha de "subsidio" (ou None). O "desde" é o começo do
+    valor (_comeco_do_valor); a confiança, a norma e a fonte são as da linha mais nova, a que está em vigor. Quando a
+    linha do começo tem "comeco_nao_confirmado" (as normas que lemos não mostram desde quando o valor vale), vai um 6º
+    elemento, 1: o site não escreve "desde" (o mês fica no arquivo, pela norma citada)."""
+    if not x:
+        return None
+    comeco = _comeco_do_valor(subsidio, x)
+    return [x["valor"], _mes(comeco["desde"]), x["confianca"], x["norma"], x["fonte"]] + ([1] if comeco.get("comeco_nao_confirmado") else [])
+
+
+def _linha_h(x):
+    """[cargo, desde, valor, confiança, norma, fonte] de uma linha de "subsidio" para a história (h), com um 7º elemento,
+    1, quando a linha tem "comeco_nao_confirmado" (o site não afirma o começo nessa linha)."""
+    return [x["cargo"], _mes(x["desde"]), x["valor"], x["confianca"], x["norma"], x["fonte"]] + ([1] if x.get("comeco_nao_confirmado") else [])
 
 
 def montar(estados, hoje=None):
@@ -458,6 +495,7 @@ def montar(estados, hoje=None):
                                  **({"rel": r} if (r := _relacionados(uf, o)) else {})}
         chefe = _no_dia(e["ocupantes"], dia, ("gov", "exercicio"))[0]
         vice = next(iter(_no_dia(e["ocupantes"], dia, ("vice",))), None)
+        m = _serie(e, hoje)  # a folha do Estado, mês a mês (também decide se o "recebe" incerto ainda vale)
         # pelo dia, não pelo mês: a lei de Mato Grosso do Sul que vale desde 06/01/2027 não aparece de 1º a 5 de janeiro
         g, v = _vigente(e["subsidio"], "gov", dia), _vigente(e["subsidio"], "vice", dia)
         s = _vigente(e["subsidio"], "sec", dia)
@@ -465,16 +503,16 @@ def montar(estados, hoje=None):
             "uf": uf,
             "gov": pessoa(chefe),
             "vice": pessoa(vice) if vice else None,
-            # valor em vigor hoje: [valor, desde (AAAAMM), confiança, norma, fonte]
-            "v": _linha_valor(g),
-            "vv": _linha_valor(v),
-            "vs": _linha_valor(s),
-            # a história: [cargo, desde, valor, confiança, norma, fonte] (também o que já tem lei para depois de hoje)
-            "h": [[x["cargo"], _mes(x["desde"]), x["valor"], x["confianca"], x["norma"], x["fonte"]]
-                  for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
+            # valor em vigor hoje: [valor, desde (AAAAMM), confiança, norma, fonte] e, se o começo não está confirmado, 1
+            "v": _linha_valor(g, e["subsidio"]),
+            "vv": _linha_valor(v, e["subsidio"]),
+            "vs": _linha_valor(s, e["subsidio"]),
+            # a história: [cargo, desde, valor, confiança, norma, fonte] (também o que já tem lei para depois de hoje) e, na linha
+            # com o começo não confirmado, 1
+            "h": [_linha_h(x) for x in sorted(e["subsidio"], key=lambda x: (x["desde"], x["cargo"]))],
             "oc": [linha_oc(o, dia) for o in e["ocupantes"] if o["de"] <= dia],
             "folha": {"s": e["folha"]["situacao"], "u": e["folha"].get("url"), **({"c": e["folha"]["conferido"]} if e["folha"].get("conferido") else {})},
-            **({"recebe": r} if (r := _recebe(e, dia, chefe)) else {}),
+            **({"recebe": r} if (r := _recebe(e, dia, chefe, m)) else {}),
             "notas": _notas(e, dia),
         })
         futuros = sorted({o["de"] for o in e["ocupantes"] if o["de"] > dia})
@@ -487,15 +525,14 @@ def montar(estados, hoje=None):
                 "de": posse,
                 "gov": pessoa(chefe2),
                 "vice": pessoa(vice2) if vice2 else None,
-                "v": _linha_valor(_vigente(e["subsidio"], "gov", posse)),
-                "vv": _linha_valor(_vigente(e["subsidio"], "vice", posse)),
-                "vs": _linha_valor(_vigente(e["subsidio"], "sec", posse)),
+                "v": _linha_valor(_vigente(e["subsidio"], "gov", posse), e["subsidio"]),
+                "vv": _linha_valor(_vigente(e["subsidio"], "vice", posse), e["subsidio"]),
+                "vs": _linha_valor(_vigente(e["subsidio"], "sec", posse), e["subsidio"]),
                 "oc": [linha_oc(o, posse) for o in e["ocupantes"] if o["de"] <= posse],
                 # as notas e o "recebe" como ficam no dia da posse (quem entra não herda o "recebe" de quem sai)
                 "notas": _notas(e, posse),
-                **({"recebe": r} if (r := _recebe(e, posse, chefe2)) else {}),
+                **({"recebe": r} if (r := _recebe(e, posse, chefe2, m)) else {}),
             }
-        m = _serie(e, hoje)
         if m:
             from .folhas_estaduais import ESTADOS, NOTAS
             saida[-1]["m"] = m

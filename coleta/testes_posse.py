@@ -221,6 +221,67 @@ def _posse_valor(caso):
     caso("arquivo com a data do valor malfeita: erro", any("data ou valor estranhos" in x for x in G._conferir(ruim, ANTES)))
 
 
+def _desde_do_valor(caso):
+    """O "desde" do valor em vigor (v, vv, vs e os do bloco "el") é o começo do valor: o da primeira de uma sequência de
+    linhas seguidas do mesmo cargo com o mesmo valor, com a confiança, a norma e a fonte da linha mais nova. Até 12/2026
+    era o da linha mais nova, e o site dizia "desde jan/2026" onde a linha de 2026 só repetia o valor (SP, RJ, RN, RS, AC).
+    A data de cada linha de h não muda."""
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    dia = date(2026, 12, 26)
+    linha = lambda c, d, v, n: {"cargo": c, "desde": d, "valor": v, "confianca": "lei", "norma": n, "fonte": f"https://x/{n}"}
+    sp = copy.deepcopy(next(e for e in est if e["uf"] == "SP"))
+    sp["subsidio"] = [linha("gov", "2023-01", 30000.0, "Lei 1"), linha("gov", "2025-07", 36000.0, "Lei 2"),
+                      linha("gov", "2026-01", 36000.0, "Lei 3"),
+                      linha("vice", "2023-01", 20000.0, "Lei 1"), linha("vice", "2024-01", 21000.0, "Lei 2"),
+                      linha("vice", "2025-01", 20000.0, "Lei 3"), linha("sec", "2024-03", 15000.0, "Lei 1")]
+    e = G.montar([sp], dia)[0]
+    caso("desde do valor: duas linhas seguidas com o mesmo valor, o desde da primeira", e["v"][1] == 202507)
+    caso("desde do valor: a confiança, a norma e a fonte da linha mais nova", e["v"][2:] == ["lei", "Lei 3", "https://x/Lei 3"])
+    caso("desde do valor: o valor que volta ao de antes começa de novo na volta", e["vv"][1] == 202501)
+    caso("desde do valor: uma linha só, o desde dela", e["vs"][1] == 202403)
+    caso("desde do valor: h com todas as linhas, cada uma com a sua data", [x[1] for x in e["h"] if x[0] == "gov"] == [202301, 202507, 202601])
+    caso("desde do valor: o mesmo no bloco dos eleitos", e["el"]["v"][1] == 202507)
+    sp["subsidio"] += [linha("gov", "2027-01-06", 40000.0, "Lei 4"), linha("vice", "2027-01-06", 20000.0, "Lei 4")]
+    e = G.montar([sp], dia)[0]
+    caso("desde do valor: o valor novo da posse começa na posse", e["el"]["v"][1] == 202701)
+    caso("desde do valor: a lei da posse que repete o valor não muda o começo", e["el"]["vv"][1] == 202501 and e["el"]["vv"][3] == "Lei 4")
+    caso("desde do valor: antes da posse, o valor de hoje", e["v"][1] == 202507 and e["v"][0] == 36000.0)
+    reais = {x["uf"]: x for x in G.montar(est, dia)}
+    caso("SP: desde jul/2025 (Lei nº 18.152/2025), com a norma da Lei nº 18.385/2025, que prorroga o valor",
+         [reais["SP"][k][1] for k in ("v", "vv", "vs")] == [202507] * 3 and "18.385" in reais["SP"]["v"][3])
+    caso("AC: desde fev/2025", [reais["AC"][k][1] for k in ("v", "vv")] == [202502] * 2)
+    caso("RJ e RN: desde jan/2015", [reais[uf][k][1] for uf in ("RJ", "RN") for k in ("v", "vv")] == [201501] * 4)
+    caso("RS: desde jan/2023", [reais["RS"][k][1] for k in ("v", "vv", "vs")] == [202301] * 3)
+    caso("PR: governador desde jul/2019 (Lei nº 19.901/2019, em vigor em 22/07/2019) e vice desde jan/2023 (Lei nº 21.348/2022)",
+         [reais["PR"][k][1] for k in ("v", "vv")] == [201907, 202301])
+    # "começo não confirmado" (as normas que lemos não mostram desde quando o valor vale): a marca da primeira linha do valor
+    # vai como 6º elemento (1) em v, vv, vs e no bloco "el", e como 7º na linha de h; some quando o valor muda
+    sp = copy.deepcopy(next(x for x in est if x["uf"] == "SP"))
+    sp["subsidio"] = [linha("gov", "2023-01", 30000.0, "Lei 1"), {**linha("gov", "2025-07", 36000.0, "Lei 2"), "comeco_nao_confirmado": True},
+                      linha("gov", "2026-01", 36000.0, "Lei 3"), {**linha("vice", "2024-01", 21000.0, "Lei 2"), "comeco_nao_confirmado": True}]
+    e = G.montar([sp], dia)[0]
+    caso("começo não confirmado: a marca da primeira linha do valor vai em v, mesmo com uma linha nova que repete o valor",
+         e["v"] == [36000.0, 202507, "lei", "Lei 3", "https://x/Lei 3", 1])
+    caso("começo não confirmado: a marca vai em vv e no bloco dos eleitos", e["vv"][5:] == [1] and e["el"]["v"][5:] == [1] and e["el"]["vv"][5:] == [1])
+    caso("começo não confirmado: na história, só a linha marcada leva o 7º elemento",
+         [len(x) for x in e["h"]] == [6, 7, 7, 6] and e["h"][1][6] == 1)
+    sp["subsidio"] += [linha("gov", "2026-06", 37000.0, "Lei 4"), linha("vice", "2027-01-06", 22000.0, "Lei 5")]
+    e = G.montar([sp], dia)[0]
+    caso("começo não confirmado: com uma linha nova de outro valor, a marca some", e["v"] == [37000.0, 202606, "lei", "Lei 4", "https://x/Lei 4"])
+    caso("começo não confirmado: o valor novo da posse vem sem a marca; antes da posse, o de hoje com ela",
+         e["el"]["vv"] == [22000.0, 202701, "lei", "Lei 5", "https://x/Lei 5"] and e["vv"][5:] == [1])
+    marcados = {(uf, k) for uf, x in reais.items() for k in ("v", "vv", "vs") if x.get(k) and x[k][5:] == [1]}
+    caso("começo não confirmado em 12/2026: AP e MT (governador e vice), governador do PR, RJ (governador e vice), vice de AL e de"
+         " RO e secretário do PI",
+         marcados == {("AP", "v"), ("AP", "vv"), ("MT", "v"), ("MT", "vv"), ("PR", "v"), ("RJ", "v"), ("RJ", "vv"), ("AL", "vv"),
+                      ("RO", "vv"), ("PI", "vs")})
+    caso("começo não confirmado em 12/2026: no bloco dos eleitos, os mesmos",
+         {(uf, k) for uf, x in reais.items() for k in ("v", "vv", "vs") if (x["el"].get(k) or [])[5:] == [1]} == marcados)
+    ruim = copy.deepcopy(est)
+    ruim[0]["subsidio"][0]["comeco_nao_confirmado"] = False
+    caso("arquivo com \"comeco_nao_confirmado\" diferente de true: erro", any("comeco_nao_confirmado" in x for x in G._conferir(ruim, ANTES)))
+
 def _posse_outro_orgao(caso):
     """Quem entra não herda o que é de quem sai: o "recebe" (recebe por outro órgão ou cargo), o e.ot (a folha do órgão de
     origem, no RJ) e as notas no presente ("governa em exercício", "o cargo de vice está vago")."""
@@ -291,6 +352,58 @@ def _saida_so_mes(caso):
     caso("conferência: ate_so_mes sem ate é erro", any("ate_so_mes" in x for x in G._conferir(ruim, ANTES)))
     o.pop("ate_so_mes"); o["fonte"] = "http://exemplo.gov.br/ato.pdf"
     caso("conferência: fonte de ocupante sem https é erro", any("fonte" in x for x in G._conferir(ruim, ANTES)))
+
+
+def _mato_grosso_pela_lei(caso):
+    """Mato Grosso: o valor de 2026 de governador e vice tem como fonte a Lei nº 13.220/2026 no Diário Oficial do Estado (a
+    consulta da folha pede CAPTCHA), com a conta na norma; o valor não muda e continua marcado como conferido na folha."""
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    mt = next(e for e in G.montar(est, ANTES) if e["uf"] == "MT")
+    doe = "https://iomat.mt.gov.br/portal/edicoes/download/18905"
+    caso("MT: governador, R$ 34.100,55 de 2026, pela Lei nº 13.220/2026 no Diário Oficial, com a conta",
+         mt["v"][0] == 34100.55 and mt["v"][1] == 202601 and mt["v"][2] == "folha" and mt["v"][4] == doe
+         and "Lei nº 13.220" in mt["v"][3] and "32.353,46 × 1,054 = R$ 34.100,55" in mt["v"][3])
+    caso("MT: vice, R$ 34.100,54 da folha, com a mesma fonte, e o arredondamento explicado",
+         mt["vv"][0] == 34100.54 and mt["vv"][4] == doe and "arredondamento" in mt["vv"][3])
+
+
+def _recebe_incerto_e_a_folha(caso):
+    """O "recebe" incerto (não sabemos se a pessoa recebe o subsídio do cargo ou o do cargo de origem: o presidente da
+    Assembleia de Alagoas em exercício, desde 06/12/2026) sai quando a folha do Estado já tem a pessoa como governador, com
+    valor, a partir do "desde"; o "recebe" que não é incerto (PE, RJ) fica, com ou sem a folha."""
+    import shutil
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import governadores as G
+    from .folhas_estaduais import comum as FC
+    ocs = [{"nome": "P", "cargo": "gov", "de": "2023-01-01", "ate": "2026-12-06"}, {"nome": "M", "cargo": "exercicio", "de": "2026-12-06", "ate": POSSE}]
+    e = {"ocupantes": ocs, "recebe": {"texto": "x", "incerto": True, "ocupante": "M", "desde": "2026-12-06"}}
+    linha = lambda am, i, v: [am, "gov", i, v, v, 0.0, 0.0, 0.0, 0.0, 0.0, ""]
+    try:
+        r = lambda serie, recebe=None: G._recebe({**e, **({"recebe": recebe} if recebe else {})}, "2026-12-18", ocs[1], serie)
+        caso("recebe incerto: sem a pessoa na folha, fica", r([linha(202611, 0, 34262.58), linha(202612, 0, 9000.0)]) is not None)
+        caso("recebe incerto: a pessoa na folha como governador, com valor, a partir do desde: sai", r([linha(202612, 1, 30000.0)]) is None)
+        caso("recebe incerto: linha da pessoa sem valor ou antes do desde não basta",
+             r([linha(202612, 1, 0.0)]) is not None and r([linha(202611, 1, 30000.0)]) is not None)
+        caso("recebe que não é incerto: fica, com a pessoa na folha",
+             r([linha(202612, 1, 30000.0)], {"texto": "x", "ocupante": "M", "desde": "2026-12-06"}) is not None)
+    except TypeError as erro:  # no código de antes, _recebe não lê a folha
+        caso(f"recebe incerto: _recebe lê a folha ({erro})", False)
+    # Alagoas de verdade, com a folha gravada mais uma linha de dez/2026 do governador em exercício (cópia temporária)
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as tmp:
+        copia = Path(tmp) / "al.csv"
+        shutil.copy(FC.arquivo("AL"), copia)
+        with open(copia, "a", encoding="utf-8") as f:
+            f.write("202612,gov,MARCELO VICTOR CORREIA DOS SANTOS,GOVERNADOR DE ESTADO,34262.58,0.0,0.0,0.0,0.0,0.0,34262.58\n")
+        original = FC.arquivo
+        with mock.patch.object(FC, "arquivo", lambda uf: copia if uf == "AL" else original(uf)):
+            al = next(x for x in G.montar(est, ANTES) if x["uf"] == "AL")
+    caso("AL: com o governador em exercício na folha de dez/2026, o site deixa de dizer que não sabe quanto ele recebe",
+         "recebe" not in al and any(x[0] == 202612 and al["oc"][x[2]]["n"] == "Marcelo Victor" for x in al.get("m", [])))
 
 
 # Nota solta (sem prazo nem pessoa) vale para quem estiver no cargo, inclusive quem entra na posse. Por isso, no presente,
@@ -1069,8 +1182,11 @@ def executar():
     _posse_enderecos(caso)
     _posse_indice(caso)
     _posse_valor(caso)
+    _desde_do_valor(caso)
     _posse_outro_orgao(caso)
     _saida_so_mes(caso)
+    _mato_grosso_pela_lei(caso)
+    _recebe_incerto_e_a_folha(caso)
     _posse_notas(caso)
     _posse_obs(caso)
     _posse_folha(caso)
