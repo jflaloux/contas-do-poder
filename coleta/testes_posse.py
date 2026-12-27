@@ -354,6 +354,20 @@ def _saida_so_mes(caso):
     caso("conferência: fonte de ocupante sem https é erro", any("fonte" in x for x in G._conferir(ruim, ANTES)))
 
 
+def _mato_grosso_pela_lei(caso):
+    """Mato Grosso: o valor de 2026 de governador e vice tem como fonte a Lei nº 13.220/2026 no Diário Oficial do Estado (a
+    consulta da folha pede CAPTCHA), com a conta na norma; o valor não muda e continua marcado como conferido na folha."""
+    from . import governadores as G
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    mt = next(e for e in G.montar(est, ANTES) if e["uf"] == "MT")
+    doe = "https://iomat.mt.gov.br/portal/edicoes/download/18905"
+    caso("MT: governador, R$ 34.100,55 de 2026, pela Lei nº 13.220/2026 no Diário Oficial, com a conta",
+         mt["v"][0] == 34100.55 and mt["v"][1] == 202601 and mt["v"][2] == "folha" and mt["v"][4] == doe
+         and "Lei nº 13.220" in mt["v"][3] and "32.353,46 × 1,054 = R$ 34.100,55" in mt["v"][3])
+    caso("MT: vice, R$ 34.100,54 da folha, com a mesma fonte, e o arredondamento explicado",
+         mt["vv"][0] == 34100.54 and mt["vv"][4] == doe and "arredondamento" in mt["vv"][3])
+
+
 # Nota solta (sem prazo nem pessoa) vale para quem estiver no cargo, inclusive quem entra na posse. Por isso, no presente,
 # ela não pode falar de quem está no cargo: "o governador tem um segundo vínculo" (RO), "o governador e o vice recebem"
 # (PI), "governa em exercício" (RJ, RR), "o cargo de vice está vago" (GO). A conferência abaixo é por frase.
@@ -1133,6 +1147,7 @@ def executar():
     _desde_do_valor(caso)
     _posse_outro_orgao(caso)
     _saida_so_mes(caso)
+    _mato_grosso_pela_lei(caso)
     _posse_notas(caso)
     _posse_obs(caso)
     _posse_folha(caso)
