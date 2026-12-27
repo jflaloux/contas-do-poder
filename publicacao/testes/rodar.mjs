@@ -415,7 +415,10 @@ const PAGINAS = [
   { nome: "indice-assembleias-ancora", url: "/indice#assembleias", semRolar: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const h2 = document.querySelector("#t-assembleias"); if (!h2 || !document.querySelector(".indice-cartao")) return ["sem o bloco"];
       const topo = h2.getBoundingClientRect().top, cab = document.querySelector("#cabecalho").getBoundingClientRect().bottom; return topo >= cab - 1 && topo < innerHeight / 2 ? [] : ["o título devia estar à vista, abaixo do cabeçalho: topo " + Math.round(topo) + ", cabeçalho " + Math.round(cab)]; })()` },
   { nome: "inicio-assembleias-toque", acao: true, url: "/", depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)), f = []; await esp(1500);
-      const a = document.querySelector("#app > nav.atalhos a[href='/indice#assembleias']"); if (!a) return ["sem o link"]; a.scrollIntoView({ block: "center" }); await esp(300); a.click(); await esp(2500);
+      const a = document.querySelector("#app > nav.atalhos a[href='/indice#assembleias']"); if (!a) return ["sem o link"];
+      // "instant": o site rola suave (scroll-behavior no CSS), e sem isto o toque saía com a página ainda rolando até o link; o resto dessa animação
+      // somava-se à rolagem até o título (1 falha em 3, o título debaixo do cabeçalho). O visitante toca num link que já está na tela.
+      a.scrollIntoView({ block: "center", behavior: "instant" }); await esp(300); a.click(); await esp(2500);
       if (location.pathname !== "/indice" || location.hash !== "#assembleias") f.push("devia abrir /indice#assembleias: " + location.pathname + location.hash);
       const h2 = document.querySelector("#t-assembleias"); if (!h2) return f.concat("sem o título");
       const topo = h2.getBoundingClientRect().top, cab = document.querySelector("#cabecalho").getBoundingClientRect().bottom; if (topo < cab - 1 || topo > innerHeight / 2) f.push("título fora da vista: topo " + Math.round(topo) + ", cabeçalho " + Math.round(cab));
