@@ -604,6 +604,19 @@ const PAGINAS = [
   { nome: "governador-pa-congelada", url: primeiro("gov-pa-"), pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   semDadoT("estado", "/governador/mg", { bloco: "#governador", html: true }),
   semDadoT("zema", "/romeu-zema", { bloco: "#mes-a-mes", saiu: true }),
+  // cargo de vice vago em abril de 2026: com um vice (inventado) na folha de janeiro de 2027, a aba não ganha "abr/2026: sem dado"
+  { nome: "mes-sem-dado-vice-vago", url: "/governador/mg", acao: true,
+    simular: (c) => { if (c !== "/dados/governadores.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, "dados", "governadores.json"), "utf8")), e = d.e.find((x) => x.uf === "MG");
+      e.oc.push({ n: "Vice Inventado", c: "vice", de: "2027-01-06", ate: null }); e.m.push([202701, "vice", e.oc.length - 1, 1000, 1000, 0, 0, null, 0, 0, ""]); return JSON.stringify(d); },
+    depois: `(async () => { const esp = (ms) => new Promise((r) => setTimeout(r, ms)), f = []; await esp(1500);
+      const b = [...document.querySelectorAll("#governador button")].find((x) => x.textContent === "Vice-governador"); if (!b) return ["sem a aba do vice"]; b.click(); await esp(400);
+      const t = document.querySelector("#governador").textContent; if (!/Vice Inventado/.test(t)) f.push("o vice inventado não entrou"); if (/sem dado|abr\/2026/i.test(t)) f.push("cargo vago ganhou o mês sem dado"); return f; })()` },
+  // quem sai no dia 1º não teve dia no mês: só a frase do motivo; no dia 2, o lugar vazio
+  ...[["01", false], ["02", true]].map(([dia, lugar]) => ({ nome: `mes-sem-dado-saida-dia-${dia}`, url: "/romeu-zema", acao: true,
+    simular: (c) => { if (c !== "/dados/indice/governadores-pessoas.json") return null; const d = JSON.parse(fs.readFileSync(path.join(PUBLICAR, "dados", "indice", "governadores-pessoas.json"), "utf8"));
+      for (const g of d.p.find((x) => x.id === "gov-mg-romeu-zema").cg) if (g[2]) g[2] = `2026-04-${dia}`; return JSON.stringify(d); },
+    depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const b = document.querySelector("#mes-a-mes"); if (!b) return ["sem o mês a mês"];
+      const tem = [...b.querySelectorAll("tbody tr")].some((tr) => tr.textContent.trim() === "abr/2026sem dado"); return tem === ${lugar} ? [] : ["saída no dia ${dia}: o lugar de abril " + (tem ? "apareceu" : "não apareceu")]; })()` })),
   semDadoT("simoes", "/mateus-simoes", { bloco: "#mes-a-mes" }),
   { nome: "mes-sem-dado-outro-estado", url: "/governador/es", semPagina: [/sem dado/i] },
   { nome: "estado-pa-congelada", url: "/governador/pa", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },

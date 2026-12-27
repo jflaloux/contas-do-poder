@@ -1432,7 +1432,8 @@ cargos num ano fica fora da comparação daquele ano. Quem governa em exercício
 Rio, pago pelo Tribunal de Justiça) tem a página com as notas do estado e sem valores. Na página do estado, o nome do
 governador, do vice e de quem governou desde 2023 leva à página de cada um.
 Mês sem dado (`mf.sd` do estado, `[[aaaamm, motivo]]`): a tabela e o gráfico guardam o lugar dele, vazio, com "sem dado" e o motivo, na
-página do estado e nas de quem estava na folha no mês vizinho; médias, totais e posições não mudam no site.
+página do estado (só se alguém ocupava o cargo da aba no mês) e na de quem estava no cargo nele; quem já tinha saído, com o mês
+vizinho na folha, fica só com a frase do motivo. Médias, totais e posições não mudam no site.
 
 ### Governadores mês a mês (folhas dos estados)
 

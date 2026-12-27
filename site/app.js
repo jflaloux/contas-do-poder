@@ -2218,7 +2218,7 @@
     const tem = (am) => (p.t || []).some((t) => t[0] === am), vizinho = (am, d) => (d < 0 ? (am % 100 === 1 ? am - 89 : am - 1) : am % 100 === 12 ? am + 89 : am + 1);
     const notasSD = p.k === "g" && !lei ? semDados(e).filter(([am]) => !tem(am) && (k === "leg" || String(Math.floor(am / 100)) === k)
       && (tem(vizinho(am, -1)) || tem(vizinho(am, 1)))) : [];
-    const noCargoEm = (am) => p.cg.some(([, de, ate]) => mesDeData(de) <= am && (!ate || mesDeData(ate) >= am));
+    const noCargoEm = (am) => p.cg.some(([, de, ate]) => cobreMes(de, ate, am));
     const buracos = notasSD.filter(([am]) => noCargoEm(am));
     const meses = [...pontos, ...buracos.map(([am]) => ({ aaaamm: am, g: 0, vazio: true }))].sort((a, b) => a.aaaamm - b.aaaamm);
     const card = h("article", { class: "cartao", id: "mes-a-mes" },
@@ -3835,8 +3835,11 @@
   }
   // meses sem dado da folha do estado (mf.sd = [[aaaamm, motivo]]): o lugar do mês fica vazio, sem valor e sem entrar em média ou total
   const semDados = (e) => ((e && e.mf && e.mf.sd) || []).slice().sort((a, b) => a[0] - b[0]);
-  // os que ficam dentro da série (do primeiro ao último mês dela)
-  const semDadosEntre = (e, meses) => semDados(e).filter(([am]) => am > Math.min(...meses) && am < Math.max(...meses));
+  // esteve no cargo em algum dia do mês? A mesma regra do robô: o dia do "ate" não conta (quem sai no dia 1º não teve dia no mês)
+  const cobreMes = (de, ate, am) => { const mes = `${Math.floor(am / 100)}-${String(am % 100).padStart(2, "0")}`; return de.slice(0, 7) <= mes && (!ate || ate > `${mes}-01`); };
+  // os que ficam dentro da série (do primeiro ao último mês dela) e em que alguém ocupava o cargo da aba (vago não é "sem dado")
+  const semDadosEntre = (e, meses, tp) => semDados(e).filter(([am]) => am > Math.min(...meses) && am < Math.max(...meses)
+    && (e.oc || []).some((o) => (o.c === "vice") === (tp === "vice") && cobreMes(o.de, o.ate, am)));
   const fraseSemDado = ([am, motivo]) => `${fmtMes(am)}: sem dado. ${motivo}`;
   function blocoMensalGov(e) {
     if (!e.m || !e.m.length) return null;
@@ -3856,7 +3859,7 @@
         const tot = xs.reduce((a, x) => a + x[3], 0);
         return { aaaamm: am, s: sal, x: Math.max(0, tot - sal), xs, i: xs[xs.length - 1][2] };
       });
-      const buracos = semDadosEntre(e, meses);
+      const buracos = semDadosEntre(e, meses, tp);
       // no gráfico, o mês sem dado ocupa o lugar dele, vazio; as contas (médias, totais) só veem os meses com dado
       const colunasG = [...pontos, ...buracos.map(([am, motivo]) => ({ aaaamm: am, s: 0, x: 0, xs: [], vazio: motivo }))].sort((a, b) => a.aaaamm - b.aaaamm);
       const pessoas = [...new Set(pontos.map((p) => p.i))];

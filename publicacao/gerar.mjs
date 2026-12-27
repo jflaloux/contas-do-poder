@@ -290,8 +290,11 @@ const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) 
 const juntarCg = (cs) => cs.reduce((r, c) => { const j = r.findIndex((u) => u[0] === c[0] && u[2] === c[1]); if (j >= 0) r[j] = [r[j][0], r[j][1], ...c.slice(2)]; else r.push([...c]); return r; }, []);
 // meses sem dado da folha do estado (mf.sd = [[aaaamm, motivo]]): o lugar do mês fica vazio, sem valor e sem entrar em média ou total
 const semDados = (e) => ((e && e.mf && e.mf.sd) || []).slice().sort((a, b) => a[0] - b[0]);
-// os que ficam dentro da série (do primeiro ao último mês dela)
-const semDadosEntre = (e, meses) => semDados(e).filter(([am]) => am > Math.min(...meses) && am < Math.max(...meses));
+// esteve no cargo em algum dia do mês? A mesma regra do robô: o dia do "ate" não conta (quem sai no dia 1º não teve dia no mês)
+const cobreMes = (de, ate, am) => { const mes = `${Math.floor(am / 100)}-${String(am % 100).padStart(2, "0")}`; return de.slice(0, 7) <= mes && (!ate || ate > `${mes}-01`); };
+// os que ficam dentro da série (do primeiro ao último mês dela) e em que alguém ocupava o cargo da aba (vago não é "sem dado")
+const semDadosEntre = (e, meses, tp) => semDados(e).filter(([am]) => am > Math.min(...meses) && am < Math.max(...meses)
+  && (e.oc || []).some((o) => (o.c === "vice") === (tp === "vice") && cobreMes(o.de, o.ate, am)));
 function pessoasGovernadores() {
   const fimGeral = mesAnt(Math.floor(((GOV.meta || {}).mes) || proxMes(ultimoMes))); // o último mês fechado
   const lista = [];
@@ -1115,7 +1118,7 @@ function governadorHTML(e) {
   if (gm.length) {
     const ult12 = gm.slice(-12).reverse();
     // o mês sem dado (mf.sd) entra na tabela no lugar dele, como na página viva
-    const buracos = semDadosEntre(e, gm.map((x) => x[0])), naTabela = buracos.filter(([am]) => am > ult12[ult12.length - 1][0]);
+    const buracos = semDadosEntre(e, gm.map((x) => x[0]), "gov"), naTabela = buracos.filter(([am]) => am > ult12[ult12.length - 1][0]);
     const linhasT = [...ult12, ...naTabela.map(([am]) => [am])].sort((a, b) => b[0] - a[0]);
     const cols = PARTES_G.filter(([k]) => ult12.some((x) => x[k]));
     partes.push(`<section class="bloco" id="gov-folha"><h2 class="h3">Quanto recebeu, mês a mês</h2>`
