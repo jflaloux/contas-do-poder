@@ -343,6 +343,19 @@ const bolsoCapitalT = (url, { expl = false } = {}) => ({ nome: `capital-bolso-${
   if (desc.length > 155) f.push("descrição longa: " + desc.length);
   if (${expl}) { for (const [onde, t] of [["HTML", parHtml], ["app", parApp]]) if (!t.includes("a conta está na nota sobre a folha, antes da lista") || /abaixo da lista/.test(t)) f.push("a frase de Cuiabá no " + onde + " não aponta o lugar certo da conta: " + t.slice(0, 200)); if (!document.getElementById("conta-bolso")) f.push("passa do teto e não tem a conta (#conta-bolso)"); if (!/previstos em lei/.test(par + (cartao ? cartao.textContent : ""))) f.push("sem a frase de por que passa do teto"); }
   return f; })()` });
+// mês sem dado do estado (mf.sd, hoje abril de 2026 em Minas): o lugar fica vazio no gráfico e na tabela, com o motivo, sem valor
+const SD_MG = (lerDados("governadores.json").e.find((e) => e.uf === "MG").mf.sd || [])[0];
+const semDadoT = (nome, url, { bloco, html = false }) => ({ nome: `mes-sem-dado-${nome}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const f = [], sd = ${JSON.stringify(SD_MG || null)};
+  if (!sd) return ["os dados não trazem mf.sd em Minas"];
+  const norm = (t) => t.replace(/\\s+/g, " "), frase = norm("abr/2026: sem dado. " + sd[1]);
+  const conferir = (raiz, onde) => { const b = raiz.querySelector(${JSON.stringify(bloco)}); if (!b) { f.push("sem o bloco no " + onde); return; }
+    const linhas = [...b.querySelectorAll("tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent.trim()));
+    const i = linhas.findIndex((l) => l[0] === "abr/2026"); if (i < 0 || linhas[i].length !== 2 || linhas[i][1] !== "sem dado") f.push("sem a linha abr/2026 sem dado no " + onde + ": " + JSON.stringify(linhas[i] || null));
+    if (!norm(b.textContent).includes(frase)) f.push("sem o motivo no " + onde); };
+  conferir(document, "app");
+  if (${html}) conferir(new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html"), "HTML entregue");
+  const b = document.querySelector(${JSON.stringify(bloco)}); if (b) { const colunas = b.querySelectorAll("svg g.coluna").length, meses = new Set([...b.querySelectorAll("tbody tr td:first-child")].map((c) => c.textContent)).size; if (colunas !== meses) f.push("o gráfico tem " + colunas + " colunas para " + meses + " meses da tabela"); }
+  return f; })()` });
 const semBolsoT = (url) => ({ nome: `capital-sem-bolso-${url.split("/").pop()}`, url, acao: true, depois: `(async () => { await new Promise((r) => setTimeout(r, 2500)); const f = [], html = await (await fetch(location.pathname)).text(), doc = new DOMParser().parseFromString(html, "text/html");
   const textos = [...doc.querySelectorAll(".conta__texto")].concat([...document.querySelectorAll("#cidade .conta__texto, .conta__texto")]);
   for (const t of textos) { const x = t.textContent.replace(/\u00a0/g, " ").trim(); if (!x) f.push("parágrafo vazio"); if (/^Um vereador /.test(x) || /recebe R\\$/.test(x) || /\\(mediana de 2025, bruto[^)]*$/.test(x)) f.push("frase do vereador onde não devia: " + x.slice(0, 120)); }
@@ -585,6 +598,10 @@ const PAGINAS = [
   // presença e projetos (atividade.json): "X de Y", sem porcentagem; Câmara por dia de sessão e Senado por votação nominal, nunca juntos
   // fontes congeladas (situacao.json): a página diz "Folha até mar/2026: a fonte parou de publicar" (PA e RJ: governador; Campo Grande: Prefeitura)
   { nome: "governador-pa-congelada", url: primeiro("gov-pa-"), pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
+  semDadoT("estado", "/governador/mg", { bloco: "#governador", html: true }),
+  semDadoT("zema", "/romeu-zema", { bloco: "#mes-a-mes" }),
+  semDadoT("simoes", "/mateus-simoes", { bloco: "#mes-a-mes" }),
+  { nome: "mes-sem-dado-outro-estado", url: "/governador/es", semPagina: [/sem dado/i] },
   { nome: "estado-pa-congelada", url: "/governador/pa", pagina: [/folha até mar\/2026: a fonte parou de publicar/i] },
   // posse de 06/01/2027 (EC 111/2021): até lá, a linha do eleito com o governador de hoje; a partir de lá, o eleito no lugar (a mesma regra do gerar.mjs, com a data do navegador)
   { nome: "estado-al-posse-2027", url: "/governador/al", ...(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()) < "2027-01-06" ? { pagina: [/Eleito para 2027–2030: JHC \(PSDB\), com posse em 06\/01\/2027/], ter: [["#gov-eleito", 1]] } : { semPagina: [/Eleito para 2027–2030/] }) },

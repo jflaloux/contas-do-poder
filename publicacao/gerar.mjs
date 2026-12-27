@@ -288,6 +288,10 @@ const CATS_G = {
 // quem tem duas linhas seguidas no mesmo cargo (o reeleito: até 06/01/2027 e desde 06/01/2027) aparece com uma só
 const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...q, de: r[j].de, obs: [...new Set([r[j].obs, q.obs].filter(Boolean))].join("; ") || undefined }; else r.push(q); return r; }, []);
 const juntarCg = (cs) => cs.reduce((r, c) => { const j = r.findIndex((u) => u[0] === c[0] && u[2] === c[1]); if (j >= 0) r[j] = [r[j][0], r[j][1], ...c.slice(2)]; else r.push([...c]); return r; }, []);
+// meses sem dado da folha do estado (mf.sd = [[aaaamm, motivo]]): o lugar do mês fica vazio, sem valor e sem entrar em média ou total
+const semDados = (e) => ((e && e.mf && e.mf.sd) || []).slice().sort((a, b) => a[0] - b[0]);
+// os que ficam dentro da série (do primeiro ao último mês dela)
+const semDadosEntre = (e, meses) => semDados(e).filter(([am]) => am > Math.min(...meses) && am < Math.max(...meses));
 function pessoasGovernadores() {
   const fimGeral = mesAnt(Math.floor(((GOV.meta || {}).mes) || proxMes(ultimoMes))); // o último mês fechado
   const lista = [];
@@ -1110,12 +1114,16 @@ function governadorHTML(e) {
   const nomeOc = (i) => (i == null || !e.oc[i] ? "—" : e.oc[i].n);
   if (gm.length) {
     const ult12 = gm.slice(-12).reverse();
+    // o mês sem dado (mf.sd) entra na tabela no lugar dele, como na página viva
+    const buracos = semDadosEntre(e, gm.map((x) => x[0])), naTabela = buracos.filter(([am]) => am > ult12[ult12.length - 1][0]);
+    const linhasT = [...ult12, ...naTabela.map(([am]) => [am])].sort((a, b) => b[0] - a[0]);
     const cols = PARTES_G.filter(([k]) => ult12.some((x) => x[k]));
     partes.push(`<section class="bloco" id="gov-folha"><h2 class="h3">Quanto recebeu, mês a mês</h2>`
       + `<p class="discreto pequeno">Pela folha de pagamento ${esc(deUF(uf))}, com o nome de cada servidor: o que ${fem ? "a governadora" : "o governador"} recebeu de fato nos últimos ${ult12.length} meses publicados, com 13º, férias e acertos.</p>`
       + tabelaG("Quanto recebeu o governador, mês a mês", [["Mês"], ["Quem"], ["Recebeu", true], ...cols.map(([, n]) => [n, true])],
-        ult12.map((x) => `<tr><td>${esc(mesNum(x[0]))}</td><td>${esc(nomeOc(x[2]))}${x[10].includes("s") ? '<small class="tabela-gov__obs">acertos da saída</small>' : ""}${x[10].includes("e") ? '<small class="tabela-gov__obs">mês da posse, só com os dias no cargo</small>' : ""}${x[10].includes("a") ? '<small class="tabela-gov__obs">13º já sem o adiantamento pago antes</small>' : ""}</td><td class="num"><strong>${esc(brl(x[3]))}</strong></td>${cols.map(([k]) => `<td class="num">${x[k] ? esc(brl(x[k])) : "—"}</td>`).join("")}</tr>`))
+        linhasT.map((x) => (x.length === 1 ? `<tr><td>${esc(mesNum(x[0]))}</td><td colspan="${2 + cols.length}">sem dado</td></tr>` : `<tr><td>${esc(mesNum(x[0]))}</td><td>${esc(nomeOc(x[2]))}${x[10].includes("s") ? '<small class="tabela-gov__obs">acertos da saída</small>' : ""}${x[10].includes("e") ? '<small class="tabela-gov__obs">mês da posse, só com os dias no cargo</small>' : ""}${x[10].includes("a") ? '<small class="tabela-gov__obs">13º já sem o adiantamento pago antes</small>' : ""}</td><td class="num"><strong>${esc(brl(x[3]))}</strong></td>${cols.map(([k]) => `<td class="num">${x[k] ? esc(brl(x[k])) : "—"}</td>`).join("")}</tr>`)))
       + `<p class="nota">Recebeu = o bruto do mês na folha do Estado, já sem o abate-teto, antes do imposto de renda e da previdência. Descontos pessoais não entram. ${esc(e.mf.nota)}</p>`
+      + buracos.map(([am, motivo]) => `<p class="nota">${esc(`${mesNum(am)}: sem dado. ${motivo}`)}</p>`).join("")
       + (cong ? `<p class="nota">Folha até ${esc(mesNum(Number(cong)))}: a fonte parou de publicar. O site mostra o último dado publicado (<a href="/atualizacao">ver Atualização dos dados</a>).</p>` : "")
       + `<p class="nota">Fonte: ${linkExt(e.mf.u, `folha de pagamento ${deUF(uf)}`)}, mês a mês desde ${esc(mesNum(e.m[0][0]))}.</p></section>`);
   } else {
