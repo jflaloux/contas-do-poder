@@ -1391,7 +1391,8 @@ mantido à mão, `dados/governadores/governadores.json`, montado estado por esta
   `suspensa` pelo período eleitoral) e o que ela mostrou; `recebe`: quem recebe outra coisa no lugar do subsídio
   (a governadora de Pernambuco recebe como procuradora do Estado) ou de quem não sabemos o que recebe (`incerto`: o
   presidente da Assembleia de Alagoas, no exercício do cargo de governador sem a titularidade; sai do site quando a folha
-  do Estado já paga a pessoa como governador, de um mês a partir do `desde`). Com `incerto`, o site não diz nem
+  do Estado paga à pessoa, como governador, de um mês a partir do `desde`, pelo menos 90% do subsídio proporcional aos dias no
+  exercício naquele mês, contando o salário onde a folha o separa; abaixo disso, o aviso fica e o log pede para conferir). Com `incerto`, o site não diz nem
   sugere que a pessoa recebe o valor do cargo (página do estado, página da pessoa, imagem e texto de compartilhar). Em
   "Quem governou", a saída de que só se sabe o mês (`am`) sai sem o dia, e a fonte oficial da troca (`u`, quando há) sai com o link "Fonte oficial".
 - `notas`: o que precisa ser explicado.

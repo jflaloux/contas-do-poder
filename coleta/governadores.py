@@ -107,23 +107,47 @@ def _mandato(ocupantes, o):
         de = antes["de"]
 
 
+def _dias_no_mes(o, am):
+    """(dias do ocupante `o` no cargo no mês AAAAMM, dias do mês): "de" conta, "ate" não (a troca é no dia)."""
+    import calendar
+    ano, mes = am // 100, am % 100
+    n = calendar.monthrange(ano, mes)[1]
+    ini, fim = date(ano, mes, 1), date(ano, mes, n)
+    de = max(ini, date.fromisoformat(o["de"]))
+    ate = min(fim, date.fromordinal(date.fromisoformat(o["ate"]).toordinal() - 1)) if o.get("ate") else fim
+    return max(0, (ate - de).days + 1), n
+
+
 def _recebe(e, dia, chefe, serie=None):
     """O "recebe" do estado (quem recebe por outro órgão ou outro cargo, no lugar do subsídio) só vale para a pessoa que
     ele cita ("ocupante") e no tempo seguido no cargo em que isso foi visto ("desde" ou "mes"): quem entra depois, mesmo
     no mesmo estado, não herda. O "recebe" incerto ("incerto": não sabemos se a pessoa recebe o subsídio do cargo ou o do
     cargo de origem, como o presidente da Assembleia de Alagoas em exercício) sai quando a folha do Estado (`serie`, de
-    _serie) já tem a pessoa como governador, com valor, de um mês a partir do "desde" até o dia: aí a folha mostra o que
-    ela recebe."""
+    _serie) mostra a pessoa recebendo o subsídio de governador num mês a partir do "desde" até o dia: o pago no mês (o
+    salário, onde a folha o separa; senão, o recebido sem 13º e férias) chega a 90% do subsídio do cargo proporcional aos
+    dias no exercício naquele mês (no mês inteiro, 90% do subsídio). Os 90% cobrem a folha que conta o mês como de 30 dias
+    ou um dia a menos: em dezembro, com 26 dias no cargo (de 06 a 31), passam 26/31, 25/30 e 26/30 do subsídio; num mês de 31
+    dias, um dia a menos passa a partir de 8 dias no cargo. Um pagamento abaixo disso (uma diferença, poucos dias) não basta:
+    o aviso fica, e o log pede para conferir."""
     r = e.get("recebe")
     if not r or not chefe or r.get("ocupante") != chefe["nome"]:
         return None
     visto = r.get("desde") or (f"{r['mes']}-01" if r.get("mes") else None)
     if visto and not (_mandato(e["ocupantes"], chefe) <= visto <= dia):
         return None
-    if r.get("incerto") and visto and any(
-            l[1] == "gov" and l[2] is not None and e["ocupantes"][l[2]]["nome"] == chefe["nome"]
-            and _mes(visto) <= l[0] <= _mes(dia) and (l[3] or 0) > 0 for l in serie or []):
-        return None
+    if r.get("incerto") and visto:
+        for l in serie or []:
+            if not (l[1] == "gov" and l[2] is not None and e["ocupantes"][l[2]]["nome"] == chefe["nome"]
+                    and _mes(visto) <= l[0] <= _mes(dia)):
+                continue
+            pago = l[4] if l[4] is not None else (l[3] or 0) - (l[5] or 0) - (l[6] or 0)
+            lei = _vigente(e.get("subsidio") or [], "gov", l[0])
+            dias, n = _dias_no_mes(chefe, l[0])
+            if lei and dias and pago >= 0.9 * lei["valor"] * dias / n:
+                return None
+            if pago > 0:
+                log(f"Governadores: {e.get('uf', '?')}: a folha de {l[0] % 100:02d}/{l[0] // 100} traz {_br(pago)} para {chefe['nome']}, "
+                    f"abaixo de 90% do subsídio pelos {dias} dias no exercício; o aviso de que não sabemos o que recebe fica (conferir)")
     return r
 
 
