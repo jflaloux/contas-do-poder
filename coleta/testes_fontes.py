@@ -3940,6 +3940,13 @@ def _folha_de_outro_mes(caso):
         g, _ = gravar(abril + maio, [202604, 202605], antes=marco, limpar=False, dia=date(2026, 12, 29))
         caso("Folha de outro mês: recusado de novo em outra rodada (29/12), o motivo fica com o dia da primeira leitura (22/10)",
              recusados() == {"MG": {"202604": motivo}} and recusados_json.read_bytes() == primeira)
+        # a terceira rodada: o portal trocou o arquivo, e o novo também não serve, por outro motivo (quem só entrou no cargo depois)
+        g, _ = gravar([L(202604, "gov", "CLEITON GONTIJO DE AZEVEDO", 39717.69)] + maio, [202604, 202605], antes=marco,
+                      limpar=False, dia=date(2027, 1, 12))
+        caso("Folha de outro mês: recusado de novo com outro motivo (o arquivo mudou), entra o texto novo, com a data nova",
+             recusados() == {"MG": {"202604": "O arquivo que o portal de dados abertos lista como abril de 2026, lido em 12/01/2027, "
+                                               "trazia no cargo quem só entrou no cargo em 06/01/2027, com os valores da lei antiga. "
+                                               "Por isso, não o usamos."}})
         g, _ = gravar([L(202604, "gov", simoes, 41845.49)], [202604], limpar=False)
         caso("Folha de outro mês: o mês recusado que entra sai de meses_recusados.json",
              (202604, "gov", simoes) in g and recusados_json.exists() and recusados() == {})
