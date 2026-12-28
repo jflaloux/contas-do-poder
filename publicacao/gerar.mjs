@@ -26,7 +26,7 @@ import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { atualizar as atualizarLastmod } from "./lastmod.mjs";
 import { versionar } from "./versao.mjs";
-import { marcarSemComparacao } from "./comparacao.mjs";
+import { marcarSemComparacao, lerFolhas } from "./comparacao.mjs";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = path.join(RAIZ, "site");
@@ -1862,7 +1862,7 @@ if (DADOS_TESTE) for (const a of fs.readdirSync(DADOS_TESTE)) if (a.endsWith(".j
 const comNomes = (dt, tipos) => Object.fromEntries(Object.entries(dt || {}).map(([k, cats]) =>
   [k, Object.fromEntries(Object.entries(cats).map(([c, xs]) => [c, xs.map(([i, v]) => [tipos[i] ?? String(i), v])]))]));
 // onde o valor mostrado não é o salário inteiro da pessoa naquele cargo, o período leva a marca sc (ver comparacao.mjs)
-marcarSemComparacao({ judiciario, prefeituras: PRE.p || [] });
+marcarSemComparacao({ judiciario, prefeituras: PRE.p || [], folhas: lerFolhas(path.join(SITE, ".."), { judiciario, prefeituras: PRE.p || [] }) });
 for (const [arq, dados] of [["judiciario.json", JUD], ["prefeituras.json", PRE]]) { // as marcas estão nos mesmos objetos per
   if ((dados.p || []).length) fs.writeFileSync(path.join(SAIDA, "dados", arq), JSON.stringify(dados));
 }

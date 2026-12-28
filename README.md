@@ -996,8 +996,9 @@ Robô `coleta/municipios.py`, para as 5.569 câmaras:
   aparece onde há o salário de verdade do vereador (as capitais com vereador por vereador). Nas outras cidades, o teto e
   o salário médio ficam lado a lado, sem comparação: o teto é só o máximo, e o salário fixado pela Câmara pode ser menor.
   Na página de uma pessoa, o "ganha mais que" só sai quando o valor mostrado é o salário do cargo ou o que ela recebeu por
-  inteiro. Não sai, num período, onde o tribunal paga ali só parte do subsídio (uma diferença, uma gratificação ou um
-  jeton: o TSE e parte do CNJ) nem onde a média de um secretário de capital inclui mês pago por outro órgão: o
+  inteiro. Não sai, num período, onde o TSE ou o CNJ não pagam ali o subsídio inteiro na maioria dos meses (é uma
+  diferença, uma gratificação ou um jeton) nem onde a média de um secretário de capital inclui mês pago por outro órgão
+  (ou, para quem é marcado assim, mês com valor e sem salário): o
   `publicacao/comparacao.mjs`, chamado pelo `gerar.mjs`, grava a marca `sc` no período, sem o motivo, e no `app.js` toda
   chamada da frase passa por `podeComparar` (teste: `publicacao/testes/comparacao.mjs`). No cargo de governador, ela não
   sai onde quem o ocupa recebe outra coisa. Os salários mínimos continuam.

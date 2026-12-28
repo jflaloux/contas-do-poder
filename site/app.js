@@ -379,7 +379,7 @@
     const botao = h("button", { type: "button", class: "link-botao pequeno", "aria-expanded": "false", onclick: () => { como.hidden = !como.hidden; botao.setAttribute("aria-expanded", String(!como.hidden)); if (!como.hidden) evento("como_renda"); } }, "(como?)");
     return estatistica("Ganha mais que", pctPop(v), h("span", null, `${TXT_POP}${depois ? `, ${depois}` : ""} `, botao, " ", como));
   }
-  // A única porta da frase "Ganha mais que X%": cartão, imagem, texto de compartilhar e o que mais a mostrar passam por aqui (Central, 28/12/2026).
+  // A única porta da frase "Ganha mais que X%": cartão, imagem, texto de compartilhar e o que mais a mostrar passam por aqui (28/12/2026).
   // {p, k}: a pessoa num período, menos onde o valor mostrado não é o salário inteiro dela naquele cargo (marca sc do publicacao/comparacao.mjs);
   // {e}: o cargo de governador de um estado, menos onde quem o ocupa recebe outra coisa; {cargo: true}: o valor de um cargo (a cidade, a Assembleia)
   const podeComparar = ({ p, k, e, cargo }) => (cargo ? true : e ? !(e.recebe || otVigente(e)) : !(((p.per || {})[k] || {}).sc));
