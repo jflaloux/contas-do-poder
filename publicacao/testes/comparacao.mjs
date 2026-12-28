@@ -5,12 +5,43 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { marcarSemComparacao, lerFolhas, inteiro } from "../comparacao.mjs";
+import { marcarSemComparacao, lerFolhas, inteiro, chaveNome } from "../comparacao.mjs";
 
 const RAIZ = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ler = (arq) => JSON.parse(fs.readFileSync(path.join(RAIZ, "publicar", "dados", arq), "utf8"));
 const periodos = (p) => Object.entries(p.per || {}).filter(([, r]) => r && r.mg);
 const noPeriodo = (p, k) => (p.t || []).filter((t) => t[1] > 0 && (k === "leg" || String(Math.floor(t[0] / 100)) === k));
+
+// as folhas mês a mês, lidas aqui por conta própria (sem o lerFolhas): a falta do arquivo ou da coluna é falha
+function folha(falhas, partes, colunas) {
+  const arq = path.join(RAIZ, "dados", ...partes);
+  if (!fs.existsSync(arq)) { falhas.push(`falta a folha ${partes.join("/")}`); return []; }
+  const separar = (l) => (l + ",").split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).slice(0, -1).map((x) => x.replace(/^"|"$/g, ""));
+  const [cab, ...linhas] = fs.readFileSync(arq, "utf8").replace(/^\uFEFF/, "").trim().split(/\r?\n/).map(separar);
+  const sem = colunas.filter((c) => !cab.includes(c));
+  if (sem.length) { falhas.push(`a folha ${partes.join("/")} não tem a coluna ${sem.join(", ")}`); return []; }
+  return linhas.map((l) => Object.fromEntries(cab.map((c, i) => [c, l[i]])));
+}
+function folhasDoTeste(falhas, { judiciario, prefeituras }) {
+  const porId = new Map(), semSalario = new Map();
+  for (const orgao of ["TSE", "CNJ"]) {
+    const linhas = folha(falhas, ["judiciario", orgao.toLowerCase(), "folha.csv"], ["ano_mes", "nome", "subsidio"]);
+    for (const p of judiciario.filter((x) => x.org === orgao)) {
+      const m = new Map();
+      for (const r of linhas) if ([chaveNome(p.nc), chaveNome(p.n)].includes(chaveNome(r.nome))) { const mm = +r.ano_mes.replace("-", ""); m.set(mm, (m.get(mm) || 0) + (+r.subsidio || 0)); }
+      porId.set(p.id, m);
+    }
+  }
+  for (const [cid, pasta] of [[2408102, "natal"], [2927408, "salvador"]]) {
+    const linhas = folha(falhas, ["municipios", pasta, "prefeitura_remuneracao.csv"], ["aaaamm", "nome", "basica"]);
+    for (const p of prefeituras.filter((x) => x.cid === cid && x.ced)) {
+      const dele = linhas.filter((r) => p.id === `pre-${cid}-${chaveNome(r.nome)}`);
+      if (!dele.length) falhas.push(`${p.id}: não está na folha de ${pasta}`);
+      semSalario.set(p.id, new Set((p.t || []).filter((t) => { const m = dele.filter((r) => +r.aaaamm === t[0]); return t[1] > 0 && m.length && m.every((r) => !(+r.basica)); }).map((t) => t[0])));
+    }
+  }
+  return { porId, semSalario };
+}
 
 // o que o site sabe, sem usar a regra: devolve as falhas. folhas: o subsídio e o salário mês a mês (de dados/)
 export function conferir({ judiciario = [], prefeituras = [], outros = [], folhas }) {
@@ -26,19 +57,27 @@ export function conferir({ judiciario = [], prefeituras = [], outros = [], folha
       else if (r.sc && pagos.length && inteiros === pagos.length) f.push(`${p.id} ${k}: recebe ali o subsídio inteiro todo mês e perdeu a comparação`);
     }
   }
-  // cidades cuja folha separa o salário, pelo que o próprio site mostra
-  const separam = new Set(prefeituras.filter((p) => periodos(p).some(([, r]) => (r.cats || {}).salario)).map((p) => p.cid));
+  // o secretário do meio, entre os não marcados da cidade, num mês
+  const doMeio = (p, mes) => { const xs = prefeituras.filter((q) => q.cid === p.cid && q.tp === p.tp && !q.ced).flatMap((q) => (q.t || []).filter((t) => t[0] === mes && t[1] > 0).map((t) => t[1])).sort((a, b) => a - b); return xs.length ? (xs[(xs.length - 1) >> 1] + xs[xs.length >> 1]) / 2 : null; };
   for (const p of prefeituras) {
-    const pagos = (p.t || []).filter((t) => t[1] > 0).length, zerados = (p.t || []).length - pagos, marcados = periodos(p).filter(([, r]) => r.sc);
-    if (!p.ced) { if (marcados.length) f.push(`${p.id}: sem mês pago por outro órgão e perdeu a comparação`); continue; }
-    for (const [k, r] of periodos(p)) if (!r.sc && noPeriodo(p, k).length && separam.has(p.cid) && !(r.cats || {}).salario) f.push(`${p.id} ${k}: valor sem salário nenhum e a comparação sai`);
-    const semSal = folhas.semSalario.get(p.id) || new Set();
-    for (const [k, r] of periodos(p)) if (!r.sc && noPeriodo(p, k).some((t) => semSal.has(t[0]))) f.push(`${p.id} ${k}: mês com valor e sem salário entra na média e a comparação sai`);
-    // todos os meses marcados: nenhum período a mantém
-    if (p.ced >= (p.t || []).length) for (const [k, r] of periodos(p)) { if (!r.sc && noPeriodo(p, k).length) f.push(`${p.id} ${k}: pago por outro órgão e a comparação sai`); }
-    // há mais meses marcados do que meses zerados: algum mês marcado tem valor e entra na média do período inteiro
-    else if (p.ced > zerados) { if (!((p.per || {}).leg || {}).sc) f.push(`${p.id}: mês pago por outro órgão entra na média e a comparação sai`); }
-    else if (marcados.length && !semSal.size) f.push(`${p.id}: os meses pagos por outro órgão estão zerados (fora da média) e perdeu a comparação`);
+    if (!p.ced) { for (const [k, r] of periodos(p)) if (r.sc) f.push(`${p.id} ${k}: não é marcado e perdeu a comparação`); continue; }
+    const semSal = folhas.semSalario.get(p.id) || new Set(), todos = (p.t || []).filter((t) => t[1] > 0), zerados = (p.t || []).length - todos.length;
+    const comValor = Math.max(0, p.ced - zerados); // meses marcados que têm valor
+    for (const [k, r] of periodos(p)) {
+      const pagos = noPeriodo(p, k);
+      if (!pagos.length) continue;
+      const menor = (t) => { const m = doMeio(p, t[0]); return m === null || t[1] < m - 2; };
+      const sem = pagos.filter((t) => semSal.has(t[0])).length;
+      if (!r.sc && sem * 2 >= pagos.length) f.push(`${p.id} ${k}: metade ou mais dos meses sem salário e a comparação sai`);
+      // todos os meses marcados: conta direta
+      if (p.ced >= (p.t || []).length) {
+        const parciais = pagos.filter((t) => semSal.has(t[0]) || menor(t)).length;
+        if (!!r.sc !== parciais * 2 >= pagos.length) f.push(`${p.id} ${k}: ${parciais} de ${pagos.length} meses parciais, e a comparação ${r.sc ? "saiu da página" : "sai"}`);
+      } else if (k === "leg" && !sem) { // só parte marcada: a conta de meses marcados fecha no período inteiro
+        if (!r.sc && comValor * 2 >= pagos.length && pagos.filter(menor).length >= comValor) f.push(`${p.id} ${k}: meses marcados com valor menor são metade ou mais e a comparação sai`);
+        if (r.sc && comValor * 2 < pagos.length) f.push(`${p.id} ${k}: menos da metade dos meses marcada e perdeu a comparação`);
+      }
+    }
   }
   for (const p of outros) for (const [k, r] of periodos(p)) if (r.sc) f.push(`${p.id} ${k}: marca fora dos tribunais e das prefeituras`);
   return f;
@@ -54,21 +93,23 @@ app.forEach((l, i) => {
 const mes = (m, v) => [202500 + m, v, 0];
 const tres = (v) => [mes(3, v), mes(4, v), mes(5, v)];
 const todoInteiro = 44047.88;
+const sec = (id, ced, t) => ({ id, cid: 1, tp: "se", ...(ced ? { ced } : {}), t, per: { 2025: { mg: t.filter((x) => x[1] > 0).length }, leg: { mg: t.filter((x) => x[1] > 0).length } } });
 const inventados = () => ({
   judiciario: [{ id: "x-jeton", org: "TSE", t: tres(8000), per: { 2025: { mg: 3, cats: { vantagens_eventuais: 24000 } } } },
     { id: "x-sessenta", org: "CNJ", t: tres(todoInteiro * 0.6), per: { 2025: { mg: 3, cats: { subsidio: todoInteiro * 1.8 } } } },
     { id: "x-inteiro", org: "CNJ", t: tres(todoInteiro), per: { 2025: { mg: 3, cats: { subsidio: todoInteiro * 2.7 } } } }],
-  prefeituras: [{ id: "x-cedido", cid: 1, tp: "se", ced: 2, t: [mes(1, 3000), mes(2, 3000)], per: { 2025: { mg: 2 }, leg: { mg: 2 } } },
-    { id: "x-um-mes", cid: 1, tp: "se", ced: 1, t: [mes(1, 2000), mes(2, 20000), mes(3, 20000)], per: { 2025: { mg: 3 }, leg: { mg: 3 } } },
-    { id: "x-so-jeton", cid: 1, tp: "se", ced: 1, t: [mes(1, 0), mes(2, 9000), mes(3, 20000)], per: { 2025: { mg: 2 }, leg: { mg: 2 } } },
-    { id: "x-zerado", cid: 1, tp: "se", ced: 1, t: [mes(1, 0), mes(2, 20000)], per: { 2025: { mg: 1 }, leg: { mg: 1 } } },
-    { id: "x-colega", cid: 1, tp: "se", t: tres(20000), per: { 2025: { mg: 3 }, leg: { mg: 3 } } }],
-  folhas: { semSalario: new Map([["x-so-jeton", new Set([202502])]]),
+  prefeituras: [sec("x-cedido", 3, tres(3000)),
+    sec("x-so-jeton", 1, [mes(2, 0), mes(3, 9000), mes(4, 9000), mes(5, 25000)]),
+    sec("x-igual", 3, tres(20000)), // marcado pelo vínculo, e recebe o mesmo que os colegas
+    sec("x-um-mes", 1, [mes(3, 2000), mes(4, 20000), mes(5, 20000)]),
+    sec("x-zerado", 1, [mes(3, 0), mes(4, 20000), mes(5, 20000)]),
+    sec("x-colega", 0, tres(20000))],
+  folhas: { semFolha: new Set(), semSalario: new Map([["x-so-jeton", new Set([202503, 202504])]]),
     porId: new Map([["x-jeton", new Map(tres(0))], ["x-sessenta", new Map(tres(todoInteiro * 0.6))],
       // o mês de entrada vem pela metade: a maioria inteira basta
       ["x-inteiro", new Map([[202503, todoInteiro / 2], [202504, todoInteiro], [202505, todoInteiro]])]]) },
 });
-const PERDEM = ["x-jeton", "x-sessenta", "x-cedido", "x-um-mes", "x-so-jeton"];
+const PERDEM = ["x-jeton", "x-sessenta", "x-cedido", "x-so-jeton"];
 const cru = conferir(inventados());
 for (const id of PERDEM) if (!cru.some((x) => x.startsWith(id))) falhas.push(`caso inventado ${id}: sem a marca, a conferência devia falhar`);
 const marcado = inventados(); marcarSemComparacao(marcado);
@@ -77,10 +118,22 @@ for (const p of [...marcado.judiciario, ...marcado.prefeituras]) {
   const sem = PERDEM.includes(p.id);
   if (!!p.per["2025"].sc !== sem) falhas.push(`caso inventado ${p.id}: ${sem ? "devia perder" : "devia manter"} a comparação`);
 }
+
 // 3. todas as pessoas dos dados
 const jud = ler("judiciario.json").p, lista = ler("indice/judiciario.json").p, pre = ler("prefeituras.json").p;
 const outros = ["indice/dados.json", "indice/camaras.json", "indice/assembleias.json", "indice/governadores-pessoas.json"].flatMap((a) => ler(a).p);
-falhas.push(...conferir({ judiciario: jud, prefeituras: pre, outros, folhas: lerFolhas(RAIZ, { judiciario: jud, prefeituras: pre }) }));
+falhas.push(...conferir({ judiciario: jud, prefeituras: pre, outros, folhas: folhasDoTeste(falhas, { judiciario: jud, prefeituras: pre }) }));
+// Natal, o caso que já escapou: só o jeton em parte de 2025
+const natal = pre.find((p) => p.id === "pre-2408102-yraguacy-araujo-almeida-de-souza");
+for (const k of ["2025", "leg"]) if (!natal || !((natal.per || {})[k] || {}).sc) falhas.push(`${natal ? natal.id : "o secretário de Natal"} ${k}: devia estar sem a comparação`);
+// sem as folhas, o build fica do lado seguro e avisa: ninguém que depende delas fica com a frase
+const avisos = [], copia = JSON.parse(JSON.stringify({ judiciario: jud, prefeituras: pre }));
+for (const p of [...copia.judiciario, ...copia.prefeituras]) for (const r of Object.values(p.per || {})) if (r) delete r.sc;
+marcarSemComparacao({ ...copia, folhas: lerFolhas(path.join(RAIZ, "nao-existe"), copia, (m) => avisos.push(m)) });
+if (avisos.length < 3) falhas.push("sem as folhas, o build devia avisar de cada uma");
+for (const p of copia.judiciario) if ((p.org === "TSE" || p.org === "CNJ") && periodos(p).some(([, r]) => !r.sc)) falhas.push(`${p.id}: sem a folha do tribunal, a comparação devia sair da página`);
+for (const p of copia.prefeituras) if (p.ced && (p.cid === 2408102 || p.cid === 2927408) && periodos(p).some(([, r]) => !r.sc)) falhas.push(`${p.id}: sem a folha da cidade, a comparação devia sair da página`);
+
 // a lista leve do Judiciário diz o mesmo que o arquivo inteiro
 const leve = new Map(lista.map((p) => [p.id, p]));
 for (const p of jud) for (const [k, r] of periodos(p)) if (!!r.sc !== !!((((leve.get(p.id) || {}).per || {})[k] || {}).sc)) falhas.push(`${p.id} ${k}: a lista e o arquivo inteiro divergem`);

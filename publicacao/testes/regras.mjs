@@ -46,6 +46,9 @@ const custoMes = (p, k, porId) => { const r = p.per[k], mg = r.mg - (r.mgf || 0)
 console.log("-- O HTML pronto (gerar.mjs) segue a regra em todas as páginas de deputado, senador e \"tudo junto\"");
 const PUBLICAR = process.env.PUBLICAR_DIR ? path.resolve(process.env.PUBLICAR_DIR) : path.join(RAIZ, "publicar"); // PUBLICAR_DIR: um build à parte (GERAR_SAIDA), sem tocar em publicar/
 if (!fs.existsSync(path.join(PUBLICAR, "index.html"))) { console.log("publicar/ não existe: rode antes node publicacao/gerar.mjs"); process.exit(1); }
+// onde a frase "Ganha mais que X%" não pode sair, sobre todas as pessoas do site gerado (sem navegador)
+const comp = spawnSync(process.execPath, [path.join(RAIZ, "publicacao", "testes", "comparacao.mjs")], { encoding: "utf8" });
+confere("comparação com quem trabalha: só sobre o salário inteiro (comparacao.mjs)", comp.status === 0, (comp.stdout || comp.stderr || "").trim().slice(0, 1500));
 {
   const D = lerDados("dados.json"), END = lerDados("enderecos.json").p, porId = new Map(D.p.map((p) => [p.id, p]));
   let n = 0, comUnico = 0; const erradas = [];

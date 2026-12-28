@@ -997,11 +997,12 @@ Robô `coleta/municipios.py`, para as 5.569 câmaras:
   o salário médio ficam lado a lado, sem comparação: o teto é só o máximo, e o salário fixado pela Câmara pode ser menor.
   Na página de uma pessoa, o "ganha mais que" só sai quando o valor mostrado é o salário do cargo ou o que ela recebeu por
   inteiro. Não sai, num período, onde o TSE ou o CNJ não pagam ali o subsídio inteiro na maioria dos meses (é uma
-  diferença, uma gratificação ou um jeton) nem onde a média de um secretário de capital inclui mês pago por outro órgão
-  (ou, para quem é marcado assim, mês com valor e sem salário): o
-  `publicacao/comparacao.mjs`, chamado pelo `gerar.mjs`, grava a marca `sc` no período, sem o motivo, e no `app.js` toda
-  chamada da frase passa por `podeComparar` (teste: `publicacao/testes/comparacao.mjs`). No cargo de governador, ela não
-  sai onde quem o ocupa recebe outra coisa. Os salários mínimos continuam.
+  diferença, uma gratificação ou um jeton) nem, para um secretário de capital que a folha mostra ligado a outro órgão,
+  onde em metade ou mais dos meses há mês em que a Prefeitura paga menos que aos outros secretários (ou valor sem
+  salário): o `publicacao/comparacao.mjs`, chamado pelo `gerar.mjs`, grava a marca `sc` no período, sem o motivo, e no
+  `app.js` toda chamada da frase passa por `podeComparar` (teste: `publicacao/testes/comparacao.mjs`, que o `regras.mjs`
+  também roda). Se faltar uma das folhas em `dados/` que a regra lê, quem depende dela fica sem a frase e o build avisa.
+  No cargo de governador, ela não sai onde quem o ocupa recebe outra coisa. Os salários mínimos continuam.
 - **Valor suspeito**: custo por habitante abaixo de 30% da mediana das cidades do mesmo tamanho (46 cidades).
   Provavelmente parte do gasto foi informada em outra função; a cidade aparece com aviso e fica fora das
   comparações.
