@@ -559,8 +559,12 @@ def montar(estados, hoje=None):
             }
         if m:
             from .folhas_estaduais import ESTADOS, NOTAS
+            from .folhas_estaduais import comum as FC
             saida[-1]["m"] = m
-            saida[-1]["mf"] = {"u": ESTADOS[uf].FONTE, "nota": NOTAS.get(uf, "")}
+            # sd: os meses que faltam no meio da folha porque o arquivo da fonte foi recusado (folhas_estaduais.comum
+            # .sem_mes_trocado), com a frase do motivo: [[aaaamm, texto]]; some quando o mês entra
+            sd = FC.meses_sem_dado(uf, {x[0] for x in m})
+            saida[-1]["mf"] = {"u": ESTADOS[uf].FONTE, "nota": NOTAS.get(uf, ""), **({"sd": sd} if sd else {})}
         from . import viagens_governadores
         viagens_governadores.anexar(saida[-1], e)  # e.vg e e.vgf, onde o estado publica as viagens por pessoa
         from . import governadores_tribunal

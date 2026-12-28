@@ -310,6 +310,13 @@ const CATS_G = {
 // quem tem duas linhas seguidas no mesmo cargo (o reeleito: até 06/01/2027 e desde 06/01/2027) aparece com uma só
 const juntarOc = (oc) => oc.reduce((r, q) => { const j = q.id ? r.findIndex((u) => u.id === q.id && u.c === q.c && u.ate === q.de) : -1; if (j >= 0) r[j] = { ...q, de: r[j].de, obs: [...new Set([r[j].obs, q.obs].filter(Boolean))].join("; ") || undefined }; else r.push(q); return r; }, []);
 const juntarCg = (cs) => cs.reduce((r, c) => { const j = r.findIndex((u) => u[0] === c[0] && u[2] === c[1]); if (j >= 0) r[j] = [r[j][0], r[j][1], ...c.slice(2)]; else r.push([...c]); return r; }, []);
+// meses sem dado da folha do estado (mf.sd = [[aaaamm, motivo]]): o lugar do mês fica vazio, sem valor e sem entrar em média ou total
+const semDados = (e) => ((e && e.mf && e.mf.sd) || []).slice().sort((a, b) => a[0] - b[0]);
+// esteve no cargo em algum dia do mês? A mesma regra do robô: o dia do "ate" não conta (quem sai no dia 1º não teve dia no mês)
+const cobreMes = (de, ate, am) => { const mes = `${Math.floor(am / 100)}-${String(am % 100).padStart(2, "0")}`; return de.slice(0, 7) <= mes && (!ate || ate > `${mes}-01`); };
+// os que ficam dentro da série (do primeiro ao último mês dela) e em que alguém ocupava o cargo da aba (vago não é "sem dado")
+const semDadosEntre = (e, meses, tp) => semDados(e).filter(([am]) => am > Math.min(...meses) && am < Math.max(...meses)
+  && (e.oc || []).some((o) => (o.c === "vice") === (tp === "vice") && cobreMes(o.de, o.ate, am)));
 function pessoasGovernadores() {
   const fimGeral = mesAnt(Math.floor(((GOV.meta || {}).mes) || proxMes(ultimoMes))); // o último mês fechado
   const lista = [];
@@ -492,10 +499,11 @@ const CIDS_RESERVA = [...new Set(Object.values(SITUACAO0.reservas || {}).map((r)
 // correcoes.json, para mostrar o aviso no fim da página, nas páginas que estão nesta lista. Ela e as fontes fora de dia vão no /avisos.js (no fim), e não em
 // cada página: um arquivo só, pedido antes do app.js, com a versão no endereço
 const REFS_CORRIGIDAS = [...new Set((((ler("correcoes.json", null) || {}).c) || []).flatMap((c) => c.paginas || []))].filter((r) => /^[A-Za-z0-9/_-]+$/.test(r));
-// os ids com o mesmo começo (até o último "-" ou "/") saem juntos, "ver-3304557-:390,290". O app.js (paginasCorrigidas) desfaz
+// os ids com o mesmo começo (até o último "-" ou "/") saem juntos, "ver-3304557-:390,290". Nos ids com nome (gov- e jud-), o começo
+// é só o primeiro pedaço, "gov-:mg-romeu-zema,mg-mateus-simoes": cortando no último "-", quase todo grupo ficava com uma pessoa só. O app.js (paginasCorrigidas) desfaz
 const agrupar = (refs) => {
   const g = new Map();
-  for (const r of refs) { const i = Math.max(r.lastIndexOf("-"), r.lastIndexOf("/")) + 1, ini = r.slice(0, i); if (!g.has(ini)) g.set(ini, []); g.get(ini).push(r.slice(i)); }
+  for (const r of refs) { const i = /^(gov|jud)-/.test(r) ? r.indexOf("-") + 1 : Math.max(r.lastIndexOf("-"), r.lastIndexOf("/")) + 1, ini = r.slice(0, i); if (!g.has(ini)) g.set(ini, []); g.get(ini).push(r.slice(i)); }
   return [...g].map(([ini, fins]) => (ini ? `${ini}:${fins.join(",")}` : fins.join(" "))).join(" ");
 };
 MODELO = MODELO.replace(/<\/head>/, `<meta name="fontes-congeladas" content="${esc(FONTES_CONGELADAS)}">\n<meta name="reservas-tce" content="${esc(CIDS_RESERVA)}">\n${DADOS_BENS ? `<meta name="dados-bens" content="${esc(DADOS_BENS)}">\n` : ""}<meta name="dados-interior" content="${UFS_INT.join(" ")}">\n<meta name="dados-interior-cargo" content="${UFS_CARGO.join(" ")}">\n<meta name="dados-atualizados" content="${DATA_ATUALIZADA}">\n</head>`);
@@ -1149,12 +1157,16 @@ function governadorHTML(e) {
   const nomeOc = (i) => (i == null || !e.oc[i] ? "—" : e.oc[i].n);
   if (gm.length) {
     const ult12 = gm.slice(-12).reverse();
+    // o mês sem dado (mf.sd) entra na tabela no lugar dele, como na página viva
+    const buracos = semDadosEntre(e, gm.map((x) => x[0]), "gov"), naTabela = buracos.filter(([am]) => am > ult12[ult12.length - 1][0]);
+    const linhasT = [...ult12, ...naTabela.map(([am]) => [am])].sort((a, b) => b[0] - a[0]);
     const cols = PARTES_G.filter(([k]) => ult12.some((x) => x[k]));
     partes.push(`<section class="bloco" id="gov-folha"><h2 class="h3">Quanto recebeu, mês a mês</h2>`
       + `<p class="discreto pequeno">Pela folha de pagamento ${esc(deUF(uf))}, com o nome de cada servidor: o que ${fem ? "a governadora" : "o governador"} recebeu de fato nos últimos ${ult12.length} meses publicados, com 13º, férias e acertos.</p>`
       + tabelaG("Quanto recebeu o governador, mês a mês", [["Mês"], ["Quem"], ["Recebeu", true], ...cols.map(([, n]) => [n, true])],
-        ult12.map((x) => `<tr><td>${esc(mesNum(x[0]))}</td><td>${esc(nomeOc(x[2]))}${x[10].includes("s") ? '<small class="tabela-gov__obs">acertos da saída</small>' : ""}${x[10].includes("e") ? '<small class="tabela-gov__obs">mês da posse, só com os dias no cargo</small>' : ""}${x[10].includes("a") ? '<small class="tabela-gov__obs">13º já sem o adiantamento pago antes</small>' : ""}</td><td class="num"><strong>${esc(brl(x[3]))}</strong></td>${cols.map(([k]) => `<td class="num">${x[k] ? esc(brl(x[k])) : "—"}</td>`).join("")}</tr>`))
+        linhasT.map((x) => (x.length === 1 ? `<tr><td>${esc(mesNum(x[0]))}</td><td colspan="${2 + cols.length}">sem dado</td></tr>` : `<tr><td>${esc(mesNum(x[0]))}</td><td>${esc(nomeOc(x[2]))}${x[10].includes("s") ? '<small class="tabela-gov__obs">acertos da saída</small>' : ""}${x[10].includes("e") ? '<small class="tabela-gov__obs">mês da posse, só com os dias no cargo</small>' : ""}${x[10].includes("a") ? '<small class="tabela-gov__obs">13º já sem o adiantamento pago antes</small>' : ""}</td><td class="num"><strong>${esc(brl(x[3]))}</strong></td>${cols.map(([k]) => `<td class="num">${x[k] ? esc(brl(x[k])) : "—"}</td>`).join("")}</tr>`)))
       + `<p class="nota">Recebeu = o bruto do mês na folha do Estado, já sem o abate-teto, antes do imposto de renda e da previdência. Descontos pessoais não entram. ${esc(e.mf.nota)}</p>`
+      + buracos.map(([am, motivo]) => `<p class="nota">${esc(`${mesNum(am)}: sem dado. ${motivo}`)}</p>`).join("")
       + (cong ? `<p class="nota">Folha até ${esc(mesNum(Number(cong)))}: a fonte parou de publicar. O site mostra o último dado publicado (<a href="/atualizacao">ver Atualização dos dados</a>).</p>` : "")
       + `<p class="nota">Fonte: ${linkExt(e.mf.u, `folha de pagamento ${deUF(uf)}`)}, mês a mês desde ${esc(mesNum(e.m[0][0]))}.</p></section>`);
   } else {

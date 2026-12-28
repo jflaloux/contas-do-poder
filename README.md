@@ -617,6 +617,7 @@ Google demora ~6 s).
   Comparar dizem o mesmo número, que é o da conta, e a nota diz "paga de uma vez no período" quando a fonte não traz o mês. Rode depois de
   mexer na regra, no `resumo()` do `app.js` ou na prévia do `gerar.mjs`.
 - `--completo`: os 4 perfis (celular e computador, claro e escuro) em vez de 2.
+- `--perfis=celular-escuro,computador-claro`: só os perfis nomeados (assim o `--completo` pode ser feito em duas rodadas).
 - `--paginas=atualizacao,indice`: só essas (os nomes estão em `PAGINAS`, no `rodar.mjs`).
 - `--url=http://localhost:8000`: usa um servidor que já está rodando (`node publicacao/servir.mjs`).
 - `--capturas=/tmp/capturas`: guarda uma imagem de cada página e perfil.
@@ -1451,12 +1452,22 @@ média dos subsídios. A posição compara com os outros governadores (ou vices)
 cargos num ano fica fora da comparação daquele ano. Quem governa em exercício sem aparecer na folha (Ricardo Couto, no
 Rio, pago pelo Tribunal de Justiça) tem a página com as notas do estado e sem valores. Na página do estado, o nome do
 governador, do vice e de quem governou desde 2023 leva à página de cada um.
+Mês sem dado (`mf.sd` do estado, `[[aaaamm, motivo]]`): a tabela e o gráfico guardam o lugar dele, vazio, com "sem dado" e o motivo, na
+página do estado (só se alguém ocupava o cargo da aba no mês) e na de quem estava no cargo nele; quem já tinha saído, com o mês
+vizinho na folha, fica só com a frase do motivo. Médias, totais e posições não mudam no site.
 
 ### Governadores mês a mês (folhas dos estados)
 
 Robôs em `coleta/folhas_estaduais/`, um por estado, rodados pela etapa `governadores`: o que o governador, o vice e
 quem governou interinamente receberam em cada mês desde jan/2025, pela folha de pagamento com o nome de cada servidor.
-Cada estado grava `dados/governadores/folha/<uf>.csv` (vai para o Git; só os meses que faltam e os últimos de novo).
+Cada estado grava `dados/governadores/folha/<uf>.csv` (vai para o Git; só os meses que faltam e os últimos de novo). O mês
+cujo arquivo traz no cargo quem não o ocupava no mês, com o subsídio inteiro de uma lei que não vigorava, não entra e é
+pedido de novo na rodada seguinte (`comum.sem_mes_trocado`; Minas, abril de 2026); cada um desses sinais sozinho entra, com
+aviso na situação da fonte. O motivo do mês recusado fica em `dados/governadores/folha/meses_recusados.json`, e o site o
+mostra no mês sem dado (`mf.sd` em `site/dados/governadores.json`, só para o mês que falta no meio da folha); quando o mês
+entra, sai de lá sozinho. Nos estados em que o cargo tem um valor só na nossa lista de leis (`subsidio` em
+`dados/governadores/governadores.json`: AM, BA, DF, MA, PA, PR, RJ, RN, RO, RR, RS, SC e o vice do PI), a recusa não dispara:
+um arquivo antigo dá só o aviso "fora do período".
 
 | UF | Fonte | Como |
 |---|---|---|
@@ -2046,7 +2057,8 @@ do deputado não cabe. Se acrescentar uma seção ou alongar um rótulo, conferi
   não derruba o build.
 - A página afetada avisa o visitante: no começo do bloco "Encontrou um erro?" aparece "Esta página já foi corrigida."
   (ou "já foi corrigida N vezes"), com a data e o título de cada correção e o link para `/correcoes`. O `gerar.mjs`
-  grava em `publicar/avisos.js` as páginas citadas em `correcoes.json` (os ids com o mesmo começo saem juntos, `ver-3304557-:390,290`) e as fontes
+  grava em `publicar/avisos.js` as páginas citadas em `correcoes.json` (os ids com o mesmo começo saem juntos, `ver-3304557-:390,290`; nos ids com nome,
+  `gov-` e `jud-`, o começo é só o primeiro pedaço, `gov-:mg-romeu-zema,mg-mateus-simoes`) e as fontes
   fora de dia; o `index.html` o pede antes do `app.js`, com a versão no endereço (`publicacao/versao.mjs`), e nada disso vai no `<head>` das páginas. Só
   nas páginas da lista o `app.js` baixa o `correcoes.json`. Se o `avisos.js` não abre, o `app.js` pede mais uma vez (a linha "Dados até X" da fonte
   fora de dia entra quando ele chega) e, para o aviso de correção, baixa o `correcoes.json` direto. O resumo do `lastmod.json` ignora o pedido do

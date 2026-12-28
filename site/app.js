@@ -2213,13 +2213,21 @@
     const trocas = p.k === "g" ? p.cg.flatMap(([, de, ate]) => [de, ate]).filter(Boolean).map(mesDeData) : [];
     const e = p.k === "g" ? GOV.porUF[p.uf] || {} : {};
     const fonte = p.k === "g" && !lei && p.o ? h("li", null, "Fonte: ", h("a", { href: p.o, target: "_blank", rel: "noopener" }, `folha de pagamento ${deUF(p.uf)}\u00a0↗`), `, mês a mês desde ${fmtMes(p.ini)}.`) : null;
+    // o mês sem dado vizinho dos meses da pessoa: a frase do motivo nas notas. O lugar vazio, só se ela estava no cargo nele (quem já
+    // tinha saído não ganha uma coluna "sem dado", que daria a entender um pagamento que faltou)
+    const tem = (am) => (p.t || []).some((t) => t[0] === am), vizinho = (am, d) => (d < 0 ? (am % 100 === 1 ? am - 89 : am - 1) : am % 100 === 12 ? am + 89 : am + 1);
+    const notasSD = p.k === "g" && !lei ? semDados(e).filter(([am]) => !tem(am) && (k === "leg" || String(Math.floor(am / 100)) === k)
+      && (tem(vizinho(am, -1)) || tem(vizinho(am, 1)))) : [];
+    const noCargoEm = (am) => p.cg.some(([, de, ate]) => cobreMes(de, ate, am));
+    const buracos = notasSD.filter(([am]) => noCargoEm(am));
+    const meses = [...pontos, ...buracos.map(([am]) => ({ aaaamm: am, g: 0, vazio: true }))].sort((a, b) => a.aaaamm - b.aaaamm);
     const card = h("article", { class: "cartao", id: "mes-a-mes" },
       h("div", { class: "cartao__cabeca" }, h("div", null, h("h2", { class: "h3" }, lei ? "O salário do cargo mês a mês" : "O que recebeu mês a mês"),
         h("p", { class: "pequeno discreto" }, lei ? `O salário oficial do cargo, pelos dias no cargo, em cada mês, ${quando}.` : `O que ${p.n} recebeu em cada mês, bruto, ${quando}.`))),
       h("div", { class: "legenda" }, h("span", null, h("span", { class: "chave chave--ganha" }), lei ? "Salário do cargo" : "Vai para o bolso"),
         papeis.length > 1 ? papeis.map((c) => h("span", null, h("span", { class: `chave chave--faixa faixa-cargo--${FAIXA_G[c]}` }), `Mês como ${nomeCargoG(c, p.fem)}`)) : null),
       caixa,
-      tabela(["Mês", nomeValor], pontos.map((q) => [nomeMes(q), reais(q.g)])),
+      tabela(["Mês", nomeValor], meses.map((q) => [nomeMes(q), q.vazio ? "sem dado" : reais(q.g)])),
       h("ul", { class: "lista nota" },
         p.k === "p" ? h("li", null, "Meses mais altos: férias, 13º ou pagamentos atrasados, que a Prefeitura soma no mês em que paga.") : null,
         p.k === "t" ? h("li", null, "Meses mais altos: 13º, férias ou outras parcelas, que o órgão soma no mês em que paga. As diárias de viagem ficam à parte.") : null,
@@ -2227,13 +2235,14 @@
         p.k === "g" && !lei ? h("li", null, "Meses mais altos: 13º, férias ou outros pagamentos, que o Estado soma no mês em que paga.") : null,
         lei && pontos.some((q) => trocas.includes(q.aaaamm)) ? h("li", null, "No mês da troca de cargo, cada cargo conta só os dias nele.") : null,
         papeis.length > 1 ? h("li", null, "A faixa embaixo das colunas mostra o cargo em cada mês.") : null,
+        notasSD.map((b) => h("li", null, noCargoEm(b[0]) ? fraseSemDado(b) : b[1])),
         p.k === "p" ? h("li", null, "A Prefeitura publica a folha de cada mês no fim do próprio mês.") : fonte,
         (p.qs || []).length ? h("li", null, "O mês da saída de um cargo, com os acertos, fica de fora (veja a nota no contracheque).") : null,
         lei && e.h ? h("li", null, "Fonte de cada valor: no contracheque, acima.") : null));
-    graficoColunas(caixa, pontos, [{ k: "g", cls: "seg-ganha" }],
-      (q) => [linhaDica("ganha", reais(q.g), lei ? "salário do cargo" : "recebido"),
-        papeis.length > 1 && cargoNoMes(p, q.aaaamm) ? h("div", { class: "pequeno" }, `Neste mês: ${nomeCargoG(cargoNoMes(p, q.aaaamm), p.fem)}`) : null],
-      papeis.length > 1 ? (q) => FAIXA_G[cargoNoMes(p, q.aaaamm)] : null);
+    graficoColunas(caixa, meses, [{ k: "g", cls: "seg-ganha" }],
+      (q) => (q.vazio ? h("div", null, "Sem dado") : [linhaDica("ganha", reais(q.g), lei ? "salário do cargo" : "recebido"),
+        papeis.length > 1 && cargoNoMes(p, q.aaaamm) ? h("div", { class: "pequeno" }, `Neste mês: ${nomeCargoG(cargoNoMes(p, q.aaaamm), p.fem)}`) : null]),
+      papeis.length > 1 ? (q) => (q.vazio ? null : FAIXA_G[cargoNoMes(p, q.aaaamm)]) : null);
     return card;
   }
   // Viagens a serviço do governador e do vice (e.vg e e.vgf, de governadores.json), nos estados que publicam por pessoa:
@@ -3858,6 +3867,14 @@
         ot.falta && ot.falta.length ? ` Sem a folha do tribunal na cópia do DadosJusBr: ${mesesTxt(ot.falta)}.` : ""),
       h("p", { class: "nota", style: "margin:0" }, `Fonte: ${ot.credito}. `, h("a", { href: ot.u, target: "_blank", rel: "noopener" }, "DadosJusBr\u00a0↗")));
   }
+  // meses sem dado da folha do estado (mf.sd = [[aaaamm, motivo]]): o lugar do mês fica vazio, sem valor e sem entrar em média ou total
+  const semDados = (e) => ((e && e.mf && e.mf.sd) || []).slice().sort((a, b) => a[0] - b[0]);
+  // esteve no cargo em algum dia do mês? A mesma regra do robô: o dia do "ate" não conta (quem sai no dia 1º não teve dia no mês)
+  const cobreMes = (de, ate, am) => { const mes = `${Math.floor(am / 100)}-${String(am % 100).padStart(2, "0")}`; return de.slice(0, 7) <= mes && (!ate || ate > `${mes}-01`); };
+  // os que ficam dentro da série (do primeiro ao último mês dela) e em que alguém ocupava o cargo da aba (vago não é "sem dado")
+  const semDadosEntre = (e, meses, tp) => semDados(e).filter(([am]) => am > Math.min(...meses) && am < Math.max(...meses)
+    && (e.oc || []).some((o) => (o.c === "vice") === (tp === "vice") && cobreMes(o.de, o.ate, am)));
+  const fraseSemDado = ([am, motivo]) => `${fmtMes(am)}: sem dado. ${motivo}`;
   function blocoMensalGov(e) {
     if (!e.m || !e.m.length) return null;
     const temVice = e.m.some((x) => x[1] === "vice");
@@ -3876,6 +3893,9 @@
         const tot = xs.reduce((a, x) => a + x[3], 0);
         return { aaaamm: am, s: sal, x: Math.max(0, tot - sal), xs, i: xs[xs.length - 1][2] };
       });
+      const buracos = semDadosEntre(e, meses, tp);
+      // no gráfico, o mês sem dado ocupa o lugar dele, vazio; as contas (médias, totais) só veem os meses com dado
+      const colunasG = [...pontos, ...buracos.map(([am, motivo]) => ({ aaaamm: am, s: 0, x: 0, xs: [], vazio: motivo }))].sort((a, b) => a.aaaamm - b.aaaamm);
       const pessoas = [...new Set(pontos.map((p) => p.i))];
       const cor = (i) => (pessoas.indexOf(i) % 2 ? "d" : "e");
       const normais = pontos.filter((p) => !p.xs.some((x) => x[10].includes("s") || x[10].includes("e")));
@@ -3907,23 +3927,24 @@
         h("details", { class: "tabela" }, h("summary", null, "Ver os valores em tabela"),
           rolagem("Quanto recebeu, mês a mês", h("table", { class: "tabela-gov" },
             h("thead", null, h("tr", null, ["Mês", "Quem", "Recebeu", ...colunas.map((k) => (k === 9 ? "Abate-teto" : PARTES_GOV.find(([c]) => c === k)[1]))].map((c, i) => h("th", { class: i > 1 ? "num" : null }, c)))),
-            h("tbody", null, ls.slice().reverse().map((x) => h("tr", null, h("td", null, fmtMes(x[0])),
+            h("tbody", null, [...ls, ...buracos.map(([am]) => [am])].sort((a, b) => a[0] - b[0]).reverse().map((x) => (x.length === 1 ? h("tr", null, h("td", null, fmtMes(x[0])), h("td", { colspan: 2 + colunas.length }, "sem dado")) : h("tr", null, h("td", null, fmtMes(x[0])),
               h("td", null, nomeOc(x[2]), x[10].includes("s") ? h("small", { class: "tabela-gov__obs" }, "acertos da saída") : null,
                 x[10].includes("e") ? h("small", { class: "tabela-gov__obs" }, "mês da posse, só com os dias no cargo") : null,
                 x[10].includes("a") ? h("small", { class: "tabela-gov__obs" }, "13º já sem o adiantamento pago antes") : null),
-              h("td", { class: "num" }, h("strong", null, reaisC(x[3]))), ...colunas.map((k) => h("td", { class: "num" }, k === 9 ? (x[9] ? `− ${reaisC(x[9])}` : "—") : dinheiro(x[k]))))))))),
+              h("td", { class: "num" }, h("strong", null, reaisC(x[3]))), ...colunas.map((k) => h("td", { class: "num" }, k === 9 ? (x[9] ? `− ${reaisC(x[9])}` : "—") : dinheiro(x[k])))))))))),
         h("ul", { class: "lista nota" },
           h("li", null, "Recebeu = o bruto do mês na folha do Estado, já sem o abate-teto, antes do imposto de renda e da previdência. Descontos pessoais não entram."),
           h("li", null, e.mf.nota),
+          buracos.map((b) => h("li", null, fraseSemDado(b))),
           ls.some((x) => x[10].includes("s")) ? h("li", null, "Quem deixa o cargo recebe os acertos (férias não tiradas, às vezes de vários anos, e o 13º proporcional) no mês da saída ou nos meses logo antes dela. Esses meses ficam fora da média.") : null,
           ls.some((x) => x[10].includes("e")) ? h("li", null, "No mês da posse, a folha traz só os dias em que a pessoa já estava no cargo. Esse mês fica fora da média.") : null,
           ls.some((x) => x[10].includes("a")) ? h("li", null, "Parte do 13º é paga adiantada no meio do ano, e a folha de dezembro traz o 13º inteiro e desconta o adiantamento. Aqui, dezembro já aparece sem o adiantamento, para o 13º não contar duas vezes.") : null,
           h("li", null, "Fonte: ", h("a", { href: e.mf.u, target: "_blank", rel: "noopener" }, `folha de pagamento ${deUF(e.uf)}`), `, mês a mês desde ${fmtMes(e.m[0][0])}. O robô confere a cada rodada de atualização.`)));
-      graficoColunas(caixa, pontos, [{ k: "s", cls: "seg-ganha" }, { k: "x", cls: "seg-extra" }],
-        (p) => [...p.xs.map((x) => h("div", null, h("strong", null, nomeOc(x[2])), `: ${reaisC(x[3])}`, x[10].includes("s") ? " (saída, com os acertos)" : x[10].includes("e") ? " (mês da posse, só os dias no cargo)" : "")),
+      graficoColunas(caixa, colunasG, [{ k: "s", cls: "seg-ganha" }, { k: "x", cls: "seg-extra" }],
+        (p) => (p.vazio ? h("div", null, "Sem dado") : [...p.xs.map((x) => h("div", null, h("strong", null, nomeOc(x[2])), `: ${reaisC(x[3])}`, x[10].includes("s") ? " (saída, com os acertos)" : x[10].includes("e") ? " (mês da posse, só os dias no cargo)" : "")),
           ...PARTES_GOV.filter(([k]) => p.xs.some((x) => x[k])).map(([k, n]) => h("div", { class: "pequeno" }, `${n}: ${reaisC(p.xs.reduce((a, x) => a + (x[k] || 0), 0))}`)),
-          p.xs.some((x) => x[9]) ? h("div", { class: "pequeno" }, `Abate-teto: − ${reaisC(p.xs.reduce((a, x) => a + (x[9] || 0), 0))}`) : null],
-        pessoas.length > 1 ? (p) => cor(p.i) : null);
+          p.xs.some((x) => x[9]) ? h("div", { class: "pequeno" }, `Abate-teto: − ${reaisC(p.xs.reduce((a, x) => a + (x[9] || 0), 0))}`) : null]),
+        pessoas.length > 1 ? (p) => (p.vazio ? null : cor(p.i)) : null);
     };
     desenhar();
     return [h("h2", { class: "h3" }, "Quanto recebeu, mês a mês"),
