@@ -2034,7 +2034,8 @@ do deputado não cabe. Se acrescentar uma seção ou alongar um rótulo, conferi
 - A página afetada avisa o visitante: no começo do bloco "Encontrou um erro?" aparece "Esta página já foi corrigida."
   (ou "já foi corrigida N vezes"), com a data e o título de cada correção e o link para `/correcoes`. O `gerar.mjs`
   põe em `index.html` a `<meta name="correcoes-paginas">` com as páginas citadas em `correcoes.json` (os ids com o mesmo começo saem juntos,
-  `ver-3304557-:390,290`, para a lista não crescer tanto em todas as páginas): só nelas o
+  `ver-3304557-:390,290`, para a lista não crescer tanto em todas as páginas; nos ids com nome, `gov-` e `jud-`, o começo
+  é só o primeiro pedaço, `gov-:mg-romeu-zema,mg-mateus-simoes`): só nelas o
   `app.js` baixa o arquivo (nas outras páginas não há pedido nem aviso). Se o arquivo não carrega, o aviso some sem
   erro. Testes: `correcoes`, `cidade-com-correcao`, `senador-com-correcao` e `cidade-sem-correcao` no `rodar.mjs`; os
   três tipos de página e o código inexistente, num build à parte, no `regras.mjs`.

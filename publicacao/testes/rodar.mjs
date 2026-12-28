@@ -54,6 +54,9 @@ async function baixarAxe() {
 // ------------------------------------------------------------------ as páginas
 const lerDados = (arq) => JSON.parse(fs.readFileSync(path.join(SITE, "dados", arq), "utf8"));
 const ENDERECOS = lerDados("enderecos.json").p;
+// para o teste da <meta name="correcoes-paginas">: a função do app.js que a desfaz e a lista que ela tem de devolver (o mesmo filtro do gerar.mjs)
+const PAGINAS_CORRIGIDAS = fs.readFileSync(path.join(SITE, "app.js"), "utf8").match(/const paginasCorrigidas = ([\s\S]*?);\n  function avisoCorrecoes/)[1];
+const REFS_DADOS = [...new Set(lerDados("correcoes.json").c.flatMap((c) => c.paginas || []))].filter((r) => /^[A-Za-z0-9/_-]+$/.test(r));
 // só ids com página no build (antes da posse de 06/01/2027, o eleito já tem endereço em enderecos.json mas ainda não tem página)
 const primeiro = (prefixo) => { const id = Object.keys(ENDERECOS).filter((k) => k.startsWith(prefixo) && fs.existsSync(path.join(PUBLICAR, `${ENDERECOS[k]}.html`))).sort()[0]; return id ? `/${ENDERECOS[id]}` : null; };
 // o último mês do governo federal (Portal) e o geral (Câmara e Senado), alguém com os dois cargos e dados depois do mês do Portal, e um endereço
@@ -1538,6 +1541,14 @@ const PAGINAS = [
   // correções que apontam para uma página: o aviso "esta página já foi corrigida" no fim da página (cidade pelo código IBGE, pessoa pelo id) e nenhum aviso onde não há
   { nome: "cidade-com-correcao", url: "/cidade/sao-paulo-sp", pagina: [/Esta página já foi corrigida 2 vezes\./, /Vereadores de São Paulo: a verba do gabinete por mês em 2026/, /04\/10\/2026/], ter: [["#correcoes-desta-pagina:not([hidden]) li", 1]] },
   { nome: "senador-com-correcao", url: ENDERECOS["sen-4605"] ? `/${ENDERECOS["sen-4605"]}` : null, pagina: [/Esta página já foi corrigida( [0-9]+ vezes)?\./, /Ajuda de custo: o mês do pagamento na página de senador de Flávio Dino/] },
+  // a lista inteira da <meta>, desfeita pelo mesmo código do app.js, é a lista de correcoes.json: os mesmos ids, sem faltar nem sobrar
+  { nome: "aviso-lista-inteira", url: "/correcoes", depois: `(() => { const f = [], paginasCorrigidas = ${PAGINAS_CORRIGIDAS}, tem = paginasCorrigidas(), deve = ${JSON.stringify(REFS_DADOS)};
+    if (new Set(tem).size !== tem.length) f.push("há id repetido na <meta>");
+    const falta = deve.filter((r) => !tem.includes(r)), sobra = tem.filter((r) => !deve.includes(r)); if (!deve.length || falta.length) f.push("faltam na <meta>: " + falta.slice(0, 5)); if (sobra.length) f.push("sobram na <meta>: " + sobra.slice(0, 5));
+    const ruins = tem.filter((r) => !r || /[\\s,:]/.test(r)); if (ruins.length) f.push("id com espaço, vírgula ou dois-pontos: " + ruins.slice(0, 5));
+    return f; })()` },
+  ...[["zema", "gov-mg-romeu-zema"], ["simoes", "gov-mg-mateus-simoes"], ["judiciario", "jud-stj-herman-benjamin"], ["deputado", "dep-220637"]].map(([nome, id]) =>
+    ({ nome: `aviso-correcao-${nome}`, url: ENDERECOS[id] ? `/${ENDERECOS[id]}` : null, pagina: [/Esta página já foi corrigida( [0-9]+ vezes)?\./], ter: [["#correcoes-desta-pagina:not([hidden]) li", 1]] })),
   { nome: "cidade-sem-correcao", url: "/cidade/curitiba-pr", semPagina: [/Esta página já foi corrigida/], ter: [["#erro", 1]] },
   { nome: "sobre", url: "/sobre", ter: [["#sobre h2", 5], ["#sobre a[href^='mailto:']", 1], ["#sobre a[href='/imprensa']", 1]] },
   // "Para a imprensa": curta e neutra; o método com os links das páginas de transparência, a licença e o modelo de citação, o contato; sem nome de pessoa
