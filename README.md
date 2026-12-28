@@ -1285,6 +1285,11 @@ um único candidato a prefeito, vice ou vereador da cidade). Uma cidade fora do 
   os secretários regionais aparecem todos lotados na Secretaria de Governo (a Secretaria da Gestão Regional foi
   extinta em 2025): o site diz "secretário municipal, lotado na Secretaria Municipal de Governo".
 - Vice que também é secretário (Recife, Fortaleza) aparece com um cargo só ("Vice-prefeito e secretário de ...").
+- **Servidor de outro órgão** (o "cedido" de cada cidade, na tabela acima): fica fora das comparações, porque a Prefeitura
+  paga só uma parte ou nada. O vínculo, o quadro ou a exceção da folha sozinhos não bastam: a marca só vale no mês em que o
+  salário da folha fica abaixo de 95% da mediana dos outros secretários da cidade no mesmo mês, ou é zero
+  (`comum.cedido_pago_a_menos`; até 12/2026, uma secretária de Salvador com o vínculo de outra esfera e o mesmo valor dos
+  colegas ficava fora das comparações, ver /correcoes).
 - Nada de CPF: quando a fonte traz o CPF mascarado, ele não é guardado.
 - **Belo Horizonte** publica a folha nominal, mas o portal bloqueia acessos automáticos (WAF): não tentamos
   contornar. **João Pessoa** também (Incapsula). **Macapá**: a folha nominal fica num portal de

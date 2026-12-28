@@ -1738,6 +1738,7 @@ def executar():
     _lista_do_piaui_que_nao_abre(caso)
     _piaui_casos_que_ficavam_escondidos(caso)
     _folha_de_outro_mes(caso)
+    _cedido_pago_como_os_outros(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -4035,6 +4036,52 @@ def _folha_de_outro_mes(caso):
         g, _ = gravar(abril + [L(202604, "gov", simoes, 41845.49)], [202604])
         caso("Folha de outro mês: com quem ocupou o cargo no mês inteiro no arquivo, o mês entra, com aviso",
              (202604, "gov", simoes) in g and (202604, "gov", zema) in g and avisos)
+
+
+def _cedido_pago_como_os_outros(caso):
+    """28/12/2026: em Salvador, a marca de cedido saía só do vínculo ("regime especial outra esfera"), e uma secretária com
+    esse vínculo, paga pela Prefeitura como os colegas em todos os meses, ficava fora das comparações, com o aviso de que a
+    Prefeitura pagava só uma parte. A marca só vale no mês pago abaixo de 95% da mediana dos outros secretários, ou sem
+    pagamento. Nomes inventados."""
+    from unittest import mock
+    from .prefeituras import comum as pc
+    pago_a_menos = getattr(pc, "cedido_pago_a_menos", lambda linhas: linhas)  # no código antigo, a marca fica como veio
+    L = lambda am, nome, sal, ced, tp="se": {"aaaamm": am, "tp": tp, "nome": nome, "pasta": "Secretaria Municipal de Teste",
+                                            "salario": sal, "decimo": 0.0, "outros": 0.0, "bruta": sal, "cedido": ced}
+    colegas = [L(am, f"SECRETARIO {i}", 30440.23, 0) for am in (202601, 202602) for i in range(4)]
+    linhas = pd.DataFrame(colegas + [
+        L(202601, "ANA PAGA INTEIRO", 30440.23, 1), L(202602, "ANA PAGA INTEIRO", 30440.23, 1),
+        L(202601, "BETO SEM PAGAMENTO", 0.0, 1), L(202602, "BETO SEM PAGAMENTO", 0.0, 1),
+        L(202601, "CIDA PAGA EM PARTE", 24352.18, 1), L(202602, "CIDA PAGA EM PARTE", 28300.00, 1),  # 80% e 93%
+        L(202601, "DECIO DA SILVA", 30440.23, 1), L(202602, "DECIO SILVA", 12000.00, 1),  # o mesmo nome sem o "da"
+        L(202601, "EVA EM DOIS CARGOS", 15220.12, 1), L(202601, "EVA EM DOIS CARGOS", 15220.11, 1),  # duas linhas no mês
+    ])
+    r = pago_a_menos(linhas)
+    marca = lambda nome, am: int(r[(r.nome == nome) & (r.aaaamm == am)].cedido.max())
+    caso("Cedido: pago como os outros secretários em todos os meses, a marca sai",
+         marca("ANA PAGA INTEIRO", 202601) == 0 and marca("ANA PAGA INTEIRO", 202602) == 0)
+    caso("Cedido: sem pagamento da Prefeitura, a marca fica", marca("BETO SEM PAGAMENTO", 202601) == 1 and marca("BETO SEM PAGAMENTO", 202602) == 1)
+    caso("Cedido: pago abaixo dos outros (80% e 93% da mediana), a marca fica",
+         marca("CIDA PAGA EM PARTE", 202601) == 1 and marca("CIDA PAGA EM PARTE", 202602) == 1)
+    caso("Cedido: mês a mês, com o nome escrito de dois jeitos", marca("DECIO DA SILVA", 202601) == 0 and marca("DECIO SILVA", 202602) == 1)
+    caso("Cedido: duas linhas no mesmo mês somam", marca("EVA EM DOIS CARGOS", 202601) == 0)
+    caso("Cedido: os outros números não mudam", len(r) == len(linhas) and abs(r.salario.sum() - linhas.salario.sum()) < 0.01)
+    poucos = pd.DataFrame([L(202601, "SECRETARIO 1", 30440.23, 0), L(202601, "SECRETARIO 2", 30440.23, 0),
+                           L(202601, "ANA PAGA INTEIRO", 30440.23, 1)])
+    caso("Cedido: com menos de 3 outros secretários pagos no mês, a marca fica",
+         int(pago_a_menos(poucos).cedido.max()) == 1)
+    vice = pd.DataFrame(colegas + [L(202601, "FABIO VICE", 30440.23, 1, tp="vp")])
+    caso("Cedido: só o secretário perde a marca (o prefeito e o vice ficam como vieram)",
+         int(pago_a_menos(vice).query("tp == 'vp'").cedido.max()) == 1)
+    # pela montagem inteira: a página de quem é pago como os outros fica sem "ced" (sem o aviso e com as comparações)
+    cfg = {"cod": 9999999, "n": "Teste", "uf": "BA", "de": "de Teste", "casa": "Prefeitura de Teste", "inicio": 202501,
+           "fonte": "https://exemplo.gov.br", "pagina": "https://exemplo.gov.br", "notas": []}
+    with mock.patch.object(pc, "eleitos_executivo", lambda *a, **k: {}), mock.patch.object(pc, "_vereadores", lambda cod: {}):
+        _, pessoas = pc.montar(cfg, linhas)
+    ced = {p["id"].removeprefix("pre-9999999-"): p.get("ced", 0) for p in pessoas}
+    caso("Cedido: na montagem, sem a marca quem é pago como os outros, com ela quem não recebe ou recebe menos",
+         ced.get("ana-paga-inteiro") == 0 and ced.get("beto-sem-pagamento") == 2 and ced.get("cida-paga-em-parte") == 2
+         and ced.get("decio-silva") == 1 and ced.get("eva-em-dois-cargos") == 0)
 
 
 if __name__ == "__main__":

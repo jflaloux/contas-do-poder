@@ -59,8 +59,9 @@ CFG = {
     "notas": ["O Portal da Transparência de Salvador publica a remuneração de cada servidor, mês a mês, com o nome, o órgão, o "
               "cargo e o vínculo. Entram o prefeito, a vice e todas as pessoas com o cargo de secretário municipal. O chefe da "
               "Casa Civil, a controladora-geral e o procurador-geral, que também estão na folha, não entram.",
-              "Secretário com o vínculo \"regime especial outra esfera\" é servidor de outro órgão: a Prefeitura paga só uma parte, "
-              "e o salário vem do órgão de origem. Por isso fica fora das comparações."],
+              "Secretário com o vínculo \"regime especial outra esfera\" é servidor de outro órgão. Quando a Prefeitura paga a ele "
+              "menos que aos outros secretários, ou nada, ele fica fora das comparações: quem é servidor de outro órgão costuma "
+              "continuar recebendo o salário de lá. Com esse vínculo e o mesmo valor dos colegas, entra nas comparações."],
     "credito_camara": "Câmara Municipal de Salvador",
 }
 
@@ -201,6 +202,7 @@ def montar():
         salario = max(0.0, float(g.basica.sum()) - float(g.abate_teto.sum()))
         decimo = float(g.decimo.sum())
         outros = float(g.ferias.sum())
+        # o vínculo de outra esfera marca o mês; comum.montar tira a marca do mês pago como aos outros secretários
         cedido = 1 if tp == "se" and g.vinculo.map(normalizar_nome).str.contains("OUTRA ESFERA").any() else 0
         saida.append({"aaaamm": int(am), "tp": tp, "nome": nome, "pasta": _pasta(tp, g.orgao.iloc[0]), "salario": salario, "decimo": decimo,
                       "outros": outros, "bruta": salario + decimo + outros, "cedido": cedido})
