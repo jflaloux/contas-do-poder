@@ -568,6 +568,7 @@ site estático. Para os links de compartilhamento apontarem para o endereço cer
 node publicacao/gerar.mjs                       # os testes leem publicar/
 node publicacao/testes/rodar.mjs                # sobe o servidor local numa porta própria e roda tudo
 node publicacao/testes/sitemap.mjs              # a regra do <lastmod> do mapa do site (sem navegador)
+node publicacao/testes/comparacao.mjs           # onde a frase "Ganha mais que X%" não pode sair (depois do gerar.mjs, sem navegador)
 node publicacao/testes/posse.mjs                # a posse de 06/01/2027: a véspera e o dia (3 builds numa pasta de fora, uns 3 min)
 ```
 
@@ -994,6 +995,14 @@ Robô `coleta/municipios.py`, para as 5.569 câmaras:
   No site, a comparação com o salário médio (quanto acima, e o "ganha mais que X% dos brasileiros que trabalham") só
   aparece onde há o salário de verdade do vereador (as capitais com vereador por vereador). Nas outras cidades, o teto e
   o salário médio ficam lado a lado, sem comparação: o teto é só o máximo, e o salário fixado pela Câmara pode ser menor.
+  Na página de uma pessoa, o "ganha mais que" só sai quando o valor mostrado é o salário do cargo ou o que ela recebeu por
+  inteiro. Não sai, num período, onde o TSE ou o CNJ não pagam ali o subsídio inteiro na maioria dos meses (é uma
+  diferença, uma gratificação ou um jeton) nem, para um secretário de capital que a folha mostra ligado a outro órgão,
+  onde em metade ou mais dos meses há mês em que a Prefeitura paga menos que aos outros secretários (ou valor sem
+  salário): o `publicacao/comparacao.mjs`, chamado pelo `gerar.mjs`, grava a marca `sc` no período, sem o motivo, e no
+  `app.js` toda chamada da frase passa por `podeComparar` (teste: `publicacao/testes/comparacao.mjs`, que o `regras.mjs`
+  também roda). Se faltar uma das folhas em `dados/` que a regra lê, quem depende dela fica sem a frase e o build avisa.
+  No cargo de governador, ela não sai onde quem o ocupa recebe outra coisa. Os salários mínimos continuam.
 - **Valor suspeito**: custo por habitante abaixo de 30% da mediana das cidades do mesmo tamanho (46 cidades).
   Provavelmente parte do gasto foi informada em outra função; a cidade aparece com aviso e fica fora das
   comparações.
