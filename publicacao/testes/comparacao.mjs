@@ -62,21 +62,17 @@ export function conferir({ judiciario = [], prefeituras = [], outros = [], folha
   for (const p of prefeituras) {
     if (!p.ced) { for (const [k, r] of periodos(p)) if (r.sc) f.push(`${p.id} ${k}: não é marcado e perdeu a comparação`); continue; }
     const semSal = folhas.semSalario.get(p.id) || new Set(), todos = (p.t || []).filter((t) => t[1] > 0), zerados = (p.t || []).length - todos.length;
-    const comValor = Math.max(0, p.ced - zerados); // meses marcados que têm valor
+    // quais meses a coleta marcou, refeito aqui: todos, quando marcou todos; nenhum com valor, quando os zerados explicam a contagem; senão, os de
+    // menos de 30% do secretário do meio (a regra de Fortaleza); se a conta não fechar, todos
+    const baixos = todos.filter((t) => { const xs = prefeituras.filter((q) => q.cid === p.cid && q.tp === p.tp).flatMap((q) => (q.t || []).filter((x) => x[0] === t[0] && x[1] > 0).map((x) => x[1])).sort((a, b) => a - b); return xs.length && t[1] < 0.3 * ((xs[(xs.length - 1) >> 1] + xs[xs.length >> 1]) / 2); });
+    const marcadosMes = new Set((p.ced >= (p.t || []).length ? todos : p.ced <= zerados ? [] : baixos.length >= p.ced - zerados ? baixos : todos).map((t) => t[0]));
+    const menor = (t) => { const m = doMeio(p, t[0]); return m === null || t[1] < m - 2; };
+    // cada ano e o período todo
     for (const [k, r] of periodos(p)) {
       const pagos = noPeriodo(p, k);
       if (!pagos.length) continue;
-      const menor = (t) => { const m = doMeio(p, t[0]); return m === null || t[1] < m - 2; };
-      const sem = pagos.filter((t) => semSal.has(t[0])).length;
-      if (!r.sc && sem * 2 >= pagos.length) f.push(`${p.id} ${k}: metade ou mais dos meses sem salário e a comparação sai`);
-      // todos os meses marcados: conta direta
-      if (p.ced >= (p.t || []).length) {
-        const parciais = pagos.filter((t) => semSal.has(t[0]) || menor(t)).length;
-        if (!!r.sc !== parciais * 2 >= pagos.length) f.push(`${p.id} ${k}: ${parciais} de ${pagos.length} meses parciais, e a comparação ${r.sc ? "saiu da página" : "sai"}`);
-      } else if (k === "leg" && !sem) { // só parte marcada: a conta de meses marcados fecha no período inteiro
-        if (!r.sc && comValor * 2 >= pagos.length && pagos.filter(menor).length >= comValor) f.push(`${p.id} ${k}: meses marcados com valor menor são metade ou mais e a comparação sai`);
-        if (r.sc && comValor * 2 < pagos.length) f.push(`${p.id} ${k}: menos da metade dos meses marcada e perdeu a comparação`);
-      }
+      const parciais = pagos.filter((t) => semSal.has(t[0]) || (marcadosMes.has(t[0]) && menor(t))).length;
+      if (!!r.sc !== parciais * 2 >= pagos.length) f.push(`${p.id} ${k}: ${parciais} de ${pagos.length} meses parciais, e a comparação ${r.sc ? "saiu da página" : "sai"}`);
     }
   }
   for (const p of outros) for (const [k, r] of periodos(p)) if (r.sc) f.push(`${p.id} ${k}: marca fora dos tribunais e das prefeituras`);
@@ -94,29 +90,46 @@ const mes = (m, v) => [202500 + m, v, 0];
 const tres = (v) => [mes(3, v), mes(4, v), mes(5, v)];
 const todoInteiro = 44047.88;
 const sec = (id, ced, t) => ({ id, cid: 1, tp: "se", ...(ced ? { ced } : {}), t, per: { 2025: { mg: t.filter((x) => x[1] > 0).length }, leg: { mg: t.filter((x) => x[1] > 0).length } } });
+// secretário de outra cidade, com os períodos tirados dos meses
+const comAnos = (id, cid, ced, t) => ({ id, cid, tp: "se", ...(ced ? { ced } : {}), t,
+  per: Object.fromEntries([...new Set(t.map((x) => String(Math.floor(x[0] / 100)))), "leg"].map((k) => [k, { mg: t.filter((x) => x[1] > 0 && (k === "leg" || String(Math.floor(x[0] / 100)) === k)).length }])) });
+const DOIS_ANOS = [202501, 202502, 202503, 202601, 202602, 202603], QUATRO = [202503, 202504, 202505, 202506];
+const meses = (ms, vs) => ms.map((m, i) => [m, vs[i], 0]);
 const inventados = () => ({
   judiciario: [{ id: "x-jeton", org: "TSE", t: tres(8000), per: { 2025: { mg: 3, cats: { vantagens_eventuais: 24000 } } } },
     { id: "x-sessenta", org: "CNJ", t: tres(todoInteiro * 0.6), per: { 2025: { mg: 3, cats: { subsidio: todoInteiro * 1.8 } } } },
-    { id: "x-inteiro", org: "CNJ", t: tres(todoInteiro), per: { 2025: { mg: 3, cats: { subsidio: todoInteiro * 2.7 } } } }],
+    { id: "x-inteiro", org: "CNJ", t: tres(todoInteiro), per: { 2025: { mg: 3, cats: { subsidio: todoInteiro * 2.7 } } } },
+    // metade exata dos meses com o subsídio inteiro: perde
+    { id: "x-metade-cnj", org: "CNJ", t: meses(QUATRO, [todoInteiro, todoInteiro, todoInteiro, todoInteiro]), per: { 2025: { mg: 4, cats: { subsidio: todoInteiro * 3.2 } } } }],
   prefeituras: [sec("x-cedido", 3, tres(3000)),
     sec("x-so-jeton", 1, [mes(2, 0), mes(3, 9000), mes(4, 9000), mes(5, 25000)]),
     sec("x-igual", 3, tres(20000)), // marcado pelo vínculo, e recebe o mesmo que os colegas
     sec("x-um-mes", 1, [mes(3, 2000), mes(4, 20000), mes(5, 20000)]),
     sec("x-zerado", 1, [mes(3, 0), mes(4, 20000), mes(5, 20000)]),
-    sec("x-colega", 0, tres(20000))],
+    sec("x-colega", 0, tres(20000)),
+    // parte dos meses marcada: perde a frase em 2025 (2 de 3) e a mantém em 2026 e no período todo (2 de 6)
+    comAnos("x-um-ano", 2, 2, meses(DOIS_ANOS, [3000, 3000, 20000, 20000, 20000, 20000])),
+    comAnos("x-colega-a", 2, 0, meses(DOIS_ANOS, [20000, 20000, 20000, 20000, 20000, 20000])),
+    comAnos("x-colega-b", 2, 0, meses(DOIS_ANOS, [20000, 20000, 20000, 20000, 20000, 20000])),
+    // metade exata dos meses parcial (2 de 4): perde
+    comAnos("x-metade", 3, 4, meses(QUATRO, [15000, 15000, 20000, 20000])),
+    comAnos("x-colega-c", 3, 0, meses(QUATRO, [20000, 20000, 20000, 20000]))],
   folhas: { semFolha: new Set(), semSalario: new Map([["x-so-jeton", new Set([202503, 202504])]]),
     porId: new Map([["x-jeton", new Map(tres(0))], ["x-sessenta", new Map(tres(todoInteiro * 0.6))],
       // o mês de entrada vem pela metade: a maioria inteira basta
-      ["x-inteiro", new Map([[202503, todoInteiro / 2], [202504, todoInteiro], [202505, todoInteiro]])]]) },
+      ["x-inteiro", new Map([[202503, todoInteiro / 2], [202504, todoInteiro], [202505, todoInteiro]])],
+      ["x-metade-cnj", new Map(QUATRO.map((m, i) => [m, i < 2 ? todoInteiro : todoInteiro * 0.6]))]]) },
 });
-const PERDEM = ["x-jeton", "x-sessenta", "x-cedido", "x-so-jeton"];
+// em que períodos cada caso inventado perde a frase (os que não estão aqui a mantêm em todos)
+const PERDEM = { "x-jeton": ["2025"], "x-sessenta": ["2025"], "x-metade-cnj": ["2025"], "x-cedido": ["2025", "leg"], "x-so-jeton": ["2025", "leg"],
+  "x-um-ano": ["2025"], "x-metade": ["2025", "leg"] };
 const cru = conferir(inventados());
-for (const id of PERDEM) if (!cru.some((x) => x.startsWith(id))) falhas.push(`caso inventado ${id}: sem a marca, a conferência devia falhar`);
+for (const id of Object.keys(PERDEM)) if (!cru.some((x) => x.startsWith(`${id} `) || x.startsWith(`${id}:`))) falhas.push(`caso inventado ${id}: sem a marca, a conferência devia falhar`);
 const marcado = inventados(); marcarSemComparacao(marcado);
 falhas.push(...conferir(marcado).map((x) => "caso inventado, depois da regra: " + x));
-for (const p of [...marcado.judiciario, ...marcado.prefeituras]) {
-  const sem = PERDEM.includes(p.id);
-  if (!!p.per["2025"].sc !== sem) falhas.push(`caso inventado ${p.id}: ${sem ? "devia perder" : "devia manter"} a comparação`);
+for (const p of [...marcado.judiciario, ...marcado.prefeituras]) for (const [k, r] of periodos(p)) {
+  const sem = (PERDEM[p.id] || []).includes(k);
+  if (!!r.sc !== sem) falhas.push(`caso inventado ${p.id} ${k}: ${sem ? "devia perder" : "devia manter"} a comparação`);
 }
 
 // 3. todas as pessoas dos dados
