@@ -1166,6 +1166,20 @@ const PAGINAS = [
       for (const [sel, re] of [${semTem.map(([a, b]) => `[${JSON.stringify(a)}, ${b}]`)}]) if (re.test(de(sel))) f.push((sel || "a página") + " não devia ter " + re);
       for (const re of [${zapTem.map(String)}]) if (!re.test(zap)) f.push("o texto de compartilhar devia ter " + re + ": " + zap);
       return f; })()` })),
+  // "Ganha mais que X% dos brasileiros que trabalham": um caso que a perde e um que a mantém em cada grupo, na página e no texto de compartilhar (o critério
+  // sobre todas as pessoas está em comparacao.mjs)
+  ...[
+    ["comparacao-tse-sem", "jud-tse-cristiano-zanin", "2025", false], ["comparacao-stf-com", "jud-stf-cristiano-zanin", "2025", true],
+    ["comparacao-cnj-sem", "jud-cnj-daniela-pereira-madeira", "2025", false], ["comparacao-cnj-com", "jud-cnj-rodrigo-badaro-almeida-de-castro", "2025", true],
+    ["comparacao-secretario-sem", "pre-3205309-regis-mattos-teixeira", "2025", false], ["comparacao-secretario-com", "pre-2304400-adolfo-cesar-silveira-viana", "2026", true],
+  ].map(([nome, id, k, tem]) => ({ nome, acao: true, url: ENDERECOS[id] ? `/${ENDERECOS[id]}?periodo=${k}` : null, depois: `(async () => {
+      const f = []; await new Promise((r) => setTimeout(r, 1500));
+      const cartao = (document.querySelector("#contracheque") || document.body).textContent;
+      const zap = [...document.querySelectorAll('a[href^="https://wa.me/?text="]')].map((a) => decodeURIComponent(a.href.split("text=")[1])).join("\\n");
+      if (!/salários?\\s+mínimos?/.test(zap)) f.push("o texto de compartilhar perdeu os salários mínimos: " + zap.slice(0, 300));
+      if (/brasileiros que trabalham/.test(cartao) !== ${tem}) f.push("o cartão ${tem ? "perdeu a" : "não devia ter a"} comparação");
+      if (/brasileiros que trabalham/.test(zap) !== ${tem}) f.push("o texto de compartilhar ${tem ? "perdeu a" : "não devia ter a"} comparação");
+      return f; })()` })),
   ...[
     ["parcial-deputado", "dep-220715", "2026", simularParcial("dep-220715"),
       [["#contracheque", /média até ago\/2026/], ["#mes-a-mes", /\(parcial\)/], ["#mes-a-mes", /A média da cota vai até agosto de 2026: a Câmara aceita notas por 90 dias, e os meses seguintes ainda estão incompletos\. Eles entram no total, mas não na média\./]], [["#contracheque", /em fechamento/], ["#mes-a-mes", /3 últimos meses/]], [/média até ago\/2026/]],

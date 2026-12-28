@@ -379,6 +379,10 @@
     const botao = h("button", { type: "button", class: "link-botao pequeno", "aria-expanded": "false", onclick: () => { como.hidden = !como.hidden; botao.setAttribute("aria-expanded", String(!como.hidden)); if (!como.hidden) evento("como_renda"); } }, "(como?)");
     return estatistica("Ganha mais que", pctPop(v), h("span", null, `${TXT_POP}${depois ? `, ${depois}` : ""} `, botao, " ", como));
   }
+  // A única porta da frase "Ganha mais que X%": cartão, imagem, texto de compartilhar e o que mais a mostrar passam por aqui (Central, 28/12/2026).
+  // {p, k}: a pessoa num período, menos onde o valor mostrado não é o salário inteiro dela naquele cargo (marca sc do publicacao/comparacao.mjs);
+  // {e}: o cargo de governador de um estado, menos onde quem o ocupa recebe outra coisa; {cargo: true}: o valor de um cargo (a cidade, a Assembleia)
+  const podeComparar = ({ p, k, e, cargo }) => (cargo ? true : e ? !(e.recebe || otVigente(e)) : !(((p.per || {})[k] || {}).sc));
   // em salários mínimos de cada ano (o salário mínimo muda todo ano)
   function emSalariosMinimos(p, k, campo) {
     const anos = k === "leg" ? [...new Set([...meta().anos, ...Object.keys(p.per)])].filter((a) => /^\d{4}$/.test(a)).sort() : [k];
@@ -1091,7 +1095,7 @@
     return [
       `*${p.n}* (${p.g}, ${partidoUF(p)}) ${nomePeriodo(k, false)}:`,
       semBolso(p, k) ? fraseSemBolso(p, k) : `${leiG(p) ? "Salário do cargo" : soRecebe(p, k, r) ? "Recebe" : "Custo total"}: *${porMesTxt(custoTxt(r))}*`,
-      semBolso(p, k) ? "• Vai para o bolso: —" : emSalariosMinimos(p, k, "g") === null || r.inc.g === 2 ? `• Vai para o bolso: ${porMesTxt(bolsoTxt(r))}${entreParenteses(mediaAteTxt(p, r, "g"))}` : `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${frasePop(emSalariosMinimos(p, k, "g"), ", mais que ")})${entreParenteses(mediaAteTxt(p, r, "g"))}`,
+      semBolso(p, k) ? "• Vai para o bolso: —" : emSalariosMinimos(p, k, "g") === null || r.inc.g === 2 ? `• Vai para o bolso: ${porMesTxt(bolsoTxt(r))}${entreParenteses(mediaAteTxt(p, r, "g"))}` : `• Vai para o bolso: ${reais(r.gm)} por mês (${sm(emSalariosMinimos(p, k, "g"))} salários mínimos${podeComparar({ p, k }) ? frasePop(emSalariosMinimos(p, k, "g"), ", mais que ") : ""})${entreParenteses(mediaAteTxt(p, r, "g"))}`,
       r.cats.jetons ? `  (inclui ${reais(porMes(r, "jetons"))} por mês de jetons de conselhos)` : null,
       p.k === "t" ? (r.cm ? `• Diárias de viagem, à parte: ${reais(r.cm)} por mês` : null) : soBolso(p) ? `• ${gastosNome(p)}: não publicados por pessoa` : semVerbaCasa(p) ? "• Verba de gabinete: a Câmara não tem" : semViagem(p, k) ? `• ${notaViagens(p, k)}` : semBolso(p, k) && !r.cm ? null : gastosNaoLidos(p, k) ? `• ${gastosNome(p)}: ${gastosTxt(p, k)}${verbaAteAno(p, k) ? `. ${verbaAteAno(p, k).replace(/\.$/, "")}` : ""}${gastosTxt(p, k) === "não publicados" ? " na fonte que lemos" : ""}` : semMesDeGasto(p, k) ? null : `• ${gastosNome(p)}: ${reais(r.cm)} por mês (${mediaAteTxt(p, r, "c") || gastosDetalhe(p)})`,
       leiG(p) ? `(${mediaLei(p, k) ? "a média dos subsídios oficiais do cargo" : "o subsídio oficial do cargo"}: ${p.af ? `a folha ${p.fem ? "dela" : "dele"} ainda não foi publicada` : "o Estado não publica a folha em dados abertos"}; o mês a mês conta só os dias no cargo)` : null,
@@ -1395,7 +1399,7 @@
     let y = valorImagem(t, cab.y + respiro(t), `${e.recebe ? "SUBSÍDIO DO CARGO" : `SALÁRIO ${fem ? "DA GOVERNADORA" : "DO GOVERNADOR"}`} · BRUTO${e.v[2] === "imprensa" ? `, VALOR DE ${fmtMes(e.v[1])}` : desdeValor(e, "gov", e.v) ? `, DESDE ${fmtMes(desdeValor(e, "gov", e.v))}` : ""}`.toUpperCase(), reaisC(e.v[0]));
     const frase = p.pos === 1 ? "O maior salário de governador do país" : p.pos === p.n ? "O menor salário de governador do país" : `O ${p.pos}º maior salário de governador entre os 27 estados`;
     y = reguaImagem(t, y + respiro(t), frase, p.n > 1 ? (1 - (p.pos - 1) / (p.n - 1)) * 100 : 50, ["menores salários", "maiores salários"]);
-    const pop = e.recebe ? null : acimaDeQuemTrabalha(e.v[0] / smAtual); // quem recebe outra coisa (e.recebe): nada de "mais que X%" sobre o valor do cargo
+    const pop = podeComparar({ e }) ? acimaDeQuemTrabalha(e.v[0] / smAtual) : null; // quem recebe outra coisa (e.recebe): nada de "mais que X%" sobre o valor do cargo
     y = cartoesImagem(t, y + respiro(t), [
       [C.ganha, "EM SALÁRIOS MÍNIMOS", num(e.v[0] / smAtual, 1), pop !== null ? `mais que ${pctPop(pop)} de quem trabalha` : `salários mínimos de ${reais(smAtual)}`, false],
       e.vv ? [C.regua, e.vice && e.vice.fem ? "VICE-GOVERNADORA" : "VICE-GOVERNADOR", reais(e.vv[0]), e.vice ? `${e.vice.n}${e.vice.pt ? ` (${e.vice.pt})` : ""}` : "cargo vago hoje"]
@@ -1968,7 +1972,7 @@
           : estatistica({ e: "Meses no cargo", j: "Meses nos dois cargos", p: "Meses no cargo", g: "Meses no cargo", t: "Meses com dados" }[p.k] || "Meses de mandato", String(r.m),
             [nomePeriodo(k, false), r.inc.g === 1 ? `${naMedia(r, "g")} na média do bolso` : "", r.inc.c === 1 ? `${naMedia(r, "c")} na média dos gastos` : ""].filter(Boolean).join("; ")),
         emSalariosMinimos(p, k, "g") === null ? null : estatistica("Vai para o bolso", sm(emSalariosMinimos(p, k, "g")), "salários mínimos por mês"),
-        estatisticaPop(emSalariosMinimos(p, k, "g"))));
+        podeComparar({ p, k }) ? estatisticaPop(emSalariosMinimos(p, k, "g")) : null));
       if (p.im) {
         const anos = k === "leg" ? Object.keys(p.im) : [k];
         const frases = anos.filter((a) => p.im[a]).map((a) => p.k === "d" ? `${a}: apartamento funcional por ${p.im[a]} dias` : `${a}: ${p.im[a] === "Utilizou" ? "usou" : "não usou"} imóvel funcional`);
@@ -3045,7 +3049,7 @@
         teto ? estatistica("Teto do salário do vereador", `até ${reais(teto)}`, "por mês hoje, pela Constituição") : null,
         estatSalarioMedio(c),
         med ? comparaSalarioMedio(c, med, "O valor típico do vereador") : null,
-        med && smDoAno(anoAtual()) ? estatisticaPop(med / smDoAno(anoAtual())) : null),
+        podeComparar({ cargo: true }) && med && smDoAno(anoAtual()) ? estatisticaPop(med / smDoAno(anoAtual())) : null),
       notaTeto(c, faixaDe(c.pop)),
       acima.length ? h("p", { class: "nota" }, `Para ${acima.length === agora.length ? `os ${agora.length} vereadores` : `${acima.length} dos ${agora.length} vereadores`}${acima.some((q) => q.pr) && acima.length < agora.length ? ` (${acima.some((q) => !q.pr) ? "entre eles, o presidente da Câmara" : acima.length === 1 ? "o presidente da Câmara" : "presidentes da Câmara"})` : ""}, o valor bruto típico informado ao Tribunal passa do teto de ${reais(teto)}.`) : null,
       h("h2", { class: "h3" }, `Os ${agora.length} vereadores na folha${mesUc ? ` de ${mesUc}` : ""}`),
@@ -3328,7 +3332,7 @@
         // ao lado do salário: o salário médio da cidade, quanto acima ele fica e o "ganha mais que X%"
         estatSalarioMedio(c),
         sal ? comparaSalarioMedio(c, sal.v, sal.oQue) : null,
-        sal && smDoAno(sal.ano) ? estatisticaPop(sal.v / smDoAno(sal.ano)) : null),
+        podeComparar({ cargo: true }) && sal && smDoAno(sal.ano) ? estatisticaPop(sal.v / smDoAno(sal.ano)) : null),
       // numa linha à parte: o custo do mandato (salário + verba) e a equipe
       h("div", { class: "estatisticas" },
         C.n ? estatistica("Custo típico de um vereador", reais(C.tm), cam.sem_verba ? "por mês em 2025: só o salário, a Câmara não tem verba de gabinete (mediana)" : !cam.verba_nome ? "por mês em 2025: só o salário; os gastos do mandato não são publicados na fonte que lemos (mediana)" : "por mês em 2025: salário + verba do gabinete (mediana)") : null,
@@ -3787,7 +3791,7 @@
     const p = posGov(e), link = endereco() ? `${origem()}${urlGov(e.uf)}` : "";
     return [
       `*${tituloGov(e)} ${deUF(e.uf)}: ${e.gov.n}*`,
-      `Salário (subsídio) do cargo: *${reaisC(e.v[0])} por mês*, bruto${e.recebe ? "" : frasePop(e.v[0] / smDeHoje(), ", mais que ")}. É o ${p.pos}º maior entre os 27 estados.`,
+      `Salário (subsídio) do cargo: *${reaisC(e.v[0])} por mês*, bruto${podeComparar({ e }) ? frasePop(e.v[0] / smDeHoje(), ", mais que ") : ""}. É o ${p.pos}º maior entre os 27 estados.`,
       e.recebe ? e.recebe.texto + (e.recebe.bruto ? ` (${reaisC(e.recebe.bruto)} brutos em ${mesTxt(e.recebe.mes)}).` : ".") : null,
       "",
       `Fonte: ${e.v[3].split(";")[0]}.`,
@@ -4013,7 +4017,7 @@
         h("div", { class: "estatisticas" },
           estatistica(e.recebe || otVigente(e) ? `Subsídio do cargo ${fem ? "da governadora" : "do governador"}` : `Salário ${fem ? "da governadora" : "do governador"}`, reaisC(e.v[0]), `por mês, bruto${e.v[2] === "imprensa" ? `, valor de ${fmtMes(e.v[1])}` : desdeValor(e, "gov", e.v) ? `, desde ${fmtMes(desdeValor(e, "gov", e.v))}` : ""}${otVigente(e) ? "; o governador em exercício não recebe esse valor (veja abaixo)" : ""}${incerto(e) ? `. ${fraseIncerto(e)}` : ""}`),
           estatistica("Em salários mínimos", `${num(e.v[0] / sm, 1)}`, `salários mínimos de ${reais(sm)}`),
-          e.recebe || otVigente(e) ? null : estatisticaPop(e.v[0] / sm)), // quem recebe outra coisa (pelo tribunal, ou como servidora do cargo de origem): "ganha mais que X%" seria sobre um valor que não recebe
+          podeComparar({ e }) ? estatisticaPop(e.v[0] / sm) : null), // quem recebe outra coisa (pelo tribunal, ou como servidora do cargo de origem): "ganha mais que X%" seria sobre um valor que não recebe
         botaoCompartilhar(spec, "cartao"),
         e.el && e.el.gov ? (() => { const el = e.el, mudou = el.v && e.v && el.v[0] !== e.v[0] && el.v[1] >= Number(el.de.slice(0, 4)) * 100 + Number(el.de.slice(5, 7));
           return h("p", { class: "caixa-nota", id: "gov-eleito" }, h("strong", null, textoEleito(e, false)), mudou ? [` A lei do mandato novo fixa o subsídio do cargo em ${reais(el.v[0])} por mês${diaNaNorma(el.v) ? "" : `, a partir de ${fmtMes(el.v[1])}`}${el.v[3] ? ` (${String(el.v[3]).replace(/\.$/, "")})` : ""}. `, el.v[4] ? h("a", { href: el.v[4], target: "_blank", rel: "noopener" }, "Lei\u00a0ou\u00a0fonte\u00a0↗") : null] : null); })() : null,
@@ -4303,7 +4307,7 @@
           sub && !a.subsidio_folha ? estatistica("Salário de cada deputado", reaisC(sub[1]), `por mês desde ${fmtMes(sub[0])}, fixado em lei${Math.abs(sub[1] - teto) < 1 ? ", o máximo que a Constituição permite" : ""}`)
             : C.n ? estatistica("Vai para o bolso de um deputado", reais(C.gm), `por mês em ${ano}, pela folha de pagamento da ${casaUF(uf)} (mediana)`) : null,
           sal && smAno ? estatistica("Em salários mínimos", num(sal / smAno, 1), `salários mínimos de ${reais(smAno)}`) : null,
-          sal && smAno ? estatisticaPop(sal / smAno) : null),
+          podeComparar({ cargo: true }) && sal && smAno ? estatisticaPop(sal / smAno) : null),
         C.n ? h("div", { class: "estatisticas" },
           estatistica("Custo típico de um deputado", reais(C.tm), assembleiaSemVerba(uf) ? `por mês em ${ano}: só o salário; os gastos não foram lidos (mediana)` : `por mês em ${ano}: salário + verba do gabinete (mediana)`),
           C.cm ? estatistica("Verba do gabinete usada", reais(C.cm), `por mês em ${ano} (mediana)`) : null,
