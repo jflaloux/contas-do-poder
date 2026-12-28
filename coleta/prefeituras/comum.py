@@ -11,7 +11,8 @@ Prefeitura publica com o nome de cada servidor:
 - decimo:  13º salário (adiantamento, parcela ou complemento)
 - outros:  todo o resto (1/3 de férias, auxílios, atrasados, acertos da saída)
 - bruta:   o total bruto do mês (salario + decimo + outros)
-- cedido:  1 se a folha diz que a pessoa é servidora de outro órgão, que paga o salário (a folha mostra só parte)
+- cedido:  1 se a folha diz que a pessoa é servidora de outro órgão, que paga o salário (a folha mostra só parte); a
+           marca só fica no mês em que a Prefeitura paga menos que aos outros secretários, ou nada (cedido_pago_a_menos)
 
 `montar()` devolve (meta da cidade, pessoas) no mesmo formato de site/dados/prefeituras.json, e `escrever()`
 junta as cidades nesse arquivo. A Prefeitura não publica gastos por pessoa (carro oficial, viagens, equipe):
@@ -300,6 +301,32 @@ def _r(v):
     return int(round(float(v)))
 
 
+# a marca de cedido sai do mês em que o salário da folha chega a esta fração da mediana dos outros secretários
+CEDIDO_VALOR_INTEIRO = 0.95
+
+
+def cedido_pago_a_menos(linhas):
+    """A marca de cedido (a folha diz que a pessoa é servidora de outro órgão, pelo vínculo, pelo quadro ou por uma exceção
+    da folha) só vale no mês em que a Prefeitura paga a ela menos que aos outros secretários da cidade, ou nada: o vínculo
+    sozinho não basta. No mês em que o salário da folha chega a 95% da mediana dos outros secretários do mesmo mês (sem a
+    marca e com salário, ao menos 3), a marca sai, e a pessoa entra nas comparações. Até 12/2026, em Salvador, uma
+    secretária com o vínculo "regime especial outra esfera" recebia da Prefeitura o mesmo que os colegas e ficava fora das
+    comparações (ver /correcoes)."""
+    se = linhas.tp == "se"
+    if not (se & (linhas.cedido > 0)).any():
+        return linhas
+    chave = linhas.nome.map(lambda n: " ".join(w for w in normalizar_nome(n).split() if w not in _PEQUENAS))
+    por = linhas[se].assign(k=chave[se]).groupby(["aaaamm", "k"]).agg(salario=("salario", "sum"), cedido=("cedido", "max"))
+    outros = por[(por.cedido == 0) & (por.salario > 0)].groupby(level="aaaamm").salario
+    ref = outros.median()[outros.size() >= 3]
+    cheio = {i for i, r in por[por.cedido > 0].iterrows() if i[0] in ref.index and r.salario >= CEDIDO_VALOR_INTEIRO * ref[i[0]]}
+    if not cheio:
+        return linhas
+    linhas = linhas.copy()
+    linhas.loc[se & pd.Series([(am, k) in cheio for am, k in zip(linhas.aaaamm, chave)], index=linhas.index), "cedido"] = 0
+    return linhas
+
+
 def montar(cfg, linhas):
     """cfg: cod, n, uf, de ("de São Paulo"), casa, inicio, fonte, pagina, notas, salario_nota, credito_camara."""
     if linhas is None or not len(linhas):
@@ -308,7 +335,7 @@ def montar(cfg, linhas):
     for c in ("salario", "decimo", "outros", "bruta", "cedido"):
         linhas[c] = pd.to_numeric(linhas[c], errors="coerce").fillna(0) if c in linhas else 0
     linhas["aaaamm"] = linhas.aaaamm.astype(int)
-    linhas = linhas[linhas.aaaamm >= cfg["inicio"]]
+    linhas = cedido_pago_a_menos(linhas[linhas.aaaamm >= cfg["inicio"]])
     ultimo = int(linhas.aaaamm.max())
     anos = sorted({str(a // 100) for a in linhas.aaaamm})
     cod = cfg["cod"]
