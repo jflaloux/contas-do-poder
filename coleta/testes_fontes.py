@@ -1758,6 +1758,7 @@ def executar():
     _lista_curta_do_rn(caso)
     _folha_de_outro_mes(caso)
     _cota_formatos(caso)
+    _senado_ano_fechado(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -4424,6 +4425,86 @@ def _cota_formatos(caso):
     r6, e6, _ = rodar([(2026, poucas, "documento")])
     caso("cota: sem nenhum arquivo com linhas que bastem para reconhecer o formato, a coleta para", r6 is None
          and isinstance(e6, camara.FormatoDaCota))
+
+
+def _senado_ano_fechado(caso):
+    """Senado (12/2026): o total de "recursos utilizados" de um ano fechado não era relido nunca, e os créditos que o Senado
+    lançou depois na lista da cota (63, de 2023 e 2024, entre 09 e 12/2026) deram 8 diferenças na conferência de 29/12/2026.
+    A coleta relê o ano fechado quando o arquivo é mais velho que a lista da cota do ano; a conferência, diante de uma
+    diferença num ano fechado com o total guardado antigo, relê aquele senador e ano uma vez e compara de novo."""
+    import json
+    import os
+    import tempfile
+    import time
+    from pathlib import Path
+    from unittest import mock
+
+    import pandas as pd
+    import requests
+
+    from . import conferir, senado
+    from .config import HOJE
+
+    fechado, atual = HOJE.year - 2, HOJE.year
+
+    class Resposta:
+        def __init__(self, total):
+            self.total = total
+
+        def json(self):
+            return {"data": [] if self.total is None else [{"cotas": {"totalValor": self.total}}]}
+
+    def montar(tmp, ano, total_guardado, recursos_mais_velho=True):
+        for pasta in ("ceaps", "recursos"):
+            (tmp / "senado" / pasta).mkdir(parents=True, exist_ok=True)
+        ceaps, rec = tmp / "senado" / "ceaps" / f"{ano}.json", tmp / "senado" / "recursos" / f"1_{ano}.json"
+        ceaps.write_text("[]", encoding="utf-8")
+        rec.write_text(json.dumps([{"cotas": {"totalValor": total_guardado}}]), encoding="utf-8")
+        agora = time.time()
+        os.utime(rec, (agora - 10 * 86400,) * 2 if recursos_mais_velho else (agora,) * 2)
+        os.utime(ceaps, (agora - 86400,) * 2)
+        return rec
+
+    def conferir_um(ano, em_exercicio=True, resposta=900.0, recursos_mais_velho=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            rec = montar(tmp, ano, 1000.0, recursos_mais_velho)
+            bruto = pd.DataFrame([{"id_senador": 1, "ano": ano, "valor": 900.0}])
+            erro = resposta if isinstance(resposta, Exception) else None
+            pedido = mock.Mock(side_effect=erro) if erro else mock.Mock(return_value=Resposta(resposta))
+            with mock.patch.object(senado, "C", tmp / "senado"), mock.patch.object(conferir, "CACHE", tmp), \
+                    mock.patch.object(senado, "baixar", pedido):
+                r = conferir.comparar_cota_senado([{"id": "sen-1", "nome": "Fulano", "em_exercicio": em_exercicio}], bruto)
+            return r, pedido.call_count, json.loads(rec.read_text(encoding="utf-8"))
+
+    (total, difs, _, _, relidos), pedidos, guardado = conferir_um(fechado)
+    caso("Senado: diferença num ano fechado com o total guardado antigo: relido uma vez, e a diferença some",
+         total == 1 and difs == 0 and pedidos == 1 and len(relidos) == 1 and guardado[0]["cotas"]["totalValor"] == 900.0)
+    (total, difs, _, _, _), pedidos, _ = conferir_um(fechado, resposta=1000.0)
+    caso("Senado: relido e ainda diferente: vale a diferença", difs == 1 and pedidos == 1)
+    (total, difs, _, _, relidos), pedidos, _ = conferir_um(fechado, resposta=requests.ConnectionError("fora (teste)"))
+    caso("Senado: o Senado não responde à releitura: vale a diferença, e a conferência segue",
+         difs == 1 and pedidos == 1 and "não pôde ser lido" in relidos[0])
+    (total, difs, _, _, _), pedidos, _ = conferir_um(fechado, resposta=None)
+    caso("Senado: a releitura sem total não apaga a diferença", difs == 1 and total == 1)
+    for nome, kw in (("o total guardado mais novo que a lista da cota", {"recursos_mais_velho": False}),
+                     ("o ano em andamento", {"ano": atual})):
+        kw.setdefault("ano", fechado)
+        (total, difs, _, _, _), pedidos, _ = conferir_um(**kw)
+        caso(f"Senado: sem releitura na conferência para {nome} (a diferença fica)", pedidos == 0 and difs == 1)
+    (total, difs, _, ignorados, _), pedidos, _ = conferir_um(fechado, em_exercicio=False)
+    caso("Senado: sem releitura de quem não está em exercício (a API responde 404; continua fora da comparação)",
+         pedidos == 0 and ignorados == 1)
+    # a coleta: o ano fechado é relido quando o arquivo é mais velho que a lista da cota; o mais novo, não
+    for mais_velho, esperado in ((True, 1), (False, 0)):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            montar(tmp, fechado, 1000.0, mais_velho)
+            pedido = mock.Mock(return_value=Resposta(900.0))
+            with mock.patch.object(senado, "C", tmp / "senado"), mock.patch.object(senado, "baixar", pedido):
+                senado._recursos(("1", fechado))
+        caso(f"Senado: a coleta {'relê' if esperado else 'não relê'} o ano fechado com o total "
+             f"{'mais velho' if mais_velho else 'mais novo'} que a lista da cota", pedido.call_count == esperado)
 
 
 if __name__ == "__main__":

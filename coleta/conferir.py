@@ -11,6 +11,7 @@ import pandas as pd
 
 import json
 
+from . import senado
 from .config import BRUTOS, CACHE, PROCESSADOS, RAIZ, ULTIMO_MES
 from .util import baixar, desde_da_recusa, ler_json, log, numero_br
 
@@ -63,6 +64,45 @@ def ultimo_mes_da_verba(lanc, ultimo_mes):
         return (None, None), 99
     ano, mes = max(publicados)
     return (ano, mes), (ultimo_mes[0] * 12 + ultimo_mes[1]) - (ano * 12 + mes)
+
+
+def comparar_cota_senado(sens_cmp, ceaps_bruto):
+    """Seção 3: a cota de cada senador e ano (senado_ceaps.csv) contra o total da API "recursos utilizados" guardado no
+    cache. (comparações, diferenças, exemplos, não comparados, relidos)."""
+    total, difs_s, exemplos, ignorados, relidos = 0, 0, [], 0, []
+    for p in sens_cmp:
+        cod = p["id"].split("-")[1]
+        for arq in sorted((CACHE / "senado" / "recursos").glob(f"{cod}_*.json")):
+            ano = int(arq.stem.split("_")[1])
+            # a API de recursos só responde para quem está em exercício: de quem saiu, o arquivo do ano em andamento fica parado
+            # no dia em que o senador saiu, enquanto a lista da cota (CEAPS) continua recebendo notas. Comparar daria uma
+            # diferença que não é erro (07/10/2026: Rodrigo Pacheco, que renunciou em 30/09, 2026).
+            ceaps_ano = CACHE / "senado" / "ceaps" / f"{ano}.json"
+            if not p["em_exercicio"] and ceaps_ano.exists() and arq.stat().st_mtime < ceaps_ano.stat().st_mtime - 2 * 86400:
+                ignorados += 1
+                continue
+            # ano completo (inclui janeiro/2023, que é da legislatura anterior)
+            nossa = ceaps_bruto[(ceaps_bruto.id_senador == int(cod)) & (ceaps_bruto.ano == ano)].valor.sum()
+            oficiais = [x for x in ((d.get("cotas") or {}).get("totalValor") for d in ler_json(arq)) if x is not None]
+            # diferença num ano fechado, com o total guardado mais velho que a lista da cota (créditos e estornos lançados
+            # depois, coleta/senado.py): o total é lido de novo, uma vez, e a comparação é refeita; se a API não responder ou a
+            # diferença continuar, vale a diferença. Só de quem está em exercício (de quem saiu, a API responde 404, e o arquivo
+            # guardado ficaria vazio)
+            if p["em_exercicio"] and any(abs(nossa - x) >= 1 for x in oficiais) and senado.recursos_antigos(cod, ano):
+                try:
+                    novos = [x for x in ((d.get("cotas") or {}).get("totalValor") for d in senado.ler_recursos(cod, ano))
+                             if x is not None]
+                    relidos.append(f"{p['nome']} {ano}: {', '.join(f'{x:,.2f}' for x in oficiais)} → "
+                                   f"{', '.join(f'{x:,.2f}' for x in novos) or 'sem total (fica o guardado)'}")
+                    oficiais = novos or oficiais
+                except Exception as e:  # noqa: BLE001 - o Senado fora do ar não derruba a conferência
+                    relidos.append(f"{p['nome']} {ano}: o total não pôde ser lido de novo ({type(e).__name__})")
+            for oficial in oficiais:
+                total += 1
+                if abs(nossa - oficial) >= 1:
+                    difs_s += 1
+                    exemplos.append(f"{p['nome']} {ano}: nossa {nossa:,.2f} × oficial {oficial:,.2f}")
+    return total, difs_s, exemplos, ignorados, relidos
 
 
 def _cota_oficial_camara(id_, ano):
@@ -533,31 +573,13 @@ def executar():
         sens_cmp = []
     else:
         sens_cmp = sens
-    total, difs_s, exemplos, ignorados = 0, 0, [], 0
-    for p in sens_cmp:
-        cod = p["id"].split("-")[1]
-        for arq in (CACHE / "senado" / "recursos").glob(f"{cod}_*.json"):
-            ano = int(arq.stem.split("_")[1])
-            # a API de recursos só responde para quem está em exercício: de quem saiu, o arquivo do ano em andamento fica parado
-            # no dia em que o senador saiu, enquanto a lista da cota (CEAPS) continua recebendo notas. Comparar daria uma
-            # diferença que não é erro (07/10/2026: Rodrigo Pacheco, que renunciou em 30/09, 2026).
-            ceaps_ano = CACHE / "senado" / "ceaps" / f"{ano}.json"
-            if not p["em_exercicio"] and ceaps_ano.exists() and arq.stat().st_mtime < ceaps_ano.stat().st_mtime - 2 * 86400:
-                ignorados += 1
-                continue
-            for d in ler_json(arq):
-                oficial = (d.get("cotas") or {}).get("totalValor")
-                if oficial is None:
-                    continue
-                # ano completo (inclui janeiro/2023, que é da legislatura anterior)
-                nossa = ceaps_bruto[(ceaps_bruto.id_senador == int(cod)) & (ceaps_bruto.ano == ano)].valor.sum()
-                total += 1
-                if abs(nossa - oficial) >= 1:
-                    difs_s += 1
-                    exemplos.append(f"{p['nome']} {ano}: nossa {nossa:,.2f} × oficial {oficial:,.2f}")
+    total, difs_s, exemplos, ignorados, relidos = comparar_cota_senado(sens_cmp, ceaps_bruto)
     rel += [f"- Comparações senador × ano: {total}", f"- **Diferenças de R$ 1 ou mais: {difs_s}**"]
     if ignorados:
         rel.append(f"- Não comparados: {ignorados} senador(es) × ano de quem já saiu do exercício, em que o total da API parou no dia da saída.")
+    if relidos:
+        rel.append(f"- Total oficial lido de novo (ano fechado, total guardado mais velho que a lista da cota): {len(relidos)}")
+        rel += [f"  - {r}" for r in relidos[:15]]
     rel += [f"  - {e}" for e in exemplos[:15]] + [""]
     problemas += difs_s
 

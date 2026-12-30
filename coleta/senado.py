@@ -314,11 +314,29 @@ def ceaps():
 
 
 # ---------------------------------------------------------------- recursos utilizados
+# O Senado lança créditos e estornos também em anos fechados: entre 09 e 12/2026 entraram na lista da cota (CEAPS) 63 créditos de
+# 2023 e 2024, e o total de "recursos utilizados" guardado desses anos (que não era relido nunca) ficou com o valor antigo; a
+# conferência deu 8 diferenças em 29/12/2026 (relido o total, as 8 batem). O ano fechado passa a ser relido quando o arquivo dele
+# é mais velho que a lista da cota do mesmo ano (que ceaps() baixa de novo a cada 30 dias).
+def recursos_antigos(cod, ano):
+    """True se o total guardado do senador no ano fechado é mais velho que a lista da cota (CEAPS) daquele ano."""
+    arq, ceaps_ano = C / "recursos" / f"{cod}_{ano}.json", C / "ceaps" / f"{ano}.json"
+    return (ano < HOJE.year and arq.exists() and ceaps_ano.exists()
+            and arq.stat().st_mtime < ceaps_ano.stat().st_mtime)
+
+
 def _recursos(tarefa):
     cod, ano = tarefa
     arq = C / "recursos" / f"{cod}_{ano}.json"
-    if cache_valido(arq, 3 if ano == HOJE.year else 7 if ano == HOJE.year - 1 else None):  # o ano passado ainda muda (créditos e estornos)
+    # o ano passado ainda muda (créditos e estornos), e qualquer ano fechado é relido quando a lista da cota dele é mais nova
+    if not recursos_antigos(cod, ano) and cache_valido(arq, 3 if ano == HOJE.year else 7 if ano == HOJE.year - 1 else None):
         return
+    ler_recursos(cod, ano)
+
+
+def ler_recursos(cod, ano):
+    """Lê de novo o "recursos utilizados" do senador no ano e guarda no cache. Devolve o que leu."""
+    arq = C / "recursos" / f"{cod}_{ano}.json"
     try:
         d = baixar(f"{ADM}/senadores/{cod}/recursos-utilizados", params={"ano": ano}).json()
     except requests.HTTPError as e:
@@ -327,6 +345,7 @@ def _recursos(tarefa):
         else:
             raise
     salvar_json(arq, d.get("data") or [])
+    return d.get("data") or []
 
 
 # Outros gastos do mandato de quem não está em exercício: a API de recursos responde 404, mas a página de transparência do
