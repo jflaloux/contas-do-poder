@@ -237,7 +237,9 @@ coleta passou a ser em etapas.
 nos bens, 60 nas capitais; sem prazo nas Assembleias e nos Tribunais de Contas). O cache guarda só as colunas usadas
 (`util.COLUNAS_TSE`): as outras saem antes de o arquivo ser gravado, e a cópia de antes desta regra (12/2026) é acertada no
 lugar, sem baixar de novo e com a mesma data, no começo de qualquer etapa do `coletar.py`. Robô que precisar de outra coluna:
-acrescentar lá e trocar o nome do arquivo no cache. Teste: `python3 -m coleta.testes_tse_cache`. Se a atualização falhar (403, site fora
+acrescentar lá e trocar o nome do arquivo no cache. Arquivo novo com defeito no meio, ou sem nenhuma coluna conhecida, não
+substitui a cópia: a falha vai para a situação, na linha do TSE (`federal/tse`, que só existe enquanto a falha dura), com a
+data da cópia que ficou, e não conta alerta na conferência. Teste: `python3 -m coleta.testes_tse_cache`. Se a atualização falhar (403, site fora
 do ar, resposta que não é zip ou zip que não abre) e houver uma cópia, fica a cópia, com aviso no log. Cópia que não abre
 (zip cortado ou estragado no cache, `util.zip_abre`) não conta como cópia; e, nas capitais, o zip que abre mas não se lê
 (estragado no meio) também dá lugar à cópia do Git (abaixo). 403 ao robô é bloqueio: com a cópia,

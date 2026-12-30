@@ -679,11 +679,11 @@ def zip_inteiro(caminho):
 def anotar_leitura(caminho, erro=None, fonte=None, **extra):
     """A leitura de um arquivo de fora que tem cópia no Git (o zip de candidaturas do TSE -> candidatos_tse_2024.csv das
     capitais e prefeito_vice_tse_2024.csv das Prefeituras; a lista oficial de quem está em exercício, em_exercicio.csv das
-    Assembleias e Câmaras, assembleias.comum.lista_nao_abriu). Com `erro` (o zip inteiro que não se leu: mudança no arquivo
-    da fonte ou erro nosso; a lista que não abriu), a cópia fica e a falha vai para a situação, na fonte (`fonte`), como
-    recusa do tipo "leitura" em recusas_<lugar>.json, que a conferência não conta como lugar segurado (só as partes de
-    camaras.json, prefeituras.json e assembleias.json contam); sem `erro`, a leitura voltou e a recusa anterior, se houver,
-    passa a aceita. Decisão de
+    Assembleias e Câmaras, assembleias.comum.lista_nao_abriu) ou no cache (o próprio zip do TSE, arquivo_eleitoral). Com
+    `erro` (o zip que não se leu: mudança no arquivo da fonte ou erro nosso; a lista que não abriu), a cópia fica e a falha
+    vai para a situação, na fonte (`fonte`), como recusa do tipo "leitura" em recusas_<lugar>.json, que a conferência não
+    conta como lugar segurado (só as partes de camaras.json, prefeituras.json e assembleias.json contam); sem `erro`, a
+    leitura voltou e a recusa anterior, se houver, passa a aceita. Decisão de
     12/2026: um cabeçalho mudado no TSE derrubaria a montagem das 18 capitais de uma vez (3 ou mais seguradas param a
     rodada), e a cópia tem o mesmo conteúdo do arquivo de 2024, que não muda."""
     rel = _rel(caminho)
@@ -701,13 +701,15 @@ COLUNAS_TSE = {
                                 "SQ_CANDIDATO"}),
     "bem_candidato": frozenset({"CD_ELEICAO", "CD_TIPO_BEM_CANDIDATO", "SQ_CANDIDATO", "VR_BEM_CANDIDATO"}),
 }
+FONTE_TSE = "federal/tse"  # a fonte, na situação, do arquivo novo do TSE que não se leu (arquivo_eleitoral)
 _colunas_conferidas = set()  # (caminho, tamanho, data) das cópias já conferidas neste processo
 
 
 def _colunas_do_arquivo(caminho):
-    """As colunas que ficam no cache de um zip do TSE, pelo nome do arquivo (None: não é um deles)."""
-    nome = Path(caminho).name
-    return next((c for tipo, c in COLUNAS_TSE.items() if nome.startswith(f"{tipo}_") and nome.endswith(".zip")), None)
+    """As colunas que ficam no cache de um zip do TSE, pelo nome exato do arquivo, <tipo>_<ano>.zip (None: não é um deles;
+    outro arquivo do TSE com nome parecido, como consulta_cand_complementar_2024.zip, tem outras colunas)."""
+    m = re.fullmatch(r"(\w+?)_\d{4}\.zip", Path(caminho).name)
+    return COLUNAS_TSE.get(m[1]) if m else None
 
 
 def so_colunas_usadas(origem, destino, colunas):
@@ -788,7 +790,7 @@ def acertar_cache_tse(pasta=None):
     """acertar_colunas_tse em todos os zips do TSE de dados/cache (coletar.py, no começo de cada etapa): também os que a etapa
     não usa, porque o workflow guarda a pasta inteira."""
     from .config import CACHE
-    return [a for tipo in COLUNAS_TSE for a in sorted(Path(pasta or CACHE).glob(f"*/{tipo}_*.zip")) if acertar_colunas_tse(a)]
+    return [a for a in sorted(Path(pasta or CACHE).glob("*/*.zip")) if _colunas_do_arquivo(a) and acertar_colunas_tse(a)]
 
 
 def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", timeout=600):
@@ -801,7 +803,9 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
     403 ao GitHub, e 18 capitais ficaram sem montar com a cópia ali. Zip que não abre (cortado ou estragado, zip_abre) não
     conta como cópia: é pedido de novo e, se o pedido falhar, ArquivoIndisponivel (quem chama usa a cópia que tiver, como a
     dos candidatos das capitais no Git); o download novo só substitui a cópia se abrir. No cache ficam só as colunas usadas
-    (COLUNAS_TSE): as outras saem antes de o arquivo ser gravado, e a cópia antiga é acertada na primeira leitura."""
+    (COLUNAS_TSE): as outras saem antes de o arquivo ser gravado, e a cópia antiga é acertada na primeira leitura. O arquivo
+    novo que veio com defeito ou sem nenhuma coluna conhecida vai também para a situação (FONTE_TSE, anotar_leitura), com a
+    data da cópia que ficou, até um download dar certo."""
     import io
     from urllib.parse import urlsplit
     destino = Path(destino)
@@ -814,6 +818,7 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
         acertar_colunas_tse(destino)
     if copia and (dias is None or cache_valido(destino, dias)):
         return destino
+    defeito = None
     try:
         if recusado_403(url, RECUSA_403_DIAS if copia else None):
             quando = quando_403(url)
@@ -838,19 +843,26 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
                 so_colunas_usadas(io.BytesIO(conteudo), tmp, colunas)
             except _erros_de_zip() as e:
                 tmp.unlink(missing_ok=True)
+                if not isinstance(e, OSError):  # disco cheio ou sem permissão é deste computador, não do arquivo: só no log
+                    defeito = f"{type(e).__name__}: {e}"
                 raise ValueError(f"o zip baixado de {url} não abre ou mudou de formato ({type(e).__name__}: {e})") from e
         if e_zip and not zip_abre(tmp):
             tmp.unlink(missing_ok=True)
             raise ValueError(f"o zip baixado de {url} não abre (cortado no download?)")
         tmp.replace(destino)
+        if colunas is not None:
+            anotar_leitura(destino, fonte=FONTE_TSE)
         return destino
     except (requests.RequestException, SiteParado, ValueError) as e:
         _falhou_nesta_execucao.add(url)
         if _e_403(e):
             anotar_403(url)
+        copia = datetime.fromtimestamp(destino.stat().st_mtime).strftime("%d/%m/%Y") if copia else None
+        if defeito:
+            anotar_leitura(destino, (f"fica a cópia de {copia}" if copia else "sem cópia no cache")
+                           + f"; o arquivo novo do TSE não abre inteiro ou mudou de formato ({defeito})", FONTE_TSE)
         if not copia:
             raise ArquivoIndisponivel(f"{rotulo}: {e} (e não há cópia que abra no cache)") from e
-        copia = datetime.fromtimestamp(destino.stat().st_mtime).strftime("%d/%m/%Y")
         log(f"  {rotulo}: a atualização falhou ({e}); fica a cópia de {copia}")
         return destino
 

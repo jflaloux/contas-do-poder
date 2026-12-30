@@ -1,6 +1,7 @@
 """Testes do cache dos arquivos do TSE: só as colunas usadas pelos robôs são gravadas (util.COLUNAS_TSE), a cópia antiga é
 acertada no lugar, com a mesma data e sem novo download, e o resto de util.arquivo_eleitoral (prazo da cópia, espera depois
-de um 403, resposta que não é zip) fica igual. Arquivos inventados, numa pasta temporária; não abre a internet.
+de um 403, resposta que não é zip) fica igual; e o arquivo novo que não se lê vai para a situação, com a data da cópia que
+ficou, sem alerta na conferência. Arquivos inventados, numa pasta temporária; não abre a internet.
 
     python3 -m coleta.testes_tse_cache
 """
@@ -12,12 +13,13 @@ import sys
 import tempfile
 import time
 import zipfile
+from datetime import datetime
 from pathlib import Path
 from unittest import mock
 
 import requests
 
-from . import util
+from . import conferir, situacao, util
 
 CAB = ["DT_ELEICAO", "NR_TURNO", "CD_ELEICAO", "SG_UF", "SG_UE", "NM_UE", "CD_CARGO", "SQ_CANDIDATO", "NM_CANDIDATO",
        "NM_URNA_CANDIDATO", "NR_CPF_CANDIDATO", "DS_EMAIL", "DS_SITUACAO_CANDIDATURA", "SG_PARTIDO", "NR_TITULO_ELEITORAL_CANDIDATO",
@@ -98,7 +100,11 @@ def executar():
         b = _tudo(caminho)
         return not any(x.encode() in b for x in FORA)
 
+    def eventos():
+        return util.ler_recusas()
+
     def novo_processo():
+        util._eventos = None
         for n in ("_falhou_nesta_execucao", "_recusados_403", "_colunas_conferidas", "_zips_avisados"):
             getattr(util, n, set()).clear()
         logs.clear()
@@ -106,6 +112,7 @@ def executar():
 
     with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"GITHUB_RUN_ID": "77", "GITHUB_RUN_ATTEMPT": "1"}), \
             mock.patch.object(util, "_arquivo_403", lambda: Path(tmp) / "recusas_403.json"), \
+            mock.patch.object(util, "_arquivo_eventos", lambda lugar: Path(tmp) / f"recusas_{lugar}.json"), mock.patch.object(util, "_eventos", None), \
             mock.patch.object(util, "log", lambda *a: logs.append(" ".join(map(str, a)))):
         tmp = Path(tmp)
         bruto = _zip(tmp / "fonte" / "consulta_cand_2024.zip")
@@ -168,6 +175,67 @@ def executar():
             util.arquivo_eleitoral(URL, arq, 60, "Teste")
         caso("cabeçalho sem nenhuma coluna conhecida: fica a cópia, com aviso",
              arq.read_bytes() == antes and any("mudou de formato" in l for l in logs) and not list(arq.parent.glob(".novo.*")))
+        dia = f"{datetime.fromtimestamp(arq.stat().st_mtime):%d/%m/%Y}"
+        ev = eventos().get(str(arq), {})
+        caso("cabeçalho sem nenhuma coluna conhecida: a falha vai para a situação, com a data da cópia que ficou",
+             (ev.get("estado"), ev.get("tipo"), ev.get("fonte")) == ("recusado", "leitura", "federal/tse") and f"fica a cópia de {dia}" in ev.get("texto", "")
+             and "nenhuma das colunas" in ev["texto"])
+        por_fonte, sem_fonte = situacao.recusas_ativas()
+        nome = situacao._nomes_e_links().get("federal/tse") or ("", None, "")
+        caso("a falha aparece só na linha do TSE, com nome e link, e não na das capitais, dos municípios ou dos tribunais",
+             list(por_fonte) == ["federal/tse"] and not sem_fonte and "Tribunal Superior Eleitoral" in nome[0] and nome[2].startswith("https://"))
+        # a conferência lê as recusas só por partes_recusadas (as de um lugar segurado); com 40 falhas destas, o total é o mesmo
+        with mock.patch.object(util, "ler_recusas", lambda: {f"{arq}{i}": ev for i in range(40)}):
+            partes = conferir.partes_recusadas()
+            com = conferir.checagens_segurados()
+        caso("a falha não conta alerta na conferência", bool(ev) and partes == [] and com == conferir.checagens_segurados([]))
+        # o 403 da rodada seguinte não apaga a falha, e não é anotado como formato mudado; o download certo apaga
+        novo_processo()
+        with mock.patch.object(util, "baixar", resposta(403)):
+            util.arquivo_eleitoral(URL, arq, 60, "Teste")
+        ainda = eventos().get(str(arq), {})
+        (tmp / "recusas_403.json").unlink()
+        novo_processo()
+        with mock.patch.object(util, "baixar", resposta(200, bruto)):
+            util.arquivo_eleitoral(URL, arq, 60, "Teste")
+        caso("a falha continua depois de um 403 e sai quando um download dá certo", ainda.get("texto") == ev.get("texto") and ainda.get("estado") == "recusado"
+             and eventos().get(str(arq), {}).get("estado") == "aceito" and situacao.recusas_ativas() == ({}, []))
+        # com defeito no meio (o zip abre, mas um arquivo dentro dele não), com e sem cópia
+        with zipfile.ZipFile(io.BytesIO(bruto)) as z:
+            i = z.getinfo("consulta_cand_2024_BRASIL.csv")
+            m = i.header_offset + 30 + len(i.filename) + i.compress_size // 2
+        torto = bruto[:m] + bytes(b ^ 255 for b in bruto[m:m + 8]) + bruto[m + 8:]
+        os.utime(arq, (time.time() - 70 * 86400,) * 2)
+        antes, dia = arq.read_bytes(), f"{datetime.fromtimestamp(arq.stat().st_mtime):%d/%m/%Y}"
+        novo_processo()
+        with mock.patch.object(util, "baixar", resposta(200, torto)):
+            util.arquivo_eleitoral(URL, arq, 60, "Teste")
+        ev = eventos().get(str(arq), {})
+        caso("arquivo novo com defeito no meio: fica a cópia, e a falha vai para a situação com a data dela",
+             arq.read_bytes() == antes and ev.get("estado") == "recusado" and ev.get("tipo") == "leitura" and f"fica a cópia de {dia}" in ev["texto"])
+        sem_copia = tmp / "cache" / "outra" / "consulta_cand_2024.zip"
+        novo_processo()
+        with mock.patch.object(util, "baixar", resposta(200, torto)):
+            try:
+                util.arquivo_eleitoral(URL, sem_copia, 60, "Teste")
+                erro = False
+            except util.ArquivoIndisponivel:
+                erro = True
+        caso("com defeito no meio e sem cópia: ArquivoIndisponivel, como antes, e a falha diz que não há cópia",
+             erro and not sem_copia.exists() and "sem cópia no cache" in eventos().get(str(sem_copia), {}).get("texto", ""))
+        # 403, site fora do ar e resposta que não é zip ficam só no log, como antes
+        (tmp / "recusas_exterior.json").unlink(missing_ok=True)
+        (tmp / "recusas_brasil.json").unlink(missing_ok=True)
+        for codigo, corpo in ((403, b""), (503, b""), (200, b"<html>")):
+            novo_processo()
+            with mock.patch.object(util, "baixar", resposta(codigo, corpo)):
+                util.arquivo_eleitoral(URL, arq, 60, "Teste")
+            (tmp / "recusas_403.json").unlink(missing_ok=True)
+        novo_processo()
+        with mock.patch.object(util, "baixar", resposta(200, bruto)), \
+                mock.patch.object(util, "so_colunas_usadas", mock.Mock(side_effect=OSError(28, "disco cheio", "/pasta/local"))):
+            util.arquivo_eleitoral(URL, arq, 60, "Teste")
+        caso("403, site fora do ar, resposta que não é zip e disco cheio: só no log, sem falha de leitura", eventos() == {} and arq.read_bytes() == antes)
         # uma coluna que mudou de nome: as outras ficam, e quem lê acusa a que falta (KeyError), como antes
         cab = ["DS_SITUACAO_NOVA" if c == "DS_SIT_TOT_TURNO" else c for c in CAB]
         novo_processo()
@@ -212,6 +280,19 @@ def executar():
              sorted(p.name for p in mudou) == ["bem_candidato_2024.zip", "consulta_cand_2024.zip"] and limpo(outro) and limpo(arq) and alheio.read_bytes() == b_alheio)
         caso("bens: as colunas usadas são lidas iguais", _lido(outro, "bem_candidato_2024_PI.csv", bens) == _lido(io.BytesIO(origem), "bem_candidato_2024_PI.csv", bens)
              and len(_lido(outro, "bem_candidato_2024_PI.csv", bens)) == 2)
+        # 8. só pelo nome exato, <tipo>_<ano>.zip
+        nomes = ["consulta_cand_complementar_2024.zip", "consulta_cand_2024_BRASIL.zip", "consulta_cand_.zip", "xconsulta_cand_2024.zip", "consulta_cand_2024.zip.zip",
+                 "bem_candidato_retificadora_2024.zip", "consulta_cand_24.zip"]
+        dela = tmp / "exato" / "bens"
+        cheios = {n: _zip(dela / n) for n in nomes + ["consulta_cand_2018.zip", "bem_candidato_2026.zip"]}
+        novo_processo()
+        mudou = getattr(util, "acertar_cache_tse", lambda p: [])(tmp / "exato")
+        caso("só consulta_cand_AAAA.zip e bem_candidato_AAAA.zip são acertados; nome parecido fica inteiro",
+             sorted(p.name for p in mudou) == ["bem_candidato_2026.zip", "consulta_cand_2018.zip"] and all((dela / n).read_bytes() == cheios[n] for n in nomes))
+        novo_processo()
+        with mock.patch.object(util, "baixar", resposta(200, bruto)):
+            util.arquivo_eleitoral(URL, dela / "consulta_cand_complementar_2025.zip", None, "Teste")
+        caso("download com nome parecido: gravado como veio", (dela / "consulta_cand_complementar_2025.zip").read_bytes() == bruto)
     main = (pasta.parent / "coletar.py").read_text(encoding="utf-8")
     caso("coletar.py acerta a pasta antes de qualquer etapa", 0 < main.find("acertar_cache_tse()") < main.find('if args.etapa in ("brasil", "montar")'))
 

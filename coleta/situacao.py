@@ -178,7 +178,7 @@ def _fontes_da_recusa(arquivo, ev):
 
 ROTULO_RECUSA = {"cobertura": "Recusado por perda de cobertura (fica o dado anterior)",
                  "trava": "Segurado pela trava da montagem (não passaria na conferência; fica a parte anterior)",
-                 "leitura": "Leitura que falhou (fica a cópia no Git)"}
+                 "leitura": "Leitura que falhou (fica a cópia anterior)"}
 
 
 def recusas_ativas():
@@ -500,8 +500,11 @@ def _nomes_e_links():
     # mostrava a chave interna ("federal/municipios") no lugar do nome
     from .municipios import PAGINA_SICONFI
     from .renda import FONTE as FONTE_RENDA
+    from .util import FONTE_TSE
     saida["federal/municipios"] = ("Câmaras Municipais de todas as cidades: custo da Câmara (Tesouro Nacional, Siconfi), "
                                    "vereadores eleitos (TSE) e salário médio da cidade (IBGE)", None, PAGINA_SICONFI)
+    # só entra na lista quando o arquivo novo não se leu (util.arquivo_eleitoral), até um download dar certo
+    saida[FONTE_TSE] = ("Candidaturas e bens declarados (Tribunal Superior Eleitoral)", None, "https://dadosabertos.tse.jus.br/")
     saida["federal/renda"] = ("Renda de quem trabalha no Brasil (IBGE, PNAD Contínua)", None, FONTE_RENDA)
     for sigla, m in _ler("judiciario.json").get("meta", {}).get("orgaos", {}).items():
         saida[f"judiciario/{sigla.lower()}"] = (m.get("n") or sigla, None, m.get("fonte"))
