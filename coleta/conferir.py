@@ -90,11 +90,14 @@ def comparar_cota_senado(sens_cmp, ceaps_bruto):
             # guardado ficaria vazio)
             if p["em_exercicio"] and any(abs(nossa - x) >= 1 for x in oficiais) and senado.recursos_antigos(cod, ano):
                 try:
-                    novos = [x for x in ((d.get("cotas") or {}).get("totalValor") for d in senado.ler_recursos(cod, ano))
-                             if x is not None]
-                    relidos.append(f"{p['nome']} {ano}: {', '.join(f'{x:,.2f}' for x in oficiais)} → "
-                                   f"{', '.join(f'{x:,.2f}' for x in novos) or 'sem total (fica o guardado)'}")
-                    oficiais = novos or oficiais
+                    lidos = senado.ler_recursos(cod, ano)
+                    if lidos is None:  # 404 num ano fechado: o total guardado fica, e a diferença vale
+                        relidos.append(f"{p['nome']} {ano}: a API não deu o total (fica o guardado)")
+                    else:
+                        novos = [x for x in ((d.get("cotas") or {}).get("totalValor") for d in lidos) if x is not None]
+                        relidos.append(f"{p['nome']} {ano}: {', '.join(f'{x:,.2f}' for x in oficiais)} → "
+                                       f"{', '.join(f'{x:,.2f}' for x in novos) or 'sem total (fica o guardado)'}")
+                        oficiais = novos or oficiais
                 except Exception as e:  # noqa: BLE001 - o Senado fora do ar não derruba a conferência
                     relidos.append(f"{p['nome']} {ano}: o total não pôde ser lido de novo ({type(e).__name__})")
             for oficial in oficiais:

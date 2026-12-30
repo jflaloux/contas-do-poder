@@ -4582,6 +4582,24 @@ def _senado_ano_fechado(caso):
                 senado._recursos(("1", fechado))
         caso(f"Senado: a coleta {'relê' if esperado else 'não relê'} o ano fechado com o total "
              f"{'mais velho' if mais_velho else 'mais novo'} que a lista da cota", pedido.call_count == esperado)
+    # a API responde 404 (o senador saiu entre as leituras): num ano fechado, o total guardado não vira uma lista vazia
+    def nao_achou():
+        e = requests.HTTPError("404 (teste)")
+        e.response = mock.Mock(status_code=404)
+        return e
+    (total, difs, _, _, relidos), pedidos, guardado = conferir_um(fechado, resposta=nao_achou())
+    caso("Senado: 404 na releitura de um ano fechado na conferência: o total guardado fica, e a diferença vale",
+         pedidos == 1 and difs == 1 and guardado == [{"cotas": {"totalValor": 1000.0}}] and "não deu o total" in relidos[0])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        rec = montar(tmp, fechado, 1000.0, True)
+        pedido = mock.Mock(side_effect=nao_achou())
+        with mock.patch.object(senado, "C", tmp / "senado"), mock.patch.object(senado, "baixar", pedido):
+            senado._recursos(("1", fechado))
+            senado._recursos(("1", fechado))
+        guardado = json.loads(rec.read_text(encoding="utf-8"))
+    caso("Senado: 404 na releitura de um ano fechado na coleta: o total guardado fica, e não se pede de novo na mesma lista",
+         guardado == [{"cotas": {"totalValor": 1000.0}}] and pedido.call_count == 1)
 
 
 if __name__ == "__main__":

@@ -319,10 +319,14 @@ def ceaps():
 # conferência deu 8 diferenças em 29/12/2026 (relido o total, as 8 batem). O ano fechado passa a ser relido quando o arquivo dele
 # é mais velho que a lista da cota do mesmo ano (que ceaps() baixa de novo a cada 30 dias).
 def recursos_antigos(cod, ano):
-    """True se o total guardado do senador no ano fechado é mais velho que a lista da cota (CEAPS) daquele ano."""
+    """True se o total guardado do senador no ano fechado é mais velho que a lista da cota (CEAPS) daquele ano. A releitura
+    que a API respondeu com 404 (marca {cod}_{ano}.404, ler_recursos) conta como leitura: não se pede de novo até a lista mudar."""
     arq, ceaps_ano = C / "recursos" / f"{cod}_{ano}.json", C / "ceaps" / f"{ano}.json"
-    return (ano < HOJE.year and arq.exists() and ceaps_ano.exists()
-            and arq.stat().st_mtime < ceaps_ano.stat().st_mtime)
+    if not (ano < HOJE.year and arq.exists() and ceaps_ano.exists()):
+        return False
+    marca = arq.with_suffix(".404")
+    lido = max(arq.stat().st_mtime, marca.stat().st_mtime if marca.exists() else 0)
+    return lido < ceaps_ano.stat().st_mtime
 
 
 def _recursos(tarefa):
@@ -335,12 +339,17 @@ def _recursos(tarefa):
 
 
 def ler_recursos(cod, ano):
-    """Lê de novo o "recursos utilizados" do senador no ano e guarda no cache. Devolve o que leu."""
+    """Lê de novo o "recursos utilizados" do senador no ano e guarda no cache. Devolve o que leu. A API responde 404 para quem
+    não está em exercício: num ano fechado com o total já guardado, o 404 não grava a lista vazia por cima (o guardado fica,
+    a marca {cod}_{ano}.404 anota a tentativa para recursos_antigos) e devolve None."""
     arq = C / "recursos" / f"{cod}_{ano}.json"
     try:
         d = baixar(f"{ADM}/senadores/{cod}/recursos-utilizados", params={"ano": ano}).json()
     except requests.HTTPError as e:
         if e.response is not None and e.response.status_code == 404:
+            if ano < HOJE.year and arq.exists():
+                arq.with_suffix(".404").write_text(HOJE.isoformat(), encoding="utf-8")
+                return None
             d = {"data": []}
         else:
             raise
