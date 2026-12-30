@@ -1066,7 +1066,7 @@ def _posse_segurada(caso):
     est = G.como_planejado(real)
     caso("sem estado segurado, o planejado é o próprio arquivo", G.como_planejado(est) == est and not any("posse_segurada" in e for e in est))
     montar = lambda estados, dia: {e["uf"]: json.loads(json.dumps(e)) for e in G.montar(estados, dia)}
-    sem_el = lambda e: {k: v for k, v in e.items() if k != "el"}
+    sem_el = lambda e: {**{k: v for k, v in e.items() if k != "el"}, "mf": {k: v for k, v in (e.get("mf") or {}).items() if k != "nota"}}
     vespera, dias = montar(est, date(2027, 1, 5)), (DEPOIS, date(2027, 1, 7))
     for uf in ("AL", "RJ", "SP", "MS"):
         plano = next(e for e in est if e["uf"] == uf)
@@ -1084,13 +1084,17 @@ def _posse_segurada(caso):
                 caso(f"{uf} {quando}, {dia}: os outros 26 já trocaram", all(m[u] == certo[u] and m[u]["gov"]["de"] >= POSSE for u in m if u != uf))
                 caso(f"{uf} {quando}, {dia}: o eleito só com a data nova", (m[uf].get("el") or {}).get("de") == (None if quando == S.SEM_DATA else quando))
                 caso(f"{uf} {quando}, {dia}: 06/01/2027 não sobra como dia da posse",
-                     "2027-01-06" not in json.dumps([m[uf]["oc"], (m[uf].get("el") or {}).get("oc")])
-                     and "06/01/2027" not in json.dumps([m[uf]["notas"], m[uf]["oc"], (m[uf].get("el") or {}).get("notas"), (m[uf].get("el") or {}).get("oc")]))
+                     not re.search("2027-01-06|06/01/2027", re.sub(r"a partir de 06/01/2027", "", json.dumps(m[uf]))))
             caso(f"{uf} {quando}: desfazer devolve o planejado", S.segurar(preso, POSSE) == plano and G.como_planejado(com) == est)
             caso(f"{uf} {quando}: a outra ordem parte sempre do planejado",
                  S.segurar(preso, "2027-01-15")["ocupantes"] == S.segurar(plano, "2027-01-15")["ocupantes"])
         dia8 = montar([S.segurar(plano, "2027-01-08") if e is plano else e for e in est], date(2027, 1, 8))[uf]
         caso(f"{uf}: no dia novo, troca para o eleito, com o dia certo", dia8["gov"]["id"] == vespera[uf]["el"]["gov"]["id"] and dia8["gov"]["de"] == "2027-01-08" and "el" not in dia8)
+    from .folhas_estaduais import NOTAS
+    citam = sorted(uf for uf, n in NOTAS.items() if "06/01/2027" in n)
+    caso(f"as notas da folha com o dia da posse ({citam}) são as que o estado segurado troca", bool(citam) and all(
+        "06/01/2027" not in G.nota_segurada({"posse_segurada": {"dia": d}}, NOTAS[uf]) and G.nota_segurada({}, NOTAS[uf]) == NOTAS[uf]
+        for uf in citam for d in (None, "2027-01-08")))
     # os três arquivos, a tarefa de 06/01 e os bens, numa cópia
     orig = G.ARQUIVO, G.SAIDA, S.BENS
     with tempfile.TemporaryDirectory() as tmp:
