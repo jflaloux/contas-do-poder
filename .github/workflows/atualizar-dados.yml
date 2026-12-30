@@ -107,8 +107,9 @@ jobs:
           python -m coleta.testes_rodada
           python -m coleta.testes_padronizar
           python -m coleta.testes_posse
+          python -m coleta.testes_tse_cache
 
-      - name: Retomar - buscar o trabalho da rodada que não salvou (no cache privado do repositório)
+      - name: Retomar - buscar o trabalho da rodada que não salvou (no cache do GitHub Actions)
         if: ${{ inputs.retomar }}
         uses: actions/cache/restore@v6
         with:
@@ -251,7 +252,9 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
-          # o pacote vai para o cache privado do repositório (não para um artefato: o de repositório público é baixável por qualquer conta)
+          # o pacote vai para o cache do GitHub Actions, não para um artefato (o de repositório público é baixável por qualquer conta).
+          # O cache pode ser lido por outras execuções do repositório: não é lugar para dado reservado, e dos arquivos do TSE ele
+          # guarda só as colunas usadas (util.COLUNAS_TSE)
           # (com o -e do GitHub, "comando; rc=$?" sairia no próprio comando)
           python -m coleta.retomada guardar "$RUNNER_TEMP/trabalho" && rc=0 || rc=$?
           if [ "$rc" = 0 ]; then echo "pacote=sim" >> "$GITHUB_OUTPUT"

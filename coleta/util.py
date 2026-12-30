@@ -693,6 +693,104 @@ def anotar_leitura(caminho, erro=None, fonte=None, **extra):
         _anotar(rel, {"estado": "aceito", "quando": _agora_iso(), "fonte": fonte})
 
 
+# Dos arquivos do TSE, o cache guarda só as colunas usadas pelos robôs (todos leem pelo nome da coluna; testes_tse_cache
+# confere). Coluna nova num robô: acrescentar aqui e trocar o nome do arquivo no cache, porque as cópias antigas não a têm.
+COLUNAS_TSE = {
+    "consulta_cand": frozenset({"CD_CARGO", "CD_ELEICAO", "DS_GENERO", "DS_SITUACAO_CANDIDATURA", "DS_SIT_TOT_TURNO", "DT_ELEICAO",
+                                "NM_CANDIDATO", "NM_UE", "NM_URNA_CANDIDATO", "NR_TURNO", "SG_PARTIDO", "SG_UE", "SG_UF",
+                                "SQ_CANDIDATO"}),
+    "bem_candidato": frozenset({"CD_ELEICAO", "CD_TIPO_BEM_CANDIDATO", "SQ_CANDIDATO", "VR_BEM_CANDIDATO"}),
+}
+_colunas_conferidas = set()  # (caminho, tamanho, data) das cópias já conferidas neste processo
+
+
+def _colunas_do_arquivo(caminho):
+    """As colunas que ficam no cache de um zip do TSE, pelo nome do arquivo (None: não é um deles)."""
+    nome = Path(caminho).name
+    return next((c for tipo, c in COLUNAS_TSE.items() if nome.startswith(f"{tipo}_") and nome.endswith(".zip")), None)
+
+
+def so_colunas_usadas(origem, destino, colunas):
+    """Grava em `destino` o zip de `origem` (caminho ou arquivo aberto) com os mesmos arquivos e, nos CSVs, só `colunas` (as
+    que existirem, na ordem da fonte). ValueError se um CSV não tem nenhuma delas: o formato mudou, e um arquivo sem
+    colunas passaria por um arquivo sem candidatos."""
+    import csv
+    import io
+    import zipfile
+    with zipfile.ZipFile(origem) as de, zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as para:
+        for item in de.infolist():
+            if item.is_dir():
+                continue
+            novo = zipfile.ZipInfo(item.filename, item.date_time)
+            novo.compress_type = zipfile.ZIP_DEFLATED
+            if not item.filename.lower().endswith(".csv"):
+                para.writestr(novo, de.read(item))
+                continue
+            with de.open(item) as f, para.open(novo, "w", force_zip64=True) as g, \
+                    io.TextIOWrapper(g, encoding="latin1", newline="") as saida:
+                leitor = csv.reader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";")
+                cab = next(leitor, None)
+                if cab is None:
+                    continue
+                ficam = [i for i, c in enumerate(cab) if c in colunas]
+                if not ficam:
+                    raise ValueError(f"{item.filename}: nenhuma das colunas conhecidas no cabeçalho")
+                grava = csv.writer(saida, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\n")
+                grava.writerow([cab[i] for i in ficam])
+                grava.writerows([linha[i] if i < len(linha) else "" for i in ficam] for linha in leitor if linha)
+
+
+def _erros_de_zip():
+    import csv
+    import zipfile
+    import zlib
+    return (OSError, ValueError, EOFError, zipfile.BadZipFile, zlib.error, csv.Error, NotImplementedError, AttributeError)
+
+
+def acertar_colunas_tse(caminho):
+    """A cópia do cache guardada antes desta regra (com todas as colunas) passa a ter só as usadas, no lugar, sem baixar de
+    novo e com a mesma data (a idade da cópia continua a do download, para o prazo de arquivo_eleitoral). A cópia que não se
+    lê inteira fica como está, com aviso: quem a usa já sabe o que fazer com ela. True se o arquivo mudou."""
+    import csv
+    import io
+    import os
+    import zipfile
+    caminho, colunas = Path(caminho), _colunas_do_arquivo(caminho)
+    if colunas is None:
+        return False
+    tmp = caminho.with_name(f".novo.{caminho.name}")
+    try:
+        st = caminho.stat()
+        chave = (str(caminho), st.st_size, st.st_mtime_ns)
+        if chave in _colunas_conferidas:
+            return False
+        _colunas_conferidas.add(chave)
+
+        def cabecalho(z, nome):
+            with z.open(nome) as f:
+                return next(csv.reader(io.TextIOWrapper(f, encoding="latin1"), delimiter=";"), [])
+        with zipfile.ZipFile(caminho) as z:
+            if all(colunas.issuperset(cabecalho(z, n)) for n in z.namelist() if n.lower().endswith(".csv")):
+                return False
+        so_colunas_usadas(caminho, tmp, colunas)
+        os.utime(tmp, ns=(st.st_atime_ns, st.st_mtime_ns))
+        tmp.replace(caminho)
+        log(f"  {caminho.parent.name}/{caminho.name}: a cópia do cache ficou só com as colunas usadas")
+        return True
+    except _erros_de_zip() as e:
+        log(f"  {caminho.parent.name}/{caminho.name}: a cópia do cache não se leu inteira ({type(e).__name__}); fica como está")
+        return False
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def acertar_cache_tse(pasta=None):
+    """acertar_colunas_tse em todos os zips do TSE de dados/cache (coletar.py, no começo de cada etapa): também os que a etapa
+    não usa, porque o workflow guarda a pasta inteira."""
+    from .config import CACHE
+    return [a for tipo in COLUNAS_TSE for a in sorted(Path(pasta or CACHE).glob(f"*/{tipo}_*.zip")) if acertar_colunas_tse(a)]
+
+
 def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", timeout=600):
     """Um arquivo do TSE (zip de candidaturas ou de bens, cdn.tse.jus.br) em `destino`, no cache, baixado de novo quando passa
     de `dias` dias (None: só quando falta). O arquivo de eleição encerrada quase não muda (eleição suplementar, decisão da
@@ -702,7 +800,9 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
     em qualquer execução. Em 22/12/2026, o zip de candidatos de 2024 (de 20/10) tinha passado dos 60 dias, o TSE respondeu
     403 ao GitHub, e 18 capitais ficaram sem montar com a cópia ali. Zip que não abre (cortado ou estragado, zip_abre) não
     conta como cópia: é pedido de novo e, se o pedido falhar, ArquivoIndisponivel (quem chama usa a cópia que tiver, como a
-    dos candidatos das capitais no Git); o download novo só substitui a cópia se abrir."""
+    dos candidatos das capitais no Git); o download novo só substitui a cópia se abrir. No cache ficam só as colunas usadas
+    (COLUNAS_TSE): as outras saem antes de o arquivo ser gravado, e a cópia antiga é acertada na primeira leitura."""
+    import io
     from urllib.parse import urlsplit
     destino = Path(destino)
     e_zip = urlsplit(url).path.lower().endswith(".zip")
@@ -710,6 +810,8 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
     if destino.exists() and not copia and str(destino) not in _zips_avisados:
         _zips_avisados.add(str(destino))  # o aviso sai uma vez por processo
         log(f"  {rotulo}: a cópia {destino.name} não abre (zip cortado ou estragado): não serve como cópia")
+    if copia:
+        acertar_colunas_tse(destino)
     if copia and (dias is None or cache_valido(destino, dias)):
         return destino
     try:
@@ -728,7 +830,15 @@ def arquivo_eleitoral(url, destino: Path, dias=None, rotulo="Arquivo do TSE", ti
             raise ValueError(f"a resposta de {url} não é um arquivo zip")
         destino.parent.mkdir(parents=True, exist_ok=True)
         tmp = destino.with_name(f".novo.{destino.name}")
-        tmp.write_bytes(conteudo)
+        colunas = _colunas_do_arquivo(destino) if e_zip else None
+        if colunas is None:
+            tmp.write_bytes(conteudo)
+        else:
+            try:
+                so_colunas_usadas(io.BytesIO(conteudo), tmp, colunas)
+            except _erros_de_zip() as e:
+                tmp.unlink(missing_ok=True)
+                raise ValueError(f"o zip baixado de {url} não abre ou mudou de formato ({type(e).__name__}: {e})") from e
         if e_zip and not zip_abre(tmp):
             tmp.unlink(missing_ok=True)
             raise ValueError(f"o zip baixado de {url} não abre (cortado no download?)")
