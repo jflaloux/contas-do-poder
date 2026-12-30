@@ -710,6 +710,14 @@ const PAGINAS = [
   { nome: "estado-al-posse-2027", url: "/governador/al", ...(new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date()) < "2027-01-06" ? { pagina: [/Eleito para 2027–2030: JHC \(PSDB\), com posse em 06\/01\/2027/], ter: [["#gov-eleito", 1]] } : { semPagina: [/Eleito para 2027–2030/] }) },
   // o app.js troca pela data do navegador: com a posse "já passada" no arquivo, o eleito vira o governador e quem saiu vai para o histórico, uma linha só para o reeleito
   // a troca pelo relógio do próprio navegador (hoje em Brasília = relógio - 3 h): 05/01/2027 23:30 e 21:00 (já é 06/01 em UTC) ainda são a véspera; 06/01 00:30 é a posse
+  // a coluna "Desde" no app: em Mato Grosso do Sul, o valor que começa na posse sai com o dia (06/01/2027); em Pernambuco, que começa no dia 1º, o mês
+  ...[["ms", "06/01/2027", "jan/2027"], ["pe", "jan/2027", "01/01/2027"]].map(([uf, quer, nunca]) => {
+    const n = lerDados("governadores.json").e.find((e) => e.uf === uf.toUpperCase()).h.filter((x) => x[1] === 202701).length;
+    return { nome: `governador-desde-dia-${uf}`, url: `/governador/${uf}`,
+      depois: `(() => { const c = [...document.querySelectorAll("#governador table.tabela-gov")].filter((t) => t.tHead && /^Desde/.test(t.tHead.textContent)).concat([...document.querySelectorAll("#governador details.tabela table.tabela-gov")])
+        .flatMap((t) => [...t.tBodies[0].rows].map((r) => r.cells[0].textContent.replace("mantém o valor", "").trim()));
+        const tem = c.filter((x) => x === "${quer}").length; return tem >= ${n} && !c.includes("${nunca}") ? [] : ["coluna Desde: " + c.join(" ")]; })()` };
+  }),
   { nome: "posse-relogio-0501-2330", url: "/governador/al", relogio: "2027-01-05T23:30:00-03:00", pagina: [/Eleito para 2027–2030: JHC/], ter: [["#gov-eleito", 1]],
     depois: `(() => { const h1 = document.querySelector("h1"); return h1 && h1.textContent.trim() === "${AL_GOV.gov.n}" ? [] : ["o h1 devia ser ${AL_GOV.gov.n}: " + (h1 && h1.textContent)]; })()` },
   { nome: "posse-relogio-0501-2100-utc-ja-06", url: "/governador/al", relogio: "2027-01-05T21:00:00-03:00", pagina: [/Eleito para 2027–2030: JHC/], ter: [["#gov-eleito", 1]],

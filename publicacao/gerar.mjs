@@ -1092,6 +1092,12 @@ function diaNaNorma(v) {
   const m = String(v[3] || "").match(/a partir de \d{1,2}º?\/(\d{2})\/(\d{4})/);
   return !!m && Number(m[2]) * 100 + Number(m[1]) === v[1];
 }
+// A coluna "Desde" da tabela do salário: quando a norma da linha diz "a partir de DD/MM/AAAA" no mês da linha e o dia não é o 1º, a data inteira (até a
+// posse, "jan/2027" seria lido como valor em vigor desde o dia 1º); nos outros casos, o mês
+function diaDoDesde(norma, mes) {
+  const m = String(norma || "").match(/a partir de (\d{1,2})º?\/(\d{2})\/(\d{4})/);
+  return m && Number(m[1]) !== 1 && Number(m[3]) * 100 + Number(m[2]) === mes ? `${m[1].padStart(2, "0")}/${m[2]}/${m[3]}` : null;
+}
 // A linha sobre o eleito, até a posse: "Eleito para 2027–2030: Fulano (PT), com posse em 06/01/2027. Vice: ..." (e o valor de jan/2027, quando a lei do mandato novo muda)
 function textoEleito(e, curto) {
   const el = e.el;
@@ -1148,7 +1154,7 @@ function governadorHTML(e) {
     + tabelaG(`Quem governou ${aUF(uf)} desde 2023`, [["Quem"], ["Cargo"], ["De"], ["Até"]], juntarOc(e.oc).map((q) => `<tr><td><strong>${esc(q.n)}</strong>${q.pt ? ` (${esc(q.pt)})` : ""}${q.obs || q.u ? `<small class="tabela-gov__obs">${[q.obs ? esc(q.obs) : "", q.u ? linkExt(q.u, "Fonte oficial") : ""].filter(Boolean).join(" ")}</small>` : ""}</td><td>${esc(({ gov: q.fem ? "Governadora" : "Governador", vice: q.fem ? "Vice-governadora" : "Vice-governador", exercicio: q.fem ? "Governadora em exercício" : "Governador em exercício" })[q.c] || q.c)}</td><td>${esc(dataBR(q.de))}</td><td>${q.ate ? esc(q.am ? mesIso(q.ate) : dataBR(q.ate)) : "hoje"}</td></tr>`)) + "</section>");
   // o salário ao longo do tempo (cada valor com a lei ou a fonte), do mais antigo para o mais recente, como no app.js
   const cargoH = { gov: fem ? "Governadora" : "Governador", vice: e.vice && e.vice.fem ? "Vice-governadora" : "Vice-governador", exercicio: "Governador em exercício", sec: "Secretário de Estado" };
-  const linhaH = (x) => { const f = fonteImprensaG(x[3], x[4], x[5]); return `<tr><td>${x[6] === 1 ? "não confirmado" : `${esc(mesNum(x[1]))}${repeteValor(e.h, x) ? '<small class="tabela-gov__obs">mantém o valor</small>' : ""}`}</td><td>${esc(cargoH[x[0]] || x[0])}</td><td class="num">${esc(brl(x[2]))}</td><td>${esc(CONF_G[x[3]] || x[3])}</td><td>${f ? `${esc(f)} ` : `${esc(x[4])} `}${linkExt(x[5], f ? "ver a notícia" : "fonte")}</td></tr>`; };
+  const linhaH = (x) => { const f = fonteImprensaG(x[3], x[4], x[5]); return `<tr><td>${x[6] === 1 ? "não confirmado" : `${esc(diaDoDesde(x[4], x[1]) || mesNum(x[1]))}${repeteValor(e.h, x) ? '<small class="tabela-gov__obs">mantém o valor</small>' : ""}`}</td><td>${esc(cargoH[x[0]] || x[0])}</td><td class="num">${esc(brl(x[2]))}</td><td>${esc(CONF_G[x[3]] || x[3])}</td><td>${f ? `${esc(f)} ` : `${esc(x[4])} `}${linkExt(x[5], f ? "ver a notícia" : "fonte")}</td></tr>`; };
   partes.push(`<section class="bloco" id="gov-historico"><h2 class="h3">O salário ao longo do tempo</h2>`
     + tabelaG(`O salário ao longo do tempo ${deUF(uf)}`, [["Desde"], ["Cargo"], ["Valor por mês", true], ["Origem"], ["Lei ou fonte"]], e.h.map(linhaH))
     + `<p class="nota">${notaDesde(e.h)}</p></section>`);

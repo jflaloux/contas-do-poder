@@ -3686,6 +3686,12 @@
     const m = String(v[3] || "").match(/a partir de \d{1,2}º?\/(\d{2})\/(\d{4})/);
     return !!m && Number(m[2]) * 100 + Number(m[1]) === v[1];
   }
+  // A coluna "Desde" da tabela do salário: quando a norma da linha diz "a partir de DD/MM/AAAA" no mês da linha e o dia não é o 1º, a data inteira (até a
+  // posse, "jan/2027" seria lido como valor em vigor desde o dia 1º); nos outros casos, o mês
+  function diaDoDesde(norma, mes) {
+    const m = String(norma || "").match(/a partir de (\d{1,2})º?\/(\d{2})\/(\d{4})/);
+    return m && Number(m[1]) !== 1 && Number(m[3]) * 100 + Number(m[2]) === mes ? `${m[1].padStart(2, "0")}/${m[2]}/${m[3]}` : null;
+  }
   // a linha sobre o eleito, até a posse (a mesma de textoEleito, no gerar.mjs)
   function textoEleito(e, curto) {
     const el = e.el;
@@ -3994,7 +4000,7 @@
     const linhaHist = (x) => {
       const fi = fonteImprensa(x[3], x[4], x[5]);
       return h("tr", null,
-        h("td", null, x[6] === 1 ? "não confirmado" : [fmtMes(x[1]), repeteValor(e.h, x) ? h("small", { class: "tabela-gov__obs" }, "mantém o valor") : null]), h("td", null, cargoTxt(x[0])), h("td", { class: "num" }, reaisC(x[2])), h("td", null, seloConf(x[3])),
+        h("td", null, x[6] === 1 ? "não confirmado" : [diaDoDesde(x[4], x[1]) || fmtMes(x[1]), repeteValor(e.h, x) ? h("small", { class: "tabela-gov__obs" }, "mantém o valor") : null]), h("td", null, cargoTxt(x[0])), h("td", { class: "num" }, reaisC(x[2])), h("td", null, seloConf(x[3])),
         h("td", { style: "white-space:normal;min-width:16rem" }, fi ? fi.texto : x[4], " ", h("a", { href: x[5], target: "_blank", rel: "noopener" }, fi ? "ver\u00a0a\u00a0notícia\u00a0↗" : "fonte\u00a0↗")));
     };
     const fonteGovV = fonteImprensa(e.v[2], e.v[3], e.v[4]);

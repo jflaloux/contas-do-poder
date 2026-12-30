@@ -698,6 +698,29 @@ try {
   srv.kill();
   fs.rmSync(TMP, { recursive: true, force: true });
 }
+// a coluna "Desde" de "O salário ao longo do tempo", nos 27 estados: o mês, ou a data inteira quando a norma da linha começa no meio do mês
+{
+  const MESES_D = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"], mes = (m) => `${MESES_D[(m % 100) - 1]}/${Math.floor(m / 100)}`;
+  const esperado = (x) => {
+    if (x[6] === 1) return "não confirmado";
+    const d = /a partir de (\d{1,2})º?\/(\d\d)\/(\d{4})/.exec(String(x[4]));
+    return d && Number(d[1]) !== 1 && Number(d[3] + d[2]) === x[1] ? `${d[1].padStart(2, "0")}/${d[2]}/${d[3]}` : mes(x[1]);
+  };
+  const ruins = [], inteiras = [];
+  let ms = null;
+  for (const e of lerDados("governadores.json").e) {
+    const h = fs.readFileSync(path.join(PUBLICAR, `governador/${e.uf.toLowerCase()}.html`), "utf8");
+    const tabela = ((h.match(/id="gov-historico"[\s\S]*?<\/section>/) || [""])[0].match(/<tbody>[\s\S]*?<\/tbody>/) || [""])[0];
+    const tem = [...tabela.matchAll(/<tr><td>([\s\S]*?)<\/td>/g)].map((m) => m[1].replace(/<small[\s\S]*?<\/small>/g, "").trim());
+    const deve = e.h.map(esperado);
+    if (tem.join("|") !== deve.join("|")) ruins.push(`${e.uf}: ${tem.join(" ")} ≠ ${deve.join(" ")}`);
+    tem.filter((t) => /^\d\d\//.test(t)).forEach((t) => inteiras.push(`${e.uf} ${t}`));
+    if (e.uf === "MS" && e.h.some((x) => x[1] === 202701)) ms = { tem, n: e.h.filter((x) => x[1] === 202701).length };
+  }
+  confere(`"Desde" nos 27 estados: o mês, e a data inteira só onde a norma começa no meio do mês (${inteiras.join(", ") || "nenhuma"})`, ruins.length === 0, ruins.slice(0, 3).join(" · "));
+  if (ms) confere(`"Desde" em Mato Grosso do Sul: o valor da posse sai com 06/01/2027, e nenhuma linha com "jan/2027"`, ms.tem.filter((t) => t === "06/01/2027").length === ms.n && !ms.tem.includes("jan/2027"), ms.tem.join(" "));
+}
+
 // o conteúdo no HTML pronto contra a página viva (amostra de pessoas e cidades): roda sempre junto
 {
   console.log("\n-- conteudo.mjs: o HTML pronto de pessoas e cidades contra a página viva");
