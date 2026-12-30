@@ -277,6 +277,61 @@ PESO_FALHA = 10        # checagem de sanidade que falha: trava a publicação au
 PESO_TROCA_FOLHA = 3   # mais gente no cargo do que cadeiras onde não há lista oficial de exercício: alerta, não trava sozinho
 
 
+PARTES_DA_BASE = {"camara": "dep-", "senado": "sen-", "executivo": "exe-"}  # como padronizar.PARTES
+
+
+def _linhas_da_parte(lanc, prefixo):
+    """As linhas de uma parte da base, para comparar duas bases valor por valor: contagem de (político, ano, mês, grupo,
+    categoria, descrição, valor em centavos, rateado)."""
+    from collections import Counter
+    d = lanc[lanc["id_politico"].astype(str).str.startswith(prefixo)]
+    return Counter(zip(d["id_politico"], d["ano"].astype(int), d["mes"].fillna(0).astype(int), d["grupo"], d["categoria"],
+                       d["descricao"].fillna(""), (d["valor"].astype(float) * 100).round().astype("int64"),
+                       d["rateado"].astype(str)))
+
+
+def partes_seguradas(base_ant, lanc, lanc_publicado):
+    """As partes da base que ficaram como na base anterior (metadados.json, base_anterior) comparadas com a base publicada
+    (a do último commit, `lanc_publicado`; None se não deu para ler): [(parte, igual, texto)], igual None sem a publicada.
+    A parte segurada tem de ser a publicada, linha por linha: a conferência não compara a cota dela com os sites oficiais (já
+    foi conferida quando foi publicada), e uma base anterior trocada passaria sem ninguém ver (na retomada de 29/12/2026, a
+    base do pacote, que tinha reprovado, teria ficado no lugar da publicada)."""
+    saida = []
+    for casa, b in sorted(base_ant.items()):
+        prefixo = PARTES_DA_BASE.get(casa)
+        dia = (b.get("dados_de") or "?")[:10]
+        if prefixo is None:
+            saida.append((casa, False, f"{casa}: parte desconhecida na base anterior (dados de {dia})"))
+            continue
+        if lanc_publicado is None:
+            saida.append((casa, None, f"{casa} (dados de {dia}): a base do último commit não abriu, e a parte não foi comparada"))
+            continue
+        agora, publicada = _linhas_da_parte(lanc, prefixo), _linhas_da_parte(lanc_publicado, prefixo)
+        if agora == publicada:
+            saida.append((casa, True, f"{casa} (dados de {dia}): igual à base publicada, linha por linha "
+                                      f"({sum(agora.values())} lançamentos)"))
+        else:
+            so_agora, so_publicada = agora - publicada, publicada - agora
+            pessoas = sorted({k[0] for k in so_agora} | {k[0] for k in so_publicada})
+            saida.append((casa, False, f"{casa} (dados de {dia}): DIFERENTE da base publicada ({sum(so_agora.values())} "
+                                       f"lançamentos só nesta base, {sum(so_publicada.values())} só na publicada; "
+                                       f"{len(pessoas)} pessoas, ex.: {', '.join(pessoas[:5])})"))
+    return saida
+
+
+def _base_publicada():
+    """Os lançamentos da base do último commit (HEAD), ou None."""
+    import io
+    from .padronizar import _do_head
+    b = _do_head("dados/processados/lancamentos.csv.gz")
+    if not b:
+        return None
+    try:
+        return pd.read_csv(io.BytesIO(b), compression="gzip")
+    except Exception:  # noqa: BLE001 - sem a base do commit, a parte não é comparada (1 alerta)
+        return None
+
+
 def checagem_cadeiras(lugar, vagas, no_cargo, lista_oficial, nota):
     """Checagem "no cargo <= cadeiras" (lista de (nome, valor, mínimo, peso)). Com a lista oficial de quem está em exercício,
     passar das cadeiras é erro nosso: falha (10 alertas, trava a rodada). Sem a lista, é a troca de titular e suplente na
@@ -500,14 +555,19 @@ def executar():
                    + (" Senado com número diferente de 3 em: " + ", ".join(f"{uf} ({n})" for uf, n in fora.items())
                       + " (vaga à espera do suplente, ou renúncia ainda não refletida na lista)." if fora else "") + "\n")
 
-    # partes da base que ficaram como na rodada anterior (coleta/padronizar.py): aviso, sem alerta (os números são os já conferidos)
+    # partes da base que ficaram como na rodada anterior (coleta/padronizar.py): os números são os já conferidos quando foram
+    # publicados, e por isso a parte tem de ser igual, linha por linha, à base do último commit; diferente é erro nosso e trava
+    # a publicação (PESO_FALHA); sem a base do commit para comparar, 1 alerta
     try:
         base_ant = ler_json(PROCESSADOS / "metadados.json").get("base_anterior") or {}
     except (OSError, ValueError):
         base_ant = {}
     if base_ant:
-        rel += ["**Partes da base com os dados da rodada anterior** (a coleta desta rodada falhou): "
-                + "; ".join(f"{c} (dados de {(b.get('dados_de') or '?')[:10]})" for c, b in sorted(base_ant.items())), ""]
+        rel += ["**Partes da base com os dados da rodada anterior** (a parte nova não entrou; o motivo está na situação):", ""]
+        for casa, igual, texto in partes_seguradas(base_ant, lanc, _base_publicada()):
+            problemas += 0 if igual else (1 if igual is None else PESO_FALHA)
+            rel.append(f"- {texto}" + ("" if igual else (" (1 alerta)" if igual is None else f" ({PESO_FALHA} alertas)")))
+        rel.append("")
 
     # 2. Cota da Câmara vs página oficial de cada deputado
     log("Conferência: cota da Câmara vs páginas oficiais (amostra)")

@@ -233,12 +233,19 @@ def executar():
             pd.DataFrame([(d, 2025, m, 40000.0) for d in range(1, 31) for m in range(1, 13)],
                          columns=["id_deputado", "ano", "mes", "total_site"]).to_csv(brutos / "camara_cota_site.csv", index=False)
             dep_antes = _soma(proc, "dep-")
+            lanc_antes = pd.read_csv(proc / "lancamentos.csv.gz")
             padronizar.executar()
             meta7 = json.loads((proc / "metadados.json").read_text(encoding="utf-8"))
             ba7 = meta7["base_anterior"].get("camara") or {}
             caso("trava da cota: a Câmara fica como na base anterior, com o motivo",
                  ba7.get("motivo", "").startswith("CotaForaDoOficial: a soma da cota não bate com o oficial (2025: "), True)
             caso("trava da cota: a Câmara continua com os valores da base anterior", _soma(proc, "dep-"), dep_antes)
+            from . import conferir
+            comparadas = {c: igual for c, igual, _ in conferir.partes_seguradas(
+                meta7["base_anterior"], pd.read_csv(proc / "lancamentos.csv.gz"), lanc_antes)} \
+                if hasattr(conferir, "partes_seguradas") else {}
+            caso("trava da cota: as partes seguradas ficam iguais à base de antes, linha por linha (a conferência não dá alarme falso)",
+                 comparadas, {c: True for c in meta7["base_anterior"]})
             erro7 = _situacao(proc, tmp)["federal/camara"]["erro"] or ""
             caso("trava da cota: a página de atualização diz que a Câmara ficou com os dados anteriores",
                  f"ficou com os dados de {_dia(ba7.get('dados_de') or '????-??-??')}" in erro7 and "cota não bate" in erro7, True)

@@ -291,7 +291,10 @@ armadilhas que não estão escritas em outro lugar.
   a etapa de presença e projetos roda longe da Câmara. Não é bloqueio do exterior: não passar a Câmara para `SO_BRASIL`.
 - Uma etapa que falha não pode derrubar a rodada: o `padronizar` monta cada parte (Câmara, Senado, governo federal) à parte
   e a que falha fica como na base anterior (`base_anterior` em `metadados.json`). Etapa nova que alimenta a base ou o site:
-  o mesmo cuidado (arquivo que falta = usar o anterior e marcar, nunca cair).
+  o mesmo cuidado (arquivo que falta = usar o anterior e marcar, nunca cair). A base anterior tem de ser a publicada: a
+  conferência não compara a cota da parte segurada com os sites e, por isso, confere que ela é igual à base do último commit,
+  linha por linha (`conferir.partes_seguradas`, 10 alertas se não for); na retomada, a base federal fica sempre a da `main`
+  (`retomada.BASE_FEDERAL`). Em 29/12/2026, sem isso, a retomada teria publicado a base que tinha reprovado.
 - Verba da Câmara do Recife (`vereadores/recife`): congelada em 27/10/2026, por decisão do Jean-François, porque o servidor da
   Câmara responde HTTP 500 à consulta da verba de ~14 vereadores em 2025 e ~22 em 2026 desde 20/10/2026 (também do Mac). É um
   congelamento só da verba (`"so_a_verba"` em `onde.CONGELADAS`): a folha e a lista de vereadores seguem; `recife.coletar()` não

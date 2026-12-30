@@ -1760,6 +1760,7 @@ def executar():
     _cota_formatos(caso)
     _cota_total_do_site(caso)
     _trava_da_cota(caso)
+    _partes_seguradas(caso)
     _senado_ano_fechado(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
@@ -4573,6 +4574,44 @@ def _trava_da_cota(caso):
          and "na base anterior" in erro)
     caso("trava da cota: ano pequeno (o que começa) e ano sem nenhum oficial não são comparados",
          trava(*dados(-1.0, por_mes=100.0)) is None and trava(dados(-1.0, anos=(2024,))[0], dados(1.0)[1].iloc[0:0], {}) is None)
+
+
+def _partes_seguradas(caso):
+    """A parte da base que ficou como na base anterior tem de ser a publicada (a do último commit), linha por linha e valor
+    por valor (conferir.partes_seguradas): diferente é erro nosso e trava a publicação."""
+    from . import conferir
+    comparar = getattr(conferir, "partes_seguradas", None)
+
+    def base(*linhas):
+        return pd.DataFrame(linhas, columns=["id_politico", "ano", "mes", "grupo", "categoria", "descricao", "valor", "rateado"])
+    publicada = base(("dep-1", 2025, 1, "custa", "cota_parlamentar", "Combustíveis", 0.3, False),
+                     ("dep-1", 2025, None, "ganha", "salario", "Subsídio", 100.0, True),
+                     ("sen-2", 2025, 2, "custa", "cota_parlamentar", "Passagens", 50.0, False))
+    seg = {"camara": {"dados_de": "2026-12-12T10:00:00"}}
+
+    def rodar(agora, ant=seg, pub=publicada):
+        if comparar is None:
+            return None
+        return {c: (igual, texto) for c, igual, texto in comparar(ant, agora, pub)}
+    # a mesma base, com o valor de outra conta (0,1 + 0,2) e o rateado como texto: igual
+    mesma = base(("dep-1", 2025, 1, "custa", "cota_parlamentar", "Combustíveis", 0.1 + 0.2, "False"),
+                 ("dep-1", 2025, None, "ganha", "salario", "Subsídio", 100.0, "True"),
+                 ("sen-2", 2025, 2, "custa", "cota_parlamentar", "Passagens", 51.0, False))
+    r = rodar(mesma)
+    caso("partes seguradas: a Câmara igual à publicada passa (o Senado, que não ficou segurado, pode mudar)",
+         r is not None and r["camara"][0] is True and "12/" not in r["camara"][1] and "2026-12-12" in r["camara"][1])
+    um_centavo = mesma.assign(valor=[0.31, 100.0, 51.0])
+    r = rodar(um_centavo)
+    caso("partes seguradas: um centavo de diferença na parte segurada é diferente", r is not None and r["camara"][0] is False
+         and "DIFERENTE" in r["camara"][1] and "dep-1" in r["camara"][1])
+    r = rodar(mesma.iloc[[0, 2]])
+    caso("partes seguradas: uma linha a menos na parte segurada é diferente", r is not None and r["camara"][0] is False)
+    r = rodar(mesma, ant={"senado": {"dados_de": "2026-12-12"}})
+    caso("partes seguradas: o Senado segurado e diferente da publicada também", r is not None and r["senado"][0] is False)
+    r = rodar(mesma, pub=None)
+    caso("partes seguradas: sem a base publicada, não comparada (None)", r is not None and r["camara"][0] is None)
+    r = rodar(mesma, ant={"tribunal": {}})
+    caso("partes seguradas: parte desconhecida não passa", r is not None and r["tribunal"][0] is False)
 
 def _senado_ano_fechado(caso):
     """Senado (12/2026): o total de "recursos utilizados" de um ano fechado não era relido nunca, e os créditos que o Senado

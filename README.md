@@ -75,7 +75,10 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
 3. Confere com os sites oficiais e faz checagens de sanidade (`coletar.py conferir --max-alertas 8`). Sem o arquivo bruto de
    uma parte (a coleta dela falhou), aquela comparação fica "não conferido"; com a Câmara fora do ar, as páginas que não
    abrem não contam como diferença (se nenhuma abrir, 1 alerta). A conferência não cai por isso. Se a Câmara ficou com a
-   base anterior, a cota dela não é comparada com o site de hoje (os dados são os já conferidos quando foram publicados).
+   base anterior, a cota dela não é comparada com o site de hoje (os dados são os já conferidos quando foram publicados);
+   por isso, a parte que ficou como na base anterior tem de ser igual, linha por linha e valor por valor, à base do último
+   commit (`conferir.partes_seguradas`): diferente é erro nosso e vale 10 alertas (trava a publicação); sem a base do commit
+   para comparar, 1 alerta. O relatório diz a parte e a data dos dados dela.
    Rodada à mão no Mac, onde os arquivos brutos do Senado e da Câmara só mudam quando alguém os baixa, a comparação dos
    outros gastos do Senado e a do auxílio-moradia ficam "não conferido" se o bruto tem mais de 8 dias.
    Cada Assembleia e cada Câmara das capitais tem um mínimo de pessoas no cargo e, desde 18/12/2026, também um máximo: no
