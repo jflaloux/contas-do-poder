@@ -1120,7 +1120,7 @@ function comecoValor(h, c, valor, mes) {
 const desdeValor = (e, c, v) => (v[2] === "imprensa" ? v[1] : v[5] === 1 ? null : comecoValor(e.h, c, v[0], v[1]));
 // a linha que repete o valor anterior do mesmo cargo ("O salário ao longo do tempo"): o mês fica, com "mantém o valor"
 const repeteValor = (h, x) => { const ant = h.filter((y) => y[0] === x[0] && y[1] < x[1]).sort((a, b) => a[1] - b[1]).pop(); return !!ant && Math.abs(ant[2] - x[2]) < 0.005; };
-const notaDesde = (h) => `"Desde" é o mês em que o valor passou a valer${h.some((x) => x[6] !== 1 && repeteValor(h, x)) ? '; na linha com "mantém o valor", é o mês de uma norma ou publicação que repete o valor que já valia' : ""}. Quando a fonte é só a imprensa, é o mês a que o valor se refere.${h.some((x) => x[6] === 1) ? ' "Não confirmado": as normas que lemos não mostram desde quando o valor vale.' : ""}`;
+const notaDesde = (h) => `"Desde" é quando o valor passou a valer${h.some((x) => x[6] !== 1 && repeteValor(h, x)) ? '; na linha com "mantém o valor", é o mês de uma norma ou publicação que repete o valor que já valia' : ""}. Quando a fonte é só a imprensa, é o mês a que o valor se refere.${h.some((x) => x[6] === 1) ? ' "Não confirmado": as normas que lemos não mostram desde quando o valor vale.' : ""}`;
 function governadorHTML(e) {
   const uf = e.uf, fem = !!e.gov.fem, cargo = e.gov.ex ? (fem ? "Governadora em exercício" : "Governador em exercício") : fem ? "Governadora" : "Governador";
   const partes = [];
