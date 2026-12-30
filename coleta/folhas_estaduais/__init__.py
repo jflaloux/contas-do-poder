@@ -30,7 +30,7 @@ NOTAS = {
     "PE": "A folha de Pernambuco separa a remuneração, as férias, o 13º, outras vantagens e o desconto do teto. Algumas linhas trazem só o total, sem descrição: entram em \"outros\".",
     "PI": "A folha do Piauí separa a remuneração básica, a variável (o subsídio) e a eventual (1/3 de férias, adiantamento do 13º); a folha do 13º entra em dezembro.",
     "PR": "A folha do Paraná separa o vencimento, as gratificações, os retroativos, os auxílios e, numa coluna só, as férias e o 13º (que entram em \"outros\").",
-    "RJ": "A folha do Rio separa a folha mensal, o adiantamento do 13º (junho) e o 13º (dezembro). Ricardo Couto, presidente do Tribunal de Justiça e governador em exercício de 23/03/2026 até a posse de 06/01/2027, foi pago pelo Tribunal e não entrou nesta folha.",
+    "RJ": "A folha do Rio separa a folha mensal, o adiantamento do 13º (junho) e o 13º (dezembro). Ricardo Couto, presidente do Tribunal de Justiça e governador em exercício de 23/03/2026 até a posse de 06/01/2027, é pago pelo Tribunal e não aparece nesta folha.",
     "RN": "A folha do Rio Grande do Norte dá a remuneração do mês, outras remunerações e o redutor do teto; o 13º e as férias não aparecem.",
     "RO": "A folha de Rondônia traz cada rubrica, e o 13º vem numa folha à parte.",
     "RR": "A folha de Roraima traz cada lançamento (subsídio, parcelas do 13º, férias).",
