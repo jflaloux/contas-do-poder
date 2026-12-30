@@ -195,6 +195,28 @@ def formato_cota(df, nome="o arquivo"):
     raise FormatoDaCota(f"{nome} da cota não está em nenhum formato conhecido ({descricao}): a Câmara mudou o arquivo de novo?")
 
 
+CONTEUDO_COTA = C / "cota" / "conteudo.json"  # ano -> {"conteudo": [crc, tamanho], "desde": hora}: hora_do_conteudo
+
+
+def hora_do_conteudo(ano):
+    """A hora (época) da primeira cópia baixada do arquivo anual com o conteúdo de agora; None sem o arquivo. O arquivo baixado
+    de novo, igual ao anterior (mesmo CRC e tamanho do CSV de dentro do zip), fica com a hora da cópia anterior: o total do site
+    lido depois dela continua valendo (_cota_site_ano). Sem a anotação, vale a hora do arquivo."""
+    arq = C / "cota" / f"Ano-{ano}.csv.zip"
+    if not arq.exists():
+        return None
+    with zipfile.ZipFile(arq) as z:
+        info = z.infolist()[0]
+    conteudo = [info.CRC, info.file_size]
+    reg = ler_json(CONTEUDO_COTA) if CONTEUDO_COTA.exists() else {}
+    x = reg.get(str(ano)) or {}
+    if x.get("conteudo") == conteudo and x.get("desde"):
+        return x["desde"]
+    reg[str(ano)] = {"conteudo": conteudo, "desde": arq.stat().st_mtime}
+    salvar_json(CONTEUDO_COTA, reg)
+    return reg[str(ano)]["desde"]
+
+
 def cota():
     """Soma, por deputado, mês e tipo de despesa, o valor líquido da cota (valor_cota), depois de reconhecer o formato de
     cada arquivo anual (formato_cota). FormatoDaCota antes de gravar, se um arquivo não está em nenhum formato conhecido."""
@@ -207,8 +229,8 @@ def cota():
             r = baixar(f"{SITE}/cotas/Ano-{ano}.csv.zip", timeout=600)
             arq.parent.mkdir(parents=True, exist_ok=True)
             arq.write_bytes(r.content)
-        # a hora em que o arquivo foi baixado: o total do site lido antes dela não serve para completar a cota (cota_site)
-        arquivos[str(ano)] = datetime.fromtimestamp(arq.stat().st_mtime).isoformat(timespec="seconds")
+        # a hora do conteúdo do arquivo: o total do site lido antes dela não serve para completar a cota (cota_site)
+        arquivos[str(ano)] = datetime.fromtimestamp(hora_do_conteudo(ano)).isoformat(timespec="seconds")
         with zipfile.ZipFile(arq) as z:
             df = pd.read_csv(z.open(z.namelist()[0]), sep=";", dtype=str, encoding="utf-8")
         # nos arquivos de 29/12/2026, as 39 linhas da complementação de fev/2023 vêm sem o código da legislatura (nas cópias
@@ -292,7 +314,7 @@ def ids_site_cota(lista):
 
 def _cota_site_ano(tarefa):
     """O total mensal da consulta da cota de um deputado num ano. O guardado vale pelo prazo de cada ano e só se foi lido depois
-    do arquivo anual daquele ano (`desde`, a hora do arquivo): o total mais velho que o arquivo não serve para completar a
+    do arquivo anual daquele ano (`desde`, hora_do_conteudo): o total mais velho que o arquivo não serve para completar a
     cota (padronizar.completar_cota_com_site), e é lido de novo, também nos anos que já não são relidos."""
     id_, ano, nu, desde = tarefa
     arq = C / "cota_site_v2" / f"{id_}_{ano}.json"
@@ -326,8 +348,7 @@ def cota_site(lista):
     sem = sorted({d["id"] for d in lista} - set(nus))
     if sem:
         log(f"Câmara: {len(sem)} deputados sem o número da consulta da cota (sem gasto nos arquivos), ex.: {sem[:5]}")
-    arquivos = {ano: (C / "cota" / f"Ano-{ano}.csv.zip").stat().st_mtime for ano in ANOS
-                if (C / "cota" / f"Ano-{ano}.csv.zip").exists()}
+    arquivos = {ano: hora_do_conteudo(ano) for ano in ANOS}
     tarefas = [(d["id"], ano, nus.get(d["id"]), arquivos.get(ano)) for d in lista for ano in ANOS
                if ano >= ANO_INICIO_LACUNA and (d["id"], ano) in ativos]
     log(f"Câmara: total mensal da cota no site oficial ({len(tarefas)} consultas, com cache)")

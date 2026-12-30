@@ -4436,6 +4436,7 @@ def _cota_total_do_site(caso):
     import os
     import tempfile
     import time
+    import zipfile
     from pathlib import Path
     from unittest import mock
 
@@ -4497,6 +4498,37 @@ def _cota_total_do_site(caso):
                 ficou = None
         caso("cota: o total guardado depois do arquivo anual não é lido de novo, e o mais velho é",
              len(pedidos) == 1 and ficou == [{"mes": 3, "total_site": 1234.56}])
+
+    # o arquivo anual baixado de novo, com o mesmo conteúdo: a hora que vale é a da cópia anterior (o total do site lido depois
+    # dela não é lido de novo); com outro conteúdo, a da cópia nova
+    hora = getattr(camara, "hora_do_conteudo", None)
+
+    def zipar(arq, texto, quando):
+        with zipfile.ZipFile(arq, "w") as z:
+            z.writestr(f"Ano-{ano}.csv", texto)
+        os.utime(arq, (quando, quando))
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "cota" / f"Ano-{ano}.csv.zip"
+        arq.parent.mkdir()
+        t0 = time.time() - 10 * 86400
+        with mock.patch.object(camara, "C", Path(tmp)), \
+                mock.patch.object(camara, "CONTEUDO_COTA", Path(tmp) / "cota" / "conteudo.json", create=True):
+            try:
+                sem = hora(ano) if hora else "sem a função"
+                zipar(arq, "a;b\n1;2\n", t0)
+                primeira = hora(ano) if hora else None
+                zipar(arq, "a;b\n1;2\n", t0 + 86400)  # baixado de novo, igual
+                igual = hora(ano) if hora else None
+                zipar(arq, "a;b\n1;3\n", t0 + 2 * 86400)  # baixado de novo, com outro conteúdo
+                outro = hora(ano) if hora else None
+            except Exception as e:  # noqa: BLE001
+                sem = primeira = igual = outro = repr(e)
+        caso("cota: sem o arquivo anual não há hora; a primeira cópia vale pela hora dela",
+             sem is None and primeira is not None and abs(primeira - t0) < 1)
+        caso("cota: o arquivo anual baixado de novo e igual fica com a hora da cópia anterior",
+             igual is not None and abs(igual - t0) < 1)
+        caso("cota: o arquivo anual com outro conteúdo vale pela hora da cópia nova",
+             outro is not None and abs(outro - (t0 + 2 * 86400)) < 1)
 
     glosa = pd.DataFrame({"vlrDocumento": ["100", "100", "100", "-50", "100"], "vlrGlosa": ["150", "100", "100", "0", "10"],
                           "vlrLiquido": ["0", "5", "0", "-50", "90"]})

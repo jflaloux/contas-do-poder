@@ -2062,8 +2062,9 @@ Veja `metadados.json` → `pendencias`. As principais:
 
 1. **Câmara:** de ago/2025 a 11/2026, as passagens compradas pelo sistema da Câmara (SIGEPA) ficaram fora dos arquivos
    de dados abertos (cerca de R$ 4 milhões por mês); nos arquivos baixados em 29/12/2026, elas voltaram. Completamos cada
-   mês com a diferença para o total mensal do site oficial, só com o total lido depois do arquivo anual daquele ano: o
-   total mais velho desfaria o que entrou no arquivo depois dele. A coleta relê o total mais velho que o arquivo, também
+   mês com a diferença para o total mensal do site oficial, só com o total lido depois do arquivo anual daquele ano (da
+   primeira cópia com o conteúdo de agora, `camara.hora_do_conteudo`): o total mais velho desfaria o que entrou no arquivo
+   depois dele. A coleta relê o total mais velho que o arquivo, também
    nos anos que já não são relidos, e, sem a hora das duas leituras, o mês fica sem complemento, com aviso
    (`metadados.json` → `camara_cota_site_velho`). A consulta mensal mostra sem o sinal o mês só com créditos: quando o
    total dela é o valor da soma negativa dos arquivos sem o sinal (até 5% de diferença, uma nota lançada entre as duas
