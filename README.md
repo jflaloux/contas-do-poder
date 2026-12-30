@@ -1322,13 +1322,16 @@ salário, verba com fornecedores, mês a mês desde jan/2025. Saída: `site/dado
   Lista velha não decide (`comum.ler_em_exercicio`, desde 18/12/2026): com mais de 60 dias desde a leitura (o robô não
   grava quando o portal não abre) ou lida antes do começo da legislatura em curso (01/02/2027 nas Assembleias; 01/01 nas
   Câmaras que usam a mesma lista), vale a folha e a verba, e a conferência trata o lugar como sem lista oficial.
-- CPF solto em texto (nome de fornecedor MEI, histórico do pagamento) sai depois de cada coleta
-  (`vereadores/comum.limpar_cpfs`, também para as capitais): com ou sem pontos, depois de hífen, barra ou parêntese, com
+- CPF solto em texto (nome de fornecedor MEI, histórico do pagamento) sai no fim de cada coleta, com erro ou não, e de
+  novo no começo da montagem do site (`vereadores/comum.limpar_cpfs` e `limpar_pastas`, também para as capitais): com ou sem pontos, depois de hífen, barra ou parêntese, com
   sufixo ("/2026"), e separado por espaços ou tabulações (este, só com os dígitos verificadores certos). No número do
   documento (nota, recibo, boleto), sai todo número de 11 algarismos com os dígitos verificadores de um CPF, mesmo na nota
   de uma empresa. É uma escolha consciente (decisão do Jean-François, 04/10/2026): privacidade primeiro. Cerca de 1 em
   11 números de 11 algarismos tem os dígitos de um CPF por acaso, e o número de uma nota pode sair junto; os valores
-  não mudam. No nome do fornecedor, sai também o começo de um CPF (9 algarismos soltos) e o CPF sem o zero da frente.
+  não mudam. No nome do fornecedor, sai também o começo de um CPF (9 algarismos soltos), o CPF sem o zero da frente e o
+  número com um algarismo a mais ou a menos que um CPF, também com pontos, hífen, barra ou espaços no meio
+  (`comum.sem_numero_de_cpf`); o CNPJ fica, escrito de qualquer jeito, e a data ou o número com o ano também. No texto livre
+  e no número do documento, sai o número de 9 a 12 algarismos logo depois do rótulo "CPF", junto com o rótulo.
 - Fornecedor pessoa física (capitais e Assembleias): no lugar do CPF fica a marca "PF", sem nenhum algarismo
   (`vereadores/comum.mascarar`), e o site mostra "Pessoa física", nunca o nome. Sem documento nenhum, o nome só aparece se
   for de empresa ou de órgão público (`comum.parece_empresa`: Ltda, S/A, Eireli, posto, hotel, prefeitura...); com CNPJ

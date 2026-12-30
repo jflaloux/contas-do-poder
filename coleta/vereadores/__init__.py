@@ -29,6 +29,9 @@ def coletar():
 
 
 def executar_site():
+    # todo CSV passa pela limpeza de CPF antes de virar página (também o gravado antes da regra de hoje ou restaurado de
+    # outra rodada); se ela falhar, a montagem para
+    comum.limpar_pastas([cidade.PASTA for cidade in CIDADES])
     tipos = comum.Tipos()
     resultados = []
     for cidade in CIDADES:

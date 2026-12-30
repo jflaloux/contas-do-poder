@@ -31,6 +31,9 @@ def coletar():
 
 
 def executar_site(baixar_fotos=True):
+    # todo CSV passa pela limpeza de CPF antes de virar página (também o gravado antes da regra de hoje ou restaurado de
+    # outra rodada); se ela falhar, a montagem para
+    vc.limpar_pastas([estado.PASTA for estado in ESTADOS])
     tipos = vc.Tipos()
     resultados = []
     for estado in ESTADOS:

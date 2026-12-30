@@ -1738,6 +1738,7 @@ def executar():
     _lista_do_piaui_que_nao_abre(caso)
     _primeira_pagina_que_nao_abre(caso)
     _limpeza_de_cpf_na_falha(caso)
+    _limpeza_ampla(caso)
     _lista_curta_do_rn(caso)
     _folha_de_outro_mes(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
@@ -3641,7 +3642,142 @@ def _limpeza_de_cpf_na_falha(caso):
     texto, reg, saiu = rodar(vereadores, "teste_limpeza_ok", None, limpar=quebra)
     caso("limpeza de CPF: a limpeza que falha depois da coleta certa também é falha", reg.get("falhas") == 1
          and "disco cheio" in (reg.get("ultimo_erro") or ""))
+    for pacote, grupo in ((vereadores, "capitais"), (assembleias, "Assembleias")):
+        texto, reg, saiu = rodar(pacote, "teste_limpeza_prazo", TempoEsgotado("prazo (teste)"), limpar=quebra)
+        caso(f"limpeza de CPF ({grupo}): a limpeza que falha no prazo esgotado deixa o prazo parar a rodada, e a falha dela vai "
+             "para a situação", isinstance(saiu, TempoEsgotado) and reg.get("falhas") == 1
+             and "limpeza de CPF" in (reg.get("ultimo_erro") or "") and "disco cheio" in (reg.get("ultimo_erro") or "")
+             and "tempo máximo" in (reg.get("ultimo_erro") or ""))
 
+
+
+def _limpeza_ampla(caso):
+    """A limpeza dos nomes de fornecedor e dos textos livres (vereadores.comum.limpar_cpfs, empresa, parece_empresa) com números
+    inventados: o número com cara de CPF sai do nome (com um algarismo a mais ou a menos, com pontuação ou espaços no meio) e,
+    no texto, o que vem logo depois do rótulo "CPF"; o CNPJ, a data, o número com o ano e o número sem rótulo no texto ficam.
+    Só a célula do texto muda: valores, documentos e a quantidade de linhas, não. E a montagem das capitais e das Assembleias
+    passa todas as pastas pela limpeza antes de montar."""
+    import csv
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import assembleias, vereadores
+    from .vereadores import comum as vc
+
+    def cpf_de(base):  # 9 algarismos inventados -> com os dois dígitos verificadores do CPF
+        d = [int(c) for c in base]
+        for n in (9, 10):
+            d.append(sum(d[i] * (n + 1 - i) for i in range(n)) * 10 % 11 % 10)
+        return "".join(map(str, d))
+
+    def cnpj_de(base):  # 12 algarismos inventados -> com os dois dígitos verificadores do CNPJ (pesos da Receita)
+        d = [int(c) for c in base]
+        for pesos in ([5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2], [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]):
+            r = sum(x * w for x, w in zip(d, pesos)) % 11
+            d.append(0 if r < 2 else 11 - r)
+        return "".join(map(str, d))
+
+    def e_cnpj(num):
+        d = num.zfill(14)
+        return len(num) <= 14 and cnpj_de(d[:12]) == d
+
+    cpf = cpf_de("271828182")
+    mais_um = next(c for i in range(1, 11) for x in "0123456789" if not e_cnpj(c := cpf[:i] + x + cpf[i:]))
+    sem_zero = cpf_de("031415926")[1:]  # o CPF sem o zero da frente: 10 algarismos
+    nove = cpf[:9]
+    c14, c13, c12 = cnpj_de("112233440001"), cnpj_de("012345670001")[1:], cnpj_de("003456780001")[2:]
+    fmt = lambda c: f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}"  # noqa: E731
+    casos_nome = [  # (fornecedor, como deve ficar)
+        (f"FULANO DE TAL {mais_um}", "FULANO DE TAL"),
+        (f"FULANO DE TAL {mais_um[:3]}.{mais_um[3:6]}.{mais_um[6:10]}-{mais_um[10:]}", "FULANO DE TAL"),
+        (f"FULANO DE TAL {mais_um[:3]} {mais_um[3:6]} {mais_um[6:9]} {mais_um[9:]}", "FULANO DE TAL"),
+        (f"BELTRANO {sem_zero[:2]}.{sem_zero[2:5]}.{sem_zero[5:8]}-{sem_zero[8:]}", "BELTRANO"),
+        (f"BELTRANO {nove[:3]}.{nove[3:6]}.{nove[6:]}", "BELTRANO"),
+        (f"EMPRESA EXEMPLO LTDA {fmt(c14)}", None),
+        (f"EMPRESA EXEMPLO LTDA {c14[:2]}.{c14[2:5]}.{c14[5:8]}/{c14[8:12]} {c14[12:]}", None),
+        (f"EMPRESA EXEMPLO LTDA {c14[:2]}.{c14[2:5]}.{c14[5:8]}/{c14[8:12]}", None),
+        (f"EMPRESA EXEMPLO LTDA {c13}", None),
+        (f"EMPRESA EXEMPLO LTDA {c12}", None),
+        ("HOTEL EXEMPLO PROCESSO 12345/2025", None),
+        ("HOTEL EXEMPLO 12/05/20251", None),
+        ("HOTEL EXEMPLO 123/456/789", None),
+    ]
+    casos_texto = [  # (descrição, como deve ficar)
+        (f"REEMBOLSO A FULANO DE TAL CPF {nove[:3]}.{nove[3:6]}.{nove[6:]}", "REEMBOLSO A FULANO DE TAL"),
+        (f"REEMBOLSO A FULANO DE TAL CPF: {mais_um}", "REEMBOLSO A FULANO DE TAL"),
+        (f"NOTA {nove}", None),
+        (f"REEMBOLSO CPF/CNPJ {fmt(c14)}", None),
+    ]
+    cab = ["mes", "fornecedor", "cnpj_cpf", "descricao", "documento", "valor"]
+    linhas = [["2026-11", f, c14, "PASSAGEM", "NF 123", f"{100 + i}.50"] for i, (f, _) in enumerate(casos_nome)]
+    linhas += [["2026-11", "EMPRESA EXEMPLO LTDA", c14, d, "NF 123", f"{200 + i}.25"] for i, (d, _) in enumerate(casos_texto)]
+    esperado = [[*l] for l in linhas]
+    for i, (_, novo) in enumerate(casos_nome):
+        if novo:
+            esperado[i][1] = novo
+    for i, (_, novo) in enumerate(casos_texto):
+        if novo:
+            esperado[len(casos_nome) + i][3] = novo
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "verba.csv"
+        with open(arq, "w", encoding="utf-8", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows([cab, *linhas])
+        vc.limpar_cpfs(tmp)
+        with open(arq, encoding="utf-8", newline="") as f:
+            saiu = list(csv.reader(f))
+    caso("limpeza ampla: o cabeçalho e a quantidade de linhas não mudam", saiu[0] == cab and len(saiu) == len(linhas) + 1)
+    for i, ((f, novo), lin) in enumerate(zip(casos_nome, saiu[1:])):
+        caso(f"limpeza ampla: nome {i + 1} ({'sai o número' if novo else 'fica como está'})", lin[1] == (novo or f))
+    for i, ((d, novo), lin) in enumerate(zip(casos_texto, saiu[1 + len(casos_nome):])):
+        caso(f"limpeza ampla: texto {i + 1} ({'sai o número com o rótulo' if novo else 'fica como está'})", lin[3] == (novo or d))
+    caso("limpeza ampla: só a célula do texto muda (valores, CNPJ e documentos iguais)", saiu[1:] == esperado)
+    caso("limpeza ampla: empresa() não mostra o número com um algarismo a mais", vc.empresa(f"FULANO DE TAL {mais_um}") == "Fulano de Tal")
+    caso("limpeza ampla: o nome com o número de 12 algarismos que não é CNPJ não parece de empresa (fica \"Pessoa física\")",
+         not vc.parece_empresa(f"FULANO DE TAL {mais_um}") and vc.fornecedor_pf("", f"FULANO DE TAL {mais_um}"))
+    caso("limpeza ampla: o nome com um CNPJ continua de empresa", vc.parece_empresa(f"EMPRESA EXEMPLO {c14}")
+         and vc.parece_empresa(f"EXEMPLO {c12}") and vc.empresa(f"EMPRESA EXEMPLO {fmt(c14)}").endswith(fmt(c14)))
+
+    # todas as pastas passam pela limpeza; a que falha não impede as outras, e o erro sobe no fim com o nome dela
+    limpar_pastas = getattr(vc, "limpar_pastas", None)
+    with tempfile.TemporaryDirectory() as tmp:
+        pastas = [Path(tmp) / n for n in ("pasta_a", "pasta_b", "pasta_c")]
+        for pasta in pastas:
+            pasta.mkdir()
+            with open(pasta / "verba.csv", "w", encoding="utf-8", newline="") as f:
+                csv.writer(f, lineterminator="\n").writerows([cab, ["2026-11", f"FULANO DE TAL {mais_um}", "", "", "", "1.0"]])
+        real = vc.limpar_cpfs
+
+        def limpar(pasta):
+            if Path(pasta).name == "pasta_b":
+                raise OSError("disco cheio (teste)")
+            return real(pasta)
+        erro = None
+        with mock.patch.object(vc, "limpar_cpfs", limpar), mock.patch.object(vc, "log", lambda *a, **k: None):
+            try:
+                limpar_pastas and limpar_pastas(pastas)
+            except RuntimeError as e:
+                erro = str(e)
+        limpos = [mais_um not in (p / "verba.csv").read_text(encoding="utf-8") for p in pastas]
+    caso("limpeza ampla: a montagem limpa todas as pastas e, se uma falha, o erro sobe com o nome dela depois das outras",
+         limpar_pastas is not None and limpos == [True, False, True] and erro is not None and "pasta_b" in erro and "disco cheio" in erro)
+
+    class Parou(Exception):
+        pass
+
+    for pacote, lista in ((vereadores, "CIDADES"), (assembleias, "ESTADOS")):
+        chamadas = []
+
+        def parar(*a, **k):
+            raise Parou()
+        with mock.patch.object(vc, "limpar_pastas", lambda pastas: chamadas.append(list(pastas)) or 0, create=True), \
+                mock.patch.object(vc, "Tipos", parar):
+            try:
+                pacote.executar_site()
+            except Parou:
+                pass
+        caso(f"limpeza ampla: a montagem ({lista}) passa todas as pastas pela limpeza antes de montar",
+             chamadas == [[x.PASTA for x in getattr(pacote, lista)]])
 
 def _lista_curta_do_rn(caso):
     """ALRN: a lista que vinha com menos de 20 deputados só ia para o log, e a coleta saía como certa (até 12/2026)."""
