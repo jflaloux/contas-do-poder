@@ -29,14 +29,15 @@ import os
 import re
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
 
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
 from .config import ANOS, BRUTOS, CACHE, DADOS, HOJE, INICIO_LEGISLATURA, LEGISLATURA, PARALELO, ULTIMO_MES, meses_da_legislatura
-from .util import (SiteParado, TempoEsgotado, baixar, cache_valido, gravar_csv, ler_json, log, normalizar_nome, numero_br,
-                   resumo_dos_tipos, salvar_json)
+from .util import (SiteParado, TempoEsgotado, baixar, cache_valido, gravar_csv, gravar_json, ler_json, log, normalizar_nome,
+                   numero_br, resumo_dos_tipos, salvar_json)
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 SITE = "https://www.camara.leg.br"
@@ -151,6 +152,17 @@ def valor_cota(df):
     return liq.abs().where(dg >= 0, -liq.abs())
 
 
+def glosas_estranhas(df):
+    """Linhas com a glosa maior que o documento, ou igual a ele com algum valor líquido: o sinal de vlrDocumento - vlrGlosa não
+    diz se é estorno, e o valor segue esse sinal (valor_cota). Só para o aviso no log."""
+    liq = pd.to_numeric(df["vlrLiquido"], errors="coerce").fillna(0.0)
+    doc = pd.to_numeric(df["vlrDocumento"], errors="coerce").fillna(0.0)
+    glosa = pd.to_numeric(df["vlrGlosa"], errors="coerce").fillna(0.0)
+    maior = ((glosa - doc) >= 0.01) & (doc >= 0)
+    igual = ((glosa - doc).abs() < 0.01) & (glosa.abs() >= 0.01) & (liq.abs() >= 0.01)
+    return int((maior | igual).sum())
+
+
 def formato_cota(df, nome="o arquivo"):
     """O formato do arquivo anual da cota (uma chave de FORMATOS_COTA), pela relação entre vlrLiquido e vlrDocumento -
     vlrGlosa em cada linha: nos reembolsos (tudo menos SIGEPA e complementação), no SIGEPA e na complementação. None se há
@@ -186,7 +198,7 @@ def formato_cota(df, nome="o arquivo"):
 def cota():
     """Soma, por deputado, mês e tipo de despesa, o valor líquido da cota (valor_cota), depois de reconhecer o formato de
     cada arquivo anual (formato_cota). FormatoDaCota antes de gravar, se um arquivo não está em nenhum formato conhecido."""
-    partes, formatos = [], {}
+    partes, formatos, arquivos = [], {}, {}
     for ano in ANOS:
         arq = C / "cota" / f"Ano-{ano}.csv.zip"
         idade = 1 if ano == HOJE.year else 30
@@ -195,6 +207,8 @@ def cota():
             r = baixar(f"{SITE}/cotas/Ano-{ano}.csv.zip", timeout=600)
             arq.parent.mkdir(parents=True, exist_ok=True)
             arq.write_bytes(r.content)
+        # a hora em que o arquivo foi baixado: o total do site lido antes dela não serve para completar a cota (cota_site)
+        arquivos[str(ano)] = datetime.fromtimestamp(arq.stat().st_mtime).isoformat(timespec="seconds")
         with zipfile.ZipFile(arq) as z:
             df = pd.read_csv(z.open(z.namelist()[0]), sep=";", dtype=str, encoding="utf-8")
         # nos arquivos de 29/12/2026, as 39 linhas da complementação de fev/2023 vêm sem o código da legislatura (nas cópias
@@ -206,6 +220,10 @@ def cota():
                 "legislatura, de meses dela: entram")
         df = df[df["ideCadastro"].notna() & ((df["codLegislatura"] == str(LEGISLATURA)) | sem_legislatura)].copy()
         formatos[ano] = formato_cota(df, f"Ano-{ano}.csv.zip")
+        estranhas = glosas_estranhas(df)
+        if estranhas:
+            log(f"Câmara: {estranhas} linhas da cota de {ano} com a glosa maior que o documento, ou igual a ele com valor "
+                "líquido: o valor segue o sinal de documento menos glosa")
         df["valor"] = valor_cota(df)  # a complementação do auxílio-moradia é um gasto da cota: positiva nos dois formatos
         g = (df.groupby(["ideCadastro", "numAno", "numMes", "txtDescricao"], as_index=False)
                .agg(valor=("valor", "sum"), documentos=("valor", "size")))
@@ -219,6 +237,7 @@ def cota():
         out[c] = out[c].astype(float).astype(int)
     out["valor"] = out["valor"].round(2)
     out = out.sort_values(["id_deputado", "ano", "mes", "tipo"])
+    gravar_json(BRUTOS / "camara_cota_arquivos.json", arquivos, compacto=False, indent=1)
     out.to_csv(BRUTOS / "camara_cota.csv", index=False)
     log(f"Câmara: cota parlamentar ok ({len(out)} linhas, R$ {out['valor'].sum():,.2f})")
 
@@ -272,9 +291,13 @@ def ids_site_cota(lista):
 
 
 def _cota_site_ano(tarefa):
-    id_, ano, nu = tarefa
+    """O total mensal da consulta da cota de um deputado num ano. O guardado vale pelo prazo de cada ano e só se foi lido depois
+    do arquivo anual daquele ano (`desde`, a hora do arquivo): o total mais velho que o arquivo não serve para completar a
+    cota (padronizar.completar_cota_com_site), e é lido de novo, também nos anos que já não são relidos."""
+    id_, ano, nu, desde = tarefa
     arq = C / "cota_site_v2" / f"{id_}_{ano}.json"
-    if cache_valido(arq, 3 if ano == HOJE.year else (30 if ano == HOJE.year - 1 else None)):
+    if (cache_valido(arq, 3 if ano == HOJE.year else (30 if ano == HOJE.year - 1 else None))
+            and (desde is None or arq.stat().st_mtime >= desde)):
         return
     if nu is None:  # nunca usou a cota nos arquivos nem está na lista da consulta: sem gasto para o site mostrar
         salvar_json(arq, [])
@@ -303,7 +326,9 @@ def cota_site(lista):
     sem = sorted({d["id"] for d in lista} - set(nus))
     if sem:
         log(f"Câmara: {len(sem)} deputados sem o número da consulta da cota (sem gasto nos arquivos), ex.: {sem[:5]}")
-    tarefas = [(d["id"], ano, nus.get(d["id"])) for d in lista for ano in ANOS
+    arquivos = {ano: (C / "cota" / f"Ano-{ano}.csv.zip").stat().st_mtime for ano in ANOS
+                if (C / "cota" / f"Ano-{ano}.csv.zip").exists()}
+    tarefas = [(d["id"], ano, nus.get(d["id"]), arquivos.get(ano)) for d in lista for ano in ANOS
                if ano >= ANO_INICIO_LACUNA and (d["id"], ano) in ativos]
     log(f"Câmara: total mensal da cota no site oficial ({len(tarefas)} consultas, com cache)")
     erros = []
@@ -324,8 +349,10 @@ def cota_site(lista):
         log(f"Câmara: {len(erros)} consultas da cota com erro, ex.: {[(t, repr(e)) for t, e in erros[:2]]}")
         raise RuntimeError(f"{len(erros)} consultas da cota falharam ({resumo_dos_tipos(e for _, e in erros)}); rode de novo.")
     linhas = []
-    for id_, ano, _ in tarefas:
-        linhas += [{"id_deputado": id_, "ano": ano, **x} for x in ler_json(C / "cota_site_v2" / f"{id_}_{ano}.json")]
+    for id_, ano, _, _ in tarefas:
+        arq = C / "cota_site_v2" / f"{id_}_{ano}.json"
+        lido_em = datetime.fromtimestamp(arq.stat().st_mtime).isoformat(timespec="seconds")
+        linhas += [{"id_deputado": id_, "ano": ano, **x, "lido_em": lido_em} for x in ler_json(arq)]
     pd.DataFrame(linhas).to_csv(BRUTOS / "camara_cota_site.csv", index=False)
     log(f"Câmara: total mensal do site ok ({len(linhas)} meses)")
 

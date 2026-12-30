@@ -2062,10 +2062,12 @@ Veja `metadados.json` → `pendencias`. As principais:
 
 1. **Câmara:** de ago/2025 a 11/2026, as passagens compradas pelo sistema da Câmara (SIGEPA) ficaram fora dos arquivos
    de dados abertos (cerca de R$ 4 milhões por mês); nos arquivos baixados em 29/12/2026, elas voltaram. Completamos cada
-   mês com a diferença para o total mensal do site oficial (em 2025, depois da volta, sobra diferença em 122 dos 6.200
-   meses de deputado: um crédito de passagem que está no arquivo e que o total do site não desconta). A consulta mensal
-   mostra sem o sinal o mês só com créditos: quando o total dela é a soma dos arquivos com o sinal trocado, vale a soma
-   (`padronizar.total_do_site`). Nesses mesmos arquivos, o sinal do valor líquido mudou (os reembolsos passaram a vir
+   mês com a diferença para o total mensal do site oficial, só com o total lido depois do arquivo anual daquele ano: o
+   total mais velho desfaria o que entrou no arquivo depois dele. A coleta relê o total mais velho que o arquivo, também
+   nos anos que já não são relidos, e, sem a hora das duas leituras, o mês fica sem complemento, com aviso
+   (`metadados.json` → `camara_cota_site_velho`). A consulta mensal mostra sem o sinal o mês só com créditos: quando o
+   total dela é o valor da soma negativa dos arquivos sem o sinal (até 5% de diferença, uma nota lançada entre as duas
+   leituras), vale o total com o sinal de menos (`padronizar.total_do_site`). Nesses mesmos arquivos, o sinal do valor líquido mudou (os reembolsos passaram a vir
    negativos): o robô reconhece o formato de cada arquivo e para a coleta da Câmara se não for nenhum dos dois conhecidos
    (`camara.formato_cota`).
 2. **Senado:** o custo dos assessores é uma **estimativa** (liga a folha de pagamento à lotação atual de cada

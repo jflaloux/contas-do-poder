@@ -1758,6 +1758,7 @@ def executar():
     _lista_curta_do_rn(caso)
     _folha_de_outro_mes(caso)
     _cota_formatos(caso)
+    _cota_total_do_site(caso)
     _senado_ano_fechado(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
@@ -4426,6 +4427,82 @@ def _cota_formatos(caso):
     caso("cota: sem nenhum arquivo com linhas que bastem para reconhecer o formato, a coleta para", r6 is None
          and isinstance(e6, camara.FormatoDaCota))
 
+
+
+def _cota_total_do_site(caso):
+    """Cota da Câmara completada pelo total mensal do site (padronizar.completar_cota_com_site, camara._cota_site_ano):
+    o total lido antes do arquivo anual não completa nada, e a coleta o relê; o total sem o sinal vale com o sinal de menos
+    também quando difere um pouco da soma negativa dos arquivos; e a glosa estranha vira aviso (camara.glosas_estranhas)."""
+    import os
+    import tempfile
+    import time
+    from pathlib import Path
+    from unittest import mock
+
+    from . import camara, padronizar
+    from .util import ler_json
+
+    # o total sem o sinal, com uma nota lançada entre as leituras (R$ 13,01 de diferença): vale com o sinal de menos
+    caso("cota: total do site sem o sinal e um pouco diferente da soma negativa dos arquivos vale negativo",
+         abs(padronizar.total_do_site(1524.59, -1511.58) + 1524.59) < 0.005
+         and abs(padronizar.total_do_site(1000.0, -960.0) + 1000.0) < 0.005)
+    caso("cota: com mais de 5% de diferença (o mês da lacuna), fica o total do site",
+         abs(padronizar.total_do_site(1000.0, -850.0) - 1000.0) < 0.005 and abs(padronizar.total_do_site(0.5, -0.4) - 0.5) < 0.005)
+
+    # deputado 6: jan a jul/2025 batem com o site; em out/2025 o arquivo (baixado em 29/12) tem uma nota que o total do site,
+    # lido antes dele, não tinha: o total velho desconta o que existe
+    cota = pd.DataFrame([(6, 2025, m, "COMBUSTÍVEIS", 2000.0) for m in range(1, 13)] + [(6, 2025, 10, "HOSPEDAGEM", 1739.83)],
+                        columns=["id_deputado", "ano", "mes", "tipo", "valor"])
+
+    def site(lido_em):
+        s = pd.DataFrame([(6, 2025, m, 2000.0) for m in range(1, 13)], columns=["id_deputado", "ano", "mes", "total_site"])
+        if lido_em is not None:
+            s["lido_em"] = lido_em
+        return s
+    arquivos = {"2025": "2026-12-29T18:55:00"}
+
+    def completar(s, arq):
+        try:
+            return {(i, a, m): v for i, a, m, _, v in padronizar.completar_cota_com_site(cota, s, {6: "f"}, arq)}
+        except TypeError:
+            return None
+    velho = completar(site("2026-12-12T20:19:00"), arquivos)
+    caso("cota: o total do site lido antes do arquivo anual não completa nada, e fica anotado",
+         velho == {} and padronizar._COTA_SITE_VELHO == {"2025": 1})
+    caso("cota: sem a hora da leitura do total ou sem a do arquivo, também não",
+         completar(site(None), arquivos) == {} and completar(site("2026-12-30T10:00:00"), {}) == {})
+    novo = completar(site("2026-12-30T10:00:00"), arquivos)
+    caso("cota: o total lido depois do arquivo completa como antes", novo is not None and abs(novo.get((6, 2025, 10), 0) + 1739.83) < 0.005
+         and padronizar._COTA_SITE_VELHO == {})
+
+    # a coleta relê o total guardado que é mais velho que o arquivo anual, também num ano que já não é relido
+    ano = camara.HOJE.year - 2
+    html = (f"<table><tr><td>Valor gasto da cota por Mês/ano</td></tr><tr><td>Março/{ano}</td><td>R$ 1.234,56</td></tr></table>")
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "cota_site_v2" / f"7_{ano}.json"
+        arq.parent.mkdir()
+        arq.write_text('[{"mes": 3, "total_site": 999.0}]', encoding="utf-8")
+        antes = time.time() - 86400
+        os.utime(arq, (antes, antes))
+        pedidos = []
+
+        def baixar(url, params=None, **k):
+            pedidos.append(params)
+            return mock.Mock(text=html)
+        with mock.patch.object(camara, "C", Path(tmp)), mock.patch.object(camara, "baixar", baixar):
+            try:
+                camara._cota_site_ano((7, ano, 77, antes - 3600))
+                ficou = camara._cota_site_ano((7, ano, 77, time.time() - 60)) or ler_json(arq)
+            except ValueError:
+                ficou = None
+        caso("cota: o total guardado depois do arquivo anual não é lido de novo, e o mais velho é",
+             len(pedidos) == 1 and ficou == [{"mes": 3, "total_site": 1234.56}])
+
+    glosa = pd.DataFrame({"vlrDocumento": ["100", "100", "100", "-50", "100"], "vlrGlosa": ["150", "100", "100", "0", "10"],
+                          "vlrLiquido": ["0", "5", "0", "-50", "90"]})
+    contar = getattr(camara, "glosas_estranhas", None)
+    caso("cota: glosa maior que o documento, ou igual a ele com valor líquido, conta para o aviso",
+         contar is not None and contar(glosa) == 2)
 
 def _senado_ano_fechado(caso):
     """Senado (12/2026): o total de "recursos utilizados" de um ano fechado não era relido nunca, e os créditos que o Senado
