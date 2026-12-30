@@ -360,12 +360,13 @@ def _mato_grosso_pela_lei(caso):
     from . import governadores as G
     est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
     mt = next(e for e in G.montar(est, ANTES) if e["uf"] == "MT")
-    doe = "https://iomat.mt.gov.br/portal/edicoes/download/18905"
-    caso("MT: governador, R$ 34.100,55 de 2026, pela Lei nº 13.220/2026 no Diário Oficial, com a conta",
-         mt["v"][0] == 34100.55 and mt["v"][1] == 202601 and mt["v"][2] == "folha" and mt["v"][4] == doe
+    lei = ("https://app1.sefaz.mt.gov.br/sistema/legislacao/legislacaotribut.nsf/"
+           "173e6c0d2202fdcb03258b1700659f1e/6188d1fce74eaf6f03258d87004f57b0?OpenDocument")
+    caso("MT: governador, R$ 34.100,55 de 2026, pela Lei nº 13.220/2026 na página de legislação do Estado, com a conta",
+         mt["v"][0] == 34100.55 and mt["v"][1] == 202601 and mt["v"][2] == "folha" and mt["v"][4] == lei
          and "Lei nº 13.220" in mt["v"][3] and "32.353,46 × 1,054 = R$ 34.100,55" in mt["v"][3])
     caso("MT: vice, R$ 34.100,54 da folha, com a mesma fonte, e o centavo de diferença explicado",
-         mt["vv"][0] == 34100.54 and mt["vv"][4] == doe and "R$ 0,01 a menos que a conta" in mt["vv"][3])
+         mt["vv"][0] == 34100.54 and mt["vv"][4] == lei and "R$ 0,01 a menos que a conta" in mt["vv"][3])
     caso("MT: as duas normas cabem numa linha curta (até 300 caracteres)", len(mt["v"][3]) <= 300 and len(mt["vv"][3]) <= 300)
 
 
