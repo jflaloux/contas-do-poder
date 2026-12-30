@@ -187,6 +187,61 @@ def completar_cota_com_site(cota, site, pid, arquivos=None):
     return saida
 
 
+# Trava da cota (12/2026): nos arquivos anuais baixados em 29/12/2026, o sinal do valor líquido mudou em todos os anos, e a
+# leitura antiga somou os reembolsos como negativos; a conferência deu 28 alertas e a rodada inteira não salvou. Agora, se a
+# soma da cota de um ano nos arquivos foge do oficial de um jeito que só um erro de leitura explica, a parte da Câmara fica como
+# na base anterior (parte(), com o motivo na situação) e o resto da rodada segue. Oficial: o total mensal do site nos mesmos
+# deputados e meses (2025 em diante); nos anos sem ele, a soma dos arquivos na base anterior (os anos fechados quase não
+# mudam). A trava só pega o erro grosseiro: a diferença pequena continua para a conferência, que a conta como alerta.
+COTA_RAZAO_SITE = (0.5, 1.5)  # soma dos arquivos ÷ total do site nos mesmos meses (o total pode ser de uma leitura anterior)
+COTA_VARIACAO_ANTERIOR = 0.02  # ano sem o total do site: a soma dos arquivos pode mudar até 2% da soma na base anterior
+COTA_MINIMO = 1e6  # ano com menos que isto (o que começa, sem total do site): não se compara
+
+
+class CotaForaDoOficial(RuntimeError):
+    """A soma da cota nos arquivos anuais foge do oficial (conferir_soma_da_cota)."""
+
+
+def _mi(v):
+    return f"R$ {v / 1e6:,.1f} mi".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def conferir_soma_da_cota(cota, site, anterior=None):
+    """CotaForaDoOficial se a soma da cota de um ano nos arquivos (camara_cota.csv) foge do oficial: do total mensal do site
+    (camara_cota_site.csv) nos mesmos deputados e meses, fora de COTA_RAZAO_SITE; nos anos sem o total do site, da soma dos
+    arquivos na base anterior (`anterior`, {ano: soma}), em mais de COTA_VARIACAO_ANTERIOR."""
+    problemas, com_site = [], set()
+    if len(site) and len(cota):
+        soma = cota.groupby(["id_deputado", "ano", "mes"])["valor"].sum().rename("arquivos").reset_index()
+        juntos = site.dropna(subset=["total_site"]).merge(soma, on=["id_deputado", "ano", "mes"], how="inner")
+        for ano, g in juntos.groupby("ano"):
+            oficial, nossa = float(g["total_site"].sum()), float(g["arquivos"].sum())
+            if oficial < COTA_MINIMO:
+                continue
+            com_site.add(int(ano))
+            if not COTA_RAZAO_SITE[0] <= nossa / oficial <= COTA_RAZAO_SITE[1]:
+                problemas.append(f"{int(ano)}: {_mi(nossa)} nos arquivos × {_mi(oficial)} no total do site, nos mesmos meses")
+    for ano, ant in sorted((anterior or {}).items()):
+        if int(ano) in com_site or abs(ant) < COTA_MINIMO:
+            continue
+        nossa = float(cota.loc[cota["ano"] == int(ano), "valor"].sum()) if len(cota) else 0.0
+        if abs(nossa - ant) > COTA_VARIACAO_ANTERIOR * abs(ant):
+            problemas.append(f"{int(ano)}: {_mi(nossa)} nos arquivos × {_mi(ant)} na base anterior")
+    if problemas:
+        raise CotaForaDoOficial("a soma da cota não bate com o oficial (" + "; ".join(problemas) + ")")
+
+
+def _cota_anterior():
+    """{ano: soma da cota da Câmara nos arquivos} na base anterior (sem o complemento pelo site). {} sem base."""
+    arq = PROCESSADOS / "lancamentos.csv.gz"
+    if not arq.exists():
+        return {}
+    lanc = pd.read_csv(arq, usecols=["id_politico", "ano", "categoria", "descricao", "valor"])
+    c = lanc[lanc["id_politico"].str.startswith("dep-") & (lanc["categoria"] == "cota_parlamentar")
+             & ~lanc["descricao"].str.contains("diferença para o site oficial", na=False, regex=False)]
+    return {int(a): float(v) for a, v in c.groupby("ano")["valor"].sum().items()}
+
+
 # Os arquivos brutos de cada parte (o robô da Câmara grava camara_cota_site.csv por último: sem ele, a coleta não terminou)
 BRUTOS_CAMARA = ("camara_deputados.json", "camara_remuneracao.csv", "camara_verba_gabinete.csv", "camara_cota.csv",
                  "camara_cota_site.csv", "camara_moradia.csv", "camara_pessoal.csv")
@@ -242,6 +297,8 @@ def _exigir(nomes, *extras):
 
 def _camara():
     _exigir(BRUTOS_CAMARA)
+    # a trava da cota vem antes de tudo: com a soma fora do oficial, a parte fica como na base anterior (parte())
+    conferir_soma_da_cota(pd.read_csv(BRUTOS / "camara_cota.csv"), pd.read_csv(BRUTOS / "camara_cota_site.csv"), _cota_anterior())
     deps = ler_json(BRUTOS / "camara_deputados.json")
     pid = {d["id"]: f"dep-{d['id']}" for d in deps}
     L = []

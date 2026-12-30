@@ -222,6 +222,28 @@ def executar():
             caso("leitura: sem a data da base, só a mesma leitura", confere(24 * 30, None), "aceita")
             for n in (*padronizar.BRUTOS_CAMARA, "camara_remuneracao_detalhe.csv"):
                 (brutos / n).unlink()
+
+            # 7) trava da cota: os reembolsos somados com o sinal trocado (como a leitura antiga somou os arquivos de 29/12/2026).
+            # A Câmara de verdade (_camara) não monta: fica a base anterior, com o motivo, e a página de atualização diz a data
+            padronizar._camara = salvos["_camara"]
+            for n in padronizar.BRUTOS_CAMARA:
+                (brutos / n).write_text("x\n", encoding="utf-8")
+            pd.DataFrame([(d, 2025, m, "COMBUSTÍVEIS", -40000.0) for d in range(1, 31) for m in range(1, 13)],
+                         columns=["id_deputado", "ano", "mes", "tipo", "valor"]).to_csv(brutos / "camara_cota.csv", index=False)
+            pd.DataFrame([(d, 2025, m, 40000.0) for d in range(1, 31) for m in range(1, 13)],
+                         columns=["id_deputado", "ano", "mes", "total_site"]).to_csv(brutos / "camara_cota_site.csv", index=False)
+            dep_antes = _soma(proc, "dep-")
+            padronizar.executar()
+            meta7 = json.loads((proc / "metadados.json").read_text(encoding="utf-8"))
+            ba7 = meta7["base_anterior"].get("camara") or {}
+            caso("trava da cota: a Câmara fica como na base anterior, com o motivo",
+                 ba7.get("motivo", "").startswith("CotaForaDoOficial: a soma da cota não bate com o oficial (2025: "), True)
+            caso("trava da cota: a Câmara continua com os valores da base anterior", _soma(proc, "dep-"), dep_antes)
+            erro7 = _situacao(proc, tmp)["federal/camara"]["erro"] or ""
+            caso("trava da cota: a página de atualização diz que a Câmara ficou com os dados anteriores",
+                 f"ficou com os dados de {_dia(ba7.get('dados_de') or '????-??-??')}" in erro7 and "cota não bate" in erro7, True)
+            for n in padronizar.BRUTOS_CAMARA:
+                (brutos / n).unlink()
         finally:
             for k, v in salvos.items():
                 setattr(padronizar, k, v)

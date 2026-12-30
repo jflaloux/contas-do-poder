@@ -133,7 +133,10 @@ armadilhas que não estão escritas em outro lugar.
   Correios) e a complementação do auxílio-moradia, positivas. O valor sai de `camara.valor_cota` (o módulo do líquido, com o
   sinal de documento − glosa: negativo só no estorno e no crédito), igual nos dois formatos; `camara.formato_cota` reconhece o
   de cada arquivo (o do cache pode estar no outro) e para a coleta se não for nenhum dos dois. Nunca virar o sinal por tipo de
-  despesa: no formato novo, a glosa paga depois e as linhas do contrato dos Correios continuam positivas.
+  despesa: no formato novo, a glosa paga depois e as linhas do contrato dos Correios continuam positivas. Na montagem, a trava
+  da cota (`padronizar.conferir_soma_da_cota`) segura a parte da Câmara na base anterior quando a soma de um ano nos arquivos
+  foge do oficial (o total mensal do site nos mesmos meses; sem ele, a soma da base anterior): só o erro grosseiro, como o
+  sinal trocado; a diferença pequena continua para a conferência. Não afrouxe os limites para fazer uma rodada passar.
 - Governadores: o 13º adiantado vem marcado e fica fora da média (`_serie` em `coleta/governadores.py`).
 - Folha dos governadores: o arquivo de um mês pode não trazer a folha daquele mês (Minas, abril de 2026, lido em 22/10/2026:
   quem tinha saído em 22/03, com os valores da lei de fev/2024 a jan/2025; ver /correcoes). `comum.gravar` deixa de fora o mês

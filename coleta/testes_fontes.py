@@ -1759,6 +1759,7 @@ def executar():
     _folha_de_outro_mes(caso)
     _cota_formatos(caso)
     _cota_total_do_site(caso)
+    _trava_da_cota(caso)
     _senado_ano_fechado(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
@@ -4535,6 +4536,43 @@ def _cota_total_do_site(caso):
     contar = getattr(camara, "glosas_estranhas", None)
     caso("cota: glosa maior que o documento, ou igual a ele com valor líquido, conta para o aviso",
          contar is not None and contar(glosa) == 2)
+
+
+def _trava_da_cota(caso):
+    """Trava da cota (padronizar.conferir_soma_da_cota): a soma de um ano nos arquivos que foge do oficial de um jeito que só
+    um erro de leitura explica (o sinal trocado) para a montagem da Câmara; a diferença pequena passa (fica para a conferência)."""
+    from . import padronizar
+
+    def dados(fator, anos=(2025,), por_mes=40000.0):
+        cota = pd.DataFrame([(d, a, m, "COMBUSTÍVEIS", por_mes * fator) for d in range(1, 31) for a in anos for m in range(1, 13)],
+                            columns=["id_deputado", "ano", "mes", "tipo", "valor"])
+        site = pd.DataFrame([(d, a, m, por_mes) for d in range(1, 31) for a in anos if a >= 2025 for m in range(1, 13)],
+                            columns=["id_deputado", "ano", "mes", "total_site"])
+        return cota, site
+
+    conferir_soma = getattr(padronizar, "conferir_soma_da_cota", lambda *a: None)
+    fora = getattr(padronizar, "CotaForaDoOficial", RuntimeError)
+
+    def trava(cota, site, anterior=None):
+        try:
+            conferir_soma(cota, site, anterior)
+            return None
+        except fora as e:
+            return str(e)
+    caso("trava da cota: arquivos iguais ao total do site passam", trava(*dados(1.0)) is None)
+    caso("trava da cota: diferença pequena (3%) passa e fica para a conferência", trava(*dados(0.97)) is None)
+    caso("trava da cota: o mês da lacuna (arquivos 30% abaixo do site) passa", trava(*dados(0.7)) is None)
+    erro = trava(*dados(-1.0))
+    caso("trava da cota: soma com o sinal trocado para a montagem, com o ano e os dois totais",
+         erro is not None and "2025:" in erro and "R$ -14,4 mi nos arquivos" in erro and "R$ 14,4 mi no total do site" in erro)
+    cota, site = dados(1.0, anos=(2023, 2025))
+    caso("trava da cota: ano sem o total do site perto da base anterior (1%) passa",
+         trava(cota, site, {2023: 14.4e6 * 1.01, 2025: 1.0}) is None)
+    erro = trava(cota, site, {2023: 14.4e6 * 2})
+    caso("trava da cota: ano sem o total do site longe da base anterior para a montagem", erro is not None and "2023:" in erro
+         and "na base anterior" in erro)
+    caso("trava da cota: ano pequeno (o que começa) e ano sem nenhum oficial não são comparados",
+         trava(*dados(-1.0, por_mes=100.0)) is None and trava(dados(-1.0, anos=(2024,))[0], dados(1.0)[1].iloc[0:0], {}) is None)
 
 def _senado_ano_fechado(caso):
     """Senado (12/2026): o total de "recursos utilizados" de um ano fechado não era relido nunca, e os créditos que o Senado
