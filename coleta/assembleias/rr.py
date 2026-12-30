@@ -320,6 +320,7 @@ def _gab(setor):
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
     (C / "arquivos").mkdir(parents=True, exist_ok=True)
+    erros = []
     for parte in (_coletar_verba, _coletar_pessoal_antigo, _coletar_pessoal):
         try:
             parte()
@@ -327,6 +328,9 @@ def coletar():
             raise
         except Exception as e:  # noqa: BLE001 — uma página fora do ar não para as outras
             log(f"  ALE-RR: {parte.__name__} falhou ({type(e).__name__}: {e}); fica o que já estava gravado")
+            erros.append(e)
+    if erros:  # as outras partes já gravaram; a falha vai para a situação (até 12/2026, a rodada contava como coleta certa)
+        raise erros[0]
 
 
 def _gravar(df, arq, chave, ordem):

@@ -20,9 +20,9 @@ def coletar():
         if onde.pular("assembleias", estado):
             continue
         try:
-            with onde.registrar("assembleias", estado):
+            # CPF no nome de fornecedor MEI, no histórico...: a limpeza roda também quando a coleta cai depois de gravar
+            with onde.registrar("assembleias", estado), vc.limpeza_de_cpfs(estado.PASTA):
                 estado.coletar()
-                vc.limpar_cpfs(estado.PASTA)  # CPF no nome de fornecedor MEI, no histórico...
         except TempoEsgotado:
             raise
         except Exception as e:  # noqa: BLE001 — uma Assembleia fora do ar não para as outras

@@ -1736,6 +1736,9 @@ def executar():
     _lista_que_nao_abriu(caso)
     _situacao_da_lista_antiga(caso)
     _lista_do_piaui_que_nao_abre(caso)
+    _primeira_pagina_que_nao_abre(caso)
+    _limpeza_de_cpf_na_falha(caso)
+    _lista_curta_do_rn(caso)
     _folha_de_outro_mes(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
@@ -3489,6 +3492,191 @@ def _mes_em_curso(caso):
     caso("mês em curso: os meses como ministro (forcar) não ficam em curso no \"tudo junto\"", ok_m)
     em0, extra0 = site.em_curso_do_periodo(mm, None, lambda a, m, g: cats.get((a, m, g), {}))
     caso("mês em curso: sem os meses fechados (governo federal), nada fica de fora", extra0 == {} and not any(v.any() for v in em0.values()))
+
+
+def _primeira_pagina_que_nao_abre(caso):
+    """Leitura falsa (12/2026): a primeira página que não abria (em Roraima, qualquer das três partes) só ia para o log, a coleta
+    saía como certa e a página de atualização mostrava o dia da rodada como o da última coleta (Câmaras de Aracaju e de Boa
+    Vista, 22/12/2026). A coleta de verdade, dentro de onde.registrar, sem rede: a fonte falha, os arquivos gravados ficam
+    iguais, a última coleta certa não avança e a situação mostra a falha."""
+    import contextlib
+    import hashlib
+    import json
+    import shutil
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    import requests
+
+    from . import onde, situacao, util
+    from .assembleias import pa, rn, rr
+    from .vereadores import aracaju, boa_vista
+    from .vereadores import comum as vc
+
+    class Fora:  # o site não responde
+        def get(self, *a, **k):
+            raise requests.ConnectionError("sem resposta (teste)")
+        post = request = get
+
+    def md5s(pasta):
+        return {str(a.relative_to(pasta)): hashlib.md5(a.read_bytes()).hexdigest() for a in sorted(pasta.rglob("*")) if a.is_file()}
+
+    certa = "2026-12-12T20:27:23"
+    robos = [("vereadores", aracaju), ("vereadores", boa_vista), ("assembleias", pa), ("assembleias", rn), ("assembleias", rr)]
+    with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+        tmp = Path(tmp)
+        chaves = [onde.chave(g, m) for g, m in robos]
+        (tmp / "coletas_exterior.json").write_text(json.dumps({ch: {"ultima_tentativa": certa, "falhas": 0, "ultimo_sucesso": certa}
+                                                               for ch in chaves}), encoding="utf-8")
+        for alvo, nome, valor in ((onde, "_arquivo", lambda lugar_: tmp / f"coletas_{lugar_}.json"), (onde, "LUGAR", "exterior"),
+                                  (util, "_arquivo_eventos", lambda lugar_: tmp / f"recusas_{lugar_}.json"),
+                                  (util, "_eventos", None), (util, "_fonte_atual", None), (util, "_recusas", [])):
+            pilha.enter_context(mock.patch.object(alvo, nome, valor))
+        for (g, m), ch in zip(robos, chaves):
+            pasta = tmp / ch
+            shutil.copytree(m.PASTA, pasta)
+            for nome, valor in (("PASTA", pasta), ("_sessao", lambda: Fora()), ("log", lambda *a, **k: None),
+                                ("dormir", lambda *a, **k: None), ("C", tmp / "cache" / ch), ("dado_velho", lambda *a, **k: True)):
+                if hasattr(m, nome):
+                    pilha.enter_context(mock.patch.object(m, nome, valor))
+            antes = md5s(pasta)
+            try:
+                with onde.registrar(g, m):
+                    m.coletar()
+                erro = None
+            except Exception as e:  # noqa: BLE001
+                erro = e
+            r = onde.ler("exterior").get(ch) or {}
+            caso(f"{ch}: o site que não abre faz a fonte falhar, sem mexer no gravado nem na última coleta certa",
+                 isinstance(erro, requests.ConnectionError) and r.get("falhas") == 1 and r.get("ultimo_sucesso") == certa
+                 and (r.get("ultimo_erro") or "").startswith("ConnectionError") and md5s(pasta) == antes)
+        fechado = vc.ultimo_mes_fechado()
+        pilha.enter_context(mock.patch.object(situacao, "_ultimos_meses", lambda: {ch: fechado for ch in chaves}))
+        for nome, valor in (("PROCESSADOS", tmp), ("SAIDA_MD", tmp / "situacao.md"), ("SAIDA_JSON", tmp / "situacao.json"),
+                            ("SAIDA_SITE", tmp / "situacao-site.json"), ("SAIDA_RODADA", tmp / "rodada-resumo.json")):
+            pilha.enter_context(mock.patch.object(situacao, nome, valor))
+        situacao.executar()
+        site = {f["id"]: f for f in json.loads((tmp / "situacao-site.json").read_text(encoding="utf-8"))["fontes"]}
+        caso("situação: as cinco fontes aparecem como falha, com a última coleta certa de antes",
+             all(site.get(ch, {}).get("situacao") == "falhou" and site[ch].get("ultima_coleta") == certa[:10]
+                 and site[ch].get("texto", "").startswith("A coleta falhou desde") for ch in chaves))
+
+
+def _limpeza_de_cpf_na_falha(caso):
+    """A limpeza de CPF (vereadores.comum.limpar_cpfs) roda no fim de toda coleta, também na que cai depois de gravar uma
+    parte. Os laços de verdade das capitais e das Assembleias, com um robô de teste que grava um CSV com um CPF inventado no
+    nome do fornecedor e cai: o arquivo sai limpo, com a falha registrada; a limpeza que falha aparece como erro."""
+    import contextlib
+    import csv
+    import json
+    import tempfile
+    import types
+    from pathlib import Path
+    from unittest import mock
+
+    import requests
+
+    from . import assembleias, onde, util, vereadores
+    from .util import TempoEsgotado
+    from .vereadores import comum as vc
+
+    d = [int(c) for c in "022233344"]
+    for n in (9, 10):
+        d.append(sum(d[i] * (n + 1 - i) for i in range(n)) * 10 % 11 % 10)
+    cpf = "".join(map(str, d))  # inventado, sem número no arquivo
+
+    def robo(pasta, nome, erro):
+        m = types.ModuleType(f"coleta.teste.{nome}")
+        m.PASTA, m.CFG = pasta, {"n": nome, "uf": nome}
+
+        def coletar():
+            pasta.mkdir(parents=True, exist_ok=True)
+            with open(pasta / "verba.csv", "w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([["mes", "fornecedor", "valor"], ["2026-11", f"FULANO DE TAL {cpf}", "100.0"]])
+            if erro:
+                raise erro
+        m.coletar = coletar
+        return m
+
+    def rodar(pacote, nome, erro, limpar=None):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+            tmp = Path(tmp)
+            m = robo(tmp / nome, nome, erro)
+            lista = "CIDADES" if pacote is vereadores else "ESTADOS"
+            for alvo, attr, valor in ((onde, "_arquivo", lambda lugar_: tmp / f"coletas_{lugar_}.json"), (onde, "LUGAR", "exterior"),
+                                      (onde, "pular", lambda *a: False), (util, "_arquivo_eventos", lambda lugar_: tmp / f"r_{lugar_}.json"),
+                                      (util, "_eventos", None), (util, "_fonte_atual", None), (util, "_recusas", []),
+                                      (pacote, lista, [m]), (pacote, "executar_site", lambda *a, **k: None),
+                                      (pacote, "log", lambda *a, **k: None)):
+                pilha.enter_context(mock.patch.object(alvo, attr, valor))
+            if limpar:
+                pilha.enter_context(mock.patch.object(vc, "limpar_cpfs", limpar))
+            try:
+                pacote.coletar()
+                saiu = None
+            except BaseException as e:  # noqa: BLE001
+                saiu = e
+            texto = (tmp / nome / "verba.csv").read_text(encoding="utf-8")
+            grupo = "vereadores" if pacote is vereadores else "assembleias"
+            reg = onde.ler("exterior").get(f"{grupo}/{nome}") or {}
+            return texto, reg, saiu
+
+    for pacote, grupo in ((vereadores, "capitais"), (assembleias, "Assembleias")):
+        texto, reg, saiu = rodar(pacote, "teste_cai", requests.ConnectionError("sem resposta (teste)"))
+        caso(f"limpeza de CPF ({grupo}): a coleta que grava e cai sai limpa, com a falha registrada",
+             cpf not in texto and "FULANO DE TAL" in texto and reg.get("falhas") == 1 and saiu is None
+             and (reg.get("ultimo_erro") or "").startswith("ConnectionError"))
+        texto, reg, saiu = rodar(pacote, "teste_ok", None)
+        caso(f"limpeza de CPF ({grupo}): a coleta que dá certo continua limpa", cpf not in texto and reg.get("falhas") == 0)
+    texto, reg, saiu = rodar(vereadores, "teste_prazo", TempoEsgotado("prazo (teste)"))
+    caso("limpeza de CPF: o prazo esgotado depois de gravar também sai limpo, e o prazo continua parando a rodada",
+         cpf not in texto and isinstance(saiu, TempoEsgotado))
+
+    def quebra(pasta):
+        raise OSError("disco cheio (teste)")
+    texto, reg, saiu = rodar(assembleias, "teste_limpeza", requests.ConnectionError("sem resposta (teste)"), limpar=quebra)
+    caso("limpeza de CPF: se a própria limpeza falha, o erro dela aparece na situação, com o da coleta junto",
+         reg.get("falhas") == 1 and "limpeza de CPF" in (reg.get("ultimo_erro") or "") and "disco cheio" in (reg.get("ultimo_erro") or ""))
+    texto, reg, saiu = rodar(vereadores, "teste_limpeza_ok", None, limpar=quebra)
+    caso("limpeza de CPF: a limpeza que falha depois da coleta certa também é falha", reg.get("falhas") == 1
+         and "disco cheio" in (reg.get("ultimo_erro") or ""))
+
+
+def _lista_curta_do_rn(caso):
+    """ALRN: a lista que vinha com menos de 20 deputados só ia para o log, e a coleta saía como certa (até 12/2026)."""
+    import hashlib
+    import shutil
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from .assembleias import rn
+
+    class Resposta:
+        def __init__(self, dados=None, texto=""):
+            self.dados, self.text = dados, texto
+
+        def json(self):
+            return {"dados": self.dados}
+
+    curta = [{"id": i, "nomeParlamentar": f"DEPUTADO TESTE {i}", "vigencia": {"inicio": "2023-02-01"}} for i in range(5)]
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp) / "rn"
+        shutil.copytree(rn.PASTA, pasta)
+        arq = pasta / "deputados.csv"
+        antes = hashlib.md5(arq.read_bytes()).hexdigest() if arq.exists() else None
+        with mock.patch.object(rn, "PASTA", pasta), mock.patch.object(rn, "dado_velho", lambda *a, **k: True), \
+                mock.patch.object(rn, "log", lambda *a, **k: None), \
+                mock.patch.object(rn, "_pedir", lambda url, **k: Resposta(curta) if url == rn.LISTA else Resposta(texto="")):
+            try:
+                rn.coletar()
+                erro = None
+            except Exception as e:  # noqa: BLE001
+                erro = e
+        depois = hashlib.md5(arq.read_bytes()).hexdigest() if arq.exists() else None
+    caso("ALRN: a lista com menos de 20 deputados faz a coleta falhar, e fica a lista gravada",
+         isinstance(erro, RuntimeError) and "5 deputados" in str(erro) and antes == depois)
 
 
 def _lista_do_piaui_que_nao_abre(caso):

@@ -16,6 +16,7 @@ Tabelas de entrada (só `ver` e `mandatos` são obrigatórias):
 - equipe:    ano, mes, codigo, pessoas, custo (vazio se não publicado) — equipe do gabinete mês a mês
 - cargos:    codigo, cargo, pessoas — retrato mais recente dos cargos de cada gabinete
 """
+import contextlib
 import json
 import re
 from calendar import monthrange
@@ -238,10 +239,26 @@ def sem_cpf(texto, so_validos=False):
     return re.sub(r"\s+", " ", "".join(partes)).replace("( )", "").replace("()", "").strip(" -–:/")
 
 
+@contextlib.contextmanager
+def limpeza_de_cpfs(pasta):
+    """limpar_cpfs(pasta) no fim da coleta, com erro ou não: o robô que cai ou para no prazo depois de gravar uma parte
+    deixa arquivos gravados, e eles também passam pela limpeza. Se a limpeza falhar, o erro dela sobe, com o da coleta
+    junto na mensagem."""
+    try:
+        yield
+    except BaseException as erro:
+        try:
+            limpar_cpfs(pasta)
+        except Exception as e:  # noqa: BLE001
+            raise RuntimeError(f"a limpeza de CPF em {pasta} falhou ({e!r}), depois da falha da coleta ({erro!r})") from e
+        raise
+    limpar_cpfs(pasta)
+
+
 def limpar_cpfs(pasta):
     """Tira o CPF dos textos livres (fornecedor, nome, histórico...) e, quando os dígitos verificadores batem, do número
-    do documento, em todos os CSVs de uma pasta de dados. Roda depois de cada coleta (coleta/vereadores/__init__.py e
-    coleta/assembleias/__init__.py). Devolve quantas células mudaram."""
+    do documento, em todos os CSVs de uma pasta de dados. Roda no fim de cada coleta, com erro ou não (limpeza_de_cpfs, em
+    coleta/vereadores/__init__.py e coleta/assembleias/__init__.py). Devolve quantas células mudaram."""
     import csv
     from pathlib import Path
     csv.field_size_limit(10**9)

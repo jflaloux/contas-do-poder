@@ -195,7 +195,7 @@ def coletar():
         _sessao().get(SIGEP + "frame_verbagabinete.php", timeout=30).raise_for_status()
     except Exception as e:  # noqa: BLE001
         log(f"  Alepa: o portal não abriu ({type(e).__name__}); fica o que já estava gravado")
-        return
+        raise  # a falha vai para a situação (até 12/2026, a rodada contava como coleta certa)
     meses = _meses()
     velho = dado_velho  # no GitHub, sempre (a data do arquivo é a do checkout)
     arq_v, arq_e, arq_d = PASTA / "verba_liquidacoes.csv", PASTA / "equipe_gabinetes.csv", PASTA / "deputados.csv"

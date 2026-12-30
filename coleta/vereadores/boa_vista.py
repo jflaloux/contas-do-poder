@@ -88,7 +88,7 @@ def coletar():
         _sessao().get(SITE, timeout=20).raise_for_status()
     except Exception as e:  # noqa: BLE001
         log(f"  Boa Vista: o portal da Câmara não abriu ({type(e).__name__}); fica o que já estava gravado")
-        return
+        raise  # a falha vai para a situação (até 12/2026, a rodada contava como coleta certa)
     h = time.localtime()
     arq = PASTA / "verba_quadros.csv"
     feito = pd.read_csv(arq) if arq.exists() else pd.DataFrame(columns=["ano", "mes", "arquivo"])

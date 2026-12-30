@@ -18,9 +18,9 @@ def coletar():
         if onde.pular("vereadores", cidade):
             continue
         try:
-            with onde.registrar("vereadores", cidade):
+            # CPF no nome de fornecedor MEI, no histórico...: a limpeza roda também quando a coleta cai depois de gravar
+            with onde.registrar("vereadores", cidade), comum.limpeza_de_cpfs(cidade.PASTA):
                 cidade.coletar()
-                comum.limpar_cpfs(cidade.PASTA)  # CPF no nome de fornecedor MEI, no histórico...
         except TempoEsgotado:
             raise
         except Exception as e:  # noqa: BLE001 — uma cidade fora do ar não para as outras
