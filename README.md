@@ -146,7 +146,10 @@ conferência fica anexado em cada execução.
   `site/`, sem `..` nem caminho absoluto, os mesmos do manifesto) e **recusa se a `main` mudou, desde o commit de partida,
   algum arquivo de dados que o pacote traz** (um CSV que outra rodada enviou: aí é preciso a rodada completa). Nos arquivos
   gerados (`site/dados/`, `site/fotos/creditos.json`, `dados/processados/`), fica a versão da `main` e os arquivos do site
-  são refeitos com os CSVs. Depois, sempre, `coletar.py montar` (passo "Retomar - montar", `rotina/etapa-github.sh montar 20
+  são refeitos com os CSVs. A base federal (`dados/processados/`: lançamentos, políticos, equipe, resumo e metadados) fica
+  sempre a da `main`, mesmo sem conflito (`retomada.BASE_FEDERAL`): o padronizar da retomada monta cada parte de novo com os
+  brutos do pacote, e a parte que não monta fica como na base publicada, nunca como na base que a rodada que falhou montou
+  (em 29/12/2026, a que reprovou na conferência). Depois, sempre, `coletar.py montar` (passo "Retomar - montar", `rotina/etapa-github.sh montar 20
   essencial`, sem coletar nada): a retomada vem depois de um conserto, e o conserto pode estar na montagem (em 22/12/2026,
   as 18 capitais seguradas e as recusas delas vinham no pacote; sem montar, a conferência contaria 18 lugares segurados, 10
   alertas). Com erro na montagem, nada é salvo (como padronizar e site). As etapas de coleta são puladas; roda padronizar,
