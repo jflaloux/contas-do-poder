@@ -343,6 +343,10 @@ def _saida_so_mes(caso):
     mv = [next(o for o in b["oc"] if o["n"] == "Marcelo Victor") for b in (hoje, hoje["el"])]
     caso("Alagoas: o exercício cita o termo de assunção e o número do Diário Oficial, antes e depois da posse",
          all("termo de assunção no Diário Oficial do Estado nº 2941" in o["obs"] for o in mv) and "esteve no exercício" in mv[1]["obs"])
+    nota = lambda dia: next(o["obs"] for o in al(dia)["oc"] if o["n"] == "Marcelo Victor")
+    caso("Alagoas: a nota no passado entra pela data da posse (06/01/2027), nem na véspera nem só na rodada seguinte",
+         "desde 06/12/2026" in nota(date(2027, 1, 5)) and "esteve" not in nota(date(2027, 1, 5)) and hoje["el"]["de"] == "2027-01-06"
+         and nota(date(2027, 1, 6)) == nota(date(2027, 2, 2)) == mv[1]["obs"])
     caso("AL hoje: o presidente da Assembleia em exercício, sem vice",
          hoje["gov"]["n"] == "Marcelo Victor" and hoje["gov"]["ex"] == 1 and hoje.get("vice") is None)
     caso("AL hoje: o site não diz quanto o governador em exercício recebe (recebe)",
