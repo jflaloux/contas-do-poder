@@ -54,6 +54,22 @@ def executar():
     s0 = pd.DataFrame([(3, 2025, 3, 5000.0)], columns=["id_deputado", "ano", "mes", "total_site"])
     c0 = pd.DataFrame([(3, 2025, 3, "COMBUSTÍVEIS", 6000.0)], columns=["id_deputado", "ano", "mes", "tipo", "valor"])
     caso("cota: site abaixo do arquivo antes da lacuna é ignorado", padronizar.completar_cota_com_site(c0, s0, {3: "c"}) == [])
+    # mês só com crédito: a consulta mensal do site mostra o total sem o sinal (Euclydes Pettersen, jun/2025: 1.413,02 no mês,
+    # -1.413,02 no detalhe); até 12/2026, a diferença de 2.826,04 virava gasto. Deputado 4: jun e out só com crédito, e um
+    # crédito do SIGEPA só no site em set (continua confiável: os meses de jan a jul batem)
+    c4 = pd.DataFrame([(4, 2025, m, "COMBUSTÍVEIS", 2000.0) for m in range(1, 13) if m not in (6, 10)]
+                      + [(4, 2025, 6, "PASSAGEM AÉREA - SIGEPA", -1413.02), (4, 2025, 10, "PASSAGEM AÉREA - SIGEPA", -300.0)],
+                      columns=["id_deputado", "ano", "mes", "tipo", "valor"])
+    s4 = pd.DataFrame([(4, 2025, m, 1413.02 if m == 6 else 300.0 if m == 10 else 1500.0 if m == 9 else 2000.0) for m in range(1, 13)],
+                      columns=["id_deputado", "ano", "mes", "total_site"])
+    por4 = {(i, a, m): v for i, a, m, _, v in padronizar.completar_cota_com_site(c4, s4, {4: "d"})}
+    caso("cota: mês só com crédito, que o site mostra sem o sinal, fica com a soma dos arquivos (antes e depois de ago/2025)",
+         (4, 2025, 6) not in por4 and (4, 2025, 10) not in por4)
+    caso("cota: o deputado com mês só de crédito continua confiável (o crédito só no site desconta)",
+         abs(por4.get((4, 2025, 9), 0) + 500.0) < 0.005)
+    caso("cota: total do site sem o sinal só vale quando bate com a soma dos arquivos com o sinal trocado",
+         padronizar.total_do_site(1413.02, -1413.02) == -1413.02 and padronizar.total_do_site(900.0, -1413.02) == 900.0
+         and padronizar.total_do_site(1413.02, 1413.02) == 1413.02)
 
     # fornecedor pessoa física: o nome nunca vai para o site (08/10/2026: desde 01/10, o CPF tirado deixava o documento
     # vazio, e o site mostrava o nome de quem não tinha CNPJ)
@@ -1741,6 +1757,7 @@ def executar():
     _limpeza_ampla(caso)
     _lista_curta_do_rn(caso)
     _folha_de_outro_mes(caso)
+    _cota_formatos(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -4290,6 +4307,123 @@ def _folha_de_outro_mes(caso):
         g, _ = gravar(abril + [L(202604, "gov", simoes, 41845.49)], [202604])
         caso("Folha de outro mês: com quem ocupou o cargo no mês inteiro no arquivo, o mês entra, com aviso",
              (202604, "gov", simoes) in g and (202604, "gov", zema) in g and avisos)
+
+
+def _cota_formatos(caso):
+    """Sinal da cota da Câmara (12/2026): nos arquivos baixados em 29/12/2026, vlrLiquido passou a vir negativo nos
+    reembolsos, positivo nas compras da Câmara (SIGEPA) e na complementação do auxílio-moradia; a soma dos quatro anos deu
+    -624 milhões e a conferência barrou a rodada. coleta/camara.cota() de verdade, com arquivos montados aqui nos dois
+    formatos: os mesmos valores nos dois, o estorno desconta, a glosa fica de fora, a complementação é positiva; o formato é
+    reconhecido em cada arquivo, e o arquivo que não está em nenhum dos dois para a coleta antes de gravar."""
+    import io
+    import os
+    import tempfile
+    import zipfile
+    from pathlib import Path
+    from unittest import mock
+
+    import pandas as pd
+
+    from . import camara
+    from .config import LEGISLATURA
+
+    reemb = "COMBUSTÍVEIS E LUBRIFICANTES."
+    divulg = "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR."
+    locacao = "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES"
+    # (deputado, mês, tipo, documento, glosa, líquido no formato "documento", líquido no formato "reembolso negativo")
+    base = ([(1, 3, reemb, 100.0, 0.0, 100.0, -100.0)] * 60 + [  # 60: a parcela abaixo é 1 linha em 68 (MAX_OUTRAS_LINHAS)
+        (1, 3, divulg, 1000.0, 200.0, 800.0, -800.0),  # glosa: fica de fora do líquido
+        (1, 3, camara.SIGEPA, 1500.0, 0.0, 1500.0, 1500.0),
+        (1, 3, camara.SIGEPA, -1500.0, 0.0, -1500.0, -1500.0),  # o estorno da passagem acima
+        (1, 3, camara.SIGEPA, 700.0, 0.0, 700.0, 700.0),
+        (1, 4, camara.SIGEPA, -350.5, 0.0, -350.5, -350.5),  # mês só com o crédito: negativo
+        (1, 3, camara.COMPLEMENTACAO, 1200.0, 0.0, -1200.0, 1200.0),
+        (2, 1, locacao, 6805.82, 528.49, 6277.33, -6277.33),  # parcela do documento com glosa (Câmara, jan/2025) ...
+        (2, 1, locacao, 6805.82, 528.49, 528.49, 528.49),  # ... e a glosa paga depois, positiva nos dois
+    ])
+    esperado = {(1, 3, reemb): 6000.0, (1, 3, divulg): 800.0, (1, 3, camara.SIGEPA): 700.0, (1, 4, camara.SIGEPA): -350.5,
+                (1, 3, camara.COMPLEMENTACAO): 1200.0, (2, 1, locacao): 6805.82}
+
+    def arquivo(pasta, ano, linhas, formato, sem_legislatura=()):
+        col = 5 if formato == "documento" else 6
+        df = pd.DataFrame([{"ideCadastro": str(d), "codLegislatura": "" if i in sem_legislatura else str(LEGISLATURA),
+                            "numAno": str(ano), "numMes": str(m), "txtDescricao": tp, "vlrDocumento": str(doc),
+                            "vlrGlosa": str(gl), "vlrLiquido": str(l[col - 5])}
+                           for i, (d, m, tp, doc, gl, *l) in enumerate(linhas)])
+        arq = pasta / "cota" / f"Ano-{ano}.csv.zip"
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(arq, "w") as z:
+            texto = io.StringIO()
+            df.to_csv(texto, sep=";", index=False)
+            z.writestr(f"Ano-{ano}.csv", texto.getvalue())
+        os.utime(arq)  # recém-baixado: cota() não baixa de novo
+
+    def rodar(arquivos):
+        """(camara_cota.csv lido como {(ano, deputado, mês, tipo): valor} ou None, o erro ou None, o log)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for ano, linhas, formato, *sem in arquivos:
+                arquivo(tmp / "cache", ano, linhas, formato, *sem)
+            (tmp / "brutos").mkdir()
+            (tmp / "brutos" / "camara_cota.csv").write_text("o anterior\n", encoding="utf-8")
+            msgs = []
+            with mock.patch.object(camara, "C", tmp / "cache"), mock.patch.object(camara, "BRUTOS", tmp / "brutos"), \
+                    mock.patch.object(camara, "ANOS", [a[0] for a in arquivos]), mock.patch.object(camara, "log", msgs.append), \
+                    mock.patch.object(camara, "baixar", mock.Mock(side_effect=AssertionError("sem rede no teste"))):
+                try:
+                    camara.cota()
+                    erro = None
+                except Exception as e:  # noqa: BLE001
+                    erro = e
+            texto = (tmp / "brutos" / "camara_cota.csv").read_text(encoding="utf-8")
+            if texto == "o anterior\n":
+                return None, erro, msgs
+            out = pd.read_csv(tmp / "brutos" / "camara_cota.csv")
+            return {(r.ano, r.id_deputado, r.mes, r.tipo): r.valor for r in out.itertuples()}, erro, msgs
+
+    def do_ano(r, ano=2025):
+        return None if r is None else {k[1:]: v for k, v in r.items() if k[0] == ano}
+
+    def igual(a, b):
+        return a is not None and set(a) == set(b) and all(abs(a[k] - b[k]) < 0.005 for k in b)
+
+    antigo, e1, log1 = rodar([(2025, base, "documento")])
+    novo, e2, log2 = rodar([(2025, base, "reembolso negativo")])
+    antigo, novo = do_ano(antigo), do_ano(novo)
+    caso("cota, formato antigo (sinal do documento): reconhecido, com os valores certos", e1 is None and igual(antigo, esperado)
+         and any("2025 documento" in m for m in log1))
+    caso("cota, formato novo (reembolso negativo): reconhecido, com os mesmos valores", e2 is None and igual(novo, esperado)
+         and any("2025 reembolso negativo" in m for m in log2))
+    caso("cota: o estorno e o crédito das passagens continuam descontando nos dois formatos",
+         all(r is not None and abs(r[(1, 3, camara.SIGEPA)] - 700.0) < 0.005 and abs(r[(1, 4, camara.SIGEPA)] + 350.5) < 0.005
+             for r in (antigo, novo)))
+    caso("cota: a complementação do auxílio-moradia é positiva nos dois formatos, e a glosa fica de fora",
+         all(r is not None and abs(r[(1, 3, camara.COMPLEMENTACAO)] - 1200.0) < 0.005 and abs(r[(1, 3, divulg)] - 800.0) < 0.005
+             for r in (antigo, novo)))
+    juntos, e3, log3 = rodar([(2025, base, "documento"), (2026, base, "reembolso negativo")])
+    caso("cota: na mesma leitura, um arquivo em cada formato (o do cache e o baixado agora): os dois aceitos",
+         e3 is None and igual(do_ano(juntos, 2025), esperado) and igual(do_ano(juntos, 2026), esperado)
+         and any("2025 documento, 2026 reembolso negativo" in m for m in log3))
+    # metade dos reembolsos em cada formato: não é nenhum dos dois
+    mist = [(d, m, tp, doc, gl, l1, l1 if i % 2 else l2) for i, (d, m, tp, doc, gl, l1, l2) in enumerate(base)]
+    r4, e4, _ = rodar([(2025, mist, "reembolso negativo")])
+    caso("cota: arquivo com os dois sinais misturados para a coleta antes de gravar (camara_cota.csv fica como estava)",
+         r4 is None and isinstance(e4, camara.FormatoDaCota) and "nenhum formato conhecido" in str(e4))
+    poucas = [l for l in base if l[2] != reemb][:4]
+    r5, e5, log5 = rodar([(2025, base, "reembolso negativo"), (2026, poucas, "documento")])
+    caso("cota: o arquivo do ano que começa, com poucas linhas, vale se outro arquivo da leitura tem o formato reconhecido",
+         e5 is None and r5 is not None and any("2026 poucas linhas" in m for m in log5))
+    # a complementação de fev/2023 veio sem o código da legislatura nos arquivos de 29/12/2026; a de antes da legislatura, não
+    inicio = camara.INICIO_LEGISLATURA
+    extra = [(3, inicio[1], camara.COMPLEMENTACAO, 3947.0, 0.0, -3947.0, 3947.0),
+             (3, inicio[1] - 1, camara.COMPLEMENTACAO, 1000.0, 0.0, -1000.0, 1000.0)]
+    r7, e7, _ = rodar([(inicio[0], base + extra, "reembolso negativo", {len(base), len(base) + 1})])
+    caso("cota: a linha sem o código da legislatura entra pelo mês (a complementação de fev/2023), e a de antes dela não",
+         e7 is None and r7 is not None and abs(r7.get((inicio[0], 3, inicio[1], camara.COMPLEMENTACAO), 0) - 3947.0) < 0.005
+         and (inicio[0], 3, inicio[1] - 1, camara.COMPLEMENTACAO) not in r7)
+    r6, e6, _ = rodar([(2026, poucas, "documento")])
+    caso("cota: sem nenhum arquivo com linhas que bastem para reconhecer o formato, a coleta para", r6 is None
+         and isinstance(e6, camara.FormatoDaCota))
 
 
 if __name__ == "__main__":

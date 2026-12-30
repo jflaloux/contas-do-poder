@@ -2060,8 +2060,14 @@ do deputado não cabe. Se acrescentar uma seção ou alongar um rótulo, conferi
 
 Veja `metadados.json` → `pendencias`. As principais:
 
-1. **Câmara:** desde ago/2025 as passagens compradas pelo sistema da Câmara (SIGEPA) sumiram dos arquivos
-   de dados abertos (cerca de R$ 4 milhões por mês). Completamos com o total mensal do site oficial.
+1. **Câmara:** de ago/2025 a 11/2026, as passagens compradas pelo sistema da Câmara (SIGEPA) ficaram fora dos arquivos
+   de dados abertos (cerca de R$ 4 milhões por mês); nos arquivos baixados em 29/12/2026, elas voltaram. Completamos cada
+   mês com a diferença para o total mensal do site oficial (em 2025, depois da volta, sobra diferença em 122 dos 6.200
+   meses de deputado: um crédito de passagem que está no arquivo e que o total do site não desconta). A consulta mensal
+   mostra sem o sinal o mês só com créditos: quando o total dela é a soma dos arquivos com o sinal trocado, vale a soma
+   (`padronizar.total_do_site`). Nesses mesmos arquivos, o sinal do valor líquido mudou (os reembolsos passaram a vir
+   negativos): o robô reconhece o formato de cada arquivo e para a coleta da Câmara se não for nenhum dos dois conhecidos
+   (`camara.formato_cota`).
 2. **Senado:** o custo dos assessores é uma **estimativa** (liga a folha de pagamento à lotação atual de cada
    comissionado, pelo nome). Cada mês é ligado uma vez só (cache `folha_v4`); desde 12/2026, a lista de comissionados
    da API não traz a lotação de quem saiu, e uma releitura dos meses antigos com a lista do dia perderia essas pessoas.

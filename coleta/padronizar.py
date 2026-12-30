@@ -115,9 +115,22 @@ LACUNA_DESDE = 202508  # a partir daqui as passagens da cota (SIGEPA) não estã
 DETALHE_DESDE = None  # primeiro mês (AAAAMM) com o contracheque detalhado de todos os deputados lido
 
 
+def total_do_site(total_site, soma_csv):
+    """O total do mês no site oficial, com o sinal. A consulta mensal (a nova, desde 11/2026) mostra sem o sinal o mês em que
+    os créditos passam dos gastos: conferido em 30/12/2026, Euclydes Pettersen, jun/2025, o mês aparece como 1.413,02 e o
+    detalhe do mesmo mês, com a única linha, como -1.413,02 (nenhum dos 12.098 totais lidos em 11/12/2026 era negativo).
+    Quando a soma dos arquivos é negativa e igual ao total do site com o sinal trocado, vale a soma dos arquivos (até
+    12/2026, a diferença virava gasto: 22 meses de 2025 e 2026 apareciam com o crédito somado como gasto)."""
+    if soma_csv <= -1 and abs(total_site + soma_csv) < 1:
+        return soma_csv
+    return total_site
+
+
 def completar_cota_com_site(cota, site, pid):
     """Lacuna dos dados abertos (desde ago/2025): [(id_deputado, ano, mes, descrição, valor)] que completam a cota com a
-    diferença para o total mensal do site oficial. cota = camara_cota.csv, site = camara_cota_site.csv, pid = os deputados."""
+    diferença para o total mensal do site oficial. cota = camara_cota.csv, site = camara_cota_site.csv, pid = os deputados.
+    Nos arquivos baixados em 29/12/2026, as passagens do SIGEPA voltaram: a diferença é calculada com elas, e nada se soma
+    duas vezes (o complemento é só o que falta para o total do site)."""
     saida = []
     soma_csv = cota.groupby(["id_deputado", "ano", "mes"])["valor"].sum()
     # A complementação do auxílio-moradia vem negativa nos arquivos, mas é um gasto da cota: nós viramos o sinal em
@@ -131,13 +144,13 @@ def completar_cota_com_site(cota, site, pid):
     for r in site.itertuples():
         if r.id_deputado in pid and not pd.isna(r.total_site) and 202501 <= r.ano * 100 + r.mes < LACUNA_DESDE:
             chave = (r.id_deputado, r.ano, r.mes)
-            ok = abs(r.total_site - soma_csv.get(chave, 0.0)) < 1
+            ok = abs(total_do_site(r.total_site, soma_csv.get(chave, 0.0)) - soma_csv.get(chave, 0.0)) < 1
             confiavel[r.id_deputado] = confiavel.get(r.id_deputado, True) and ok
     for r in site.itertuples():
         if r.id_deputado not in pid or pd.isna(r.total_site):
             continue
         chave = (r.id_deputado, r.ano, r.mes)
-        dif = round(r.total_site - soma_csv.get(chave, 0.0), 2)
+        dif = round(total_do_site(r.total_site, soma_csv.get(chave, 0.0)) - soma_csv.get(chave, 0.0), 2)
         if dif >= 1:
             saida.append((r.id_deputado, r.ano, r.mes,
                           "Passagens aéreas e outros itens sem detalhe nos dados abertos (diferença para o site oficial)", dif))

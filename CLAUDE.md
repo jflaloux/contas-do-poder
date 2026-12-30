@@ -128,6 +128,12 @@ armadilhas que não estão escritas em outro lugar.
   commit; na rodada da troca nada protege, então a correção não pode reler os meses antigos com a lista do dia.
 - Câmara: a verba de gabinete de dez/2024 não existe na fonte (a página de 2024 vai de jan a nov): fica fora das médias
   (`meta.lacunas` do balanço).
+- Câmara: nos arquivos anuais da cota (`cotas/Ano-AAAA.csv.zip`), o sinal de `vlrLiquido` mudou em 29/12/2026, em todos os
+  anos de uma vez: os reembolsos passaram a vir negativos, e as compras da Câmara (SIGEPA, RPA, missão oficial, contrato dos
+  Correios) e a complementação do auxílio-moradia, positivas. O valor sai de `camara.valor_cota` (o módulo do líquido, com o
+  sinal de documento − glosa: negativo só no estorno e no crédito), igual nos dois formatos; `camara.formato_cota` reconhece o
+  de cada arquivo (o do cache pode estar no outro) e para a coleta se não for nenhum dos dois. Nunca virar o sinal por tipo de
+  despesa: no formato novo, a glosa paga depois e as linhas do contrato dos Correios continuam positivas.
 - Governadores: o 13º adiantado vem marcado e fica fora da média (`_serie` em `coleta/governadores.py`).
 - Folha dos governadores: o arquivo de um mês pode não trazer a folha daquele mês (Minas, abril de 2026, lido em 22/10/2026:
   quem tinha saído em 22/03, com os valores da lei de fev/2024 a jan/2025; ver /correcoes). `comum.gravar` deixa de fora o mês

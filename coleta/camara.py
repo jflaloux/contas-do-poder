@@ -111,9 +111,82 @@ def deputados():
 
 
 # ---------------------------------------------------------------- cota parlamentar
+# O sinal de vlrLiquido nos arquivos anuais da cota (cotas/Ano-AAAA.csv.zip) já mudou uma vez, em todos os anos de uma vez.
+# Nas cópias de 09/2026 (formato "documento"), vlrLiquido vinha com o sinal do documento: positivo no gasto, negativo no
+# estorno, e a complementação do auxílio-moradia, negativa. Nos arquivos baixados em 29/12/2026 ("reembolso negativo"), o
+# reembolso ao deputado vem negativo, e as compras feitas pela própria Câmara (passagens do SIGEPA, RPA, missão oficial,
+# contrato dos Correios) e a complementação, positivas; a soma dos quatro anos deu -624 milhões. Em nenhum dos dois
+# vlrDocumento muda de sinal. O valor sai do mesmo jeito nos dois: o módulo de vlrLiquido, com o sinal de vlrDocumento -
+# vlrGlosa, que só é negativo no estorno e no crédito (que continuam descontando; a glosa já fica de fora do líquido).
+# Conferido nas cópias de 09/2026 (igual à leitura antiga em todas as linhas dos quatro anos) e nos arquivos de 29/12/2026
+# (2023 e 2024 iguais às cópias de setembro, reembolso a reembolso, fora o que a própria Câmara mudou nas linhas). Antes de
+# somar, cada arquivo tem o formato reconhecido por ele mesmo (a Câmara pode desfazer a troca, e um arquivo do cache pode
+# estar no outro formato); se não for nenhum dos dois, a coleta da Câmara para (FormatoDaCota), e a parte da Câmara fica
+# como na base anterior (coleta/padronizar.py).
+COMPLEMENTACAO = "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA"
+SIGEPA = "PASSAGEM AÉREA - SIGEPA"
+FORMATOS_COTA = {
+    "documento": "vlrLiquido com o sinal do documento, a complementação do auxílio-moradia negativa (cópias de 09/2026)",
+    "reembolso negativo": "reembolsos negativos; compras da Câmara e complementação positivas (arquivos de 29/12/2026)",
+}
+MIN_LINHAS_FORMATO = 20  # menos linhas de reembolso que isto (o arquivo de um ano que acabou de começar): não dá para dizer
+MAX_OUTRAS_LINHAS = 0.02  # linhas com o líquido nem igual nem oposto ao documento (parcelas, restituições): ~0,1% em 2023-2026
+
+
+class FormatoDaCota(RuntimeError):
+    """O arquivo anual da cota não está em nenhum dos formatos conhecidos (FORMATOS_COTA)."""
+
+
+def _liquido_e_documento(df):
+    liq = pd.to_numeric(df["vlrLiquido"], errors="coerce").fillna(0.0)
+    doc = pd.to_numeric(df["vlrDocumento"], errors="coerce").fillna(0.0)
+    glosa = pd.to_numeric(df["vlrGlosa"], errors="coerce").fillna(0.0)
+    return liq, doc - glosa
+
+
+def valor_cota(df):
+    """O valor de cada linha do arquivo anual da cota, nos dois formatos: |vlrLiquido|, negativo só quando vlrDocumento -
+    vlrGlosa é negativo (estorno, crédito)."""
+    liq, dg = _liquido_e_documento(df)
+    return liq.abs().where(dg >= 0, -liq.abs())
+
+
+def formato_cota(df, nome="o arquivo"):
+    """O formato do arquivo anual da cota (uma chave de FORMATOS_COTA), pela relação entre vlrLiquido e vlrDocumento -
+    vlrGlosa em cada linha: nos reembolsos (tudo menos SIGEPA e complementação), no SIGEPA e na complementação. None se há
+    poucas linhas para dizer. FormatoDaCota se não é nenhum dos dois (um arquivo com os dois sinais misturados, por exemplo)."""
+    liq, dg = _liquido_e_documento(df)
+    com_valor = (liq.abs() >= 0.01) & (dg.abs() >= 0.01)
+    igual = com_valor & ((liq - dg).abs() <= 0.011)
+    oposto = com_valor & ((liq + dg).abs() <= 0.011)
+    desc = df["txtDescricao"].fillna("")
+    compl = desc.str.contains(COMPLEMENTACAO, regex=False)
+    sig = desc.str.contains(SIGEPA, regex=False)
+
+    def parte(m):  # (linhas, parte delas com o líquido oposto ao documento)
+        n = int((m & (igual | oposto)).sum())
+        return n, (float((m & oposto).sum()) / n if n else None)
+
+    (n_r, p_r), (n_s, p_s), (n_c, p_c) = parte(~compl & ~sig), parte(sig), parte(compl)
+    if n_r < MIN_LINHAS_FORMATO:
+        return None
+    alguma = (liq.abs() >= 0.01) | (dg.abs() >= 0.01)
+    outras = float((alguma & ~igual & ~oposto).sum()) / max(int(alguma.sum()), 1)
+    pct = lambda n, p: f"{n} linhas, {100 * p:.1f}% com o sinal oposto ao do documento" if n else "nenhuma linha"
+    descricao = (f"reembolsos: {pct(n_r, p_r)}; SIGEPA: {pct(n_s, p_s)}; complementação: {pct(n_c, p_c)}; "
+                 f"{100 * outras:.2f}% das linhas com o líquido nem igual nem oposto ao documento")
+    if outras <= MAX_OUTRAS_LINHAS and (p_s is None or p_s <= 0.01):
+        if p_r <= 0.01 and (p_c is None or p_c >= 0.95):
+            return "documento"
+        if p_r >= 0.95 and (p_c is None or p_c <= 0.05):
+            return "reembolso negativo"
+    raise FormatoDaCota(f"{nome} da cota não está em nenhum formato conhecido ({descricao}): a Câmara mudou o arquivo de novo?")
+
+
 def cota():
-    """Soma, por deputado, mês e tipo de despesa, o valor líquido reembolsado pela cota."""
-    partes = []
+    """Soma, por deputado, mês e tipo de despesa, o valor líquido da cota (valor_cota), depois de reconhecer o formato de
+    cada arquivo anual (formato_cota). FormatoDaCota antes de gravar, se um arquivo não está em nenhum formato conhecido."""
+    partes, formatos = [], {}
     for ano in ANOS:
         arq = C / "cota" / f"Ano-{ano}.csv.zip"
         idade = 1 if ano == HOJE.year else 30
@@ -124,15 +197,22 @@ def cota():
             arq.write_bytes(r.content)
         with zipfile.ZipFile(arq) as z:
             df = pd.read_csv(z.open(z.namelist()[0]), sep=";", dtype=str, encoding="utf-8")
-        df = df[df["ideCadastro"].notna() & (df["codLegislatura"] == str(LEGISLATURA))].copy()
-        df["valor"] = pd.to_numeric(df["vlrLiquido"], errors="coerce").fillna(0.0)
-        # Nos arquivos, a complementação do auxílio-moradia vem com sinal negativo, mas é um gasto
-        # da cota (o site oficial soma como positivo).
-        compl = df["txtDescricao"].str.contains("COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA", na=False)
-        df.loc[compl, "valor"] = df.loc[compl, "valor"].abs()
+        # nos arquivos de 29/12/2026, as 39 linhas da complementação de fev/2023 vêm sem o código da legislatura (nas cópias
+        # de 09/2026, com o 57); a página oficial de cada deputado ainda as soma: a linha sem o código entra pelo mês
+        mes = pd.to_numeric(df["numAno"], errors="coerce") * 100 + pd.to_numeric(df["numMes"], errors="coerce")
+        sem_legislatura = df["codLegislatura"].isna() & (mes >= INICIO_LEGISLATURA[0] * 100 + INICIO_LEGISLATURA[1])
+        if sem_legislatura.any():
+            log(f"Câmara: {int((sem_legislatura & df['ideCadastro'].notna()).sum())} linhas da cota de {ano} sem o código da "
+                "legislatura, de meses dela: entram")
+        df = df[df["ideCadastro"].notna() & ((df["codLegislatura"] == str(LEGISLATURA)) | sem_legislatura)].copy()
+        formatos[ano] = formato_cota(df, f"Ano-{ano}.csv.zip")
+        df["valor"] = valor_cota(df)  # a complementação do auxílio-moradia é um gasto da cota: positiva nos dois formatos
         g = (df.groupby(["ideCadastro", "numAno", "numMes", "txtDescricao"], as_index=False)
                .agg(valor=("valor", "sum"), documentos=("valor", "size")))
         partes.append(g)
+    if not any(formatos.values()):
+        raise FormatoDaCota("nenhum arquivo anual da cota tem linhas que bastem para reconhecer o formato")
+    log("Câmara: formato dos arquivos da cota: " + ", ".join(f"{a} {f or 'poucas linhas'}" for a, f in formatos.items()))
     out = pd.concat(partes, ignore_index=True).rename(columns={
         "ideCadastro": "id_deputado", "numAno": "ano", "numMes": "mes", "txtDescricao": "tipo"})
     for c in ("id_deputado", "ano", "mes"):
