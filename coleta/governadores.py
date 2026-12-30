@@ -151,6 +151,14 @@ def _recebe(e, dia, chefe, serie=None):
     return r
 
 
+def como_planejado(estados):
+    """Os estados com a posse de 06/01/2027 como planejada. Um estado segurado (rotina/segurar_posse.py: a posse atrasou ou
+    ficou sem data) guarda em "posse_segurada" as linhas de "ocupantes" e as notas de antes; os outros vêm como estão. A
+    montagem não lê "posse_segurada": usa as linhas que estão valendo."""
+    return [{**{k: v for k, v in e.items() if k != "posse_segurada"}, "ocupantes": s["ocupantes"], "notas": s["notas"]}
+            if (s := e.get("posse_segurada")) else e for e in estados]
+
+
 def _dias_a_conferir(ocupantes, hoje):
     """Hoje e cada dia de troca já marcado no futuro (posse de quem ainda vai entrar)."""
     return [hoje, *sorted({o["de"] for o in ocupantes if o["de"] > hoje})]
