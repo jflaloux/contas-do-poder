@@ -352,7 +352,10 @@ A lógica da tarefa fica em `rotina/posse_2027.py`. Testes, com horas simuladas 
 `posse-2027-espera.yml`; em `rotina/`, `posse_2027.py`, `posse_emergencia.py`, `ensaio_espera_2027.py`, `trava_virada.py` e os três
 arquivos de testes; em `atualizar-dados.yml`, o job `trava`, o `needs`, o `if` e o `env` do job `atualizar`, o primeiro passo dele, o
 `timeout-minutes: 355` de volta, a data no prazo da coleta e no envio e as duas opções; em `semana-brasil.sh`, a função `virada` e as
-duas linhas que a usam; e esta parte.
+duas linhas que a usam; e esta parte. Sai também o comando que segura a posse de um estado, se nenhum estiver segurado
+(`posse_segurada` em `dados/governadores/governadores.json`): `rotina/segurar_posse.py`, os testes dele em `coleta/testes_posse.py`
+(`_posse_segurada` e `_so_o_comando_segura`), o que lê a marca em `coleta/governadores.py` (`como_planejado` e `nota_segurada`, com as
+chamadas nos testes) e o parágrafo dele em "Governadores".
 
 **Plano B: a Câmara e o Senado lidos do Mac.** Se a rodada de terça e a segunda tentativa (acima) não leram a Câmara e o
 Senado porque os sites não responderam ao GitHub, a leitura se faz no Mac, que está no Brasil. Antes: a falha foi falta de
