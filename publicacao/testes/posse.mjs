@@ -2,7 +2,7 @@
 // A posse dos governadores e vices eleitos em 2026 (06/01/2027, EC 111/2021): o build da véspera mostra o eleito numa linha e não cria a página dele;
 // o build do dia troca o governador no mesmo endereço, põe quem saiu no histórico e cria a página do eleito. Dois caminhos dão o mesmo resultado:
 // o arquivo de hoje (com o bloco "el") com a data de 06/01 e o arquivo que o robô grava no dia da posse (sem "el").
-// Uso: node publicacao/testes/posse.mjs   (faz 14 builds numa pasta de fora, 9 sem o .venv; não toca em publicar/ nem em publicacao/lastmod.json)
+// Uso: node publicacao/testes/posse.mjs   (faz 14 builds numa pasta de fora, 9 sem o .venv; 1 min 28 s no Mac do projeto; não toca em publicar/ nem em publicacao/lastmod.json)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
