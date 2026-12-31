@@ -54,7 +54,7 @@ def _legislatura(caso):
 def _posse_dados(caso):
     """Conferência e montagem com o arquivo de verdade, em dias fixos (o resultado não muda com a data da rodada)."""
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     caso("arquivo dos governadores sem erros na véspera da posse", G._conferir(est, date(2027, 1, 5)) == [])
     caso("arquivo dos governadores sem erros no dia da posse", G._conferir(est, DEPOIS) == [])
     # um governador a mais (ou a menos) no dia da posse é erro, mesmo antes dela
@@ -203,7 +203,7 @@ def _posse_valor(caso):
     """O valor que só vale desde o dia da posse (MS: Lei nº 6.684/2026, a partir de 06/01/2027) não aparece de 1º a 5 de
     janeiro para quem está no cargo; no bloco "el" e desde o dia 6, sim. O mês da folha usa o último valor do mês."""
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     v = {}
     for dia in (date(2026, 12, 29), date(2027, 1, 1), date(2027, 1, 5), DEPOIS):
         v[dia] = next(e for e in G.montar(est, dia) if e["uf"] == "MS")
@@ -227,7 +227,7 @@ def _desde_do_valor(caso):
     era o da linha mais nova, e o site dizia "desde jan/2026" onde a linha de 2026 só repetia o valor (SP, RJ, RN, RS, AC).
     A data de cada linha de h não muda."""
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     dia = date(2026, 12, 26)
     linha = lambda c, d, v, n: {"cargo": c, "desde": d, "valor": v, "confianca": "lei", "norma": n, "fonte": f"https://x/{n}"}
     sp = copy.deepcopy(next(e for e in est if e["uf"] == "SP"))
@@ -287,7 +287,7 @@ def _posse_outro_orgao(caso):
     origem, no RJ) e as notas no presente ("governa em exercício", "o cargo de vice está vago")."""
     import re
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     hoje = {e["uf"]: e for e in G.montar(est, ANTES)}
     posse = {e["uf"]: e for e in G.montar(est, DEPOIS)}
     for uf, e in posse.items():
@@ -329,7 +329,7 @@ def _saida_so_mes(caso):
     presidente da Assembleia, em exercício, sem vice, e o site não diz quanto ele recebe (o "recebe" do estado)."""
     import copy
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     al = lambda dia: next(e for e in G.montar(est, dia) if e["uf"] == "AL")
     lessa = lambda e: next(o for o in e["oc"] if o["n"] == "Ronaldo Lessa")
     hoje, antes, posse = al(ANTES), al(date(2026, 10, 1)), al(DEPOIS)
@@ -365,7 +365,7 @@ def _mato_grosso_pela_lei(caso):
     """Mato Grosso: o valor de 2026 de governador e vice tem como fonte a Lei nº 13.220/2026 no Diário Oficial do Estado (a
     consulta da folha pede CAPTCHA), com a conta na norma; o valor não muda e continua marcado como conferido na folha."""
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     mt = next(e for e in G.montar(est, ANTES) if e["uf"] == "MT")
     lei = ("https://app1.sefaz.mt.gov.br/sistema/legislacao/legislacaotribut.nsf/"
            "173e6c0d2202fdcb03258b1700659f1e/6188d1fce74eaf6f03258d87004f57b0?OpenDocument")
@@ -417,7 +417,7 @@ def _recebe_incerto_e_a_folha(caso):
     except TypeError as erro:  # no código de antes, _recebe não lê a folha
         caso(f"recebe incerto: _recebe lê a folha ({erro})", False)
     # Alagoas de verdade, com a folha gravada mais uma linha de dez/2026 do governador em exercício (cópia temporária)
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     with tempfile.TemporaryDirectory() as tmp:
         copia = Path(tmp) / "al.csv"
         shutil.copy(FC.arquivo("AL"), copia)
@@ -522,7 +522,7 @@ def _posse_folha(caso):
 def _posse_obs(caso):
     """O que se lê de quem saiu, na tabela de quem governou, fica no passado no dia da posse; até a véspera, é o de hoje."""
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     por_dia = {d: {e["uf"]: e for e in G.montar(est, d)} for d in (ANTES, date(2027, 1, 5), date(2027, 1, 6), date(2027, 1, 12))}
     antes, vespera, posse, depois = por_dia.values()
     achadas = [f"{uf}: {x}" for uf, e in antes.items() if e.get("el")
@@ -552,7 +552,7 @@ def _posse_obs(caso):
 def _posse_notas(caso):
     """Nenhuma nota no presente sobre quem está no cargo passa para quem entra: ou tem prazo, ou fica presa à pessoa."""
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     soltas = [x for e in est for x in _notas_soltas_no_presente(e)]
     caso(f"notas: nenhuma solta no presente sobre quem está no cargo ({'; '.join(soltas)})", not soltas)
     # a conferência pega as notas como eram antes de 18/12/2026
@@ -603,7 +603,7 @@ def _posse_bens(caso):
     import zipfile
     from . import bens as B, util
     from . import governadores as G
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
     caso("bens: legislatura 57 = eleição de 2022, 58 = 2026", B.ano_eleicao(57) == 2022 and B.ano_eleicao(58) == 2026)
     caso("bens: Assembleias, 2022 até 31/01/2027 e 2026 desde 01/02/2027",
          B._ano_do_mandato(B.POSSE_ASSEMBLEIAS, "2027-01-31") == 2022 and B._ano_do_mandato(B.POSSE_ASSEMBLEIAS, "2027-02-01") == 2026)
@@ -1013,8 +1013,11 @@ def _posse_fuso(caso):
     from . import governadores as G
     from . import indice, util
     from .folhas_estaduais import comum as FC
-    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
-    orig = util._agora
+    est = G.como_planejado(json.loads(G.ARQUIVO.read_text(encoding="utf-8")))
+    orig, curado = util._agora, FC.CURADO
+    pasta = tempfile.TemporaryDirectory()
+    FC.CURADO = Path(pasta.name) / "governadores.json"
+    FC.CURADO.write_text(json.dumps(est, ensure_ascii=False), encoding="utf-8")
     try:
         util._agora = lambda: datetime(2027, 1, 6, 1, 0, tzinfo=timezone.utc)
         caso("fuso: 06/01 01:00 UTC é 05/01 no Brasil", util.hoje_brasil() == date(2027, 1, 5))
@@ -1040,11 +1043,106 @@ def _posse_fuso(caso):
         util._agora = lambda: datetime(2027, 1, 1, 3, 30, tzinfo=timezone.utc)
         caso("fuso: índice em 01/01 03:30 UTC já com a lei de 2027", indice._lei(e)[0] == 1)
     finally:
-        util._agora = orig
+        util._agora, FC.CURADO = orig, curado
+        pasta.cleanup()
     for arq in ("governadores.py", "governadores_tribunal.py", "indice.py", "folhas_estaduais/comum.py"):
         texto = (Path(__file__).parent / arq).read_text(encoding="utf-8")
         caso(f"fuso: {arq} sem date.today()", "date.today()" not in texto)
 
+
+def _posse_segurada(caso):
+    """rotina/segurar_posse.py: se a posse de um estado atrasar, ele continua como na véspera, e os outros 26 trocam em 06/01. AL
+    (governador em exercício), RJ (em exercício, pago pelo tribunal), SP (os dois reeleitos) e MS (a lei fixa o valor pelo dia)."""
+    from . import governadores as G
+    sys.path.insert(0, str(G.RAIZ / "rotina"))
+    try:
+        import posse_2027 as T
+        import segurar_posse as S
+    finally:
+        sys.path.pop(0)
+    real = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    for dia in (date(2027, 1, 5), DEPOIS, date(2027, 1, 7), date(2027, 1, 12)):
+        caso(f"o arquivo como está, com ou sem estado segurado, passa na conferência de {dia}", G._conferir(real, dia) == [])
+    est = G.como_planejado(real)
+    caso("sem estado segurado, o planejado é o próprio arquivo", G.como_planejado(est) == est and not any("posse_segurada" in e for e in est))
+    montar = lambda estados, dia: {e["uf"]: json.loads(json.dumps(e)) for e in G.montar(estados, dia)}
+    sem_el = lambda e: {**{k: v for k, v in e.items() if k != "el"}, "mf": {k: v for k, v in (e.get("mf") or {}).items() if k != "nota"}}
+    vespera, dias = montar(est, date(2027, 1, 5)), (DEPOIS, date(2027, 1, 7))
+    for uf in ("AL", "RJ", "SP", "MS"):
+        plano = next(e for e in est if e["uf"] == uf)
+        for quando in (S.SEM_DATA, "2027-01-08"):
+            preso = S.segurar(plano, quando)
+            com = [preso if e is plano else e for e in est]
+            caso(f"{uf} {quando}: a conferência do arquivo passa", G._conferir(com, DEPOIS) == [])
+            for dia in dias:
+                m, certo = montar(com, dia), montar(est, dia)
+                quem = lambda e: json.dumps([e["gov"], e["vice"], e["oc"], e.get("recebe"), e["notas"]], sort_keys=True)
+                caso(f"{uf} {quando}, {dia}: quem governa, as notas e a história são os da véspera",
+                     quem(m[uf]) == quem(vespera[uf]))
+                if uf != "MS":  # em MS, a lei fixa o valor desde 06/01, com ou sem posse
+                    caso(f"{uf} {quando}, {dia}: o estado inteiro é o da véspera, fora o bloco dos eleitos", sem_el(m[uf]) == sem_el(vespera[uf]))
+                caso(f"{uf} {quando}, {dia}: os outros 26 já trocaram", all(m[u] == certo[u] and m[u]["gov"]["de"] >= POSSE for u in m if u != uf))
+                caso(f"{uf} {quando}, {dia}: o eleito só com a data nova", (m[uf].get("el") or {}).get("de") == (None if quando == S.SEM_DATA else quando))
+                caso(f"{uf} {quando}, {dia}: 06/01/2027 não sobra como dia da posse",
+                     not re.search("2027-01-06|06/01/2027", re.sub(r"a partir de 06/01/2027", "", json.dumps(m[uf]))))
+            caso(f"{uf} {quando}: desfazer devolve o planejado", S.segurar(preso, POSSE) == plano and G.como_planejado(com) == est)
+            caso(f"{uf} {quando}: a outra ordem parte sempre do planejado",
+                 S.segurar(preso, "2027-01-15")["ocupantes"] == S.segurar(plano, "2027-01-15")["ocupantes"])
+        dia8 = montar([S.segurar(plano, "2027-01-08") if e is plano else e for e in est], date(2027, 1, 8))[uf]
+        caso(f"{uf}: no dia novo, troca para o eleito, com o dia certo", dia8["gov"]["id"] == vespera[uf]["el"]["gov"]["id"] and dia8["gov"]["de"] == "2027-01-08" and "el" not in dia8)
+    from .folhas_estaduais import NOTAS
+    citam = sorted(uf for uf, n in NOTAS.items() if "06/01/2027" in n)
+    caso(f"as notas da folha com o dia da posse ({citam}) são as que o estado segurado troca", bool(citam) and all(
+        "06/01/2027" not in G.nota_segurada({"posse_segurada": {"dia": d}}, NOTAS[uf]) and G.nota_segurada({}, NOTAS[uf]) == NOTAS[uf]
+        for uf in citam for d in (None, "2027-01-08")))
+    # os três arquivos, a tarefa de 06/01 e os bens, numa cópia
+    orig = G.ARQUIVO, G.SAIDA, S.BENS
+    with tempfile.TemporaryDirectory() as tmp:
+        raiz = Path(tmp)
+        G.ARQUIVO, G.SAIDA = raiz / "dados/governadores/governadores.json", raiz / "site/dados/governadores.json"
+        S.BENS = raiz / "site/dados/bens.json"
+        G.ARQUIVO.parent.mkdir(parents=True), G.SAIDA.parent.mkdir(parents=True)
+        try:
+            G.ARQUIVO.write_text(json.dumps(est, ensure_ascii=False), encoding="utf-8")
+            site = {"meta": {}, "e": json.loads(json.dumps(G.montar(est, date(2027, 1, 5))))}
+            for e in site["e"]:
+                for p in S._pessoas(e):
+                    p["f"], p["fc"] = f"fotos/{p['id']}.jpg", "crédito"
+            G.SAIDA.write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            do = lambda uf: next(e for e in json.loads(G.SAIDA.read_text(encoding="utf-8"))["e"] if e["uf"] == uf)
+            entra = do("AL")["el"]["gov"]["id"]
+            bens = {"meta": {}, "p": {}, "el": {"de": POSSE, "p": {entra: {"t": 1}, "gov-al-marcelo-victor": None, "gov-sp-tarcisio-de-freitas": {"t": 2}}}}
+            S.BENS.write_text(json.dumps(bens, separators=(",", ":")), encoding="utf-8")
+            antes = [a.read_bytes() for a in (G.ARQUIVO, G.SAIDA, S.BENS)]
+            calado = lambda *a: None
+            S.executar("AL", S.SEM_DATA, DEPOIS, calado)
+            outros = lambda b: [e for e in json.loads(b)["e"] if e["uf"] != "AL"]
+            caso("AL segurado: os outros 26 não mudam no arquivo do site", outros(G.SAIDA.read_bytes()) == outros(antes[1]))
+            caso("AL segurado: as fotos ficam", all(p.get("f") for p in S._pessoas(do("AL"))))
+            caso("AL segurado: os bens do mandato novo saem só de AL",
+                 json.loads(S.BENS.read_text())["el"]["p"] == {"gov-sp-tarcisio-de-freitas": {"t": 2}})
+            nomes = T.eleitos(raiz)
+            caso("AL segurado: a tarefa de 06/01 publica com os 27 nomes, e o de AL é quem está no cargo",
+                 len(nomes) == 27 and nomes["al"] == do("AL")["gov"]["n"] and nomes["rj"] == do("RJ")["el"]["gov"]["n"])
+            S.executar("AL", "2027-01-08", date(2027, 1, 7), calado)
+            caso("AL com dia novo: a tarefa e os bens seguem como sem data", T.eleitos(raiz) == nomes and entra not in json.loads(S.BENS.read_text())["el"]["p"])
+            S.executar("AL", "2027-01-08", date(2027, 1, 8), calado)
+            caso("AL no dia novo: o eleito no cargo, com foto, e os bens de volta",
+                 do("AL")["gov"]["id"] == entra and do("AL")["gov"].get("f") and json.loads(S.BENS.read_text())["el"]["p"] == bens["el"]["p"])
+            S.executar("AL", POSSE, date(2027, 1, 5), calado)
+            caso("desfeito na véspera: os três arquivos voltam, byte por byte", [a.read_bytes() for a in (G.ARQUIVO, G.SAIDA)] == antes[:2]
+                 and json.loads(S.BENS.read_text()) == bens)
+            faltou = json.loads(antes[1])
+            next(e for e in faltou["e"] if e["uf"] == "SE").pop("el")
+            G.SAIDA.write_text(json.dumps(faltou), encoding="utf-8")
+            try:
+                T.eleitos(raiz)
+                parou = False
+            except T.Falha:
+                parou = True
+            caso("estado sem o eleito e sem estar segurado: a tarefa continua a parar", parou)
+        finally:
+            G.ARQUIVO, G.SAIDA, S.BENS = orig
 
 def _periodos_2027(caso):
     """2027 nos períodos: o ano sem o salário mínimo publicado não derruba o resumo da base (a conta em salários mínimos
@@ -1219,6 +1317,7 @@ def executar():
     _posse_bens_sem_fonte(caso)
     _posse_bens_prazo(caso)
     _posse_fuso(caso)
+    _posse_segurada(caso)
     _periodos_2027(caso)
     _governo_federal(caso)
     for f in falhas:

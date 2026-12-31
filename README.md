@@ -1472,6 +1472,11 @@ escolhido: `python3 -m coleta.governadores 2027-01-06 PASTA` grava em PASTA o ar
 para o build de teste (`GERAR_DADOS=PASTA GERAR_SAIDA=OUTRA node publicacao/gerar.mjs`). A lista dos eleitos, com a
 fonte, está em `dados/governadores/eleitos_2026.csv`, e o levantamento da troca, em `dados/referencia/posse-2027.md`.
 
+A troca é pela data, sem esperar a notícia da posse. Se uma posse atrasar ou não acontecer, `python3 rotina/segurar_posse.py UF
+sem-data` (ou `UF AAAA-MM-DD`, com o dia novo) põe só aquele estado como na véspera, nos três arquivos de dados, e guarda o
+planejado em `posse_segurada`; `UF 2027-01-06` desfaz. Os testes da posse conferem o planejado (`governadores.como_planejado`), e a
+tarefa de 06/01 aceita o estado segurado com o nome de quem está no cargo.
+
 No site, a página do estado (`/governador/sp`, `secGovernador` no `site/app.js`) começa pelo governador: o salário, de
 onde vem o valor e a comparação com os outros 26 (a posição, a mediana e um gráfico em que cada ponto é um estado; tocar
 num ponto abre aquele estado). Depois vêm o vice e o secretário de Estado, num bloco próprio (o salário deles sai da

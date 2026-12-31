@@ -154,13 +154,17 @@ def esperar_ate(m, alvo, motivo):
 
 def eleitos(raiz):
     """{uf: nome} de quem governa desde a posse, pelos dados que estão no main: o bloco "el" (até a rodada seguinte à posse) ou,
-    depois dela, o próprio governador."""
+    depois dela, o próprio governador. No estado com a posse segurada (rotina/segurar_posse.py), quem está no cargo."""
     estados = json.loads((Path(raiz) / "site/dados/governadores.json").read_text(encoding="utf-8"))["e"]
+    curado = Path(raiz) / "dados/governadores/governadores.json"
+    segurados = {e["uf"] for e in json.loads(curado.read_text(encoding="utf-8")) if e.get("posse_segurada")} if curado.exists() else set()
     saida = {}
     for e in estados:
         if (e.get("el") or {}).get("de") == DIA:
             saida[e["uf"].lower()] = e["el"]["gov"]["n"]
         elif e["gov"]["de"] >= DIA:
+            saida[e["uf"].lower()] = e["gov"]["n"]
+        elif e["uf"] in segurados:
             saida[e["uf"].lower()] = e["gov"]["n"]
     if len(saida) != 27:
         raise Falha(f"os dados do main trazem {len(saida)} dos 27 governadores que tomam posse em 06/01/2027 "

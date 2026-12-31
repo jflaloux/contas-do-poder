@@ -151,6 +151,23 @@ def _recebe(e, dia, chefe, serie=None):
     return r
 
 
+def como_planejado(estados):
+    """Os estados com a posse de 06/01/2027 como planejada. Um estado segurado (rotina/segurar_posse.py: a posse atrasou ou
+    ficou sem data) guarda em "posse_segurada" as linhas de "ocupantes" e as notas de antes; os outros vêm como estão. A
+    montagem usa as linhas que estão valendo e só lê o dia novo de "posse_segurada" (nota_segurada)."""
+    return [{**{k: v for k, v in e.items() if k != "posse_segurada"}, "ocupantes": s["ocupantes"], "notas": s["notas"]}
+            if (s := e.get("posse_segurada")) else e for e in estados]
+
+
+def nota_segurada(e, nota):
+    """A nota da folha (folhas_estaduais.NOTAS, no código) que diz "até a posse de 06/01/2027": no estado segurado, com o dia
+    novo ou, sem data, sem dia nenhum."""
+    if "posse_segurada" not in e:
+        return nota
+    dia = e["posse_segurada"]["dia"]
+    return nota.replace("a posse de 06/01/2027", f"a posse de {dia[8:]}/{dia[5:7]}/{dia[:4]}" if dia else "a posse do governador eleito em 2026")
+
+
 def _dias_a_conferir(ocupantes, hoje):
     """Hoje e cada dia de troca já marcado no futuro (posse de quem ainda vai entrar)."""
     return [hoje, *sorted({o["de"] for o in ocupantes if o["de"] > hoje})]
@@ -564,7 +581,7 @@ def montar(estados, hoje=None):
             # sd: os meses que faltam no meio da folha porque o arquivo da fonte foi recusado (folhas_estaduais.comum
             # .sem_mes_trocado), com a frase do motivo: [[aaaamm, texto]]; some quando o mês entra
             sd = FC.meses_sem_dado(uf, {x[0] for x in m})
-            saida[-1]["mf"] = {"u": ESTADOS[uf].FONTE, "nota": NOTAS.get(uf, ""), **({"sd": sd} if sd else {})}
+            saida[-1]["mf"] = {"u": ESTADOS[uf].FONTE, "nota": nota_segurada(e, NOTAS.get(uf, "")), **({"sd": sd} if sd else {})}
         from . import viagens_governadores
         viagens_governadores.anexar(saida[-1], e)  # e.vg e e.vgf, onde o estado publica as viagens por pessoa
         from . import governadores_tribunal
