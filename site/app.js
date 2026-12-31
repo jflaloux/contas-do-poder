@@ -3665,8 +3665,9 @@
     }
   }
   // a linha do alto da página do governador, de 06 a 31/01/2027 (a mesma do gerar.mjs, linhaPosseHTML, aqui pelo dia do navegador)
-  const linhaPosse = (e) => (String((e.gov || {}).de || "") >= "2027-01-06" && !e.gov.ex && /^(Ree|E)leit[oa] em 2026/.test(String(e.gov.obs || "")) && hojeBR() >= "2027-01-06" && hojeBR() <= "2027-01-31"
-    ? h("p", { class: "nota", id: "atualizado-posse" }, "Atualizado em 06/01/2027: posse do mandato 2027–2030.") : null);
+  const linhaPosse = (e) => { const de = String((e.gov || {}).de || ""); // o dia da posse do estado: 06/01, ou o dia novo de quem atrasou
+    return de >= "2027-01-06" && !e.gov.ex && /^(Ree|E)leit[oa] em 2026/.test(String(e.gov.obs || "")) && hojeBR() >= de && hojeBR() <= "2027-01-31"
+      ? h("p", { class: "nota", id: "atualizado-posse" }, `Atualizado em ${de.split("-").reverse().join("/")}: posse do mandato 2027–2030.`) : null; };
   // O "desde" de um valor é o da primeira linha seguida do cargo (e.h) com o mesmo valor: a lei ou tabela que só repete o valor não é o começo dele.
   // Devolve null quando essa primeira linha tem a marca de começo não confirmado (h[6] = 1). A mesma regra no gerar.mjs.
   function comecoValor(h, c, valor, mes) {

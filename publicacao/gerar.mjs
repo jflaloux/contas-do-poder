@@ -73,10 +73,10 @@ aplicarPosse(GOV.e, HOJE);
 const POSSE = "2027-01-06";
 const entrouNaPosse = (e) => HOJE >= POSSE && String((e.gov || {}).de || "") >= POSSE;
 // C-029a/b: nas mesmas páginas, a data da posse vai no dateModified e no <lastmod> do mapa (ver LASTMOD, no fim), mesmo que o lastmod.json não a tenha
-const PAGINAS_POSSE = new Set();
+const PAGINAS_POSSE = new Map(); // página → o dia da posse dela: 06/01, ou o do estado que atrasou (e.gov.de)
 // a linha na página do estado, só quando quem está no cargo é o eleito (os dados marcam "Eleito em 2026" ou "Reeleito em 2026"): se assumir outra pessoa, sem a linha
 const assumiuEleito = (e) => entrouNaPosse(e) && !e.gov.ex && /^(Ree|E)leit[oa] em 2026/.test(String(e.gov.obs || ""));
-const linhaPosseHTML = (vale) => (vale && HOJE <= "2027-01-31" ? '<p class="nota" id="atualizado-posse">Atualizado em 06/01/2027: posse do mandato 2027–2030.</p>' : "");
+const linhaPosseHTML = (dia) => (dia && HOJE <= "2027-01-31" ? `<p class="nota" id="atualizado-posse">Atualizado em ${dia.split("-").reverse().join("/")}: posse do mandato 2027–2030.</p>` : "");
 // o aviso de quem recebe pelo tribunal só vale para o governador do dia enquanto o exercício dura (e.ot.ate vazio)
 const otVigente = (e) => (e.ot && !e.ot.ate ? e.ot : null);
 // Judiciário (tribunais superiores, CNJ e PGR): uma página por pessoa e órgão, com k = "t"; o mês a mês (t, tc, ti, nm)
@@ -1214,7 +1214,7 @@ for (const e of GOV.e) {
     : e.recebe ? `${reais(e.v[0])} por mês, bruto, é o subsídio do cargo ${deUF(e.uf)}, mas ${e.gov.n} ${e.recebe.curto}. Com a fonte e a lei de cada valor.`
     : `${reais(e.v[0])} por mês, bruto${desde}: o salário ${e.gov.ex ? "do governador em exercício" : fem ? "da governadora" : "do governador"} ${deUF(e.uf)}. ${veja}`;
   const trilha = [["Governadores", "/governadores"], [ESTADOS[e.uf] || e.uf, null]];
-  paginas.push([caminho, pagina(caminho, titulo, descricao, trilhaHTML(trilha) + linhaPosseHTML(assumiuEleito(e)) + resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto) + governadorHTML(e), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` }, ld: [trilhaLD(trilha)], modificado: entrouNaPosse(e) ? (PAGINAS_POSSE.add(caminho), POSSE) : null })]);
+  paginas.push([caminho, pagina(caminho, titulo, descricao, trilhaHTML(trilha) + linhaPosseHTML(assumiuEleito(e) ? e.gov.de : null) + resumoHTML(`Governo ${deUF(e.uf)}`, e.gov.n, texto) + governadorHTML(e), { about: { "@type": "Person", name: e.gov.n, jobTitle: `${cargo} ${deUF(e.uf)}` }, ld: [trilhaLD(trilha)], modificado: entrouNaPosse(e) ? (PAGINAS_POSSE.set(caminho, e.gov.de), e.gov.de) : null })]);
 }
 
 // ------------------------------------------------------------------ cidades (as 5.569 câmaras municipais)
@@ -1486,6 +1486,8 @@ if (BRASIL.ok) {
   // governadores: a lista dos 27 estados (o salário do cargo, fixado em lei; o vice ao lado)
   if (GOV.e.length) {
     const mg = medianaN(GOV.e.map((e) => e.v[0]));
+    // a linha da posse na lista só quando os 27 já trocaram, com o dia do último eleito que tomou posse (06/01, ou o do estado que atrasou)
+    const diaDaLista = GOV.e.every(entrouNaPosse) ? GOV.e.filter(assumiuEleito).map((e) => e.gov.de).sort().pop() || POSSE : null;
     // quem não recebe o subsídio do cargo (governador em exercício pago pelo tribunal, governadora que recebe como procuradora) não aparece como se recebesse: a mesma frase da página do estado
     const obsGov = (e) => (otVigente(e) ? `Em exercício: não recebe o subsídio de governador, recebe pelo ${e.ot.orgao}, onde é ${e.ot.como}.` : e.recebe ? `${e.recebe.texto}.` : e.gov.ex ? "Em exercício." : "");
     const linhas = ordemGov.map((e) => `<tr><td><a href="/governador/${e.uf.toLowerCase()}">${esc(ESTADOS[e.uf])}</a><small class="tabela-gov__obs">${esc(e.gov.n)}${e.gov.pt ? ` · ${esc(e.gov.pt)}` : ""}${obsGov(e) ? ` · ${esc(obsGov(e))}` : ""}${e.el ? ` · ${esc(textoEleito(e, true))}` : ""}</small></td>`
@@ -1497,7 +1499,7 @@ if (BRASIL.ok) {
         "<strong>Bruto, por mês:</strong> antes do imposto e da previdência. É o valor do cargo, e nem sempre é o que a pessoa recebe: quem é servidor de carreira pode escolher o salário do cargo de origem, e o governador em exercício pode continuar recebendo pelo próprio órgão. Onde isso acontece, a linha diz.",
         `<strong>Limite:</strong> nenhum governador pode ganhar mais que um ministro do STF (${SUBSIDIO_TXT}).`],
       resumo: `Mediana dos ${GOV.e.length} estados: ${reais(mg)} por mês, o salário do cargo de governador.`,
-      alto: linhaPosseHTML(GOV.e.every(entrouNaPosse)), modificado: GOV.e.every(entrouNaPosse) ? (PAGINAS_POSSE.add("governadores"), POSSE) : null,
+      alto: linhaPosseHTML(diaDaLista), modificado: diaDaLista ? (PAGINAS_POSSE.set("governadores", diaDaLista), diaDaLista) : null,
       tabela: `<div class="rolagem" tabindex="0" role="region" aria-label="Governadores: salário do cargo por estado"><table class="tabela-gov"><thead><tr><th>Estado</th><th class="num">Subsídio do cargo de governador</th><th class="num">Subsídio do cargo de vice</th></tr></thead><tbody>${linhas}</tbody></table></div>`,
       nota: "Em ordem do maior para o menor salário do cargo. É o valor fixado para o cargo no estado; a página de cada um mostra quem governa hoje, a lei e, onde a folha de pagamento abre, o que foi pago mês a mês.", trilha: [["Governadores", null]] });
   }
@@ -1950,12 +1952,12 @@ const LASTMOD = {
   ...(COR && (COR.c || []).length ? { correcoes: (COR.c || []).map((c) => c.data).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort().pop() } : {}),
   ...(SIT && SIT.gerado_em ? { atualizacao: String(SIT.gerado_em).slice(0, 10) } : {}),
 };
-// A posse (C-029a/b): a página mudou pelo menos no dia 06/01, também quando a publicação é um commit sem dados novos. Depois, com dados mais novos, o mapa
+// A posse (C-029a/b): a página mudou pelo menos no dia da posse dela, também quando a publicação é um commit sem dados novos. Depois, com dados mais novos, o mapa
 // leva a data deles, e o dateModified da página acompanha (o resumo do lastmod.json é feito com a data da posse, que não muda)
-for (const c of PAGINAS_POSSE) {
-  if (!(LASTMOD[c] > POSSE)) { LASTMOD[c] = POSSE; continue; }
+for (const [c, dia] of PAGINAS_POSSE) {
+  if (!(LASTMOD[c] > dia)) { LASTMOD[c] = dia; continue; }
   const arq = path.join(SAIDA, `${c}.html`);
-  fs.writeFileSync(arq, fs.readFileSync(arq, "utf8").replace(`"dateModified":"${POSSE}"`, `"dateModified":"${LASTMOD[c]}"`));
+  fs.writeFileSync(arq, fs.readFileSync(arq, "utf8").replace(`"dateModified":"${dia}"`, `"dateModified":"${LASTMOD[c]}"`));
 }
 const grupoMapa = (c) => (c.startsWith("cidade/") ? "cidades" : pessoaCaminhos.has(c) ? "pessoas" : "paginas");
 const GRUPOS_MAPA = { pessoas: [], cidades: [], paginas: [""] };

@@ -12,9 +12,33 @@ import { fileURLToPath } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "posse-"));
-const build = (nome, hoje, dados) => {
+// Estado segurado (rotina/segurar_posse.py): os casos usam uma cópia do projeto, onde o comando segura ou solta sem tocar em nada daqui
+const PY = path.join(RAIZ, ".venv", "bin", "python");
+const SEGURAR = fs.existsSync(path.join(RAIZ, "rotina", "segurar_posse.py")) && fs.existsSync(PY);
+const copiar = (nome) => {
+  const c = path.join(tmp, nome);
+  for (const p of ["coleta", "dados", "publicacao", "rotina", "site", "coletar.py"]) fs.cpSync(path.join(RAIZ, p), path.join(c, p), { recursive: true, filter: (x) => !/(__pycache__|node_modules)$/.test(x) });
+  fs.symlinkSync(path.join(RAIZ, ".venv"), path.join(c, ".venv"));
+  return c;
+};
+const segurar = (raiz, uf, quando) => {
+  const r = spawnSync(path.join(raiz, ".venv", "bin", "python"), ["rotina/segurar_posse.py", uf, quando], { cwd: raiz, encoding: "utf8" });
+  assert.equal(r.status, 0, `segurar_posse ${uf} ${quando}: ${(r.stderr || r.stdout).slice(-400)}`);
+};
+// com um estado segurado de verdade, os casos abaixo (os do planejado) rodam numa cópia em que ele foi solto
+const HA_SEGURADO = JSON.parse(fs.readFileSync(path.join(RAIZ, "dados", "governadores", "governadores.json"), "utf8")).filter((e) => e.posse_segurada).map((e) => e.uf);
+if (HA_SEGURADO.length) {
+  assert.ok(SEGURAR, "há estado segurado e falta rotina/segurar_posse.py ou o .venv");
+  const c = copiar("solta");
+  for (const uf of HA_SEGURADO) segurar(c, uf, "2027-01-06");
+  console.log(`estado segurado (${HA_SEGURADO.join(", ")}): o teste roda numa cópia com a posse planejada`);
+  const r = spawnSync(process.execPath, [path.join(c, "publicacao", "testes", "posse.mjs")], { stdio: "inherit" });
+  fs.rmSync(tmp, { recursive: true, force: true });
+  process.exit(r.status ?? 1);
+}
+const build = (nome, hoje, dados, raiz = RAIZ) => {
   const saida = path.join(tmp, nome);
-  const r = spawnSync(process.execPath, [path.join(RAIZ, "publicacao", "gerar.mjs")], { env: { ...process.env, GERAR_SAIDA: saida, GERAR_HOJE: hoje, ...(dados ? { GERAR_DADOS: dados } : {}) }, encoding: "utf8", maxBuffer: 1e8 });
+  const r = spawnSync(process.execPath, [path.join(raiz, "publicacao", "gerar.mjs")], { env: { ...process.env, GERAR_SAIDA: saida, GERAR_HOJE: hoje, ...(dados ? { GERAR_DADOS: dados } : {}) }, encoding: "utf8", maxBuffer: 1e8 });
   assert.equal(r.status, 0, `build ${nome} falhou: ${(r.stderr || r.stdout).slice(-400)}`);
   return saida;
 };
@@ -300,6 +324,43 @@ if (fs.existsSync(py)) {
   assert.deepEqual(pessoa.t.map((x) => x[0]), [202701], "o mês da posse está no arquivo da pessoa");
   const ix = JSON.parse(fs.readFileSync(path.join(com, "dados", "indice", "governadores-pessoas.json"), "utf8")).p.find((q) => q.id === "gov-al-jhc");
   assert.deepEqual(ix.qe, [[202701, "gov"]], "a marca do mês da posse segue para o app (qe)");
+}
+// Alagoas e Sergipe segurados: sem data e, depois, marcados para 08/01. A linha, o dateModified e o mapa levam o dia do próprio estado
+if (SEGURAR) {
+  const c = copiar("segurada"), linha = (dia) => LINHA_POSSE.replace("06/01/2027", dia);
+  const conferir = (saida, rotulo, dias) => { // dias: uf → o dia da posse que a página deve dizer (null: ainda não trocou)
+    for (const [uf, dia] of Object.entries(dias)) {
+      const cam = `governador/${uf.toLowerCase()}`, pg = ler(saida, cam);
+      if (dia) {
+        assert.ok(pg.includes(linha(dia.split("-").reverse().join("/"))), `${rotulo} ${uf}: a linha com o dia do estado`);
+        assert.equal(modificado(saida, cam), dia, `${rotulo} ${uf}: dateModified`);
+        assert.equal(mapa(saida)[cam], dia, `${rotulo} ${uf}: lastmod`);
+      } else {
+        assert.ok(!pg.includes('id="atualizado-posse"'), `${rotulo} ${uf}: sem a linha`);
+        assert.equal(modificado(saida, cam), "", `${rotulo} ${uf}: sem dateModified`);
+        assert.ok(!(mapa(saida)[cam] >= "2027-01-06"), `${rotulo} ${uf}: sem a data da posse no mapa`);
+      }
+    }
+  };
+  const semLista = (saida, rotulo) => { assert.ok(!ler(saida, "governadores").includes('id="atualizado-posse"'), `${rotulo}: /governadores sem a linha`); assert.equal(modificado(saida, "governadores"), "", `${rotulo}: /governadores sem dateModified`); };
+  for (const uf of ["AL", "SE"]) segurar(c, uf, "sem-data");
+  let s = build("seg-sem-data", "2027-01-06", null, c);
+  conferir(s, "sem data", { AL: null, SE: null, AC: "2027-01-06" });
+  semLista(s, "sem data");
+  assert.equal(comLinha(s), 25, "sem data: a linha só nos 25 outros estados");
+  for (const uf of ["al", "se"]) assert.ok(!/id="gov-eleito"/.test(ler(s, `governador/${uf}`)), `sem data ${uf}: sem a linha do eleito`);
+  for (const uf of ["AL", "SE"]) segurar(c, uf, "2027-01-08");
+  s = build("seg-vespera", "2027-01-07", null, c);
+  conferir(s, "07/01", { AL: null, SE: null, AC: "2027-01-06" });
+  semLista(s, "07/01");
+  assert.equal(comLinha(s), 25, "07/01: a linha só nos 25 outros estados");
+  for (const uf of ["al", "se"]) assert.match(ler(s, `governador/${uf}`), /id="gov-eleito"><strong>[^<]*com posse em 08\/01\/2027/, `07/01 ${uf}: a linha do eleito com o dia novo`);
+  s = build("seg-posse", "2027-01-08", null, c);
+  conferir(s, "08/01", { AL: "2027-01-08", SE: "2027-01-08", AC: "2027-01-06" });
+  assert.ok(ler(s, "governadores").includes(linha("08/01/2027")), "08/01: a lista com o dia do último a tomar posse");
+  assert.equal(modificado(s, "governadores"), "2027-01-08", "08/01: dateModified de /governadores");
+  assert.equal(mapa(s).governadores, "2027-01-08", "08/01: lastmod de /governadores");
+  assert.equal(titulo(ler(s, "governador/al")), titulo(ler(depois, "governador/al")), "08/01: Alagoas com o eleito");
 }
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log("ok  posse: a véspera tem a linha do eleito; a partir de 06/01 o governador troca no mesmo endereço");

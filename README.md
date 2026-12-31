@@ -652,7 +652,7 @@ refeito no próprio commit do lote, junto com as datas. Sem isso, o build da pos
 é `node publicacao/testes/lastmod-lote.mjs`, sobre o commit final: a data da posse só nas páginas que mudam com ela (algumas
 dezenas, não milhares).
 
-Linha da posse: de 06/01 a 31/01/2027, a página de cada estado em que assumiu o eleito (o governador no cargo marcado "Eleito em 2026" ou "Reeleito em 2026") e `/governadores` (com os 27 trocados) dizem no alto "Atualizado em 06/01/2027: posse do mandato 2027–2030." O build a tira a partir de 01/02 (a primeira rodada depois disso é a de 02/02), e o `app.js` a remove pelo dia do navegador já em 01/02.
+Linha da posse: de 06/01 a 31/01/2027, a página de cada estado em que assumiu o eleito (o governador no cargo marcado "Eleito em 2026" ou "Reeleito em 2026") e `/governadores` (com os 27 trocados) dizem no alto "Atualizado em 06/01/2027: posse do mandato 2027–2030." Se a posse de um estado atrasar, a página dele, o `dateModified` e o mapa do site levam o dia do próprio estado (`e.gov.de`), e `/governadores`, com os 27 trocados, o do último eleito a tomar posse. O build a tira a partir de 01/02 (a primeira rodada depois disso é a de 02/02), e o `app.js` a remove pelo dia do navegador já em 01/02.
 
 Descrições para a busca (`gerar.mjs`):
 
