@@ -317,12 +317,18 @@ que os buscadores e as prévias de link leem, só muda num build feito nesse dia
     até as 16h59. Nesse dia, a coleta para às 17h25, o job acaba antes das 18h e o passo de salvar recusa o envio a partir das
     17h55, em cada tentativa.
   - **Para rodar em 06/01**, só à mão, com a opção `depois_da_posse`, e só se `/governadores` no ar já mostrar os 27 governadores.
+  - **Sem a rodada de 05/01**, a seguinte se faz à mão a partir de 07/01, sem esperar a de 12/01.
+  - **Nada de "Re-run"** em 05 e 06/01 numa execução criada antes do push de 02/01 (a de 29/12, que falhou, por exemplo): ele usa o
+    workflow do commit antigo, sem a trava, e poderia enviar ao `main` no meio da virada. De 07/01 em diante, também não numa
+    execução de 05/01: ela guarda o limite de tempo mais curto daquele dia. Nos dois casos, **Run workflow**.
   - **Se a trava falhar** nesses dois dias, a rodada à mão não roda (acaba em vermelho no primeiro passo): a data é conferida
     também no próprio shell do workflow. **Nos outros dias**, o job só olha a data, e a rodada segue com os mesmos prazos; à 0h de
     07/01, tudo isto perde o efeito sozinho.
   - **A rodada do Brasil** não roda em 05 nem em 06/01, nem com `--agora`; a que começou antes deixa o commit no Mac, com aviso.
   - **Para ensaiar:** **Atualizar dados** → **Run workflow** → `ensaiar_trava` mostra no resumo o que ela decidiria em cada hora;
-    nenhuma rodada roda.
+    nenhuma rodada roda. O ensaio também lê, sem gravar, os downloads guardados da última rodada (735 MB): o GitHub apaga o que
+    fica 7 dias sem uso, e, sem eles, a rodada seguinte leria ~7.000 páginas da Câmara de uma vez, mais do que ela aguenta. O
+    ensaio de 04/01 leva o prazo até 11/01.
 
 A lógica da tarefa fica em `rotina/posse_2027.py`. Testes, com horas simuladas e um repositório local (só a biblioteca padrão):
 `python3 rotina/testes_posse_2027.py`, `python3 rotina/testes_virada_2027.py` (a fila, a espera longa e o commit de emergência) e
