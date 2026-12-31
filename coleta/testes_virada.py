@@ -339,6 +339,45 @@ def _senado(caso):
              falta is True and junto is False and sem(rec, ceaps) is True)
 
 
+def _conferencia_da_ceaps(caso):
+    """A parte 3 da conferência de verdade (conferir.executar, parada logo depois dela), em 05/01: só o ano corrente fica sem
+    comparar por falta da CEAPS da rodada. O ano que acabou é comparado mesmo com a CEAPS dele lida dias antes do total da API."""
+    class Basta(Exception):
+        pass
+    comparados, avisos = [], []
+
+    def ler(arq):
+        if arq.parent.name == "recursos":
+            comparados.append(arq.stem)
+        return util.ler_json(arq)
+
+    def log(texto):
+        avisos.append(texto)
+        if "auxílio-moradia" in texto:  # a parte 4 começa
+            raise Basta
+    with tempfile.TemporaryDirectory() as t:
+        tmp = Path(t)
+        with _ambiente(tmp, [conferir]), mock.patch.object(conferir, "CACHE", tmp / "cache"), mock.patch.object(conferir, "ler_json", ler), \
+                mock.patch.object(conferir, "log", log):
+            _base(tmp / "processados", [("sen-7", 2026, 12, "cota_parlamentar", "Aluguel", 9.0)])
+            (tmp / "processados" / "politicos.json").write_text(json.dumps([{"id": "sen-7", "nome": "Ana", "casa": "senado", "uf": "SP", "em_exercicio": True}]), encoding="utf-8")
+            pd.DataFrame([[7, 2026, 9.0]], columns=["id_senador", "ano", "valor"]).to_csv(tmp / "brutos" / "senado_ceaps.csv", index=False)
+            for pasta in ("recursos", "ceaps"):
+                (tmp / "cache" / "senado" / pasta).mkdir(parents=True)
+            for ano in (2025, 2026, 2027):
+                (tmp / "cache" / "senado" / "recursos" / f"7_{ano}.json").write_text('[{"cotas": {"totalValor": 9.0}}]', encoding="utf-8")
+                if ano < 2027:
+                    ceaps = tmp / "cache" / "senado" / "ceaps" / f"{ano}.json"
+                    ceaps.write_text("[]", encoding="utf-8")
+                    os.utime(ceaps, (time.time() - 7 * 86400,) * 2)
+            try:
+                conferir.executar()
+            except Basta:
+                pass
+    caso(f"conferência: sem a CEAPS de 2027, só 2027 fica sem comparar; 2025 e 2026 são comparados ({sorted(comparados)})",
+         sorted(comparados) == ["7_2025", "7_2026"] and any("auxílio-moradia" in x for x in avisos))
+
+
 # ---------------------------------------------------------------- presença e projetos
 def _atividade(caso):
     cab = {"eventos": '"descricaoTipo";"localCamara.nome";"situacao";"dataHoraInicio"',
@@ -648,7 +687,7 @@ def executar():
         total += 1
         if not ok:
             falhas.append(nome)
-    for grupo in (_regra, _camara, _senado, _atividade, _assembleias, _limpeza_dos_textos, _tce_rj, _site):
+    for grupo in (_regra, _camara, _senado, _conferencia_da_ceaps, _atividade, _assembleias, _limpeza_dos_textos, _tce_rj, _site):
         try:
             grupo(caso)
         except Exception as e:  # noqa: BLE001 - um grupo que quebra é falha, e os outros rodam
