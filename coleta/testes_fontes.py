@@ -54,6 +54,22 @@ def executar():
     s0 = pd.DataFrame([(3, 2025, 3, 5000.0)], columns=["id_deputado", "ano", "mes", "total_site"])
     c0 = pd.DataFrame([(3, 2025, 3, "COMBUSTÍVEIS", 6000.0)], columns=["id_deputado", "ano", "mes", "tipo", "valor"])
     caso("cota: site abaixo do arquivo antes da lacuna é ignorado", padronizar.completar_cota_com_site(c0, s0, {3: "c"}) == [])
+    # mês só com crédito: a consulta mensal do site mostra o total sem o sinal (Euclydes Pettersen, jun/2025: 1.413,02 no mês,
+    # -1.413,02 no detalhe); até 12/2026, a diferença de 2.826,04 virava gasto. Deputado 4: jun e out só com crédito, e um
+    # crédito do SIGEPA só no site em set (continua confiável: os meses de jan a jul batem)
+    c4 = pd.DataFrame([(4, 2025, m, "COMBUSTÍVEIS", 2000.0) for m in range(1, 13) if m not in (6, 10)]
+                      + [(4, 2025, 6, "PASSAGEM AÉREA - SIGEPA", -1413.02), (4, 2025, 10, "PASSAGEM AÉREA - SIGEPA", -300.0)],
+                      columns=["id_deputado", "ano", "mes", "tipo", "valor"])
+    s4 = pd.DataFrame([(4, 2025, m, 1413.02 if m == 6 else 300.0 if m == 10 else 1500.0 if m == 9 else 2000.0) for m in range(1, 13)],
+                      columns=["id_deputado", "ano", "mes", "total_site"])
+    por4 = {(i, a, m): v for i, a, m, _, v in padronizar.completar_cota_com_site(c4, s4, {4: "d"})}
+    caso("cota: mês só com crédito, que o site mostra sem o sinal, fica com a soma dos arquivos (antes e depois de ago/2025)",
+         (4, 2025, 6) not in por4 and (4, 2025, 10) not in por4)
+    caso("cota: o deputado com mês só de crédito continua confiável (o crédito só no site desconta)",
+         abs(por4.get((4, 2025, 9), 0) + 500.0) < 0.005)
+    caso("cota: total do site sem o sinal só vale quando bate com a soma dos arquivos com o sinal trocado",
+         padronizar.total_do_site(1413.02, -1413.02) == -1413.02 and padronizar.total_do_site(900.0, -1413.02) == 900.0
+         and padronizar.total_do_site(1413.02, 1413.02) == 1413.02)
 
     # fornecedor pessoa física: o nome nunca vai para o site (08/10/2026: desde 01/10, o CPF tirado deixava o documento
     # vazio, e o site mostrava o nome de quem não tinha CNPJ)
@@ -1739,6 +1755,15 @@ def executar():
     _piaui_casos_que_ficavam_escondidos(caso)
     _folha_de_outro_mes(caso)
     _cedido_pago_como_os_outros(caso)
+    _primeira_pagina_que_nao_abre(caso)
+    _limpeza_de_cpf_na_falha(caso)
+    _limpeza_ampla(caso)
+    _lista_curta_do_rn(caso)
+    _cota_formatos(caso)
+    _cota_total_do_site(caso)
+    _trava_da_cota(caso)
+    _partes_seguradas(caso)
+    _senado_ano_fechado(caso)
     print(f"{total - len(falhas)}/{total} casos certos" + (f"; falharam: {falhas}" if falhas else ""))
     return 1 if falhas else 0
 
@@ -2460,11 +2485,11 @@ def _segunda_tentativa(caso):
                     mock.patch.object(senado, "log", lambda *a: None), mock.patch.object(atividade, "C", Path(tmp) / "atividade"), \
                     mock.patch.object(atividade, "SAIDA", Path(tmp) / "saida"), mock.patch.object(atividade, "log", lambda *a: None), \
                     mock.patch.object(atividade, "dormir", lambda *a: None), \
-                    mock.patch.object(atividade, "dias_de_sessao", lambda: [date(2026, 12, 15), date(2026, 12, 16)]):
+                    mock.patch.object(atividade, "dias_de_sessao", lambda leitura: [date(2026, 12, 15), date(2026, 12, 16)]):
                 for etapa, rodar_etapa in (
                         ("camara", lambda: camara._em_paralelo(lambda t: camara._pagina(t, "verba-gabinete"), [1, 2, 3], "verba")),
                         ("senado", senado.senadores),
-                        ("atividade", lambda: (atividade._FALHAS.clear(), atividade.camara_presenca(),
+                        ("atividade", lambda: (atividade._FALHAS.clear(), atividade.camara_presenca(None),
                                                atividade._FALHAS and (_ for _ in ()).throw(atividade.erro_das_falhas())))):
                     gravado = {}
                     with mock.patch.object(onde, "ler", lambda lugar: {}), mock.patch.object(onde, "LUGAR", "exterior"), \
@@ -3493,6 +3518,326 @@ def _mes_em_curso(caso):
     caso("mês em curso: sem os meses fechados (governo federal), nada fica de fora", extra0 == {} and not any(v.any() for v in em0.values()))
 
 
+def _primeira_pagina_que_nao_abre(caso):
+    """Leitura falsa (12/2026): a primeira página que não abria (em Roraima, qualquer das três partes) só ia para o log, a coleta
+    saía como certa e a página de atualização mostrava o dia da rodada como o da última coleta (Câmaras de Aracaju e de Boa
+    Vista, 22/12/2026). A coleta de verdade, dentro de onde.registrar, sem rede: a fonte falha, os arquivos gravados ficam
+    iguais, a última coleta certa não avança e a situação mostra a falha."""
+    import contextlib
+    import hashlib
+    import json
+    import shutil
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    import requests
+
+    from . import onde, situacao, util
+    from .assembleias import pa, rn, rr
+    from .vereadores import aracaju, boa_vista
+    from .vereadores import comum as vc
+
+    class Fora:  # o site não responde
+        def get(self, *a, **k):
+            raise requests.ConnectionError("sem resposta (teste)")
+        post = request = get
+
+    def md5s(pasta):
+        return {str(a.relative_to(pasta)): hashlib.md5(a.read_bytes()).hexdigest() for a in sorted(pasta.rglob("*")) if a.is_file()}
+
+    certa = "2026-12-12T20:27:23"
+    robos = [("vereadores", aracaju), ("vereadores", boa_vista), ("assembleias", pa), ("assembleias", rn), ("assembleias", rr)]
+    with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+        tmp = Path(tmp)
+        chaves = [onde.chave(g, m) for g, m in robos]
+        (tmp / "coletas_exterior.json").write_text(json.dumps({ch: {"ultima_tentativa": certa, "falhas": 0, "ultimo_sucesso": certa}
+                                                               for ch in chaves}), encoding="utf-8")
+        for alvo, nome, valor in ((onde, "_arquivo", lambda lugar_: tmp / f"coletas_{lugar_}.json"), (onde, "LUGAR", "exterior"),
+                                  (util, "_arquivo_eventos", lambda lugar_: tmp / f"recusas_{lugar_}.json"),
+                                  (util, "_eventos", None), (util, "_fonte_atual", None), (util, "_recusas", [])):
+            pilha.enter_context(mock.patch.object(alvo, nome, valor))
+        for (g, m), ch in zip(robos, chaves):
+            pasta = tmp / ch
+            shutil.copytree(m.PASTA, pasta)
+            for nome, valor in (("PASTA", pasta), ("_sessao", lambda: Fora()), ("log", lambda *a, **k: None),
+                                ("dormir", lambda *a, **k: None), ("C", tmp / "cache" / ch), ("dado_velho", lambda *a, **k: True)):
+                if hasattr(m, nome):
+                    pilha.enter_context(mock.patch.object(m, nome, valor))
+            antes = md5s(pasta)
+            try:
+                with onde.registrar(g, m):
+                    m.coletar()
+                erro = None
+            except Exception as e:  # noqa: BLE001
+                erro = e
+            r = onde.ler("exterior").get(ch) or {}
+            caso(f"{ch}: o site que não abre faz a fonte falhar, sem mexer no gravado nem na última coleta certa",
+                 isinstance(erro, requests.ConnectionError) and r.get("falhas") == 1 and r.get("ultimo_sucesso") == certa
+                 and (r.get("ultimo_erro") or "").startswith("ConnectionError") and md5s(pasta) == antes)
+        fechado = vc.ultimo_mes_fechado()
+        pilha.enter_context(mock.patch.object(situacao, "_ultimos_meses", lambda: {ch: fechado for ch in chaves}))
+        for nome, valor in (("PROCESSADOS", tmp), ("SAIDA_MD", tmp / "situacao.md"), ("SAIDA_JSON", tmp / "situacao.json"),
+                            ("SAIDA_SITE", tmp / "situacao-site.json"), ("SAIDA_RODADA", tmp / "rodada-resumo.json")):
+            pilha.enter_context(mock.patch.object(situacao, nome, valor))
+        situacao.executar()
+        site = {f["id"]: f for f in json.loads((tmp / "situacao-site.json").read_text(encoding="utf-8"))["fontes"]}
+        caso("situação: as cinco fontes aparecem como falha, com a última coleta certa de antes",
+             all(site.get(ch, {}).get("situacao") == "falhou" and site[ch].get("ultima_coleta") == certa[:10]
+                 and site[ch].get("texto", "").startswith("A coleta falhou desde") for ch in chaves))
+
+
+def _limpeza_de_cpf_na_falha(caso):
+    """A limpeza de CPF (vereadores.comum.limpar_cpfs) roda no fim de toda coleta, também na que cai depois de gravar uma
+    parte. Os laços de verdade das capitais e das Assembleias, com um robô de teste que grava um CSV com um CPF inventado no
+    nome do fornecedor e cai: o arquivo sai limpo, com a falha registrada; a limpeza que falha aparece como erro."""
+    import contextlib
+    import csv
+    import json
+    import tempfile
+    import types
+    from pathlib import Path
+    from unittest import mock
+
+    import requests
+
+    from . import assembleias, onde, util, vereadores
+    from .util import TempoEsgotado
+    from .vereadores import comum as vc
+
+    d = [int(c) for c in "022233344"]
+    for n in (9, 10):
+        d.append(sum(d[i] * (n + 1 - i) for i in range(n)) * 10 % 11 % 10)
+    cpf = "".join(map(str, d))  # inventado, sem número no arquivo
+
+    def robo(pasta, nome, erro):
+        m = types.ModuleType(f"coleta.teste.{nome}")
+        m.PASTA, m.CFG = pasta, {"n": nome, "uf": nome}
+
+        def coletar():
+            pasta.mkdir(parents=True, exist_ok=True)
+            with open(pasta / "verba.csv", "w", encoding="utf-8", newline="") as f:
+                csv.writer(f).writerows([["mes", "fornecedor", "valor"], ["2026-11", f"FULANO DE TAL {cpf}", "100.0"]])
+            if erro:
+                raise erro
+        m.coletar = coletar
+        return m
+
+    def rodar(pacote, nome, erro, limpar=None):
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+            tmp = Path(tmp)
+            m = robo(tmp / nome, nome, erro)
+            lista = "CIDADES" if pacote is vereadores else "ESTADOS"
+            for alvo, attr, valor in ((onde, "_arquivo", lambda lugar_: tmp / f"coletas_{lugar_}.json"), (onde, "LUGAR", "exterior"),
+                                      (onde, "pular", lambda *a: False), (util, "_arquivo_eventos", lambda lugar_: tmp / f"r_{lugar_}.json"),
+                                      (util, "_eventos", None), (util, "_fonte_atual", None), (util, "_recusas", []),
+                                      (pacote, lista, [m]), (pacote, "executar_site", lambda *a, **k: None),
+                                      (pacote, "log", lambda *a, **k: None)):
+                pilha.enter_context(mock.patch.object(alvo, attr, valor))
+            if limpar:
+                pilha.enter_context(mock.patch.object(vc, "limpar_cpfs", limpar))
+            try:
+                pacote.coletar()
+                saiu = None
+            except BaseException as e:  # noqa: BLE001
+                saiu = e
+            texto = (tmp / nome / "verba.csv").read_text(encoding="utf-8")
+            grupo = "vereadores" if pacote is vereadores else "assembleias"
+            reg = onde.ler("exterior").get(f"{grupo}/{nome}") or {}
+            return texto, reg, saiu
+
+    for pacote, grupo in ((vereadores, "capitais"), (assembleias, "Assembleias")):
+        texto, reg, saiu = rodar(pacote, "teste_cai", requests.ConnectionError("sem resposta (teste)"))
+        caso(f"limpeza de CPF ({grupo}): a coleta que grava e cai sai limpa, com a falha registrada",
+             cpf not in texto and "FULANO DE TAL" in texto and reg.get("falhas") == 1 and saiu is None
+             and (reg.get("ultimo_erro") or "").startswith("ConnectionError"))
+        texto, reg, saiu = rodar(pacote, "teste_ok", None)
+        caso(f"limpeza de CPF ({grupo}): a coleta que dá certo continua limpa", cpf not in texto and reg.get("falhas") == 0)
+    texto, reg, saiu = rodar(vereadores, "teste_prazo", TempoEsgotado("prazo (teste)"))
+    caso("limpeza de CPF: o prazo esgotado depois de gravar também sai limpo, e o prazo continua parando a rodada",
+         cpf not in texto and isinstance(saiu, TempoEsgotado))
+
+    def quebra(pasta):
+        raise OSError("disco cheio (teste)")
+    texto, reg, saiu = rodar(assembleias, "teste_limpeza", requests.ConnectionError("sem resposta (teste)"), limpar=quebra)
+    caso("limpeza de CPF: se a própria limpeza falha, o erro dela aparece na situação, com o da coleta junto",
+         reg.get("falhas") == 1 and "limpeza de CPF" in (reg.get("ultimo_erro") or "") and "disco cheio" in (reg.get("ultimo_erro") or ""))
+    texto, reg, saiu = rodar(vereadores, "teste_limpeza_ok", None, limpar=quebra)
+    caso("limpeza de CPF: a limpeza que falha depois da coleta certa também é falha", reg.get("falhas") == 1
+         and "disco cheio" in (reg.get("ultimo_erro") or ""))
+    for pacote, grupo in ((vereadores, "capitais"), (assembleias, "Assembleias")):
+        texto, reg, saiu = rodar(pacote, "teste_limpeza_prazo", TempoEsgotado("prazo (teste)"), limpar=quebra)
+        caso(f"limpeza de CPF ({grupo}): a limpeza que falha no prazo esgotado deixa o prazo parar a rodada, e a falha dela vai "
+             "para a situação", isinstance(saiu, TempoEsgotado) and reg.get("falhas") == 1
+             and "limpeza de CPF" in (reg.get("ultimo_erro") or "") and "disco cheio" in (reg.get("ultimo_erro") or "")
+             and "tempo máximo" in (reg.get("ultimo_erro") or ""))
+
+
+
+def _limpeza_ampla(caso):
+    """A limpeza dos nomes de fornecedor e dos textos livres (vereadores.comum.limpar_cpfs, empresa, parece_empresa) com números
+    inventados: o número com cara de CPF sai do nome (com um algarismo a mais ou a menos, com pontuação ou espaços no meio) e,
+    no texto, o que vem logo depois do rótulo "CPF"; o CNPJ, a data, o número com o ano e o número sem rótulo no texto ficam.
+    Só a célula do texto muda: valores, documentos e a quantidade de linhas, não. E a montagem das capitais e das Assembleias
+    passa todas as pastas pela limpeza antes de montar."""
+    import csv
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import assembleias, vereadores
+    from .vereadores import comum as vc
+
+    def cpf_de(base):  # 9 algarismos inventados -> com os dois dígitos verificadores do CPF
+        d = [int(c) for c in base]
+        for n in (9, 10):
+            d.append(sum(d[i] * (n + 1 - i) for i in range(n)) * 10 % 11 % 10)
+        return "".join(map(str, d))
+
+    def cnpj_de(base):  # 12 algarismos inventados -> com os dois dígitos verificadores do CNPJ (pesos da Receita)
+        d = [int(c) for c in base]
+        for pesos in ([5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2], [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]):
+            r = sum(x * w for x, w in zip(d, pesos)) % 11
+            d.append(0 if r < 2 else 11 - r)
+        return "".join(map(str, d))
+
+    def e_cnpj(num):
+        d = num.zfill(14)
+        return len(num) <= 14 and cnpj_de(d[:12]) == d
+
+    cpf = cpf_de("271828182")
+    mais_um = next(c for i in range(1, 11) for x in "0123456789" if not e_cnpj(c := cpf[:i] + x + cpf[i:]))
+    sem_zero = cpf_de("031415926")[1:]  # o CPF sem o zero da frente: 10 algarismos
+    nove = cpf[:9]
+    c14, c13, c12 = cnpj_de("112233440001"), cnpj_de("012345670001")[1:], cnpj_de("003456780001")[2:]
+    fmt = lambda c: f"{c[:2]}.{c[2:5]}.{c[5:8]}/{c[8:12]}-{c[12:]}"  # noqa: E731
+    casos_nome = [  # (fornecedor, como deve ficar)
+        (f"FULANO DE TAL {mais_um}", "FULANO DE TAL"),
+        (f"FULANO DE TAL {mais_um[:3]}.{mais_um[3:6]}.{mais_um[6:10]}-{mais_um[10:]}", "FULANO DE TAL"),
+        (f"FULANO DE TAL {mais_um[:3]} {mais_um[3:6]} {mais_um[6:9]} {mais_um[9:]}", "FULANO DE TAL"),
+        (f"BELTRANO {sem_zero[:2]}.{sem_zero[2:5]}.{sem_zero[5:8]}-{sem_zero[8:]}", "BELTRANO"),
+        (f"BELTRANO {nove[:3]}.{nove[3:6]}.{nove[6:]}", "BELTRANO"),
+        (f"EMPRESA EXEMPLO LTDA {fmt(c14)}", None),
+        (f"EMPRESA EXEMPLO LTDA {c14[:2]}.{c14[2:5]}.{c14[5:8]}/{c14[8:12]} {c14[12:]}", None),
+        (f"EMPRESA EXEMPLO LTDA {c14[:2]}.{c14[2:5]}.{c14[5:8]}/{c14[8:12]}", None),
+        (f"EMPRESA EXEMPLO LTDA {c13}", None),
+        (f"EMPRESA EXEMPLO LTDA {c12}", None),
+        ("HOTEL EXEMPLO PROCESSO 12345/2025", None),
+        ("HOTEL EXEMPLO 12/05/20251", None),
+        ("HOTEL EXEMPLO 123/456/789", None),
+    ]
+    casos_texto = [  # (descrição, como deve ficar)
+        (f"REEMBOLSO A FULANO DE TAL CPF {nove[:3]}.{nove[3:6]}.{nove[6:]}", "REEMBOLSO A FULANO DE TAL"),
+        (f"REEMBOLSO A FULANO DE TAL CPF: {mais_um}", "REEMBOLSO A FULANO DE TAL"),
+        (f"NOTA {nove}", None),
+        (f"REEMBOLSO CPF/CNPJ {fmt(c14)}", None),
+    ]
+    cab = ["mes", "fornecedor", "cnpj_cpf", "descricao", "documento", "valor"]
+    linhas = [["2026-11", f, c14, "PASSAGEM", "NF 123", f"{100 + i}.50"] for i, (f, _) in enumerate(casos_nome)]
+    linhas += [["2026-11", "EMPRESA EXEMPLO LTDA", c14, d, "NF 123", f"{200 + i}.25"] for i, (d, _) in enumerate(casos_texto)]
+    esperado = [[*l] for l in linhas]
+    for i, (_, novo) in enumerate(casos_nome):
+        if novo:
+            esperado[i][1] = novo
+    for i, (_, novo) in enumerate(casos_texto):
+        if novo:
+            esperado[len(casos_nome) + i][3] = novo
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "verba.csv"
+        with open(arq, "w", encoding="utf-8", newline="") as f:
+            csv.writer(f, lineterminator="\n").writerows([cab, *linhas])
+        vc.limpar_cpfs(tmp)
+        with open(arq, encoding="utf-8", newline="") as f:
+            saiu = list(csv.reader(f))
+    caso("limpeza ampla: o cabeçalho e a quantidade de linhas não mudam", saiu[0] == cab and len(saiu) == len(linhas) + 1)
+    for i, ((f, novo), lin) in enumerate(zip(casos_nome, saiu[1:])):
+        caso(f"limpeza ampla: nome {i + 1} ({'sai o número' if novo else 'fica como está'})", lin[1] == (novo or f))
+    for i, ((d, novo), lin) in enumerate(zip(casos_texto, saiu[1 + len(casos_nome):])):
+        caso(f"limpeza ampla: texto {i + 1} ({'sai o número com o rótulo' if novo else 'fica como está'})", lin[3] == (novo or d))
+    caso("limpeza ampla: só a célula do texto muda (valores, CNPJ e documentos iguais)", saiu[1:] == esperado)
+    caso("limpeza ampla: empresa() não mostra o número com um algarismo a mais", vc.empresa(f"FULANO DE TAL {mais_um}") == "Fulano de Tal")
+    caso("limpeza ampla: o nome com o número de 12 algarismos que não é CNPJ não parece de empresa (fica \"Pessoa física\")",
+         not vc.parece_empresa(f"FULANO DE TAL {mais_um}") and vc.fornecedor_pf("", f"FULANO DE TAL {mais_um}"))
+    caso("limpeza ampla: o nome com um CNPJ continua de empresa", vc.parece_empresa(f"EMPRESA EXEMPLO {c14}")
+         and vc.parece_empresa(f"EXEMPLO {c12}") and vc.empresa(f"EMPRESA EXEMPLO {fmt(c14)}").endswith(fmt(c14)))
+
+    # todas as pastas passam pela limpeza; a que falha não impede as outras, e o erro sobe no fim com o nome dela
+    limpar_pastas = getattr(vc, "limpar_pastas", None)
+    with tempfile.TemporaryDirectory() as tmp:
+        pastas = [Path(tmp) / n for n in ("pasta_a", "pasta_b", "pasta_c")]
+        for pasta in pastas:
+            pasta.mkdir()
+            with open(pasta / "verba.csv", "w", encoding="utf-8", newline="") as f:
+                csv.writer(f, lineterminator="\n").writerows([cab, ["2026-11", f"FULANO DE TAL {mais_um}", "", "", "", "1.0"]])
+        real = vc.limpar_cpfs
+
+        def limpar(pasta):
+            if Path(pasta).name == "pasta_b":
+                raise OSError("disco cheio (teste)")
+            return real(pasta)
+        erro = None
+        with mock.patch.object(vc, "limpar_cpfs", limpar), mock.patch.object(vc, "log", lambda *a, **k: None):
+            try:
+                limpar_pastas and limpar_pastas(pastas)
+            except RuntimeError as e:
+                erro = str(e)
+        limpos = [mais_um not in (p / "verba.csv").read_text(encoding="utf-8") for p in pastas]
+    caso("limpeza ampla: a montagem limpa todas as pastas e, se uma falha, o erro sobe com o nome dela depois das outras",
+         limpar_pastas is not None and limpos == [True, False, True] and erro is not None and "pasta_b" in erro and "disco cheio" in erro)
+
+    class Parou(Exception):
+        pass
+
+    for pacote, lista in ((vereadores, "CIDADES"), (assembleias, "ESTADOS")):
+        chamadas = []
+
+        def parar(*a, **k):
+            raise Parou()
+        with mock.patch.object(vc, "limpar_pastas", lambda pastas: chamadas.append(list(pastas)) or 0, create=True), \
+                mock.patch.object(vc, "Tipos", parar):
+            try:
+                pacote.executar_site()
+            except Parou:
+                pass
+        caso(f"limpeza ampla: a montagem ({lista}) passa todas as pastas pela limpeza antes de montar",
+             chamadas == [[x.PASTA for x in getattr(pacote, lista)]])
+
+def _lista_curta_do_rn(caso):
+    """ALRN: a lista que vinha com menos de 20 deputados só ia para o log, e a coleta saía como certa (até 12/2026)."""
+    import hashlib
+    import shutil
+    import tempfile
+    from pathlib import Path
+    from unittest import mock
+
+    from .assembleias import rn
+
+    class Resposta:
+        def __init__(self, dados=None, texto=""):
+            self.dados, self.text = dados, texto
+
+        def json(self):
+            return {"dados": self.dados}
+
+    curta = [{"id": i, "nomeParlamentar": f"DEPUTADO TESTE {i}", "vigencia": {"inicio": "2023-02-01"}} for i in range(5)]
+    with tempfile.TemporaryDirectory() as tmp:
+        pasta = Path(tmp) / "rn"
+        shutil.copytree(rn.PASTA, pasta)
+        arq = pasta / "deputados.csv"
+        antes = hashlib.md5(arq.read_bytes()).hexdigest() if arq.exists() else None
+        with mock.patch.object(rn, "PASTA", pasta), mock.patch.object(rn, "dado_velho", lambda *a, **k: True), \
+                mock.patch.object(rn, "log", lambda *a, **k: None), \
+                mock.patch.object(rn, "_pedir", lambda url, **k: Resposta(curta) if url == rn.LISTA else Resposta(texto="")):
+            try:
+                rn.coletar()
+                erro = None
+            except Exception as e:  # noqa: BLE001
+                erro = e
+        depois = hashlib.md5(arq.read_bytes()).hexdigest() if arq.exists() else None
+    caso("ALRN: a lista com menos de 20 deputados faz a coleta falhar, e fica a lista gravada",
+         isinstance(erro, RuntimeError) and "5 deputados" in str(erro) and antes == depois)
+
+
 def _lista_do_piaui_que_nao_abre(caso):
     """O caso que motivou o aviso, como a coleta do Piauí o grava de verdade: o SAPL da Alepi não responde (ConnectionError, como
     na rodada do GitHub de 22/12/2026), e a coleta anota duas recusas de leitura, a da lista (em_exercicio.csv) e a dos mandatos
@@ -4082,6 +4427,406 @@ def _cedido_pago_como_os_outros(caso):
     caso("Cedido: na montagem, sem a marca quem é pago como os outros, com ela quem não recebe ou recebe menos",
          ced.get("ana-paga-inteiro") == 0 and ced.get("beto-sem-pagamento") == 2 and ced.get("cida-paga-em-parte") == 2
          and ced.get("decio-silva") == 1 and ced.get("eva-em-dois-cargos") == 0)
+
+
+def _cota_formatos(caso):
+    """Sinal da cota da Câmara (12/2026): nos arquivos baixados em 29/12/2026, vlrLiquido passou a vir negativo nos
+    reembolsos, positivo nas compras da Câmara (SIGEPA) e na complementação do auxílio-moradia; a soma dos quatro anos deu
+    -624 milhões e a conferência barrou a rodada. coleta/camara.cota() de verdade, com arquivos montados aqui nos dois
+    formatos: os mesmos valores nos dois, o estorno desconta, a glosa fica de fora, a complementação é positiva; o formato é
+    reconhecido em cada arquivo, e o arquivo que não está em nenhum dos dois para a coleta antes de gravar."""
+    import io
+    import os
+    import tempfile
+    import zipfile
+    from pathlib import Path
+    from unittest import mock
+
+    import pandas as pd
+
+    from . import camara
+    from .config import LEGISLATURA
+
+    reemb = "COMBUSTÍVEIS E LUBRIFICANTES."
+    divulg = "DIVULGAÇÃO DA ATIVIDADE PARLAMENTAR."
+    locacao = "LOCAÇÃO OU FRETAMENTO DE VEÍCULOS AUTOMOTORES"
+    # (deputado, mês, tipo, documento, glosa, líquido no formato "documento", líquido no formato "reembolso negativo")
+    base = ([(1, 3, reemb, 100.0, 0.0, 100.0, -100.0)] * 60 + [  # 60: a parcela abaixo é 1 linha em 68 (MAX_OUTRAS_LINHAS)
+        (1, 3, divulg, 1000.0, 200.0, 800.0, -800.0),  # glosa: fica de fora do líquido
+        (1, 3, camara.SIGEPA, 1500.0, 0.0, 1500.0, 1500.0),
+        (1, 3, camara.SIGEPA, -1500.0, 0.0, -1500.0, -1500.0),  # o estorno da passagem acima
+        (1, 3, camara.SIGEPA, 700.0, 0.0, 700.0, 700.0),
+        (1, 4, camara.SIGEPA, -350.5, 0.0, -350.5, -350.5),  # mês só com o crédito: negativo
+        (1, 3, camara.COMPLEMENTACAO, 1200.0, 0.0, -1200.0, 1200.0),
+        (2, 1, locacao, 6805.82, 528.49, 6277.33, -6277.33),  # parcela do documento com glosa (Câmara, jan/2025) ...
+        (2, 1, locacao, 6805.82, 528.49, 528.49, 528.49),  # ... e a glosa paga depois, positiva nos dois
+    ])
+    esperado = {(1, 3, reemb): 6000.0, (1, 3, divulg): 800.0, (1, 3, camara.SIGEPA): 700.0, (1, 4, camara.SIGEPA): -350.5,
+                (1, 3, camara.COMPLEMENTACAO): 1200.0, (2, 1, locacao): 6805.82}
+
+    def arquivo(pasta, ano, linhas, formato, sem_legislatura=()):
+        col = 5 if formato == "documento" else 6
+        df = pd.DataFrame([{"ideCadastro": str(d), "codLegislatura": "" if i in sem_legislatura else str(LEGISLATURA),
+                            "numAno": str(ano), "numMes": str(m), "txtDescricao": tp, "vlrDocumento": str(doc),
+                            "vlrGlosa": str(gl), "vlrLiquido": str(l[col - 5])}
+                           for i, (d, m, tp, doc, gl, *l) in enumerate(linhas)])
+        arq = pasta / "cota" / f"Ano-{ano}.csv.zip"
+        arq.parent.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(arq, "w") as z:
+            texto = io.StringIO()
+            df.to_csv(texto, sep=";", index=False)
+            z.writestr(f"Ano-{ano}.csv", texto.getvalue())
+        os.utime(arq)  # recém-baixado: cota() não baixa de novo
+
+    def rodar(arquivos):
+        """(camara_cota.csv lido como {(ano, deputado, mês, tipo): valor} ou None, o erro ou None, o log)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for ano, linhas, formato, *sem in arquivos:
+                arquivo(tmp / "cache", ano, linhas, formato, *sem)
+            (tmp / "brutos").mkdir()
+            (tmp / "brutos" / "camara_cota.csv").write_text("o anterior\n", encoding="utf-8")
+            msgs = []
+            with mock.patch.object(camara, "C", tmp / "cache"), mock.patch.object(camara, "BRUTOS", tmp / "brutos"), \
+                    mock.patch.object(camara, "ANOS", [a[0] for a in arquivos]), mock.patch.object(camara, "log", msgs.append), \
+                    mock.patch.object(camara, "baixar", mock.Mock(side_effect=AssertionError("sem rede no teste"))):
+                try:
+                    camara.cota()
+                    erro = None
+                except Exception as e:  # noqa: BLE001
+                    erro = e
+            texto = (tmp / "brutos" / "camara_cota.csv").read_text(encoding="utf-8")
+            if texto == "o anterior\n":
+                return None, erro, msgs
+            out = pd.read_csv(tmp / "brutos" / "camara_cota.csv")
+            return {(r.ano, r.id_deputado, r.mes, r.tipo): r.valor for r in out.itertuples()}, erro, msgs
+
+    def do_ano(r, ano=2025):
+        return None if r is None else {k[1:]: v for k, v in r.items() if k[0] == ano}
+
+    def igual(a, b):
+        return a is not None and set(a) == set(b) and all(abs(a[k] - b[k]) < 0.005 for k in b)
+
+    antigo, e1, log1 = rodar([(2025, base, "documento")])
+    novo, e2, log2 = rodar([(2025, base, "reembolso negativo")])
+    antigo, novo = do_ano(antigo), do_ano(novo)
+    caso("cota, formato antigo (sinal do documento): reconhecido, com os valores certos", e1 is None and igual(antigo, esperado)
+         and any("2025 documento" in m for m in log1))
+    caso("cota, formato novo (reembolso negativo): reconhecido, com os mesmos valores", e2 is None and igual(novo, esperado)
+         and any("2025 reembolso negativo" in m for m in log2))
+    caso("cota: o estorno e o crédito das passagens continuam descontando nos dois formatos",
+         all(r is not None and abs(r[(1, 3, camara.SIGEPA)] - 700.0) < 0.005 and abs(r[(1, 4, camara.SIGEPA)] + 350.5) < 0.005
+             for r in (antigo, novo)))
+    caso("cota: a complementação do auxílio-moradia é positiva nos dois formatos, e a glosa fica de fora",
+         all(r is not None and abs(r[(1, 3, camara.COMPLEMENTACAO)] - 1200.0) < 0.005 and abs(r[(1, 3, divulg)] - 800.0) < 0.005
+             for r in (antigo, novo)))
+    juntos, e3, log3 = rodar([(2025, base, "documento"), (2026, base, "reembolso negativo")])
+    caso("cota: na mesma leitura, um arquivo em cada formato (o do cache e o baixado agora): os dois aceitos",
+         e3 is None and igual(do_ano(juntos, 2025), esperado) and igual(do_ano(juntos, 2026), esperado)
+         and any("2025 documento, 2026 reembolso negativo" in m for m in log3))
+    # metade dos reembolsos em cada formato: não é nenhum dos dois
+    mist = [(d, m, tp, doc, gl, l1, l1 if i % 2 else l2) for i, (d, m, tp, doc, gl, l1, l2) in enumerate(base)]
+    r4, e4, _ = rodar([(2025, mist, "reembolso negativo")])
+    caso("cota: arquivo com os dois sinais misturados para a coleta antes de gravar (camara_cota.csv fica como estava)",
+         r4 is None and isinstance(e4, camara.FormatoDaCota) and "nenhum formato conhecido" in str(e4))
+    poucas = [l for l in base if l[2] != reemb][:4]
+    r5, e5, log5 = rodar([(2025, base, "reembolso negativo"), (2026, poucas, "documento")])
+    caso("cota: o arquivo do ano que começa, com poucas linhas, vale se outro arquivo da leitura tem o formato reconhecido",
+         e5 is None and r5 is not None and any("2026 poucas linhas" in m for m in log5))
+    # a complementação de fev/2023 veio sem o código da legislatura nos arquivos de 29/12/2026; a de antes da legislatura, não
+    inicio = camara.INICIO_LEGISLATURA
+    extra = [(3, inicio[1], camara.COMPLEMENTACAO, 3947.0, 0.0, -3947.0, 3947.0),
+             (3, inicio[1] - 1, camara.COMPLEMENTACAO, 1000.0, 0.0, -1000.0, 1000.0)]
+    r7, e7, _ = rodar([(inicio[0], base + extra, "reembolso negativo", {len(base), len(base) + 1})])
+    caso("cota: a linha sem o código da legislatura entra pelo mês (a complementação de fev/2023), e a de antes dela não",
+         e7 is None and r7 is not None and abs(r7.get((inicio[0], 3, inicio[1], camara.COMPLEMENTACAO), 0) - 3947.0) < 0.005
+         and (inicio[0], 3, inicio[1] - 1, camara.COMPLEMENTACAO) not in r7)
+    r6, e6, _ = rodar([(2026, poucas, "documento")])
+    caso("cota: sem nenhum arquivo com linhas que bastem para reconhecer o formato, a coleta para", r6 is None
+         and isinstance(e6, camara.FormatoDaCota))
+
+
+
+def _cota_total_do_site(caso):
+    """Cota da Câmara completada pelo total mensal do site (padronizar.completar_cota_com_site, camara._cota_site_ano):
+    o total lido antes do arquivo anual não completa nada, e a coleta o relê; o total sem o sinal vale com o sinal de menos
+    também quando difere um pouco da soma negativa dos arquivos; e a glosa estranha vira aviso (camara.glosas_estranhas)."""
+    import os
+    import tempfile
+    import time
+    import zipfile
+    from pathlib import Path
+    from unittest import mock
+
+    from . import camara, padronizar
+    from .util import ler_json
+
+    # o total sem o sinal, com uma nota lançada entre as leituras (R$ 13,01 de diferença): vale com o sinal de menos
+    caso("cota: total do site sem o sinal e um pouco diferente da soma negativa dos arquivos vale negativo",
+         abs(padronizar.total_do_site(1524.59, -1511.58) + 1524.59) < 0.005
+         and abs(padronizar.total_do_site(1000.0, -960.0) + 1000.0) < 0.005)
+    caso("cota: com mais de 5% de diferença (o mês da lacuna), fica o total do site",
+         abs(padronizar.total_do_site(1000.0, -850.0) - 1000.0) < 0.005 and abs(padronizar.total_do_site(0.5, -0.4) - 0.5) < 0.005)
+
+    # deputado 6: jan a jul/2025 batem com o site; em out/2025 o arquivo (baixado em 29/12) tem uma nota que o total do site,
+    # lido antes dele, não tinha: o total velho desconta o que existe
+    cota = pd.DataFrame([(6, 2025, m, "COMBUSTÍVEIS", 2000.0) for m in range(1, 13)] + [(6, 2025, 10, "HOSPEDAGEM", 1739.83)],
+                        columns=["id_deputado", "ano", "mes", "tipo", "valor"])
+
+    def site(lido_em):
+        s = pd.DataFrame([(6, 2025, m, 2000.0) for m in range(1, 13)], columns=["id_deputado", "ano", "mes", "total_site"])
+        if lido_em is not None:
+            s["lido_em"] = lido_em
+        return s
+    arquivos = {"2025": "2026-12-29T18:55:00"}
+
+    def completar(s, arq):
+        try:
+            return {(i, a, m): v for i, a, m, _, v in padronizar.completar_cota_com_site(cota, s, {6: "f"}, arq)}
+        except TypeError:
+            return None
+    velho = completar(site("2026-12-12T20:19:00"), arquivos)
+    caso("cota: o total do site lido antes do arquivo anual não completa nada, e fica anotado",
+         velho == {} and padronizar._COTA_SITE_VELHO == {"2025": 1})
+    caso("cota: sem a hora da leitura do total ou sem a do arquivo, também não",
+         completar(site(None), arquivos) == {} and completar(site("2026-12-30T10:00:00"), {}) == {})
+    novo = completar(site("2026-12-30T10:00:00"), arquivos)
+    caso("cota: o total lido depois do arquivo completa como antes", novo is not None and abs(novo.get((6, 2025, 10), 0) + 1739.83) < 0.005
+         and padronizar._COTA_SITE_VELHO == {})
+
+    # a coleta relê o total guardado que é mais velho que o arquivo anual, também num ano que já não é relido
+    ano = camara.HOJE.year - 2
+    html = (f"<table><tr><td>Valor gasto da cota por Mês/ano</td></tr><tr><td>Março/{ano}</td><td>R$ 1.234,56</td></tr></table>")
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "cota_site_v2" / f"7_{ano}.json"
+        arq.parent.mkdir()
+        arq.write_text('[{"mes": 3, "total_site": 999.0}]', encoding="utf-8")
+        antes = time.time() - 86400
+        os.utime(arq, (antes, antes))
+        pedidos = []
+
+        def baixar(url, params=None, **k):
+            pedidos.append(params)
+            return mock.Mock(text=html)
+        with mock.patch.object(camara, "C", Path(tmp)), mock.patch.object(camara, "baixar", baixar):
+            try:
+                camara._cota_site_ano((7, ano, 77, antes - 3600))
+                ficou = camara._cota_site_ano((7, ano, 77, time.time() - 60)) or ler_json(arq)
+            except ValueError:
+                ficou = None
+        caso("cota: o total guardado depois do arquivo anual não é lido de novo, e o mais velho é",
+             len(pedidos) == 1 and ficou == [{"mes": 3, "total_site": 1234.56}])
+
+    # o arquivo anual baixado de novo, com o mesmo conteúdo: a hora que vale é a da cópia anterior (o total do site lido depois
+    # dela não é lido de novo); com outro conteúdo, a da cópia nova
+    hora = getattr(camara, "hora_do_conteudo", None)
+
+    def zipar(arq, texto, quando):
+        with zipfile.ZipFile(arq, "w") as z:
+            z.writestr(f"Ano-{ano}.csv", texto)
+        os.utime(arq, (quando, quando))
+    with tempfile.TemporaryDirectory() as tmp:
+        arq = Path(tmp) / "cota" / f"Ano-{ano}.csv.zip"
+        arq.parent.mkdir()
+        t0 = time.time() - 10 * 86400
+        with mock.patch.object(camara, "C", Path(tmp)), \
+                mock.patch.object(camara, "CONTEUDO_COTA", Path(tmp) / "cota" / "conteudo.json", create=True):
+            try:
+                sem = hora(ano) if hora else "sem a função"
+                zipar(arq, "a;b\n1;2\n", t0)
+                primeira = hora(ano) if hora else None
+                zipar(arq, "a;b\n1;2\n", t0 + 86400)  # baixado de novo, igual
+                igual = hora(ano) if hora else None
+                zipar(arq, "a;b\n1;3\n", t0 + 2 * 86400)  # baixado de novo, com outro conteúdo
+                outro = hora(ano) if hora else None
+            except Exception as e:  # noqa: BLE001
+                sem = primeira = igual = outro = repr(e)
+        caso("cota: sem o arquivo anual não há hora; a primeira cópia vale pela hora dela",
+             sem is None and primeira is not None and abs(primeira - t0) < 1)
+        caso("cota: o arquivo anual baixado de novo e igual fica com a hora da cópia anterior",
+             igual is not None and abs(igual - t0) < 1)
+        caso("cota: o arquivo anual com outro conteúdo vale pela hora da cópia nova",
+             outro is not None and abs(outro - (t0 + 2 * 86400)) < 1)
+
+    glosa = pd.DataFrame({"vlrDocumento": ["100", "100", "100", "-50", "100"], "vlrGlosa": ["150", "100", "100", "0", "10"],
+                          "vlrLiquido": ["0", "5", "0", "-50", "90"]})
+    contar = getattr(camara, "glosas_estranhas", None)
+    caso("cota: glosa maior que o documento, ou igual a ele com valor líquido, conta para o aviso",
+         contar is not None and contar(glosa) == 2)
+
+
+def _trava_da_cota(caso):
+    """Trava da cota (padronizar.conferir_soma_da_cota): a soma de um ano nos arquivos que foge do oficial de um jeito que só
+    um erro de leitura explica (o sinal trocado) para a montagem da Câmara; a diferença pequena passa (fica para a conferência)."""
+    from . import padronizar
+
+    def dados(fator, anos=(2025,), por_mes=40000.0):
+        cota = pd.DataFrame([(d, a, m, "COMBUSTÍVEIS", por_mes * fator) for d in range(1, 31) for a in anos for m in range(1, 13)],
+                            columns=["id_deputado", "ano", "mes", "tipo", "valor"])
+        site = pd.DataFrame([(d, a, m, por_mes) for d in range(1, 31) for a in anos if a >= 2025 for m in range(1, 13)],
+                            columns=["id_deputado", "ano", "mes", "total_site"])
+        return cota, site
+
+    conferir_soma = getattr(padronizar, "conferir_soma_da_cota", lambda *a: None)
+    fora = getattr(padronizar, "CotaForaDoOficial", RuntimeError)
+
+    def trava(cota, site, anterior=None):
+        try:
+            conferir_soma(cota, site, anterior)
+            return None
+        except fora as e:
+            return str(e)
+    caso("trava da cota: arquivos iguais ao total do site passam", trava(*dados(1.0)) is None)
+    caso("trava da cota: diferença pequena (3%) passa e fica para a conferência", trava(*dados(0.97)) is None)
+    caso("trava da cota: o mês da lacuna (arquivos 30% abaixo do site) passa", trava(*dados(0.7)) is None)
+    erro = trava(*dados(-1.0))
+    caso("trava da cota: soma com o sinal trocado para a montagem, com o ano e os dois totais",
+         erro is not None and "2025:" in erro and "R$ -14,4 mi nos arquivos" in erro and "R$ 14,4 mi no total do site" in erro)
+    cota, site = dados(1.0, anos=(2023, 2025))
+    caso("trava da cota: ano sem o total do site perto da base anterior (1%) passa",
+         trava(cota, site, {2023: 14.4e6 * 1.01, 2025: 1.0}) is None)
+    erro = trava(cota, site, {2023: 14.4e6 * 2})
+    caso("trava da cota: ano sem o total do site longe da base anterior para a montagem", erro is not None and "2023:" in erro
+         and "na base anterior" in erro)
+    caso("trava da cota: ano pequeno (o que começa) e ano sem nenhum oficial não são comparados",
+         trava(*dados(-1.0, por_mes=100.0)) is None and trava(dados(-1.0, anos=(2024,))[0], dados(1.0)[1].iloc[0:0], {}) is None)
+
+
+def _partes_seguradas(caso):
+    """A parte da base que ficou como na base anterior tem de ser a publicada (a do último commit), linha por linha e valor
+    por valor (conferir.partes_seguradas): diferente é erro nosso e trava a publicação."""
+    from . import conferir
+    comparar = getattr(conferir, "partes_seguradas", None)
+
+    def base(*linhas):
+        return pd.DataFrame(linhas, columns=["id_politico", "ano", "mes", "grupo", "categoria", "descricao", "valor", "rateado"])
+    publicada = base(("dep-1", 2025, 1, "custa", "cota_parlamentar", "Combustíveis", 0.3, False),
+                     ("dep-1", 2025, None, "ganha", "salario", "Subsídio", 100.0, True),
+                     ("sen-2", 2025, 2, "custa", "cota_parlamentar", "Passagens", 50.0, False))
+    seg = {"camara": {"dados_de": "2026-12-12T10:00:00"}}
+
+    def rodar(agora, ant=seg, pub=publicada):
+        if comparar is None:
+            return None
+        return {c: (igual, texto) for c, igual, texto in comparar(ant, agora, pub)}
+    # a mesma base, com o valor de outra conta (0,1 + 0,2) e o rateado como texto: igual
+    mesma = base(("dep-1", 2025, 1, "custa", "cota_parlamentar", "Combustíveis", 0.1 + 0.2, "False"),
+                 ("dep-1", 2025, None, "ganha", "salario", "Subsídio", 100.0, "True"),
+                 ("sen-2", 2025, 2, "custa", "cota_parlamentar", "Passagens", 51.0, False))
+    r = rodar(mesma)
+    caso("partes seguradas: a Câmara igual à publicada passa (o Senado, que não ficou segurado, pode mudar)",
+         r is not None and r["camara"][0] is True and "12/" not in r["camara"][1] and "2026-12-12" in r["camara"][1])
+    um_centavo = mesma.assign(valor=[0.31, 100.0, 51.0])
+    r = rodar(um_centavo)
+    caso("partes seguradas: um centavo de diferença na parte segurada é diferente", r is not None and r["camara"][0] is False
+         and "DIFERENTE" in r["camara"][1] and "dep-1" in r["camara"][1])
+    r = rodar(mesma.iloc[[0, 2]])
+    caso("partes seguradas: uma linha a menos na parte segurada é diferente", r is not None and r["camara"][0] is False)
+    r = rodar(mesma, ant={"senado": {"dados_de": "2026-12-12"}})
+    caso("partes seguradas: o Senado segurado e diferente da publicada também", r is not None and r["senado"][0] is False)
+    r = rodar(mesma, pub=None)
+    caso("partes seguradas: sem a base publicada, não comparada (None)", r is not None and r["camara"][0] is None)
+    r = rodar(mesma, ant={"tribunal": {}})
+    caso("partes seguradas: parte desconhecida não passa", r is not None and r["tribunal"][0] is False)
+
+def _senado_ano_fechado(caso):
+    """Senado (12/2026): o total de "recursos utilizados" de um ano fechado não era relido nunca, e os créditos que o Senado
+    lançou depois na lista da cota (63, de 2023 e 2024, entre 09 e 12/2026) deram 8 diferenças na conferência de 29/12/2026.
+    A coleta relê o ano fechado quando o arquivo é mais velho que a lista da cota do ano; a conferência, diante de uma
+    diferença num ano fechado com o total guardado antigo, relê aquele senador e ano uma vez e compara de novo."""
+    import json
+    import os
+    import tempfile
+    import time
+    from pathlib import Path
+    from unittest import mock
+
+    import pandas as pd
+    import requests
+
+    from . import conferir, senado
+    from .config import ANO_ABERTO, HOJE
+
+    # fechado: dois anos antes do que ainda recebe notas (em janeiro, o do ano anterior): o ano logo antes dele é relido toda
+    # semana, com ou sem 404 (senado._recursos)
+    fechado, atual = ANO_ABERTO - 2, HOJE.year
+
+    class Resposta:
+        def __init__(self, total):
+            self.total = total
+
+        def json(self):
+            return {"data": [] if self.total is None else [{"cotas": {"totalValor": self.total}}]}
+
+    def montar(tmp, ano, total_guardado, recursos_mais_velho=True):
+        for pasta in ("ceaps", "recursos"):
+            (tmp / "senado" / pasta).mkdir(parents=True, exist_ok=True)
+        ceaps, rec = tmp / "senado" / "ceaps" / f"{ano}.json", tmp / "senado" / "recursos" / f"1_{ano}.json"
+        ceaps.write_text("[]", encoding="utf-8")
+        rec.write_text(json.dumps([{"cotas": {"totalValor": total_guardado}}]), encoding="utf-8")
+        agora = time.time()
+        os.utime(rec, (agora - 10 * 86400,) * 2 if recursos_mais_velho else (agora,) * 2)
+        os.utime(ceaps, (agora - 86400,) * 2)
+        return rec
+
+    def conferir_um(ano, em_exercicio=True, resposta=900.0, recursos_mais_velho=True):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            rec = montar(tmp, ano, 1000.0, recursos_mais_velho)
+            bruto = pd.DataFrame([{"id_senador": 1, "ano": ano, "valor": 900.0}])
+            erro = resposta if isinstance(resposta, Exception) else None
+            pedido = mock.Mock(side_effect=erro) if erro else mock.Mock(return_value=Resposta(resposta))
+            with mock.patch.object(senado, "C", tmp / "senado"), mock.patch.object(conferir, "CACHE", tmp), \
+                    mock.patch.object(senado, "baixar", pedido):
+                r = conferir.comparar_cota_senado([{"id": "sen-1", "nome": "Fulano", "em_exercicio": em_exercicio}], bruto)[:5]
+            return r, pedido.call_count, json.loads(rec.read_text(encoding="utf-8"))
+
+    (total, difs, _, _, relidos), pedidos, guardado = conferir_um(fechado)
+    caso("Senado: diferença num ano fechado com o total guardado antigo: relido uma vez, e a diferença some",
+         total == 1 and difs == 0 and pedidos == 1 and len(relidos) == 1 and guardado[0]["cotas"]["totalValor"] == 900.0)
+    (total, difs, _, _, _), pedidos, _ = conferir_um(fechado, resposta=1000.0)
+    caso("Senado: relido e ainda diferente: vale a diferença", difs == 1 and pedidos == 1)
+    (total, difs, _, _, relidos), pedidos, _ = conferir_um(fechado, resposta=requests.ConnectionError("fora (teste)"))
+    caso("Senado: o Senado não responde à releitura: vale a diferença, e a conferência segue",
+         difs == 1 and pedidos == 1 and "não pôde ser lido" in relidos[0])
+    (total, difs, _, _, _), pedidos, _ = conferir_um(fechado, resposta=None)
+    caso("Senado: a releitura sem total não apaga a diferença", difs == 1 and total == 1)
+    for nome, kw in (("o total guardado mais novo que a lista da cota", {"recursos_mais_velho": False}),
+                     ("o ano em andamento", {"ano": atual})):
+        kw.setdefault("ano", fechado)
+        (total, difs, _, _, _), pedidos, _ = conferir_um(**kw)
+        caso(f"Senado: sem releitura na conferência para {nome} (a diferença fica)", pedidos == 0 and difs == 1)
+    (total, difs, _, ignorados, _), pedidos, _ = conferir_um(fechado, em_exercicio=False)
+    caso("Senado: sem releitura de quem não está em exercício (a API responde 404; continua fora da comparação)",
+         pedidos == 0 and ignorados == 1)
+    # a coleta: o ano fechado é relido quando o arquivo é mais velho que a lista da cota; o mais novo, não
+    for mais_velho, esperado in ((True, 1), (False, 0)):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            montar(tmp, fechado, 1000.0, mais_velho)
+            pedido = mock.Mock(return_value=Resposta(900.0))
+            with mock.patch.object(senado, "C", tmp / "senado"), mock.patch.object(senado, "baixar", pedido):
+                senado._recursos(("1", fechado))
+        caso(f"Senado: a coleta {'relê' if esperado else 'não relê'} o ano fechado com o total "
+             f"{'mais velho' if mais_velho else 'mais novo'} que a lista da cota", pedido.call_count == esperado)
+    # a API responde 404 (o senador saiu entre as leituras): num ano fechado, o total guardado não vira uma lista vazia
+    def nao_achou():
+        e = requests.HTTPError("404 (teste)")
+        e.response = mock.Mock(status_code=404)
+        return e
+    (total, difs, _, _, relidos), pedidos, guardado = conferir_um(fechado, resposta=nao_achou())
+    caso("Senado: 404 na releitura de um ano fechado na conferência: o total guardado fica, e a diferença vale",
+         pedidos == 1 and difs == 1 and guardado == [{"cotas": {"totalValor": 1000.0}}] and "não deu o total" in relidos[0])
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        rec = montar(tmp, fechado, 1000.0, True)
+        pedido = mock.Mock(side_effect=nao_achou())
+        with mock.patch.object(senado, "C", tmp / "senado"), mock.patch.object(senado, "baixar", pedido):
+            senado._recursos(("1", fechado))
+            senado._recursos(("1", fechado))
+        guardado = json.loads(rec.read_text(encoding="utf-8"))
+    caso("Senado: 404 na releitura de um ano fechado na coleta: o total guardado fica, e não se pede de novo na mesma lista",
+         guardado == [{"cotas": {"totalValor": 1000.0}}] and pedido.call_count == 1)
 
 
 if __name__ == "__main__":

@@ -14,8 +14,8 @@ apagados, comitados ou não) e `dados/brutos/`. Na restauração, o pacote é va
 comuns, só em dados/ e site/, sem `..` nem caminho absoluto, e os mesmos do manifesto) e é recusado se a `main` mudou, desde
 o commit de partida, algum dos arquivos de dados que ele traz (por exemplo, um CSV que outra rodada enviou): ele sobrescreveria
 um trabalho mais novo. Nos arquivos gerados (GERADOS: os do site, feitos a partir dos CSVs, e a base em dados/processados/),
-fica a versão da `main` (como no passo de salvar, quando o rebase conflita com a rodada do Brasil): a lista vai para
-<pasta>/mantidos.txt. Depois, o workflow sempre refaz os arquivos do site com `coletar.py montar`, antes das etapas
+fica a versão da `main` (como no passo de salvar, quando o rebase conflita com a rodada do Brasil), e na base federal
+(BASE_FEDERAL), sempre a da `main`: a lista vai para <pasta>/mantidos.txt. Depois, o workflow sempre refaz os arquivos do site com `coletar.py montar`, antes das etapas
 essenciais (passo "Retomar - montar"): o conserto que levou à retomada pode estar na montagem, e as partes que a rodada que
 falhou deixou seguradas (as recusas vêm no pacote) só voltam se a montagem rodar de novo (22/12/2026: 18 capitais).
 """
@@ -33,6 +33,13 @@ LIMITE_MB = 700  # o cache do repositório tem 10 GB; um pacote maior que isto i
 # arquivos refeitos a partir dos CSVs (coletar.py montar, padronizar, site e situacao): no conflito, fica a versão da main
 # (a mesma regra do passo de salvar do workflow, no rebase com a rodada do Brasil)
 GERADOS = re.compile(r"^(site/dados/|site/fotos/creditos\.json$|dados/processados/)")
+# a base federal fica sempre a da main, nunca a do pacote: a retomada roda o padronizar de novo, que monta cada parte com os
+# brutos do pacote, e a parte que não monta (ou que a trava da cota segura) fica como na base anterior, que tem de ser a
+# publicada. A base do pacote é a que a rodada que falhou montou, e pode ser justamente a que reprovou na conferência: em
+# 29/12/2026, a cota da Câmara com o sinal trocado em 2023 e 2024 (a conferência não compara a cota da parte que veio da base
+# anterior, que já foi conferida quando foi publicada).
+BASE_FEDERAL = frozenset(f"dados/processados/{a}" for a in
+                         ("lancamentos.csv.gz", "politicos.json", "equipe.csv", "resumo.json", "metadados.json"))
 
 
 class Recusa(Exception):
@@ -129,7 +136,7 @@ def restaurar(pasta, raiz="."):
         if dados:
             raise Recusa("estes arquivos mudaram na main desde a rodada que falhou (rode a rodada completa de novo): "
                          + ", ".join(sorted(dados)[:20]) + (" ..." if len(dados) > 20 else ""))
-        mantidos = set(conflitos)
+        mantidos = set(conflitos) | ({*manifesto["arquivos"], *manifesto["apagados"]} & BASE_FEDERAL)
         # 3) extrair
         for m in membros:
             if m.name not in mantidos:
@@ -140,8 +147,8 @@ def restaurar(pasta, raiz="."):
     (pasta / "mantidos.txt").write_text("".join(f"{c}\n" for c in sorted(mantidos)), encoding="utf-8")
     print(f"Trabalho restaurado (partida {manifesto['base'][:8]}): {len(manifesto['arquivos']) - len(mantidos)} arquivos de dados e site, "
           f"{manifesto['brutos']} brutos, {len(manifesto['apagados'])} apagados."
-          + (f" Ficou a versão da main (mudou depois da rodada; refeitos com coletar.py montar): {', '.join(sorted(mantidos))}."
-             if mantidos else ""))
+          + (f" Ficou a versão da main (mudou depois da rodada, ou é a base federal; refeitos com coletar.py montar e o "
+             f"padronizar): {', '.join(sorted(mantidos))}." if mantidos else ""))
     return sorted(mantidos)
 
 

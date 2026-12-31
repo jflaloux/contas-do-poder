@@ -11,6 +11,7 @@ import pandas as pd
 
 import json
 
+from . import senado
 from .config import BRUTOS, CACHE, PROCESSADOS, RAIZ, ULTIMO_MES
 from .util import baixar, desde_da_recusa, ler_json, log, numero_br
 
@@ -63,6 +64,58 @@ def ultimo_mes_da_verba(lanc, ultimo_mes):
         return (None, None), 99
     ano, mes = max(publicados)
     return (ano, mes), (ultimo_mes[0] * 12 + ultimo_mes[1]) - (ano * 12 + mes)
+
+
+def sem_ceaps_do_ano(recursos, ceaps):
+    """A lista da cota do Senado (CEAPS) do ano corrente não foi lida nesta rodada, e o total da API de recursos foi? O arquivo
+    do ano novo pode ainda não existir ou não abrir (coleta/ano_novo.py): cada senador com gasto em janeiro contaria como uma
+    diferença (até 81 alertas; o limite da rodada do GitHub é 8)."""
+    return not ceaps.exists() or ceaps.stat().st_mtime < recursos.stat().st_mtime - 2 * 86400
+
+
+def comparar_cota_senado(sens_cmp, ceaps_bruto):
+    """Seção 3: a cota de cada senador e ano (senado_ceaps.csv) contra o total da API "recursos utilizados" guardado no
+    cache. (comparações, diferenças, exemplos, não comparados, relidos, sem a CEAPS do ano corrente)."""
+    total, difs_s, exemplos, ignorados, relidos, sem_ceaps = 0, 0, [], 0, [], 0
+    for p in sens_cmp:
+        cod = p["id"].split("-")[1]
+        for arq in sorted((CACHE / "senado" / "recursos").glob(f"{cod}_*.json")):
+            ano = int(arq.stem.split("_")[1])
+            # a API de recursos só responde para quem está em exercício: de quem saiu, o arquivo do ano em andamento fica parado
+            # no dia em que o senador saiu, enquanto a lista da cota (CEAPS) continua recebendo notas. Comparar daria uma
+            # diferença que não é erro (07/10/2026: Rodrigo Pacheco, que renunciou em 30/09, 2026).
+            ceaps_ano = CACHE / "senado" / "ceaps" / f"{ano}.json"
+            if not p["em_exercicio"] and ceaps_ano.exists() and arq.stat().st_mtime < ceaps_ano.stat().st_mtime - 2 * 86400:
+                ignorados += 1
+                continue
+            if ano == ULTIMO_MES[0] and sem_ceaps_do_ano(arq, ceaps_ano):
+                sem_ceaps += 1
+                continue
+            # ano completo (inclui janeiro/2023, que é da legislatura anterior)
+            nossa = ceaps_bruto[(ceaps_bruto.id_senador == int(cod)) & (ceaps_bruto.ano == ano)].valor.sum()
+            oficiais = [x for x in ((d.get("cotas") or {}).get("totalValor") for d in ler_json(arq)) if x is not None]
+            # diferença num ano fechado, com o total guardado mais velho que a lista da cota (créditos e estornos lançados
+            # depois, coleta/senado.py): o total é lido de novo, uma vez, e a comparação é refeita; se a API não responder ou a
+            # diferença continuar, vale a diferença. Só de quem está em exercício (de quem saiu, a API responde 404, e o arquivo
+            # guardado ficaria vazio)
+            if p["em_exercicio"] and any(abs(nossa - x) >= 1 for x in oficiais) and senado.recursos_antigos(cod, ano):
+                try:
+                    lidos = senado.ler_recursos(cod, ano)
+                    if lidos is None:  # 404 num ano fechado: o total guardado fica, e a diferença vale
+                        relidos.append(f"{p['nome']} {ano}: a API não deu o total (fica o guardado)")
+                    else:
+                        novos = [x for x in ((d.get("cotas") or {}).get("totalValor") for d in lidos) if x is not None]
+                        relidos.append(f"{p['nome']} {ano}: {', '.join(f'{x:,.2f}' for x in oficiais)} → "
+                                       f"{', '.join(f'{x:,.2f}' for x in novos) or 'sem total (fica o guardado)'}")
+                        oficiais = novos or oficiais
+                except Exception as e:  # noqa: BLE001 - o Senado fora do ar não derruba a conferência
+                    relidos.append(f"{p['nome']} {ano}: o total não pôde ser lido de novo ({type(e).__name__})")
+            for oficial in oficiais:
+                total += 1
+                if abs(nossa - oficial) >= 1:
+                    difs_s += 1
+                    exemplos.append(f"{p['nome']} {ano}: nossa {nossa:,.2f} × oficial {oficial:,.2f}")
+    return total, difs_s, exemplos, ignorados, relidos, sem_ceaps
 
 
 def _cota_oficial_camara(id_, ano):
@@ -232,6 +285,61 @@ def pior_mes_preenchido(pessoas):
 
 PESO_FALHA = 10        # checagem de sanidade que falha: trava a publicação automática (--max-alertas 8)
 PESO_TROCA_FOLHA = 3   # mais gente no cargo do que cadeiras onde não há lista oficial de exercício: alerta, não trava sozinho
+
+
+PARTES_DA_BASE = {"camara": "dep-", "senado": "sen-", "executivo": "exe-"}  # como padronizar.PARTES
+
+
+def _linhas_da_parte(lanc, prefixo):
+    """As linhas de uma parte da base, para comparar duas bases valor por valor: contagem de (político, ano, mês, grupo,
+    categoria, descrição, valor em centavos, rateado)."""
+    from collections import Counter
+    d = lanc[lanc["id_politico"].astype(str).str.startswith(prefixo)]
+    return Counter(zip(d["id_politico"], d["ano"].astype(int), d["mes"].fillna(0).astype(int), d["grupo"], d["categoria"],
+                       d["descricao"].fillna(""), (d["valor"].astype(float) * 100).round().astype("int64"),
+                       d["rateado"].astype(str)))
+
+
+def partes_seguradas(base_ant, lanc, lanc_publicado):
+    """As partes da base que ficaram como na base anterior (metadados.json, base_anterior) comparadas com a base publicada
+    (a do último commit, `lanc_publicado`; None se não deu para ler): [(parte, igual, texto)], igual None sem a publicada.
+    A parte segurada tem de ser a publicada, linha por linha: a conferência não compara a cota dela com os sites oficiais (já
+    foi conferida quando foi publicada), e uma base anterior trocada passaria sem ninguém ver (na retomada de 29/12/2026, a
+    base do pacote, que tinha reprovado, teria ficado no lugar da publicada)."""
+    saida = []
+    for casa, b in sorted(base_ant.items()):
+        prefixo = PARTES_DA_BASE.get(casa)
+        dia = (b.get("dados_de") or "?")[:10]
+        if prefixo is None:
+            saida.append((casa, False, f"{casa}: parte desconhecida na base anterior (dados de {dia})"))
+            continue
+        if lanc_publicado is None:
+            saida.append((casa, None, f"{casa} (dados de {dia}): a base do último commit não abriu, e a parte não foi comparada"))
+            continue
+        agora, publicada = _linhas_da_parte(lanc, prefixo), _linhas_da_parte(lanc_publicado, prefixo)
+        if agora == publicada:
+            saida.append((casa, True, f"{casa} (dados de {dia}): igual à base publicada, linha por linha "
+                                      f"({sum(agora.values())} lançamentos)"))
+        else:
+            so_agora, so_publicada = agora - publicada, publicada - agora
+            pessoas = sorted({k[0] for k in so_agora} | {k[0] for k in so_publicada})
+            saida.append((casa, False, f"{casa} (dados de {dia}): DIFERENTE da base publicada ({sum(so_agora.values())} "
+                                       f"lançamentos só nesta base, {sum(so_publicada.values())} só na publicada; "
+                                       f"{len(pessoas)} pessoas, ex.: {', '.join(pessoas[:5])})"))
+    return saida
+
+
+def _base_publicada():
+    """Os lançamentos da base do último commit (HEAD), ou None."""
+    import io
+    from .padronizar import _do_head
+    b = _do_head("dados/processados/lancamentos.csv.gz")
+    if not b:
+        return None
+    try:
+        return pd.read_csv(io.BytesIO(b), compression="gzip")
+    except Exception:  # noqa: BLE001 - sem a base do commit, a parte não é comparada (1 alerta)
+        return None
 
 
 def checagem_cadeiras(lugar, vagas, no_cargo, lista_oficial, nota):
@@ -457,14 +565,19 @@ def executar():
                    + (" Senado com número diferente de 3 em: " + ", ".join(f"{uf} ({n})" for uf, n in fora.items())
                       + " (vaga à espera do suplente, ou renúncia ainda não refletida na lista)." if fora else "") + "\n")
 
-    # partes da base que ficaram como na rodada anterior (coleta/padronizar.py): aviso, sem alerta (os números são os já conferidos)
+    # partes da base que ficaram como na rodada anterior (coleta/padronizar.py): os números são os já conferidos quando foram
+    # publicados, e por isso a parte tem de ser igual, linha por linha, à base do último commit; diferente é erro nosso e trava
+    # a publicação (PESO_FALHA); sem a base do commit para comparar, 1 alerta
     try:
         base_ant = ler_json(PROCESSADOS / "metadados.json").get("base_anterior") or {}
     except (OSError, ValueError):
         base_ant = {}
     if base_ant:
-        rel += ["**Partes da base com os dados da rodada anterior** (a coleta desta rodada falhou): "
-                + "; ".join(f"{c} (dados de {(b.get('dados_de') or '?')[:10]})" for c, b in sorted(base_ant.items())), ""]
+        rel += ["**Partes da base com os dados da rodada anterior** (a parte nova não entrou; o motivo está na situação):", ""]
+        for casa, igual, texto in partes_seguradas(base_ant, lanc, _base_publicada()):
+            problemas += 0 if igual else (1 if igual is None else PESO_FALHA)
+            rel.append(f"- {texto}" + ("" if igual else (" (1 alerta)" if igual is None else f" ({PESO_FALHA} alertas)")))
+        rel.append("")
 
     # 2. Cota da Câmara vs página oficial de cada deputado
     log("Conferência: cota da Câmara vs páginas oficiais (amostra)")
@@ -533,31 +646,15 @@ def executar():
         sens_cmp = []
     else:
         sens_cmp = sens
-    total, difs_s, exemplos, ignorados = 0, 0, [], 0
-    for p in sens_cmp:
-        cod = p["id"].split("-")[1]
-        for arq in (CACHE / "senado" / "recursos").glob(f"{cod}_*.json"):
-            ano = int(arq.stem.split("_")[1])
-            # a API de recursos só responde para quem está em exercício: de quem saiu, o arquivo do ano em andamento fica parado
-            # no dia em que o senador saiu, enquanto a lista da cota (CEAPS) continua recebendo notas. Comparar daria uma
-            # diferença que não é erro (07/10/2026: Rodrigo Pacheco, que renunciou em 30/09, 2026).
-            ceaps_ano = CACHE / "senado" / "ceaps" / f"{ano}.json"
-            if not p["em_exercicio"] and ceaps_ano.exists() and arq.stat().st_mtime < ceaps_ano.stat().st_mtime - 2 * 86400:
-                ignorados += 1
-                continue
-            for d in ler_json(arq):
-                oficial = (d.get("cotas") or {}).get("totalValor")
-                if oficial is None:
-                    continue
-                # ano completo (inclui janeiro/2023, que é da legislatura anterior)
-                nossa = ceaps_bruto[(ceaps_bruto.id_senador == int(cod)) & (ceaps_bruto.ano == ano)].valor.sum()
-                total += 1
-                if abs(nossa - oficial) >= 1:
-                    difs_s += 1
-                    exemplos.append(f"{p['nome']} {ano}: nossa {nossa:,.2f} × oficial {oficial:,.2f}")
+    total, difs_s, exemplos, ignorados, relidos, sem_ceaps = comparar_cota_senado(sens_cmp, ceaps_bruto)
     rel += [f"- Comparações senador × ano: {total}", f"- **Diferenças de R$ 1 ou mais: {difs_s}**"]
     if ignorados:
         rel.append(f"- Não comparados: {ignorados} senador(es) × ano de quem já saiu do exercício, em que o total da API parou no dia da saída.")
+    if sem_ceaps:
+        rel.append(f"- Não comparados: {sem_ceaps} senador(es) em {ULTIMO_MES[0]}: a lista da cota (CEAPS) desse ano não foi lida nesta rodada.")
+    if relidos:
+        rel.append(f"- Total oficial lido de novo (ano fechado, total guardado mais velho que a lista da cota): {len(relidos)}")
+        rel += [f"  - {r}" for r in relidos[:15]]
     rel += [f"  - {e}" for e in exemplos[:15]] + [""]
     problemas += difs_s
 

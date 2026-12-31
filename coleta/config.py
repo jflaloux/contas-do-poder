@@ -19,6 +19,10 @@ HOJE = date.today()
 ULTIMO_MES = min((HOJE.year, HOJE.month), FIM_LEGISLATURA)  # não coleta além do fim da legislatura
 ANOS = list(range(INICIO_LEGISLATURA[0], ULTIMO_MES[0] + 1))
 LEGISLATURA_ENCERRADA = (HOJE.year, HOJE.month) > FIM_LEGISLATURA
+# O ano que ainda recebe dado nas páginas e arquivos por ano. Em janeiro é o que acabou de terminar: dezembro, a verba de gabinete
+# (que a Câmara publica com meses de atraso) e as notas do fim do ano ainda entram, e as páginas do ano novo de cada deputado estão
+# vazias. Até 30/12/2026, os robôs usavam o ano de hoje: em 01/01, as páginas de 2026 deixariam de ser relidas.
+ANO_ABERTO = HOJE.year - 1 if HOJE.month == 1 else HOJE.year
 
 # Governo federal (Presidente, vice e ministros): o mandato não é o da legislatura. O de 2023 acaba em 05/01/2027 e o seguinte
 # começa no mesmo dia (EC 111/2021), sem parar em janeiro com a Câmara e o Senado. O primeiro mês lido é o mesmo do Congresso

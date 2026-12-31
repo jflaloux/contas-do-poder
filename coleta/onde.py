@@ -326,7 +326,13 @@ def registrar(grupo, fonte):
     marca = len(util._recusas)
     try:
         yield
-    except TempoEsgotado:
+    except TempoEsgotado as e:
+        if getattr(e, "falha_da_limpeza", None):
+            # a limpeza de CPF que falhou no fim do prazo (vereadores.comum.limpeza_de_cpfs) é falha da fonte: o arquivo gravado
+            # pode ter ficado sem a limpeza. O prazo continua parando a rodada
+            _falhou(item, f"{e.falha_da_limpeza}; depois, tempo máximo da rodada (continua na próxima)")
+            _gravar(LUGAR, dados)
+            raise
         # a falha anterior ainda sem sucesso fica no texto (a segunda tentativa lê o tipo dela: repetir); e o fim do tempo
         # numa segunda tentativa conta como a tentativa dessa falha
         anterior = item.get("ultimo_erro") if item.get("falhas") else ""

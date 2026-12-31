@@ -17,7 +17,9 @@ import requests
 
 import html as H
 
-from .config import ANOS, BRUTOS, CACHE, DADOS, HOJE, INICIO_LEGISLATURA, LEGISLATURA, PARALELO, meses_da_legislatura
+from . import ano_novo
+from .config import (ANO_ABERTO, ANOS, BRUTOS, CACHE, DADOS, HOJE, INICIO_LEGISLATURA, LEGISLATURA, PARALELO,
+                     meses_da_legislatura)
 from .util import (TempoEsgotado, baixar, cache_valido, dormir, gravar_csv, ler_json, log, normalizar_nome,
                    numero_br, salvar_json)
 
@@ -293,40 +295,83 @@ def folha(lista):
 
 # ---------------------------------------------------------------- cota (CEAPS)
 def ceaps():
-    partes = []
-    for ano in ANOS:
+    partes, leitura = [], ano_novo.Leitura("Senado", HOJE)
+
+    def ler(ano):
         arq = C / "ceaps" / f"{ano}.json"
         # o ano passado ainda muda (créditos e estornos de passagens: nov/2025 de Ana Paula Lobato mudou depois da cópia)
-        if not cache_valido(arq, 1 if ano == HOJE.year else 7 if ano == HOJE.year - 1 else 30):
+        if not cache_valido(arq, 1 if ano >= ANO_ABERTO else 7 if ano == ANO_ABERTO - 1 else 30):
             log(f"Senado: baixando cota parlamentar (CEAPS) {ano}")
-            salvar_json(arq, baixar(f"{ADM}/senadores/despesas_ceaps/{ano}", timeout=300).json())
+            lista = baixar(f"{ADM}/senadores/despesas_ceaps/{ano}", timeout=300).json()
+            if not isinstance(lista, list) or not all(isinstance(x, dict) for x in lista):  # a cópia que já havia fica
+                raise RuntimeError(f"a CEAPS de {ano} não veio como lista de despesas")
+            if lista:
+                nome, d = f"CEAPS de {ano}", pd.DataFrame(lista)
+                ano_novo.exigir_colunas(nome, d.columns, ("id", "codSenador", "ano", "mes", "tipoDespesa", "valorReembolsado"))
+                ano_novo.exigir_ano(nome, ano, d["ano"])
+                ano_novo.exigir_numeros(nome, d["valorReembolsado"])
+            salvar_json(arq, lista)
         df = pd.DataFrame(ler_json(arq))
         if df.empty:
-            continue
+            return
         df["valorReembolsado"] = pd.to_numeric(df["valorReembolsado"], errors="coerce").fillna(0.0)
         partes.append(df.groupby(["codSenador", "ano", "mes", "tipoDespesa"], as_index=False)
                         .agg(valor=("valorReembolsado", "sum"), documentos=("id", "size")))
+
+    for ano in ANOS:
+        na_base = lambda a=ano: ano_novo.cota_na_base("sen-", a, "codSenador").rename(columns={"tipo": "tipoDespesa"})
+        leitura.ler(ano, "cota parlamentar (CEAPS)", lambda a=ano: ler(a), tem_dado=lambda: len(na_base()) > 0,
+                    anterior=lambda: partes.append(na_base()))
     out = pd.concat(partes, ignore_index=True).rename(columns={"codSenador": "id_senador", "tipoDespesa": "tipo"})
     out["valor"] = out["valor"].round(2)
     out = out.sort_values(["id_senador", "ano", "mes", "tipo"])
     out.to_csv(BRUTOS / "senado_ceaps.csv", index=False)
     log(f"Senado: CEAPS ok ({len(out)} linhas, R$ {out['valor'].sum():,.2f})")
+    return leitura
 
 
 # ---------------------------------------------------------------- recursos utilizados
+# O Senado lança créditos e estornos também em anos fechados: entre 09 e 12/2026 entraram na lista da cota (CEAPS) 63 créditos de
+# 2023 e 2024, e o total de "recursos utilizados" guardado desses anos (que não era relido nunca) ficou com o valor antigo; a
+# conferência deu 8 diferenças em 29/12/2026 (relido o total, as 8 batem). O ano fechado passa a ser relido quando o arquivo dele
+# é mais velho que a lista da cota do mesmo ano (que ceaps() baixa de novo a cada 30 dias).
+def recursos_antigos(cod, ano):
+    """True se o total guardado do senador no ano fechado é mais velho que a lista da cota (CEAPS) daquele ano. A releitura
+    que a API respondeu com 404 (marca {cod}_{ano}.404, ler_recursos) conta como leitura: não se pede de novo até a lista mudar."""
+    arq, ceaps_ano = C / "recursos" / f"{cod}_{ano}.json", C / "ceaps" / f"{ano}.json"
+    if not (ano < HOJE.year and arq.exists() and ceaps_ano.exists()):
+        return False
+    marca = arq.with_suffix(".404")
+    lido = max(arq.stat().st_mtime, marca.stat().st_mtime if marca.exists() else 0)
+    return lido < ceaps_ano.stat().st_mtime
+
+
 def _recursos(tarefa):
     cod, ano = tarefa
     arq = C / "recursos" / f"{cod}_{ano}.json"
-    if cache_valido(arq, 3 if ano == HOJE.year else 7 if ano == HOJE.year - 1 else None):  # o ano passado ainda muda (créditos e estornos)
+    # o ano passado ainda muda (créditos e estornos), e qualquer ano fechado é relido quando a lista da cota dele é mais nova
+    if not recursos_antigos(cod, ano) and cache_valido(arq, 3 if ano >= ANO_ABERTO else 7 if ano == ANO_ABERTO - 1 else None):
         return
+    ler_recursos(cod, ano)
+
+
+def ler_recursos(cod, ano):
+    """Lê de novo o "recursos utilizados" do senador no ano e guarda no cache. Devolve o que leu. A API responde 404 para quem
+    não está em exercício: num ano fechado com o total já guardado, o 404 não grava a lista vazia por cima (o guardado fica,
+    a marca {cod}_{ano}.404 anota a tentativa para recursos_antigos) e devolve None."""
+    arq = C / "recursos" / f"{cod}_{ano}.json"
     try:
         d = baixar(f"{ADM}/senadores/{cod}/recursos-utilizados", params={"ano": ano}).json()
     except requests.HTTPError as e:
         if e.response is not None and e.response.status_code == 404:
+            if ano < HOJE.year and arq.exists():
+                arq.with_suffix(".404").write_text(HOJE.isoformat(), encoding="utf-8")
+                return None
             d = {"data": []}
         else:
             raise
     salvar_json(arq, d.get("data") or [])
+    return d.get("data") or []
 
 
 # Outros gastos do mandato de quem não está em exercício: a API de recursos responde 404, mas a página de transparência do
@@ -445,7 +490,8 @@ def _outros_de_quem_saiu(lista, atuais, outros):
 
 def coletar():
     lista = senadores()
-    ceaps()
+    leitura = ceaps()
     folha(lista)
     recursos(lista)
     log("Senado: coleta completa.")
+    leitura.terminar()  # o arquivo do ano corrente que falhou: erro só agora, com o resto gravado

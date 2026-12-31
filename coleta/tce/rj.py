@@ -20,6 +20,7 @@ import json
 from datetime import timedelta
 from urllib.parse import quote
 
+from .. import ano_novo
 from ..config import HOJE
 from ..util import _sessao, dormir, log, normalizar_nome, verificar_prazo
 from . import cargo, comum
@@ -47,9 +48,17 @@ def _ano(ano):
         try:
             r = _sessao().get(API, params={"ano": ano, "jsonfull": "true"}, timeout=300)
             r.raise_for_status()
-            return json.loads(r.content.decode("utf-8-sig"))
-        except Exception:  # noqa: BLE001
-            if tentativa == 2:
+            regs = json.loads(r.content.decode("utf-8-sig"))
+            if not isinstance(regs, list) or not all(isinstance(x, dict) for x in regs):
+                raise ValueError(f"a situação funcional de {ano} não veio como lista")
+            if regs:
+                nome = f"situação funcional de {ano}"
+                ano_novo.exigir_colunas(nome, set.intersection(*map(set, regs)), ("Anomes",))
+                ano_novo.exigir_colunas(nome, set().union(*regs), ("Ente", "UnidadeGestora", "SituacaoFuncional", "Quantidade", "Remuneracao"))
+                ano_novo.exigir_ano(nome, ano, (str(x["Anomes"])[:4] for x in regs))
+            return regs
+        except Exception as e:  # noqa: BLE001
+            if tentativa == 2 or ano_novo.resposta_http(e) in (403, 404):  # a mesma pergunta teria a mesma resposta
                 raise
             dormir(10 * (tentativa + 1))
 
@@ -68,8 +77,14 @@ def coletar():
     linhas, blocos, sem, cods = [], [], set(), set()
     agora = comum.agora()
     ultimo_mes = int((HOJE.replace(day=1) - timedelta(days=1)).strftime("%Y%m"))
+    leitura = ano_novo.Leitura("TCE-RJ", HOJE)
+    lidos = comum.ler_fontes(UF)
     for ano in range(comum.INICIO // 100, HOJE.year + 1):
-        regs = _ano(ano)
+        # sem o arquivo do ano corrente, os meses dele que já estavam gravados ficam (cargo.gravar só troca os blocos lidos agora)
+        regs = leitura.ler(ano, "situação funcional", lambda: _ano(ano), anterior=lambda: None,
+                           tem_dado=lambda: bool(len(lidos)) and bool((lidos.ano_mes.astype(int) // 100 == ano).any()))
+        if regs is None:
+            continue
         log(f"  TCE-RJ {ano}: {len(regs)} registros")
         contagem, por = {}, {}
         meses_ano = set()
@@ -105,6 +120,7 @@ def coletar():
         log(f"  TCE-RJ: {len(sem)} entes sem código do IBGE: {', '.join(sorted(map(str, sem)))}")
     n, nb = cargo.gravar(UF, linhas, blocos, manter_data=True)
     log(f"  TCE-RJ: {len(linhas)} linhas (Câmara e mês) em {nb} blocos")
+    leitura.terminar()
     return len(linhas)
 
 

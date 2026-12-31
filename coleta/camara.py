@@ -29,14 +29,17 @@ import os
 import re
 import zipfile
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
 
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-from .config import ANOS, BRUTOS, CACHE, DADOS, HOJE, INICIO_LEGISLATURA, LEGISLATURA, PARALELO, ULTIMO_MES, meses_da_legislatura
-from .util import (SiteParado, TempoEsgotado, baixar, cache_valido, gravar_csv, ler_json, log, normalizar_nome, numero_br,
-                   resumo_dos_tipos, salvar_json)
+from . import ano_novo
+from .config import (ANO_ABERTO, ANOS, BRUTOS, CACHE, DADOS, HOJE, INICIO_LEGISLATURA, LEGISLATURA, PARALELO, PROCESSADOS,
+                     ULTIMO_MES, meses_da_legislatura)
+from .util import (SiteParado, TempoEsgotado, baixar, cache_valido, gravar_csv, gravar_json, ler_json, log, normalizar_nome,
+                   numero_br, resumo_dos_tipos, salvar_json, zip_abre)
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 SITE = "https://www.camara.leg.br"
@@ -111,36 +114,180 @@ def deputados():
 
 
 # ---------------------------------------------------------------- cota parlamentar
+# O sinal de vlrLiquido nos arquivos anuais da cota (cotas/Ano-AAAA.csv.zip) já mudou uma vez, em todos os anos de uma vez.
+# Nas cópias de 09/2026 (formato "documento"), vlrLiquido vinha com o sinal do documento: positivo no gasto, negativo no
+# estorno, e a complementação do auxílio-moradia, negativa. Nos arquivos baixados em 29/12/2026 ("reembolso negativo"), o
+# reembolso ao deputado vem negativo, e as compras feitas pela própria Câmara (passagens do SIGEPA, RPA, missão oficial,
+# contrato dos Correios) e a complementação, positivas; a soma dos quatro anos deu -624 milhões. Em nenhum dos dois
+# vlrDocumento muda de sinal. O valor sai do mesmo jeito nos dois: o módulo de vlrLiquido, com o sinal de vlrDocumento -
+# vlrGlosa, que só é negativo no estorno e no crédito (que continuam descontando; a glosa já fica de fora do líquido).
+# Conferido nas cópias de 09/2026 (igual à leitura antiga em todas as linhas dos quatro anos) e nos arquivos de 29/12/2026
+# (2023 e 2024 iguais às cópias de setembro, reembolso a reembolso, fora o que a própria Câmara mudou nas linhas). Antes de
+# somar, cada arquivo tem o formato reconhecido por ele mesmo (a Câmara pode desfazer a troca, e um arquivo do cache pode
+# estar no outro formato); se não for nenhum dos dois, a coleta da Câmara para (FormatoDaCota), e a parte da Câmara fica
+# como na base anterior (coleta/padronizar.py).
+COMPLEMENTACAO = "COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA"
+SIGEPA = "PASSAGEM AÉREA - SIGEPA"
+FORMATOS_COTA = {
+    "documento": "vlrLiquido com o sinal do documento, a complementação do auxílio-moradia negativa (cópias de 09/2026)",
+    "reembolso negativo": "reembolsos negativos; compras da Câmara e complementação positivas (arquivos de 29/12/2026)",
+}
+MIN_LINHAS_FORMATO = 20  # menos linhas de reembolso que isto (o arquivo de um ano que acabou de começar): não dá para dizer
+MAX_OUTRAS_LINHAS = 0.02  # linhas com o líquido nem igual nem oposto ao documento (parcelas, restituições): ~0,1% em 2023-2026
+
+
+class FormatoDaCota(RuntimeError):
+    """O arquivo anual da cota não está em nenhum dos formatos conhecidos (FORMATOS_COTA)."""
+
+
+def _liquido_e_documento(df):
+    liq = pd.to_numeric(df["vlrLiquido"], errors="coerce").fillna(0.0)
+    doc = pd.to_numeric(df["vlrDocumento"], errors="coerce").fillna(0.0)
+    glosa = pd.to_numeric(df["vlrGlosa"], errors="coerce").fillna(0.0)
+    return liq, doc - glosa
+
+
+def valor_cota(df):
+    """O valor de cada linha do arquivo anual da cota, nos dois formatos: |vlrLiquido|, negativo só quando vlrDocumento -
+    vlrGlosa é negativo (estorno, crédito)."""
+    liq, dg = _liquido_e_documento(df)
+    return liq.abs().where(dg >= 0, -liq.abs())
+
+
+def glosas_estranhas(df):
+    """Linhas com a glosa maior que o documento, ou igual a ele com algum valor líquido: o sinal de vlrDocumento - vlrGlosa não
+    diz se é estorno, e o valor segue esse sinal (valor_cota). Só para o aviso no log."""
+    liq = pd.to_numeric(df["vlrLiquido"], errors="coerce").fillna(0.0)
+    doc = pd.to_numeric(df["vlrDocumento"], errors="coerce").fillna(0.0)
+    glosa = pd.to_numeric(df["vlrGlosa"], errors="coerce").fillna(0.0)
+    maior = ((glosa - doc) >= 0.01) & (doc >= 0)
+    igual = ((glosa - doc).abs() < 0.01) & (glosa.abs() >= 0.01) & (liq.abs() >= 0.01)
+    return int((maior | igual).sum())
+
+
+def formato_cota(df, nome="o arquivo"):
+    """O formato do arquivo anual da cota (uma chave de FORMATOS_COTA), pela relação entre vlrLiquido e vlrDocumento -
+    vlrGlosa em cada linha: nos reembolsos (tudo menos SIGEPA e complementação), no SIGEPA e na complementação. None se há
+    poucas linhas para dizer. FormatoDaCota se não é nenhum dos dois (um arquivo com os dois sinais misturados, por exemplo)."""
+    liq, dg = _liquido_e_documento(df)
+    com_valor = (liq.abs() >= 0.01) & (dg.abs() >= 0.01)
+    igual = com_valor & ((liq - dg).abs() <= 0.011)
+    oposto = com_valor & ((liq + dg).abs() <= 0.011)
+    desc = df["txtDescricao"].fillna("")
+    compl = desc.str.contains(COMPLEMENTACAO, regex=False)
+    sig = desc.str.contains(SIGEPA, regex=False)
+
+    def parte(m):  # (linhas, parte delas com o líquido oposto ao documento)
+        n = int((m & (igual | oposto)).sum())
+        return n, (float((m & oposto).sum()) / n if n else None)
+
+    (n_r, p_r), (n_s, p_s), (n_c, p_c) = parte(~compl & ~sig), parte(sig), parte(compl)
+    if n_r < MIN_LINHAS_FORMATO:
+        return None
+    alguma = (liq.abs() >= 0.01) | (dg.abs() >= 0.01)
+    outras = float((alguma & ~igual & ~oposto).sum()) / max(int(alguma.sum()), 1)
+    pct = lambda n, p: f"{n} linhas, {100 * p:.1f}% com o sinal oposto ao do documento" if n else "nenhuma linha"
+    descricao = (f"reembolsos: {pct(n_r, p_r)}; SIGEPA: {pct(n_s, p_s)}; complementação: {pct(n_c, p_c)}; "
+                 f"{100 * outras:.2f}% das linhas com o líquido nem igual nem oposto ao documento")
+    if outras <= MAX_OUTRAS_LINHAS and (p_s is None or p_s <= 0.01):
+        if p_r <= 0.01 and (p_c is None or p_c >= 0.95):
+            return "documento"
+        if p_r >= 0.95 and (p_c is None or p_c <= 0.05):
+            return "reembolso negativo"
+    raise FormatoDaCota(f"{nome} da cota não está em nenhum formato conhecido ({descricao}): a Câmara mudou o arquivo de novo?")
+
+
+CONTEUDO_COTA = C / "cota" / "conteudo.json"  # ano -> {"conteudo": [crc, tamanho], "desde": hora}: hora_do_conteudo
+
+
+def hora_do_conteudo(ano):
+    """A hora (época) da primeira cópia baixada do arquivo anual com o conteúdo de agora; None sem o arquivo. O arquivo baixado
+    de novo, igual ao anterior (mesmo CRC e tamanho do CSV de dentro do zip), fica com a hora da cópia anterior: o total do site
+    lido depois dela continua valendo (_cota_site_ano). Sem a anotação, vale a hora do arquivo."""
+    arq = C / "cota" / f"Ano-{ano}.csv.zip"
+    if not arq.exists():
+        return None
+    with zipfile.ZipFile(arq) as z:
+        info = z.infolist()[0]
+    conteudo = [info.CRC, info.file_size]
+    reg = ler_json(CONTEUDO_COTA) if CONTEUDO_COTA.exists() else {}
+    x = reg.get(str(ano)) or {}
+    if x.get("conteudo") == conteudo and x.get("desde"):
+        return x["desde"]
+    reg[str(ano)] = {"conteudo": conteudo, "desde": arq.stat().st_mtime}
+    salvar_json(CONTEUDO_COTA, reg)
+    return reg[str(ano)]["desde"]
+
+
 def cota():
-    """Soma, por deputado, mês e tipo de despesa, o valor líquido reembolsado pela cota."""
-    partes = []
-    for ano in ANOS:
+    """Soma, por deputado, mês e tipo de despesa, o valor líquido da cota (valor_cota), depois de reconhecer o formato de
+    cada arquivo anual (formato_cota). FormatoDaCota antes de gravar, se um arquivo não está em nenhum formato conhecido (no
+    ano corrente, é falha, com os outros anos gravados: ano_novo.Leitura)."""
+    partes, formatos, arquivos, leitura = [], {}, {}, ano_novo.Leitura("Câmara", HOJE)
+
+    def ler(ano):
         arq = C / "cota" / f"Ano-{ano}.csv.zip"
-        idade = 1 if ano == HOJE.year else 30
+        idade = 1 if ano >= ANO_ABERTO else 30
         if not cache_valido(arq, idade):
             log(f"Câmara: baixando cota parlamentar {ano}")
             r = baixar(f"{SITE}/cotas/Ano-{ano}.csv.zip", timeout=600)
             arq.parent.mkdir(parents=True, exist_ok=True)
-            arq.write_bytes(r.content)
+            novo = arq.with_suffix(".novo")
+            novo.write_bytes(r.content)
+            try:
+                _conferir_cota(novo, ano)
+            except Exception:  # a cópia que já havia fica
+                novo.unlink()
+                raise
+            novo.replace(arq)
         with zipfile.ZipFile(arq) as z:
             df = pd.read_csv(z.open(z.namelist()[0]), sep=";", dtype=str, encoding="utf-8")
-        df = df[df["ideCadastro"].notna() & (df["codLegislatura"] == str(LEGISLATURA))].copy()
-        df["valor"] = pd.to_numeric(df["vlrLiquido"], errors="coerce").fillna(0.0)
-        # Nos arquivos, a complementação do auxílio-moradia vem com sinal negativo, mas é um gasto
-        # da cota (o site oficial soma como positivo).
-        compl = df["txtDescricao"].str.contains("COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA", na=False)
-        df.loc[compl, "valor"] = df.loc[compl, "valor"].abs()
+        # nos arquivos de 29/12/2026, as 39 linhas da complementação de fev/2023 vêm sem o código da legislatura (nas cópias
+        # de 09/2026, com o 57); a página oficial de cada deputado ainda as soma: a linha sem o código entra pelo mês
+        mes = pd.to_numeric(df["numAno"], errors="coerce") * 100 + pd.to_numeric(df["numMes"], errors="coerce")
+        sem_legislatura = df["codLegislatura"].isna() & (mes >= INICIO_LEGISLATURA[0] * 100 + INICIO_LEGISLATURA[1])
+        if sem_legislatura.any():
+            log(f"Câmara: {int((sem_legislatura & df['ideCadastro'].notna()).sum())} linhas da cota de {ano} sem o código da "
+                "legislatura, de meses dela: entram")
+        df = df[df["ideCadastro"].notna() & ((df["codLegislatura"] == str(LEGISLATURA)) | sem_legislatura)].copy()
+        formatos[ano] = formato_cota(df, f"Ano-{ano}.csv.zip")
+        estranhas = glosas_estranhas(df)
+        if estranhas:
+            log(f"Câmara: {estranhas} linhas da cota de {ano} com a glosa maior que o documento, ou igual a ele com valor "
+                "líquido: o valor segue o sinal de documento menos glosa")
+        df["valor"] = valor_cota(df)  # a complementação do auxílio-moradia é um gasto da cota: positiva nos dois formatos
         g = (df.groupby(["ideCadastro", "numAno", "numMes", "txtDescricao"], as_index=False)
                .agg(valor=("valor", "sum"), documentos=("valor", "size")))
+        hora(ano)  # antes de juntar: se ela falhar, o ano corrente entra só pela base (anterior), nunca duas vezes
         partes.append(g)
+
+    def hora(ano):  # do conteúdo do arquivo: o total do site lido antes dela não serve para completar a cota (cota_site)
+        arquivos[str(ano)] = datetime.fromtimestamp(hora_do_conteudo(ano)).isoformat(timespec="seconds")
+
+    def na_base(ano):
+        return ano_novo.cota_na_base("dep-", ano, "ideCadastro").rename(
+            columns={"ano": "numAno", "mes": "numMes", "tipo": "txtDescricao"})
+
+    def anterior(ano):  # as linhas da base vêm da cópia que já havia do arquivo; sem ela, o ano fica sem o complemento do site
+        partes.append(na_base(ano))
+        if hora_do_conteudo(ano):
+            hora(ano)
+
+    for ano in ANOS:
+        leitura.ler(ano, "cota parlamentar", lambda: ler(ano), tem_dado=lambda: len(na_base(ano)) > 0, anterior=lambda: anterior(ano))
+    if not any(formatos.values()):
+        raise FormatoDaCota("nenhum arquivo anual da cota tem linhas que bastem para reconhecer o formato")
+    log("Câmara: formato dos arquivos da cota: " + ", ".join(f"{a} {f or 'poucas linhas'}" for a, f in formatos.items()))
     out = pd.concat(partes, ignore_index=True).rename(columns={
         "ideCadastro": "id_deputado", "numAno": "ano", "numMes": "mes", "txtDescricao": "tipo"})
     for c in ("id_deputado", "ano", "mes"):
         out[c] = out[c].astype(float).astype(int)
     out["valor"] = out["valor"].round(2)
     out = out.sort_values(["id_deputado", "ano", "mes", "tipo"])
+    gravar_json(BRUTOS / "camara_cota_arquivos.json", arquivos, compacto=False, indent=1)
     out.to_csv(BRUTOS / "camara_cota.csv", index=False)
     log(f"Câmara: cota parlamentar ok ({len(out)} linhas, R$ {out['valor'].sum():,.2f})")
+    return leitura
 
 
 # ---------------------------------------------------------------- cota: total mensal do site oficial
@@ -192,9 +339,13 @@ def ids_site_cota(lista):
 
 
 def _cota_site_ano(tarefa):
-    id_, ano, nu = tarefa
+    """O total mensal da consulta da cota de um deputado num ano. O guardado vale pelo prazo de cada ano e só se foi lido depois
+    do arquivo anual daquele ano (`desde`, hora_do_conteudo): o total mais velho que o arquivo não serve para completar a
+    cota (padronizar.completar_cota_com_site), e é lido de novo, também nos anos que já não são relidos."""
+    id_, ano, nu, desde = tarefa
     arq = C / "cota_site_v2" / f"{id_}_{ano}.json"
-    if cache_valido(arq, 3 if ano == HOJE.year else (30 if ano == HOJE.year - 1 else None)):
+    if (cache_valido(arq, 3 if ano >= ANO_ABERTO else (30 if ano == ANO_ABERTO - 1 else None))
+            and (desde is None or arq.stat().st_mtime >= desde)):
         return
     if nu is None:  # nunca usou a cota nos arquivos nem está na lista da consulta: sem gasto para o site mostrar
         salvar_json(arq, [])
@@ -223,7 +374,8 @@ def cota_site(lista):
     sem = sorted({d["id"] for d in lista} - set(nus))
     if sem:
         log(f"Câmara: {len(sem)} deputados sem o número da consulta da cota (sem gasto nos arquivos), ex.: {sem[:5]}")
-    tarefas = [(d["id"], ano, nus.get(d["id"])) for d in lista for ano in ANOS
+    arquivos = {ano: hora_do_conteudo(ano) for ano in ANOS}
+    tarefas = [(d["id"], ano, nus.get(d["id"]), arquivos.get(ano)) for d in lista for ano in ANOS
                if ano >= ANO_INICIO_LACUNA and (d["id"], ano) in ativos]
     log(f"Câmara: total mensal da cota no site oficial ({len(tarefas)} consultas, com cache)")
     erros = []
@@ -244,8 +396,10 @@ def cota_site(lista):
         log(f"Câmara: {len(erros)} consultas da cota com erro, ex.: {[(t, repr(e)) for t, e in erros[:2]]}")
         raise RuntimeError(f"{len(erros)} consultas da cota falharam ({resumo_dos_tipos(e for _, e in erros)}); rode de novo.")
     linhas = []
-    for id_, ano, _ in tarefas:
-        linhas += [{"id_deputado": id_, "ano": ano, **x} for x in ler_json(C / "cota_site_v2" / f"{id_}_{ano}.json")]
+    for id_, ano, _, _ in tarefas:
+        arq = C / "cota_site_v2" / f"{id_}_{ano}.json"
+        lido_em = datetime.fromtimestamp(arq.stat().st_mtime).isoformat(timespec="seconds")
+        linhas += [{"id_deputado": id_, "ano": ano, **x, "lido_em": lido_em} for x in ler_json(arq)]
     pd.DataFrame(linhas).to_csv(BRUTOS / "camara_cota_site.csv", index=False)
     log(f"Câmara: total mensal do site ok ({len(linhas)} meses)")
 
@@ -257,12 +411,39 @@ def _periodo(ano):
     return ini, fim
 
 
-def moradia():
+def _conferir_cota(caminho, ano):
+    """O arquivo anual da cota que acabou de chegar abre, tem as colunas que lemos, é do ano pedido e traz números?"""
+    if not zip_abre(caminho):
+        raise RuntimeError(f"o arquivo da cota de {ano} não abre (não é um zip)")
+    with zipfile.ZipFile(caminho) as z:
+        df = pd.read_csv(z.open(z.namelist()[0]), sep=";", dtype=str, encoding="utf-8")
+    nome = f"cota parlamentar de {ano}"
+    ano_novo.exigir_colunas(nome, df.columns, ("ideCadastro", "codLegislatura", "numAno", "numMes", "txtDescricao", "vlrLiquido"))
+    ano_novo.exigir_ano(nome, ano, df["numAno"].dropna())
+    ano_novo.exigir_numeros(nome, df["vlrLiquido"])
+
+
+def _moradia_na_base(ano):
+    """As linhas de moradia() de um ano que já estão na base (dados/processados): o auxílio do ano de cada deputado e os dias em
+    imóvel funcional. Sem o complemento pago com a cota, que a base não usa."""
+    if not (PROCESSADOS / "lancamentos.csv.gz").exists():
+        return []
+    d = pd.read_csv(PROCESSADOS / "lancamentos.csv.gz", usecols=["id_politico", "ano", "categoria", "valor"])
+    d = d[d.id_politico.str.startswith("dep-") & (d.categoria == "auxilio_moradia") & (d.ano == ano)]
+    auxilio = {int(i[4:]): round(float(v), 2) for i, v in d.groupby("id_politico").valor.sum().items()}
+    dias = {int(p["id"][4:]): int(p["imovel_funcional_dias"][str(ano)]) for p in ler_json(PROCESSADOS / "politicos.json")
+            if p["casa"] == "camara" and (p.get("imovel_funcional_dias") or {}).get(str(ano))}
+    return [{"id_deputado": i, "ano": ano, "dias_imovel_funcional": dias.get(i, 0), "auxilio_moradia": auxilio.get(i, 0.0),
+             "complemento_cota": 0.0} for i in sorted({*auxilio, *dias})]
+
+
+def moradia(leitura):
     """Por deputado e ano: dias em imóvel funcional, auxílio-moradia recebido e complemento pago com a cota."""
     linhas = []
-    for ano in ANOS:
+
+    def ler(ano):
         arq = C / "moradia" / f"{ano}.json"
-        if not cache_valido(arq, 3 if ano == HOJE.year else 60):
+        if not cache_valido(arq, 3 if ano >= ANO_ABERTO else 60):
             ini, fim = _periodo(ano)
             log(f"Câmara: moradia {ano} ({ini} a {fim})")
             dados, pagina, vistos = [], 1, set()
@@ -292,14 +473,23 @@ def moradia():
                 if novos == 0:
                     break
                 pagina += 1
+            # a página que não abre direito vem sem linhas, e a leitura para ali: o que já está na base mostra que falta
+            soma, tinha = (sum(l["auxilio_moradia"] for l in x) for x in (dados, _moradia_na_base(ano)))
+            if soma < 0.9 * tinha:
+                raise ano_novo.RespostaInesperada(f"auxílio-moradia de {ano}: R$ {soma:,.2f} nas páginas, e a base já tem R$ {tinha:,.2f}")
             salvar_json(arq, dados)
-        linhas += ler_json(arq)
+        return ler_json(arq)
+
+    for ano in ANOS:
+        linhas += leitura.ler(ano, "auxílio-moradia", lambda a=ano: ler(a), tem_dado=lambda a=ano: bool(_moradia_na_base(a)),
+                              anterior=lambda a=ano: _moradia_na_base(a)) or []
     df = pd.DataFrame(linhas)
     df.to_csv(BRUTOS / "camara_moradia.csv", index=False)
     log(f"Câmara: moradia ok ({len(df)} linhas, auxílio total R$ {df['auxilio_moradia'].sum():,.2f})")
 
 
 # ---------------------------------------------------------------- página principal de cada deputado
+ANOS_DAS_PAGINAS = [a for a in ANOS if a <= ANO_ABERTO]  # em janeiro, sem o ano novo: a página dele de cada deputado está vazia
 CONGELADO = DADOS / "camara"  # vai para o Git: salário, contracheque detalhado e equipe de cada deputado
 MESES_ABREV = {m: i + 1 for i, m in enumerate(["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"])}
 # Subsídio dos membros do Congresso (Decreto Legislativo 172/2022, art. 1º): (a partir de AAAAMM, valor)
@@ -324,7 +514,7 @@ def _principal_ano(tarefa):
     """Verba de gabinete usada em cada mês do ano, pela página principal do deputado (/deputados/ID?ano=AAAA)."""
     id_, ano = tarefa
     arq = C / "principal" / f"{id_}_{ano}.json"
-    if cache_valido(arq, 3 if ano == HOJE.year else None):
+    if cache_valido(arq, 3 if ano >= ANO_ABERTO else None):
         return
     try:
         html = baixar(f"{SITE}/deputados/{id_}", params={"ano": ano}).text
@@ -341,9 +531,9 @@ def _principal_ano(tarefa):
 
 
 def verba_gabinete(lista):
-    tarefas = [(d["id"], ano) for d in lista for ano in ANOS]
+    tarefas = [(d["id"], ano) for d in lista for ano in ANOS_DAS_PAGINAS]
     pendentes = [t for t in tarefas
-                 if not cache_valido(C / "principal" / f"{t[0]}_{t[1]}.json", 3 if t[1] == HOJE.year else None)]
+                 if not cache_valido(C / "principal" / f"{t[0]}_{t[1]}.json", 3 if t[1] >= ANO_ABERTO else None)]
     log(f"Câmara: verba de gabinete (página principal de cada deputado) — {len(tarefas) - len(pendentes)}/{len(tarefas)} já no cache")
     erros = []
     feitos = 0
@@ -486,16 +676,16 @@ def remuneracao(lista):
     arq = CONGELADO / "remuneracao.csv"
     guardado = pd.read_csv(arq) if arq.exists() else pd.DataFrame(columns=["id_deputado", "ano", "mes", "valor"])
     tem = set(zip(guardado.id_deputado, guardado.ano))
-    tarefas = [(d["id"], ano) for d in lista for ano in ANOS]
+    tarefas = [(d["id"], ano) for d in lista for ano in ANOS_DAS_PAGINAS]
     pendentes = [t for t in tarefas if not cache_valido(C / "remuneracao" / f"{t[0]}_{t[1]}.json", 3)
-                 and (t[1] == HOJE.year or t not in tem)]
+                 and (t[1] >= ANO_ABERTO or t not in tem)]
     log(f"Câmara: salário (página de remuneração de cada deputado) — {len(pendentes)} páginas a ler")
     try:
         _em_paralelo(_resumo_ano, pendentes, "remuneração")
         novas = []
         for id_, ano in tarefas:
             c = C / "remuneracao" / f"{id_}_{ano}.json"
-            if c.exists() and (ano == HOJE.year or (id_, ano) not in tem or cache_valido(c, 3)):
+            if c.exists() and (ano >= ANO_ABERTO or (id_, ano) not in tem or cache_valido(c, 3)):
                 novas += [{"id_deputado": id_, "ano": ano, **x} for x in ler_json(c)]
         refeitos = {(x["id_deputado"], x["ano"]) for x in novas}
         df = pd.concat([guardado[[k not in refeitos for k in zip(guardado.id_deputado, guardado.ano)]],
@@ -636,8 +826,8 @@ def pessoal(lista, rem):
     verba = pd.read_csv(BRUTOS / "camara_verba_gabinete.csv")
     ativos = set(map(tuple, pd.concat([rem[rem["valor"] > 0][["id_deputado", "ano"]],
                                        verba[verba["gasto"] > 0][["id_deputado", "ano"]]]).drop_duplicates().values.tolist()))
-    tarefas = [(d["id"], ano) for d in lista for ano in ANOS if (d["id"], ano) in ativos]
-    pendentes = [t for t in tarefas if not cache_valido(C / "pessoal_v2" / f"{t[0]}_{t[1]}.json", 3 if t[1] == HOJE.year else None)]
+    tarefas = [(d["id"], ano) for d in lista for ano in ANOS_DAS_PAGINAS if (d["id"], ano) in ativos]
+    pendentes = [t for t in tarefas if not cache_valido(C / "pessoal_v2" / f"{t[0]}_{t[1]}.json", 3 if t[1] >= ANO_ABERTO else None)]
     log(f"Câmara: tamanho das equipes — {len(tarefas) - len(pendentes)}/{len(tarefas)} já no cache")
     try:
         # algumas páginas dão erro 500 de vez em quando; toleramos poucas (são tentadas de novo na próxima vez)
@@ -673,11 +863,12 @@ def pessoal(lista, rem):
 
 def coletar():
     lista = deputados()
-    cota()
-    moradia()
+    leitura = cota()
+    moradia(leitura)
     rem = remuneracao(lista)
     detalhe(rem)
     verba_gabinete(lista)
     pessoal(lista, rem)
     cota_site(lista)
     log("Câmara: coleta completa.")
+    leitura.terminar()  # o arquivo do ano corrente que falhou: erro só agora, com o resto gravado
