@@ -49,7 +49,7 @@ CFG = {
     "pagina": "https://www.al.to.leg.br/perfil",
     "notas": ["Quem está no cargo hoje: a lista de deputados da página da CODAP. Desde quando: os meses com prestação de contas.",
               "Partido: o da candidatura de 2026 no TSE. Quem não é candidato em 2026 aparece sem partido."],
-    "fontes": {"verba": PAGINA, "subsidio": "https://sapl.al.to.leg.br/media/sapl/public/normajuridica/2022/509/lei_4073-2022.pdf"},
+    "fontes": {"verba": PAGINA, "subsidio": "https://sapl.al.to.leg.br/norma/509"},
 }
 LINHA = re.compile(r"^\s*\d+\s+(.*?)\s+([\d.]+,\d{2})\s+(\(?-?[\d.]+,\d{2}\)?|-)\s*$")
 DATA = [re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4}|\d{3}|\d{2})(?![\d/])"), re.compile(r"(?<![\d/])(\d{2})(\d{2})/(\d{4})(?![\d/])")]

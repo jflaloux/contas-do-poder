@@ -727,7 +727,7 @@
     "valor": 34774.64,
     "desde": "2025-02",
     "ato": "Lei 4.073/2022",
-    "url": "https://sapl.al.to.leg.br/media/sapl/public/normajuridica/2022/509/lei_4073-2022.pdf"
+    "url": "https://sapl.al.to.leg.br/norma/509"
    },
    "barreiras": "hCaptcha na folha (não contornamos).",
    "observacoes": "Robô pronto (coleta/assembleias/to.py), desde jan/2025. O nome guardado em cada prestação às vezes não tem acento (\"Leo Barbosa\" em 2025): o robô tenta as duas grafias. Em 2025 falta a prestação de uma vaga (a de Fabion Gomes, que saiu em dez/2024; o SAPL dá Dr. Danilo Alencar desde jan/2025, mas a pesquisa não acha PDF dele antes de 2026).",
