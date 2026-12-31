@@ -1,0 +1,72 @@
+# TEMPORÁRIO: sai do projeto em 08/01/2027, com a tarefa da posse (README, "A virada de 06/01/2027").
+#
+# O ensaio da espera longa da tarefa da posse (posse-2027.yml), para rodar antes do dia: os dois jobs, com a espera mais longa que o dia
+# pode ter (5h35 no primeiro, como da abertura da janela, às 18h15, às 23h50; a passagem para o segundo; mais 15 min, como até 0h05) e,
+# no lugar de publicar, o ensaio de sempre. O resumo diz quanto cada job esperou por um servidor. Leva quase 6 h.
+#
+# Num arquivo à parte, para não mexer nos jobs que publicam. Nunca publica: chave só de leitura, ENSAIO=sim e nenhum trecho com commit
+# ou push. Uma segunda execução, de 1 minuto, disparada durante a primeira, mostra a fila: fica em "Pending" até a outra acabar.
+
+name: "Posse de 06/01/2027: ensaio da espera longa (não publica)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      minutos:
+        description: "Minutos de espera no primeiro job (335, como das 18h15 às 23h50; 1, para só mostrar a fila)"
+        type: string
+        default: "335"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: posse-2027-espera
+  cancel-in-progress: false
+
+env:
+  ENSAIO: sim
+
+jobs:
+  primeiro:
+    if: github.repository == 'jflaloux/contas-do-poder'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350  # como no posse-2027.yml
+    outputs:
+      acabou: ${{ steps.esperar.outputs.acabou }}
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Testes da virada
+        run: python3 rotina/testes_virada_2027.py
+
+      - name: Esperar
+        id: esperar
+        env:
+          MINUTOS: ${{ inputs.minutos }}
+        run: python3 rotina/ensaio_espera_2027.py primeiro
+
+  segundo:
+    needs: primeiro
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90  # como no posse-2027.yml
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Preparar o Node
+        uses: actions/setup-node@v7.1.0
+        continue-on-error: true
+        with:
+          node-version: "22"
+
+      - name: Esperar o resto, ensaiar e dizer os tempos
+        env:
+          ACABOU: ${{ needs.primeiro.outputs.acabou }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 rotina/ensaio_espera_2027.py segundo

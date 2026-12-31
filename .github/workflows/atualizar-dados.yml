@@ -35,6 +35,15 @@ on:
         description: "Segunda tentativa: só estas etapas federais (ex.: camara senado atividade), numa rodada nova, quando a de terça não as leu porque o site não respondeu. Nunca depois de bloqueio (403, conexão cortada). README, Plano B"
         type: string
         default: ""
+      # as duas próximas são da posse de 06/01/2027 (rotina/trava_virada.py) e saem com ela
+      depois_da_posse:
+        description: "Só em 06/01/2027: rodar mesmo assim, depois da conferência da posse. A trava confere antes se o site já mostra os 27 governadores"
+        type: boolean
+        default: false
+      ensaiar_trava:
+        description: "Ensaio da trava da posse: só mostra no resumo o que ela decidiria em 05 e 06/01/2027. Não roda nenhuma rodada"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -51,12 +60,67 @@ env:
   ETAPAS: ${{ inputs.etapas }}
 
 jobs:
+  # TEMPORÁRIO, sai em 08/01/2027 com a tarefa da posse (README, "A virada de 06/01/2027"): das 18h de 05/01 ao fim de 06/01,
+  # nenhuma rodada roda nem envia nada (rotina/trava_virada.py). Nos outros dias, este job só olha a data, e a rodada segue. Em 05
+  # e 06/01, sem o "sim" dele (também se ele falhar), a rodada para no primeiro passo
+  trava:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read  # a lista das rodadas do dia
+    outputs:
+      segue: ${{ steps.decidir.outputs.segue }}
+      limite: ${{ steps.decidir.outputs.limite }}
+      liberada: ${{ steps.decidir.outputs.liberada }}
+    steps:
+      # a hora de Brasília (UTC-3, sem depender da tabela de fusos do servidor)
+      - name: Ver se é 05 ou 06/01/2027
+        id: dia
+        run: |
+          case "$(TZ='<-03>3' date +%Y%m%d)" in 20270105|20270106) echo "virada=sim" >> "$GITHUB_OUTPUT" ;; esac
+
+      - name: Baixar o código
+        if: ${{ steps.dia.outputs.virada == 'sim' || inputs.ensaiar_trava }}
+        uses: actions/checkout@v7
+
+      - name: Testes da trava (só no ensaio dela)
+        if: ${{ inputs.ensaiar_trava }}
+        run: python3 rotina/testes_trava_virada.py
+
+      - name: Decidir se a rodada pode rodar agora
+        id: decidir
+        if: ${{ steps.dia.outputs.virada == 'sim' || inputs.ensaiar_trava }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEPOIS_DA_POSSE: ${{ inputs.depois_da_posse && 'true' || 'false' }}
+          ENSAIAR_TRAVA: ${{ inputs.ensaiar_trava && 'true' || 'false' }}
+        run: python3 rotina/trava_virada.py
+
   atualizar:
+    needs: trava
+    if: ${{ !cancelled() && !inputs.ensaiar_trava && needs.trava.outputs.segue != 'nao' }}
     # a imagem fixa (e não ubuntu-latest, que passou para o Ubuntu 26 em 19/10/2026): a troca de sistema se faz de propósito,
     # com uma rodada de teste, e não no meio de uma rodada semanal
     runs-on: ubuntu-24.04
-    timeout-minutes: 355  # o máximo do GitHub é 360; o orçamento da rodada está em rotina/etapa-github.sh
+    # 355: o máximo do GitHub é 360; o orçamento da rodada está em rotina/etapa-github.sh. Menos só em 05/01/2027: até as 18h
+    timeout-minutes: ${{ fromJSON(needs.trava.outputs.limite || '355') }}
+    env:
+      LIBERADA: ${{ needs.trava.outputs.liberada }}
     steps:
+      # a trava de novo, no shell e antes de tudo, para não depender do job de cima: em 05 e 06/01/2027, só com o "sim" dele; das 18h
+      # de 05/01 em diante, nem com o "sim" da manhã (o "Re-run jobs" o reaproveita), só com a liberação à mão
+      - name: A virada da posse (só em 05 e 06/01/2027)
+        env:
+          SEGUE: ${{ needs.trava.outputs.segue }}
+        run: |
+          h="$(TZ='<-03>3' date +%Y%m%d%H)"
+          if [ "$h" -lt 2027010500 ] || [ "$h" -ge 2027010700 ]; then exit 0; fi
+          if [ "$SEGUE" = sim ] && { [ "$h" -lt 2027010518 ] || [ "$LIBERADA" = sim ]; }; then exit 0; fi
+          echo "::error::Virada da posse: a rodada não roda sem o sim da trava (rotina/trava_virada.py). Nada foi coletado nem gravado."
+          echo "**Virada da posse:** a rodada não rodou, porque a trava não disse sim. Nada foi coletado nem gravado." >> "$GITHUB_STEP_SUMMARY"
+          exit 1
+
       - name: Baixar o código
         uses: actions/checkout@v7
 
@@ -151,7 +215,12 @@ jobs:
 
       - name: Marcar o prazo da coleta
         run: |
-          echo "PRAZO_FIM=$(( $(date +%s) + 325 * 60 ))" >> "$GITHUB_ENV"
+          # só em 05/01/2027, por causa da posse (rotina/trava_virada.py): a coleta para às 17h25 de Brasília (1799180700)
+          if [ "$(TZ='<-03>3' date +%Y%m%d)" = 20270105 ] && [ "$(( $(date +%s) + 325 * 60 ))" -gt 1799180700 ]; then
+            echo "PRAZO_FIM=1799180700" >> "$GITHUB_ENV"
+          else
+            echo "PRAZO_FIM=$(( $(date +%s) + 325 * 60 ))" >> "$GITHUB_ENV"
+          fi
           chmod +x rotina/etapa-github.sh
 
       - name: "Coletar: Câmara dos Deputados"
@@ -349,6 +418,12 @@ jobs:
             cp dados/processados/conferencia.md "$RUNNER_TEMP/conferencia-final.md"; git checkout -- dados/processados/conferencia.md
             if [ "$rc" != 0 ]; then
               echo "A conferência da árvore final (depois de trazer o que a rodada do Brasil enviou) falhou: nada será enviado." | tee "$RUNNER_TEMP/motivo.txt"; exit 1
+            fi
+            # a virada da posse (rotina/trava_virada.py): das 17h55 de 05/01 ao fim de 06/01/2027, só a rodada liberada à mão envia.
+            # A conta é feita aqui, a cada tentativa, sem depender de mais nada
+            h="$(TZ='<-03>3' date +%Y%m%d%H%M)"
+            if ! { [ "$h" -lt 202701051755 ] || [ "$h" -ge 202701070000 ] || [ "$LIBERADA" = sim ]; }; then
+              echo "É a virada da posse: das 18h de 05/01 ao fim de 06/01/2027, a rodada não envia nada; retome depois." | tee "$RUNNER_TEMP/motivo.txt"; exit 1
             fi
             git push && { touch "$RUNNER_TEMP/salvo"; exit 0; }
             echo "Push recusado (tentativa $tentativa): outra rodada enviou antes; trazendo o que ela enviou."
