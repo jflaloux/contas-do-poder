@@ -200,6 +200,40 @@ def _posse_indice(caso):
     caso("índice: a lei que vale desde 06/01 conta em 06/01", indice._lei(e, DEPOIS)[0] == 1)
 
 
+def _indice_lei_citada(caso):
+    """indice._lei: a lei conta em qualquer ponto do texto da norma, também entre parênteses; a frase que diz que a lei não foi
+    achada continua valendo 0. Com o arquivo do projeto, os 27 estados têm a lei do valor de hoje, antes e depois da posse."""
+    from . import governadores as G
+    from . import indice
+    fim = date(2026, 12, 31)
+
+    def nota(norma, confianca="folha"):
+        return indice._lei({"subsidio": [{"cargo": "gov", "desde": "2026-01", "valor": 1.0, "confianca": confianca, "norma": norma,
+                                          "fonte": "https://exemplo.gov.br"}]}, fim)
+    mt = ("Revisão geral de 2026: 5,40% sobre o valor de dezembro de 2025 (Lei nº 13.220, de 21/01/2026): R$ 32.353,46 × 1,054 = "
+          "R$ 34.100,55, o valor da folha de ago/2026. A lei não cita o governador, cujo subsídio foi fixado pela Lei nº 10.247/2014, "
+          "com a revisão anual da Constituição (art. 37, X)")
+    caso("índice, lei citada: Mato Grosso, com a lei entre parênteses", nota(mt) == (1, mt, "https://exemplo.gov.br"))
+    caso("índice, lei citada: outras formas", all(nota(n)[0] == 1 for n in (
+        "Lei nº 9.852, de 31/03/2026, art. 1º", "Reajuste das Leis nº 18.744/2014 e 21.250/2022", "Subsídio fixado pela Lei Complementar nº 10/2020",
+        "Lei nº 12.282, de 23/05/2024, art. 1º (originária do Projeto de Lei nº 217/2024)")))
+    rj = "Lei nº 6.939, de 22/12/2014, art. 1º (valor para 2015 em diante); não achamos lei posterior que mude o valor (conferido na folha)"
+    caso("índice, lei citada: «não achamos lei posterior» não é recusa", nota(rj)[0] == 1)
+    recusas = ("Lei não localizada (o valor base é da Lei nº 7.357/2012, que não está no sistema da Assembleia)",
+               "Norma não localizada; valor conferido na folha. A revisão geral de 2026 (Lei nº 9.852/2026, 6% desde maio) não chegou ao cargo",
+               "Lei nº 1.234/2020 (não confirmada)", "Valor da folha; não achamos a lei que o fixa (a Lei nº 1.234/2020 é de outro cargo)",
+               "Valor da folha (Lei nº 1.234/2020 não encontrada)")
+    caso("índice, lei citada: a que não foi achada vale 0", [n for n in recusas if nota(n)[0] != 0] == [])
+    caso("índice, lei citada: sem lei, vale 0", [n for n in (
+        "Tabela oficial de remuneração do Tesouro do Estado", "Valor da folha (Projeto de Lei nº 5/2026, em tramitação)",
+        "Decisão da Mesa sobre a eleição de 2026") if nota(n, "tabela")[0] != 0] == [])
+    caso("índice, lei citada: a lei lida (confiança «lei») vale 1", nota("Decreto Legislativo nº 01/2023, art. 2º", "lei")[0] == 1)
+    est = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
+    for dia in (fim, date(2027, 1, 1), date(2027, 1, 5), DEPOIS, date(2027, 1, 12)):
+        notas = {e["uf"]: indice._lei(e, dia)[0] for e in est}
+        caso(f"índice, lei citada: os 27 estados em {dia:%d/%m/%Y}", len(notas) == 27 and [uf for uf, n in notas.items() if n != 1] == [])
+
+
 def _posse_valor(caso):
     """O valor que só vale desde o dia da posse (MS: Lei nº 6.684/2026, a partir de 06/01/2027) não aparece de 1º a 5 de
     janeiro para quem está no cargo; no bloco "el" e desde o dia 6, sim. O mês da folha usa o último valor do mês."""
@@ -1376,6 +1410,7 @@ def executar():
     _posse_folha_estadual(caso)
     _posse_enderecos(caso)
     _posse_indice(caso)
+    _indice_lei_citada(caso)
     _posse_valor(caso)
     _desde_do_valor(caso)
     _posse_outro_orgao(caso)

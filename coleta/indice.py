@@ -15,6 +15,7 @@ conferir" (None) num bloco fica sem índice geral; os blocos com nota aparecem.
 Saída: site/dados/indice_transparencia.json.
 """
 import json
+import re
 
 from .config import DADOS, RAIZ
 from .util import gravar_json, hoje_brasil, log
@@ -42,6 +43,14 @@ NOMES_UF = {"AC": "Acre", "AL": "Alagoas", "AM": "Amazonas", "AP": "Amapá", "BA
 VALORES = {0, 0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8, 1}
 
 
+# A lei citada em qualquer ponto do texto da norma ("Lei nº 1", "Leis nº 1 e 2", "Lei Complementar nº 1"; projeto de lei não é
+# lei), e a frase que diz que a lei do valor não foi achada. "Não achamos lei posterior que mude o valor" (Rio de Janeiro) não
+# é recusa: a lei que fixa o valor é a citada antes.
+_LEI_CITADA = re.compile(r"(?<!projeto de )\bleis?\b(?: [a-zà-ú]+)? n[º°.]", re.I)
+_LEI_NAO_ACHADA = re.compile(r"não (?:foi )?(?:localizad|confirmad|achad|encontrad)"
+                             r"|não (?:achamos|localizamos|encontramos) (?:a |o |nenhuma? |uma? )?(?:lei|norma|decreto|ato)\b(?! posterior)", re.I)
+
+
 def _lei(e, hoje=None):
     """(nota, prova, link) do critério da lei, pelo valor de hoje do governador em dados/governadores/governadores.json
     (uma lei que só vale a partir de um mês ou de um dia que ainda não chegou, como as de 2027 em Pernambuco e em Mato
@@ -52,8 +61,7 @@ def _lei(e, hoje=None):
         return 0, "Sem o valor do subsídio", None
     atual = gov[-1]
     for s in [x for x in gov if abs(x["valor"] - atual["valor"]) < 0.01][::-1]:
-        n = s["norma"].lower()
-        if s["confianca"] == "lei" or ("lei" in n.split("(")[0] and "não localizad" not in n and "não confirmad" not in n):
+        if s["confianca"] == "lei" or (_LEI_CITADA.search(s["norma"]) and not _LEI_NAO_ACHADA.search(s["norma"])):
             return 1, s["norma"], s["fonte"]
     return 0, f"Não achamos a lei que fixa o valor de hoje ({atual['norma']})", atual["fonte"]
 
