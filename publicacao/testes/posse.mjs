@@ -37,7 +37,20 @@ assert.match(h, new RegExp(`id="gov-eleito"><strong>Eleito para 2027–2030: ${n
 assert.ok(!fs.existsSync(path.join(antes, "jhc.html")), "véspera: o eleito não ganha página");
 assert.doesNotMatch(ler(antes, "governadores"), /<tr><td><a href="\/governador\/al">Alagoas<\/a><small class="tabela-gov__obs">JHC/, "véspera: a lista não troca o governador");
 assert.match(ler(antes, "governadores"), new RegExp(`Alagoas</a><small class="tabela-gov__obs">${velho}[^<]*Eleito para 2027–2030: ${novo}`), "véspera: a lista traz o eleito ao lado");
-assert.match(ler(antes, "governador/pe"), /A lei do mandato novo fixa o subsídio do cargo em R\$\s35\.000 por mês \(Lei nº 19\.381.{0,120}a partir de 01\/01\/2027\)/, "véspera: a lei nova no futuro, com a data uma vez só");
+// Pernambuco: a lei nova vale desde 01/01/2027, então na véspera o valor dela já é o salário de hoje, com a lei e a data, e nada a anuncia como futura
+{
+  const pe = ler(antes, "governador/pe");
+  assert.match(pe, /<tr><td>Subsídio do cargo de governadora(?:(?!<\/tr>)[\s\S])*?R\$\s35\.000,00<small class="tabela-gov__obs">desde jan\/2027</, "PE, véspera: R$ 35.000 é o salário de hoje");
+  assert.match(pe, /<tr><td>jan\/2027<\/td><td>Governadora<\/td><td class="num">R\$\s35\.000,00<\/td><td>Lei<\/td><td>Lei nº 19\.381, de 11\/12\/2026(?:(?!<\/tr>)[\s\S])*?a partir de 01\/01\/2027/, "PE, véspera: a lei e a data");
+  assert.doesNotMatch(pe, /A lei do mandato novo fixa/, "PE, véspera: sem anúncio de lei futura");
+}
+// Mato Grosso do Sul: a lei só vale a partir de 06/01/2027. Na véspera ela é anunciada, com a data uma vez só, e o valor em vigor é o de antes
+{
+  const ms = ler(antes, "governador/ms"), aviso = (/<p[^>]*id="gov-eleito">(?:(?!<\/p>)[\s\S])*<\/p>/.exec(ms) || [""])[0];
+  assert.match(aviso, /A lei do mandato novo fixa o subsídio do cargo em R\$\s41\.845 por mês \(Lei nº 6\.684.{0,160}a partir de 06\/01\/2027\)/, "MS, véspera: a lei futura, com o valor e a data");
+  assert.equal((aviso.match(/a partir de/g) || []).length, 1, "MS, véspera: a data uma vez só");
+  assert.match(ms, /<tr><td>Subsídio do cargo de governador(?:(?!<\/tr>)[\s\S])*?R\$\s35\.462,27<small class="tabela-gov__obs">desde jan\/2019</, "MS, véspera: R$ 35.462,27 em vigor");
+}
 const MIN = /Quem tomou posse em janeiro de 2027 aparece quando o Portal da Transparência publicar o mês/;
 assert.match(ler(antes, "ministros"), MIN, "05/01: /ministros avisa que quem tomou posse ainda não aparece");
 assert.equal(titulo(ler(antes, "ministros")), "Salário de ministro: quanto ganha cada um do governo federal | Contas do Poder", "05/01: título sem o número");
