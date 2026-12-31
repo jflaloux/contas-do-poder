@@ -312,11 +312,6 @@ armadilhas que não estão escritas em outro lugar.
 - Coleta que lê várias fontes para muita gente (`coleta/bens.py`: Senado e TSE): a fonte que não responde não pode derrubar as
   outras pessoas nem passar em silêncio. Cada pessoa fica com o que já tinha, e a conferência avisa (até 12/2026, um senador
   sem resposta ou um 403 do TSE deixaria os 54 eleitos sem a declaração na posse, só com uma linha no log).
-- Link para um Diário Oficial, termo, parecer ou outro documento oficial em PDF: antes de pôr o link (no site ou num arquivo
-  de dados), procurar CPF no texto do PDF (`pdftotext` e 11 algarismos, com ou sem pontos e hífen). Se houver, o link vai
-  para a notícia oficial que diz o mesmo, ou não se põe link; nem o número do documento entra no texto, para não levar a ele.
-- Testes do site à noite: rodar com `caffeinate -d -i` na frente (`caffeinate -d -i node publicacao/testes/rodar.mjs`). O
-  Chrome sem janela para de desenhar quando a tela do Mac desliga, e os testes ficam parados sem erro (26/12/2026).
 
 ## Regras internas (só no computador do projeto)
 
