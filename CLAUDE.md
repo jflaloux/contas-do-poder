@@ -167,9 +167,8 @@ armadilhas que não estão escritas em outro lugar.
   entram com o total, sem detalhe).
 - Prefeitura do Rio: o CSV mensal não tem o cargo; só prefeito e vice entram, pelo nome dos eleitos de 2024.
 - CPF solto em texto livre: o MEI tem como razão social "NOME 12345678901", e algumas fontes põem o CPF no histórico do
-  pagamento (Alep) ou no nome do beneficiário (Aleam). `vereadores/comum.limpar_cpfs(pasta)` roda no fim de cada coleta
-  das capitais e das Assembleias (com erro ou não) e no começo da montagem delas (`limpar_pastas`), e `comum.empresa()` tira o
-  número do nome no site. Fonte nova com texto livre: varrer
+  pagamento (Alep) ou no nome do beneficiário (Aleam). `vereadores/comum.limpar_cpfs(pasta)` roda depois de cada coleta
+  das capitais e das Assembleias, e `comum.empresa()` tira o número do nome no site. Fonte nova com texto livre: varrer
   os CSVs por 11 dígitos antes do commit. O CPF também aparece depois de hífen, barra ou parêntese ("NOME -12345678901")
   e no número do documento de pagamento a pessoa física (Assembleia do RJ): a varredura confere o dígito verificador.
 - Assembleias: o deputado licenciado (secretário de Estado, por exemplo) costuma continuar na folha com o subsídio (PR,
