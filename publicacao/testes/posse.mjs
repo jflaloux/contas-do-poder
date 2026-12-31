@@ -2,7 +2,7 @@
 // A posse dos governadores e vices eleitos em 2026 (06/01/2027, EC 111/2021): o build da véspera mostra o eleito numa linha e não cria a página dele;
 // o build do dia troca o governador no mesmo endereço, põe quem saiu no histórico e cria a página do eleito. Dois caminhos dão o mesmo resultado:
 // o arquivo de hoje (com o bloco "el") com a data de 06/01 e o arquivo que o robô grava no dia da posse (sem "el").
-// Uso: node publicacao/testes/posse.mjs   (demora uns 3 min: faz 3 builds numa pasta de fora; não toca em publicar/ nem em publicacao/lastmod.json)
+// Uso: node publicacao/testes/posse.mjs   (faz 14 builds numa pasta de fora, 9 sem o .venv; não toca em publicar/ nem em publicacao/lastmod.json)
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -15,7 +15,7 @@ const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", ".
 // Os casos são síncronos (spawnSync): um aviso de parada não seria atendido dentro deles.
 if (!process.env.POSSE_TMP) {
   const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "posse-"));
-  const filho = spawn(process.execPath, [fileURLToPath(import.meta.url)], { stdio: "inherit", detached: true, env: { ...process.env, POSSE_TMP: pasta } });
+  const filho = spawn(process.execPath, [fileURLToPath(import.meta.url)], { stdio: "inherit", detached: true, env: { ...process.env, POSSE_TMP: pasta, POSSE_PASTA: pasta, POSSE_PAI: String(process.pid) } });
   let parado = 0;
   for (const [sinal, n] of [["SIGHUP", 1], ["SIGINT", 2], ["SIGTERM", 15]]) process.on(sinal, () => { parado = 128 + n; try { process.kill(-filho.pid, "SIGKILL"); } catch { /* já saiu */ } });
   const codigo = await new Promise((fim) => { filho.on("error", () => fim(1)); filho.on("exit", (c) => fim(c ?? 1)); });
@@ -23,6 +23,15 @@ if (!process.env.POSSE_TMP) {
   process.exit(parado || codigo);
 }
 const tmp = process.env.POSSE_TMP;
+// Um kill -9 no processo de fora (ou no grupo dele) não passa pelos avisos acima e não alcança este, que está em outro grupo: antes de cada build, ele
+// confere se quem o abriu ainda vive e, se não, sai apagando a pasta desta rodada (nunca as de outras)
+const paiVive = () => {
+  const pai = Number(process.env.POSSE_PAI);
+  if (tmp === process.env.POSSE_PASTA) return process.ppid === pai; // o filho direto: sem o pai, o sistema troca o ppid na hora
+  try { process.kill(pai, 0); return true; } catch { return false; } // a cópia com o estado solto, um processo abaixo
+};
+const conferirPai = () => { if (!paiVive()) process.exit(1); };
+process.on("exit", () => { if (!paiVive()) fs.rmSync(process.env.POSSE_PASTA, { recursive: true, force: true, maxRetries: 5 }); });
 // Estado segurado (rotina/segurar_posse.py): os casos usam uma cópia do projeto, onde o comando segura ou solta sem tocar em nada daqui
 const PY = path.join(RAIZ, ".venv", "bin", "python");
 const SEGURAR = fs.existsSync(path.join(RAIZ, "rotina", "segurar_posse.py")) && fs.existsSync(PY);
@@ -50,6 +59,7 @@ if (HA_SEGURADO.length) {
   process.exit(r.status ?? 1);
 }
 const build = (nome, hoje, dados, raiz = RAIZ) => {
+  conferirPai();
   const saida = path.join(tmp, nome);
   const r = spawnSync(process.execPath, [path.join(raiz, "publicacao", "gerar.mjs")], { env: { ...process.env, GERAR_SAIDA: saida, GERAR_HOJE: hoje, ...(dados ? { GERAR_DADOS: dados } : {}) }, encoding: "utf8", maxBuffer: 1e8 });
   assert.equal(r.status, 0, `build ${nome} falhou: ${(r.stderr || r.stdout).slice(-400)}`);
@@ -375,4 +385,5 @@ if (SEGURAR) {
   assert.equal(mapa(s).governadores, "2027-01-08", "08/01: lastmod de /governadores");
   assert.equal(titulo(ler(s, "governador/al")), titulo(ler(depois, "governador/al")), "08/01: Alagoas com o eleito");
 }
+conferirPai(); // o pai pode ter morrido durante o último build
 console.log("ok  posse: a véspera tem a linha do eleito; a partir de 06/01 o governador troca no mesmo endereço");

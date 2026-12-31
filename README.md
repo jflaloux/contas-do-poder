@@ -644,7 +644,7 @@ node publicacao/gerar.mjs                       # os testes leem publicar/
 node publicacao/testes/rodar.mjs                # sobe o servidor local numa porta própria e roda tudo
 node publicacao/testes/sitemap.mjs              # a regra do <lastmod> do mapa do site (sem navegador)
 node publicacao/testes/comparacao.mjs           # onde a frase "Ganha mais que X%" não pode sair (depois do gerar.mjs, sem navegador)
-node publicacao/testes/posse.mjs                # a posse de 06/01/2027: a véspera e o dia (3 builds numa pasta de fora, uns 3 min)
+node publicacao/testes/posse.mjs                # a posse de 06/01/2027: a véspera e o dia (14 builds numa pasta de fora, 9 sem o `.venv`)
 ```
 
 Teste que trava vira falha com o nome da página: 120 s por página (`LIMITE_PAGINA_S`), 3 h para a rodada (`LIMITE_TOTAL_S`) e, com
