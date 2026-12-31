@@ -41,6 +41,8 @@ Uso:
                                        # + renda + padronizar + fotos + bens + site + situacao
     python3 coletar.py montar          # só refaz os arquivos do site das capitais, Assembleias e governadores (sem coletar),
                                        # os endereços e o relatório de situação
+    python3 coletar.py limpar          # só a limpeza de CPF nos textos dos CSVs das capitais e das Assembleias, com a regra de
+                                       # hoje; a rodada do GitHub a repete antes de conferir e antes de cada envio
     python3 coletar.py brasil          # a rodada do Brasil (rotina/semana-brasil.sh): só as fontes que o exterior não
                                        # pega (coleta/onde.py), e depois os arquivos do site que dependem delas
 
@@ -67,6 +69,13 @@ def _site():
     return resultado
 
 
+def limpar():
+    """A limpeza de CPF em todas as pastas das capitais e das Assembleias, sem coletar nem montar. A coleta e a montagem já a
+    fazem; esta é a última, antes de o Git levar os arquivos, e vale também para os CSVs de uma etapa interrompida. Se falhar em
+    alguma pasta, o erro sobe, e nada pode ser enviado."""
+    return vereadores.comum.limpar_pastas([lugar.PASTA for lugar in (*vereadores.CIDADES, *assembleias.ESTADOS)])
+
+
 ETAPAS = {
     "camara": camara.coletar,
     "senado": senado.coletar,
@@ -89,6 +98,7 @@ ETAPAS = {
     "bens": bens.coletar,
     "site": _site,
     "situacao": situacao.executar,
+    "limpar": limpar,
 }
 # etapas de uma fonte só (federais): a tentativa e o resultado vão para dados/processados/coletas_<lugar>.json
 FEDERAIS = {"camara", "senado", "executivo", "atividade", "municipios", "renda"}
