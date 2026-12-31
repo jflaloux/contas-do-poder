@@ -7,17 +7,30 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "posse-"));
+// Os casos rodam num processo filho; este, de fora, apaga a pasta temporária no fim, também quando o teste falha ou é interrompido (Ctrl-C, SIGTERM).
+// Os casos são síncronos (spawnSync): um aviso de parada não seria atendido dentro deles.
+if (!process.env.POSSE_TMP) {
+  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "posse-"));
+  const filho = spawn(process.execPath, [fileURLToPath(import.meta.url)], { stdio: "inherit", detached: true, env: { ...process.env, POSSE_TMP: pasta } });
+  let parado = 0;
+  for (const [sinal, n] of [["SIGHUP", 1], ["SIGINT", 2], ["SIGTERM", 15]]) process.on(sinal, () => { parado = 128 + n; try { process.kill(-filho.pid, "SIGKILL"); } catch { /* já saiu */ } });
+  const codigo = await new Promise((fim) => { filho.on("error", () => fim(1)); filho.on("exit", (c) => fim(c ?? 1)); });
+  fs.rmSync(pasta, { recursive: true, force: true, maxRetries: 5 });
+  process.exit(parado || codigo);
+}
+const tmp = process.env.POSSE_TMP;
 // Estado segurado (rotina/segurar_posse.py): os casos usam uma cópia do projeto, onde o comando segura ou solta sem tocar em nada daqui
 const PY = path.join(RAIZ, ".venv", "bin", "python");
 const SEGURAR = fs.existsSync(path.join(RAIZ, "rotina", "segurar_posse.py")) && fs.existsSync(PY);
+// dados/cache e dados/brutos (os arquivos baixados e os de cada fonte, fora do Git, uns 2 GB) ficam fora da cópia: o teste não os lê
+const FORA = new Set(["cache", "brutos"].map((p) => path.join(RAIZ, "dados", p)));
 const copiar = (nome) => {
   const c = path.join(tmp, nome);
-  for (const p of ["coleta", "dados", "publicacao", "rotina", "site", "coletar.py"]) fs.cpSync(path.join(RAIZ, p), path.join(c, p), { recursive: true, filter: (x) => !/(__pycache__|node_modules)$/.test(x) });
+  for (const p of ["coleta", "dados", "publicacao", "rotina", "site", "coletar.py"]) fs.cpSync(path.join(RAIZ, p), path.join(c, p), { recursive: true, filter: (x) => !FORA.has(x) && !/(__pycache__|node_modules)$/.test(x) });
   fs.symlinkSync(path.join(RAIZ, ".venv"), path.join(c, ".venv"));
   return c;
 };
@@ -32,8 +45,8 @@ if (HA_SEGURADO.length) {
   const c = copiar("solta");
   for (const uf of HA_SEGURADO) segurar(c, uf, "2027-01-06");
   console.log(`estado segurado (${HA_SEGURADO.join(", ")}): o teste roda numa cópia com a posse planejada`);
-  const r = spawnSync(process.execPath, [path.join(c, "publicacao", "testes", "posse.mjs")], { stdio: "inherit" });
-  fs.rmSync(tmp, { recursive: true, force: true });
+  fs.mkdirSync(path.join(tmp, "dentro"));
+  const r = spawnSync(process.execPath, [path.join(c, "publicacao", "testes", "posse.mjs")], { stdio: "inherit", env: { ...process.env, POSSE_TMP: path.join(tmp, "dentro") } });
   process.exit(r.status ?? 1);
 }
 const build = (nome, hoje, dados, raiz = RAIZ) => {
@@ -362,5 +375,4 @@ if (SEGURAR) {
   assert.equal(mapa(s).governadores, "2027-01-08", "08/01: lastmod de /governadores");
   assert.equal(titulo(ler(s, "governador/al")), titulo(ler(depois, "governador/al")), "08/01: Alagoas com o eleito");
 }
-fs.rmSync(tmp, { recursive: true, force: true });
 console.log("ok  posse: a véspera tem a linha do eleito; a partir de 06/01 o governador troca no mesmo endereço");
