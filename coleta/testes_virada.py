@@ -21,7 +21,7 @@ from unittest import mock
 import pandas as pd
 import requests
 
-from . import ano_novo, atividade, camara, conferir, config, onde, senado, site, util
+from . import ano_novo, atividade, camara, conferir, config, onde, padronizar, senado, site, util
 from .assembleias import ms, sc
 from .tce import comum as tce_comum
 from .tce import rj
@@ -482,6 +482,25 @@ def _site(caso):
         caso("site: sem nada do ano novo, nada muda", r(base) == sorted(base))
 
 
+# ---------------------------------------------------------------- a trava da soma da cota da Câmara
+def _trava_da_cota(caso):
+    """O ano novo sem o total mensal do site: a soma dele cresce toda semana, e isso não pode segurar a parte da Câmara."""
+    novo = "ano_aberto" in padronizar.conferir_soma_da_cota.__code__.co_varnames
+
+    def trava(nossa, antes, ano=2027, aberto=2026):
+        cota = pd.DataFrame([(1, ano, 1, "TELEFONIA", nossa)], columns=["id_deputado", "ano", "mes", "tipo", "valor"])
+        site_ = pd.DataFrame(columns=["id_deputado", "ano", "mes", "total_site"])
+        try:
+            padronizar.conferir_soma_da_cota(cota, site_, {ano: antes}, **({"ano_aberto": aberto} if novo else {}))
+            return False
+        except padronizar.CotaForaDoOficial:
+            return True
+    caso("trava da cota: sem o total do site, 2027 pode crescer de uma semana para a outra", not trava(9e6, 2e6))
+    caso("trava da cota: em janeiro, 2026 também ainda cresce", not trava(250e6, 240e6, ano=2026))
+    caso("trava da cota: a queda do ano corrente continua parando a montagem", trava(1.5e6, 2e6) and trava(-9e6, 2e6))
+    caso("trava da cota: o ano fechado que cresce mais de 2% continua parando a montagem", trava(250e6, 240e6, ano=2025))
+
+
 def executar():
     falhas, total = [], 0
 
@@ -490,7 +509,7 @@ def executar():
         total += 1
         if not ok:
             falhas.append(nome)
-    for grupo in (_regra, _camara, _senado, _atividade, _assembleias, _tce_rj, _site):
+    for grupo in (_regra, _camara, _senado, _atividade, _assembleias, _tce_rj, _trava_da_cota, _site):
         try:
             grupo(caso)
         except Exception as e:  # noqa: BLE001 - um grupo que quebra é falha, e os outros rodam

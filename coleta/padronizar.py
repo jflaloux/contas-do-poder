@@ -25,7 +25,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 
-from .config import BRUTOS, CACHE, INICIO_LEGISLATURA, LEGISLATURA, PROCESSADOS, RAIZ, REFERENCIA, ULTIMO_MES
+from .config import ANO_ABERTO, BRUTOS, CACHE, INICIO_LEGISLATURA, LEGISLATURA, PROCESSADOS, RAIZ, REFERENCIA, ULTIMO_MES
 from .util import gravar_csv, gravar_json, hoje_brasil, ler_json, log, normalizar_nome
 
 # Salário mínimo de cada ano, pelo ato oficial (2023: o valor desde maio; de janeiro a abril foi R$ 1.302,00). Ano sem o
@@ -206,10 +206,11 @@ def _mi(v):
     return f"R$ {v / 1e6:,.1f} mi".replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-def conferir_soma_da_cota(cota, site, anterior=None):
+def conferir_soma_da_cota(cota, site, anterior=None, ano_aberto=ANO_ABERTO):
     """CotaForaDoOficial se a soma da cota de um ano nos arquivos (camara_cota.csv) foge do oficial: do total mensal do site
     (camara_cota_site.csv) nos mesmos deputados e meses, fora de COTA_RAZAO_SITE; nos anos sem o total do site, da soma dos
-    arquivos na base anterior (`anterior`, {ano: soma}), em mais de COTA_VARIACAO_ANTERIOR."""
+    arquivos na base anterior (`anterior`, {ano: soma}), em mais de COTA_VARIACAO_ANTERIOR. O ano que ainda recebe notas (o
+    corrente e, em janeiro, também o que acabou: ano_aberto) cresce de uma semana para a outra: nele, só a queda conta."""
     problemas, com_site = [], set()
     if len(site) and len(cota):
         soma = cota.groupby(["id_deputado", "ano", "mes"])["valor"].sum().rename("arquivos").reset_index()
@@ -225,7 +226,8 @@ def conferir_soma_da_cota(cota, site, anterior=None):
         if int(ano) in com_site or abs(ant) < COTA_MINIMO:
             continue
         nossa = float(cota.loc[cota["ano"] == int(ano), "valor"].sum()) if len(cota) else 0.0
-        if abs(nossa - ant) > COTA_VARIACAO_ANTERIOR * abs(ant):
+        cresceu = int(ano) >= ano_aberto and ant > 0 and nossa > ant
+        if abs(nossa - ant) > COTA_VARIACAO_ANTERIOR * abs(ant) and not cresceu:
             problemas.append(f"{int(ano)}: {_mi(nossa)} nos arquivos × {_mi(ant)} na base anterior")
     if problemas:
         raise CotaForaDoOficial("a soma da cota não bate com o oficial (" + "; ".join(problemas) + ")")
