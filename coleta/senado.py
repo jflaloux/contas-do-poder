@@ -17,7 +17,9 @@ import requests
 
 import html as H
 
-from .config import ANOS, BRUTOS, CACHE, DADOS, HOJE, INICIO_LEGISLATURA, LEGISLATURA, PARALELO, meses_da_legislatura
+from . import ano_novo
+from .config import (ANO_ABERTO, ANOS, BRUTOS, CACHE, DADOS, HOJE, INICIO_LEGISLATURA, LEGISLATURA, PARALELO,
+                     meses_da_legislatura)
 from .util import (TempoEsgotado, baixar, cache_valido, dormir, gravar_csv, ler_json, log, normalizar_nome,
                    numero_br, salvar_json)
 
@@ -293,31 +295,41 @@ def folha(lista):
 
 # ---------------------------------------------------------------- cota (CEAPS)
 def ceaps():
-    partes = []
-    for ano in ANOS:
+    partes, leitura = [], ano_novo.Leitura("Senado", HOJE)
+
+    def ler(ano):
         arq = C / "ceaps" / f"{ano}.json"
         # o ano passado ainda muda (créditos e estornos de passagens: nov/2025 de Ana Paula Lobato mudou depois da cópia)
-        if not cache_valido(arq, 1 if ano == HOJE.year else 7 if ano == HOJE.year - 1 else 30):
+        if not cache_valido(arq, 1 if ano >= ANO_ABERTO else 7 if ano == ANO_ABERTO - 1 else 30):
             log(f"Senado: baixando cota parlamentar (CEAPS) {ano}")
-            salvar_json(arq, baixar(f"{ADM}/senadores/despesas_ceaps/{ano}", timeout=300).json())
+            lista = baixar(f"{ADM}/senadores/despesas_ceaps/{ano}", timeout=300).json()
+            if not isinstance(lista, list):  # a cópia que já havia fica
+                raise RuntimeError(f"a CEAPS de {ano} não veio como lista de despesas")
+            salvar_json(arq, lista)
         df = pd.DataFrame(ler_json(arq))
         if df.empty:
-            continue
+            return
         df["valorReembolsado"] = pd.to_numeric(df["valorReembolsado"], errors="coerce").fillna(0.0)
         partes.append(df.groupby(["codSenador", "ano", "mes", "tipoDespesa"], as_index=False)
                         .agg(valor=("valorReembolsado", "sum"), documentos=("id", "size")))
+
+    for ano in ANOS:
+        na_base = lambda a=ano: ano_novo.cota_na_base("sen-", a, "codSenador").rename(columns={"tipo": "tipoDespesa"})
+        leitura.ler(ano, "cota parlamentar (CEAPS)", lambda a=ano: ler(a), tem_dado=lambda: len(na_base()) > 0,
+                    anterior=lambda: partes.append(na_base()))
     out = pd.concat(partes, ignore_index=True).rename(columns={"codSenador": "id_senador", "tipoDespesa": "tipo"})
     out["valor"] = out["valor"].round(2)
     out = out.sort_values(["id_senador", "ano", "mes", "tipo"])
     out.to_csv(BRUTOS / "senado_ceaps.csv", index=False)
     log(f"Senado: CEAPS ok ({len(out)} linhas, R$ {out['valor'].sum():,.2f})")
+    return leitura
 
 
 # ---------------------------------------------------------------- recursos utilizados
 def _recursos(tarefa):
     cod, ano = tarefa
     arq = C / "recursos" / f"{cod}_{ano}.json"
-    if cache_valido(arq, 3 if ano == HOJE.year else 7 if ano == HOJE.year - 1 else None):  # o ano passado ainda muda (créditos e estornos)
+    if cache_valido(arq, 3 if ano >= ANO_ABERTO else 7 if ano == ANO_ABERTO - 1 else None):  # o ano passado ainda muda (créditos e estornos)
         return
     try:
         d = baixar(f"{ADM}/senadores/{cod}/recursos-utilizados", params={"ano": ano}).json()
@@ -445,7 +457,8 @@ def _outros_de_quem_saiu(lista, atuais, outros):
 
 def coletar():
     lista = senadores()
-    ceaps()
+    leitura = ceaps()
     folha(lista)
     recursos(lista)
     log("Senado: coleta completa.")
+    leitura.terminar()  # o arquivo do ano corrente que falhou: erro só agora, com o resto gravado

@@ -750,6 +750,7 @@ def host_da_falha(e):
     aberto, HTTP 403, 429 ou 5xx): as etapas da rodada do GitHub que caíram pelo mesmo site contam como uma causa só
     (coletar.py anota em $RUNNER_TEMP/causas.txt). None para os outros erros (de código, 404...), que contam por etapa."""
     from urllib.parse import urlsplit
+    e = getattr(e, "origem", None) or e  # ano_novo.AnoCorrenteFalhou: o erro da fonte
     if isinstance(e, (RobotsInacessivel, HostIndisponivel)) and e.host:
         return e.host
     resposta = getattr(e, "response", None)

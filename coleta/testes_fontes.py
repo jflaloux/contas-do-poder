@@ -2460,11 +2460,11 @@ def _segunda_tentativa(caso):
                     mock.patch.object(senado, "log", lambda *a: None), mock.patch.object(atividade, "C", Path(tmp) / "atividade"), \
                     mock.patch.object(atividade, "SAIDA", Path(tmp) / "saida"), mock.patch.object(atividade, "log", lambda *a: None), \
                     mock.patch.object(atividade, "dormir", lambda *a: None), \
-                    mock.patch.object(atividade, "dias_de_sessao", lambda: [date(2026, 12, 15), date(2026, 12, 16)]):
+                    mock.patch.object(atividade, "dias_de_sessao", lambda leitura: [date(2026, 12, 15), date(2026, 12, 16)]):
                 for etapa, rodar_etapa in (
                         ("camara", lambda: camara._em_paralelo(lambda t: camara._pagina(t, "verba-gabinete"), [1, 2, 3], "verba")),
                         ("senado", senado.senadores),
-                        ("atividade", lambda: (atividade._FALHAS.clear(), atividade.camara_presenca(),
+                        ("atividade", lambda: (atividade._FALHAS.clear(), atividade.camara_presenca(None),
                                                atividade._FALHAS and (_ for _ in ()).throw(atividade.erro_das_falhas())))):
                     gravado = {}
                     with mock.patch.object(onde, "ler", lambda lugar: {}), mock.patch.object(onde, "LUGAR", "exterior"), \

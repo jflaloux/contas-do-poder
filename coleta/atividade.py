@@ -40,6 +40,7 @@ from datetime import date, datetime, timedelta
 
 import requests
 
+from . import ano_novo
 from .config import CACHE, DADOS, HOJE, INICIO_LEGISLATURA, RAIZ
 from .util import baixar, cache_valido, dormir, gravar_json, gravar_linhas, ler_json, log, resumo_dos_tipos, salvar_json
 
@@ -73,11 +74,16 @@ def _sem_acento(texto):
 
 
 # ---------------------------------------------------------------- Câmara: arquivos anuais
+COLUNA = {"eventos": "descricaoTipo", "proposicoes": "siglaTipo", "proposicoesAutores": "idProposicao"}  # do cabeçalho de cada um
+
+
 def _arquivo_camara(conjunto, ano):
     """CSV anual dos dados abertos da Câmara (refeito por ela todo dia); guardado no cache por 6 dias."""
     arq = C / "camara" / f"{conjunto}-{ano}.csv"
     if not cache_valido(arq, 6):
         r = baixar(f"{ARQUIVOS_CAMARA}/{conjunto}/csv/{conjunto}-{ano}.csv", timeout=600)
+        if COLUNA[conjunto].encode() not in r.content[:5000].split(b"\n")[0]:  # a cópia que já havia fica
+            raise RuntimeError(f"{conjunto}-{ano}.csv não veio com o cabeçalho esperado")
         arq.parent.mkdir(parents=True, exist_ok=True)
         arq.write_bytes(r.content)
     return arq
@@ -89,11 +95,15 @@ def _ler_csv(arq):
 
 
 # ---------------------------------------------------------------- Câmara: presença
-def dias_de_sessao():
-    """Dias com sessão deliberativa (ou preparatória) no Plenário da Câmara, desde o início da legislatura até ontem."""
+def dias_de_sessao(leitura):
+    """Dias com sessão deliberativa (ou preparatória) no Plenário da Câmara, desde o início da legislatura até ontem. Se o
+    arquivo de eventos do ano corrente não pôde ser lido, os dias dele são os já gravados em dados/atividade/."""
     dias = set()
     for ano in _anos():
-        for e in _ler_csv(_arquivo_camara("eventos", ano)):
+        gravados = SAIDA / f"camara-presenca-{ano}.csv"
+        arq = leitura.ler(ano, "eventos da Câmara", lambda: _arquivo_camara("eventos", ano), tem_dado=gravados.exists,
+                          anterior=lambda: dias.update(date.fromisoformat(l["data"]) for l in _ler_csv(gravados)))
+        for e in _ler_csv(arq) if arq else ():
             tipo = e["descricaoTipo"]  # a sessão preparatória (posse e eleição da Mesa, em 1º de fevereiro) também conta na Câmara
             if ((tipo == "Sessão Deliberativa" or tipo.startswith("Sessão Preparatória"))
                     and e["localCamara.nome"] == "Plenário da Câmara dos Deputados" and e["situacao"].startswith("Encerrada")):
@@ -181,11 +191,11 @@ def _parecido(nome, uf, deps):
 FREQ = {"Presença": "P", "Ausência justificada": "J", "Ausência": "A"}
 
 
-def camara_presenca():
+def camara_presenca(leitura):
     """Por deputado: dias com sessão deliberativa em que estava em exercício, presenças, ausências justificadas (com o
     motivo) e ausências, no total e por ano. Cada dia lido fica em dados/atividade/camara-presenca-AAAA.csv: na
     rodada seguinte, só os dias novos e os dos últimos 45 dias (a justificativa pode entrar depois) são pedidos de novo."""
-    dias = dias_de_sessao()
+    dias = dias_de_sessao(leitura)
     guardados = defaultdict(list)
     for arq in sorted(SAIDA.glob("camara-presenca-*.csv")):
         for l in _ler_csv(arq):
@@ -287,22 +297,39 @@ def _novo_contador():
     return defaultdict(lambda: [0, 0, 0, 0, 0])  # tipo: [1º autor, dos quais homenagem, viraram norma, das quais homenagem, coautor]
 
 
-def camara_projetos():
+def _projetos_publicados():
+    """Os números de camara_projetos que já estão no site (site/dados/atividade.json): (conta, normas, a data do último projeto).
+    Ficam no lugar quando um arquivo do ano corrente não pôde ser lido e os projetos dele já estavam na conta."""
+    d = ler_json(SITE) if SITE.exists() else {"p": {}, "meta": {}}
+    deps = {i[4:]: r for i, r in d["p"].items() if i.startswith("dep-")}
+    return ({i: r["pj"] for i, r in deps.items() if r.get("pj")}, {i: r["nj"] for i, r in deps.items() if r.get("nj")},
+            d["meta"].get("camara_projetos_ate"))
+
+
+def camara_projetos(leitura):
     """Por deputado e tipo: projetos apresentados desde 01/02/2023 como primeiro autor (e quantos são homenagem ou
-    data), quantos viraram norma e como coautor; e a lista dos que viraram norma."""
-    props = {}
+    data), quantos viraram norma e como coautor; a lista dos que viraram norma; e a data de apresentação do último projeto."""
+    publicados, arquivos, volta = _projetos_publicados(), {}, []
     for ano in _anos():
-        for p in _ler_csv(_arquivo_camara("proposicoes", ano)):
+        for conjunto, nome in (("proposicoes", "proposições da Câmara"), ("proposicoesAutores", "autores das proposições")):
+            arquivos[conjunto, ano] = leitura.ler(ano, nome, lambda: _arquivo_camara(conjunto, ano),
+                                                  tem_dado=lambda: (publicados[2] or "") >= str(ano), anterior=lambda: volta.append(ano))
+    if volta:  # os projetos do ano corrente já contavam: sem o arquivo dele, a conta de cada um cairia
+        return publicados
+    props, ate = {}, None
+    for ano in _anos():
+        for p in _ler_csv(arquivos["proposicoes", ano]) if arquivos["proposicoes", ano] else ():
             tipo = TIPO_CASA.get(p["siglaTipo"], p["siglaTipo"])
             if tipo not in TIPOS or (p["dataApresentacao"] or "")[:10] < INICIO.isoformat():
                 continue
             props[p["id"]] = {"tipo": tipo, "ident": f"{p['siglaTipo']} {p['numero']}/{p['ano']}", "ementa": p["ementa"],
                               "hom": homenagem(p["ementa"]), "norma": p["ultimoStatus_descricaoSituacao"] == "Transformado em Norma Jurídica",
                               "data_norma": (p["ultimoStatus_dataHora"] or "")[:10]}
+            ate = max(ate or "", p["dataApresentacao"][:10])
     conta = defaultdict(_novo_contador)
     normas = defaultdict(list)
     for ano in _anos():
-        for a in _ler_csv(_arquivo_camara("proposicoesAutores", ano)):
+        for a in _ler_csv(arquivos["proposicoesAutores", ano]) if arquivos["proposicoesAutores", ano] else ():
             p = props.get(a["idProposicao"])
             if not p or a["codTipoAutor"] != "10000" or not a["idDeputadoAutor"] or a["proponente"] != "1":
                 continue
@@ -318,7 +345,7 @@ def camara_projetos():
                 c[4] += 1
     log(f"Atividade: {len(props)} projetos na Câmara desde {INICIO:%d/%m/%Y}, {sum(1 for p in props.values() if p['hom'])} de "
         f"homenagem ou data; {len(conta)} deputados autores")
-    return conta, normas, props
+    return conta, normas, ate
 
 
 # ---------------------------------------------------------------- Senado
@@ -335,7 +362,7 @@ NAO_COMPARECEU_SENADO = {"NCom"}
 OUTRO_SENADO = {"NA", "NR", "NH", "SI"}  # "dispositivo não citado", "não registrou voto", "não houve votação", "votação simbólica"
 
 
-def senado_presenca():
+def senado_presenca(leitura):
     """Por senador: votações nominais do Plenário em que estava em exercício (o Senado lista em cada uma os 81 em
     exercício), e em quantas estava presente (votou, presente sem registrar voto, presidindo), ausente com motivo
     registrado (licença, missão, atividade parlamentar...), não compareceu ou em outra situação; no total e por ano.
@@ -348,8 +375,10 @@ def senado_presenca():
     for ano in _anos():
         ini = max(INICIO, date(ano, 1, 1))
         fim = min(date(ano, 12, 31), HOJE - timedelta(days=1))
-        votacoes = _senado("/votacao", {"dataInicio": ini.isoformat(), "dataFim": fim.isoformat()},
-                           dias_cache=6 if ano == HOJE.year else 30, nome=f"votacao-{ano}.json")
+        votacoes = leitura.ler(
+            ano, "votações do Senado", tem_dado=(SAIDA / f"senado-votacoes-{ano}.csv").exists,
+            funcao=lambda: _senado("/votacao", {"dataInicio": ini.isoformat(), "dataFim": fim.isoformat()},
+                                   dias_cache=6 if ano == HOJE.year else 30, nome=f"votacao-{ano}.json")) or []
         linhas = []
         for v in sorted(votacoes, key=lambda v: (v["dataSessao"], v.get("sequencialVotacao") or 0, v.get("codigoSessaoVotacao") or 0)):
             if v.get("casaSessao") != "SF":
@@ -453,10 +482,13 @@ def coletar():
     from .senado import senadores
     deps = deputados()
     sens = [s for s in senadores() if s.get("exerceu_na_legislatura")]
-    pres_c, mot_c, ate_c = camara_presenca()
-    proj_c, norm_c, _ = camara_projetos()
-    pres_s, mot_s, ate_s = senado_presenca()
+    leitura = ano_novo.Leitura("Atividade", HOJE)
+    pres_c, mot_c, ate_c = camara_presenca(leitura)
+    proj_c, norm_c, ate_p = camara_projetos(leitura)
+    pres_s, mot_s, ate_s = senado_presenca(leitura)
     proj_s, norm_s, _ = senado_projetos(sens)
+    leitura.avisar()
+    _FALHAS.extend(leitura.falhas)  # a etapa termina com erro depois de gravar
 
     pessoas = {}
     linhas_proj = []
@@ -488,6 +520,7 @@ def coletar():
         "desde": INICIO.isoformat(),
         "camara_presenca_ate": ate_c.isoformat() if ate_c else None,
         "senado_votacoes_ate": ate_s,
+        "camara_projetos_ate": ate_p,
         "tipos": TIPOS,
         "campos": {
             "pr": "Câmara: [dias com sessão deliberativa em exercício, presença, ausência justificada, ausência]; Senado: "

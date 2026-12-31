@@ -65,6 +65,13 @@ def ultimo_mes_da_verba(lanc, ultimo_mes):
     return (ano, mes), (ultimo_mes[0] * 12 + ultimo_mes[1]) - (ano * 12 + mes)
 
 
+def sem_ceaps_do_ano(recursos, ceaps):
+    """A lista da cota do Senado (CEAPS) do ano corrente não foi lida nesta rodada, e o total da API de recursos foi? O arquivo
+    do ano novo pode ainda não existir ou não abrir (coleta/ano_novo.py): cada senador com gasto em janeiro contaria como uma
+    diferença (até 81 alertas; o limite da rodada do GitHub é 8)."""
+    return not ceaps.exists() or ceaps.stat().st_mtime < recursos.stat().st_mtime - 2 * 86400
+
+
 def _cota_oficial_camara(id_, ano):
     """Total gasto e não utilizado da cota, como aparece na página do deputado."""
     html = baixar(f"{SITE}/deputados/{id_}", params={"ano": ano}).text
@@ -533,7 +540,7 @@ def executar():
         sens_cmp = []
     else:
         sens_cmp = sens
-    total, difs_s, exemplos, ignorados = 0, 0, [], 0
+    total, difs_s, exemplos, ignorados, sem_ceaps = 0, 0, [], 0, 0
     for p in sens_cmp:
         cod = p["id"].split("-")[1]
         for arq in (CACHE / "senado" / "recursos").glob(f"{cod}_*.json"):
@@ -544,6 +551,9 @@ def executar():
             ceaps_ano = CACHE / "senado" / "ceaps" / f"{ano}.json"
             if not p["em_exercicio"] and ceaps_ano.exists() and arq.stat().st_mtime < ceaps_ano.stat().st_mtime - 2 * 86400:
                 ignorados += 1
+                continue
+            if ano == ULTIMO_MES[0] and sem_ceaps_do_ano(arq, ceaps_ano):
+                sem_ceaps += 1
                 continue
             for d in ler_json(arq):
                 oficial = (d.get("cotas") or {}).get("totalValor")
@@ -558,6 +568,8 @@ def executar():
     rel += [f"- Comparações senador × ano: {total}", f"- **Diferenças de R$ 1 ou mais: {difs_s}**"]
     if ignorados:
         rel.append(f"- Não comparados: {ignorados} senador(es) × ano de quem já saiu do exercício, em que o total da API parou no dia da saída.")
+    if sem_ceaps:
+        rel.append(f"- Não comparados: {sem_ceaps} senador(es) em {ULTIMO_MES[0]}: a lista da cota (CEAPS) desse ano não foi lida nesta rodada.")
     rel += [f"  - {e}" for e in exemplos[:15]] + [""]
     problemas += difs_s
 
