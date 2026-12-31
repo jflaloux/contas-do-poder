@@ -171,6 +171,7 @@ def executar():
     _retomada_base_federal(caso)
     _avisar(caso, texto)
     _salvar(texto, caso)
+    _limpar(caso)
     _estrutura(texto, caso)
     _lastmod(caso)
     _servidor_do_github(caso)
@@ -208,16 +209,17 @@ def _contagem(caso, texto):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         (tmp / "bin").mkdir()
-        (tmp / "bin" / "python").write_text('#!/bin/bash\necho "$@" >> "$RUNNER_TEMP/chamadas.txt"\nexit 0\n')
+        (tmp / "bin" / "python").write_text('#!/bin/bash\necho "$@" >> "$RUNNER_TEMP/chamadas.txt"\n'
+                                            '[ "$2" = limpar ] && exit "${STUB_LIMPAR:-0}"\nexit 0\n')
         (tmp / "bin" / "python").chmod(0o755)
 
-        def rodar(etapas, causas=None):
+        def rodar(etapas, causas=None, limpar=0):
             for f in ("etapas.txt", "causas.txt", "chamadas.txt", "motivo.txt"):
                 (tmp / f).unlink(missing_ok=True)
             (tmp / "etapas.txt").write_text("".join(l + "\n" for l in etapas))
             if causas is not None:
                 (tmp / "causas.txt").write_text("".join(l + "\n" for l in causas))
-            env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp)}
+            env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(tmp), "STUB_LIMPAR": str(limpar)}
             r = subprocess.run(["bash", "-e", "-c", script], cwd=RAIZ, env=env, capture_output=True, text=True)
             ler = lambda f: (tmp / f).read_text().strip() if (tmp / f).exists() else ""
             return r.returncode, ler("motivo.txt"), "conferir" in ler("chamadas.txt")
@@ -242,6 +244,12 @@ def _contagem(caso, texto):
         caso("contagem: tempo (3, 124) não é erro; 137 é", rc == 0 and conferiu)
         rc, motivo, conferiu = rodar(["padronizar 1 12"] + dia_22, causas_22)
         caso("contagem: padronizar com erro continua travando antes", rc == 1 and not conferiu and "padronizar" in motivo)
+        # a conferência lê os CSVs: a limpeza vem antes dela, para o relatório salvo ser o dos arquivos que vão ser enviados
+        rodar(base)
+        caso("conferir: a limpeza dos textos vem antes da conferência",
+             (tmp / "chamadas.txt").read_text().splitlines() == ["coletar.py limpar", "coletar.py conferir --max-alertas 8"])
+        rc, motivo, conferiu = rodar(base, limpar=1)
+        caso("conferir: a limpeza que falha não deixa conferir nem salvar, com o motivo", rc == 1 and not conferiu and "limpeza" in motivo)
 
 
 def _recusa(funcao, *args, **kw):
@@ -541,20 +549,26 @@ def _salvar(texto, caso):
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         (tmp / "bin").mkdir()
-        # python de mentira: "conferir" reescreve o relatório rastreado (como o de verdade) e sai com STUB_RC; "montar" sai com STUB_MONTAR
+        numero = _numero_inventado("123456780")
+        # python de mentira: "conferir" reescreve o relatório rastreado (como o de verdade) e sai com STUB_RC; "montar" sai com
+        # STUB_MONTAR; "limpar" tira dos CSVs o número inventado e falha na vez STUB_LIMPAR_FALHA (0: nunca). Cada chamada é anotada
         (tmp / "bin/python").write_text(
-            '#!/bin/bash\ncase "$2" in\nconferir) date +%N > dados/processados/conferencia.md; exit "${STUB_RC:-0}";;\n'
+            '#!/bin/bash\necho "$2" >> "$RUNNER_TEMP/chamadas.txt"\ncase "$2" in\n'
+            'limpar) [ "$(grep -c "^limpar$" "$RUNNER_TEMP/chamadas.txt")" = "${STUB_LIMPAR_FALHA:-0}" ] && exit 1\n'
+            'for f in dados/municipios/*/*.csv dados/assembleias/*/*.csv; do sed "s/ $STUB_NUMERO//" "$f" > "$f.t" && mv "$f.t" "$f"; done; exit 0;;\n'
+            'conferir) date +%N > dados/processados/conferencia.md; exit "${STUB_RC:-0}";;\n'
             'montar) echo montado >> dados/processados/montar.txt; exit "${STUB_MONTAR:-0}";;\nesac\n')
         (tmp / "bin/python").chmod(0o755)
         base = {"dados/processados/conferencia.md": "antigo\n", "dados/processados/situacao.md": "s\n", "dados/camara/a.csv": "1\n",
                 "dados/portal_transparencia/.gitkeep": "", "dados/municipios/.gitkeep": "", "dados/municipios_tce/.gitkeep": "",
                 "dados/judiciario/.gitkeep": "", "dados/governadores/.gitkeep": "", "dados/atividade/.gitkeep": "", "dados/bens/.gitkeep": "",
+                "dados/municipios/x/verba.csv": "fornecedor\nLOJA\n", "dados/assembleias/y/verba.csv": "fornecedor\nLOJA\n",
                 "dados/assembleias/.gitkeep": "", "dados/senado/.gitkeep": "", "dados/referencia/renda_trabalho.json": "{}", "dados/referencia/camara_historico.json": "{}", "dados/indice/i.json": "{}", "LEIAME.md": "l\n", "site/dados/s.json": "{}", "site/fotos/f.txt": "f",
                 "publicacao/lastmod.json": "{}",
                 # rotina/lastmod.sh de mentira: marca que o mapa do site foi refeito (o de verdade tem o teste próprio, _lastmod)
                 "rotina/lastmod.sh": "#!/bin/bash\necho '{\"refeito\":1}' > publicacao/lastmod.json\n"}
 
-        def cenario(nome, rejeitar_primeiro_push=False, outra_rodada=None, stub_rc=0, stub_montar=0, tambem_muda=None):
+        def cenario(nome, rejeitar_primeiro_push=False, outra_rodada=None, stub_rc=0, stub_montar=0, tambem_muda=None, limpar_falha=0):
             origem = tmp / f"{nome}.git"
             subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(origem)], check=True)
             semente = tmp / f"{nome}-semente"
@@ -583,7 +597,7 @@ def _salvar(texto, caso):
             temp = tmp / f"{nome}-temp"
             temp.mkdir()
             env = {**os.environ, "PATH": f"{tmp / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": str(temp), "STUB_RC": str(stub_rc),
-                   "STUB_MONTAR": str(stub_montar), "GIT_CONFIG_GLOBAL": "/dev/null"}
+                   "STUB_MONTAR": str(stub_montar), "GIT_CONFIG_GLOBAL": "/dev/null", "STUB_NUMERO": numero, "STUB_LIMPAR_FALHA": str(limpar_falha)}
             r = subprocess.run(["bash", "-e", "-c", passo], cwd=rodada, env=env, capture_output=True, text=True)
             remoto = subprocess.run(["git", "--git-dir", str(origem), "show", "main:dados/camara/a.csv"], capture_output=True, text=True).stdout
             motivo = (temp / "motivo.txt").read_text() if (temp / "motivo.txt").exists() else ""
@@ -623,9 +637,79 @@ def _salvar(texto, caso):
         caso("salvar: a conferência da árvore final falha: nada é enviado, com o motivo", r.returncode != 0 and remoto == "1\n" and not salvo and "conferência da árvore final" in motivo)
         r, remoto, salvo, motivo, _ = cenario("montar-falha", outra_rodada={"dados/camara/a.csv": "1\n", "site/dados/s.json": '{"brasil":1}'}, stub_montar=1)
         caso("salvar: montar falha depois do rebase: nada é enviado, com o motivo", r.returncode != 0 and remoto == "1\n" and not salvo and "não foram refeitos" in motivo)
+
+        # também os CSVs de uma etapa interrompida passam pela limpeza: ela vem antes do git add, e a falha dela não deixa enviar
+        def no_remoto(nome, *args):
+            return subprocess.run(["git", "--git-dir", str(tmp / f"{nome}.git"), *args], capture_output=True, text=True).stdout
+        chamadas = lambda nome: (tmp / f"{nome}-temp/chamadas.txt").read_text().split()
+        sujo = {f"dados/{p}/verba.csv": f"fornecedor\nLOJA {numero}\n" for p in ("municipios/x", "assembleias/y")}
+        r, remoto, salvo, motivo, _ = cenario("sem-limpeza", tambem_muda=sujo)
+        caso("salvar: o CSV de uma etapa interrompida é limpo antes do git add (o número inventado não entra em nenhum commit)",
+             r.returncode == 0 and salvo and remoto == "2\n" and numero not in no_remoto("sem-limpeza", "log", "-p", "main")
+             and chamadas("sem-limpeza")[0] == "limpar")
+        caso("salvar: a limpeza vem antes de cada conferência da árvore final", chamadas("sem-limpeza") == ["limpar", "limpar", "conferir"])
+        r, remoto, salvo, motivo, _ = cenario("limpeza-falha", tambem_muda=sujo, limpar_falha=1)
+        caso("salvar: a limpeza que falha antes do git add: nada é enviado, com o motivo", r.returncode != 0 and remoto == "1\n" and not salvo
+             and "limpeza" in motivo and chamadas("limpeza-falha") == ["limpar"])
+        r, remoto, salvo, motivo, _ = cenario("limpeza-falha-depois", tambem_muda=sujo, limpar_falha=2)
+        caso("salvar: a limpeza que falha depois do rebase: nada é enviado, com o motivo", r.returncode != 0 and remoto == "1\n" and not salvo and "limpeza" in motivo)
+        # o que a rodada do Brasil enviou passa pela mesma limpeza antes do envio, com e sem conflito nos arquivos do site
+        for nome, mais in (("brasil-sem-conflito", {}), ("brasil-com-conflito", {"site/dados/s.json": '{"brasil":1}'})):
+            r, remoto, salvo, motivo, _ = cenario(nome, outra_rodada={**sujo, **mais})
+            caso(f"salvar: {nome}: os CSVs que vieram da outra rodada são limpos e vão no envio", r.returncode == 0 and salvo and remoto == "2\n"
+                 and all(no_remoto(nome, "show", f"main:{arq}") == "fornecedor\nLOJA\n" for arq in sujo)
+                 and ("montar" in chamadas(nome)) == bool(mais) and chamadas(nome)[-2:] == ["limpar", "conferir"])
+        r, remoto, salvo, motivo, _ = cenario("recusado-limpeza", tambem_muda=sujo, rejeitar_primeiro_push=True)
+        caso("salvar: no push recusado, a limpeza roda de novo antes da segunda tentativa", r.returncode == 0 and salvo
+             and chamadas("recusado-limpeza") == ["limpar"] + ["limpar", "conferir"] * 2)
         r, remoto, salvo, motivo, _ = cenario("nada")  # nada mudou: reescreve a.csv igual
         # (o cenário já muda a.csv; aqui só garante que o marcador existe no caso normal)
         caso("salvar: o relatório da conferência final fica fora da árvore", (tmp / "normal-temp/conferencia-final.md").exists())
+
+
+def _numero_inventado(base9):
+    """Um número com os dígitos verificadores certos, montado aqui a partir de 9 algarismos inventados."""
+    n = base9
+    for peso in (10, 11):
+        n += str(sum(int(d) * (peso - i) for i, d in enumerate(n)) * 10 % 11 % 10)
+    return n
+
+
+def _limpar(caso):
+    """`coletar.py limpar` (o passo de salvar): a limpeza de verdade nas pastas das capitais e das Assembleias, com um número
+    inventado, e a falha de uma pasta ou de uma gravação recusada sobe."""
+    from types import SimpleNamespace
+    from unittest import mock
+
+    import coletar
+    from coleta.vereadores import comum as vc
+    limpar, numero = getattr(coletar, "limpar", None), _numero_inventado("123456780")
+
+    def rodar(gravar=vc.gravar_linhas):
+        with tempfile.TemporaryDirectory() as tmp:
+            pastas = [Path(tmp) / n for n in ("capital", "assembleia")]
+            for p in pastas:
+                p.mkdir()
+                for arq in ("a.csv", "b.csv"):
+                    (p / arq).write_text(f"mes,fornecedor,valor\n202611,LOJA {numero},10.5\n", encoding="utf-8")
+            erro = ""
+            with mock.patch.object(coletar.vereadores, "CIDADES", [SimpleNamespace(PASTA=pastas[0])]), \
+                    mock.patch.object(coletar.assembleias, "ESTADOS", [SimpleNamespace(PASTA=pastas[1])]), \
+                    mock.patch.object(coletar.sys, "argv", ["coletar.py", "limpar"]), mock.patch.object(coletar, "acertar_cache_tse", lambda: [], create=True), \
+                    mock.patch.object(coletar, "anotar_causa", lambda *a: None), mock.patch.object(vc, "log", lambda *a, **k: None), \
+                    mock.patch.object(vc, "gravar_linhas", gravar):
+                try:
+                    coletar.main()
+                except (Exception, SystemExit) as e:  # noqa: BLE001
+                    erro = repr(e)
+            return erro, [(p / arq).read_text(encoding="utf-8") for p in pastas for arq in ("a.csv", "b.csv")]
+    limpo, sujo = "mes,fornecedor,valor\n202611,LOJA,10.5\n", f"mes,fornecedor,valor\n202611,LOJA {numero},10.5\n"
+    erro, textos = rodar()
+    caso("limpar: o comando limpa as pastas das capitais e das Assembleias, e só o texto muda", limpar is not None and not erro and textos == [limpo] * 4)
+    de_verdade = vc.gravar_linhas
+    erro, textos = rodar(lambda arq, *a, **k: False if arq.name == "a.csv" else de_verdade(arq, *a, **k))
+    caso("limpar: a gravação recusada é erro (nada pode ser enviado), depois de limpar os outros arquivos",
+         "recusou" in erro and "a.csv" in erro and numero not in erro and textos == [sujo, limpo] * 2)
 
 
 def _estrutura(texto, caso):

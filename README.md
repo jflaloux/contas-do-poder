@@ -1409,7 +1409,9 @@ salário, verba com fornecedores, mês a mês desde jan/2025. Saída: `site/dado
   grava quando o portal não abre) ou lida antes do começo da legislatura em curso (01/02/2027 nas Assembleias; 01/01 nas
   Câmaras que usam a mesma lista), vale a folha e a verba, e a conferência trata o lugar como sem lista oficial.
 - CPF solto em texto (nome de fornecedor MEI, histórico do pagamento) sai no fim de cada coleta, com erro ou não, e de
-  novo no começo da montagem do site (`vereadores/comum.limpar_cpfs` e `limpar_pastas`, também para as capitais): com ou sem pontos, depois de hífen, barra ou parêntese, com
+  novo no começo da montagem do site (`vereadores/comum.limpar_cpfs` e `limpar_pastas`, também para as capitais). Na rodada do
+  GitHub, `coletar.py limpar` a repete em todas essas pastas antes da conferência, antes do `git add` e antes de cada envio,
+  também para os arquivos de uma etapa interrompida. Se falhar, nada é enviado. Sai o CPF com ou sem pontos, depois de hífen, barra ou parêntese, com
   sufixo ("/2026"), e separado por espaços ou tabulações (este, só com os dígitos verificadores certos). No número do
   documento (nota, recibo, boleto), sai todo número de 11 algarismos com os dígitos verificadores de um CPF, mesmo na nota
   de uma empresa. É uma escolha consciente (decisão do Jean-François, 04/10/2026): privacidade primeiro. Cerca de 1 em

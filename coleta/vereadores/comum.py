@@ -266,11 +266,12 @@ def limpar_cpfs(pasta):
     """Tira o CPF dos textos livres (fornecedor, nome, histórico...) e, quando os dígitos verificadores batem, do número
     do documento, em todos os CSVs de uma pasta de dados. Roda no fim de cada coleta, com erro ou não (limpeza_de_cpfs, em
     coleta/vereadores/__init__.py e coleta/assembleias/__init__.py), e no começo da montagem do site (limpar_pastas).
-    Devolve quantas células mudaram."""
+    Devolve quantas células mudaram. Se a gravação segura recusar um arquivo, os outros passam pela limpeza, e o erro sobe no
+    fim: o que ficou é o arquivo de antes dela."""
     import csv
     from pathlib import Path
     csv.field_size_limit(10**9)
-    total = 0
+    total, recusados = 0, []
     for arq in sorted(Path(pasta).glob("*.csv")):
         with open(arq, encoding="utf-8", newline="") as f:
             linhas = list(csv.reader(f))
@@ -317,8 +318,13 @@ def limpar_cpfs(pasta):
                         if len(d) == 12 and re.fullmatch(r"[\d.\-/ ]+", linha[j]) and (cpf_valido(d[:11]) or cpf_valido(d[1:])):
                             linha[j] = ""
                             mudou += 1
-        if mudou and gravar_linhas(arq, None, linhas, dicionarios=False, lineterminator="\n"):
-            total += mudou
+        if mudou:
+            if gravar_linhas(arq, None, linhas, dicionarios=False, lineterminator="\n"):
+                total += mudou
+            else:
+                recusados.append(arq.name)
+    if recusados:
+        raise RuntimeError(f"a gravação segura recusou o arquivo já limpo: {', '.join(recusados)}")
     return total
 
 
@@ -339,7 +345,7 @@ def limpar_pastas(pastas):
     if erros:
         raise RuntimeError(f"a limpeza de CPF falhou em {len(erros)} pasta(s): {'; '.join(erros)}")
     if total:
-        log(f"Limpeza de CPF antes da montagem: {total} células")
+        log(f"Limpeza de CPF nas pastas das capitais ou das Assembleias: {total} células mudadas")
     return total
 
 
