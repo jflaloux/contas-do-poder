@@ -20,9 +20,9 @@ def coletar():
         if onde.pular("assembleias", estado):
             continue
         try:
-            with onde.registrar("assembleias", estado):
+            # CPF no nome de fornecedor MEI, no histórico...: a limpeza roda também quando a coleta cai depois de gravar
+            with onde.registrar("assembleias", estado), vc.limpeza_de_cpfs(estado.PASTA):
                 estado.coletar()
-                vc.limpar_cpfs(estado.PASTA)  # CPF no nome de fornecedor MEI, no histórico...
         except TempoEsgotado:
             raise
         except Exception as e:  # noqa: BLE001 — uma Assembleia fora do ar não para as outras
@@ -31,6 +31,9 @@ def coletar():
 
 
 def executar_site(baixar_fotos=True):
+    # todo CSV passa pela limpeza de CPF antes de virar página (também o gravado antes da regra de hoje ou restaurado de
+    # outra rodada); se ela falhar, a montagem para
+    vc.limpar_pastas([estado.PASTA for estado in ESTADOS])
     tipos = vc.Tipos()
     resultados = []
     for estado in ESTADOS:

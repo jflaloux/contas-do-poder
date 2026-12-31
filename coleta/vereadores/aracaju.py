@@ -136,7 +136,7 @@ def coletar():
         _sessao().get(FOLHA.format(ano=INICIO // 100), timeout=20).raise_for_status()
     except Exception as e:  # noqa: BLE001
         log(f"  Aracaju: o portal da Câmara não abriu ({type(e).__name__}); fica o que já estava gravado")
-        return
+        raise  # a falha vai para a situação (até 12/2026, a rodada contava como coleta certa)
     h = time.localtime()
     anos = list(range(INICIO // 100, h.tm_year + 1))
     arq_f, arq_v = PASTA / "folha_vereadores.csv", PASTA / "vaep.csv"

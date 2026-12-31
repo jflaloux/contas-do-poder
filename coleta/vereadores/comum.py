@@ -16,6 +16,7 @@ Tabelas de entrada (só `ver` e `mandatos` são obrigatórias):
 - equipe:    ano, mes, codigo, pessoas, custo (vazio se não publicado) — equipe do gabinete mês a mês
 - cargos:    codigo, cargo, pessoas — retrato mais recente dos cargos de cada gabinete
 """
+import contextlib
 import json
 import re
 from calendar import monthrange
@@ -238,10 +239,34 @@ def sem_cpf(texto, so_validos=False):
     return re.sub(r"\s+", " ", "".join(partes)).replace("( )", "").replace("()", "").strip(" -–:/")
 
 
+@contextlib.contextmanager
+def limpeza_de_cpfs(pasta):
+    """limpar_cpfs(pasta) no fim da coleta, com erro ou não: o robô que cai ou para no prazo depois de gravar uma parte
+    deixa arquivos gravados, e eles também passam pela limpeza. Se a limpeza falhar, o erro dela sobe, com o da coleta
+    junto na mensagem. No prazo esgotado, sobe o prazo (ele para a rodada), e a falha da limpeza vai com ele para o registro
+    da coleta (onde.registrar a anota como falha da fonte)."""
+    try:
+        yield
+    except TempoEsgotado as erro:
+        try:
+            limpar_cpfs(pasta)
+        except Exception as e:  # noqa: BLE001 - o prazo continua parando a rodada; a falha da limpeza vai para o registro
+            erro.falha_da_limpeza = f"a limpeza de CPF em {pasta} falhou ({e!r})"
+        raise
+    except BaseException as erro:
+        try:
+            limpar_cpfs(pasta)
+        except Exception as e:  # noqa: BLE001
+            raise RuntimeError(f"a limpeza de CPF em {pasta} falhou ({e!r}), depois da falha da coleta ({erro!r})") from e
+        raise
+    limpar_cpfs(pasta)
+
+
 def limpar_cpfs(pasta):
     """Tira o CPF dos textos livres (fornecedor, nome, histórico...) e, quando os dígitos verificadores batem, do número
-    do documento, em todos os CSVs de uma pasta de dados. Roda depois de cada coleta (coleta/vereadores/__init__.py e
-    coleta/assembleias/__init__.py). Devolve quantas células mudaram."""
+    do documento, em todos os CSVs de uma pasta de dados. Roda no fim de cada coleta, com erro ou não (limpeza_de_cpfs, em
+    coleta/vereadores/__init__.py e coleta/assembleias/__init__.py), e no começo da montagem do site (limpar_pastas).
+    Devolve quantas células mudaram."""
     import csv
     from pathlib import Path
     csv.field_size_limit(10**9)
@@ -268,10 +293,18 @@ def limpar_cpfs(pasta):
                 if novo != linha[j]:
                     linha[j] = novo
                     mudou += 1
-            # no nome do fornecedor, também o começo de um CPF (9 algarismos) ou o CPF sem o zero da frente (sem_cpf_curto)
+            # no texto e no documento, o número de 9 a 12 algarismos logo depois do rótulo "CPF" (sem_cpf_com_rotulo)
+            for j in cols + docs:
+                if j < len(linha) and _ROTULO_NO_TEXTO.search(linha[j]):
+                    novo = sem_cpf_com_rotulo(linha[j])
+                    if novo != linha[j]:
+                        linha[j] = novo
+                        mudou += 1
+            # no nome do fornecedor, também o começo de um CPF (9 algarismos), o CPF sem o zero da frente (sem_cpf_curto) e o
+            # número com um algarismo a mais ou a menos que um CPF (sem_numero_de_cpf)
             for j in nomes:
                 if j < len(linha):
-                    novo = sem_cpf_curto(linha[j])
+                    novo = sem_numero_de_cpf(sem_cpf_curto(linha[j]))
                     if novo != linha[j]:
                         linha[j] = novo
                         mudou += 1
@@ -287,6 +320,137 @@ def limpar_cpfs(pasta):
         if mudou and gravar_linhas(arq, None, linhas, dicionarios=False, lineterminator="\n"):
             total += mudou
     return total
+
+
+def limpar_pastas(pastas):
+    """limpar_cpfs em cada pasta, no começo da montagem do site das capitais e das Assembleias: todo CSV passa pela regra de
+    hoje antes de virar página, também o que foi gravado antes dela ou restaurado de outra rodada. Tenta todas as pastas e, se
+    alguma falhar, o erro sobe com as pastas e os erros (a montagem não segue com um arquivo que não passou pela limpeza).
+    Devolve quantas células mudaram."""
+    from pathlib import Path
+    total, erros = 0, []
+    for pasta in pastas:
+        if not Path(pasta).is_dir():
+            continue
+        try:
+            total += limpar_cpfs(pasta)
+        except Exception as e:  # noqa: BLE001 - as outras pastas também passam pela limpeza; o erro sobe no fim
+            erros.append(f"{Path(pasta).name}: {e!r}")
+    if erros:
+        raise RuntimeError(f"a limpeza de CPF falhou em {len(erros)} pasta(s): {'; '.join(erros)}")
+    if total:
+        log(f"Limpeza de CPF antes da montagem: {total} células")
+    return total
+
+
+# Número com cara de CPF num nome, além do CPF escrito certo (sem_cpf) e do começo dele (sem_cpf_curto). O número é lido de
+# dois jeitos: só os algarismos ligados por ponto, hífen ou barra; e esses pedaços juntos, separados por espaços. Sai do nome o
+# número de 9 ou 10 algarismos (o CPF sem os dígitos verificadores, ou com um algarismo a menos, o zero da frente ou outro,
+# que não se confere), o de 11 que é um CPF válido e o de 12 em que, tirando um algarismo, sobra um CPF válido (o CPF com
+# um algarismo a mais), a não ser que seja um CNPJ válido sem os zeros da frente; em pedaços, só escrito como um CPF
+# (numero_de_cpf). O CNPJ, com ou sem o zero da frente, escrito de qualquer jeito, fica, como todo número com outra quantidade
+# de algarismos.
+_NUMERO_PONTUADO = re.compile(r"(?<![\d.\-/])\d+(?:[.\-/]\d+)*(?![\d])(?![.\-/]\d)")
+_NUMERO_ESPACADO = re.compile(r"(?<![\d.\-/])(?<![\d.\-/][ \t])\d+(?:[.\-/]\d+)*(?:[ \t]+\d+(?:[.\-/]\d+)*)+(?![\d])(?![.\-/]\d)")
+
+
+def cnpj_valido(numero):
+    """Os algarismos formam um CNPJ válido (com os zeros da frente que faltarem)?"""
+    d = re.sub(r"\D", "", numero or "")
+    if not 8 <= len(d) <= 14:
+        return False
+    d = d.zfill(14)
+    if len(set(d)) == 1:
+        return False
+    for n in (12, 13):
+        pesos = [(n - 7 - i) if i < n - 8 else (n + 1 - i) for i in range(n)]
+        r = sum(int(d[i]) * pesos[i] for i in range(n)) % 11
+        if int(d[n]) != (0 if r < 2 else 11 - r):
+            return False
+    return True
+
+
+def numero_de_cpf(numero):
+    """O número (com ou sem pontuação) tem a cara de um CPF num nome: 9 ou 10 algarismos, 11 que formam um CPF válido, ou 12
+    em que, tirando um, sobra um CPF válido e que não são um CNPJ válido. Escrito em pedaços, só no jeito de um CPF: até 5
+    pedaços de até 3 algarismos (até 4 no de 12), com a barra só antes do último; uma data ou um número com o ano
+    ("12/05/20251", "12345/2025") não é."""
+    numero = numero or ""
+    grupos = re.findall(r"\d+", numero)
+    d = "".join(grupos)
+    if len(grupos) > 1:
+        separadores = re.findall(r"\D+", numero.strip())
+        if (len(grupos) > 5 or max(map(len, grupos)) > (4 if len(d) == 12 else 3)
+                or any("/" in x for x in separadores[:-1])):
+            return False
+    if len(d) in (9, 10):
+        return True
+    if len(d) == 11:
+        return cpf_valido(d)
+    if len(d) == 12:
+        return not cnpj_valido(d) and any(cpf_valido(d[:i] + d[i + 1:]) for i in range(12))
+    return False
+
+
+def _trechos(texto, tirar):
+    """O texto sem os trechos (início, fim), com os espaços e a pontuação que sobram arrumados."""
+    partes, fim = [], 0
+    for a, b in sorted(tirar):
+        if a >= fim:
+            partes += [texto[fim:a], " "]
+            fim = b
+    novo = "".join(partes) + texto[fim:]
+    return re.sub(r"\s+", " ", novo).replace("( )", "").replace("()", "").strip(" -–:/")
+
+
+def _cruza(a, b, trechos):
+    return any(a < y and x < b for x, y in trechos)
+
+
+def _cnpjs(texto):
+    """Os trechos que são um CNPJ: 13 ou 14 algarismos que formam um CNPJ válido, escritos de qualquer jeito (também com
+    espaço antes dos dígitos verificadores), e a raiz com a filial no formato do CNPJ ("12.345.678/0001"), valha ou não."""
+    trechos = [m.span() for p in (_NUMERO_PONTUADO, _NUMERO_ESPACADO) for m in p.finditer(texto)
+               if len(re.sub(r"\D", "", m.group(0))) in (13, 14) and cnpj_valido(m.group(0))]
+    return trechos + [m.span() for m in _CNPJ_FORMATADO.finditer(texto)]
+
+
+_CNPJ_FORMATADO = re.compile(r"(?<![\d.])\d{1,2}\.\d{3}\.\d{3}[ \t]?/[ \t]?\d{4}")
+
+
+def _numeros(texto, aceitar):
+    """Os trechos de número que `aceitar(trecho, início)` aceita, fora de um CNPJ: primeiro os pedaços ligados por
+    pontuação, depois os separados por espaços (que não cruzem um trecho já aceito)."""
+    cnpjs = _cnpjs(texto)
+    tirar = [m.span() for m in _NUMERO_PONTUADO.finditer(texto) if not _cruza(*m.span(), cnpjs) and aceitar(m.group(0), m.start())]
+    tirar += [m.span() for m in _NUMERO_ESPACADO.finditer(texto)
+              if not _cruza(*m.span(), cnpjs + tirar) and aceitar(m.group(0), m.start())]
+    return tirar
+
+
+def sem_numero_de_cpf(texto):
+    """O nome sem os números com cara de CPF (numero_de_cpf)."""
+    if not isinstance(texto, str) or len(re.sub(r"\D", "", texto)) < 9:
+        return texto
+    tirar = _numeros(texto, lambda trecho, inicio: numero_de_cpf(trecho))
+    return _trechos(texto, tirar) if tirar else texto
+
+
+# No texto livre e no número do documento: o número de 9 a 12 algarismos (com ou sem pontuação) logo depois do rótulo "CPF"
+# sai com o rótulo, confira ou não (o rótulo diz o que ele é); sem o rótulo, fica (fora do nome, um número desses pode ser de
+# processo, nota ou protocolo). O CNPJ fica.
+_ROTULO_NO_TEXTO = re.compile(r"\bC\.?\s?P\.?\s?F\b", re.I)
+
+
+def sem_cpf_com_rotulo(texto):
+    if not isinstance(texto, str) or not _ROTULO_NO_TEXTO.search(texto):
+        return texto
+    tirar = _numeros(texto, lambda trecho, inicio: 9 <= len(re.sub(r"\D", "", trecho)) <= 12
+                     and _ROTULO_CPF.search(texto[:inicio]) is not None)
+    if not tirar:
+        return texto
+    com_rotulo = [(_ROTULO_CPF.search(texto[:a]).start(), b) for a, b in tirar]
+    return _trechos(texto, com_rotulo)
 
 
 # Número de 9 ou 10 algarismos solto num nome: o começo de um CPF (os 9 primeiros algarismos já dão os 2 últimos) ou o
@@ -336,7 +500,7 @@ _CNPJ_NO_NOME = re.compile(r"(?<!\d)(\d{2}\.\d{3}\.\d{3}\s?/\s?\d{4}|\d{12,15})(
 
 def parece_empresa(nome):
     """O nome é de empresa (ou de órgão público), pelas palavras ou por um CNPJ no meio?"""
-    n = normalizar_nome(nome or "")
+    n = normalizar_nome(sem_numero_de_cpf(nome or ""))
     # "SA" no fim, sem "de" antes ("Habiteto SA", e não "Maria de Sá"), é sociedade anônima
     return bool(_EMPRESA.search(n) or _CNPJ_NO_NOME.search(n) or re.search(r"(?<!\bDE)(?<!\bDA)(?<!\bDO)\s+SA\.?$", n))
 
@@ -356,7 +520,7 @@ def fornecedor_pf(doc, nome):
 
 
 def empresa(nome):
-    nome = re.sub(r"\s+", " ", sem_cpf_curto(sem_cpf(nome or ""))).strip(" .-")
+    nome = re.sub(r"\s+", " ", sem_numero_de_cpf(sem_cpf_curto(sem_cpf(nome or "")))).strip(" .-")
     return " ".join(_SIGLAS.get(w.lower(), w.lower() if w.lower() in _MINUSCULAS and i else w.capitalize())
                     for i, w in enumerate(nome.split())) or "Sem nome"
 

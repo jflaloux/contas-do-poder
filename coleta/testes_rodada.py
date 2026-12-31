@@ -167,6 +167,7 @@ def executar():
     _contagem(caso, texto)
     _retomada(caso)
     _retomada_com_recusas(caso)
+    _retomada_base_federal(caso)
     _avisar(caso, texto)
     _salvar(texto, caso)
     _estrutura(texto, caso)
@@ -379,6 +380,47 @@ def _retomada(caso):
     finally:
         os.chdir(cwd)
 
+
+
+def _retomada_base_federal(caso):
+    """A base federal (dados/processados: lançamentos, políticos, equipe, resumo e metadados) fica sempre a da main na
+    retomada, mesmo sem conflito: a base do pacote pode ser a que reprovou na conferência (29/12/2026, a cota da Câmara com o
+    sinal trocado), e a parte que a trava segura volta à base anterior, que tem de ser a publicada. O resto de
+    dados/processados (o histórico das coletas, as recusas) vem do pacote."""
+    from . import retomada
+    cwd = os.getcwd()
+    try:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            repo = tmp / "repo"
+            base = {f"dados/processados/{a}": "publicada\n" for a in
+                    ("lancamentos.csv.gz", "politicos.json", "equipe.csv", "resumo.json", "metadados.json")}
+            _novo_repo(repo, {**base, "dados/processados/coletas_exterior.json": "{}", "dados/a.csv": "1\n",
+                              "site/dados/dados.json": "{}", ".gitignore": "dados/brutos/\n"})
+            inicio = _git(repo, "rev-parse", "HEAD")
+            for arq in base:
+                (repo / arq).write_text("da rodada que falhou\n")
+            (repo / "dados/processados/coletas_exterior.json").write_text('{"camara": "ok"}')
+            (repo / "dados/a.csv").write_text("2\n")
+            (repo / "site/dados/dados.json").write_text('{"rodada": 1}')
+            pasta = tmp / "pacote"
+            retomada.guardar(pasta, inicio=inicio, raiz=repo)
+            os.chdir(cwd)
+            nova = tmp / "nova"
+            subprocess.run(["git", "clone", "-q", str(repo), str(nova)], check=True, capture_output=True)
+            _git(nova, "checkout", "-q", inicio)
+            msg = _recusa(retomada.restaurar, pasta, raiz=nova)
+            os.chdir(cwd)
+            caso("retomada: a base federal fica a da main (publicada), mesmo sem conflito",
+                 msg is None and all((nova / a).read_text() == "publicada\n" for a in base))
+            caso("retomada: o resto do pacote vem (dados, histórico das coletas e arquivos do site)",
+                 (nova / "dados/a.csv").read_text() == "2\n"
+                 and (nova / "dados/processados/coletas_exterior.json").read_text() == '{"camara": "ok"}'
+                 and (nova / "site/dados/dados.json").read_text() == '{"rodada": 1}')
+            caso("retomada: a base federal que ficou vai para mantidos.txt",
+                 (pasta / "mantidos.txt").read_text().splitlines() == sorted(base))
+    finally:
+        os.chdir(cwd)
 
 def _retomada_com_recusas(caso):
     """22/12/2026: a rodada que não salvou deixou no pacote o camaras.json com a parte anterior de 18 capitais e as 18 recusas

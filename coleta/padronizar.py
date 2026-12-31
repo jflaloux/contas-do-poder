@@ -115,10 +115,37 @@ LACUNA_DESDE = 202508  # a partir daqui as passagens da cota (SIGEPA) não estã
 DETALHE_DESDE = None  # primeiro mês (AAAAMM) com o contracheque detalhado de todos os deputados lido
 
 
-def completar_cota_com_site(cota, site, pid):
+TOLERANCIA_SINAL = 0.05  # o total sem sinal e a soma negativa dos arquivos: até 5% de diferença (nota lançada entre as leituras)
+
+
+def total_do_site(total_site, soma_csv):
+    """O total do mês no site oficial, com o sinal. A consulta mensal (a nova, desde 11/2026) mostra sem o sinal o mês em que
+    os créditos passam dos gastos: conferido em 30/12/2026, Euclydes Pettersen, jun/2025, o mês aparece como 1.413,02 e o
+    detalhe do mesmo mês, com a única linha, como -1.413,02 (nenhum dos 12.098 totais lidos em 11/12/2026 era negativo).
+    Quando a soma dos arquivos é negativa e o total do site é o valor dela sem o sinal (até R$ 1 ou TOLERANCIA_SINAL de
+    diferença: uma nota lançada entre a leitura do arquivo e a do site), vale o total do site com o sinal de menos (até
+    12/2026, a diferença virava gasto: 23 meses de 2025 e 2026 apareciam com o crédito somado como gasto). Diferença maior
+    (o mês da lacuna, em que o arquivo não tem as passagens que o site soma): fica o total do site."""
+    if soma_csv <= -1 and total_site > 0 and abs(total_site + soma_csv) <= max(1, TOLERANCIA_SINAL * total_site):
+        return -total_site
+    return total_site
+
+
+_COTA_SITE_VELHO = {}  # ano -> deputados cujo total do site, mais velho que o arquivo anual, ficou de fora (metadados.json)
+
+
+def completar_cota_com_site(cota, site, pid, arquivos=None):
     """Lacuna dos dados abertos (desde ago/2025): [(id_deputado, ano, mes, descrição, valor)] que completam a cota com a
-    diferença para o total mensal do site oficial. cota = camara_cota.csv, site = camara_cota_site.csv, pid = os deputados."""
+    diferença para o total mensal do site oficial. cota = camara_cota.csv, site = camara_cota_site.csv, pid = os deputados.
+    Nos arquivos baixados em 29/12/2026, as passagens do SIGEPA voltaram: a diferença é calculada com elas, e nada se soma
+    duas vezes (o complemento é só o que falta para o total do site).
+    arquivos = {ano: hora em que o arquivo anual foi baixado} (camara_cota_arquivos.json): o complemento só sai do total do
+    site lido depois do arquivo daquele ano (coluna lido_em). O total mais velho desfaria o que entrou no arquivo depois dele
+    (em 12/2026, os totais de 2025 eram de 12/12 e o arquivo, de 29/12): sem a hora dos dois, o mês fica sem complemento, com
+    aviso. A coleta relê o total mais velho que o arquivo (camara._cota_site_ano). arquivos=None: sem essa conferência
+    (só nos testes antigos)."""
     saida = []
+    _COTA_SITE_VELHO.clear()
     soma_csv = cota.groupby(["id_deputado", "ano", "mes"])["valor"].sum()
     # A complementação do auxílio-moradia vem negativa nos arquivos, mas é um gasto da cota: nós viramos o sinal em
     # camara_cota.csv, e a consulta do site (a nova, desde 11/2026) também a soma positiva no total do mês. Até 11/2026 a
@@ -131,13 +158,24 @@ def completar_cota_com_site(cota, site, pid):
     for r in site.itertuples():
         if r.id_deputado in pid and not pd.isna(r.total_site) and 202501 <= r.ano * 100 + r.mes < LACUNA_DESDE:
             chave = (r.id_deputado, r.ano, r.mes)
-            ok = abs(r.total_site - soma_csv.get(chave, 0.0)) < 1
+            ok = abs(total_do_site(r.total_site, soma_csv.get(chave, 0.0)) - soma_csv.get(chave, 0.0)) < 1
             confiavel[r.id_deputado] = confiavel.get(r.id_deputado, True) and ok
+    if arquivos is not None:
+        lido = site["lido_em"] if "lido_em" in site else pd.Series(None, index=site.index, dtype=object)
+        desde = site["ano"].map(lambda a: arquivos.get(str(int(a))))
+        novo = pd.Series([isinstance(x, str) and isinstance(d, str) and x >= d for x, d in zip(lido, desde)], index=site.index)
+        velhos = site[~novo & site["id_deputado"].isin(list(pid))]
+        for ano, g in velhos.groupby("ano"):
+            _COTA_SITE_VELHO[str(int(ano))] = int(g["id_deputado"].nunique())
+        if _COTA_SITE_VELHO:
+            log("  Câmara: total mensal do site mais velho que o arquivo anual (ou sem a hora da leitura), sem complemento: "
+                + ", ".join(f"{a}, {n} deputados" for a, n in sorted(_COTA_SITE_VELHO.items())))
+        site = site[novo]
     for r in site.itertuples():
         if r.id_deputado not in pid or pd.isna(r.total_site):
             continue
         chave = (r.id_deputado, r.ano, r.mes)
-        dif = round(r.total_site - soma_csv.get(chave, 0.0), 2)
+        dif = round(total_do_site(r.total_site, soma_csv.get(chave, 0.0)) - soma_csv.get(chave, 0.0), 2)
         if dif >= 1:
             saida.append((r.id_deputado, r.ano, r.mes,
                           "Passagens aéreas e outros itens sem detalhe nos dados abertos (diferença para o site oficial)", dif))
@@ -147,6 +185,61 @@ def completar_cota_com_site(cota, site, pid):
             saida.append((r.id_deputado, r.ano, r.mes,
                           "Créditos e estornos de passagens aéreas, só no site oficial (diferença para o site oficial)", dif))
     return saida
+
+
+# Trava da cota (12/2026): nos arquivos anuais baixados em 29/12/2026, o sinal do valor líquido mudou em todos os anos, e a
+# leitura antiga somou os reembolsos como negativos; a conferência deu 28 alertas e a rodada inteira não salvou. Agora, se a
+# soma da cota de um ano nos arquivos foge do oficial de um jeito que só um erro de leitura explica, a parte da Câmara fica como
+# na base anterior (parte(), com o motivo na situação) e o resto da rodada segue. Oficial: o total mensal do site nos mesmos
+# deputados e meses (2025 em diante); nos anos sem ele, a soma dos arquivos na base anterior (os anos fechados quase não
+# mudam). A trava só pega o erro grosseiro: a diferença pequena continua para a conferência, que a conta como alerta.
+COTA_RAZAO_SITE = (0.5, 1.5)  # soma dos arquivos ÷ total do site nos mesmos meses (o total pode ser de uma leitura anterior)
+COTA_VARIACAO_ANTERIOR = 0.02  # ano sem o total do site: a soma dos arquivos pode mudar até 2% da soma na base anterior
+COTA_MINIMO = 1e6  # ano com menos que isto (o que começa, sem total do site): não se compara
+
+
+class CotaForaDoOficial(RuntimeError):
+    """A soma da cota nos arquivos anuais foge do oficial (conferir_soma_da_cota)."""
+
+
+def _mi(v):
+    return f"R$ {v / 1e6:,.1f} mi".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def conferir_soma_da_cota(cota, site, anterior=None):
+    """CotaForaDoOficial se a soma da cota de um ano nos arquivos (camara_cota.csv) foge do oficial: do total mensal do site
+    (camara_cota_site.csv) nos mesmos deputados e meses, fora de COTA_RAZAO_SITE; nos anos sem o total do site, da soma dos
+    arquivos na base anterior (`anterior`, {ano: soma}), em mais de COTA_VARIACAO_ANTERIOR."""
+    problemas, com_site = [], set()
+    if len(site) and len(cota):
+        soma = cota.groupby(["id_deputado", "ano", "mes"])["valor"].sum().rename("arquivos").reset_index()
+        juntos = site.dropna(subset=["total_site"]).merge(soma, on=["id_deputado", "ano", "mes"], how="inner")
+        for ano, g in juntos.groupby("ano"):
+            oficial, nossa = float(g["total_site"].sum()), float(g["arquivos"].sum())
+            if oficial < COTA_MINIMO:
+                continue
+            com_site.add(int(ano))
+            if not COTA_RAZAO_SITE[0] <= nossa / oficial <= COTA_RAZAO_SITE[1]:
+                problemas.append(f"{int(ano)}: {_mi(nossa)} nos arquivos × {_mi(oficial)} no total do site, nos mesmos meses")
+    for ano, ant in sorted((anterior or {}).items()):
+        if int(ano) in com_site or abs(ant) < COTA_MINIMO:
+            continue
+        nossa = float(cota.loc[cota["ano"] == int(ano), "valor"].sum()) if len(cota) else 0.0
+        if abs(nossa - ant) > COTA_VARIACAO_ANTERIOR * abs(ant):
+            problemas.append(f"{int(ano)}: {_mi(nossa)} nos arquivos × {_mi(ant)} na base anterior")
+    if problemas:
+        raise CotaForaDoOficial("a soma da cota não bate com o oficial (" + "; ".join(problemas) + ")")
+
+
+def _cota_anterior():
+    """{ano: soma da cota da Câmara nos arquivos} na base anterior (sem o complemento pelo site). {} sem base."""
+    arq = PROCESSADOS / "lancamentos.csv.gz"
+    if not arq.exists():
+        return {}
+    lanc = pd.read_csv(arq, usecols=["id_politico", "ano", "categoria", "descricao", "valor"])
+    c = lanc[lanc["id_politico"].str.startswith("dep-") & (lanc["categoria"] == "cota_parlamentar")
+             & ~lanc["descricao"].str.contains("diferença para o site oficial", na=False, regex=False)]
+    return {int(a): float(v) for a, v in c.groupby("ano")["valor"].sum().items()}
 
 
 # Os arquivos brutos de cada parte (o robô da Câmara grava camara_cota_site.csv por último: sem ele, a coleta não terminou)
@@ -164,7 +257,7 @@ BRUTOS_DA_PARTE = {"camara": BRUTOS_CAMARA, "senado": BRUTOS_SENADO, "executivo"
 # 29/09; uma coleta que cai no meio (o plano B do README, a Câmara lida do Mac) deixaria a base com a remuneração nova e a
 # verba e a equipe de setembro, sem a marca de base anterior. Agora a parte fica como na base anterior, com o motivo.
 MESMA_LEITURA_HORAS = 36  # a lista de deputados fica 1 dia no cache (camara.deputados): uma leitura cabe nisto
-OPCIONAIS = {"camara": ("camara_remuneracao_detalhe.csv",)}  # conferidos quando existem
+OPCIONAIS = {"camara": ("camara_remuneracao_detalhe.csv", "camara_cota_arquivos.json")}  # conferidos quando existem
 
 
 class BrutosDeOutraLeitura(RuntimeError):
@@ -204,6 +297,8 @@ def _exigir(nomes, *extras):
 
 def _camara():
     _exigir(BRUTOS_CAMARA)
+    # a trava da cota vem antes de tudo: com a soma fora do oficial, a parte fica como na base anterior (parte())
+    conferir_soma_da_cota(pd.read_csv(BRUTOS / "camara_cota.csv"), pd.read_csv(BRUTOS / "camara_cota_site.csv"), _cota_anterior())
     deps = ler_json(BRUTOS / "camara_deputados.json")
     pid = {d["id"]: f"dep-{d['id']}" for d in deps}
     L = []
@@ -271,7 +366,10 @@ def _camara():
                             "camara_cota"))
 
     # Lacuna dos dados abertos (desde ago/2025): completa com a diferença para o total mensal do site oficial.
-    for id_dep, ano, mes, descricao, valor in completar_cota_com_site(cota, pd.read_csv(BRUTOS / "camara_cota_site.csv"), pid):
+    arq_arquivos = BRUTOS / "camara_cota_arquivos.json"
+    arquivos = ler_json(arq_arquivos) if arq_arquivos.exists() else {}  # sem a hora dos arquivos, nenhum total serve
+    for id_dep, ano, mes, descricao, valor in completar_cota_com_site(cota, pd.read_csv(BRUTOS / "camara_cota_site.csv"), pid,
+                                                                       arquivos):
         L.append(_linha(pid[id_dep], ano, mes, "cota_parlamentar", descricao, valor, "camara_cota"))
 
     mor = pd.read_csv(BRUTOS / "camara_moradia.csv")
@@ -838,6 +936,7 @@ def executar():
     global DETALHE_DESDE
     log("Padronizando...")
     _EQUIPE_SENADO.clear()
+    _COTA_SITE_VELHO.clear()
     meta_ant = ler_json(PROCESSADOS / "metadados.json") if (PROCESSADOS / "metadados.json").exists() else {}
     anteriores, base_anterior, eq_anterior = {}, {}, {}
 
@@ -911,6 +1010,8 @@ def executar():
         "senado_equipe": meta_ant.get("senado_equipe", REGRA_EQUIPE_SENADO) if "senado" in base_anterior else REGRA_EQUIPE_SENADO,
         "senado_equipe_segurada": _resumo_segurada(_EQUIPE_SENADO.get("info")) if "senado" not in base_anterior else {},
         "camara_detalhe_desde": DETALHE_DESDE,
+        # ano -> deputados sem o complemento da cota porque o total do site era mais velho que o arquivo anual
+        "camara_cota_site_velho": dict(_COTA_SITE_VELHO) if "camara" not in base_anterior else {},
         "legislatura": LEGISLATURA,
         "periodo": f"{INICIO_LEGISLATURA[1]:02d}/{INICIO_LEGISLATURA[0]} até hoje",
         "salario_minimo": SALARIO_MINIMO,

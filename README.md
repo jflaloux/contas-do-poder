@@ -76,7 +76,10 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
 3. Confere com os sites oficiais e faz checagens de sanidade (`coletar.py conferir --max-alertas 8`). Sem o arquivo bruto de
    uma parte (a coleta dela falhou), aquela comparação fica "não conferido"; com a Câmara fora do ar, as páginas que não
    abrem não contam como diferença (se nenhuma abrir, 1 alerta). A conferência não cai por isso. Se a Câmara ficou com a
-   base anterior, a cota dela não é comparada com o site de hoje (os dados são os já conferidos quando foram publicados).
+   base anterior, a cota dela não é comparada com o site de hoje (os dados são os já conferidos quando foram publicados);
+   por isso, a parte que ficou como na base anterior tem de ser igual, linha por linha e valor por valor, à base do último
+   commit (`conferir.partes_seguradas`): diferente é erro nosso e vale 10 alertas (trava a publicação); sem a base do commit
+   para comparar, 1 alerta. O relatório diz a parte e a data dos dados dela.
    Rodada à mão no Mac, onde os arquivos brutos do Senado e da Câmara só mudam quando alguém os baixa, a comparação dos
    outros gastos do Senado e a do auxílio-moradia ficam "não conferido" se o bruto tem mais de 8 dias.
    Cada Assembleia e cada Câmara das capitais tem um mínimo de pessoas no cargo e, desde 18/12/2026, também um máximo: no
@@ -147,7 +150,10 @@ conferência fica anexado em cada execução.
   `site/`, sem `..` nem caminho absoluto, os mesmos do manifesto) e **recusa se a `main` mudou, desde o commit de partida,
   algum arquivo de dados que o pacote traz** (um CSV que outra rodada enviou: aí é preciso a rodada completa). Nos arquivos
   gerados (`site/dados/`, `site/fotos/creditos.json`, `dados/processados/`), fica a versão da `main` e os arquivos do site
-  são refeitos com os CSVs. Depois, sempre, `coletar.py montar` (passo "Retomar - montar", `rotina/etapa-github.sh montar 20
+  são refeitos com os CSVs. A base federal (`dados/processados/`: lançamentos, políticos, equipe, resumo e metadados) fica
+  sempre a da `main`, mesmo sem conflito (`retomada.BASE_FEDERAL`): o padronizar da retomada monta cada parte de novo com os
+  brutos do pacote, e a parte que não monta fica como na base publicada, nunca como na base que a rodada que falhou montou
+  (em 29/12/2026, a que reprovou na conferência). Depois, sempre, `coletar.py montar` (passo "Retomar - montar", `rotina/etapa-github.sh montar 20
   essencial`, sem coletar nada): a retomada vem depois de um conserto, e o conserto pode estar na montagem (em 22/12/2026,
   as 18 capitais seguradas e as recusas delas vinham no pacote; sem montar, a conferência contaria 18 lugares segurados, 10
   alertas). Com erro na montagem, nada é salvo (como padronizar e site). As etapas de coleta são puladas; roda padronizar,
@@ -1359,13 +1365,16 @@ salário, verba com fornecedores, mês a mês desde jan/2025. Saída: `site/dado
   Lista velha não decide (`comum.ler_em_exercicio`, desde 18/12/2026): com mais de 60 dias desde a leitura (o robô não
   grava quando o portal não abre) ou lida antes do começo da legislatura em curso (01/02/2027 nas Assembleias; 01/01 nas
   Câmaras que usam a mesma lista), vale a folha e a verba, e a conferência trata o lugar como sem lista oficial.
-- CPF solto em texto (nome de fornecedor MEI, histórico do pagamento) sai depois de cada coleta
-  (`vereadores/comum.limpar_cpfs`, também para as capitais): com ou sem pontos, depois de hífen, barra ou parêntese, com
+- CPF solto em texto (nome de fornecedor MEI, histórico do pagamento) sai no fim de cada coleta, com erro ou não, e de
+  novo no começo da montagem do site (`vereadores/comum.limpar_cpfs` e `limpar_pastas`, também para as capitais): com ou sem pontos, depois de hífen, barra ou parêntese, com
   sufixo ("/2026"), e separado por espaços ou tabulações (este, só com os dígitos verificadores certos). No número do
   documento (nota, recibo, boleto), sai todo número de 11 algarismos com os dígitos verificadores de um CPF, mesmo na nota
   de uma empresa. É uma escolha consciente (decisão do Jean-François, 04/10/2026): privacidade primeiro. Cerca de 1 em
   11 números de 11 algarismos tem os dígitos de um CPF por acaso, e o número de uma nota pode sair junto; os valores
-  não mudam. No nome do fornecedor, sai também o começo de um CPF (9 algarismos soltos) e o CPF sem o zero da frente.
+  não mudam. No nome do fornecedor, sai também o começo de um CPF (9 algarismos soltos), o CPF sem o zero da frente e o
+  número com um algarismo a mais ou a menos que um CPF, também com pontos, hífen, barra ou espaços no meio
+  (`comum.sem_numero_de_cpf`); o CNPJ fica, escrito de qualquer jeito, e a data ou o número com o ano também. No texto livre
+  e no número do documento, sai o número de 9 a 12 algarismos logo depois do rótulo "CPF", junto com o rótulo.
 - Fornecedor pessoa física (capitais e Assembleias): no lugar do CPF fica a marca "PF", sem nenhum algarismo
   (`vereadores/comum.mascarar`), e o site mostra "Pessoa física", nunca o nome. Sem documento nenhum, o nome só aparece se
   for de empresa ou de órgão público (`comum.parece_empresa`: Ltda, S/A, Eireli, posto, hotel, prefeitura...); com CNPJ
@@ -2105,8 +2114,17 @@ do deputado não cabe. Se acrescentar uma seção ou alongar um rótulo, conferi
 
 Veja `metadados.json` → `pendencias`. As principais:
 
-1. **Câmara:** desde ago/2025 as passagens compradas pelo sistema da Câmara (SIGEPA) sumiram dos arquivos
-   de dados abertos (cerca de R$ 4 milhões por mês). Completamos com o total mensal do site oficial.
+1. **Câmara:** de ago/2025 a 11/2026, as passagens compradas pelo sistema da Câmara (SIGEPA) ficaram fora dos arquivos
+   de dados abertos (cerca de R$ 4 milhões por mês); nos arquivos baixados em 29/12/2026, elas voltaram. Completamos cada
+   mês com a diferença para o total mensal do site oficial, só com o total lido depois do arquivo anual daquele ano (da
+   primeira cópia com o conteúdo de agora, `camara.hora_do_conteudo`): o total mais velho desfaria o que entrou no arquivo
+   depois dele. A coleta relê o total mais velho que o arquivo, também
+   nos anos que já não são relidos, e, sem a hora das duas leituras, o mês fica sem complemento, com aviso
+   (`metadados.json` → `camara_cota_site_velho`). A consulta mensal mostra sem o sinal o mês só com créditos: quando o
+   total dela é o valor da soma negativa dos arquivos sem o sinal (até 5% de diferença, uma nota lançada entre as duas
+   leituras), vale o total com o sinal de menos (`padronizar.total_do_site`). Nesses mesmos arquivos, o sinal do valor líquido mudou (os reembolsos passaram a vir
+   negativos): o robô reconhece o formato de cada arquivo e para a coleta da Câmara se não for nenhum dos dois conhecidos
+   (`camara.formato_cota`).
 2. **Senado:** o custo dos assessores é uma **estimativa** (liga a folha de pagamento à lotação atual de cada
    comissionado, pelo nome). Cada mês é ligado uma vez só (cache `folha_v4`); desde 12/2026, a lista de comissionados
    da API não traz a lotação de quem saiu, e uma releitura dos meses antigos com a lista do dia perderia essas pessoas.

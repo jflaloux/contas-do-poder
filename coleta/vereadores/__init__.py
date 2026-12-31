@@ -18,9 +18,9 @@ def coletar():
         if onde.pular("vereadores", cidade):
             continue
         try:
-            with onde.registrar("vereadores", cidade):
+            # CPF no nome de fornecedor MEI, no histórico...: a limpeza roda também quando a coleta cai depois de gravar
+            with onde.registrar("vereadores", cidade), comum.limpeza_de_cpfs(cidade.PASTA):
                 cidade.coletar()
-                comum.limpar_cpfs(cidade.PASTA)  # CPF no nome de fornecedor MEI, no histórico...
         except TempoEsgotado:
             raise
         except Exception as e:  # noqa: BLE001 — uma cidade fora do ar não para as outras
@@ -29,6 +29,9 @@ def coletar():
 
 
 def executar_site():
+    # todo CSV passa pela limpeza de CPF antes de virar página (também o gravado antes da regra de hoje ou restaurado de
+    # outra rodada); se ela falhar, a montagem para
+    comum.limpar_pastas([cidade.PASTA for cidade in CIDADES])
     tipos = comum.Tipos()
     resultados = []
     for cidade in CIDADES:

@@ -128,6 +128,15 @@ armadilhas que não estão escritas em outro lugar.
   commit; na rodada da troca nada protege, então a correção não pode reler os meses antigos com a lista do dia.
 - Câmara: a verba de gabinete de dez/2024 não existe na fonte (a página de 2024 vai de jan a nov): fica fora das médias
   (`meta.lacunas` do balanço).
+- Câmara: nos arquivos anuais da cota (`cotas/Ano-AAAA.csv.zip`), o sinal de `vlrLiquido` mudou em 29/12/2026, em todos os
+  anos de uma vez: os reembolsos passaram a vir negativos, e as compras da Câmara (SIGEPA, RPA, missão oficial, contrato dos
+  Correios) e a complementação do auxílio-moradia, positivas. O valor sai de `camara.valor_cota` (o módulo do líquido, com o
+  sinal de documento − glosa: negativo só no estorno e no crédito), igual nos dois formatos; `camara.formato_cota` reconhece o
+  de cada arquivo (o do cache pode estar no outro) e para a coleta se não for nenhum dos dois. Nunca virar o sinal por tipo de
+  despesa: no formato novo, a glosa paga depois e as linhas do contrato dos Correios continuam positivas. Na montagem, a trava
+  da cota (`padronizar.conferir_soma_da_cota`) segura a parte da Câmara na base anterior quando a soma de um ano nos arquivos
+  foge do oficial (o total mensal do site nos mesmos meses; sem ele, a soma da base anterior): só o erro grosseiro, como o
+  sinal trocado; a diferença pequena continua para a conferência. Não afrouxe os limites para fazer uma rodada passar.
 - Governadores: o 13º adiantado vem marcado e fica fora da média (`_serie` em `coleta/governadores.py`).
 - Folha dos governadores: o arquivo de um mês pode não trazer a folha daquele mês (Minas, abril de 2026, lido em 22/10/2026:
   quem tinha saído em 22/03, com os valores da lei de fev/2024 a jan/2025; ver /correcoes). `comum.gravar` deixa de fora o mês
@@ -167,8 +176,9 @@ armadilhas que não estão escritas em outro lugar.
   entram com o total, sem detalhe).
 - Prefeitura do Rio: o CSV mensal não tem o cargo; só prefeito e vice entram, pelo nome dos eleitos de 2024.
 - CPF solto em texto livre: o MEI tem como razão social "NOME 12345678901", e algumas fontes põem o CPF no histórico do
-  pagamento (Alep) ou no nome do beneficiário (Aleam). `vereadores/comum.limpar_cpfs(pasta)` roda depois de cada coleta
-  das capitais e das Assembleias, e `comum.empresa()` tira o número do nome no site. Fonte nova com texto livre: varrer
+  pagamento (Alep) ou no nome do beneficiário (Aleam). `vereadores/comum.limpar_cpfs(pasta)` roda no fim de cada coleta
+  das capitais e das Assembleias (com erro ou não) e no começo da montagem delas (`limpar_pastas`), e `comum.empresa()` tira o
+  número do nome no site. Fonte nova com texto livre: varrer
   os CSVs por 11 dígitos antes do commit. O CPF também aparece depois de hífen, barra ou parêntese ("NOME -12345678901")
   e no número do documento de pagamento a pessoa física (Assembleia do RJ): a varredura confere o dígito verificador.
 - Assembleias: o deputado licenciado (secretário de Estado, por exemplo) costuma continuar na folha com o subsídio (PR,
@@ -281,7 +291,10 @@ armadilhas que não estão escritas em outro lugar.
   a etapa de presença e projetos roda longe da Câmara. Não é bloqueio do exterior: não passar a Câmara para `SO_BRASIL`.
 - Uma etapa que falha não pode derrubar a rodada: o `padronizar` monta cada parte (Câmara, Senado, governo federal) à parte
   e a que falha fica como na base anterior (`base_anterior` em `metadados.json`). Etapa nova que alimenta a base ou o site:
-  o mesmo cuidado (arquivo que falta = usar o anterior e marcar, nunca cair).
+  o mesmo cuidado (arquivo que falta = usar o anterior e marcar, nunca cair). A base anterior tem de ser a publicada: a
+  conferência não compara a cota da parte segurada com os sites e, por isso, confere que ela é igual à base do último commit,
+  linha por linha (`conferir.partes_seguradas`, 10 alertas se não for); na retomada, a base federal fica sempre a da `main`
+  (`retomada.BASE_FEDERAL`). Em 29/12/2026, sem isso, a retomada teria publicado a base que tinha reprovado.
 - Verba da Câmara do Recife (`vereadores/recife`): congelada em 27/10/2026, por decisão do Jean-François, porque o servidor da
   Câmara responde HTTP 500 à consulta da verba de ~14 vereadores em 2025 e ~22 em 2026 desde 20/10/2026 (também do Mac). É um
   congelamento só da verba (`"so_a_verba"` em `onde.CONGELADAS`): a folha e a lista de vereadores seguem; `recife.coletar()` não
