@@ -1,7 +1,8 @@
 """Testes da virada do ano: as rodadas de janeiro, com o relógio simulado e sem rede (as fontes são de mentira).
 
 O que não pode acontecer (varredura de 30/12/2026): o arquivo do ano novo que ainda não existe derrubar a coleta inteira; um erro
-nele levar junto os dados do ano que acabou; e o ano que acabou deixar de ser relido em janeiro. As datas são sempre dadas aqui, nunca a de hoje.
+nele levar junto os dados do ano que acabou; o ano que acabou deixar de ser relido em janeiro; e o site mostrar o ano novo com
+R$ 0 de salário. As datas são sempre dadas aqui, nunca a de hoje.
 
     python3 -m coleta.testes_virada
 """
@@ -20,7 +21,7 @@ from unittest import mock
 import pandas as pd
 import requests
 
-from . import ano_novo, atividade, camara, conferir, config, onde, senado, util
+from . import ano_novo, atividade, camara, conferir, config, onde, senado, site, util
 from .assembleias import ms, sc
 from .tce import comum as tce_comum
 from .tce import rj
@@ -467,6 +468,20 @@ def _tce_rj(caso):
     caso("TCE-RJ: 2027 vazio não é falha", rodada("[]")[0] is None)
 
 
+# ---------------------------------------------------------------- o site não mostra o ano novo antes do primeiro salário
+def _site(caso):
+    cols = ["id_politico", "ano", "mes", "categoria", "valor"]
+    base = [("dep-1", 2026, 12, "salario", 46366.19), ("dep-1", 2026, 12, "cota_parlamentar", 10.0), ("sen-7", 2026, 12, "salario", 46366.19), ("exe-3", 2026, 11, "salario", 1.0)]
+    novas = [("dep-1", 2027, 1, "cota_parlamentar", 80.5), ("dep-1", 2027, 1, "auxilio_moradia", 4253.0), ("sen-7", 2027, 1, "cota_parlamentar", 9.0)]
+    filtro = getattr(site, "sem_ano_sem_salario", lambda l: l)
+    with mock.patch.object(site, "log", lambda *a: None):
+        r = lambda linhas: sorted(filtro(pd.DataFrame(linhas, columns=cols)).itertuples(index=False, name=None))
+        caso("site: as primeiras notas de 2027 esperam o primeiro salário do ano na Casa", r(base + novas) == sorted(base))
+        com = base + novas + [("sen-7", 2027, 1, "salario", 46366.19)]
+        caso("site: com o primeiro salário do Senado, 2027 entra no Senado e continua esperando na Câmara", r(com) == sorted(l for l in com if not (l[0] == "dep-1" and l[1] == 2027)))
+        caso("site: sem nada do ano novo, nada muda", r(base) == sorted(base))
+
+
 def executar():
     falhas, total = [], 0
 
@@ -475,7 +490,7 @@ def executar():
         total += 1
         if not ok:
             falhas.append(nome)
-    for grupo in (_regra, _camara, _senado, _atividade, _assembleias, _tce_rj):
+    for grupo in (_regra, _camara, _senado, _atividade, _assembleias, _tce_rj, _site):
         try:
             grupo(caso)
         except Exception as e:  # noqa: BLE001 - um grupo que quebra é falha, e os outros rodam

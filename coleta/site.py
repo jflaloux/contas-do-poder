@@ -383,12 +383,31 @@ def anos_do_site(anos):
     return [str(a) for a in sorted(set(anos) | set(range(min(anos, default=2023), hoje_brasil().year + 1)))]
 
 
+def sem_ano_sem_salario(lanc):
+    """Os lançamentos sem o ano que começou, em cada Casa do Congresso, enquanto ela não tem nenhum salário dele: as primeiras notas
+    da cota de janeiro saem antes do primeiro salário do ano, e a página do deputado ou senador teria o ano novo com R$ 0 no
+    salário (e o de quem não tem 2025 abriria nele). Os valores continuam na base e entram, no ano e no "Mandato todo", com o
+    primeiro salário. Os anos anteriores não mudam."""
+    fica = pd.Series(True, index=lanc.index)
+    for prefixo, casa in (("dep-", "Câmara"), ("sen-", "Senado")):
+        da_casa = lanc.id_politico.str.startswith(prefixo)
+        com_salario = lanc.ano[da_casa & (lanc.categoria == "salario") & (lanc.valor > 0)]
+        if not len(com_salario):
+            continue
+        novos = da_casa & (lanc.ano > com_salario.max())
+        if novos.any():
+            log(f"Site: {casa}, {int(novos.sum())} lançamentos de {', '.join(map(str, sorted(set(lanc.ano[novos].astype(int)))))} "
+                "(R$ {:,.2f}) esperam o primeiro salário do ano para entrar no site".format(float(lanc.valor[novos].sum())))
+            fica &= ~novos
+    return lanc[fica]
+
+
 def executar():
     politicos = padronizar.ministro_fora_se_no_congresso(ler_json(PROCESSADOS / "politicos.json"))
     meta = ler_json(PROCESSADOS / "metadados.json")
     lanc = pd.read_csv(PROCESSADOS / "lancamentos.csv.gz")
     equipe = pd.read_csv(PROCESSADOS / "equipe.csv")
-    lanc = _sem_pagamento_fora_do_mandato(lanc)
+    lanc = sem_ano_sem_salario(_sem_pagamento_fora_do_mandato(lanc))
 
     # Quem tem dois cargos (ministro que é deputado ou senador): um registro "tudo junto" que soma os dois sem
     # contar nada duas vezes. Entra tudo do Congresso e, do governo, só o que vem do Portal da Transparência

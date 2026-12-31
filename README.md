@@ -357,7 +357,8 @@ Senado, verba das Assembleias de MS e SC, TCE-RJ), o do ano novo pode ainda não
 no log e na situação, até 28/02 de cada ano e enquanto a base não tiver nenhum dado do ano; depois, ou com dado do ano na base, é
 falha. Outro erro no ano corrente (403, 500, prazo esgotado, arquivo que não abre) é sempre falha, mas os anos anteriores são
 lidos e gravados. Em janeiro, o ano que acabou continua no prazo de releitura do ano corrente (`config.ANO_ABERTO`), e as páginas do
-ano novo por deputado não são pedidas. Teste, com o relógio simulado: `python3 -m coleta.testes_virada`.
+ano novo por deputado não são pedidas. No site, as primeiras notas do ano novo de cada Casa esperam o primeiro salário dela no ano
+(`site.sem_ano_sem_salario`), para a página não mostrar o ano com R$ 0 de salário; na base, elas entram na hora. Teste, com o relógio simulado: `python3 -m coleta.testes_virada`.
 
 ### Duas rodadas: nos EUA e no Brasil
 
