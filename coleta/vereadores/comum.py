@@ -262,12 +262,17 @@ def limpeza_de_cpfs(pasta):
     limpar_cpfs(pasta)
 
 
+# a limpeza troca o texto de células e nunca tira linha. Nomes que só o número separava ficam iguais, e a gravação segura
+# contaria menos entidades: com o motivo, ela grava, e um arquivo não para a rodada
+MOTIVO_LIMPEZA = "limpeza dos textos: só células, nenhuma linha"
+
+
 def limpar_cpfs(pasta):
     """Tira o CPF dos textos livres (fornecedor, nome, histórico...) e, quando os dígitos verificadores batem, do número
     do documento, em todos os CSVs de uma pasta de dados. Roda no fim de cada coleta, com erro ou não (limpeza_de_cpfs, em
     coleta/vereadores/__init__.py e coleta/assembleias/__init__.py), e no começo da montagem do site (limpar_pastas).
-    Devolve quantas células mudaram. Se a gravação segura recusar um arquivo, os outros passam pela limpeza, e o erro sobe no
-    fim: o que ficou é o arquivo de antes dela."""
+    Devolve quantas células mudaram. A gravação leva o motivo (MOTIVO_LIMPEZA): dois nomes que ficam iguais não são uma perda. Se
+    mesmo assim um arquivo não for gravado, os outros passam pela limpeza, e o erro sobe no fim: o que ficou é o de antes."""
     import csv
     from pathlib import Path
     csv.field_size_limit(10**9)
@@ -319,7 +324,7 @@ def limpar_cpfs(pasta):
                             linha[j] = ""
                             mudou += 1
         if mudou:
-            if gravar_linhas(arq, None, linhas, dicionarios=False, lineterminator="\n"):
+            if gravar_linhas(arq, None, linhas, dicionarios=False, lineterminator="\n", motivo=MOTIVO_LIMPEZA):
                 total += mudou
             else:
                 recusados.append(arq.name)
@@ -345,7 +350,7 @@ def limpar_pastas(pastas):
     if erros:
         raise RuntimeError(f"a limpeza de CPF falhou em {len(erros)} pasta(s): {'; '.join(erros)}")
     if total:
-        log(f"Limpeza de CPF nas pastas das capitais ou das Assembleias: {total} células mudadas")
+        log(f"Limpeza dos textos nas pastas das capitais ou das Assembleias: {total} células mudadas")
     return total
 
 

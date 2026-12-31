@@ -330,7 +330,8 @@ que os buscadores e as prévias de link leem, só muda num build feito nesse dia
     até as 16h59. Nesse dia, a coleta para às 17h25, o job acaba antes das 18h e o passo de salvar recusa o envio a partir das
     17h55, em cada tentativa.
   - **Para rodar em 06/01**, só à mão, com a opção `depois_da_posse`, e só se `/governadores` no ar já mostrar os 27 governadores.
-  - **Sem a rodada de 05/01**, a seguinte se faz à mão a partir de 07/01, sem esperar a de 12/01.
+  - **Sem a rodada de 05/01**, a seguinte se faz à mão de 07/01 até 10/01, sem esperar a de 12/01: o ensaio de 04/01 renova os
+    downloads guardados só por 7 dias.
   - **Nada de "Re-run"** em 05 e 06/01 numa execução criada antes do push de 02/01 (a de 29/12, que falhou, por exemplo): ele usa o
     workflow do commit antigo, sem a trava, e poderia enviar ao `main` no meio da virada. De 07/01 em diante, também não numa
     execução de 05/01: ela guarda o limite de tempo mais curto daquele dia. Nos dois casos, **Run workflow**.

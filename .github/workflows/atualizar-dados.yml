@@ -388,8 +388,8 @@ jobs:
           if [ "$COM_ERRO" -gt 3 ]; then
             falhou "$COM_ERRO causas de erro nas etapas (as que caíram pelo mesmo site contam uma vez): algo está errado com a rodada, nada será salvo"
           fi
-          # a limpeza de CPF antes da conferência, que também lê os CSVs: o relatório salvo é o dos arquivos que vão ser enviados
-          python coletar.py limpar || falhou "a limpeza de CPF nos textos falhou antes da conferência: nada será salvo"
+          # a limpeza dos textos antes da conferência, que também lê os CSVs: o relatório salvo é o dos arquivos que vão ser enviados
+          python coletar.py limpar || falhou "a limpeza dos textos falhou antes da conferência: nada será salvo"
           python coletar.py conferir --max-alertas 8 || falhou "a conferência com os sites oficiais passou do limite de alertas (veja dados/processados/conferencia.md, anexado à execução)"
 
       - name: Situação das fontes (no resumo desta execução)
@@ -402,9 +402,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          # a limpeza de CPF em todas as pastas das capitais e das Assembleias, antes de o Git levar os arquivos: também
+          # a limpeza dos textos em todas as pastas das capitais e das Assembleias, antes de o Git levar os arquivos: também
           # os CSVs de uma etapa interrompida (rotina/etapa-github.sh, timeout -k) passam por ela
-          limpar() { python coletar.py limpar || { echo "A limpeza de CPF nos textos falhou: nada será enviado." | tee "$RUNNER_TEMP/motivo.txt"; exit 1; }; }
+          limpar() { python coletar.py limpar || { echo "A limpeza dos textos falhou: nada será enviado." | tee "$RUNNER_TEMP/motivo.txt"; exit 1; }; }
           limpar
           # tudo o que a rodada grava em dados/ e site/ (dados/referencia inteira: em 27/10/2026, o histórico dos deputados da Câmara,
           # dados/referencia/camara_historico.json, mudou e ficou de fora da lista; o pull --rebase recusou "unstaged changes")

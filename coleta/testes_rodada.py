@@ -685,13 +685,13 @@ def _limpar(caso):
     from coleta.vereadores import comum as vc
     limpar, numero = getattr(coletar, "limpar", None), _numero_inventado("123456780")
 
-    def rodar(gravar=vc.gravar_linhas):
+    def rodar(gravar=vc.gravar_linhas, texto=f"mes,fornecedor,valor\n202611,LOJA {numero},10.5\n"):
         with tempfile.TemporaryDirectory() as tmp:
             pastas = [Path(tmp) / n for n in ("capital", "assembleia")]
             for p in pastas:
                 p.mkdir()
                 for arq in ("a.csv", "b.csv"):
-                    (p / arq).write_text(f"mes,fornecedor,valor\n202611,LOJA {numero},10.5\n", encoding="utf-8")
+                    (p / arq).write_text(texto, encoding="utf-8")
             erro = ""
             with mock.patch.object(coletar.vereadores, "CIDADES", [SimpleNamespace(PASTA=pastas[0])]), \
                     mock.patch.object(coletar.assembleias, "ESTADOS", [SimpleNamespace(PASTA=pastas[1])]), \
@@ -710,6 +710,38 @@ def _limpar(caso):
     erro, textos = rodar(lambda arq, *a, **k: False if arq.name == "a.csv" else de_verdade(arq, *a, **k))
     caso("limpar: a gravação recusada é erro (nada pode ser enviado), depois de limpar os outros arquivos",
          "recusou" in erro and "a.csv" in erro and numero not in erro and textos == [sujo, limpo] * 2)
+
+    # nomes que só o número separava ficam iguais: sem o motivo, a gravação segura contaria menos entidades e recusaria
+    from coleta import util
+    cabecalho, motivos = "ano_mes,fornecedor,valor\n", []
+    muitos = cabecalho + "".join(f"202611,LOJA {_numero_inventado(f'98765432{i}')},10.5\n" for i in range(10))
+
+    def anotando(arq, *a, **k):
+        motivos.append(k.get("motivo"))
+        return de_verdade(arq, *a, **k)
+
+    trocar = util._trocar
+
+    def disco_cheio(p):
+        if p["caminho"].name == "a.csv":
+            raise OSError("disco cheio")
+        return trocar(p)
+    with tempfile.TemporaryDirectory() as tmp:
+        with mock.patch.object(util, "_arquivo_eventos", lambda lugar: Path(tmp) / f"recusas_{lugar}.json"), \
+                mock.patch.object(util, "_eventos", None), mock.patch.object(util, "_recusas", []), \
+                mock.patch.object(util, "log", lambda *a, **k: None):
+            erro, textos = rodar(anotando, muitos)
+            caso("limpar: nomes que ficam iguais não são perda: o arquivo é gravado limpo, com todas as linhas, e a rodada segue",
+                 not erro and textos == [cabecalho + "202611,LOJA,10.5\n" * 10] * 4 and not util.ler_recusas())
+            arq = Path(tmp) / "x.json"
+            arq.write_text('{"v": 1}', encoding="utf-8")
+            motivo = next(iter(motivos), None)
+            caso("limpar: o motivo da limpeza não deixa passar um JSON com NaN", bool(motivo) and set(motivos) == {motivo}
+                 and util.gravar_json(arq, {"v": float("nan")}, motivo=motivo) is False and arq.read_text(encoding="utf-8") == '{"v": 1}')
+    with mock.patch.object(util, "_trocar", disco_cheio):
+        erro, textos = rodar()
+    caso("limpar: o erro de verdade ao gravar sobe (nada pode ser enviado), e o arquivo fica como estava",
+         "disco cheio" in erro and numero not in erro and textos == [sujo, sujo] * 2)
 
 
 def _estrutura(texto, caso):
