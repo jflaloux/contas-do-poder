@@ -1168,7 +1168,8 @@ def _so_o_comando_segura(caso):
     pastas = (("coleta", "*.py"), ("rotina", "*.py"), ("rotina", "*.sh"), (".github", "*.yml"), ("publicacao", "*.mjs"), ("site", "*.js"))
     codigo = {a.relative_to(G.RAIZ).as_posix(): a.read_text(encoding="utf-8")
               for a in [G.RAIZ / "coletar.py", *(a for pasta, tipo in pastas for a in (G.RAIZ / pasta).rglob(tipo))]}
-    for teste in [k for k in codigo if k == "coleta/testes_posse.py" or k.startswith("rotina/testes_")]:
+    # os testes ficam de fora: o do site (publicacao/testes/posse.mjs) chama o comando, só numa cópia temporária do projeto
+    for teste in [k for k in codigo if k in ("coleta/testes_posse.py", "publicacao/testes/posse.mjs") or k.startswith("rotina/testes_")]:
         codigo.pop(teste)
     comando, leem = "rotina/segurar_posse.py", {"coleta/governadores.py", "rotina/posse_2027.py"}
     caso("a marca do estado segurado só aparece no comando e em quem a lê", {k for k, v in codigo.items() if "posse_segurada" in v} == {comando, *leem})
