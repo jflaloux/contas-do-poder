@@ -3,15 +3,16 @@ dados. A lista do que sai está no README, "A virada de 06/01/2027".
 
 A trava da virada da posse: das 18h de 05/01/2027 ao fim de 06/01/2027 (Brasília), nenhuma rodada de dados roda nem envia nada
 ao main. A posse dos governadores se publica nessa noite (rotina/posse_2027.py), e a rodada semanal, marcada para a terça 05/01
-às 8h17, começou nas 13 vezes de 06/10 a 29/12/2026 de 4h22 a 21h45 depois da hora.
+às 8h17, começou nas 13 vezes de 06/10 a 29/12/2026 de 4h22 a 21h45 depois da hora. Por isso, a agendada não roda em hora nenhuma
+desses dois dias: a rodada de 05/01 só começa à mão.
 
 Este arquivo só decide se a rodada do GitHub começa (job "trava" do atualizar-dados.yml, em 05 e 06/01/2027 ou no ensaio): escreve
 em GITHUB_OUTPUT segue (sim ou nao), limite (minutos do job) e liberada (sim ou nao), e o motivo no resumo da execução. As outras
-partes são contas de data no próprio shell, para não dependerem dele: o primeiro passo do job da rodada (sem um "sim", não roda),
-o prazo da coleta, o envio ao main e a rodada do Brasil (rotina/semana-brasil.sh). Um erro aqui conta como "não roda".
+partes são contas de data no próprio shell, para não dependerem dele: o "não" à agendada, o primeiro passo do job da rodada (sem um
+"sim", não roda), o prazo da coleta, o envio ao main e a rodada do Brasil (rotina/semana-brasil.sh). Um erro aqui conta como "não
+roda". À 0h de 07/01/2027, tudo isso perde o efeito sozinho.
 
 Testes, com horas simuladas: python3 rotina/testes_trava_virada.py"""
-import json
 import os
 import sys
 from datetime import datetime, timedelta
@@ -35,42 +36,24 @@ def hoje_protegido(agora):
     return COMECO <= agora < FIM
 
 
-def outra_rodada(m):
-    """Já há outra rodada criada em 05/01, acabada ou não? None se a lista do GitHub não abre."""
-    base = {"Accept": "application/vnd.github+json"}
-    ficha = os.environ.get("GH_TOKEN")
-    for cab in ([{**base, "Authorization": f"Bearer {ficha}"}] if ficha else []) + [base]:
-        codigo, texto = m.baixar(P.RODADA, cab)
-        if codigo == 200 and texto.lstrip().startswith("{"):
-            dias = [datetime.fromisoformat(r["created_at"].replace("Z", "+00:00")).astimezone(P.BRASILIA).date()
-                    for r in json.loads(texto).get("workflow_runs", []) if str(r.get("id")) != os.environ.get("GITHUB_RUN_ID")]
-            return COMECO.date() in dias
-    return None
-
-
 def decidir(m, evento, retomada=False, liberar=False):
     """(segue, motivo, liberada). Fora das duas datas, sempre (True, "", False), sem olhar mais nada."""
     agora = m.agora()
     if not hoje_protegido(agora):
         return True, "", False
-    agendada = evento == "schedule"
+    if evento == "schedule":
+        return False, "em 05 e 06/01/2027 a rodada agendada não roda, por causa da posse; em 05/01 a rodada só começa à mão", False
     if agora >= PROTEGIDO:
-        if agendada or not liberar:
-            return False, ("das 18h de 05/01 ao fim de 06/01 nenhuma rodada roda, por causa da posse"
-                           + ("" if agendada else "; depois da conferência da posse, dá para liberar à mão, com a opção depois_da_posse")), False
+        if not liberar:
+            return False, ("das 18h de 05/01 ao fim de 06/01 nenhuma rodada roda, por causa da posse; depois da conferência da posse, "
+                           "dá para liberar à mão, com a opção depois_da_posse"), False
         if agora < P.PUBLICA:
             return False, "a posse ainda não foi publicada: só depois da 0h05 de 06/01 dá para liberar", False
         estado = P.ler_no_ar(m, P.eleitos(m.raiz))
         if estado[0] != "eleitos":
             return False, f"o site no ar ainda não mostra os 27 governadores da posse (/governadores {P.frase(estado)})", False
         return True, "liberada à mão: o site no ar já mostra os 27 governadores da posse", True
-    if agendada:
-        outra = outra_rodada(m)
-        if outra is None:
-            return False, "a lista das rodadas do GitHub não abriu, e não dá para saber se outra já começou hoje", False
-        if outra:
-            return False, "outra rodada já começou hoje", False
-    ultima = ULTIMA_RETOMADA if retomada and not agendada else ULTIMA
+    ultima = ULTIMA_RETOMADA if retomada else ULTIMA
     if agora >= ultima:
         return False, f"passou das {ultima:%Hh%M}: não acabaria com folga antes das 18h, quando começa a virada da posse", False
     return True, "tem de acabar antes das 18h: a coleta para às 17h25, e o envio, às 17h55", False
@@ -104,7 +87,7 @@ def comecar(m):
 
 
 def ensaiar(m):
-    """No resumo, o que a trava decidiria em cada hora da virada, com a lista de rodadas e o site de agora. Nunca libera a rodada."""
+    """No resumo, o que a trava decidiria em cada hora da virada, com o site de agora. Nunca libera a rodada."""
     class Simulado(type(m)):
         def agora(self):
             return self.hora

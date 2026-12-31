@@ -308,16 +308,18 @@ que os buscadores e as prévias de link leem, só muda num build feito nesse dia
   enviar nada; em 06/01, a partir de 0h05, `python3 rotina/posse_emergencia.py enviar <hash>` o envia, só ao GitHub, e confere no ar.
   É vazio porque basta chegar algo ao `main` depois da 0h, e assim não muda dado nem dá conflito; faltam só as datas do mapa do site,
   que a rodada seguinte põe. Se a tarefa já tiver publicado, o `main` andou, e o GitHub recusa o envio.
-- **As rodadas de dados param nessa virada** (`rotina/trava_virada.py`): das 18h de 05/01 ao fim de 06/01/2027, nenhuma rodada
-  roda nem envia nada ao `main`. A semanal é marcada para a terça 05/01 às 8h17, mas, nas 13 vezes de 06/10 a 29/12/2026,
-  começou de 4h22 a 21h45 depois da hora (as disparadas à mão, em até 8 segundos).
-  - **No GitHub**, um job curto (`trava`) decide antes da rodada. A agendada só roda até as 13h29 de 05/01 (18h, menos a rodada
-    mais longa já vista, 3h50, e 40 min de folga) e se nenhuma outra tiver começado nesse dia; senão, termina em verde, sem
-    coletar nem gravar cache, com o motivo no resumo. À mão: a completa, até as 13h29; a retomada, até as 16h59. Nesse dia, a
-    coleta para às 17h25, o job acaba antes das 18h e o passo de salvar recusa o envio a partir das 17h55, em cada tentativa.
+- **As rodadas de dados param nessa virada** (`rotina/trava_virada.py`): em 05/01/2027, a rodada só começa à mão; das 18h ao fim
+  de 06/01, nenhuma roda nem envia nada ao `main`. A semanal é marcada para a terça 05/01 às 8h17, mas, nas 13 vezes de 06/10 a
+  29/12/2026, começou de 4h22 a 21h45 depois da hora (as disparadas à mão, em até 8 segundos).
+  - **A agendada** não roda em hora nenhuma de 05 e 06/01, comece quando começar: um job curto (`trava`) vê a data e o que
+    disparou a execução, o job da rodada fica pulado, e ela termina sem erro, sem coletar nem gravar cache, com o motivo no resumo.
+  - **À mão, em 05/01**: a completa, até as 13h29 (18h, menos a rodada mais longa já vista, 3h50, e 40 min de folga); a retomada,
+    até as 16h59. Nesse dia, a coleta para às 17h25, o job acaba antes das 18h e o passo de salvar recusa o envio a partir das
+    17h55, em cada tentativa.
   - **Para rodar em 06/01**, só à mão, com a opção `depois_da_posse`, e só se `/governadores` no ar já mostrar os 27 governadores.
-  - **Se a trava falhar** nesses dois dias, a rodada não roda (acaba em vermelho no primeiro passo): a data é conferida também no
-    próprio shell do workflow. **Nos outros dias**, o job só olha a data, e a rodada segue com os mesmos prazos.
+  - **Se a trava falhar** nesses dois dias, a rodada à mão não roda (acaba em vermelho no primeiro passo): a data é conferida
+    também no próprio shell do workflow. **Nos outros dias**, o job só olha a data, e a rodada segue com os mesmos prazos; à 0h de
+    07/01, tudo isto perde o efeito sozinho.
   - **A rodada do Brasil** não roda em 05 nem em 06/01, nem com `--agora`; a que começou antes deixa o commit no Mac, com aviso.
   - **Para ensaiar:** **Atualizar dados** → **Run workflow** → `ensaiar_trava` mostra no resumo o que ela decidiria em cada hora;
     nenhuma rodada roda.

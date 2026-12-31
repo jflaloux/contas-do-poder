@@ -60,25 +60,33 @@ env:
   ETAPAS: ${{ inputs.etapas }}
 
 jobs:
-  # TEMPORÁRIO, sai em 08/01/2027 com a tarefa da posse (README, "A virada de 06/01/2027"): das 18h de 05/01 ao fim de 06/01,
-  # nenhuma rodada roda nem envia nada (rotina/trava_virada.py). Nos outros dias, este job só olha a data, e a rodada segue. Em 05
-  # e 06/01, sem o "sim" dele (também se ele falhar), a rodada para no primeiro passo
+  # TEMPORÁRIO, sai em 08/01/2027 com a tarefa da posse (README, "A virada de 06/01/2027"): em 05 e 06/01, a rodada agendada não
+  # roda em hora nenhuma, só a disparada à mão, e das 18h de 05/01 ao fim de 06/01 nenhuma roda nem envia nada
+  # (rotina/trava_virada.py). Nos outros dias, este job só olha a data, e a rodada segue. Em 05 e 06/01, sem o "sim" dele (também se
+  # ele falhar), a rodada à mão para no primeiro passo
   trava:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: read
-      actions: read  # a lista das rodadas do dia
     outputs:
-      segue: ${{ steps.decidir.outputs.segue }}
+      segue: ${{ steps.dia.outputs.segue || steps.decidir.outputs.segue }}
       limite: ${{ steps.decidir.outputs.limite }}
       liberada: ${{ steps.decidir.outputs.liberada }}
     steps:
-      # a hora de Brasília (UTC-3, sem depender da tabela de fusos do servidor)
+      # a hora de Brasília (UTC-3, sem depender da tabela de fusos do servidor). O "não" à agendada sai daqui, sem baixar o código
+      # nem rodar o script: a execução acaba sem erro, com o job da rodada pulado
       - name: Ver se é 05 ou 06/01/2027
         id: dia
         run: |
-          case "$(TZ='<-03>3' date +%Y%m%d)" in 20270105|20270106) echo "virada=sim" >> "$GITHUB_OUTPUT" ;; esac
+          case "$(TZ='<-03>3' date +%Y%m%d)" in 20270105|20270106)
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+              echo "segue=nao" >> "$GITHUB_OUTPUT"
+              echo "**Trava da posse:** em 05 e 06/01/2027 a rodada agendada não roda, por causa da posse; em 05/01 a rodada só começa à mão. Nada foi coletado nem gravado." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              echo "virada=sim" >> "$GITHUB_OUTPUT"
+            fi ;;
+          esac
 
       - name: Baixar o código
         if: ${{ steps.dia.outputs.virada == 'sim' || inputs.ensaiar_trava }}
@@ -92,7 +100,6 @@ jobs:
         id: decidir
         if: ${{ steps.dia.outputs.virada == 'sim' || inputs.ensaiar_trava }}
         env:
-          GH_TOKEN: ${{ github.token }}
           DEPOIS_DA_POSSE: ${{ inputs.depois_da_posse && 'true' || 'false' }}
           ENSAIAR_TRAVA: ${{ inputs.ensaiar_trava && 'true' || 'false' }}
         run: python3 rotina/trava_virada.py

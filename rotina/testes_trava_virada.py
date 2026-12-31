@@ -16,14 +16,16 @@ import trava_virada as T  # noqa: E402
 
 as_ = TP.as_
 A_MAO = "workflow_dispatch"
+# datas em que a trava já perdeu o efeito, mesmo que ninguém a tire do projeto
+PASSOU = [as_(7, 0, 1), as_(12, 8, 17), as_(4, 8, 17, ano=2028)]
 # quanto a rodada agendada das 8h17 demorou para começar, nas 13 terças de 06/10 a 29/12/2026 (registro do GitHub Actions)
 ATRASOS = ["5:55", "7:03", "4:22", "5:25", "7:10", "7:24", "8:35", "9:57", "21:45", "11:08", "17:45", "6:41", "7:35"]
 
 
 class Falso(P.Mundo):
-    """O relógio, a lista de rodadas e o site no ar são de mentira. rodadas=None: a lista não abre; "erro": a internet quebra."""
-    def __init__(self, agora, raiz, rodadas=(), no_ar=None, site=200):
-        self.hora, self.raiz, self.rodadas, self.no_ar, self.site = agora, raiz, rodadas, no_ar, site
+    """O relógio e o site no ar são de mentira. quebra: a internet dá erro."""
+    def __init__(self, agora, raiz, no_ar=None, site=200, quebra=False):
+        self.hora, self.raiz, self.no_ar, self.site, self.quebra = agora, raiz, no_ar, site, quebra
         self.log, self.resumos, self.pedidos = [], [], []
 
     def agora(self):
@@ -37,15 +39,10 @@ class Falso(P.Mundo):
 
     def baixar(self, url, cabecalhos=None):
         self.pedidos.append(url)
-        if self.rodadas == "erro":
+        if self.quebra:
             raise RuntimeError("quebrou")
-        if url.startswith(P.PAGINA):
-            return self.site, self.no_ar or ""
-        assert url == P.RODADA, url
-        if self.rodadas is None:
-            return 403, ""
-        return 200, json.dumps({"workflow_runs": [{"id": r[0], "created_at": r[1].astimezone(P.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                                                   "status": r[2] if len(r) > 2 else "completed"} for r in self.rodadas]})
+        assert url.startswith(P.PAGINA), url
+        return self.site, self.no_ar or ""
 
 
 def comecar(m, **amb):
@@ -53,9 +50,9 @@ def comecar(m, **amb):
     with tempfile.TemporaryDirectory() as tmp:
         saida = Path(tmp) / "saida"
         saida.write_text("")
-        nomes = ("GITHUB_EVENT_NAME", "GITHUB_RUN_ID", "GH_TOKEN", "RETOMAR", "DEPOIS_DA_POSSE", "ENSAIAR_TRAVA", "GITHUB_OUTPUT")
+        nomes = ("GITHUB_EVENT_NAME", "RETOMAR", "DEPOIS_DA_POSSE", "ENSAIAR_TRAVA", "GITHUB_OUTPUT")
         velhas = {k: os.environ.pop(k, None) for k in nomes}
-        os.environ.update({"GITHUB_OUTPUT": str(saida), "GITHUB_RUN_ID": "1", **amb})
+        os.environ.update({"GITHUB_OUTPUT": str(saida), **amb})
         try:
             assert T.comecar(m) == 0
         finally:
@@ -70,6 +67,14 @@ def passo(wf, nome):
     """O texto do run: do passo do workflow com esse nome, como o bash do GitHub o recebe."""
     corpo = re.search(r"- name: " + re.escape(nome) + r"\n(?:        .*\n)*?        run: \|\n((?:          .*\n|\n)+)", wf).group(1)
     return re.sub(r"(?m)^          ", "", corpo)
+
+
+def vale(expr, valores):
+    """Uma expressão ${{ }} do workflow, com os valores dados (o que falta é vazio)."""
+    e = re.sub(r"^\$\{\{|\}\}$", "", expr.strip()).replace("cancelled()", "False").replace("&&", " and ").replace("||", " or ")
+    e = re.sub(r"!(?!=)", " not ", e)
+    e = re.sub(r"\b(?:steps|needs|inputs)\.[\w.]+", lambda m: repr(valores.get(m.group(0), "")), e)
+    return eval(e.strip(), {"__builtins__": {}})  # noqa: S307 (o texto é o do próprio workflow)
 
 
 def executar():
@@ -100,31 +105,24 @@ def executar():
         muda = []
         for d in (as_(4, 23, 59), as_(7, 0), as_(12, 8, 17), as_(5, 19, ano=2028), as_(6, 3, ano=2028), as_(5, 19, ano=2026)):
             for evento, extras in (("schedule", {}), (A_MAO, {}), (A_MAO, {"RETOMAR": "true"}), (A_MAO, {"DEPOIS_DA_POSSE": "true"})):
-                m = mundo(d, rodadas="erro")
+                m = mundo(d, quebra=True)
                 if comecar(m, GITHUB_EVENT_NAME=evento, **extras) != {"segue": "sim", "limite": "355", "liberada": "nao"} or m.resumos or m.pedidos:
                     muda.append((d, evento, extras))
         caso(f"fora de 05 e 06/01/2027: segue, 355 min, sem internet {muda[:2]}", not muda and (T.COMECO, T.FIM) == (as_(5, 0), as_(7, 0)))
 
-        # --- a agendada
-        caso("agendada: roda cedo, sem outra no dia", segue(as_(5, 8, 17), "schedule") and segue(as_(5, 13, 29), "schedule"))
-        meia_hora = [as_(5, 13, 30) + timedelta(minutes=30 * i) for i in range(69)]
-        caso("agendada: das 13h30 de 05/01 ao fim de 06/01 nunca roda, nem com a opção de liberar e o site já trocado",
-             meia_hora[-1] == as_(6, 23, 30) and not any(segue(h, "schedule", liberar=lib, no_ar=depois) for h in meia_hora for lib in (False, True)))
+        # --- a agendada: em 05 e 06/01, em hora nenhuma
         chegadas = [as_(5, 8, 17) + timedelta(hours=int(a.split(":")[0]), minutes=int(a.split(":")[1])) for a in ATRASOS]
-        caso("agendada: com os 13 atrasos já vistos, só a das 12h39 rodaria", [c for c in chegadas if segue(c, "schedule")] == [as_(5, 12, 39)])
-        de_manha = [(9, as_(5, 8, 2))]
-        caso("agendada: com uma rodada à mão de manhã, nenhuma roda", not any(segue(c, "schedule", rodadas=de_manha) for c in [as_(5, 8, 17), *chegadas]))
-        # a fila (concurrency atualizar-dados): a que chega durante a da manhã só decide quando a outra acaba, e a lista já a traz acabada
-        na_fila = lambda agora, estado: segue(agora, "schedule", rodadas=[(1, as_(5, 9, 40), "in_progress"), (9, as_(5, 8, 2), estado), (3, as_(29, 15, ano=2026, mes=12))])
-        caso("agendada que chega às 9h40, durante a da manhã, e decide quando ela acaba (10h40, 12h30 ou 17h50): não roda",
-             not any(na_fila(as_(5, h, mi), e) for h, mi in ((10, 40), (12, 30), (17, 50)) for e in ("completed", "in_progress")))
-        caso("agendada: a própria execução e as dos outros dias não contam (04/01 às 23h30 já é dia 5 em UTC)",
-             segue(as_(5, 9), "schedule", rodadas=[(1, as_(5, 9)), (2, as_(4, 23, 30)), (3, as_(29, 15, ano=2026, mes=12))]))
-        caso("agendada: a de 0h10 de 05/01 conta", not segue(as_(5, 9), "schedule", rodadas=[(2, as_(5, 0, 10))]))
-        caso("agendada: sem a lista das rodadas, ou com erro nela, não roda", not segue(as_(5, 9), "schedule", rodadas=None) and not segue(as_(5, 9), "schedule", rodadas="erro"))
+        agendada = [*(as_(5, h, mi) for h, mi in ((8, 17), (12, 39), (13, 29), (17, 59))), as_(6, 0, 2), as_(6, 23, 50), *chegadas]
+        caso("os atrasos já vistos vão das 12h39 de 05/01 às 6h02 de 06/01", (min(chegadas), max(chegadas)) == (as_(5, 12, 39), as_(6, 6, 2)))
+        caso("agendada: em 05 e 06/01 não roda em hora nenhuma, nem com a opção de liberar e o site já trocado",
+             not any(segue(h, "schedule", liberar=lib, no_ar=depois) for lib in (False, True)
+                     for h in [*agendada, *(as_(5, 0) + timedelta(minutes=30 * i) for i in range(96))]))
+        m = mundo(as_(5, 8, 17), quebra=True)
+        caso("agendada: diz que em 05/01 a rodada só começa à mão, e decide sem internet", comecar(m, GITHUB_EVENT_NAME="schedule")["segue"] == "nao"
+             and "em 05/01 a rodada só começa à mão" in m.resumos[0] and not m.pedidos)
 
         # --- à mão
-        caso("à mão: roda de manhã, também com outra no dia e sem a lista", segue(as_(5, 8)) and segue(as_(5, 11), rodadas=de_manha) and segue(as_(5, 9), rodadas=None))
+        caso("à mão: roda de manhã, sem precisar da internet", segue(as_(5, 8), quebra=True) and segue(as_(5, 11), quebra=True))
         caso("à mão: a última hora é 13h29", segue(as_(5, 13, 29)) and not segue(as_(5, 13, 30)))
         caso("à mão, retomada: até as 16h59", segue(as_(5, 16, 59), retomar=True) and not segue(as_(5, 17), retomar=True))
         caso("à mão: na virada, não roda", not any(segue(h, retomar=r) for h in (as_(5, 18), as_(5, 23, 59), as_(6, 0, 6), as_(6, 12), as_(6, 23, 59)) for r in (False, True)))
@@ -157,7 +155,8 @@ def executar():
         m = mundo(as_(4, 15), no_ar=antes)
         s = comecar(m, GITHUB_EVENT_NAME=A_MAO, ENSAIAR_TRAVA="true")
         caso("ensaio: mostra as decisões e nunca deixa a rodada seguir", s["segue"] == "nao" and m.resumos[-1].count("\n| ") == 12
-             and "| 05/01 08h00 | roda | roda | roda | roda |" in m.resumos[-1] and "| 06/01 06h02 | não roda | não roda | não roda | não roda |" in m.resumos[-1])
+             and "| 05/01 08h00 | não roda | roda | roda | roda |" in m.resumos[-1]
+             and "| 04/01 20h00 | roda | roda | roda | roda |" in m.resumos[-1] and "| 06/01 06h02 | não roda | não roda | não roda | não roda |" in m.resumos[-1])
 
         # --- os trechos no shell, como estão nos dois arquivos, com a data de mentira
         wf = (P.RAIZ / ".github/workflows/atualizar-dados.yml").read_text(encoding="utf-8")
@@ -181,11 +180,11 @@ def executar():
         real = subprocess.run(["bash", "-c", "TZ='<-03>3' date -r 1799204700 +%Y%m%d%H%M 2>/dev/null || TZ='<-03>3' date -d @1799204700 +%Y%m%d%H%M"], capture_output=True, text=True).stdout
         caso("a hora de Brasília do shell é a certa neste sistema", real.strip() == as_(6, 0, 5).strftime("%Y%m%d%H%M") and int(as_(6, 0, 5).timestamp()) == 1799204700)
         horas = [as_(4, 0) + timedelta(minutes=47 * i) for i in range(154)] + [as_(5, 0), as_(5, 17, 54), as_(5, 17, 55), as_(5, 17, 59), as_(5, 18), as_(6, 23, 59), as_(7, 0),
-                                                                              as_(5, 19, ano=2026), as_(30, 9, ano=2026, mes=12), as_(5, 19, ano=2028), as_(6, 3, ano=2028)]
+                                                                              as_(5, 19, ano=2026), as_(30, 9, ano=2026, mes=12), as_(5, 19, ano=2028), as_(6, 3, ano=2028), *PASSOU]
         errado = lambda f: [h.isoformat() for h in horas if not f(h)][:3]
 
         ver = passo(wf, "Ver se é 05 ou 06/01/2027")
-        caso(f"workflow: a trava só trabalha em 05 e 06/01/2027 {(e := errado(lambda h: bash(ver, h)[::2] == (0, 'virada=sim' + chr(10) if T.hoje_protegido(h) else '')))}", not e)
+        caso(f"workflow: a trava só trabalha em 05 e 06/01/2027 {(e := errado(lambda h: bash(ver, h, GITHUB_EVENT_NAME=A_MAO) == (0, '', 'virada=sim' + chr(10) if T.hoje_protegido(h) else '')))}", not e)
         primeiro = passo(wf, "A virada da posse (só em 05 e 06/01/2027)")
         for saida, liberada in (("sim", "nao"), ("sim", "sim"), ("", ""), ("nao", "nao")):
             def certo(h):
@@ -221,7 +220,72 @@ def executar():
         caso("workflow: o job da trava só lê, não usa o cache e não roda robô", "contents: read" in trava and "write" not in trava and "cache" not in trava and "coletar.py" not in trava)
         caso("workflow: nos outros dias, o job da trava só olha a data", trava.count("- name:") == 4
              and trava.count("if: ${{ steps.dia.outputs.virada == 'sim' || inputs.ensaiar_trava }}") == 2 and trava.count("        if: ") == 3)
+        caso("workflow: só a trava e a rodada, e nenhum outro workflow começa por causa deste", re.findall(r"(?m)^  (\w+):$", wf[wf.index("\njobs:"):]) == ["trava", "atualizar"]
+             and not [a.name for a in (P.RAIZ / ".github/workflows").iterdir() if "workflow_run" in a.read_text(encoding="utf-8")])
         caso("workflow: a agenda da rodada não muda", re.findall(r'cron: "([^"]+)"', wf) == ["17 11 * * 2"])
+
+        funcao = re.search(r"(?m)^virada\(\) .*\n", mac).group(0)
+        comeco = funcao + re.search(r"(?m)^virada && .*\n", mac).group(0) + "echo RODOU\n"
+        no_mac = lambda h: bash(comeco, h, github=False)[:2]
+        envio_mac = funcao + "avisar() { echo \"AVISO $1\"; }\n" + re.search(r"(?m)^      virada && .*\n", mac).group(0) + "echo ENVIOU\n"
+
+        # --- a execução inteira, job por job e passo por passo, com as condições e os comandos que estão no workflow
+        def execucao(agora, evento, script="certo", **entradas):
+            """(como acaba a trava, a rodada e a execução; o que ficou no registro e no resumo). Como no GitHub: o job cujo if: é falso fica
+            pulado, sem nenhum passo (nem os de always()), e a execução com um job certo e outro pulado acaba certa."""
+            v, dito, certo, nomes = {f"inputs.{k}": x for k, x in entradas.items()}, "", True, []
+            for nome, corpo in re.findall(r"      - name: (.*)\n((?:        .*\n|\n)*)", trava):
+                se = re.search(r"(?m)^        if: (.*)$", corpo)
+                if not certo or (se and not vale(se.group(1), v)):
+                    continue
+                nomes.append(nome)
+                ident = re.search(r"(?m)^        id: (.*)$", corpo)
+                if nome == "Ver se é 05 ou 06/01/2027":
+                    rc, disse, gravou = bash(passo(wf, nome), agora, GITHUB_EVENT_NAME=evento)
+                    certo, dito = rc == 0, disse + gravou
+                    saidas = dict(l.split("=", 1) for l in gravou.splitlines() if re.match(r"\w+=", l))
+                elif nome == "Decidir se a rodada pode rodar agora":
+                    m = mundo(agora, no_ar=antes)
+                    amb = {"GITHUB_EVENT_NAME": evento, "ENSAIAR_TRAVA": str(entradas.get("ensaiar_trava", False)).lower()}
+                    certo, saidas = script == "certo", comecar(m, **amb) if script == "certo" else {}
+                    dito += "".join(m.resumos)
+                else:
+                    assert nome in ("Baixar o código", "Testes da trava (só no ensaio dela)"), nome
+                    continue
+                v |= {f"steps.{ident.group(1)}.outputs.{k}": x for k, x in saidas.items()}
+            for k, expr in re.findall(r"(?m)^      (\w+): (\$\{\{ .* \}\})$", trava[trava.index("    outputs:"):trava.index("    steps:")]):
+                v[f"needs.trava.outputs.{k}"] = vale(expr, v)
+            if not vale(re.search(r"(?m)^    if: (.*)$", rodada).group(1), v):
+                como = "pulada"
+            else:
+                rc, disse, gravou = bash(primeiro, agora, SEGUE=v["needs.trava.outputs.segue"], LIBERADA=v["needs.trava.outputs.liberada"])
+                como, dito = "parou no 1º passo" if rc else "rodou", dito + disse + gravou
+                minutos = re.search(r"(?m)^    timeout-minutes: (.*)$", rodada).group(1).replace("fromJSON", "")
+                v["minutos"] = int(vale(minutos, v))
+            return ("certa" if certo else "falhou", como, "certa" if certo and como != "parou no 1º passo" else "falhou"), dito, v.get("minutos"), nomes
+
+        ruins = []
+        for h in agendada:
+            for script in ("certo", "com erro ou ausente"):
+                fim, dito, _, nomes = execucao(h, "schedule", script)
+                if fim != ("certa", "pulada", "certa") or dito.count("em 05/01 a rodada só começa à mão. Nada foi coletado nem gravado.") != 2 or nomes != ["Ver se é 05 ou 06/01/2027"]:
+                    ruins.append((h.isoformat(), script, fim))
+        caso(f"execução agendada em 05/01 ou começada só em 06/01 (0h02, 6h02, 23h50): a rodada fica pulada, a execução acaba sem erro e diz o motivo no registro e no resumo {ruins[:2]}", not ruins)
+        caso("execução à mão em 05/01 às 8h: a trava diz sim, e a rodada roda, com o job até as 18h", execucao(as_(5, 8), A_MAO)[0] == ("certa", "rodou", "certa")
+             and execucao(as_(5, 13, 0), A_MAO)[2] == 299)
+        caso("execução à mão em 05/01 às 13h30 e em 06/01: pulada, sem erro", all(execucao(h, A_MAO)[0] == ("certa", "pulada", "certa") for h in (as_(5, 13, 30), as_(5, 23), as_(6, 9))))
+        caso("execução à mão em 05/01 com o script quebrado: a rodada para no 1º passo", execucao(as_(5, 8), A_MAO, "quebrado")[0] == ("falhou", "parou no 1º passo", "falhou"))
+        caso("execução do ensaio da trava, em qualquer dia: a rodada fica pulada", all(execucao(h, A_MAO, ensaiar_trava=True)[0][1] == "pulada" for h in (as_(4, 15), as_(5, 8), as_(12, 8))))
+
+        # --- a trava perde o efeito sozinha à 0h de 07/01/2027 (e antes de 05/01 não tem nenhum): todas as partes, uma por uma
+        for h in (as_(4, 8, 17), as_(4, 23, 59), *PASSOU):
+            normal = int(h.timestamp()) + 325 * 60
+            certo = all((
+                *(comecar(mundo(h, quebra=True), GITHUB_EVENT_NAME=ev) == {"segue": "sim", "limite": "355", "liberada": "nao"} for ev in ("schedule", A_MAO)),
+                *(execucao(h, ev, script) == (("certa", "rodou", "certa"), "", 355, ["Ver se é 05 ou 06/01/2027"]) for ev in ("schedule", A_MAO) for script in ("certo", "com erro ou ausente")),
+                bash(prazo, h) == (0, "", f"PRAZO_FIM={normal}\n"), bash(envio, h, LIBERADA="")[:2] == (0, "ENVIOU\n"), no_mac(h) == (0, "RODOU\n"),
+                bash(envio_mac, h, github=False)[:2] == (0, "ENVIOU\n")))
+            caso(f"{h:%d/%m/%Y %Hh%M}: agendada e à mão rodam como sempre, também sem o script; prazo, envio e rodada do Brasil iguais", certo)
 
         # o job da trava com o script de verdade quebrado, ausente ou parado: não há "sim" nenhum
         script = (P.RAIZ / "rotina/trava_virada.py").read_text(encoding="utf-8")
@@ -239,12 +303,8 @@ def executar():
             caso(f"script {nome}: nenhuma saída, e o 1º passo da rodada recusa", rc not in (0,) and saida.read_text() == "" and bash(primeiro, as_(5, 9), SEGUE="", LIBERADA="")[0] == 1)
 
         # --- a rodada do Brasil
-        funcao = re.search(r"(?m)^virada\(\) .*\n", mac).group(0)
-        comeco = funcao + re.search(r"(?m)^virada && .*\n", mac).group(0) + "echo RODOU\n"
-        no_mac = lambda h: bash(comeco, h, github=False)[:2]
         caso(f"Mac: não roda em 05 nem em 06/01/2027 {(e := errado(lambda h: (no_mac(h) == (0, 'RODOU' + chr(10))) is not T.hoje_protegido(h) and no_mac(h)[0] == 0))}", not e)
-        envio = funcao + "avisar() { echo \"AVISO $1\"; }\n" + re.search(r"(?m)^      virada && .*\n", mac).group(0) + "echo ENVIOU\n"
-        caso(f"Mac: não envia nos dois dias, com aviso {(e := errado(lambda h: bash(envio, h, github=False)[:2] == ((1, 'AVISO Rodada sem envio' + chr(10)) if T.hoje_protegido(h) else (0, 'ENVIOU' + chr(10)))))}", not e)
+        caso(f"Mac: não envia nos dois dias, com aviso {(e := errado(lambda h: bash(envio_mac, h, github=False)[:2] == ((1, 'AVISO Rodada sem envio' + chr(10)) if T.hoje_protegido(h) else (0, 'ENVIOU' + chr(10)))))}", not e)
         caso("Mac: vem antes de mexer no Git e vale também com --agora", mac.index("\nvirada && ") < mac.index('if [ "$AGORA" = 0 ]') < mac.index("git fetch"))
         caso("Mac: está antes do único push", mac.count("git push --quiet") == 1 and mac.index("for tentativa in 1 2 3") < mac.index("      virada && ") < mac.index("git push --quiet"))
 
