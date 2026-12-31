@@ -21,7 +21,7 @@ from unittest import mock
 import pandas as pd
 import requests
 
-from . import ano_novo, atividade, camara, conferir, config, onde, senado, site, util
+from . import ano_novo, assembleias, atividade, camara, conferir, config, onde, senado, site, util
 from .assembleias import ms, sc
 from .tce import comum as tce_comum
 from .tce import rj
@@ -509,6 +509,77 @@ def _assembleias(caso):
         caso(f"{casa}: 500 em 2027 com notas dele já gravadas: elas ficam, e 2026 é relido", bool(erro) and soma == {**ate_2026, 2027: 7.0})
 
 
+def _limpeza_dos_textos(caso):
+    """MS e SC gravam o CSV e só depois terminam com erro (Leitura.terminar): a limpeza dos textos livres tem de rodar assim
+    mesmo. O laço de verdade das Assembleias (assembleias.coletar) com os dois robôs de verdade; o CPF é inventado, montado aqui."""
+    d = list(range(1, 10))
+    for n in (9, 10):
+        d.append(sum(d[i] * (n + 1 - i) for i in range(n)) * 10 % 11 % 10)
+    cpf = "".join(map(str, d))
+    com_pontos = f"{cpf[:3]}.{cpf[3:6]}.{cpf[6:9]}-{cpf[9:]}"
+    linha = {ms: ("Deputado;Ano;Mês;Categoria;CPF/CNPJ;Fornecedor;Documento;Emissão;Valor (R$);Comprovante",
+                  lambda a: f"DEP. ANA;{a};Janeiro;Telefone;{com_pontos};FULANO DE TAL {cpf};{cpf};04/02/{a};10,00;http://x"),
+             sc: ("Verba;Descrição;Conta;Favorecido;Data de Referência;Valor",
+                  lambda a: f"TELEFONE;Conta de {com_pontos};Ana;FULANO DE TAL {cpf};01/01/{a};10,00")}
+
+    def rodada(mod, gravar=None, antes=False):
+        def responder(url, params):
+            ano = int((params or {}).get("ano") or url.rsplit("/", 1)[1])
+            return _resposta(500, url=url) if ano == 2027 else _resposta(conteudo=f"{linha[mod][0]}\n{linha[mod][1](ano)}\n", url=url)
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            pasta = tmp / "pasta"
+            pasta.mkdir()
+            arq = pasta / ("ceap_notas.csv" if mod is ms else "gastos_gabinete.csv")
+            if antes:
+                arq.write_text(f"ano,mes,deputado,fornecedor,valor\n2025,1,Ana,FULANO DE TAL {cpf},10.0\n", encoding="utf-8")
+            relogio = mock.Mock(strftime=lambda f, *a: JAN.strftime(f), time=time.time)
+            trocas = [(mod, "PASTA", pasta), (mod, "_sessao", lambda: _Sessao(responder)), (mod, "dormir", lambda *a: None), (mod, "time", relogio),
+                      (mod.comum, "gravar_em_exercicio", lambda *a, **k: None), (assembleias, "ESTADOS", [mod]), (assembleias, "log", lambda *a: None),
+                      (assembleias, "executar_site", lambda *a, **k: None), (onde, "_arquivo", lambda lugar: tmp / f"coletas_{lugar}.json"),
+                      (onde, "LUGAR", "exterior"), (onde, "pular", lambda *a: False), (util, "_arquivo_eventos", lambda lugar: tmp / f"recusas_{lugar}.json"),
+                      (util, "_eventos", None), (util, "_recusas", []), (util, "log", lambda *a: None)]
+            trocas += [(sc, "_em_exercicio", lambda: []), (sc, "_na_folha", lambda: [])] if mod is sc else []
+            trocas += [(mod, "gravar_csv", lambda *a, **k: gravar(util.gravar_csv, *a, **k))] if gravar else []
+            with _ambiente(tmp, [mod]), ExitStack() as p:
+                for alvo, nome, valor in trocas:
+                    p.enter_context(mock.patch.object(alvo, nome, valor))
+                try:
+                    assembleias.coletar()
+                    saiu = None
+                except BaseException as e:  # noqa: BLE001 - o TempoEsgotado para a rodada
+                    saiu = e
+                textos = {a.name: a.read_text(encoding="utf-8") for a in pasta.iterdir()}  # também o temporário que tivesse ficado
+                reg = json.loads((tmp / "coletas_exterior.json").read_text(encoding="utf-8")) if (tmp / "coletas_exterior.json").exists() else {}
+                return textos, (reg.get(f"assembleias/{mod.__name__.rsplit('.', 1)[1]}") or {}), saiu
+
+    def limpo(textos):
+        return list(textos) and not any(cpf in x or com_pontos in x for x in textos.values()) and all("FULANO DE TAL" in x for x in textos.values())
+
+    def grava_e_cai(erro):
+        def gravar(de_verdade, *a, **k):
+            de_verdade(*a, **k)
+            raise erro
+        return gravar
+
+    def cai_no_meio(de_verdade, df, caminho, **k):
+        def escrever(tmp):
+            df.head(1).to_csv(tmp, index=False)  # uma parte já está no disco
+            raise OSError("disco cheio (teste)")
+        return util.gravar_com(caminho, escrever, tipo="csv")
+    for mod, casa in ((ms, "Alems"), (sc, "Alesc")):
+        textos, reg, saiu = rodada(mod)
+        caso(f"limpeza ({casa}): com 500 em 2027, o CSV gravado com 2025 e 2026 sai limpo, com a falha registrada",
+             limpo(textos) and saiu is None and reg.get("falhas") == 1 and "AnoCorrenteFalhou" in reg.get("ultimo_erro", ""))
+        textos, reg, saiu = rodada(mod, grava_e_cai(RuntimeError("erro qualquer (teste)")))
+        caso(f"limpeza ({casa}): um erro qualquer logo depois de gravar também sai limpo", limpo(textos) and saiu is None and "erro qualquer" in reg.get("ultimo_erro", ""))
+        textos, reg, saiu = rodada(mod, cai_no_meio, antes=True)
+        caso(f"limpeza ({casa}): o erro no meio da gravação não deixa o arquivo pela metade, e o anterior sai limpo",
+             limpo(textos) and len(textos) == 1 and "disco cheio" in reg.get("ultimo_erro", ""))
+        textos, reg, saiu = rodada(mod, grava_e_cai(util.TempoEsgotado("prazo (teste)")))
+        caso(f"limpeza ({casa}): o prazo esgotado depois de gravar sai limpo, e continua parando a rodada", limpo(textos) and isinstance(saiu, util.TempoEsgotado))
+
+
 def _tce_rj(caso):
     reg = lambda ano, mes: {"Ente": "NITEROI", "Anomes": f"{ano}{mes:02d}", "UnidadeGestora": "CAMARA NITEROI", "SituacaoFuncional": "Agente Político",
                             "Quantidade": 21, "Remuneracao": 100.0}
@@ -564,7 +635,7 @@ def executar():
         total += 1
         if not ok:
             falhas.append(nome)
-    for grupo in (_regra, _camara, _senado, _atividade, _assembleias, _tce_rj, _site):
+    for grupo in (_regra, _camara, _senado, _atividade, _assembleias, _limpeza_dos_textos, _tce_rj, _site):
         try:
             grupo(caso)
         except Exception as e:  # noqa: BLE001 - um grupo que quebra é falha, e os outros rodam
