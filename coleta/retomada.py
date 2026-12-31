@@ -5,9 +5,9 @@
 
 O pacote (trabalho.tgz + manifesto.json) vai para o CACHE do GitHub Actions (chave trabalho-<número da rodada>), nunca para um
 artefato: o artefato de um repositório público pode ser baixado por qualquer conta do GitHub, e o pacote leva `dados/brutos/`
-(intermediários que não vão para o Git, com o que a fonte publica, como o CPF mascarado do Portal da Transparência). O cache só
-é lido pelas rodadas do próprio repositório. Nada disto publica: quem publica é só o `git push` do passo de salvar, depois da
-conferência.
+(intermediários que não vão para o Git, com o que a fonte publica, como o CPF mascarado do Portal da Transparência). O cache não
+aparece para baixar na página da execução, mas pode ser lido por outras execuções do repositório: não é lugar para dado
+reservado. Nada disto publica no site: quem publica é só o `git push` do passo de salvar, depois da conferência.
 
 O que entra: os arquivos de `dados/` e `site/` diferentes do commit em que a rodada começou (INICIO_SHA; alterados, novos e
 apagados, comitados ou não) e `dados/brutos/`. Na restauração, o pacote é validado antes de qualquer extração (só arquivos

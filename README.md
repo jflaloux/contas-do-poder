@@ -136,9 +136,10 @@ conferência fica anexado em cada execução.
 - **Ponto de retomada:** depois das etapas essenciais (padronizar, site, situação) e **antes** da conferência e do Git, o
   passo `python -m coleta.retomada guardar` empacota o que a rodada produziu (arquivos de `dados/` e `site/` diferentes
   do commit em que a rodada começou, comitados ou não, apagados inclusive, mais `dados/brutos`) e o workflow o envia ao
-  **cache privado do repositório** (chave `trabalho-<número da rodada>`; some se ficar 7 dias sem uso). Não é artefato: o
-  artefato de um repositório público pode ser baixado por qualquer conta do GitHub, e o pacote leva `dados/brutos`
-  (intermediários que não vão para o Git). O único artefato público é o relatório da conferência. Assim, um estouro do
+  **cache do GitHub Actions** (chave `trabalho-<número da rodada>`; pela documentação do GitHub, some se ficar 7 dias sem uso).
+  Não é artefato: o artefato de um repositório público pode ser baixado por qualquer conta do GitHub, e o pacote leva
+  `dados/brutos` (intermediários que não vão para o Git). O cache pode ser lido por outras
+  execuções do repositório: não é lugar para dado reservado. O único artefato público é o relatório da conferência. Assim, um estouro do
   limite do job durante a conferência ou o Git não perde a coleta. Os downloads vão no cache de downloads, à parte.
 - **Ponto de retomada parcial:** o mesmo pacote, guardado também antes dos Tribunais de Contas (chave
   `trabalho-<número da rodada>-parcial`). Quando o próprio GitHub derruba a rodada ("internal error"; em 08/12/2026, depois
@@ -240,7 +241,12 @@ coleta passou a ser em etapas.
 
 **Arquivos do TSE:** os zips do TSE (`cdn.tse.jus.br`: candidaturas de 2022, 2024 e 2026 e bens declarados) passam por
 `util.arquivo_eleitoral`: ficam no cache e são baixados de novo depois do prazo de cada robô (30 dias nos municípios e
-nos bens, 60 nas capitais; sem prazo nas Assembleias e nos Tribunais de Contas). Se a atualização falhar (403, site fora
+nos bens, 60 nas capitais; sem prazo nas Assembleias e nos Tribunais de Contas). O cache guarda só as colunas usadas
+(`util.COLUNAS_TSE`): as outras saem antes de o arquivo ser gravado, e a cópia de antes desta regra (12/2026) é acertada no
+lugar, sem baixar de novo e com a mesma data, no começo de qualquer etapa do `coletar.py`. Robô que precisar de outra coluna:
+acrescentar lá e trocar o nome do arquivo no cache. Arquivo novo com defeito no meio, ou sem nenhuma coluna conhecida, não
+substitui a cópia: a falha vai para a situação, na linha do TSE (`federal/tse`, que só existe enquanto a falha dura), com a
+data da cópia que ficou, e não conta alerta na conferência. Teste: `python3 -m coleta.testes_tse_cache`. Se a atualização falhar (403, site fora
 do ar, resposta que não é zip ou zip que não abre) e houver uma cópia, fica a cópia, com aviso no log. Cópia que não abre
 (zip cortado ou estragado no cache, `util.zip_abre`) não conta como cópia; e, nas capitais, o zip que abre mas não se lê
 (estragado no meio) também dá lugar à cópia do Git (abaixo). 403 ao robô é bloqueio: com a cópia,

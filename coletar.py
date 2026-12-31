@@ -59,7 +59,7 @@ import sys
 from coleta import (assembleias, atividade, bens, camara, conferir, enderecos, executivo, fotos, governadores, indice, municipios, onde, padronizar, prefeituras,
                     judiciario, renda, senado, site, situacao, tce, vereadores)
 from coleta.config import FIM_LEGISLATURA, LEGISLATURA, LEGISLATURA_ENCERRADA
-from coleta.util import TempoEsgotado, definir_prazo, log
+from coleta.util import TempoEsgotado, acertar_cache_tse, definir_prazo, log
 
 def _site():
     resultado = site.executar()
@@ -162,6 +162,7 @@ def main():
               if args.etapa == "tudo" else [args.etapa])
     atual = args.etapa
     try:
+        acertar_cache_tse()  # as cópias antigas do TSE ficam só com as colunas usadas
         if args.etapa in ("brasil", "montar"):
             (rodada_brasil if args.etapa == "brasil" else montar)()
             return

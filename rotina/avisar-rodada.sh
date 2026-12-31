@@ -18,7 +18,7 @@ MOTIVO="um passo falhou antes de salvar (veja os passos em vermelho)"
 [ -s "$TEMP/motivo.txt" ] && MOTIVO="$(head -c 400 "$TEMP/motivo.txt" | tr '\n' ' ')"
 LINHA="NADA FOI SALVO e o site no ar não mudou: $MOTIVO."
 if [ "${TRABALHO_GUARDADO:-nao}" = "sim" ]; then
-  LINHA="$LINHA O trabalho da coleta foi guardado no cache do repositório (chave trabalho-${GITHUB_RUN_ID:-?}; privado, some se ficar 7 dias sem uso) e os downloads no cache de downloads. Para continuar sem coletar de novo, depois de consertar o que falhou: Actions > Atualizar dados > Run workflow, marque \"retomar\" e ponha run_id = ${GITHUB_RUN_ID:-?}."
+  LINHA="$LINHA O trabalho da coleta foi guardado no cache do repositório (chave trabalho-${GITHUB_RUN_ID:-?}; some se ficar 7 dias sem uso) e os downloads no cache de downloads. Para continuar sem coletar de novo, depois de consertar o que falhou: Actions > Atualizar dados > Run workflow, marque \"retomar\" e ponha run_id = ${GITHUB_RUN_ID:-?}."
 else
   LINHA="$LINHA O trabalho da coleta não foi guardado (a rodada parou antes dela ou o pacote não pôde ser feito); rode de novo."
 fi
