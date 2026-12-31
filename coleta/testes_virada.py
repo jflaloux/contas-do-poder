@@ -218,6 +218,15 @@ def _camara(caso):
         caso(f"Câmara: {nome} no arquivo de 2027 com a cota dele já na base é falha, e 2027 fica como na base",
              isinstance(erro, ano_novo.AnoCorrenteFalhou) and soma == {**inteira, 2027: 80.5} and not aviso)
 
+    # respostas com código 200 que não são o arquivo de 2027, e o redirecionamento sem fim
+    nota = "1;10;57;2027;1;TELEFONIA;80,5;0;80.5\n"
+    for nome, resposta in (("arquivo cortado", _zip(f"{CAB_COTA}\n" + nota * 99)[:-40]),
+                           ("arquivo com uma coluna de outro nome", _zip(CAB_COTA.replace("vlrLiquido", "valorLiquido") + "\n" + nota)),
+                           ("redirecionamento sem fim", requests.TooManyRedirects("x"))):
+        erro, _, _, soma, faltam = rodada(resposta)
+        caso(f"Câmara: {nome} em 2027 é falha com o nome da fonte, com 2026 lido e gravado",
+             isinstance(erro, ano_novo.AnoCorrenteFalhou) and "cota parlamentar de 2027" in str(erro) and soma == inteira and not faltam)
+
     # o que já estava no cache: as páginas e os arquivos de 2026 lidos em 29/12 (7 dias antes) são lidos de novo; os de 2025, não
     def lidos_em_29_12(tmp):
         velho = time.time() - 7 * 86400
@@ -266,7 +275,7 @@ def _senado(caso):
                 return _resposta(conteudo=json.dumps([nota(ano, 100.0)]))
             if isinstance(de_2027, Exception):
                 raise de_2027
-            return _resposta(conteudo=json.dumps(de_2027))
+            return _resposta(conteudo=de_2027 if isinstance(de_2027, bytes) else json.dumps(de_2027))
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             _base(tmp / "processados", base)
@@ -286,10 +295,12 @@ def _senado(caso):
     erro, aviso, feitas, soma, _ = rodada(_erro(404, url))
     caso(f"Senado: em 05/01, sem a CEAPS de 2027, a coleta termina sem erro, com a folha e os recursos ({erro!r:.60})",
          erro is None and feitas == tudo and soma == inteira and "(CEAPS) de 2027" in aviso)
-    for nome, r in (("500", _erro(500, url)), ("resposta que não é lista", {"erro": "x"})):
+    for nome, r in (("500", _erro(500, url)), ("resposta que não é lista", {"erro": "x"}), ("uma página", b"<html>fora do ar</html>"),
+                    ("arquivo cortado", json.dumps([nota(2027, 9.0)] * 9).encode()[:-20]), ("lista com um campo de outro nome", [{"codigoSenador": 7, "ano": 2027, "mes": 1, "tipoDespesa": "Aluguel", "valorReembolsado": 9.0}]),
+                    ("lista de textos", ["a", "b"]), ("redirecionamento sem fim", requests.TooManyRedirects("x"))):
         erro, _, feitas, soma, _ = rodada(r)
-        caso(f"Senado: {nome} na CEAPS de 2027 é falha, com 2026, a folha e os recursos gravados",
-             isinstance(erro, ano_novo.AnoCorrenteFalhou) and feitas == tudo and soma == inteira)
+        caso(f"Senado: {nome} na CEAPS de 2027 é falha com o nome da fonte, com 2026, a folha e os recursos gravados",
+             isinstance(erro, ano_novo.AnoCorrenteFalhou) and "(CEAPS) de 2027" in str(erro) and feitas == tudo and soma == inteira)
     caso("Senado: a CEAPS de 2027 vazia não é falha", rodada([])[0] is None and rodada([])[3] == inteira)
     caso("Senado: a CEAPS de 2027 com uma nota entra", rodada([nota(2027, 9.0)])[3] == {**inteira, 2027: 9.0})
     erro, _, _, soma, _ = rodada(_erro(500, url), [("sen-7", 2027, 1, "cota_parlamentar", "Aluguel", 9.0)])
@@ -379,8 +390,10 @@ def _atividade(caso):
     erro, _, ana, _ = rodada({"eventos": _erro(500, url)}, presencas_2027=True)
     caso("atividade: 500 nos eventos de 2027 com a presença dele já gravada: os dias gravados continuam",
          bool(erro) and ana.get("pa", {}).get("2027", [0])[0] == 1)
-    erro, _, ana, _ = rodada({"eventos": "<html>fora do ar</html>"})
-    caso("atividade: uma página no lugar do CSV de 2027 é falha, com 2026 gravado", bool(erro) and ana.get("pr") == [4, 4, 0, 0])
+    for conjunto, nome in (("eventos", "eventos da Câmara"), ("proposicoes", "proposições da Câmara"), ("proposicoesAutores", "autores das proposições")):
+        erro, _, ana, _ = rodada({conjunto: "<html>fora do ar</html>"})
+        caso(f"atividade: uma página no lugar do CSV de {conjunto} de 2027 é falha com o nome da fonte, com 2026 gravado",
+             f"{nome} de 2027" in str(erro) and ana.get("pr") == [4, 4, 0, 0] and ana.get("pj") == {"PL": [4, 0, 0, 0, 0]})
 
 
 # ---------------------------------------------------------------- Assembleias de MS e SC e TCE-RJ
@@ -462,9 +475,11 @@ def _tce_rj(caso):
                 return erro, aviso, sorted(pd.read_csv(arq).ano_mes) if arq.exists() else []
     erro, aviso, meses = rodada(404)
     caso(f"TCE-RJ: em 05/01, sem 2027 na fonte, dezembro de 2026 é gravado, sem falha ({erro!r:.60})", erro is None and meses == [202512, 202612] and "2027" in aviso)
-    for nome, r in (("500", 500), ("resposta que não é lista", "{}")):
+    for nome, r in (("500", 500), ("resposta que não é lista", "{}"), ("uma página", "<html>fora do ar</html>"),
+                    ("arquivo cortado", json.dumps([reg(2027, 1)] * 9)[:-20])):
         erro, _, meses = rodada(r)
-        caso(f"TCE-RJ: {nome} em 2027 é falha, com 2026 gravado", isinstance(erro, ano_novo.AnoCorrenteFalhou) and meses == [202512, 202612])
+        caso(f"TCE-RJ: {nome} em 2027 é falha com o nome da fonte, com 2026 gravado",
+             isinstance(erro, ano_novo.AnoCorrenteFalhou) and "situação funcional de 2027" in str(erro) and meses == [202512, 202612])
     caso("TCE-RJ: 2027 vazio não é falha", rodada("[]")[0] is None)
 
 
