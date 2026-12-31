@@ -18,6 +18,7 @@ import time
 
 import pandas as pd
 
+from .. import ano_novo
 from ..config import CACHE, DADOS
 from ..prefeituras.comum import feminino, num
 from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
@@ -60,11 +61,13 @@ def _baixar(ano, dias):
         try:
             r = _sessao().get(CSV.format(ano=ano), timeout=300)
             r.raise_for_status()
+            if r.content.lstrip()[:1] == b"<":
+                raise RuntimeError(f"no lugar do CSV de {ano} veio uma página")
             break
         except TempoEsgotado:
             raise
-        except Exception:
-            if tentativa == 2:
+        except Exception as e:
+            if tentativa == 2 or ano_novo.resposta_http(e) in (403, 404):  # a mesma pergunta teria a mesma resposta
                 raise
             dormir(20)
     arq.parent.mkdir(parents=True, exist_ok=True)
@@ -124,8 +127,12 @@ def coletar():
         except Exception as e:  # noqa: BLE001
             log(f"  Alesc: a lista da folha não abriu ({type(e).__name__}); fica a já gravada")
     ano_hoje = int(time.strftime("%Y"))
-    linhas = []
-    for ano in range(INICIO // 100, ano_hoje + 1):
+    arq = PASTA / "gastos_gabinete.csv"
+    gravados = pd.read_csv(arq).fillna("") if arq.exists() else pd.DataFrame(columns=["ano"])
+    linhas, leitura = [], ano_novo.Leitura("Alesc")
+
+    def ler(ano):
+        novas = []
         texto = _baixar(ano, 3 if ano >= ano_hoje - 1 else 3650).decode("utf-8-sig")
         for r in csv.DictReader(io.StringIO(texto), delimiter=";"):
             data = (r.get("Data de Referência") or "").strip()
@@ -133,14 +140,20 @@ def coletar():
                 continue
             d, m, a = data.split("/")
             verba = (r.get("Verba") or "").strip()
-            linhas.append({"ano": int(a), "mes": int(m), "deputado": " ".join((r.get("Conta") or "").split()), "verba": verba,
+            novas.append({"ano": int(a), "mes": int(m), "deputado": " ".join((r.get("Conta") or "").split()), "verba": verba,
                            "descricao": (r.get("Descrição") or "").strip(),
                            "fornecedor": "" if normalizar_nome(verba) in PESSOA else (r.get("Favorecido") or "").strip(),
                            "valor": num(r.get("Valor"))})
+        linhas.extend(novas)  # só com o arquivo inteiro lido
+
+    for ano in range(INICIO // 100, ano_hoje + 1):
+        do_ano = gravados[gravados.ano == ano].to_dict("records")
+        leitura.ler(ano, "gastos dos gabinetes", lambda: ler(ano), tem_dado=lambda: bool(do_ano), anterior=lambda: linhas.extend(do_ano))
     df = pd.DataFrame(linhas)
     df = df[(df.ano * 100 + df.mes >= INICIO) & (df.deputado != "")]
-    gravar_csv(df.sort_values(["ano", "mes", "deputado", "verba", "descricao"]), PASTA / "gastos_gabinete.csv")
+    gravar_csv(df.sort_values(["ano", "mes", "deputado", "verba", "descricao"]), arq)
     log(f"  Alesc: {len(df)} gastos de gabinete de {df.deputado.nunique()} deputados desde {INICIO % 100:02d}/{INICIO // 100}")
+    leitura.terminar()
 
 
 def montar(tipos):

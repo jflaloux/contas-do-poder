@@ -21,6 +21,9 @@ import pandas as pd
 import requests
 
 from . import ano_novo, atividade, camara, conferir, config, onde, senado, util
+from .assembleias import ms, sc
+from .tce import comum as tce_comum
+from .tce import rj
 
 JAN = date(2027, 1, 5)
 SITE = "https://www.camara.leg.br"
@@ -379,6 +382,91 @@ def _atividade(caso):
     caso("atividade: uma página no lugar do CSV de 2027 é falha, com 2026 gravado", bool(erro) and ana.get("pr") == [4, 4, 0, 0])
 
 
+# ---------------------------------------------------------------- Assembleias de MS e SC e TCE-RJ
+class _Sessao:
+    def __init__(self, responder):
+        self.responder, self.pedidos = responder, []
+
+    def get(self, url, params=None, timeout=None):
+        self.pedidos.append((url, params))
+        r = self.responder(url, params or {})
+        if isinstance(r, Exception):
+            raise r
+        return r
+
+
+def _assembleias(caso):
+    cab_ms = "Deputado;Ano;Mês;Categoria;CPF/CNPJ;Fornecedor;Documento;Emissão;Valor (R$);Comprovante"
+    nota_ms = lambda a, m, v: f"DEP. ANA;{a};{m};Telefone;11.485.532/0001-82;Posto Ltda;NF-1;04/02/{a};{v};http://x"
+    cab_sc = "Verba;Descrição;Conta;Favorecido;Data de Referência;Valor"
+    nota_sc = lambda a, m, v: f"TELEFONE;Telefone;Ana;Posto Ltda;01/{m}/{a};{v}"
+
+    def rodada(mod, de_2027, gravados=None):
+        cab, nota, mes = (cab_ms, nota_ms, "Janeiro") if mod is ms else (cab_sc, nota_sc, "01")
+        ano_de = lambda url, params: int(params.get("ano") or url.rsplit("/", 1)[1])
+
+        def responder(url, params):
+            ano = ano_de(url, params)
+            return _resposta(conteudo=f"{cab}\n{nota(ano, mes, '10,00')}\n", url=url) if ano < 2027 else (
+                _resposta(de_2027, url=url) if isinstance(de_2027, int) else de_2027 if isinstance(de_2027, Exception) else _resposta(conteudo=de_2027, url=url))
+        sessao = _Sessao(responder)
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            arq = tmp / "pasta" / ("ceap_notas.csv" if mod is ms else "gastos_gabinete.csv")
+            arq.parent.mkdir()
+            if gravados:
+                pd.DataFrame(gravados).to_csv(arq, index=False)
+            relogio = mock.Mock(strftime=lambda f, *a: JAN.strftime(f), time=time.time)
+            with _ambiente(tmp, [mod]), mock.patch.object(mod, "PASTA", arq.parent), mock.patch.object(mod, "_sessao", lambda: sessao), \
+                    mock.patch.object(mod, "dormir", lambda *a: None), mock.patch.object(mod, "time", relogio), \
+                    mock.patch.object(mod.comum, "gravar_em_exercicio", lambda *a, **k: None), \
+                    (mock.patch.object(sc, "_em_exercicio", lambda: []) if mod is sc else mock.MagicMock()), \
+                    (mock.patch.object(sc, "_na_folha", lambda: []) if mod is sc else mock.MagicMock()):
+                erro, aviso = _rodar(mod.coletar)
+                df = pd.read_csv(arq) if arq.exists() else pd.DataFrame(columns=["ano", "valor"])
+                n27 = sum(1 for u, p in sessao.pedidos if ano_de(u, p or {}) == 2027)
+                return erro, aviso, df.groupby("ano").valor.sum().to_dict(), n27
+    for mod, casa, nota, cab in ((ms, "Alems", nota_ms(2027, "Janeiro", "7,00"), cab_ms), (sc, "Alesc", nota_sc(2027, "01", "7,00"), cab_sc)):
+        ate_2026 = {2025: 10.0, 2026: 10.0}
+        erro, aviso, soma, n = rodada(mod, 404)
+        caso(f"{casa}: em 05/01, sem o arquivo de 2027, as notas de 2026 são gravadas, sem falha ({erro!r:.60})", erro is None and soma == ate_2026 and "2027" in aviso)
+        caso(f"{casa}: o 404 não é pedido de novo", n == 1)
+        for nome, r in (("500", 500), ("403", 403), ("uma página no lugar do CSV", "<html>erro</html>")):
+            erro, _, soma, _ = rodada(mod, r)
+            caso(f"{casa}: {nome} em 2027 é falha, com as notas de 2026 gravadas", isinstance(erro, ano_novo.AnoCorrenteFalhou) and soma == ate_2026)
+        caso(f"{casa}: o arquivo de 2027 só com o cabeçalho não é falha", rodada(mod, cab + "\n")[0] is None)
+        caso(f"{casa}: a nota de 2027 entra", rodada(mod, f"{cab}\n{nota}\n")[2] == {**ate_2026, 2027: 7.0})
+        antes = [{"ano": a, "mes": 1, "deputado": "Ana", "tipo": "Telefone", "fornecedor": "Posto Ltda", "cnpj_cpf": "11.485.532/0001-82", "documento": "NF-1",
+                  "data": "04/02/2027", "valor": v, "comprovante": "http://x", "verba": "TELEFONE", "descricao": "Telefone"} for a, v in ((2025, 10.0), (2026, 9.0), (2027, 7.0))]
+        erro, _, soma, _ = rodada(mod, 500, antes)
+        caso(f"{casa}: 500 em 2027 com notas dele já gravadas: elas ficam, e 2026 é relido", bool(erro) and soma == {**ate_2026, 2027: 7.0})
+
+
+def _tce_rj(caso):
+    reg = lambda ano, mes: {"Ente": "NITEROI", "Anomes": f"{ano}{mes:02d}", "UnidadeGestora": "CAMARA NITEROI", "SituacaoFuncional": "Agente Político",
+                            "Quantidade": 21, "Remuneracao": 100.0}
+
+    def rodada(de_2027):
+        def responder(url, params):
+            ano = params["ano"]
+            if ano < 2027:
+                return _resposta(conteudo=json.dumps([reg(ano, 12)]), url=url)
+            return _resposta(de_2027, url=url) if isinstance(de_2027, int) else _resposta(conteudo=de_2027, url=url)
+        with tempfile.TemporaryDirectory() as t:
+            tmp = Path(t)
+            with _ambiente(tmp, [rj]), mock.patch.object(rj, "_sessao", lambda: _Sessao(responder)), mock.patch.object(rj, "dormir", lambda *a: None), \
+                    mock.patch.object(tce_comum, "pasta", lambda uf: tmp / uf.lower()):
+                erro, aviso = _rodar(rj.coletar)
+                arq = tmp / "rj" / "cargos.csv"
+                return erro, aviso, sorted(pd.read_csv(arq).ano_mes) if arq.exists() else []
+    erro, aviso, meses = rodada(404)
+    caso(f"TCE-RJ: em 05/01, sem 2027 na fonte, dezembro de 2026 é gravado, sem falha ({erro!r:.60})", erro is None and meses == [202512, 202612] and "2027" in aviso)
+    for nome, r in (("500", 500), ("resposta que não é lista", "{}")):
+        erro, _, meses = rodada(r)
+        caso(f"TCE-RJ: {nome} em 2027 é falha, com 2026 gravado", isinstance(erro, ano_novo.AnoCorrenteFalhou) and meses == [202512, 202612])
+    caso("TCE-RJ: 2027 vazio não é falha", rodada("[]")[0] is None)
+
+
 def executar():
     falhas, total = [], 0
 
@@ -387,7 +475,7 @@ def executar():
         total += 1
         if not ok:
             falhas.append(nome)
-    for grupo in (_regra, _camara, _senado, _atividade):
+    for grupo in (_regra, _camara, _senado, _atividade, _assembleias, _tce_rj):
         try:
             grupo(caso)
         except Exception as e:  # noqa: BLE001 - um grupo que quebra é falha, e os outros rodam

@@ -54,7 +54,8 @@ hora: aba **Actions** → **Atualizar dados** → **Run workflow**.
 0. Antes de tudo, o cache dos downloads da semana anterior (logo depois do checkout: o GitHub apaga o cache que fica 7 dias
    sem uso, e em 13/10/2026 uma rodada que parou antes dele deixou o cache vencer; a de 20/10 começou do zero, com ~7.000
    páginas da Câmara de uma vez, e a Câmara parou de responder no meio). Depois, testes rápidos (`coleta/testes_pandas.py`,
-   `testes_gravacao.py`, `testes_disjuntor.py`, `testes_fontes.py`, `testes_rodada.py`, `testes_padronizar.py`): se o código está quebrado,
+   `testes_gravacao.py`, `testes_disjuntor.py`, `testes_fontes.py`, `testes_rodada.py`, `testes_padronizar.py`,
+   `testes_posse.py`, `testes_virada.py`): se o código está quebrado,
    a rodada para em segundos e não depois de horas de coleta. O `apt-get` (poppler, para os PDFs de Maceió, Cuiabá e Boa
    Vista) roda com `update` antes e, se falhar, só avisa. A imagem é fixa (`ubuntu-24.04`): a troca de sistema se faz de
    propósito, com uma rodada de teste. O `pandas` está fixado em `>=1.5,<3.1` (`requirements.txt`);
@@ -350,6 +351,13 @@ mandato do Presidente troca em 05/01/2027). Até 18/12/2026, a rodada inteira pa
 cota de nov/2026 só fecha em 01/03/2027, a de dez/2026 em 01/04 e a de jan/2027 em 02/05/2027 (90 dias; ver "Mês em
 curso"), e os contracheques de jan/2027 saem em fevereiro. Até lá, a coleta da 57ª precisa continuar nessas partes
 (`dados/referencia/posse-2027.md`, item 4); se parar antes, esses meses ficam no total e fora da média de quem saiu.
+
+**Janeiro.** Nas fontes com um arquivo por ano (cota da Câmara e do Senado, eventos e proposições da Câmara, votações do
+Senado, verba das Assembleias de MS e SC, TCE-RJ), o do ano novo pode ainda não existir (`coleta/ano_novo.py`). O 404 dele é aviso,
+no log e na situação, até 28/02 de cada ano e enquanto a base não tiver nenhum dado do ano; depois, ou com dado do ano na base, é
+falha. Outro erro no ano corrente (403, 500, prazo esgotado, arquivo que não abre) é sempre falha, mas os anos anteriores são
+lidos e gravados. Em janeiro, o ano que acabou continua no prazo de releitura do ano corrente (`config.ANO_ABERTO`), e as páginas do
+ano novo por deputado não são pedidas. Teste, com o relógio simulado: `python3 -m coleta.testes_virada`.
 
 ### Duas rodadas: nos EUA e no Brasil
 

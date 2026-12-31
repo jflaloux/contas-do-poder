@@ -15,6 +15,7 @@ import time
 
 import pandas as pd
 
+from .. import ano_novo
 from ..config import CACHE, DADOS
 from ..prefeituras.comum import feminino
 from ..util import TempoEsgotado, _sessao, dormir, gravar_csv, log, normalizar_nome, verificar_prazo
@@ -58,11 +59,13 @@ def _baixar(ano, dias):
         try:
             r = _sessao().get(CSV, params={"ano": ano}, timeout=300)
             r.raise_for_status()
+            if r.content.lstrip()[:1] == b"<":
+                raise RuntimeError(f"no lugar do CSV de {ano} veio uma página")
             break
         except TempoEsgotado:
             raise
-        except Exception:
-            if tentativa == 2:
+        except Exception as e:
+            if tentativa == 2 or ano_novo.resposta_http(e) in (403, 404):  # a mesma pergunta teria a mesma resposta
                 raise
             dormir(20)
     arq.parent.mkdir(parents=True, exist_ok=True)
@@ -86,23 +89,33 @@ def _registros(texto):
 def coletar():
     PASTA.mkdir(parents=True, exist_ok=True)
     ano_hoje = int(time.strftime("%Y"))
-    linhas = []
-    for ano in range(INICIO // 100, ano_hoje + 1):
+    arq = PASTA / "ceap_notas.csv"
+    gravadas = pd.read_csv(arq, dtype={"cnpj_cpf": str, "documento": str}).fillna("") if arq.exists() else pd.DataFrame(columns=["ano"])
+    linhas, leitura = [], ano_novo.Leitura("Alems")
+
+    def ler(ano):
+        novas = []
         texto = _baixar(ano, 3 if ano >= ano_hoje - 1 else 3650).decode("utf-8-sig")
         for r in _registros(texto):
             mes = MESES.get(normalizar_nome(r.get("Mês") or ""))
             if not mes:
                 continue
-            linhas.append({"ano": int(r["Ano"]), "mes": mes, "deputado": _nome(r["Deputado"]), "tipo": (r.get("Categoria") or "").strip(),
+            novas.append({"ano": int(r["Ano"]), "mes": mes, "deputado": _nome(r["Deputado"]), "tipo": (r.get("Categoria") or "").strip(),
                            "fornecedor": (r.get("Fornecedor") or "").strip(), "cnpj_cpf": vc.mascarar(r.get("CPF/CNPJ") or ""),
                            "documento": (r.get("Documento") or "").strip(), "data": (r.get("Emissão") or "").strip(),
                            "valor": comum_num(r.get("Valor (R$)")), "comprovante": (r.get("Comprovante") or "").strip()})
+        linhas.extend(novas)  # só com o arquivo inteiro lido
+
+    for ano in range(INICIO // 100, ano_hoje + 1):
+        do_ano = gravadas[gravadas.ano == ano].to_dict("records")
+        leitura.ler(ano, "notas da CEAP", lambda: ler(ano), tem_dado=lambda: bool(do_ano), anterior=lambda: linhas.extend(do_ano))
     if not linhas:
         raise RuntimeError("Alems: nenhuma nota da CEAP lida (o formato do arquivo mudou?)")
     notas = pd.DataFrame(linhas)
     notas = notas[notas.ano * 100 + notas.mes >= INICIO]
-    gravar_csv(notas.sort_values(["ano", "mes", "deputado", "data", "fornecedor"]), PASTA / "ceap_notas.csv")
+    gravar_csv(notas.sort_values(["ano", "mes", "deputado", "data", "fornecedor"]), arq)
     log(f"  Alems: {len(notas)} notas da CEAP de {notas.deputado.nunique()} deputados desde {INICIO % 100:02d}/{INICIO // 100}")
+    leitura.terminar()
 
 
 def comum_num(t):
