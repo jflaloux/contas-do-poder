@@ -176,15 +176,17 @@ def _site_da_camara(cota_2027, pedidos):
 
 
 def _camara(caso):
-    def rodada(cota_2027, base=(), cache=None):
-        """(erro, aviso, pedidos, soma da cota por ano, brutos que faltam) de uma coleta da Câmara em 05/01/2027."""
+    def rodada(cota_2027, base=(), cache=None, hora=None):
+        """(erro, aviso, pedidos, soma da cota por ano, brutos que faltam) de uma coleta da Câmara em 05/01/2027. hora: no lugar
+        de camara.hora_do_conteudo."""
         pedidos = []
         with tempfile.TemporaryDirectory() as t:
             tmp = Path(t)
             _base(tmp / "processados", base)
             with _ambiente(tmp, [camara]), mock.patch.object(camara, "CONGELADO", tmp / "congelado"), \
                     mock.patch.object(camara, "baixar", _site_da_camara(cota_2027, pedidos)), \
-                    mock.patch.object(camara, "deputados", lambda: DEPUTADOS):
+                    mock.patch.object(camara, "deputados", lambda: DEPUTADOS), \
+                    mock.patch.object(camara, "hora_do_conteudo", hora or camara.hora_do_conteudo):
                 (tmp / "congelado").mkdir()
                 if cache:
                     cache(tmp)
@@ -217,6 +219,22 @@ def _camara(caso):
         erro, aviso, _, soma, _ = rodada(resposta, base)
         caso(f"Câmara: {nome} no arquivo de 2027 com a cota dele já na base é falha, e 2027 fica como na base",
              isinstance(erro, ano_novo.AnoCorrenteFalhou) and soma == {**inteira, 2027: 80.5} and not aviso)
+    # a hora do arquivo de 2027 que não se lê (a anotação do cache quebrada, o disco): o ano não entra duas vezes
+    nota_2027, de_verdade = _zip(f"{CAB_COTA}\n1;10;57;2027;1;TELEFONIA;80,5;0;80.5\n"), camara.hora_do_conteudo
+    for nome, vezes in (("uma vez", 1), ("sempre", 99)):
+        faltas = []
+
+        def hora(ano):
+            if ano == 2027 and len(faltas) < vezes:
+                faltas.append(ano)
+                raise ValueError("anotação quebrada (teste)")
+            return de_verdade(ano)
+        for na_base in (base, ()):
+            faltas.clear()
+            erro, _, _, soma, _ = rodada(nota_2027, na_base, hora=hora)
+            certo = soma == ({**inteira, 2027: 80.5} if na_base else inteira) or (vezes > 1 and not soma)  # sempre: a etapa para, sem gravar a cota
+            caso(f"Câmara: a hora do arquivo de 2027 que falha {nome}, {'com' if na_base else 'sem'} a cota de 2027 na base, é falha, e o ano não "
+                 f"entra em dobro nem pela metade ({soma.get(2027)})", bool(erro) and faltas and certo)
 
     # o que já estava no cache: as páginas e os arquivos de 2026 lidos em 29/12 (7 dias antes) são lidos de novo; os de 2025, não
     def lidos_em_29_12(tmp):

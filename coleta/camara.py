@@ -256,8 +256,8 @@ def cota():
         df["valor"] = valor_cota(df)  # a complementação do auxílio-moradia é um gasto da cota: positiva nos dois formatos
         g = (df.groupby(["ideCadastro", "numAno", "numMes", "txtDescricao"], as_index=False)
                .agg(valor=("valor", "sum"), documentos=("valor", "size")))
+        hora(ano)  # antes de juntar: se ela falhar, o ano corrente entra só pela base (anterior), nunca duas vezes
         partes.append(g)
-        hora(ano)
 
     def hora(ano):  # do conteúdo do arquivo: o total do site lido antes dela não serve para completar a cota (cota_site)
         arquivos[str(ano)] = datetime.fromtimestamp(hora_do_conteudo(ano)).isoformat(timespec="seconds")
