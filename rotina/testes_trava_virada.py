@@ -217,9 +217,15 @@ def executar():
              and "timeout-minutes: ${{ fromJSON(needs.trava.outputs.limite || '355') }}" in wf and "LIBERADA: ${{ needs.trava.outputs.liberada }}" in wf)
         trava, rodada = wf[wf.index("\n  trava:"):wf.index("\n  atualizar:")], wf[wf.index("\n  atualizar:"):]
         caso("workflow: o 1º passo da rodada é o da virada, antes do código e do cache", re.search(r"- name: (.*)", rodada).group(1) == "A virada da posse (só em 05 e 06/01/2027)")
-        caso("workflow: o job da trava só lê, não usa o cache e não roda robô", "contents: read" in trava and "write" not in trava and "cache" not in trava and "coletar.py" not in trava)
-        caso("workflow: nos outros dias, o job da trava só olha a data", trava.count("- name:") == 4
-             and trava.count("if: ${{ steps.dia.outputs.virada == 'sim' || inputs.ensaiar_trava }}") == 2 and trava.count("        if: ") == 3)
+        caso("workflow: o job da trava só lê, não grava cache e não roda robô", "contents: read" in trava and "write" not in trava and "coletar.py" not in trava
+             and re.findall(r"actions/cache\S*", trava) == ["actions/cache/restore@v6"])
+        caso("workflow: nos outros dias, o job da trava só olha a data", trava.count("- name:") == 5 and trava.count("        if: ") == 4
+             and trava.count("if: ${{ steps.dia.outputs.virada == 'sim' || inputs.ensaiar_trava }}") == 2 and trava.count("if: ${{ inputs.ensaiar_trava }}") == 2)
+        le_cache = lambda job: re.search(r"        uses: actions/cache/restore@v6\n        with:\n(?:          .*\n)+", job).group(0)
+        caso("workflow: o ensaio da trava lê o mesmo cache que a rodada (mesma pasta e mesmo prefixo), sem poder derrubar o job nem passar do tempo dele",
+             le_cache(trava) == le_cache(rodada) and "restore-keys: downloads-\n" in le_cache(trava)
+             and "        if: ${{ inputs.ensaiar_trava }}\n        continue-on-error: true\n        timeout-minutes: 2\n        uses: actions/cache/restore@v6\n" in trava
+             and "    timeout-minutes: 5\n" in trava and trava.index("rotina/trava_virada.py\n\n") < trava.index("actions/cache/restore"))
         caso("workflow: só a trava e a rodada, e nenhum outro workflow começa por causa deste", re.findall(r"(?m)^  (\w+):$", wf[wf.index("\njobs:"):]) == ["trava", "atualizar"]
              and not [a.name for a in (P.RAIZ / ".github/workflows").iterdir() if "workflow_run" in a.read_text(encoding="utf-8")])
         caso("workflow: a agenda da rodada não muda", re.findall(r'cron: "([^"]+)"', wf) == ["17 11 * * 2"])
@@ -230,6 +236,8 @@ def executar():
         envio_mac = funcao + "avisar() { echo \"AVISO $1\"; }\n" + re.search(r"(?m)^      virada && .*\n", mac).group(0) + "echo ENVIOU\n"
 
         # --- a execução inteira, job por job e passo por passo, com as condições e os comandos que estão no workflow
+        CACHE = "Renovar o prazo dos downloads guardados (só no ensaio da trava)"
+
         def execucao(agora, evento, script="certo", **entradas):
             """(como acaba a trava, a rodada e a execução; o que ficou no registro e no resumo). Como no GitHub: o job cujo if: é falso fica
             pulado, sem nenhum passo (nem os de always()), e a execução com um job certo e outro pulado acaba certa."""
@@ -250,7 +258,7 @@ def executar():
                     certo, saidas = script == "certo", comecar(m, **amb) if script == "certo" else {}
                     dito += "".join(m.resumos)
                 else:
-                    assert nome in ("Baixar o código", "Testes da trava (só no ensaio dela)"), nome
+                    assert nome in ("Baixar o código", "Testes da trava (só no ensaio dela)", CACHE), nome
                     continue
                 v |= {f"steps.{ident.group(1)}.outputs.{k}": x for k, x in saidas.items()}
             for k, expr in re.findall(r"(?m)^      (\w+): (\$\{\{ .* \}\})$", trava[trava.index("    outputs:"):trava.index("    steps:")]):
@@ -275,7 +283,9 @@ def executar():
              and execucao(as_(5, 13, 0), A_MAO)[2] == 299)
         caso("execução à mão em 05/01 às 13h30 e em 06/01: pulada, sem erro", all(execucao(h, A_MAO)[0] == ("certa", "pulada", "certa") for h in (as_(5, 13, 30), as_(5, 23), as_(6, 9))))
         caso("execução à mão em 05/01 com o script quebrado: a rodada para no 1º passo", execucao(as_(5, 8), A_MAO, "quebrado")[0] == ("falhou", "parou no 1º passo", "falhou"))
-        caso("execução do ensaio da trava, em qualquer dia: a rodada fica pulada", all(execucao(h, A_MAO, ensaiar_trava=True)[0][1] == "pulada" for h in (as_(4, 15), as_(5, 8), as_(12, 8))))
+        ensaios = [execucao(h, A_MAO, ensaiar_trava=True) for h in (as_(4, 15), as_(5, 8), as_(12, 8))]
+        caso("execução do ensaio da trava, em qualquer dia: a rodada fica pulada e o cache é lido", all(e[0][1] == "pulada" and e[3][-1] == CACHE for e in ensaios))
+        caso("execução de verdade: a trava nunca lê o cache", not any(CACHE in execucao(h, ev)[3] for h in (as_(4, 15), as_(5, 8), as_(5, 13, 30), as_(6, 9), as_(12, 8)) for ev in ("schedule", A_MAO)))
 
         # --- a trava perde o efeito sozinha à 0h de 07/01/2027 (e antes de 05/01 não tem nenhum): todas as partes, uma por uma
         for h in (as_(4, 8, 17), as_(4, 23, 59), *PASSOU):

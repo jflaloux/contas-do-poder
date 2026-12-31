@@ -104,6 +104,19 @@ jobs:
           ENSAIAR_TRAVA: ${{ inputs.ensaiar_trava && 'true' || 'false' }}
         run: python3 rotina/trava_virada.py
 
+      # só no ensaio, e só leitura: o GitHub apaga o cache que fica 7 dias sem uso, e, sem a rodada de 05/01, o de 29/12 venceria
+      # antes da seguinte (que leria ~7.000 páginas da Câmara de uma vez; ver o mesmo passo na rodada). A leitura conta como uso.
+      # Nas rodadas até 29/12/2026, levou de 4 a 12 s
+      - name: Renovar o prazo dos downloads guardados (só no ensaio da trava)
+        if: ${{ inputs.ensaiar_trava }}
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/cache/restore@v6
+        with:
+          path: dados/cache
+          key: downloads-${{ github.run_id }}
+          restore-keys: downloads-
+
   atualizar:
     needs: trava
     if: ${{ !cancelled() && !inputs.ensaiar_trava && needs.trava.outputs.segue != 'nao' }}
