@@ -14,7 +14,8 @@ O que muda: em dados/governadores/governadores.json, as linhas de "ocupantes" e 
 com o dia); em site/dados/governadores.json, só o estado, pela montagem do dia; e em site/dados/bens.json, só as pessoas do
 estado no bloco "el", se ele existir. O salário que uma lei fixa a partir de um dia (Mato Grosso do Sul) não espera a posse.
 
-Arquivo temporário: sai do projeto com rotina/posse_2027.py. Testes: python3 -m coleta.testes_posse"""
+Arquivo temporário: sai do projeto junto com rotina/posse_2027.py e os testes dela, que os testes daqui usam, e só se nenhum estado
+estiver segurado (README, "O que sai em 08/01/2027"). Testes: python3 -m coleta.testes_posse"""
 import copy
 import json
 import re

@@ -348,14 +348,21 @@ A lógica da tarefa fica em `rotina/posse_2027.py`. Testes, com horas simuladas 
 `python3 rotina/testes_posse_2027.py`, `python3 rotina/testes_virada_2027.py` (a fila, a espera longa e o commit de emergência) e
 `python3 rotina/testes_trava_virada.py`.
 
-**O que sai em 08/01/2027,** antes da rodada de 12/01, por quem cuida dos dados: em `.github/workflows/`, `posse-2027.yml` e
-`posse-2027-espera.yml`; em `rotina/`, `posse_2027.py`, `posse_emergencia.py`, `ensaio_espera_2027.py`, `trava_virada.py` e os três
-arquivos de testes; em `atualizar-dados.yml`, o job `trava`, o `needs`, o `if` e o `env` do job `atualizar`, o primeiro passo dele, o
-`timeout-minutes: 355` de volta, a data no prazo da coleta e no envio e as duas opções; em `semana-brasil.sh`, a função `virada` e as
-duas linhas que a usam; e esta parte. Sai também o comando que segura a posse de um estado, se nenhum estiver segurado
-(`posse_segurada` em `dados/governadores/governadores.json`): `rotina/segurar_posse.py`, os testes dele em `coleta/testes_posse.py`
-(`_posse_segurada` e `_so_o_comando_segura`), o que lê a marca em `coleta/governadores.py` (`como_planejado` e `nota_segurada`, com as
-chamadas nos testes) e o parágrafo dele em "Governadores".
+**O que sai em 08/01/2027,** antes da rodada de 12/01, por quem cuida dos dados:
+
+- **Sempre:** `.github/workflows/posse-2027-espera.yml`; em `rotina/`, `posse_emergencia.py`, `ensaio_espera_2027.py`,
+  `trava_virada.py`, `testes_virada_2027.py` e `testes_trava_virada.py`; em `atualizar-dados.yml`, o job `trava`, o `needs`, o `if` e o
+  `env` do job `atualizar`, o primeiro passo dele, o `timeout-minutes: 355` de volta, a data no prazo da coleta e no envio e as duas
+  opções; em `semana-brasil.sh`, a função `virada` e as duas linhas que a usam; e o que esta parte diz deles.
+- **Só se nenhum estado estiver segurado** (nenhum `posse_segurada` em `dados/governadores/governadores.json`), tudo junto: a tarefa
+  (`.github/workflows/posse-2027.yml` e `rotina/posse_2027.py`), os testes dela (`rotina/testes_posse_2027.py`) e o comando
+  (`rotina/segurar_posse.py`, os testes dele em `coleta/testes_posse.py`, `_posse_segurada`, `_chama_o_comando` e
+  `_so_o_comando_segura`, o que lê a marca em `coleta/governadores.py`, `como_planejado` e `nota_segurada`, com as chamadas nos testes, e o
+  parágrafo dele em "Governadores"); e o resto desta parte.
+- **Com algum estado segurado,** esse segundo grupo fica inteiro: os testes do comando usam a tarefa e os testes dela, e, se só uma parte
+  saísse, os testes rápidos falhariam e a rodada pararia. Ficar não atrapalha: fora da janela de 05 e 06/01/2027, a tarefa não publica
+  nada. O estado que tomou posse noutro dia continua com a marca (`UF 2027-01-06` poria a data errada), e os testes da posse contam com
+  06/01 nos 27: nesse caso, o grupo só sai junto com a mudança desses testes.
 
 **Plano B: a Câmara e o Senado lidos do Mac.** Se a rodada de terça e a segunda tentativa (acima) não leram a Câmara e o
 Senado porque os sites não responderam ao GitHub, a leitura se faz no Mac, que está no Brasil. Antes: a falha foi falta de
