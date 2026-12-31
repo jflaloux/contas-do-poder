@@ -82,7 +82,7 @@ def coletar():
         raise
     except Exception as e:  # noqa: BLE001
         log(f"  ALRN: a lista de deputados não abriu ({type(e).__name__}); fica o que já estava gravado")
-        return
+        raise  # a falha vai para a situação (até 12/2026, a rodada contava como coleta certa)
     links = {re.sub(r"[^a-z]", "", s): f"https://www.al.rn.leg.br/deputado/{i}/{s}" for i, s in re.findall(r"/deputado/(\d+)/([a-z0-9-]+)", paginas)}
     linhas = []
     for x in dados:  # só o nome, a vigência e o partido (a resposta traz também o CPF e a data de nascimento: não são lidos)
@@ -95,9 +95,8 @@ def coletar():
                        "genero": "F" if re.match(r"^\s*DEPUTADA\b", x.get("nomeParlamentar") or "", re.I) else "M",
                        "inicio": _data(vig.get("inicio")), "fim": _data(vig.get("fim")), "partido": partido,
                        "pagina": links.get(re.sub(r"[^a-z]", "", normalizar_nome(nome).lower()), "")})
-    if len(linhas) < 20:
-        log(f"  ALRN: a lista veio com {len(linhas)} deputados; fica o que já estava gravado")
-        return
+    if len(linhas) < 20:  # a falha vai para a situação (até 12/2026, a rodada contava como coleta certa)
+        raise RuntimeError(f"ALRN: a lista veio com {len(linhas)} deputados; fica o que já estava gravado")
     gravar_csv(pd.DataFrame(linhas).sort_values("nome"), arq)
     log(f"  ALRN: {len(linhas)} deputados na lista")
 
