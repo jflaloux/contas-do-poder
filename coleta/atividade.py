@@ -321,9 +321,22 @@ def camara_projetos(leitura):
                                                   tem_dado=lambda: (publicados[2] or "") >= str(ano), anterior=lambda: volta.append(ano))
     if volta:  # os projetos do ano corrente já contavam: sem o arquivo dele, a conta de cada um cairia
         return publicados
-    props, ate = {}, None
+    props, ate, vistos = {}, None, set()
     for ano in _anos():
-        for p in _ler_csv(arquivos["proposicoes", ano]) if arquivos["proposicoes", ano] else ():
+        arq = arquivos["proposicoes", ano]
+        ids = {p["id"] for p in _ler_csv(arq)} if arq else set()
+        if ids & vistos:  # de 2023 a 2026, nenhuma: é o arquivo de um ano anterior no lugar do pedido, e vale o do ano anterior
+            erro = ano_novo.RespostaInesperada(f"proposições da Câmara de {ano}: {len(ids & vistos)} de {len(ids)} já vieram no "
+                                               "arquivo de um ano anterior")
+            if ano != HOJE.year:
+                raise erro
+            log(f"Atividade: {erro}; o arquivo de {ano} fica de fora")
+            leitura.falhas.append((f"proposições da Câmara de {ano}", erro))
+            if (publicados[2] or "") >= str(ano):
+                return publicados
+            continue
+        vistos |= ids
+        for p in _ler_csv(arq) if arq else ():
             tipo = TIPO_CASA.get(p["siglaTipo"], p["siglaTipo"])
             if tipo not in TIPOS or (p["dataApresentacao"] or "")[:10] < INICIO.isoformat():
                 continue

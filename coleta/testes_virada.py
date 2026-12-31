@@ -435,6 +435,19 @@ def _atividade(caso):
     erro, _, ana, _ = rodada({"proposicoesAutores": outro("proposicoesAutores", "", "", 2026)}, publicado=antes)
     caso("atividade: os autores de 2026 no lugar dos de 2027, com projetos de 2027 já contados: a conta fica como está no site",
          bool(erro) and ana.get("pj") == {"PL": [5, 0, 0, 0, 0]})
+    # as proposições de 2026 no lugar das de 2027: 2026 é lido e gravado, e a falha é de 2027 (antes, a etapa parava culpando 2026)
+    props_2026 = outro("proposicoes", "", "", 2026)
+    for nome, r in (("com os autores de 2027 vazios", {"proposicoes": props_2026}), ("com os autores de 2026 também", {
+            "proposicoes": props_2026, "proposicoesAutores": outro("proposicoesAutores", "", "", 2026)}),
+                    ("só uma repetida entre as novas", {"proposicoes": outro("proposicoes", "", "") + linhas["proposicoes"](2026) + "\n",
+                                                        "proposicoesAutores": outro("proposicoesAutores", "", "")})):
+        erro, _, ana, meta = rodada(r)
+        caso(f"atividade: as proposições de 2026 no lugar das de 2027, {nome}, são falha de 2027, com 2026 gravado ({erro!r:.60})",
+             "proposições da Câmara de 2027" in str(erro) and "2026" not in str(erro)
+             and ana.get("pr") == [4, 4, 0, 0] and ana.get("pj") == {"PL": [4, 0, 0, 0, 0]} and meta.get("camara_projetos_ate") == "2026-12-20")
+    erro, _, ana, meta = rodada({"proposicoes": props_2026}, publicado=antes)
+    caso("atividade: as proposições de 2026 no lugar das de 2027, com projetos de 2027 já contados: a conta fica como está no site",
+         "proposições da Câmara de 2027" in str(erro) and ana.get("pj") == {"PL": [5, 0, 0, 0, 0]} and meta.get("camara_projetos_ate") == "2027-01-04")
     erro, _, ana, _ = rodada({"2026": outro("proposicoesAutores", "", "", 2025)})
     caso("atividade: os autores de 2025 no lugar dos de 2026 param a etapa, sem gravar 2026 pela metade", "autores das proposições de 2026" in str(erro) and not ana)
     erro, _, ana, _ = rodada({"votacao": [votacao]})
