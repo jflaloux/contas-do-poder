@@ -181,7 +181,7 @@
    "subsidio": {
     "valor": null,
     "ato": "Decreto Legislativo 2.383/2022 (75% do federal)",
-    "url": "https://economia.df.gov.br/documents/d/seec/dodf-237-23-12-2022-integra"
+    "url": "https://www.sinj.df.gov.br/sinj/Norma/240c733d71474322952306b296cbc9c7/Decreto_Legislativo_2383_16_12_2022.html"
    },
    "barreiras": "O site não abre de fora do Brasil (abre do Brasil). O robots.txt dos dados abertos (dados.cl.df.gov.br) proíbe só /api/ e pede 10 s entre pedidos.",
    "observacoes": "Robô pronto (coleta/assembleias/df.py), desde jan/2025; só abre do Brasil (entra na rodada do Brasil). Folha: CSV mensal do quadro demonstrativo de pessoal (só os rendimentos; IRRF, seguridade, outros descontos e líquido não são lidos). O arquivo de fev/2026 é cópia do de jun/2025 e fica de fora (vale o subsídio do Decreto Legislativo 2.383/2022). Equipe: pessoas lotadas em 'Gabinete do Deputado ...' e a soma dos rendimentos, sem nomes. Verba: quadro mensal consolidado em PDF, por deputado e categoria, sem fornecedor. As notas em XLSX (só parte dos gabinetes, com o CPF do deputado e de prestadores pessoa física, pela data da nota) não são usadas.",
