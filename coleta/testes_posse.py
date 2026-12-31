@@ -5,6 +5,7 @@ ainda não tomou posse, os endereços, o critério da lei do índice e o que que
     python3 -m coleta.testes_posse
 """
 import contextlib
+import ast
 import copy
 import io
 import json
@@ -1159,6 +1160,23 @@ def _posse_segurada(caso):
             G.ARQUIVO, G.SAIDA, S.BENS = orig
 
 
+def _chama_o_comando(nome, texto):
+    """O arquivo chama rotina/segurar_posse.py? Num .py, em qualquer forma de import ou num texto do código (um comando, um caminho);
+    comentário e docstring não contam. Nos outros tipos, basta o nome aparecer."""
+    if not nome.endswith(".py"):
+        return "segurar_posse" in texto
+    arvore = ast.parse(texto)
+    blocos = (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)
+    docstrings = {id(n.body[0].value) for n in ast.walk(arvore) if isinstance(n, blocos) and n.body and isinstance(n.body[0], ast.Expr)}
+    citados = []
+    for n in ast.walk(arvore):
+        if isinstance(n, (ast.Import, ast.ImportFrom)):
+            citados += [f"{getattr(n, 'module', '') or ''}.{a.name}" for a in n.names]
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str) and id(n) not in docstrings:
+            citados.append(n.value)
+    return any("segurar_posse" in c for c in citados)
+
+
 def _so_o_comando_segura(caso):
     """O código nunca segura um estado sozinho: só quem roda rotina/segurar_posse.py. Nada mais escreve "posse_segurada" nem chama
     o comando, e a conferência, a montagem e a folha não mudam o arquivo de origem."""
@@ -1168,16 +1186,23 @@ def _so_o_comando_segura(caso):
     pastas = (("coleta", "*.py"), ("rotina", "*.py"), ("rotina", "*.sh"), (".github", "*.yml"), ("publicacao", "*.mjs"), ("site", "*.js"))
     codigo = {a.relative_to(G.RAIZ).as_posix(): a.read_text(encoding="utf-8")
               for a in [G.RAIZ / "coletar.py", *(a for pasta, tipo in pastas for a in (G.RAIZ / pasta).rglob(tipo))]}
-    # os testes ficam de fora: o do site (publicacao/testes/posse.mjs) chama o comando, só numa cópia temporária do projeto
-    for teste in [k for k in codigo if k in ("coleta/testes_posse.py", "publicacao/testes/posse.mjs") or k.startswith("rotina/testes_")]:
-        codigo.pop(teste)
+    # só estes testes ficam de fora, um por um: seguram estados numa cópia temporária ou na memória. Um teste novo entra na conferência
+    for teste in ("coleta/testes_posse.py", "rotina/testes_posse_2027.py", "rotina/testes_trava_virada.py", "publicacao/testes/posse.mjs"):
+        codigo.pop(teste, None)
     comando, leem = "rotina/segurar_posse.py", {"coleta/governadores.py", "rotina/posse_2027.py"}
     caso("a marca do estado segurado só aparece no comando e em quem a lê", {k for k, v in codigo.items() if "posse_segurada" in v} == {comando, *leem})
     escreve = re.compile(r"""["']posse_segurada["']\]\s*=(?!=)|["']posse_segurada["']\s*:|setdefault\(\s*["']posse_segurada|posse_segurada\s*=(?!=)""")
     caso("quem lê a marca não a escreve", not [k for k in leem if escreve.search(codigo[k])])
-    chama = re.compile(r"""(?m)^\s*(import|from)\s+(rotina\.)?segurar_posse|["'][^"'\n]*segurar_posse(\.py)?["']""")
-    caso("nenhum robô, rotina ou workflow chama o comando", not [k for k, v in codigo.items() if k != comando and (
-        chama.search(v) or (not k.endswith(".py") and "segurar_posse" in v))])
+    caso("nenhum robô, rotina ou workflow chama o comando", not [k for k, v in codigo.items() if k != comando and _chama_o_comando(k, v)])
+    for forma in ("import segurar_posse", "import json, rotina.segurar_posse as s", "from segurar_posse import executar", "from rotina.segurar_posse import executar",
+                  "from rotina import segurar_posse", "from rotina import (\n    posse_2027,\n    segurar_posse as s,\n)", "def f():\n    from . import segurar_posse",
+                  "importlib.import_module('rotina.segurar_posse')", "subprocess.run(['python3', 'rotina/segurar_posse.py', uf])",
+                  "os.system(f'python3 rotina/segurar_posse.py {uf} sem-data')"):
+        caso(f"chamada inventada num .py: a conferência pega ({forma[:60]!r})", _chama_o_comando("rotina/testes_novo.py", forma))
+    for nome in ("rotina/nova.sh", ".github/workflows/nova.yml", "publicacao/nova.mjs"):
+        caso(f"chamada inventada em {nome}: a conferência pega", _chama_o_comando(nome, "python3 rotina/segurar_posse.py AL sem-data"))
+    caso("citar o comando num comentário ou numa docstring não é chamar",
+         not _chama_o_comando("coleta/x.py", '"""Ver rotina/segurar_posse.py."""\n# rotina/segurar_posse.py\nx = 1\ndef f():\n    """segurar_posse"""\n'))
     caso("só o comando grava o arquivo de origem dos governadores", not [k for k in ("coleta/governadores.py", "coleta/folhas_estaduais/comum.py")
          if re.search(r"gravar_\w+\(\s*(ARQUIVO|CURADO)\b|\b(ARQUIVO|CURADO)\.(write_|open)", codigo[k])])
     antes = G.ARQUIVO.read_bytes()
