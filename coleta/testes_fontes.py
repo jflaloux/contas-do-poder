@@ -4745,9 +4745,11 @@ def _senado_ano_fechado(caso):
     import requests
 
     from . import conferir, senado
-    from .config import HOJE
+    from .config import ANO_ABERTO, HOJE
 
-    fechado, atual = HOJE.year - 2, HOJE.year
+    # fechado: dois anos antes do que ainda recebe notas (em janeiro, o do ano anterior): o ano logo antes dele é relido toda
+    # semana, com ou sem 404 (senado._recursos)
+    fechado, atual = ANO_ABERTO - 2, HOJE.year
 
     class Resposta:
         def __init__(self, total):
