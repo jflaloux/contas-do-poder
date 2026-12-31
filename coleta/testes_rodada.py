@@ -144,7 +144,8 @@ def executar():
 
     # o orçamento do workflow cabe no job (conta do pior caso do cabeçalho de etapa-github.sh)
     texto = WORKFLOW.read_text(encoding="utf-8")
-    job = int(re.search(r"timeout-minutes: (\d+)", texto).group(1))
+    # o tempo do job "atualizar" (e não o do job curto "trava"): o número ou, até 08/01/2027, o padrão da expressão que o encurta em 05/01
+    job = int(re.search(r"\n  atualizar:\n(?:.*\n)*?    timeout-minutes: (?:\$\{\{ [^\n]*\|\| ')?(\d+)", texto).group(1))
     prazo = int(re.search(r"PRAZO_FIM=\$\(\( \$\(date \+%s\) \+ (\d+) \* 60", texto).group(1))
     reserva = int(re.search(r'RESERVA_MIN="\$\{RESERVA_MIN:-(\d+)\}"', SCRIPT.read_text(encoding="utf-8")).group(1))
     # a montagem da retomada só roda numa rodada retomada, que não coleta nada: fica fora da conta da rodada normal

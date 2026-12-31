@@ -1,5 +1,5 @@
-# TEMPORÁRIO: sai do projeto depois da posse de 06/01/2027, com rotina/posse_2027.py, rotina/testes_posse_2027.py e a parte do
-# README ("A virada de 06/01/2027").
+# TEMPORÁRIO: sai do projeto em 08/01/2027, antes da rodada de 12/01. Quem tira: quem cuida dos dados. A lista do que sai está no
+# README, "A virada de 06/01/2027".
 #
 # Os governadores e vices eleitos em 2026 tomam posse em 06/01/2027 (EC 111/2021). Os dados já estão no repositório; o HTML
 # pronto só troca num build feito nesse dia, e o Cloudflare Pages só faz o build quando chega algo ao main. Esta tarefa espera
@@ -7,7 +7,9 @@
 # eleitos. Publica só o que já está no main: nenhum robô roda e nenhum dado muda. Tudo o que decide está em
 # rotina/posse_2027.py, testado com horas simuladas.
 #
-# O botão: Actions > "Posse de 06/01/2027" > Run workflow, em 05/01/2027 entre 18h15 e 23h59 (Brasília), sem marcar o ensaio.
+# O botão: Actions > "Posse de 06/01/2027" > Run workflow, sem marcar o ensaio. O recomendado é apertar em 05/01/2027 às 21h (Brasília)
+# e outra vez por volta das 23h40, como cobertura (a segunda espera na fila e só publica se a primeira cair). A janela abre às 18h15 e
+# vai até as 23h59.
 # Se ninguém apertar, os horários agendados (abaixo) publicam sozinhos, com horas de atraso possíveis, se o GitHub os disparar.
 # Fora da janela (05/01/2027, 18h15, a 06/01/2027, 23h59), nada se publica: a execução à mão acaba em vermelho, com o motivo, e a
 # agendada sai sem erro.
@@ -23,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       ensaio:
-        description: "Ensaio: faz tudo com o dia simulado, menos o commit e o push (serve em qualquer dia)"
+        description: "Ensaio: faz tudo com o dia simulado, menos o commit e o push (serve em qualquer dia). Para publicar, deixe desmarcado: o recomendado é 05/01 às 21h, e a janela abre às 18h15"
         type: boolean
         default: false
   schedule:

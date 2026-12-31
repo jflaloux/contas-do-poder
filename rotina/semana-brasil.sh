@@ -44,6 +44,11 @@ echo "=== $(date '+%d/%m/%Y %H:%M') ==="
 AGORA=0; PUSH=1
 for a in "$@"; do [ "$a" = "--agora" ] && AGORA=1; [ "$a" = "--sem-push" ] && PUSH=0; done
 
+# TEMPORÁRIO, sai em 08/01/2027 com a tarefa da posse (README, "A virada de 06/01/2027"): em 05 e 06/01, pela hora de Brasília, a
+# rodada não roda, nem com --agora, nem envia nada
+virada() { case "$(TZ='<-03>3' date +%Y%m%d)" in 20270105|20270106) return 0 ;; esac; return 1; }
+virada && { echo "É a virada da posse (05 e 06/01/2027): a rodada do Brasil não roda."; exit 0; }
+
 # uma vez por mês: a partir da terceira terça-feira (a primeira terça depois do dia 14) às 11h (a rodada do GitHub
 # começa às 8h17; a primeira com o cache vazio chega a ~5h, as seguintes são bem mais curtas: se o GitHub ainda
 # estiver salvando, o push é refeito sobre o que ele salvou, como abaixo)
@@ -106,6 +111,8 @@ else
   git commit --quiet -m "Atualização dos dados (rodada do Brasil): $(date +%d/%m/%Y)" || { avisar "Rodada parou" "commit falhou; veja $LOG"; exit 1; }
   if [ "$PUSH" = 1 ]; then
     for tentativa in 1 2 3; do
+      # a rodada que começou antes da virada da posse e chegou até ela: o commit fica no Mac
+      virada && { avisar "Rodada sem envio" "É a virada da posse: o commit ficou no Mac. Faça o git push a partir de 07/01."; exit 1; }
       git push --quiet && break
       echo "push recusado (tentativa $tentativa): trazendo a outra rodada"
       if ! git pull --rebase --quiet; then

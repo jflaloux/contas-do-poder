@@ -266,14 +266,19 @@ Os outros usos do zip do TSE (Assembleias, Tribunais de Contas, municípios, ben
 a parte que precisa dele fica com o que já estava gravado (os vereadores eleitos, em `municipios`) ou falha, com o erro na
 situação, e o que já estava gravado continua.
 
-**A virada de 06/01/2027 (temporário: sai do projeto depois da posse).** Os governadores e vices eleitos tomam posse em
+**A virada de 06/01/2027 (temporário: sai do projeto em 08/01/2027).** Os governadores e vices eleitos tomam posse em
 06/01/2027 (EC 111/2021). Os dados já trazem a troca (bloco `el`), e no navegador ela acontece sozinha à 0h; o HTML pronto,
 que os buscadores e as prévias de link leem, só muda num build feito nesse dia, e o build só roda quando chega algo ao
 `main`. O workflow `.github/workflows/posse-2027.yml` faz esse push de madrugada:
 
-- **Como usar:** em 05/01/2027, entre 18h15 e 23h59 (Brasília), aba **Actions** → **Posse de 06/01/2027** → **Run workflow**,
-  sem marcar o ensaio (ou `gh workflow run posse-2027.yml --ref main`). O primeiro job espera até 23h50 e o segundo publica à
-  0h05 (são dois porque um job dura no máximo 6 horas).
+- **Como usar:** em 05/01/2027, aba **Actions** → **Posse de 06/01/2027** → **Run workflow**, sem marcar o ensaio (ou
+  `gh workflow run posse-2027.yml --ref main`). **O recomendado é apertar às 21h (Brasília).** A janela abre às 18h15 e vai até as
+  23h59; às 21h, a espera é de 2h50, menos do que uma rodada semanal já durou. O primeiro job espera até 23h50 e o segundo publica
+  à 0h05 (são dois porque um job dura no máximo 6 horas).
+- **Outra vez por volta das 23h40,** como cobertura: a segunda execução fica na fila ("Pending") e só começa quando a primeira
+  acaba. Se a primeira tiver publicado, ela só confere; se tiver caído, ela publica. Um horário de reserva que chegar no meio pode
+  tomar o lugar dela na fila ("Cancelled") e faz o mesmo. O que a fila não cobre: a primeira parada sem acabar, esperando um
+  servidor. Nesse caso, **Cancel workflow** nela, e a da fila começa.
 - **Se ninguém apertar o botão,** a tarefa publica sozinha: oito horários agendados, da tarde de 05/01 à manhã de 06/01, fazem o
   mesmo, com as mesmas travas. O GitHub atrasa o disparo agendado em horas e, com carga alta, pode descartar algum: o site
   pode mudar só de manhã ou à tarde ou, se nenhum disparar, não mudar. O botão é o caminho certo; os horários são a reserva.
@@ -306,10 +311,41 @@ que os buscadores e as prévias de link leem, só muda num build feito nesse dia
   dois ficam diferentes; a saída é a mesma, `git pull --no-rebase` e push. Nunca rebase num commit que já foi ao Codeberg:
   o `git pull --rebase` (que a rodada do Brasil também faz, em `rotina/semana-brasil.sh`) tira esse commit do ramo local, ou
   o reescreve, e o Codeberg recusa os pushes seguintes.
+- **O ensaio da espera longa** (`.github/workflows/posse-2027-espera.yml` e `rotina/ensaio_espera_2027.py`): os dois jobs com a
+  espera mais longa que o dia pode ter (5h35, de 18h15 a 23h50, a passagem e mais 15 min) e, no lugar de publicar, o ensaio de
+  sempre. Fica num arquivo à parte, para não mexer nos jobs que publicam; só tem chave de leitura. O resumo diz quanto cada job
+  esperou por um servidor. Botão: aba **Actions** → **Posse de 06/01/2027: ensaio da espera longa** → **Run workflow** (leva quase
+  6 h; uma segunda execução, com `minutos` = 1, disparada durante a primeira, mostra a fila).
+- **O commit de emergência** (`rotina/posse_emergencia.py`), se a tarefa não publicar: em 05/01, depois do último push do dia,
+  `python3 rotina/posse_emergencia.py criar` faz um commit vazio sobre o `main` do GitHub, testa numa cópia e mostra o hash, sem
+  enviar nada; em 06/01, a partir de 0h05, `python3 rotina/posse_emergencia.py enviar <hash>` o envia, só ao GitHub, e confere no ar.
+  É vazio porque basta chegar algo ao `main` depois da 0h, e assim não muda dado nem dá conflito; faltam só as datas do mapa do site,
+  que a rodada seguinte põe. Se a tarefa já tiver publicado, o `main` andou, e o GitHub recusa o envio.
+- **As rodadas de dados param nessa virada** (`rotina/trava_virada.py`): em 05/01/2027, a rodada só começa à mão; das 18h ao fim
+  de 06/01, nenhuma roda nem envia nada ao `main`. A semanal é marcada para a terça 05/01 às 8h17, mas, nas 13 vezes de 06/10 a
+  29/12/2026, começou de 4h22 a 21h45 depois da hora (as disparadas à mão, em até 8 segundos).
+  - **A agendada** não roda em hora nenhuma de 05 e 06/01, comece quando começar: um job curto (`trava`) vê a data e o que
+    disparou a execução, o job da rodada fica pulado, e ela termina sem erro, sem coletar nem gravar cache, com o motivo no resumo.
+  - **À mão, em 05/01**: a completa, até as 13h29 (18h, menos a rodada mais longa já vista, 3h50, e 40 min de folga); a retomada,
+    até as 16h59. Nesse dia, a coleta para às 17h25, o job acaba antes das 18h e o passo de salvar recusa o envio a partir das
+    17h55, em cada tentativa.
+  - **Para rodar em 06/01**, só à mão, com a opção `depois_da_posse`, e só se `/governadores` no ar já mostrar os 27 governadores.
+  - **Se a trava falhar** nesses dois dias, a rodada à mão não roda (acaba em vermelho no primeiro passo): a data é conferida
+    também no próprio shell do workflow. **Nos outros dias**, o job só olha a data, e a rodada segue com os mesmos prazos; à 0h de
+    07/01, tudo isto perde o efeito sozinho.
+  - **A rodada do Brasil** não roda em 05 nem em 06/01, nem com `--agora`; a que começou antes deixa o commit no Mac, com aviso.
+  - **Para ensaiar:** **Atualizar dados** → **Run workflow** → `ensaiar_trava` mostra no resumo o que ela decidiria em cada hora;
+    nenhuma rodada roda.
 
-A lógica fica em `rotina/posse_2027.py`; os testes, com horas simuladas e um repositório local, em
-`python3 rotina/testes_posse_2027.py` (só a biblioteca padrão). Para tirar do projeto: esses dois arquivos, o workflow e esta
-parte.
+A lógica da tarefa fica em `rotina/posse_2027.py`. Testes, com horas simuladas e um repositório local (só a biblioteca padrão):
+`python3 rotina/testes_posse_2027.py`, `python3 rotina/testes_virada_2027.py` (a fila, a espera longa e o commit de emergência) e
+`python3 rotina/testes_trava_virada.py`.
+
+**O que sai em 08/01/2027,** antes da rodada de 12/01, por quem cuida dos dados: em `.github/workflows/`, `posse-2027.yml` e
+`posse-2027-espera.yml`; em `rotina/`, `posse_2027.py`, `posse_emergencia.py`, `ensaio_espera_2027.py`, `trava_virada.py` e os três
+arquivos de testes; em `atualizar-dados.yml`, o job `trava`, o `needs`, o `if` e o `env` do job `atualizar`, o primeiro passo dele, o
+`timeout-minutes: 355` de volta, a data no prazo da coleta e no envio e as duas opções; em `semana-brasil.sh`, a função `virada` e as
+duas linhas que a usam; e esta parte.
 
 **Plano B: a Câmara e o Senado lidos do Mac.** Se a rodada de terça e a segunda tentativa (acima) não leram a Câmara e o
 Senado porque os sites não responderam ao GitHub, a leitura se faz no Mac, que está no Brasil. Antes: a falha foi falta de

@@ -18,7 +18,8 @@ Uso (só pelo workflow; precisa do git, do Node e da internet):
 Sem ENSAIO=nao (variável vazia ou com qualquer outro valor), tudo é ensaio: "esperar" e "publicar" recusam, e o commit e o
 push recusam por conta própria (_enviar e Mundo.git). "ensaiar" nunca publica, seja qual for a variável.
 
-Arquivo temporário: sai do projeto depois da posse, com o workflow, rotina/testes_posse_2027.py e a parte do README.
+TEMPORÁRIO: sai do projeto em 08/01/2027, antes da rodada de 12/01. Quem tira: quem cuida dos dados. A lista do que sai está no README,
+"A virada de 06/01/2027".
 Testes, com horas simuladas: python3 rotina/testes_posse_2027.py
 """
 import html
