@@ -227,6 +227,19 @@ def _camara(caso):
         caso(f"Câmara: {nome} em 2027 é falha com o nome da fonte, com 2026 lido e gravado",
              isinstance(erro, ano_novo.AnoCorrenteFalhou) and "cota parlamentar de 2027" in str(erro) and soma == inteira and not faltam)
 
+    # respostas que abrem e passariam por boas: antes, contavam em silêncio
+    for nome, resposta in (("o arquivo de 2026 no lugar do", _zip(f"{CAB_COTA}\n" + "1;10;57;2026;1;TELEFONIA;80,5;0;80.5\n" * 3)),
+                           ("valores em outro formato no", _zip(f"{CAB_COTA}\n" + "1;10;57;2027;1;TELEFONIA;80,5;0;80,5\n" * 3))):
+        for na_base, fica in (((), {}), (base, {2027: 80.5})):
+            erro, _, _, soma, _ = rodada(resposta, na_base)
+            caso(f"Câmara: {nome} de 2027 {'com' if na_base else 'sem'} dado dele na base é falha com o nome da fonte, e 2026 fica igual",
+                 isinstance(erro, ano_novo.AnoCorrenteFalhou) and "cota parlamentar de 2027" in str(erro) and soma == {**inteira, **fica})
+    for nome, valor, ok in (("menos do que a base já tem", 9000.0, False), ("o que a base tem", 4253.0, True)):
+        # as páginas de 2026 trazem R$ 4.253,00 (Ana); a página que não abre direito vem sem linhas
+        erro, _, _, _, faltam = rodada(_erro(404, url), [("dep-1", 2026, 1, "auxilio_moradia", "Auxílio-moradia", valor)])
+        caso(f"Câmara: o auxílio-moradia de 2026 com {nome} {'é gravado' if ok else 'não é gravado, e a coleta para'}",
+             (erro is None and not faltam) if ok else ("auxílio-moradia de 2026" in str(erro) and "camara_moradia.csv" in faltam))
+
     # o que já estava no cache: as páginas e os arquivos de 2026 lidos em 29/12 (7 dias antes) são lidos de novo; os de 2025, não
     def lidos_em_29_12(tmp):
         velho = time.time() - 7 * 86400
@@ -305,6 +318,11 @@ def _senado(caso):
     caso("Senado: a CEAPS de 2027 com uma nota entra", rodada([nota(2027, 9.0)])[3] == {**inteira, 2027: 9.0})
     erro, _, _, soma, _ = rodada(_erro(500, url), [("sen-7", 2027, 1, "cota_parlamentar", "Aluguel", 9.0)])
     caso("Senado: 500 na CEAPS de 2027 com a cota dele já na base: 2027 fica como na base", bool(erro) and soma == {**inteira, 2027: 9.0})
+    for nome, r in (("a lista de 2026 no lugar da", [nota(2026, 9.0)] * 3), ("valores em outro formato na", [nota(2027, "1.234,56")] * 3)):
+        for na_base, fica in (((), {}), ([("sen-7", 2027, 1, "cota_parlamentar", "Aluguel", 9.0)], {2027: 9.0})):
+            erro, _, feitas, soma, _ = rodada(r, na_base)
+            caso(f"Senado: {nome} CEAPS de 2027 {'com' if na_base else 'sem'} dado dele na base é falha com o nome da fonte, e 2026 fica igual",
+                 isinstance(erro, ano_novo.AnoCorrenteFalhou) and "(CEAPS) de 2027" in str(erro) and feitas == tudo and soma == {**inteira, **fica})
     _, _, _, soma, pedidos = rodada([], velho=True)
     caso("Senado: em janeiro, a CEAPS de 2026 lida na rodada anterior é lida de novo, e a de 2025, não",
          2026 in pedidos and 2025 not in pedidos and soma.get(2026) == 100.0)
@@ -335,7 +353,8 @@ def _atividade(caso):
             if "/arquivos/" in url:
                 conjunto, ano = url.rsplit("/", 1)[1][:-4].rsplit("-", 1)
                 if int(ano) < 2027:
-                    return _resposta(conteudo=f"{cab[conjunto]}\n{linhas[conjunto](ano)}\n")
+                    return _resposta(conteudo=de_2027["2026"] if isinstance(de_2027, dict) and (ano, conjunto) == ("2026", "proposicoesAutores")
+                                     and "2026" in de_2027 else f"{cab[conjunto]}\n{linhas[conjunto](ano)}\n")
                 r = de_2027.get(conjunto, cab[conjunto] + "\n") if isinstance(de_2027, dict) else de_2027
                 if isinstance(r, Exception):
                     raise r
@@ -351,6 +370,8 @@ def _atividade(caso):
             if url.endswith("/votacao"):
                 if params["dataInicio"].startswith("2027") and isinstance(de_2027, Exception):
                     raise de_2027
+                if params["dataInicio"].startswith("2027") and "votacao" in de_2027:
+                    return _resposta(conteudo=json.dumps(de_2027["votacao"]))
                 return _resposta(conteudo="[]")
             raise AssertionError(url)
         with tempfile.TemporaryDirectory() as t:
@@ -394,6 +415,30 @@ def _atividade(caso):
         erro, _, ana, _ = rodada({conjunto: "<html>fora do ar</html>"})
         caso(f"atividade: uma página no lugar do CSV de {conjunto} de 2027 é falha com o nome da fonte, com 2026 gravado",
              f"{nome} de 2027" in str(erro) and ana.get("pr") == [4, 4, 0, 0] and ana.get("pj") == {"PL": [4, 0, 0, 0, 0]})
+    outro = lambda conjunto, de, para, ano=2027: f"{cab[conjunto].replace(de, para)}\n{linhas[conjunto](ano)}\n"
+    votacao = {"dataSessao": "2027-01-04", "casaSessao": "SF", "codigoSessaoVotacao": 1, "votos": []}
+    for nome, fonte, r in (
+            ("uma coluna de outro nome nos eventos", "eventos da Câmara", {"eventos": outro("eventos", "situacao", "situacaoEvento")}),
+            ("os eventos cortados", "eventos da Câmara", {"eventos": outro("eventos", "", "")[:-30]}),
+            ("uma coluna de outro nome nas proposições", "proposições da Câmara", {"proposicoes": outro("proposicoes", "ementa", "ementaDetalhada")}),
+            ("as proposições cortadas", "proposições da Câmara", {"proposicoes": outro("proposicoes", "", "")[:-40]}),
+            ("uma coluna de outro nome nos autores", "autores das proposições", {"proposicoesAutores": outro("proposicoesAutores", "proponente", "prop")}),
+            ("os autores de 2026 no lugar dos", "autores das proposições", {"proposicoesAutores": outro("proposicoesAutores", "", "", 2026)}),
+            ("um objeto no lugar da lista de votações", "votações do Senado", {"votacao": {"votacoes": []}}),
+            ("um campo de outro nome nas votações", "votações do Senado", {"votacao": [{**votacao, "dataSessao": None, "data": "2027-01-04"}]}),
+            ("as votações de 2026 no lugar das", "votações do Senado", {"votacao": [{**votacao, "dataSessao": "2026-12-15"}]})):
+        if "campo de outro nome" in nome:
+            del r["votacao"][0]["dataSessao"]
+        erro, _, ana, _ = rodada(r)
+        caso(f"atividade: {nome} de 2027 é falha com o nome da fonte, com 2026 gravado ({erro!r:.60})",
+             f"{fonte} de 2027" in str(erro) and ana.get("pr") == [4, 4, 0, 0] and ana.get("pj") == {"PL": [4, 0, 0, 0, 0]})
+    erro, _, ana, _ = rodada({"proposicoesAutores": outro("proposicoesAutores", "", "", 2026)}, publicado=antes)
+    caso("atividade: os autores de 2026 no lugar dos de 2027, com projetos de 2027 já contados: a conta fica como está no site",
+         bool(erro) and ana.get("pj") == {"PL": [5, 0, 0, 0, 0]})
+    erro, _, ana, _ = rodada({"2026": outro("proposicoesAutores", "", "", 2025)})
+    caso("atividade: os autores de 2025 no lugar dos de 2026 param a etapa, sem gravar 2026 pela metade", "autores das proposições de 2026" in str(erro) and not ana)
+    erro, _, ana, _ = rodada({"votacao": [votacao]})
+    caso(f"atividade: uma votação de 2027 entra sem falha ({erro!r:.60})", erro is None)
 
 
 # ---------------------------------------------------------------- Assembleias de MS e SC e TCE-RJ
@@ -450,6 +495,14 @@ def _assembleias(caso):
             caso(f"{casa}: {nome} em 2027 é falha, com as notas de 2026 gravadas", isinstance(erro, ano_novo.AnoCorrenteFalhou) and soma == ate_2026)
         caso(f"{casa}: o arquivo de 2027 só com o cabeçalho não é falha", rodada(mod, cab + "\n")[0] is None)
         caso(f"{casa}: a nota de 2027 entra", rodada(mod, f"{cab}\n{nota}\n")[2] == {**ate_2026, 2027: 7.0})
+        for nome, r in (("uma coluna de outro nome", f"{cab.replace('Valor', 'Total')}\n{nota}\n"),
+                        ("o mês em outra coluna", f"{cab.replace('Mês', 'Competência').replace('Data de Referência', 'Data')}\n{nota}\n"),
+                        ("o mês em outro formato", f"{cab}\n{nota.replace('Janeiro', 'M01').replace('01/01/2027', '01/2027')}\n"),
+                        ("uma mensagem no lugar do arquivo", '{"erro": "sem dados"}'), ("uma resposta vazia", ""),
+                        ("o arquivo cortado", f"{cab}\n{nota}\n{nota}"[:-22]), ("o arquivo de 2026", f"{cab}\n{nota.replace('2027', '2026')}\n")):
+            erro, _, soma, _ = rodada(mod, r)
+            caso(f"{casa}: {nome} em 2027 é falha com o nome da fonte, e 2026 fica igual",
+                 isinstance(erro, ano_novo.AnoCorrenteFalhou) and "de 2027" in str(erro) and soma == ate_2026)
         antes = [{"ano": a, "mes": 1, "deputado": "Ana", "tipo": "Telefone", "fornecedor": "Posto Ltda", "cnpj_cpf": "11.485.532/0001-82", "documento": "NF-1",
                   "data": "04/02/2027", "valor": v, "comprovante": "http://x", "verba": "TELEFONE", "descricao": "Telefone"} for a, v in ((2025, 10.0), (2026, 9.0), (2027, 7.0))]
         erro, _, soma, _ = rodada(mod, 500, antes)
@@ -479,6 +532,12 @@ def _tce_rj(caso):
                     ("arquivo cortado", json.dumps([reg(2027, 1)] * 9)[:-20])):
         erro, _, meses = rodada(r)
         caso(f"TCE-RJ: {nome} em 2027 é falha com o nome da fonte, com 2026 gravado",
+             isinstance(erro, ano_novo.AnoCorrenteFalhou) and "situação funcional de 2027" in str(erro) and meses == [202512, 202612])
+    sem = lambda campo, outro: json.dumps([{(outro if k == campo else k): v for k, v in reg(2027, 1).items()}])
+    for nome, r in (("o mês com outro nome", sem("Anomes", "Competencia")), ("a cidade com outro nome", sem("Ente", "Municipio")),
+                    ("o valor com outro nome", sem("Remuneracao", "Valor")), ("os registros de 2026", json.dumps([reg(2026, 12)])), ("uma lista de textos", '["a"]')):
+        erro, _, meses = rodada(r)
+        caso(f"TCE-RJ: {nome} em 2027 é falha com o nome da fonte, e 2026 fica igual",
              isinstance(erro, ano_novo.AnoCorrenteFalhou) and "situação funcional de 2027" in str(erro) and meses == [202512, 202612])
     caso("TCE-RJ: 2027 vazio não é falha", rodada("[]")[0] is None)
 

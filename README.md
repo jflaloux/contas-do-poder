@@ -356,7 +356,8 @@ curso"), e os contracheques de jan/2027 saem em fevereiro. Até lá, a coleta da
 Senado, verba das Assembleias de MS e SC, TCE-RJ), o do ano novo pode ainda não existir (`coleta/ano_novo.py`). O 404 dele é aviso,
 no log e na situação, até 28/02 de cada ano e enquanto a base não tiver nenhum dado do ano; depois, ou com dado do ano na base, é
 falha. Outro erro no ano corrente (403, 500, prazo esgotado, arquivo que não abre) é sempre falha, mas os anos anteriores são
-lidos e gravados. Em janeiro, o ano que acabou continua no prazo de releitura do ano corrente (`config.ANO_ABERTO`), e as páginas do
+lidos e gravados. A resposta com código 200 que não é o arquivo pedido (uma mensagem, colunas com outro nome, um arquivo cortado, o do
+ano passado) também é falha, e a cópia que já havia fica. Em janeiro, o ano que acabou continua no prazo de releitura do ano corrente (`config.ANO_ABERTO`), e as páginas do
 ano novo por deputado não são pedidas. No site, as primeiras notas do ano novo de cada Casa esperam o primeiro salário dela no ano
 (`site.sem_ano_sem_salario`), para a página não mostrar o ano com R$ 0 de salário; na base, elas entram na hora. Teste, com o relógio simulado: `python3 -m coleta.testes_virada`.
 

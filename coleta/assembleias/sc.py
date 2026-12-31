@@ -14,6 +14,7 @@ também o titular licenciado que continua recebendo pela Alesc.
 """
 import csv
 import io
+import re
 import time
 
 import pandas as pd
@@ -52,6 +53,19 @@ CFG = {
 }
 
 
+def _conferir(conteudo, ano):
+    """O arquivo é o CSV do ano pedido, inteiro e com as colunas que lemos?"""
+    nome, leitor = f"gastos dos gabinetes de {ano}", csv.DictReader(io.StringIO(conteudo.decode("utf-8-sig")), delimiter=";")
+    ano_novo.exigir_colunas(nome, leitor.fieldnames, ("Verba", "Descrição", "Conta", "Favorecido", "Data de Referência", "Valor"))
+    regs = list(leitor)
+    if any(None in r.values() for r in regs):
+        raise ano_novo.RespostaInesperada(f"{nome}: o arquivo tem linha incompleta (cortado?)")
+    datas = [d for d in ((r["Data de Referência"] or "").strip() for r in regs) if d]
+    if datas and not any(re.fullmatch(r"\d\d/\d\d/\d{4}", d) for d in datas):
+        raise ano_novo.RespostaInesperada(f"{nome}: a data das {len(datas)} linhas veio em outro formato")
+    ano_novo.exigir_ano(nome, ano, (d[-4:] for d in datas if d[-4:].isdigit()))
+
+
 def _baixar(ano, dias):
     arq = C / f"gabinetes_{ano}.csv"
     if arq.exists() and time.time() - arq.stat().st_mtime < dias * 86400:
@@ -63,6 +77,7 @@ def _baixar(ano, dias):
             r.raise_for_status()
             if r.content.lstrip()[:1] == b"<":
                 raise RuntimeError(f"no lugar do CSV de {ano} veio uma página")
+            _conferir(r.content, ano)
             break
         except TempoEsgotado:
             raise

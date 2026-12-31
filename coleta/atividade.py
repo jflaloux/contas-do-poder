@@ -74,7 +74,9 @@ def _sem_acento(texto):
 
 
 # ---------------------------------------------------------------- Câmara: arquivos anuais
-COLUNA = {"eventos": "descricaoTipo", "proposicoes": "siglaTipo", "proposicoesAutores": "idProposicao"}  # do cabeçalho de cada um
+COLUNAS = {"eventos": ("descricaoTipo", "localCamara.nome", "situacao", "dataHoraInicio"),  # as que lemos de cada um
+           "proposicoes": ("id", "siglaTipo", "numero", "ano", "ementa", "dataApresentacao", "ultimoStatus_descricaoSituacao", "ultimoStatus_dataHora"),
+           "proposicoesAutores": ("idProposicao", "codTipoAutor", "idDeputadoAutor", "proponente", "ordemAssinatura")}
 
 
 def _arquivo_camara(conjunto, ano):
@@ -82,8 +84,11 @@ def _arquivo_camara(conjunto, ano):
     arq = C / "camara" / f"{conjunto}-{ano}.csv"
     if not cache_valido(arq, 6):
         r = baixar(f"{ARQUIVOS_CAMARA}/{conjunto}/csv/{conjunto}-{ano}.csv", timeout=600)
-        if COLUNA[conjunto].encode() not in r.content[:5000].split(b"\n")[0]:  # a cópia que já havia fica
-            raise RuntimeError(f"{conjunto}-{ano}.csv não veio com o cabeçalho esperado")
+        # a cópia que já havia fica
+        cab = r.content[:20000].split(b"\n")[0].decode("utf-8-sig", "replace").strip()
+        ano_novo.exigir_colunas(f"{conjunto}-{ano}.csv", next(csv.reader([cab], delimiter=";"), ()), COLUNAS[conjunto])
+        if not r.content.endswith((b'"\n', b'"\r\n')):  # os 12 arquivos de 2023 a 2026 terminam com o campo fechado e a quebra
+            raise ano_novo.RespostaInesperada(f"{conjunto}-{ano}.csv: o arquivo não termina numa linha inteira (cortado?)")
         arq.parent.mkdir(parents=True, exist_ok=True)
         arq.write_bytes(r.content)
     return arq
@@ -322,15 +327,19 @@ def camara_projetos(leitura):
             tipo = TIPO_CASA.get(p["siglaTipo"], p["siglaTipo"])
             if tipo not in TIPOS or (p["dataApresentacao"] or "")[:10] < INICIO.isoformat():
                 continue
-            props[p["id"]] = {"tipo": tipo, "ident": f"{p['siglaTipo']} {p['numero']}/{p['ano']}", "ementa": p["ementa"],
+            props[p["id"]] = {"do_ano": ano, "tipo": tipo, "ident": f"{p['siglaTipo']} {p['numero']}/{p['ano']}", "ementa": p["ementa"],
                               "hom": homenagem(p["ementa"]), "norma": p["ultimoStatus_descricaoSituacao"] == "Transformado em Norma Jurídica",
                               "data_norma": (p["ultimoStatus_dataHora"] or "")[:10]}
             ate = max(ate or "", p["dataApresentacao"][:10])
     conta = defaultdict(_novo_contador)
     normas = defaultdict(list)
     for ano in _anos():
+        de_outro = 0
         for a in _ler_csv(arquivos["proposicoesAutores", ano]) if arquivos["proposicoesAutores", ano] else ():
             p = props.get(a["idProposicao"])
+            if p and p["do_ano"] != ano:  # de 2023 a 2026, nenhum: contaria o projeto de novo
+                de_outro += 1
+                continue
             if not p or a["codTipoAutor"] != "10000" or not a["idDeputadoAutor"] or a["proponente"] != "1":
                 continue
             c = conta[a["idDeputadoAutor"]][p["tipo"]]
@@ -343,16 +352,36 @@ def camara_projetos(leitura):
                     normas[a["idDeputadoAutor"]].append([p["ident"], a["idProposicao"], 1 if p["hom"] else 0, p["data_norma"]])
             else:
                 c[4] += 1
+        if de_outro:
+            erro = ano_novo.RespostaInesperada(f"autores das proposições de {ano}: {de_outro} autorias são de proposições de outro ano")
+            if ano != HOJE.year:
+                raise erro
+            leitura.falhas.append((f"autores das proposições de {ano}", erro))
+            if (publicados[2] or "") >= str(ano):
+                return publicados
     log(f"Atividade: {len(props)} projetos na Câmara desde {INICIO:%d/%m/%Y}, {sum(1 for p in props.values() if p['hom'])} de "
         f"homenagem ou data; {len(conta)} deputados autores")
     return conta, normas, ate
 
 
 # ---------------------------------------------------------------- Senado
-def _senado(caminho, params=None, dias_cache=6, nome=None):
+def _conferir_votacoes(ano, votacoes):
+    if not isinstance(votacoes, list) or not all(isinstance(v, dict) for v in votacoes):
+        raise ano_novo.RespostaInesperada(f"votações de {ano}: não vieram como lista")
+    for v in votacoes:
+        ano_novo.exigir_colunas(f"votações de {ano}", v, ("dataSessao", "casaSessao", "codigoSessaoVotacao", "votos"))
+        for x in v["votos"] or ():
+            ano_novo.exigir_colunas(f"votos de {ano}", x, ("codigoParlamentar",))
+    ano_novo.exigir_ano(f"votações de {ano}", ano, (v["dataSessao"][:4] for v in votacoes))
+
+
+def _senado(caminho, params=None, dias_cache=6, nome=None, conferir=None):
     arq = C / "senado" / (nome or (caminho.strip("/").replace("/", "_") + ".json"))
     if not cache_valido(arq, dias_cache):
-        salvar_json(arq, baixar(f"{SENADO}{caminho}", params=params, headers=JSON, timeout=300).json())
+        d = baixar(f"{SENADO}{caminho}", params=params, headers=JSON, timeout=300).json()
+        if conferir:  # antes de guardar: a cópia que já havia fica
+            conferir(d)
+        salvar_json(arq, d)
     return ler_json(arq)
 
 
@@ -378,7 +407,8 @@ def senado_presenca(leitura):
         votacoes = leitura.ler(
             ano, "votações do Senado", tem_dado=(SAIDA / f"senado-votacoes-{ano}.csv").exists,
             funcao=lambda: _senado("/votacao", {"dataInicio": ini.isoformat(), "dataFim": fim.isoformat()},
-                                   dias_cache=6 if ano == HOJE.year else 30, nome=f"votacao-{ano}.json")) or []
+                                   dias_cache=6 if ano == HOJE.year else 30, nome=f"votacao-{ano}.json",
+                                   conferir=lambda d: _conferir_votacoes(ano, d))) or []
         linhas = []
         for v in sorted(votacoes, key=lambda v: (v["dataSessao"], v.get("sequencialVotacao") or 0, v.get("codigoSessaoVotacao") or 0)):
             if v.get("casaSessao") != "SF":

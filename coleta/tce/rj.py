@@ -49,8 +49,13 @@ def _ano(ano):
             r = _sessao().get(API, params={"ano": ano, "jsonfull": "true"}, timeout=300)
             r.raise_for_status()
             regs = json.loads(r.content.decode("utf-8-sig"))
-            if not isinstance(regs, list):
+            if not isinstance(regs, list) or not all(isinstance(x, dict) for x in regs):
                 raise ValueError(f"a situação funcional de {ano} não veio como lista")
+            if regs:
+                nome = f"situação funcional de {ano}"
+                ano_novo.exigir_colunas(nome, set.intersection(*map(set, regs)), ("Anomes",))
+                ano_novo.exigir_colunas(nome, set().union(*regs), ("Ente", "UnidadeGestora", "SituacaoFuncional", "Quantidade", "Remuneracao"))
+                ano_novo.exigir_ano(nome, ano, (str(x["Anomes"])[:4] for x in regs))
             return regs
         except Exception as e:  # noqa: BLE001
             if tentativa == 2 or ano_novo.resposta_http(e) in (403, 404):  # a mesma pergunta teria a mesma resposta
