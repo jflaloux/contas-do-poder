@@ -69,9 +69,10 @@ def _pessoas(e):
     return [p for b in (e, e.get("el") or {}) for p in [b.get("gov"), b.get("vice"), *(b.get("oc") or [])] if p]
 
 
-def montar_estado(novo, no_site, dia):
-    """(estado no formato do site no dia `dia`, fotos): a montagem do dia, com as fotos que o arquivo do site já tinha."""
-    fotos = {**(novo.get("posse_segurada") or {}).get("fotos", {}), **{p["id"]: [p["f"], p.get("fc")] for p in _pessoas(no_site) if p.get("f")}}
+def montar_estado(novo, no_site, dia, guardadas=None):
+    """(estado no formato do site no dia `dia`, fotos): a montagem do dia, com as fotos que o arquivo do site já tinha e as que o
+    estado segurado guardou (o eleito que espera a posse não está no arquivo do site)."""
+    fotos = {**(guardadas or {}), **{p["id"]: [p["f"], p.get("fc")] for p in _pessoas(no_site) if p.get("f")}}
     pronto = json.loads(json.dumps(G.montar([novo], dia)[0]))
     for p in _pessoas(pronto):
         if p["id"] in fotos:
@@ -97,7 +98,7 @@ def executar(uf, quando, dia=None, dizer=print):
     novo = segurar(velho, quando)
     site = json.loads(G.SAIDA.read_text(encoding="utf-8"))
     site_velho = _do(site["e"], uf)
-    site_novo, fotos = montar_estado(novo, site_velho, dia)
+    site_novo, fotos = montar_estado(novo, site_velho, dia, (velho.get("posse_segurada") or {}).get("fotos"))
     # os bens do mandato novo (bloco "el" de bens.json, da rodada da véspera) esperam com a posse e voltam no dia dela
     bens = json.loads(BENS.read_text(encoding="utf-8")) if BENS.exists() else {}
     guardados = dict((velho.get("posse_segurada") or {}).get("bens") or {})

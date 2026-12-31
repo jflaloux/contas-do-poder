@@ -1058,6 +1058,7 @@ def _posse_segurada(caso):
     try:
         import posse_2027 as T
         import segurar_posse as S
+        import testes_posse_2027 as TT
     finally:
         sys.path.pop(0)
     real = json.loads(G.ARQUIVO.read_text(encoding="utf-8"))
@@ -1085,6 +1086,10 @@ def _posse_segurada(caso):
                 caso(f"{uf} {quando}, {dia}: o eleito só com a data nova", (m[uf].get("el") or {}).get("de") == (None if quando == S.SEM_DATA else quando))
                 caso(f"{uf} {quando}, {dia}: 06/01/2027 não sobra como dia da posse",
                      not re.search("2027-01-06|06/01/2027", re.sub(r"a partir de 06/01/2027", "", json.dumps(m[uf]))))
+            if uf != "MS":  # o ensaio no GitHub segura AL, RJ e SP sem os pacotes do projeto: tem de dar o mesmo que o comando
+                sem_nota = lambda e: {**sem_el(e), "el": e.get("el")}
+                caso(f"{uf} {quando}: o ensaio da tarefa (testes_posse_2027.como_segurado) segura como o comando",
+                     sem_nota(TT.como_segurado(vespera[uf], None if quando == S.SEM_DATA else quando)) == sem_nota(montar(com, date(2027, 1, 5))[uf]))
             caso(f"{uf} {quando}: desfazer devolve o planejado", S.segurar(preso, POSSE) == plano and G.como_planejado(com) == est)
             caso(f"{uf} {quando}: a outra ordem parte sempre do planejado",
                  S.segurar(preso, "2027-01-15")["ocupantes"] == S.segurar(plano, "2027-01-15")["ocupantes"])
@@ -1132,6 +1137,15 @@ def _posse_segurada(caso):
             S.executar("AL", POSSE, date(2027, 1, 5), calado)
             caso("desfeito na véspera: os três arquivos voltam, byte por byte", [a.read_bytes() for a in (G.ARQUIVO, G.SAIDA)] == antes[:2]
                  and json.loads(S.BENS.read_text()) == bens)
+            for dia in (date(2027, 1, 5), DEPOIS):  # sem passar por um dia novo: as fotos só estão no que o comando guardou
+                S.executar("AL", S.SEM_DATA, dia, calado)
+                S.executar("AL", POSSE, dia, calado)
+                volta = [do("AL")[c] for c in ("gov", "vice")] if dia == DEPOIS else [do("AL")["el"][c] for c in ("gov", "vice")]
+                caso(f"segurado sem data e solto em {dia}: o eleito e a vice com foto", volta[0]["id"] == entra and all(p.get("f") for p in volta)
+                     and json.loads(S.BENS.read_text()) == bens)
+                caso(f"segurado sem data e solto em {dia}: o arquivo de origem volta, byte por byte", G.ARQUIVO.read_bytes() == antes[0])
+                if dia != DEPOIS:
+                    caso("segurado sem data e solto na véspera: o arquivo do site volta, byte por byte", G.SAIDA.read_bytes() == antes[1])
             faltou = json.loads(antes[1])
             next(e for e in faltou["e"] if e["uf"] == "SE").pop("el")
             G.SAIDA.write_text(json.dumps(faltou), encoding="utf-8")
@@ -1143,6 +1157,39 @@ def _posse_segurada(caso):
             caso("estado sem o eleito e sem estar segurado: a tarefa continua a parar", parou)
         finally:
             G.ARQUIVO, G.SAIDA, S.BENS = orig
+
+
+def _so_o_comando_segura(caso):
+    """O código nunca segura um estado sozinho: só quem roda rotina/segurar_posse.py. Nada mais escreve "posse_segurada" nem chama
+    o comando, e a conferência, a montagem e a folha não mudam o arquivo de origem."""
+    import subprocess
+    from . import governadores as G
+    from .folhas_estaduais import comum as FC
+    pastas = (("coleta", "*.py"), ("rotina", "*.py"), ("rotina", "*.sh"), (".github", "*.yml"), ("publicacao", "*.mjs"), ("site", "*.js"))
+    codigo = {a.relative_to(G.RAIZ).as_posix(): a.read_text(encoding="utf-8")
+              for a in [G.RAIZ / "coletar.py", *(a for pasta, tipo in pastas for a in (G.RAIZ / pasta).rglob(tipo))]}
+    for teste in [k for k in codigo if k == "coleta/testes_posse.py" or k.startswith("rotina/testes_")]:
+        codigo.pop(teste)
+    comando, leem = "rotina/segurar_posse.py", {"coleta/governadores.py", "rotina/posse_2027.py"}
+    caso("a marca do estado segurado só aparece no comando e em quem a lê", {k for k, v in codigo.items() if "posse_segurada" in v} == {comando, *leem})
+    escreve = re.compile(r"""["']posse_segurada["']\]\s*=(?!=)|["']posse_segurada["']\s*:|setdefault\(\s*["']posse_segurada|posse_segurada\s*=(?!=)""")
+    caso("quem lê a marca não a escreve", not [k for k in leem if escreve.search(codigo[k])])
+    chama = re.compile(r"""(?m)^\s*(import|from)\s+(rotina\.)?segurar_posse|["'][^"'\n]*segurar_posse(\.py)?["']""")
+    caso("nenhum robô, rotina ou workflow chama o comando", not [k for k, v in codigo.items() if k != comando and (
+        chama.search(v) or (not k.endswith(".py") and "segurar_posse" in v))])
+    caso("só o comando grava o arquivo de origem dos governadores", not [k for k in ("coleta/governadores.py", "coleta/folhas_estaduais/comum.py")
+         if re.search(r"gravar_\w+\(\s*(ARQUIVO|CURADO)\b|\b(ARQUIVO|CURADO)\.(write_|open)", codigo[k])])
+    antes = G.ARQUIVO.read_bytes()
+    est = json.loads(antes)
+    copia = copy.deepcopy(est)
+    for dia in (date(2027, 1, 5), DEPOIS, date(2027, 1, 7), date(2027, 1, 12)):
+        G._conferir(est, dia)
+        G.montar(est, dia)
+        FC.ocupantes("AL", dia)
+    caso("a conferência, a montagem e a folha não seguram nem soltam estado nenhum", est == copia and G.ARQUIVO.read_bytes() == antes)
+    r = subprocess.run([sys.executable, str(G.RAIZ / comando)], cwd=G.RAIZ, capture_output=True, text=True, timeout=120)
+    caso("o comando sem estado e sem dia não faz nada", r.returncode != 0 and "uso:" in r.stderr and G.ARQUIVO.read_bytes() == antes)
+
 
 def _periodos_2027(caso):
     """2027 nos períodos: o ano sem o salário mínimo publicado não derruba o resumo da base (a conta em salários mínimos
@@ -1318,6 +1365,7 @@ def executar():
     _posse_bens_prazo(caso)
     _posse_fuso(caso)
     _posse_segurada(caso)
+    _so_o_comando_segura(caso)
     _periodos_2027(caso)
     _governo_federal(caso)
     for f in falhas:

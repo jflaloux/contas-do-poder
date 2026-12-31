@@ -1,7 +1,8 @@
 """Testes de rotina/posse_2027.py e do workflow posse-2027.yml, com horas simuladas: python3 rotina/testes_posse_2027.py
 
 O relógio, a internet e o build são de mentira; o git é de verdade, contra um repositório remoto local. O site "no ar" imita o
-Cloudflare Pages: cada push faz um build, que fica pronto 2 minutos depois e mostra os eleitos só se começou em 06/01.
+Cloudflare Pages: cada push faz um build, que fica pronto 2 minutos depois e mostra os eleitos só se começou em 06/01. Menos em
+estados_segurados(), que faz dois builds de verdade (precisa do Node). No GitHub, este arquivo só roda no ensaio.
 Temporário, como o script: sai do projeto depois da posse."""
 import json
 import os
@@ -9,6 +10,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -226,6 +228,68 @@ def noite(m, chegadas):
                 saida.append((espera[1], "cancelada"))
             espera = chegadas.pop(0)
     return saida
+
+
+def como_segurado(e, dia):
+    """O estado `e` do arquivo do site, antes da posse, como rotina/segurar_posse.py o deixa: com a troca no dia novo ou, com dia
+    None, sem o bloco dos eleitos. Repetido aqui porque o comando precisa dos pacotes do projeto, que o ensaio no GitHub não
+    instala; coleta/testes_posse.py confere que dá o mesmo que o comando (fora a nota da folha, que /governadores não usa)."""
+    if not dia:
+        return {k: v for k, v in e.items() if k != "el"}
+    el = json.dumps(e["el"], ensure_ascii=False).replace(P.DIA, dia).replace("06/01/2027", f"{dia[8:]}/{dia[5:7]}/{dia[:4]}")
+    return {**e, "el": json.loads(el)}
+
+
+class ComDados(P.Mundo):
+    """O build de verdade da tarefa, com o dia 06/01/2027 e outro governadores.json. Não grava nada no repositório."""
+    def __init__(self, pasta):
+        self.pasta = pasta
+
+    def _ambiente(self):
+        return {**super()._ambiente(), "GERAR_DADOS": str(self.pasta)}
+
+
+def estados_segurados(caso):
+    """Com um e com três estados segurados (rotina/segurar_posse.py), numa cópia temporária dos dois arquivos de dados: a tarefa
+    acha os 27 nomes, e o build de 06/01 mostra quem está no cargo nos segurados e os eleitos nos outros. Não faz commit nem push.
+    Só no ensaio: a publicação de verdade não roda este arquivo e, se um dia rodar, sai aqui, para não esperar por isto."""
+    if os.environ.get("ENSAIO") == "nao":
+        print("Estados segurados: só no ensaio.")
+        return
+    origem, site = "dados/governadores/governadores.json", "site/dados/governadores.json"
+    ler = lambda arq: json.loads((P.RAIZ / arq).read_text(encoding="utf-8"))
+    com_el = [e["uf"] for e in ler(site)["e"] if (e.get("el") or {}).get("de") == P.DIA]
+    a_vez = [uf for uf in ("AL", "RJ", "SP") if uf in com_el] + [uf for uf in com_el if uf not in ("AL", "RJ", "SP")]
+    if len(a_vez) < 3:  # depois da posse, ou com quase todos segurados: não há o que segurar aqui
+        print(f"Estados segurados: não testado, só {len(a_vez)} estados ainda têm a troca marcada para 06/01/2027.")
+        return
+    normais = P.eleitos(P.RAIZ)
+    for segurados in ({a_vez[0]: None}, {a_vez[0]: "2027-01-08", a_vez[1]: None, a_vez[2]: "2027-01-08"}):
+        quais, comeco = " e ".join(segurados), time.monotonic()
+        with tempfile.TemporaryDirectory(prefix="posse-segura-") as tmp:
+            raiz = Path(tmp)
+            curado, no_site = ler(origem), ler(site)
+            for e in curado:
+                if e["uf"] in segurados:
+                    e["posse_segurada"] = {"dia": segurados[e["uf"]], "ocupantes": e["ocupantes"], "notas": e.get("notas") or []}
+            no_site["e"] = [como_segurado(e, segurados[e["uf"]]) if e["uf"] in segurados else e for e in no_site["e"]]
+            for arq, conteudo in ((origem, curado), (site, no_site)):
+                (raiz / arq).parent.mkdir(parents=True)
+                (raiz / arq).write_text(json.dumps(conteudo, ensure_ascii=False), encoding="utf-8")
+            try:
+                nomes = P.eleitos(raiz)
+                html = ComDados((raiz / site).parent).build()
+            except (P.Falha, subprocess.TimeoutExpired) as e:
+                caso(f"{quais} segurado: a tarefa para ({' '.join(str(e).split())[:300]})", False)
+                continue
+        no_cargo = {e["uf"].lower(): e["gov"]["n"] for e in no_site["e"] if e["uf"] in segurados}
+        caso(f"{quais} segurado: a tarefa espera os 27 nomes, com quem está no cargo no segurado e o eleito nos outros",
+             len(nomes) == 27 and nomes == {**normais, **no_cargo})
+        caso(f"{quais} segurado: o build de 06/01 mostra esses 27 nomes", P.ler_pagina(html, nomes) == ("eleitos", 27))
+        trocam = sum(normais[uf] != n for uf, n in no_cargo.items())
+        caso(f"{quais} segurado: a conferência vê a diferença entre quem está no cargo e o eleito",
+             not trocam or P.ler_pagina(html, normais) == ("antes", 27 - trocam))
+        print(f"Estados segurados ({quais}): {time.monotonic() - comeco:.0f} s, sem commit e sem push.")
 
 
 def executar():
@@ -597,6 +661,8 @@ def executar():
          and sum(P.fase(h) == "esperar" for h in HORARIOS) >= 3 and sum(P.fase(h) == "publicar" for h in HORARIOS) >= 3)
     acoes = set(re.findall(r"uses: (\S+)", wf))
     caso(f"workflow: só ações que a rodada semanal já usa ({acoes})", acoes and acoes <= set(re.findall(r"uses: (\S+)", semanal)))
+    caso("workflow: estes testes só rodam no ensaio, nunca antes de publicar", "rotina/testes_posse_2027.py" in jobs["ensaio"]
+         and "testes_posse" not in jobs["esperar"] + jobs["publicar"] and not re.search(r"import testes_posse|[\"']rotina/testes_posse", Path(P.__file__).read_text(encoding="utf-8")))
     caso("workflow: nenhum segredo", "secrets." not in wf)
     grupo = re.search(r"concurrency:\n  group: (.*)\n  cancel-in-progress: false", sem_comentario)
     caso("workflow: grupo próprio, com o ensaio à parte", grupo is not None and "atualizar-dados" not in grupo.group(1)
@@ -608,6 +674,8 @@ def executar():
     fonte = Path(P.__file__).read_text(encoding="utf-8")
     caso("os tempos do pior caso são os do script", "timeout=BUILD_MAX" in fonte and "timeout=LASTMOD_MAX" in fonte)
     caso("workflow: todos os jobs leem o main", wf.count("ref: main") == wf.count("actions/checkout@") == 3)
+
+    estados_segurados(caso)
 
     print(f"Testes da virada da posse: {total - len(falhas)} de {total} certos")
     return 1 if falhas else 0

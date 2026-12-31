@@ -1520,7 +1520,9 @@ fonte, está em `dados/governadores/eleitos_2026.csv`, e o levantamento da troca
 A troca é pela data, sem esperar a notícia da posse. Se uma posse atrasar ou não acontecer, `python3 rotina/segurar_posse.py UF
 sem-data` (ou `UF AAAA-MM-DD`, com o dia novo) põe só aquele estado como na véspera, nos três arquivos de dados, e guarda o
 planejado em `posse_segurada`; `UF 2027-01-06` desfaz. Os testes da posse conferem o planejado (`governadores.como_planejado`), e a
-tarefa de 06/01 aceita o estado segurado com o nome de quem está no cargo.
+tarefa de 06/01 aceita o estado segurado com o nome de quem está no cargo. Só o comando segura um estado: nenhuma
+etapa da coleta grava `posse_segurada` (há teste). Dois casos de `rotina/testes_posse_2027.py` fazem o build de 06/01 com um e com três
+estados segurados, com o Node; no GitHub, só o ensaio os roda.
 
 No site, a página do estado (`/governador/sp`, `secGovernador` no `site/app.js`) começa pelo governador: o salário, de
 onde vem o valor e a comparação com os outros 26 (a posição, a mediana e um gráfico em que cada ponto é um estado; tocar
