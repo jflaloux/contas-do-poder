@@ -234,9 +234,11 @@ def cota():
             arq.parent.mkdir(parents=True, exist_ok=True)
             novo = arq.with_suffix(".novo")
             novo.write_bytes(r.content)
-            if not zip_abre(novo):  # a cópia que já havia fica
+            try:
+                _conferir_cota(novo, ano)
+            except Exception:  # a cópia que já havia fica
                 novo.unlink()
-                raise RuntimeError(f"o arquivo da cota de {ano} não abre (não é um zip)")
+                raise
             novo.replace(arq)
         with zipfile.ZipFile(arq) as z:
             df = pd.read_csv(z.open(z.namelist()[0]), sep=";", dtype=str, encoding="utf-8")
@@ -409,6 +411,18 @@ def _periodo(ano):
     return ini, fim
 
 
+def _conferir_cota(caminho, ano):
+    """O arquivo anual da cota que acabou de chegar abre, tem as colunas que lemos, é do ano pedido e traz números?"""
+    if not zip_abre(caminho):
+        raise RuntimeError(f"o arquivo da cota de {ano} não abre (não é um zip)")
+    with zipfile.ZipFile(caminho) as z:
+        df = pd.read_csv(z.open(z.namelist()[0]), sep=";", dtype=str, encoding="utf-8")
+    nome = f"cota parlamentar de {ano}"
+    ano_novo.exigir_colunas(nome, df.columns, ("ideCadastro", "codLegislatura", "numAno", "numMes", "txtDescricao", "vlrLiquido"))
+    ano_novo.exigir_ano(nome, ano, df["numAno"].dropna())
+    ano_novo.exigir_numeros(nome, df["vlrLiquido"])
+
+
 def _moradia_na_base(ano):
     """As linhas de moradia() de um ano que já estão na base (dados/processados): o auxílio do ano de cada deputado e os dias em
     imóvel funcional. Sem o complemento pago com a cota, que a base não usa."""
@@ -459,6 +473,10 @@ def moradia(leitura):
                 if novos == 0:
                     break
                 pagina += 1
+            # a página que não abre direito vem sem linhas, e a leitura para ali: o que já está na base mostra que falta
+            soma, tinha = (sum(l["auxilio_moradia"] for l in x) for x in (dados, _moradia_na_base(ano)))
+            if soma < 0.9 * tinha:
+                raise ano_novo.RespostaInesperada(f"auxílio-moradia de {ano}: R$ {soma:,.2f} nas páginas, e a base já tem R$ {tinha:,.2f}")
             salvar_json(arq, dados)
         return ler_json(arq)
 

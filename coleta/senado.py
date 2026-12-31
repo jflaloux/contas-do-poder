@@ -303,8 +303,13 @@ def ceaps():
         if not cache_valido(arq, 1 if ano >= ANO_ABERTO else 7 if ano == ANO_ABERTO - 1 else 30):
             log(f"Senado: baixando cota parlamentar (CEAPS) {ano}")
             lista = baixar(f"{ADM}/senadores/despesas_ceaps/{ano}", timeout=300).json()
-            if not isinstance(lista, list):  # a cópia que já havia fica
+            if not isinstance(lista, list) or not all(isinstance(x, dict) for x in lista):  # a cópia que já havia fica
                 raise RuntimeError(f"a CEAPS de {ano} não veio como lista de despesas")
+            if lista:
+                nome, d = f"CEAPS de {ano}", pd.DataFrame(lista)
+                ano_novo.exigir_colunas(nome, d.columns, ("id", "codSenador", "ano", "mes", "tipoDespesa", "valorReembolsado"))
+                ano_novo.exigir_ano(nome, ano, d["ano"])
+                ano_novo.exigir_numeros(nome, d["valorReembolsado"])
             salvar_json(arq, lista)
         df = pd.DataFrame(ler_json(arq))
         if df.empty:

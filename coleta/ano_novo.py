@@ -11,6 +11,9 @@ mesmas para todos:
   ano já na base: é falha, e continua contando como falha. Mas não leva junto os anos anteriores: eles são lidos e gravados, o
   ano corrente fica como já estava na base, e a coleta termina com erro (Leitura.terminar).
 - erro num ano anterior: sobe na hora, como sempre.
+- resposta com código 200 que não é o arquivo pedido (uma mensagem, colunas com outro nome, um arquivo cortado, o arquivo do ano
+  passado): é erro (RespostaInesperada), nunca "sem dados". Lido como se fosse o do ano novo, o arquivo do ano passado dobraria o
+  ano que acabou, e a coluna com outro nome viraria R$ 0 (exigir_colunas, exigir_ano, exigir_numeros).
 """
 import pandas as pd
 
@@ -25,6 +28,33 @@ class AnoCorrenteFalhou(RuntimeError):
     falhas são todas do mesmo site (util.host_da_falha conta por ele as etapas que caíram pela mesma causa)."""
 
     origem = None
+
+
+class RespostaInesperada(RuntimeError):
+    """A fonte respondeu, mas não com o arquivo pedido (ver as regras)."""
+
+
+def exigir_colunas(o_que, tem, precisa):
+    """Todas as colunas (ou campos) que o robô lê vieram, com o nome de sempre?"""
+    faltam = [c for c in precisa if c not in set(tem if tem is not None else ())]
+    if faltam:
+        raise RespostaInesperada(f"{o_que}: a resposta veio sem {', '.join(faltam)} (outro formato, ou uma mensagem no lugar do arquivo)")
+
+
+def exigir_ano(o_que, ano, anos):
+    """As linhas são do ano pedido? anos: o ano de cada linha. Nos arquivos de 2023 a 2026, todas são; vale a maioria, para uma
+    linha solta da fonte não parar a coleta."""
+    anos = [int(float(a)) for a in anos]
+    fora = sum(a != ano for a in anos)
+    if fora * 2 > len(anos):
+        raise RespostaInesperada(f"{o_que}: {fora} de {len(anos)} linhas são de outro ano")
+
+
+def exigir_numeros(o_que, valores):
+    """Os valores são números? O que não é viraria R$ 0 na conta (vale 1%: em 2023 a 2026, nenhum)."""
+    ruins = int((pd.to_numeric(valores, errors="coerce").isna() & valores.notna()).sum())
+    if ruins * 100 > len(valores):
+        raise RespostaInesperada(f"{o_que}: {ruins} de {len(valores)} valores não são números")
 
 
 def resposta_http(e):

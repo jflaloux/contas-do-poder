@@ -61,6 +61,7 @@ def _baixar(ano, dias):
             r.raise_for_status()
             if r.content.lstrip()[:1] == b"<":
                 raise RuntimeError(f"no lugar do CSV de {ano} veio uma página")
+            _conferir(r.content, ano)
             break
         except TempoEsgotado:
             raise
@@ -84,6 +85,20 @@ def _registros(texto):
     linhas = texto.splitlines()
     ini = next((i for i, l in enumerate(linhas) if l.lstrip('"').startswith("Deputado;")), 0)
     return list(csv.DictReader(io.StringIO("\n".join(linhas[ini:])), delimiter=";"))
+
+
+def _conferir(conteudo, ano):
+    """O arquivo é o CSV do ano pedido, inteiro e com as colunas que lemos?"""
+    nome, linhas = f"notas da CEAP de {ano}", conteudo.decode("utf-8-sig").splitlines()
+    cab = next((l for l in linhas if l.lstrip('"').startswith("Deputado;")), "")
+    ano_novo.exigir_colunas(nome, next(csv.reader([cab], delimiter=";"), ()), ("Deputado", "Ano", "Mês", "Categoria", "CPF/CNPJ", "Fornecedor",
+                                                                                "Documento", "Emissão", "Valor (R$)", "Comprovante"))
+    regs = _registros("\n".join(linhas))
+    if any(None in r.values() for r in regs):
+        raise ano_novo.RespostaInesperada(f"{nome}: o arquivo tem linha incompleta (cortado?)")
+    ano_novo.exigir_ano(nome, ano, (r["Ano"] for r in regs))
+    if regs and not any(normalizar_nome(r["Mês"]) in MESES for r in regs):
+        raise ano_novo.RespostaInesperada(f"{nome}: o mês das {len(regs)} linhas veio em outro formato")
 
 
 def coletar():
