@@ -1271,6 +1271,13 @@ derruba as outras: o site segue com o que já estava gravado. Vereador só se co
   das 43 cadeiras, e 174 dias de jan/2025 a nov/2026 ficam abaixo (de 40 a 42 no cargo; meses inteiros com 41 ou 42 em mar,
   mai, jun e jul/2026), por trocas que nem o SAPL nem o SDP mostram e por quem tem SDP sem estar na folha (Adriana
   Pedrosa e Ana Aracapé).
+- Fortaleza, no cargo hoje (desde 02/01/2027): decide a lista da legislatura no SAPL (o campo "ativo", `em_exercicio.csv`), e
+  não a data de fim do mandato, que é a prevista: quem está na lista continua no cargo com a data vencida, e quem sai da lista
+  sai. A data de fim do suplente também não tira do titular os dias a partir daquele em que a lista já o mostrou de volta
+  (a coluna `desde`: o primeiro dia em que a lista, leitura após leitura, mostra a pessoa no estado de hoje); o que a lista
+  não diz fica como antes de a data vencer. A lista vazia, com uma contagem longe das 43 cadeiras ou que não abre não é
+  gravada: fica a anterior, e a falha vai para a situação ("lista antiga"). Com a lista lida há mais de 60 dias, ou sem
+  lista, a montagem nova da cidade não entra: fica a parte anterior, com o motivo na situação.
 - Fotos: as da Câmara Municipal; quem está no cargo sem foto da Câmara recebe a foto da candidatura de 2024 no TSE
   (`coleta/fotos_tse.py`: Portal de Dados Abertos do TSE, licença Creative Commons Atribuição), quando o nome civil (ou,
   sem ele, o nome de urna) é exatamente o de um único candidato a vereador da cidade. O crédito fica em `site/fotos/creditos.json`.

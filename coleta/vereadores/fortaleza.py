@@ -162,40 +162,74 @@ def fotos_sapl(mand, maximo=None):
 
 def em_exercicio(legislatura_id):
     """Quem está em exercício hoje: a lista da legislatura no SAPL, campo "ativo" (a que a página de vereadores da
-    Câmara usa; em 19/11/2026, 43 ativos para 43 cadeiras). Um pedido por semana (todas as páginas)."""
+    Câmara usa; em 19/11/2026, 43 ativos para 43 cadeiras). Um pedido por semana (todas as páginas). A lista que não abre,
+    vem vazia ou com uma contagem longe das cadeiras não é gravada: fica a anterior, e a falha vai para o log e para a
+    situação (_lista_ficou). `desde`: o primeiro dia em que a lista, leitura após leitura, mostra a pessoa como hoje (em
+    exercício ou fora); é o que diz se uma data de fim de mandato contradiz a lista (exercicio_pelo_sapl), e por isso não
+    pode se perder quando a lista é relida depois dessa data."""
+    from .. import util
+    from ..assembleias.comum import motivo_da_falha
+    arq, hoje = PASTA / "em_exercicio.csv", comum.hoje_iso()
     try:
         ps = sapl._todas(BASE_SAPL, f"parlamentares/legislatura/{legislatura_id}/parlamentares", {}, pausa=60)
+        df = pd.DataFrame([{"parlamentar": int(x["id"]), "nome": (x.get("nome_parlamentar") or "").strip(), "titular": x.get("titular") or "",
+                            "ativo": bool(x.get("ativo")), "lido_em": hoje} for x in ps],
+                          columns=["parlamentar", "nome", "titular", "ativo", "lido_em"])
     except TempoEsgotado:
         raise
-    except Exception as e:  # noqa: BLE001 — sem a lista, a montagem segue pela folha
-        log(f"  Fortaleza: a lista de quem está em exercício não abriu ({e}); fica a gravada")
-        return
-    hoje = comum.hoje_iso()
-    df = pd.DataFrame([{"parlamentar": int(x["id"]), "nome": (x.get("nome_parlamentar") or "").strip(), "titular": x.get("titular") or "",
-                        "ativo": bool(x.get("ativo")), "lido_em": hoje} for x in ps],
-                      columns=["parlamentar", "nome", "titular", "ativo", "lido_em"])
+    except Exception as e:  # noqa: BLE001 — sem a lista, fica a gravada (e a situação mostra)
+        return _lista_ficou(motivo_da_falha(e))
     if not _contagem_ok(int(df.ativo.sum())):
-        log(f"  Fortaleza: a lista do SAPL veio com {int(df.ativo.sum())} em exercício; fica a gravada")
-        return
-    gravar_csv(df, PASTA / "em_exercicio.csv")
+        return _lista_ficou(f"veio com {int(df.ativo.sum())} em exercício para {CFG['vagas']} cadeiras")
+    try:
+        antes = _ler_lista()  # de qualquer data: o dia em que a lista mostrou cada um não se perde
+    except Exception:  # noqa: BLE001 — sem lista gravada que se leia
+        antes = {"ativos": {}, "fora": {}}
+    df["desde"] = [antes["ativos" if a else "fora"].get(c, hoje) for c, a in zip(df.parlamentar, df.ativo)]
+    if gravar_csv(df, arq):
+        util.anotar_leitura(arq, fonte=util._fonte_atual)
+
+
+def _lista_ficou(motivo):
+    """A lista de quem está em exercício não entrou: fica a gravada, e a falha vai para a situação da fonte, com o dia da
+    lista que ficou (como nas Assembleias, assembleias.comum.lista_nao_abriu)."""
+    from .. import util
+    try:
+        dia = _ler_lista()["dia"]
+    except Exception:  # noqa: BLE001 — sem lista gravada que se leia
+        dia = None
+    ficou = f"fica a lista de {date.fromisoformat(dia):%d/%m/%Y}" if dia else "sem lista gravada"
+    log(f"  Fortaleza: a lista de quem está em exercício não entrou ({motivo}); {ficou}")
+    util.anotar_leitura(PASTA / "em_exercicio.csv", erro=f"{ficou} ({motivo})", fonte=util._fonte_atual, lista_de=dia)
 
 
 def _contagem_ok(n):
     return 0.8 * CFG["vagas"] <= n <= 1.2 * CFG["vagas"]
 
 
-def _ativos():
-    """Códigos em exercício hoje (em_exercicio.csv), ou None sem a lista, com a lista velha ou com uma contagem fora do
-    esperado."""
-    arq = PASTA / "em_exercicio.csv"
-    if not arq.exists():
-        return None
-    df = pd.read_csv(arq)
-    if "lido_em" not in df or not comum.lista_recente(df.lido_em.astype(str).max()):
-        log("  Fortaleza: a lista de quem está em exercício é antiga (ou sem data); vale a folha")
-        return None
-    ativos = set(df[df.ativo.astype(str) == "True"].parlamentar.astype(int))
-    return ativos if _contagem_ok(len(ativos)) else None
+def _ler_lista():
+    """A lista gravada de quem está em exercício, de qualquer data: {"dia": o da leitura, "ativos": {código: desde}, "fora":
+    {código: desde}}, com os dias em texto AAAA-MM-DD. Arquivo de antes de 01/2027, sem `desde`: vale o dia da leitura."""
+    df = pd.read_csv(PASTA / "em_exercicio.csv", dtype=str).fillna("")
+    dia = date.fromisoformat(max(df.lido_em)).isoformat()
+    desde = df.desde.where(df.desde != "", dia) if "desde" in df else df.lido_em
+    ativo = df.ativo == "True"
+    de = lambda quem: {int(c): d for c, d in zip(df.parlamentar[quem], desde[quem])}
+    return {"dia": dia, "ativos": de(ativo), "fora": de(~ativo)}
+
+
+def _lista():
+    """(a lista gravada, None) ou (None, motivo), se ela não pode dizer quem está no cargo hoje: não há lista que se leia, é
+    velha (comum.lista_recente) ou a contagem está longe das cadeiras."""
+    try:
+        lista = _ler_lista()
+    except Exception as e:  # noqa: BLE001
+        return None, f"não há lista gravada que se leia ({type(e).__name__})"
+    if not comum.lista_recente(lista["dia"]):
+        return None, f"a última lida é de {date.fromisoformat(lista['dia']):%d/%m/%Y}, há mais de {comum.LISTA_VALE_DIAS} dias"
+    if not _contagem_ok(len(lista["ativos"])):
+        return None, f"a gravada tem {len(lista['ativos'])} em exercício para {CFG['vagas']} cadeiras"
+    return lista, None
 
 
 # Licenças e posses pela observação de cada mandato no SAPL. O suplente: "Vereador tomou posse no dia 03 de Janeiro de
@@ -274,7 +308,7 @@ def _juntar(periodos):
     return saida
 
 
-def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia):
+def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia, lista=None):
     """No cargo pelas posses e licenças do SAPL. `periodos`: {código: [(inicio, fim ou None)]} pela folha;
     `ultimo_dia`: o último dia do último mês da folha. Cada posse de suplente vale do dia da posse até o que vier antes:
     a véspera da posse seguinte dele, o fim do período dele na folha que começa no mês da posse (ou no seguinte; o fim dos
@@ -282,9 +316,20 @@ def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia):
     o titular licenciado não está no cargo, mesmo que a folha continue a pagá-lo; o titular que renunciou sai de vez. O
     suplente fica com os meses da folha, a partir do dia da posse (não do 1º do mês) e até a data de saída do SAPL:
     nenhum mês sem folha entra no cargo. Posse sem nada que diga até quando (sem folha depois dela, sem posse seguinte e
-    sem fim no SAPL) não muda nada. Devolve ({código: períodos}, posses usadas)."""
+    sem fim no SAPL) não muda nada.
+    `lista` (_lista): a de quem está em exercício vale mais que a data de fim do mandato, que é a prevista e não a da saída
+    (em 15/12/2026, 7 suplentes com fim em 30 ou 31/12 já estavam fora da lista; em 02/01/2027, 2 com a data vencida
+    seguiam nela). O suplente em exercício na lista continua, e o titular dele continua fora. E o titular que a lista já
+    mostrou em exercício num dia até a data de fim do suplente estava de volta nesse dia: a data não conta, e a saída do
+    suplente é a da folha, como antes de a data vencer, no máximo a véspera desse dia. A data de fim anterior ao dia em que
+    a lista mostrou o titular não a contradiz, e continua valendo. Devolve ({código: períodos}, posses usadas)."""
     from datetime import date, timedelta
     um_dia = timedelta(days=1)
+    lista = lista or {"dia": "", "ativos": {}, "fora": {}}
+
+    def visto(desde, de):
+        """O primeiro dia, depois da posse em `de`, em que a lista mostrou a pessoa como está hoje (None: a lista é de antes)."""
+        return next((date.fromisoformat(d) for d in (desde, lista["dia"]) if d > de.isoformat()), None)
     novos = {c: list(p) for c, p in periodos.items()}
     usadas = 0
     por_s = {}
@@ -300,13 +345,20 @@ def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia):
             corrida = [f or date.max for i, f in folha_s if i <= de <= (f or date.max) or de <= i < depois]
             seguinte = es[k + 1]["de"] - um_dia if k + 1 < len(es) else None
             fim = fim_sapl.get(s) if k + 1 == len(es) and fim_sapl.get(s) and de <= fim_sapl[s] < hoje else None
+            volta = None  # a véspera do dia em que a lista mostrou o titular em exercício, se a data de fim a contradiz
+            if fim and e["t"] in lista["ativos"]:
+                v = visto(lista["ativos"][e["t"]], de)
+                if v and v <= fim:
+                    fim, volta = None, v - um_dia
+            elif fim and s in lista["ativos"]:
+                fim = None
             da_folha = corrida[0] if corrida and not (fim and corrida[0] in (ultimo_dia, date.max)) else None
-            if da_folha is None and seguinte is None and fim is None:
+            if da_folha is None and seguinte is None and fim is None and volta is None:
                 if not corrida:
                     log(f"  Fortaleza: posse de {s} em {de:%d/%m/%Y} sem folha depois, sem posse seguinte e sem fim no SAPL: "
                         "não muda o no cargo")
                     continue
-            limites = [x for x in (seguinte, da_folha, fim) if x and x != date.max]
+            limites = [x for x in (seguinte, da_folha, fim, volta) if x and x != date.max]
             ate = min(limites) if limites else None
             if ate is not None and ate < de:
                 continue
@@ -319,8 +371,11 @@ def exercicio_pelo_sapl(periodos, eventos, fim_sapl, hoje, ultimo_dia):
             comeca_no_mes = any(inicio_mes <= i <= de <= (f or date.max) for i, f in folha_s)
             if comeca_no_mes and corte < de:
                 novos[s] = _menos(novos.get(s, []), corte, de - um_dia)
-            if fim is not None and ate == fim:
+            if fim is not None and ate == fim and s not in lista["ativos"]:
                 novos[s] = _menos(novos.get(s, []), fim + um_dia, None)
+            fora_em = visto(lista["fora"][s], de) if volta is not None and s in lista["fora"] else None
+            if fora_em:  # a folha do mês em que o suplente saiu vai até o fim do mês: a lista já o mostrava fora
+                novos[s] = _menos(novos.get(s, []), fora_em, None)
             ate_antes = ate
     return {c: _juntar(p) for c, p in novos.items()}, usadas
 
@@ -450,13 +505,17 @@ def montar(tipos):
     ultimo_folha = int((fs.ano * 100 + fs.mes).max()) if len(fs) else None
     linhas_m = []
     # hoje no cargo: só quem a Câmara marca em exercício (SAPL); quem foi pago no último mês e não está marcado saiu
-    # nesse mês (em out/2026, suplentes que saíram quando os titulares voltaram ficavam no cargo: 47 para 43 cadeiras)
-    ativos = _ativos()
+    # nesse mês (em out/2026, suplentes que saíram quando os titulares voltaram ficavam no cargo: 47 para 43 cadeiras). A
+    # data de fim do mandato no SAPL é a prevista: quem a lista mostra em exercício continua, mesmo com ela vencida. Sem uma
+    # lista que valha, a montagem sai pela folha e por essas datas, mas não entra: fica a parte anterior da cidade, com o
+    # motivo na situação (meta "_recusar", comum.trava_cadeiras)
+    lista, sem_lista = _lista()
+    ativos = set(lista["ativos"]) if lista else None
     for cod in ver.codigo:
         meses_pagos = set(fv[fv.codigo == cod].ano * 100 + fv[fv.codigo == cod].mes)
         if meses_pagos:
             fim_sapl = mand[mand.parlamentar == cod].fim.astype(str).max()
-            aberto = (not fim_sapl or fim_sapl >= comum.hoje_iso()) and (ativos is None or int(cod) in ativos)
+            aberto = int(cod) in ativos if ativos is not None else (not fim_sapl or fim_sapl >= comum.hoje_iso())
             periodos = comum.periodos_de_meses(meses_pagos, ultimo_folha, aberto=aberto)
             # saiu no último mês da folha: a data de exoneração fecha o período (aberto, ou fechado no fim do mês por não
             # estar na lista de quem está em exercício)
@@ -510,7 +569,7 @@ def montar(tipos):
         fim_sapl = {int(p): dia(f) for p, f in zip(mand.parlamentar, mand.fim) if dia(f)}
         a_, m_ = divmod(ultimo_folha, 100)
         novos, usadas = exercicio_pelo_sapl(pela_folha, eventos, fim_sapl, date.fromisoformat(comum.hoje_iso()),
-                                            date(a_, m_, monthrange(a_, m_)[1]))
+                                            date(a_, m_, monthrange(a_, m_)[1]), lista)
         ganha = _salario_pela_folha(pela_folha, subsidio, min(ate, ultimo_folha))
         # o mês inteiro sem SDP não conta no cargo, e o titular com SDP volta (sem_sdp): a posse sem observação e a volta
         # do titular que o SAPL não registra
@@ -530,7 +589,10 @@ def montar(tipos):
                historico_oficial=historico, oc_por_dia=historico, manter_pagos=ganha is not None, pago_em_licenca=ganha is not None,
                notas=list(CFG["notas"]) if historico else [],
                subsidio_folha=False)  # o salário continua o subsídio pelos dias na folha  # os meses passados pelas posses do SAPL
-    return comum.montar(cfg, tipos, ver.drop(columns=["_urna", "_civil"]), mandatos_df, ganha=ganha, despesas=despesas)
+    r = comum.montar(cfg, tipos, ver.drop(columns=["_urna", "_civil"]), mandatos_df, ganha=ganha, despesas=despesas)
+    if sem_lista and r:
+        r[0]["_recusar"] = f"no cargo sem a lista de quem está em exercício: {sem_lista}"
+    return r
 
 
 def _salario_pela_folha(periodos, subsidio, ate):

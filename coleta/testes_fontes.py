@@ -1753,6 +1753,7 @@ def executar():
     _situacao_da_lista_antiga(caso)
     _lista_do_piaui_que_nao_abre(caso)
     _piaui_casos_que_ficavam_escondidos(caso)
+    _fortaleza_pela_lista(caso)
     _folha_de_outro_mes(caso)
     _cedido_pago_como_os_outros(caso)
     _primeira_pagina_que_nao_abre(caso)
@@ -4285,6 +4286,163 @@ def _lista_que_nao_abriu(caso):
     sem = [m.__name__.rsplit(".", 1)[1] for m in (ap, ce, ma, pi, ro, rs, sc)
            if not any(x in inspect.getsource(m.coletar) for x in ("atualizar_em_exercicio(", "lista_nao_abriu("))]
     caso("lista oficial: AP, CE, MA, PI, RO, RS e SC mandam a lista que não abriu para a situação", sem == [])
+
+
+def _fortaleza_pela_lista(caso):
+    """02/01/2027: em Fortaleza, a lista de quem está em exercício (o "ativo" do SAPL) vale mais que a data de fim do mandato,
+    que é a prevista. Com a data vencida, a montagem tirava do cargo quem a Câmara ainda lista e, do titular que já tinha
+    voltado, os dias até ela. A lista vazia, incompleta ou que não abre não é gravada e vai para a situação; com a lista
+    velha, fica a parte anterior da cidade. Sem rede, nomes inventados, 5 cadeiras."""
+    import contextlib
+    import json
+    import tempfile
+    from datetime import date
+    from pathlib import Path
+    from unittest import mock
+
+    import requests
+
+    from . import situacao, util
+    from .util import TempoEsgotado
+    from .vereadores import comum as vc
+    from .vereadores import fortaleza as cmfor
+
+    posse = lambda dia_, titular, n: (f"Vereador tomou posse no dia {dia_}, em virtude da licença por interesse particular do Vereador "
+                                      f"{titular}, por meio do Requerimento nº {n}/2026.")
+    licenca = "Vereador se licenciou por interesse particular, por meio do Requerimento nº {}/2026."
+    gente = [  # código, nome, titular, início e fim no SAPL, observação, primeiro e último mês na folha, na lista de 15/12/2026
+        (1, "Alda Ramos", True, "2025-01-01", "2028-12-01", "", 202501, 202611, True),
+        (2, "Beto Lima", False, "2026-02-02", "2026-12-31", posse("02 de fevereiro de 2026", "Ciro Prado", 11), 202602, 202611, True),
+        (3, "Ciro Prado", True, "2025-01-01", "2028-12-01", licenca.format(11), 202501, 202611, False),
+        (4, "Davi Nunes", True, "2025-01-01", "2028-12-01", licenca.format(12), 202501, 202608, True),
+        (5, "Elza Moura", False, "2026-09-01", "2026-12-30", posse("1º de setembro de 2026", "Davi Nunes", 12), 202609, 202611, False),
+        (6, "Fausto Serra", True, "2025-01-01", "2028-12-01", licenca.format(13), 202501, 202608, True),
+        (7, "Gilda Torres", False, "2026-09-01", "2026-12-12", posse("1º de setembro de 2026", "Fausto Serra", 13), 202609, 202611, False),
+        (8, "Hugo Pires", True, "2025-01-01", "2028-12-01", "", 202501, 202611, False),
+        (9, "Iara Campos", True, "2026-05-07", "2026-12-24", "Vereadora tomou posse no dia 7 de maio de 2026, em virtude da sua "
+         "diplomação pelo TRE-CE.", 202605, 202611, True),
+        (10, "Jonas Teles", False, "2026-09-01", "2026-12-31", "", 202609, 202611, False)]
+    sapl_ = lambda ativos: [{"id": g[0], "nome_parlamentar": g[1], "titular": "Sim" if g[2] else "Não", "ativo": g[0] in ativos} for g in gente]
+    todos = [g[0] for g in gente if g[8]]  # 1, 2, 4, 6 e 9
+
+    def folha(pasta, ate, pagos_depois=()):
+        """A folha até `ate`: cada um nos meses dele e, em dezembro, também quem está em `pagos_depois`."""
+        linhas = [{"ano": a, "mes": m, "nome": g[1].upper(), "admissao": g[3], "exoneracao": ""} for g in gente for a, m in vc.meses(202501, ate)
+                  if g[6] <= a * 100 + m <= (ate if g[0] in pagos_depois else g[7])]
+        pd.DataFrame(linhas).to_csv(pasta / "folha_vereadores.csv", index=False)
+        pd.DataFrame([{"ano": a, "mes": m, "valor": 1000.0} for a, m in vc.meses(202501, ate)]).to_csv(pasta / "subsidio_mes.csv", index=False)
+
+    @contextlib.contextmanager
+    def cidade():
+        with tempfile.TemporaryDirectory() as tmp, contextlib.ExitStack() as pilha:
+            tmp = Path(tmp)
+            sem_tse = pd.DataFrame(columns=["sq", "nome_urna", "nome", "partido", "genero", "situacao"])
+            for alvo, nome, valor in ((cmfor, "PASTA", tmp), (vc, "candidatos_tse", lambda *a: sem_tse), (util, "_eventos", None),
+                                      (util, "_fonte_atual", "vereadores/fortaleza"),
+                                      (util, "_arquivo_eventos", lambda lugar_: tmp / f"recusas_{lugar_}.json")):
+                pilha.enter_context(mock.patch.object(alvo, nome, valor))
+            pilha.enter_context(mock.patch.dict(cmfor.CFG, vagas=5))
+            pd.DataFrame([{"parlamentar": g[0], "nome": g[1], "inicio": g[3], "fim": g[4], "titular": g[2], "votos": "", "observacao": g[5]}
+                          for g in gente]).to_csv(tmp / "mandatos.csv", index=False)
+            pd.DataFrame([{"parlamentar": g[0], "nome": g[1], "titular": "Sim" if g[2] else "Não", "ativo": g[8], "lido_em": "2026-12-15"}
+                          for g in gente]).to_csv(tmp / "em_exercicio.csv", index=False)
+            folha(tmp, 202611)
+            yield tmp
+
+    def montar(hoje):
+        """A cidade montada em `hoje`: (meta, {código: pessoa}, [códigos no cargo])."""
+        with mock.patch.object(vc, "HOJE", hoje):
+            meta, ps = cmfor.montar(vc.Tipos())
+        por = {int(p["id"].rsplit("-", 1)[1]): p for p in ps}
+        return meta, por, sorted(c for c, p in por.items() if p["x"])
+
+    def ler(hoje, resposta):
+        """A leitura da lista em `hoje`, com a resposta (ou o erro) do SAPL."""
+        pedido = mock.Mock(side_effect=resposta) if isinstance(resposta, BaseException) else mock.Mock(return_value=resposta)
+        with mock.patch.object(vc, "HOJE", hoje), mock.patch.object(cmfor.sapl, "_todas", pedido):
+            cmfor.em_exercicio(20)
+
+    evento = lambda: next((ev for arq, ev in util.ler_recusas().items() if arq.endswith("em_exercicio.csv")), {})
+    antes_de_vencer, depois = date(2026, 12, 23), date(2027, 1, 5)
+
+    with cidade() as tmp:
+        _, antes, no_antes = montar(antes_de_vencer)
+        meta, por, no = montar(depois)
+        caso("Fortaleza, 1: o mandato com a data de fim vencida e ainda ativo na lista continua no cargo, e o titular dele fica fora",
+             no == no_antes == todos and por[2]["oc"] == [["20260202", None]] and por[9]["oc"] == [["20260507", None]]
+             and por[3]["oc"] == [["20250101", "20260201"]])
+        caso("Fortaleza, 2: o titular que a lista já dava em exercício antes da data de fim do suplente não perde dias com ela vencida; a data "
+             "de antes da lista continua valendo", por[4]["oc"] == antes[4]["oc"] == [["20250101", "20260831"], ["20261201", None]]
+             and por[6]["oc"] == [["20250101", "20260831"], ["20261213", None]])
+        caso("Fortaleza, 2: com a data vencida, nada muda para ninguém (dias, valores e meses)", por == antes and "_recusar" not in meta)
+        # relida depois de 31/12, a lista não perde o dia em que mostrou cada um: a data vencida continua desmentida
+        ler(depois, sapl_(todos))
+        caso("Fortaleza, 2: a lista relida depois da data vencida não devolve os dias ao suplente", montar(depois)[1] == antes)
+        # a folha de dezembro paga o suplente que saiu, sem dizer o dia: a lista de 15/12 já o mostrava fora
+        folha(tmp, 202612, {1, 2, 3, 4, 5, 6, 7, 9})
+        _, dez, no = montar(date(2027, 1, 20))
+        oc = lambda c: dez[c]["oc"][-1]
+        caso("Fortaleza, 2: na folha do mês da troca, o titular volta no dia em que a lista o mostrou, e o suplente sai na véspera; nenhum "
+             "dia passa das 5 cadeiras", no == todos and oc(4) == ["20261215", None] and oc(5) == ["20260901", "20261214"]
+             and oc(6) == ["20261213", None] and oc(7) == ["20260901", "20261212"]
+             and max(vc.ocupacao_por_dia({c: [(i, f or "") for i, f in p["oc"]] for c, p in dez.items()}, 202612, 202612).values()) <= 5)
+        folha(tmp, 202701, {1, 2, 3, 4, 6, 9})  # a folha paga o titular licenciado depois da data de fim do suplente
+        caso("Fortaleza, 1: o titular licenciado, pago depois da data de fim do suplente que continua na lista, segue fora do cargo",
+             montar(date(2027, 2, 10))[1][3]["oc"] == [["20250101", "20260201"]])
+    with cidade():
+        _, por, no = montar(depois)
+        ler(depois, sapl_([1, 3, 4, 6, 8]))  # a lista nova: saíram o 2 e o 9, e voltaram o 3 e o 8
+        _, nova, no_nova = montar(depois)
+        caso("Fortaleza, 3: quem a lista não marca sai, com a data de fim vencida ou não, e quem ela passa a marcar volta",
+             not {3, 5, 7, 8, 10} & set(no) and por[8]["oc"][-1][1] == por[10]["oc"][-1][1] == "20261130"
+             and no_nova == [1, 3, 4, 6, 8])
+
+    fora_do_ar = requests.Response()
+    fora_do_ar.status_code = 503
+    for n, rotulo, resposta, motivo in ((4, "vazia", [], "veio com 0 em exercício para 5 cadeiras"),
+                                        (5, "incompleta", sapl_([1, 2, 4]), "veio com 3 em exercício para 5 cadeiras"),
+                                        (6, "que não abre", requests.HTTPError("HTTP 503", response=fora_do_ar), "503"),
+                                        (6, "com outro formato", [{"parlamentar": 1}], "KeyError")):
+        with cidade() as tmp:
+            arq = tmp / "em_exercicio.csv"
+            gravada, (_, antes, _) = arq.read_bytes(), montar(antes_de_vencer)
+            try:
+                ler(depois, resposta)
+                subiu = False
+            except Exception:  # noqa: BLE001 — a falha da lista não pode parar a folha e o SDP
+                subiu = True
+            ev = evento()
+            caso(f"Fortaleza, {n}: a lista {rotulo} não é gravada nem para a coleta; fica a anterior, e ninguém entra nem sai",
+                 not subiu and arq.read_bytes() == gravada and montar(antes_de_vencer)[1] == antes)
+            caso(f"Fortaleza, {n}: a lista {rotulo} vai para a situação, com o dia da que ficou, e sai quando a lista volta",
+                 ev.get("estado") == "recusado" and ev.get("tipo") == "leitura" and ev.get("lista_de") == "2026-12-15"
+                 and ev["texto"].startswith("fica a lista de 15/12/2026") and motivo in ev["texto"]
+                 and situacao.listas_antigas().get("vereadores/fortaleza", {}).get("lista_de") == "2026-12-15"
+                 and (ler(depois, sapl_(todos)), evento().get("estado"))[1] == "aceito" and not situacao.listas_antigas())
+    with cidade():
+        try:
+            ler(depois, TempoEsgotado("prazo (teste)"))
+            subiu = False
+        except TempoEsgotado:
+            subiu = True
+        caso("Fortaleza, 6: o fim do tempo da rodada segue para cima, sem marcar falha da lista", subiu and not evento())
+
+    for rotulo, estragar in (("velha (mais de 60 dias)", None), ("que sumiu", lambda arq: arq.unlink()),
+                             ("gravada vazia", lambda arq: arq.write_text("", encoding="utf-8"))):
+        with cidade() as tmp:
+            junto = lambda meta, por, valor: {"meta": {"tipos": [], "cidades": {"2304400": {**meta, "v": valor}}}, "p": list(por.values())}
+            meta, por, _ = montar(antes_de_vencer)
+            arq = tmp / "camaras.json"
+            arq.write_text(json.dumps(junto(meta, por, "anterior")), encoding="utf-8")
+            if estragar:
+                estragar(tmp / "em_exercicio.csv")
+            meta_n, por_n, _ = montar(date(2027, 3, 1) if estragar is None else depois)
+            saida = vc.trava_cadeiras(junto(meta_n, por_n, "nova"), arq, "cid", ("meta", "cidades"))
+            ev = next((e for a, e in util.ler_recusas().items() if a.endswith("#cid=2304400")), {})
+            caso(f"Fortaleza, 7: com a lista {rotulo}, a montagem não entra: fica a parte anterior da cidade, e o motivo vai para a situação",
+                 saida["meta"]["cidades"]["2304400"]["v"] == "anterior" and "_recusar" not in saida["meta"]["cidades"]["2304400"]
+                 and sorted(p["id"] for p in saida["p"] if p["x"]) == sorted(p["id"] for p in por.values() if p["x"])
+                 and ev.get("estado") == "recusado" and "sem a lista de quem está em exercício" in ev.get("texto", ""))
 
 
 def _folha_de_outro_mes(caso):
